@@ -23,11 +23,11 @@ const DigTrades = (() => {
       player_doubles: '{n} double(s)', cannot_yet: 'ne peut pas encore échanger', pick_player: 'Choisir',
       their_cards: 'Doubles de {p}', no_their: '{p} n\'a aucun double à échanger pour l\'instant.', new_for_you: 'Nouveau pour toi', you_have: 'Tu en as ×{n}',
       you_give: 'Tu donnes', you_get: 'Tu reçois', choose_give: 'Choisis le double que tu donnes', choose_get: 'Choisis le souvenir que tu veux',
-      summary: 'Tu donnes {g} à {p} contre {r}. Ton double est réservé jusqu\'à sa réponse ({h} h au plus).',
+      summary: 'Ton double est réservé jusqu\'à la réponse de {p} ({h} h au plus).',
       send: 'Envoyer la proposition', cancel_form: 'Annuler', sending: 'Envoi…', sent: 'Proposition envoyée à {p}.',
       from_line: '{p} te propose {g} contre ton {r}.', to_line: 'Tu proposes {g} à {p} contre son {r}.',
       expires: 'Expire le {d}', accept: 'Accepter', decline: 'Refuser', counter: 'Contre-proposer', cancel: 'Annuler la proposition',
-      need_double: 'Il te faut un double libre de {r} pour accepter.', counter_title: 'Contre-proposition : tu donnes {g}, choisis ce que tu veux de {p}',
+      need_double: 'Il te faut un double libre de {r} pour accepter.', counter_title: 'Contre-proposition : tu donnes {g} à {p} contre {r}.',
       counter_send: 'Envoyer la contre-proposition',
       none_in: 'Aucune proposition reçue en attente.', none_out: 'Aucune proposition envoyée en attente.', none_hist: 'Aucun échange terminé pour l\'instant.',
       st_completed: '✅ Conclu', st_declined: '❌ Refusé', st_cancelled: '↩️ Annulé', st_expired: '⌛ Expiré', st_countered: '🔁 Contre-proposition',
@@ -47,8 +47,10 @@ const DigTrades = (() => {
       e_not_pending: 'Cet échange n\'est plus en attente.', e_stale: 'Cet échange vient de changer : regarde la mise à jour.',
       e_peer_not_eligible: 'Ce joueur ne peut pas encore échanger.', e_not_eligible: 'Tu ne peux pas encore échanger.', e_peer_closed: 'Ce joueur n\'a pas accès aux échanges.',
       e_duplicate_pending: 'Cette proposition attend déjà sa réponse.', e_trades_stopped: 'Les échanges sont suspendus pour le moment.', e_offer_gone: 'Le double proposé n\'est plus disponible : échange annulé, rien n\'est perdu.',
-      t_offers: 'Offres', info: 'ℹ️ Règles et limites', f_all: 'Toutes ({n})', f_compatible: 'Compatibles ({n})', f_missing: 'Nouvelles pour moi ({n})', offers_none: 'Aucune offre ici pour l\'instant. Publie la tienne !', offers_publish: '＋ Publier une offre', pub_title: 'Nouvelle offre publique', pub_choose_want: 'Choisis la carte que tu cherches', pub_show_owned: 'Voir aussi les cartes que j\'ai', pub_no_want: 'Aucune autre carte en circulation pour l\'instant.', pub_summary: 'Tu offres {g} à tous les joueurs contre {r}. Ton double est réservé jusqu\'à ce qu\'un joueur accepte ({h} h au plus).', pub_send: 'Publier l\'offre', pub_done: 'Offre publiée : tous les joueurs éligibles la voient.', offer_by: 'Offre de {p}', public_line: 'Offre publique : tu donnes {g} contre {r}.', badge_new: '✨ Nouveau pour toi', badge_ok: '✅ Tu as le double demandé', take: 'Échanger', confirm_take: 'Échange avec {p} : tu donnes {r}, tu reçois {g}. Définitif.', confirm_yes: 'Confirmer l\'échange', sug_title: 'Partenaires suggérés', sug_line: '{a} carte(s) nouvelle(s) pour toi · {b} pour l\'autre', sug_none: 'Aucun partenaire suggéré pour l\'instant.', or_search: 'Ou cherche un pseudo :', why_not_eligible: 'pas encore éligible', why_no_doubles: 'aucun double', e_self_trade: 'C\'est ta propre offre.', e_same_type: 'Choisis une carte différente.', e_no_trade: 'Offre introuvable.',
+      t_offers: 'Offres', info: 'ℹ️ Règles et limites', f_all: 'Toutes ({n})', f_compatible: 'Compatibles ({n})', f_missing: 'Nouvelles pour moi ({n})', offers_none: 'Aucune offre ici pour l\'instant. Publie la tienne !', offers_publish: '＋ Publier une offre', pub_title: 'Nouvelle offre publique', pub_choose_want: 'Choisis la carte que tu cherches', pub_summary: 'Ton double est réservé jusqu\'à ce qu\'un joueur accepte ({h} h au plus).', pub_send: 'Publier l\'offre', pub_done: 'Offre publiée : tous les joueurs éligibles la voient.', offer_by: 'Offre de {p}', public_line: 'Offre publique : tu donnes {g} contre {r}.', badge_new: '✨ Nouveau pour toi', badge_ok: '✅ Tu as le double demandé', take: 'Échanger', confirm_take: 'Échange avec {p} : tu donnes {r}, tu reçois {g}. Définitif.', confirm_yes: 'Confirmer l\'échange', sug_title: 'Partenaires suggérés', sug_line: '{a} carte(s) nouvelle(s) pour toi · {b} pour l\'autre', sug_none: 'Aucun partenaire suggéré pour l\'instant.', or_search: 'Ou cherche un pseudo :', why_not_eligible: 'pas encore éligible', why_no_doubles: 'aucun double', e_self_trade: 'C\'est ta propre offre.', e_same_type: 'Choisis une carte différente.', e_no_trade: 'Offre introuvable.',
       sel_title: 'Carte choisie', sel_clear: '✕ Retirer', sel_clear_aria: 'Retirer la carte choisie', back: '‹ Collection', back_aria: 'Retour à la collection', f_sel: 'Contre ma carte ({n})', sel_none: 'Aucune offre ne demande cette carte pour l\'instant : publie la tienne ou choisis un joueur dans « Privé ».', quota: '{d}/{m} auj. · {p}/{q} en attente', quota_aria: 'Aujourd\'hui : {d} échanges sur {m} · {p} propositions en attente sur {q}', info_aria: 'Règles et limites des échanges', pick_mine: 'Touche un double pour le choisir.',
+      // Parcours compact (#175)
+      with_p: 'Échange avec {p}', edit: 'Modifier', edit_aria: 'Modifier : {c}', keep: 'Garder ce choix', own_show: 'Afficher les cartes que j\'ai ({n})', own_hide: 'Masquer les cartes que j\'ai ({n})', g_missing: 'Cartes qui te manquent ({n})', g_owned: 'Cartes que tu as déjà ({n})', av_yes: '✅ Double disponible', av_no: 'Pas encore de double', all_owned: 'Tu as déjà toutes les cartes parues.', none_avail: 'Aucun joueur n\'a de double de ces cartes pour l\'instant. Ton offre attendra {h} h.', want_wait: 'Aucun joueur n\'a encore ce double.', peer_none_new: '{p} n\'a aucun double qui te manque.', find: 'N°, rareté ou nom', find_none: 'Aucune carte ne correspond.', m_all: 'Tous les mois', of_month: '{c} ({m})',
     },
     en: {
       intro: 'Trade your monthly souvenir duplicates with other players: 1 for 1, everyone always keeps at least one copy. A duplicate doesn\'t double the bonus; a souvenir that\'s NEW to you brings you its bonus.',
@@ -60,11 +62,11 @@ const DigTrades = (() => {
       player_doubles: '{n} duplicate(s)', cannot_yet: 'can\'t trade yet', pick_player: 'Choose',
       their_cards: '{p}\'s duplicates', no_their: '{p} has no duplicates to trade right now.', new_for_you: 'New for you', you_have: 'You have ×{n}',
       you_give: 'You give', you_get: 'You get', choose_give: 'Choose the duplicate you give', choose_get: 'Choose the souvenir you want',
-      summary: 'You give {g} to {p} for {r}. Your duplicate is reserved until they answer ({h} h max).',
+      summary: 'Your duplicate is reserved until {p} answers ({h} h max).',
       send: 'Send the offer', cancel_form: 'Cancel', sending: 'Sending…', sent: 'Offer sent to {p}.',
       from_line: '{p} offers you {g} for your {r}.', to_line: 'You offer {g} to {p} for their {r}.',
       expires: 'Expires on {d}', accept: 'Accept', decline: 'Decline', counter: 'Counter-offer', cancel: 'Cancel the offer',
-      need_double: 'You need a free duplicate of {r} to accept.', counter_title: 'Counter-offer: you give {g}, choose what you want from {p}',
+      need_double: 'You need a free duplicate of {r} to accept.', counter_title: 'Counter-offer: you give {g} to {p} for {r}.',
       counter_send: 'Send the counter-offer',
       none_in: 'No received offer waiting.', none_out: 'No sent offer waiting.', none_hist: 'No finished trade yet.',
       st_completed: '✅ Done', st_declined: '❌ Declined', st_cancelled: '↩️ Cancelled', st_expired: '⌛ Expired', st_countered: '🔁 Counter-offer',
@@ -84,8 +86,10 @@ const DigTrades = (() => {
       e_not_pending: 'This trade is no longer waiting.', e_stale: 'This trade just changed: check the update.',
       e_peer_not_eligible: 'This player can\'t trade yet.', e_not_eligible: 'You can\'t trade yet.', e_peer_closed: 'This player has no access to trades.',
       e_duplicate_pending: 'This offer is already waiting for an answer.', e_trades_stopped: 'Trades are paused for now.', e_offer_gone: 'The offered duplicate is no longer available: trade cancelled, nothing is lost.',
-      t_offers: 'Offers', info: 'ℹ️ Rules and limits', f_all: 'All ({n})', f_compatible: 'Compatible ({n})', f_missing: 'New for me ({n})', offers_none: 'No offer here yet. Post your own!', offers_publish: '＋ Post an offer', pub_title: 'New public offer', pub_choose_want: 'Choose the card you\'re looking for', pub_show_owned: 'Also show cards I have', pub_no_want: 'No other card in circulation yet.', pub_summary: 'You offer {g} to all players for {r}. Your duplicate is reserved until a player accepts ({h} h max).', pub_send: 'Post the offer', pub_done: 'Offer posted: all eligible players can see it.', offer_by: 'Offer from {p}', public_line: 'Public offer: you give {g} for {r}.', badge_new: '✨ New for you', badge_ok: '✅ You have the wanted duplicate', take: 'Trade', confirm_take: 'Trade with {p}: you give {r}, you get {g}. Final.', confirm_yes: 'Confirm the trade', sug_title: 'Suggested partners', sug_line: '{a} card(s) new for you · {b} for them', sug_none: 'No suggested partner yet.', or_search: 'Or search a name:', why_not_eligible: 'not eligible yet', why_no_doubles: 'no duplicates', e_self_trade: 'This is your own offer.', e_same_type: 'Choose a different card.', e_no_trade: 'Offer not found.',
+      t_offers: 'Offers', info: 'ℹ️ Rules and limits', f_all: 'All ({n})', f_compatible: 'Compatible ({n})', f_missing: 'New for me ({n})', offers_none: 'No offer here yet. Post your own!', offers_publish: '＋ Post an offer', pub_title: 'New public offer', pub_choose_want: 'Choose the card you\'re looking for', pub_summary: 'Your duplicate is reserved until a player accepts ({h} h max).', pub_send: 'Post the offer', pub_done: 'Offer posted: all eligible players can see it.', offer_by: 'Offer from {p}', public_line: 'Public offer: you give {g} for {r}.', badge_new: '✨ New for you', badge_ok: '✅ You have the wanted duplicate', take: 'Trade', confirm_take: 'Trade with {p}: you give {r}, you get {g}. Final.', confirm_yes: 'Confirm the trade', sug_title: 'Suggested partners', sug_line: '{a} card(s) new for you · {b} for them', sug_none: 'No suggested partner yet.', or_search: 'Or search a name:', why_not_eligible: 'not eligible yet', why_no_doubles: 'no duplicates', e_self_trade: 'This is your own offer.', e_same_type: 'Choose a different card.', e_no_trade: 'Offer not found.',
       sel_title: 'Chosen card', sel_clear: '✕ Remove', sel_clear_aria: 'Remove the chosen card', back: '‹ Collection', back_aria: 'Back to the collection', f_sel: 'For my card ({n})', sel_none: 'No offer asks for this card yet: post your own or pick a player in "Private".', quota: '{d}/{m} today · {p}/{q} waiting', quota_aria: 'Today: {d} trades out of {m} · {p} offers waiting out of {q}', info_aria: 'Trading rules and limits', pick_mine: 'Tap a duplicate to choose it.',
+      // Parcours compact (#175)
+      with_p: 'Trade with {p}', edit: 'Change', edit_aria: 'Change: {c}', keep: 'Keep this choice', own_show: 'Show cards I have ({n})', own_hide: 'Hide cards I have ({n})', g_missing: 'Cards you\'re missing ({n})', g_owned: 'Cards you already have ({n})', av_yes: '✅ Duplicate available', av_no: 'No duplicate yet', all_owned: 'You already have every released card.', none_avail: 'No player has a duplicate of these cards yet. Your offer will wait {h} h.', want_wait: 'No player has this duplicate yet.', peer_none_new: '{p} has no duplicate you\'re missing.', find: 'No., rarity or name', find_none: 'No card matches.', m_all: 'All months', of_month: '{c} ({m})',
     },
     nl: {
       intro: 'Ruil je dubbele souvenirs van de maand met andere spelers: 1 tegen 1, iedereen houdt altijd minstens één exemplaar. Een dubbel verdubbelt de bonus niet; een souvenir dat NIEUW is voor jou geeft je zijn bonus.',
@@ -97,11 +101,11 @@ const DigTrades = (() => {
       player_doubles: '{n} dubbel(s)', cannot_yet: 'kan nog niet ruilen', pick_player: 'Kiezen',
       their_cards: 'Dubbels van {p}', no_their: '{p} heeft nu geen dubbels om te ruilen.', new_for_you: 'Nieuw voor jou', you_have: 'Je hebt ×{n}',
       you_give: 'Jij geeft', you_get: 'Jij krijgt', choose_give: 'Kies het dubbel dat je geeft', choose_get: 'Kies het souvenir dat je wilt',
-      summary: 'Je geeft {g} aan {p} voor {r}. Je dubbel is gereserveerd tot het antwoord (max. {h} u).',
+      summary: 'Je dubbel is gereserveerd tot {p} antwoordt (max. {h} u).',
       send: 'Voorstel versturen', cancel_form: 'Annuleren', sending: 'Versturen…', sent: 'Voorstel verstuurd naar {p}.',
       from_line: '{p} biedt je {g} aan voor jouw {r}.', to_line: 'Je biedt {g} aan {p} aan voor diens {r}.',
       expires: 'Verloopt op {d}', accept: 'Aanvaarden', decline: 'Weigeren', counter: 'Tegenvoorstel', cancel: 'Voorstel annuleren',
-      need_double: 'Je hebt een vrij dubbel van {r} nodig om te aanvaarden.', counter_title: 'Tegenvoorstel: jij geeft {g}, kies wat je wilt van {p}',
+      need_double: 'Je hebt een vrij dubbel van {r} nodig om te aanvaarden.', counter_title: 'Tegenvoorstel: jij geeft {g} aan {p} voor {r}.',
       counter_send: 'Tegenvoorstel versturen',
       none_in: 'Geen ontvangen voorstel in afwachting.', none_out: 'Geen verstuurd voorstel in afwachting.', none_hist: 'Nog geen afgeronde ruil.',
       st_completed: '✅ Geruild', st_declined: '❌ Geweigerd', st_cancelled: '↩️ Geannuleerd', st_expired: '⌛ Verlopen', st_countered: '🔁 Tegenvoorstel',
@@ -121,8 +125,10 @@ const DigTrades = (() => {
       e_not_pending: 'Deze ruil is niet meer in afwachting.', e_stale: 'Deze ruil is net veranderd: bekijk de update.',
       e_peer_not_eligible: 'Deze speler kan nog niet ruilen.', e_not_eligible: 'Je kunt nog niet ruilen.', e_peer_closed: 'Deze speler heeft geen toegang tot ruilen.',
       e_duplicate_pending: 'Dit voorstel wacht al op een antwoord.', e_trades_stopped: 'Ruilen is tijdelijk gepauzeerd.', e_offer_gone: 'Het aangeboden dubbel is niet meer beschikbaar: ruil geannuleerd, niets verloren.',
-      t_offers: 'Aanbod', info: 'ℹ️ Regels en limieten', f_all: 'Alle ({n})', f_compatible: 'Passend ({n})', f_missing: 'Nieuw voor mij ({n})', offers_none: 'Hier nog geen aanbod. Plaats het jouwe!', offers_publish: '＋ Aanbod plaatsen', pub_title: 'Nieuw openbaar aanbod', pub_choose_want: 'Kies de kaart die je zoekt', pub_show_owned: 'Toon ook kaarten die ik heb', pub_no_want: 'Nog geen andere kaart in omloop.', pub_summary: 'Je biedt {g} aan alle spelers aan voor {r}. Je dubbel is gereserveerd tot een speler aanvaardt (max. {h} u).', pub_send: 'Aanbod plaatsen', pub_done: 'Aanbod geplaatst: alle spelers die mogen ruilen zien het.', offer_by: 'Aanbod van {p}', public_line: 'Openbaar aanbod: jij geeft {g} voor {r}.', badge_new: '✨ Nieuw voor jou', badge_ok: '✅ Je hebt het gevraagde dubbel', take: 'Ruilen', confirm_take: 'Ruil met {p}: jij geeft {r}, jij krijgt {g}. Definitief.', confirm_yes: 'Ruil bevestigen', sug_title: 'Voorgestelde partners', sug_line: '{a} kaart(en) nieuw voor jou · {b} voor de ander', sug_none: 'Nog geen voorgestelde partner.', or_search: 'Of zoek een naam:', why_not_eligible: 'nog niet toegelaten', why_no_doubles: 'geen dubbels', e_self_trade: 'Dit is je eigen aanbod.', e_same_type: 'Kies een andere kaart.', e_no_trade: 'Aanbod niet gevonden.',
+      t_offers: 'Aanbod', info: 'ℹ️ Regels en limieten', f_all: 'Alle ({n})', f_compatible: 'Passend ({n})', f_missing: 'Nieuw voor mij ({n})', offers_none: 'Hier nog geen aanbod. Plaats het jouwe!', offers_publish: '＋ Aanbod plaatsen', pub_title: 'Nieuw openbaar aanbod', pub_choose_want: 'Kies de kaart die je zoekt', pub_summary: 'Je dubbel is gereserveerd tot een speler aanvaardt (max. {h} u).', pub_send: 'Aanbod plaatsen', pub_done: 'Aanbod geplaatst: alle spelers die mogen ruilen zien het.', offer_by: 'Aanbod van {p}', public_line: 'Openbaar aanbod: jij geeft {g} voor {r}.', badge_new: '✨ Nieuw voor jou', badge_ok: '✅ Je hebt het gevraagde dubbel', take: 'Ruilen', confirm_take: 'Ruil met {p}: jij geeft {r}, jij krijgt {g}. Definitief.', confirm_yes: 'Ruil bevestigen', sug_title: 'Voorgestelde partners', sug_line: '{a} kaart(en) nieuw voor jou · {b} voor de ander', sug_none: 'Nog geen voorgestelde partner.', or_search: 'Of zoek een naam:', why_not_eligible: 'nog niet toegelaten', why_no_doubles: 'geen dubbels', e_self_trade: 'Dit is je eigen aanbod.', e_same_type: 'Kies een andere kaart.', e_no_trade: 'Aanbod niet gevonden.',
       sel_title: 'Gekozen kaart', sel_clear: '✕ Weghalen', sel_clear_aria: 'Gekozen kaart weghalen', back: '‹ Collectie', back_aria: 'Terug naar de collectie', f_sel: 'Voor mijn kaart ({n})', sel_none: 'Nog geen aanbod vraagt deze kaart: plaats het jouwe of kies een speler in "Privé".', quota: '{d}/{m} vandaag · {p}/{q} wachtend', quota_aria: 'Vandaag: {d} ruilen van {m} · {p} voorstellen wachtend van {q}', info_aria: 'Regels en limieten van het ruilen', pick_mine: 'Tik op een dubbel om het te kiezen.',
+      // Parcours compact (#175)
+      with_p: 'Ruil met {p}', edit: 'Wijzigen', edit_aria: 'Wijzigen: {c}', keep: 'Deze keuze houden', own_show: 'Kaarten die ik heb tonen ({n})', own_hide: 'Kaarten die ik heb verbergen ({n})', g_missing: 'Kaarten die je mist ({n})', g_owned: 'Kaarten die je al hebt ({n})', av_yes: '✅ Dubbel beschikbaar', av_no: 'Nog geen dubbel', all_owned: 'Je hebt al alle verschenen kaarten.', none_avail: 'Nog geen enkele speler heeft een dubbel van deze kaarten. Je aanbod wacht {h} u.', want_wait: 'Nog geen speler heeft dit dubbel.', peer_none_new: '{p} heeft geen dubbel dat jij mist.', find: 'Nr., zeldzaamheid of naam', find_none: 'Geen kaart gevonden.', m_all: 'Alle maanden', of_month: '{c} ({m})',
     },
     es: {
       intro: 'Intercambia tus recuerdos repetidos del mes con otros jugadores: 1 por 1, cada uno conserva siempre al menos un ejemplar. Un repetido no duplica el bonus; un recuerdo NUEVO para ti te da su bonus.',
@@ -134,11 +140,11 @@ const DigTrades = (() => {
       player_doubles: '{n} repetido(s)', cannot_yet: 'aún no puede intercambiar', pick_player: 'Elegir',
       their_cards: 'Repetidos de {p}', no_their: '{p} no tiene repetidos para intercambiar ahora.', new_for_you: 'Nuevo para ti', you_have: 'Tienes ×{n}',
       you_give: 'Das', you_get: 'Recibes', choose_give: 'Elige el repetido que das', choose_get: 'Elige el recuerdo que quieres',
-      summary: 'Das {g} a {p} a cambio de {r}. Tu repetido queda reservado hasta su respuesta ({h} h como máximo).',
+      summary: 'Tu repetido queda reservado hasta que {p} responda ({h} h como máximo).',
       send: 'Enviar la propuesta', cancel_form: 'Cancelar', sending: 'Enviando…', sent: 'Propuesta enviada a {p}.',
       from_line: '{p} te propone {g} a cambio de tu {r}.', to_line: 'Propones {g} a {p} a cambio de su {r}.',
       expires: 'Caduca el {d}', accept: 'Aceptar', decline: 'Rechazar', counter: 'Contraoferta', cancel: 'Cancelar la propuesta',
-      need_double: 'Necesitas un repetido libre de {r} para aceptar.', counter_title: 'Contraoferta: das {g}, elige lo que quieres de {p}',
+      need_double: 'Necesitas un repetido libre de {r} para aceptar.', counter_title: 'Contraoferta: das {g} a {p} a cambio de {r}.',
       counter_send: 'Enviar la contraoferta',
       none_in: 'Ninguna propuesta recibida pendiente.', none_out: 'Ninguna propuesta enviada pendiente.', none_hist: 'Aún no hay intercambios terminados.',
       st_completed: '✅ Hecho', st_declined: '❌ Rechazado', st_cancelled: '↩️ Cancelado', st_expired: '⌛ Caducado', st_countered: '🔁 Contraoferta',
@@ -158,8 +164,10 @@ const DigTrades = (() => {
       e_not_pending: 'Este intercambio ya no está pendiente.', e_stale: 'Este intercambio acaba de cambiar: mira la actualización.',
       e_peer_not_eligible: 'Este jugador aún no puede intercambiar.', e_not_eligible: 'Aún no puedes intercambiar.', e_peer_closed: 'Este jugador no tiene acceso a los intercambios.',
       e_duplicate_pending: 'Esta propuesta ya espera respuesta.', e_trades_stopped: 'Los intercambios están en pausa por ahora.', e_offer_gone: 'El repetido ofrecido ya no está disponible: intercambio cancelado, no se pierde nada.',
-      t_offers: 'Ofertas', info: 'ℹ️ Reglas y límites', f_all: 'Todas ({n})', f_compatible: 'Compatibles ({n})', f_missing: 'Nuevas para mí ({n})', offers_none: 'Aún no hay ofertas aquí. ¡Publica la tuya!', offers_publish: '＋ Publicar una oferta', pub_title: 'Nueva oferta pública', pub_choose_want: 'Elige la carta que buscas', pub_show_owned: 'Ver también las cartas que tengo', pub_no_want: 'Aún no hay otra carta en circulación.', pub_summary: 'Ofreces {g} a todos los jugadores a cambio de {r}. Tu repetido queda reservado hasta que un jugador acepte ({h} h como máximo).', pub_send: 'Publicar la oferta', pub_done: 'Oferta publicada: todos los jugadores que pueden intercambiar la ven.', offer_by: 'Oferta de {p}', public_line: 'Oferta pública: das {g} a cambio de {r}.', badge_new: '✨ Nuevo para ti', badge_ok: '✅ Tienes el repetido pedido', take: 'Intercambiar', confirm_take: 'Intercambio con {p}: das {r}, recibes {g}. Definitivo.', confirm_yes: 'Confirmar el intercambio', sug_title: 'Compañeros sugeridos', sug_line: '{a} carta(s) nueva(s) para ti · {b} para el otro', sug_none: 'Aún no hay compañeros sugeridos.', or_search: 'O busca un nombre:', why_not_eligible: 'aún no puede', why_no_doubles: 'sin repetidos', e_self_trade: 'Es tu propia oferta.', e_same_type: 'Elige una carta diferente.', e_no_trade: 'Oferta no encontrada.',
+      t_offers: 'Ofertas', info: 'ℹ️ Reglas y límites', f_all: 'Todas ({n})', f_compatible: 'Compatibles ({n})', f_missing: 'Nuevas para mí ({n})', offers_none: 'Aún no hay ofertas aquí. ¡Publica la tuya!', offers_publish: '＋ Publicar una oferta', pub_title: 'Nueva oferta pública', pub_choose_want: 'Elige la carta que buscas', pub_summary: 'Tu repetido queda reservado hasta que un jugador acepte ({h} h como máximo).', pub_send: 'Publicar la oferta', pub_done: 'Oferta publicada: todos los jugadores que pueden intercambiar la ven.', offer_by: 'Oferta de {p}', public_line: 'Oferta pública: das {g} a cambio de {r}.', badge_new: '✨ Nuevo para ti', badge_ok: '✅ Tienes el repetido pedido', take: 'Intercambiar', confirm_take: 'Intercambio con {p}: das {r}, recibes {g}. Definitivo.', confirm_yes: 'Confirmar el intercambio', sug_title: 'Compañeros sugeridos', sug_line: '{a} carta(s) nueva(s) para ti · {b} para el otro', sug_none: 'Aún no hay compañeros sugeridos.', or_search: 'O busca un nombre:', why_not_eligible: 'aún no puede', why_no_doubles: 'sin repetidos', e_self_trade: 'Es tu propia oferta.', e_same_type: 'Elige una carta diferente.', e_no_trade: 'Oferta no encontrada.',
       sel_title: 'Carta elegida', sel_clear: '✕ Quitar', sel_clear_aria: 'Quitar la carta elegida', back: '‹ Colección', back_aria: 'Volver a la colección', f_sel: 'Por mi carta ({n})', sel_none: 'Ninguna oferta pide esta carta por ahora: publica la tuya o elige un jugador en «Privado».', quota: '{d}/{m} hoy · {p}/{q} pendientes', quota_aria: 'Hoy: {d} intercambios de {m} · {p} propuestas pendientes de {q}', info_aria: 'Reglas y límites de los intercambios', pick_mine: 'Toca un repetido para elegirlo.',
+      // Parcours compact (#175)
+      with_p: 'Intercambio con {p}', edit: 'Cambiar', edit_aria: 'Cambiar: {c}', keep: 'Mantener esta elección', own_show: 'Mostrar las cartas que tengo ({n})', own_hide: 'Ocultar las cartas que tengo ({n})', g_missing: 'Cartas que te faltan ({n})', g_owned: 'Cartas que ya tienes ({n})', av_yes: '✅ Repetido disponible', av_no: 'Aún sin repetido', all_owned: 'Ya tienes todas las cartas publicadas.', none_avail: 'Ningún jugador tiene aún un repetido de estas cartas. Tu oferta esperará {h} h.', want_wait: 'Ningún jugador tiene aún este repetido.', peer_none_new: '{p} no tiene ningún repetido que te falte.', find: 'N.º, rareza o nombre', find_none: 'Ninguna carta coincide.', m_all: 'Todos los meses', of_month: '{c} ({m})',
     },
   };
   const _lang = () => { try { return I18n.getCurrent(); } catch (_) { return 'fr'; } };
@@ -174,6 +182,8 @@ const DigTrades = (() => {
   const monthTxt = m => { try { return new Date(`${m}-15T12:00:00Z`).toLocaleDateString(_lang(), { month: 'long', year: 'numeric' }); } catch (_) { return m || ''; } };
   const keyOf = c => `${c.eventId}/${c.itemId}`;
   const cardName = c => loc(c && c.names) || (c && c.itemId) || '?';
+  /** Nom dans une phrase : une carte jamais trouvée n'a qu'un numéro, son mois la distingue (#175). */
+  const fullName = c => (c && c.masked && c.month ? tr('of_month', { c: cardName(c), m: monthTxt(c.month) }) : cardName(c));
   function _reqId() {
     try { if (crypto.randomUUID) return crypto.randomUUID().replace(/-/g, ''); } catch (_) {}
     return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
@@ -183,12 +193,17 @@ const DigTrades = (() => {
     try { if (typeof I18n !== 'undefined' && I18n.has(`rarity.${k}`, _lang())) return I18n.t(`rarity.${k}`); } catch (_) {}
     return r || '';
   }
+  function _ico(c) {
+    const ico = el('span', `trd-ico${c.masked ? ' is-masked' : ''}`);
+    if (c.image) { const img = el('img'); img.src = c.image; img.alt = ''; img.loading = 'lazy'; img.width = 36; img.height = 36; ico.appendChild(img); }
+    else ico.textContent = c.masked ? '?' : (c.icon || '🎁');
+    if (c.masked) ico.setAttribute('aria-hidden', 'true');
+    return ico;
+  }
   /** Mini-carte d'un souvenir : image publiée (sinon emoji), nom, mois, rareté, puis `extra` (quantités…). */
   function _card(c, extra = []) {
     const box = el('div', `trd-card rar-${c.rarity || 'commun'}`);
-    const ico = el('span', 'trd-ico');
-    if (c.image) { const img = el('img'); img.src = c.image; img.alt = ''; img.loading = 'lazy'; img.width = 36; img.height = 36; ico.appendChild(img); }
-    else ico.textContent = c.icon || '🎁';
+    const ico = _ico(c);
     const txt = el('span', 'trd-txt');
     txt.appendChild(el('span', 'trd-name', cardName(c)));
     txt.appendChild(el('span', 'trd-meta', [`${c.eventIcon || ''} ${c.month ? monthTxt(c.month) : loc(c.eventNames)}`.trim(), _rarLabel(c.rarity)].filter(Boolean).join(' · ')));
@@ -201,15 +216,15 @@ const DigTrades = (() => {
    * Prévisualisation de l'échange (#137) : deux cartes Dig compactes « Tu donnes ⇄ Tu reçois », même composant que la
    * fiche d'un souvenir (cadre de rareté, nom, illustration, mois, n° inconnu ici). Affichage seul : rien n'est réservé.
    */
-  function _preview(give, get) {
+  function _preview(give, get, foot = {}) {
     const lang = _lang();
-    const card = (c, qty) => DigCard.html({ found: true, kind: 'monthly', compact: true, lang, rarity: c.rarity, rarityLabel: _rarLabel(c.rarity),
+    const card = (c, qty) => DigCard.html({ found: !c.masked, kind: 'monthly', compact: true, lang, rarity: c.rarity, rarityLabel: _rarLabel(c.rarity),
       name: cardName(c), image: c.image, icon: c.icon, setIcon: c.eventIcon || '', setName: c.month ? monthTxt(c.month) : loc(c.eventNames), qty });
     const box = el('div', 'trd-preview');
     box.setAttribute('role', 'group');
     box.setAttribute('aria-label', `${tr('you_give')} ⇄ ${tr('you_get')}`);
-    const side = (label, html) => { const d = el('div', 'trd-preview-side'); d.appendChild(el('p', 'trd-preview-label', label)); d.insertAdjacentHTML('beforeend', html); return d; };
-    box.append(side(tr('you_give'), card(give, Number.isInteger(give.qty) ? give.qty : undefined)), el('span', 'trd-preview-arrow', '⇄'), side(tr('you_get'), card(get)));
+    const side = (label, html, extra) => { const d = el('div', 'trd-preview-side'); d.appendChild(el('p', 'trd-preview-label', label)); d.insertAdjacentHTML('beforeend', html); if (extra) d.appendChild(extra); return d; };
+    box.append(side(tr('you_give'), card(give, Number.isInteger(give.qty) ? give.qty : undefined), foot.give), el('span', 'trd-preview-arrow', '⇄'), side(tr('you_get'), card(get), foot.get));
     DigCard.bindFallbacks(box);
     return box;
   }
@@ -224,7 +239,7 @@ const DigTrades = (() => {
   // Offres publiques (#93, retour du propriétaire du 19/12) : liste + filtres, publication, acceptation avec confirmation
   let offers = null;              // { offers, counts, wantable } (GET /api/souvenirs/trades/offers)
   let ofFilter = 'all';           // all | compatible | missing
-  let pub = null;                 // publication en cours : { give, want, showOwned, requestId, msg }
+  let pub = null;                 // publication en cours : { give, get, requestId, msg } + état du parcours (_flow)
   let confirmId = null;           // offre dont la confirmation est ouverte
   let sug = null;                 // partenaires suggérés (onglet Privé)
   // Carte choisie (#137, recette du 19/12) : présélectionnée depuis la fiche ou la grille de la Collection, conservée entre
@@ -236,25 +251,22 @@ const DigTrades = (() => {
   /** Mon double choisi, s'il est encore échangeable (sinon aucune sélection). */
   const selCard = () => (sel && data ? data.myCards.find(c => keyOf(c) === sel && c.tradeable > 0) || null : null);
   function _selBar() {
-    const c = selCard();
-    if (!c && !onBack) return null;
-    const bar = el('div', 'trd-selbar');
+    const c = (tab === 'offers' && pub) || (tab === 'new' && form) ? null : selCard();   // saisie ouverte : la carte y est déjà (#175)
+    if (!c) return null;
+    const bar = el('div', 'trd-chosen trd-selbar');
     bar.setAttribute('role', 'status');
-    if (c) {
-      bar.appendChild(el('span', 'trd-selbar-label', tr('sel_title')));
-      const card = _card(c, [tr('tradeable', { n: c.tradeable })]);
-      card.classList.add('is-selected');
-      bar.appendChild(card);
-      const x = el('button', 'mon-chip trd-sel-clear', tr('sel_clear')); x.type = 'button'; x.setAttribute('aria-label', tr('sel_clear_aria'));
-      x.addEventListener('click', () => { sel = null; if (ofFilter === 'sel') ofFilter = 'all'; _draw(); });
-      bar.appendChild(x);
-    }
-    if (onBack) {
-      const b = el('button', 'mon-chip trd-back', tr('back')); b.type = 'button'; b.dataset.navBack = ''; b.setAttribute('aria-label', tr('back_aria'));
-      b.addEventListener('click', () => { const f = onBack; f(); });
-      bar.appendChild(b);
-    }
+    const txt = el('span', 'trd-chosen-txt');
+    txt.append(el('span', 'trd-chosen-label', tr('sel_title')), el('span', 'trd-chosen-name', cardName(c)));
+    const x = el('button', 'mon-chip trd-sel-clear', tr('sel_clear')); x.type = 'button'; x.setAttribute('aria-label', tr('sel_clear_aria'));
+    x.addEventListener('click', () => { sel = null; if (ofFilter === 'sel') ofFilter = 'all'; _draw(); });
+    bar.append(_ico(c), txt, x);
     return bar;
+  }
+  /** Retour vers la carte d'où l'on vient (raccourci de la grille ou de la fiche). */
+  function _backBtn() {
+    const b = el('button', 'mon-chip trd-back', tr('back')); b.type = 'button'; b.dataset.navBack = ''; b.setAttribute('aria-label', tr('back_aria'));
+    b.addEventListener('click', () => { const f = onBack; f(); });
+    return b;
   }
 
   async function _call(method, url, body) {
@@ -405,7 +417,7 @@ const DigTrades = (() => {
     if (pub) { box.appendChild(_pubBox()); return box; }
     if (canPublish) {
       const b = el('button', 'btn btn-primary trd-publish', tr('offers_publish')); b.type = 'button';
-      b.addEventListener('click', () => { pub = { give: selCard(), want: null, showOwned: false, requestId: null, msg: null }; flash = null; _draw(); });
+      b.addEventListener('click', () => { pub = { give: selCard(), get: null, requestId: null, msg: null }; flash = null; _draw(); _toFlow(); });
       box.appendChild(b);
     }
     const C = offers.counts || {};
@@ -443,7 +455,7 @@ const DigTrades = (() => {
     const pair = el('div', 'trd-pair');
     pair.append(_card(o.offer, [tr('you_get')]), el('span', 'trd-arrow', '⇄'), _card(o.want, [tr('you_give')]));
     li.appendChild(pair);
-    const why = !data.eligibility.ok ? tr('e_not_eligible') : (!o.compatible ? tr('need_double', { r: cardName(o.want) }) : null);
+    const why = !data.eligibility.ok ? tr('e_not_eligible') : (!o.compatible ? tr('need_double', { r: fullName(o.want) }) : null);
     if (confirmId === o.id && !why) {
       const box = el('div', 'mon-form trd-confirm');
       if (typeof DigCard !== 'undefined' && DigCard.isEnabled()) box.appendChild(_preview(o.want, o.offer));
@@ -477,43 +489,154 @@ const DigTrades = (() => {
     await _loadOffers();
   }
 
-  function _pubBox() {
-    const box = el('div', 'mon-form trd-pub');
-    box.appendChild(el('h4', 'trd-h', tr('pub_title')));
-    const mine = data.myCards.filter(c => c.tradeable > 0);
-    box.appendChild(el('p', 'mon-note', tr('choose_give')));
-    box.appendChild(_picker(mine, pub.give && keyOf(pub.give), c => { pub.give = c; sel = keyOf(c); pub.requestId = null; if (pub.want && keyOf(pub.want) === keyOf(c)) pub.want = null; _draw(); },
-      tr('choose_give'), c => [tr('tradeable', { n: c.tradeable })]));
-    box.appendChild(el('p', 'mon-note', tr('pub_choose_want')));
-    const all = (offers.wantable || []).filter(c => !pub.give || keyOf(c) !== keyOf(pub.give));
-    const list = pub.showOwned ? all : all.filter(c => !c.iHave);
-    if (!list.length) box.appendChild(el('p', 'mon-note muted', tr('pub_no_want')));
-    else box.appendChild(_picker(list, pub.want && keyOf(pub.want), c => { pub.want = c; pub.requestId = null; _draw(); }, tr('pub_choose_want'),
-      c => [c.iHave ? tr('you_have', { n: c.iHave }) : `✨ ${tr('new_for_you')}`]));
-    if (all.some(c => c.iHave)) {
-      const t = el('button', 'mon-chip', tr('pub_show_owned')); t.type = 'button'; t.setAttribute('aria-pressed', String(!!pub.showOwned));
-      t.addEventListener('click', () => { pub.showOwned = !pub.showOwned; _draw(); });
-      box.appendChild(t);
+  // ── Parcours compact commun aux offres publiques, propositions privées et contre-propositions (#175) ──────────────
+  // État `f` : { give, get, edit: null|'give'|'get', showOwned, q, month }. Une seule liste ouverte à la fois : une carte choisie
+  // se replie en une ligne « Modifier » ; les deux choisies → aperçu « Tu donnes ⇄ Tu reçois » et confirmation, sans défiler.
+
+  /** Remet le haut de la saisie à l'écran et y place le focus (la liste où l'on vient de toucher a disparu). */
+  function _toFlow() {
+    const h = host && host.querySelector('.trd-flow-title');
+    if (!h) return;
+    try {
+      h.focus({ preventScroll: true });
+      const top = document.getElementById('collection-tabs')?.getBoundingClientRect().bottom || 60;   // onglets fixes au-dessus
+      const y = h.getBoundingClientRect().top, end = h.closest('.trd-flow').getBoundingClientRect().bottom;
+      if (y < top || end > window.innerHeight - 70) h.scrollIntoView({ block: 'start' });
+    } catch (_) {}
+  }
+
+  /** Carte choisie, repliée sur une ligne, avec « Modifier » (ou « Garder ce choix » pendant la modification). */
+  function _chosenRow(f, side) {
+    const c = f[side];
+    const row = el('div', 'trd-chosen');
+    row.dataset.trdSide = side;
+    const txt = el('span', 'trd-chosen-txt');
+    txt.append(el('span', 'trd-chosen-label', tr(side === 'give' ? 'you_give' : 'you_get')), el('span', 'trd-chosen-name', fullName(c)));
+    row.append(_ico(c), txt);
+    if (!(side === 'give' && f.lockGive)) row.appendChild(_editBtn(f, side));
+    return row;
+  }
+  function _editBtn(f, side) {
+    const open = f.edit === side;
+    const b = el('button', 'mon-chip trd-edit', tr(open ? 'keep' : 'edit')); b.type = 'button'; b.dataset.trdEdit = side;
+    if (!open) b.setAttribute('aria-label', tr('edit_aria', { c: `${tr(side === 'give' ? 'you_give' : 'you_get')}, ${fullName(f[side])}` }));
+    b.disabled = busy;
+    b.addEventListener('click', () => { f.edit = open ? null : side; _draw(); _toFlow(); });
+    return b;
+  }
+
+  /**
+   * Cartes que je peux recevoir : les manquantes d'abord et seules par défaut ; UNE bascule en tête affiche ou masque
+   * celles que j'ai déjà (la carte choisie n'est jamais retirée). Mois et recherche seulement quand la liste est longue.
+   */
+  function _getPicker(f, cards, o) {
+    const box = el('div', 'trd-section trd-get');
+    const missing = cards.filter(c => !c.iHave), owned = cards.filter(c => c.iHave);
+    const tools = el('div', 'trd-tools');
+    if (owned.length) {
+      const t = el('button', 'mon-chip trd-owned-toggle', tr(f.showOwned ? 'own_hide' : 'own_show', { n: owned.length })); t.type = 'button';
+      t.setAttribute('aria-expanded', String(!!f.showOwned));
+      t.addEventListener('click', () => { f.showOwned = !f.showOwned; _draw(); host?.querySelector('.trd-owned-toggle')?.focus(); });
+      tools.appendChild(t);
     }
-    if (pub.give && pub.want && typeof DigCard !== 'undefined' && DigCard.isEnabled()) box.appendChild(_preview(pub.give, pub.want));
-    if (pub.give && pub.want) box.appendChild(el('p', 'mon-note trd-summary', tr('pub_summary', { g: cardName(pub.give), r: cardName(pub.want), h: data.limits.ttlHours })));
-    const ok = el('button', 'btn btn-primary', busy ? tr('sending') : tr('pub_send')); ok.type = 'button';
-    ok.disabled = busy || !(pub.give && pub.want);
-    ok.addEventListener('click', _publish);
-    const no = el('button', 'btn mon-cancel', tr('cancel_form')); no.type = 'button'; no.dataset.navBack = '';
-    no.addEventListener('click', () => { pub = null; _draw(); });
-    const btns = el('div', 'mon-actions'); btns.append(ok, no);
-    box.appendChild(btns);
-    if (pub.msg) box.appendChild(el('p', 'mon-msg', pub.msg));
+    const shown = f.showOwned ? cards : missing;
+    const long = shown.length > 8;
+    const months = [...new Set(shown.map(c => c.month).filter(Boolean))].sort().reverse();
+    if (!long || !months.includes(f.month)) f.month = null;
+    if (long && months.length > 1) {
+      const m = el('select', 'trd-month'); m.setAttribute('aria-label', tr('m_all'));
+      for (const [v, l] of [['', tr('m_all')], ...months.map(x => [x, monthTxt(x)])]) { const op = el('option', null, l); op.value = v; m.appendChild(op); }
+      m.value = f.month || '';
+      m.addEventListener('change', () => { f.month = m.value || null; fill(); });
+      tools.appendChild(m);
+    }
+    if (long) {
+      const q = el('input', 'inv-search trd-find'); q.type = 'search'; q.placeholder = tr('find'); q.setAttribute('aria-label', tr('find'));
+      q.value = f.q || ''; q.autocomplete = 'off'; q.spellcheck = false; q.maxLength = 30;
+      q.addEventListener('input', () => { f.q = q.value; fill(); });
+      tools.appendChild(q);
+    } else f.q = '';
+    if (tools.childNodes.length) box.appendChild(tools);
+    if (!missing.length) box.appendChild(el('p', 'mon-note', o.noMissing));
+    else if (o.noneAvailable && !missing.some(c => c.available)) box.appendChild(el('p', 'mon-note muted', o.noneAvailable));
+    const someAvailable = missing.some(c => c.available);   // aucune : dit une fois en tête, pas sur chaque carte
+    const res = el('div', 'trd-section');
+    const norm = v => String(v ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const match = c => {
+      if (f.month && c.month !== f.month) return false;
+      const words = norm(f.q).split(/\s+/).filter(Boolean);
+      const hay = norm(`${cardName(c)} ${_rarLabel(c.rarity)} ${c.month ? monthTxt(c.month) : ''}`);
+      return words.every(w => (/^\d+$/.test(w) && c.no ? String(c.no) === w : hay.includes(w)));
+    };
+    const pick = c => { f.get = c; f.edit = null; f.requestId = null; f.msg = null; _draw(); _toFlow(); };
+    const fill = () => {
+      res.textContent = '';
+      let n = 0;
+      for (const [key, list] of [['g_missing', missing], ['g_owned', f.showOwned ? owned : []]]) {
+        const rows = list.filter(match);
+        if (!rows.length) continue;
+        n += rows.length;
+        res.appendChild(el('h5', 'trd-h', tr(key, { n: rows.length })));
+        res.appendChild(_picker(rows, f.get && keyOf(f.get), pick, tr(key, { n: rows.length }),
+          c => [c.iHave ? tr('you_have', { n: c.iHave }) : (typeof c.available === 'boolean' ? (someAvailable ? tr(c.available ? 'av_yes' : 'av_no') : '') : `✨ ${tr('new_for_you')}`)]));
+      }
+      if (!n && shown.length) res.appendChild(el('p', 'mon-note muted', tr('find_none')));
+    };
+    fill();
+    box.appendChild(res);
     return box;
   }
 
+  /**
+   * `o` : { title, cls, cards (recevables), noMissing, noneAvailable, chooseGet, sendLabel, summary(), onSend, onCancel }.
+   * Rien ne part sans le bouton de confirmation, affiché seulement quand les deux cartes sont choisies.
+   */
+  function _flow(f, o) {
+    const box = el('div', `mon-form trd-flow ${o.cls || ''}`);
+    const head = el('div', 'trd-flow-head');
+    const h = el('h4', 'trd-h trd-flow-title', o.title); h.tabIndex = -1;
+    head.appendChild(h);
+    const no = el('button', 'btn mon-cancel', tr('cancel_form')); no.type = 'button'; no.dataset.navBack = '';
+    no.disabled = busy;
+    no.addEventListener('click', o.onCancel);
+    head.appendChild(no);
+    box.appendChild(head);
+    const step = f.edit || (!f.give ? 'give' : (!f.get ? 'get' : null));
+    if (step) {
+      for (const side of ['give', 'get']) if (f[side]) box.appendChild(_chosenRow(f, side));
+      box.appendChild(el('p', 'mon-note trd-step', step === 'give' ? tr('choose_give') : o.chooseGet));
+      if (step === 'give') {
+        const mine = data.myCards.filter(c => c.tradeable > 0 && (!f.get || keyOf(c) !== keyOf(f.get)));
+        if (!mine.length) box.appendChild(el('p', 'mon-note muted', tr('no_doubles')));
+        else box.appendChild(_picker(mine, f.give && keyOf(f.give), c => { f.give = c; sel = keyOf(c); f.edit = null; f.requestId = null; f.msg = null; _draw(); _toFlow(); },
+          tr('choose_give'), c => [tr('tradeable', { n: c.tradeable })]));
+      } else box.appendChild(_getPicker(f, o.cards.filter(c => !f.give || keyOf(c) !== keyOf(f.give)), o));
+    } else {
+      if (typeof DigCard !== 'undefined' && DigCard.isEnabled()) box.appendChild(_preview(f.give, f.get, { give: f.lockGive ? null : _editBtn(f, 'give'), get: _editBtn(f, 'get') }));
+      else for (const side of ['give', 'get']) box.appendChild(_chosenRow(f, side));
+      if (o.summary) box.appendChild(el('p', 'mon-note trd-summary', o.summary()));
+      if (f.get.available === false) box.appendChild(el('p', 'mon-note trd-why', tr('want_wait')));
+      const ok = el('button', 'btn btn-primary trd-send', busy ? tr('sending') : o.sendLabel); ok.type = 'button'; ok.disabled = busy;
+      ok.addEventListener('click', o.onSend);
+      box.appendChild(ok);
+    }
+    if (f.msg) { const m = el('p', 'mon-msg', f.msg); m.setAttribute('role', 'alert'); box.appendChild(m); }
+    return box;
+  }
+
+  function _pubBox() {
+    return _flow(pub, { title: tr('pub_title'), cls: 'trd-pub', cards: offers.wantable || [], noMissing: tr('all_owned'),
+      noneAvailable: tr('none_avail', { h: data.limits.ttlHours }), chooseGet: tr('pub_choose_want'), sendLabel: tr('pub_send'),
+      summary: () => tr('pub_summary', { h: data.limits.ttlHours }),
+      onSend: _publish, onCancel: () => { pub = null; _draw(); } });
+  }
+
   async function _publish() {
-    if (!pub || busy || !pub.give || !pub.want) return;
+    if (!pub || busy || !pub.give || !pub.get) return;
     pub.requestId = pub.requestId || _reqId();
     busy = true; _draw();
     const r = await _call('POST', '/api/souvenirs/trades/offers', { offer: { eventId: pub.give.eventId, itemId: pub.give.itemId },
-      want: { eventId: pub.want.eventId, itemId: pub.want.itemId }, requestId: pub.requestId });
+      want: { eventId: pub.get.eventId, itemId: pub.get.itemId }, requestId: pub.requestId });
     busy = false;
     if (r.ok) { pub = null; flash = tr('pub_done'); tab = 'out'; await load(); return; }
     if (r.status !== 0) pub.requestId = null;
@@ -524,35 +647,14 @@ const DigTrades = (() => {
     const r = await _call('GET', `/api/souvenirs/trades/players/${encodeURIComponent(username)}`);
     if (!r.ok) { flash = _err(r); _draw(); return; }
     form = { player: r.data.username, canTrade: r.data.canTrade, cards: r.data.cards, give: selCard(), get: null, requestId: null, msg: null };
-    _draw();
+    _draw(); _toFlow();
   }
 
   function _formBox() {
-    const box = el('section', 'trd-section mon-form');
-    box.appendChild(el('h4', 'trd-h', tr('their_cards', { p: form.player })));
-    if (!form.cards.length) {
-      box.appendChild(el('p', 'mon-note muted', tr('no_their', { p: form.player })));
-    } else {
-      box.appendChild(el('p', 'mon-note', tr('choose_get')));
-      box.appendChild(_picker(form.cards, form.get && keyOf(form.get), c => { form.get = c; if (form.give && keyOf(form.give) === keyOf(c)) form.give = null; form.requestId = null; _draw(); }, tr('choose_get'),
-        c => [c.iHave ? tr('you_have', { n: c.iHave }) : `✨ ${tr('new_for_you')}`]));
-      const mine = data.myCards.filter(c => c.tradeable > 0 && (!form.get || keyOf(c) !== keyOf(form.get)));
-      box.appendChild(el('p', 'mon-note', tr('choose_give')));
-      if (!mine.length) box.appendChild(el('p', 'mon-note muted', tr('no_doubles')));
-      else box.appendChild(_picker(mine, form.give && keyOf(form.give), c => { form.give = c; sel = keyOf(c); form.requestId = null; _draw(); }, tr('choose_give'),
-        c => [tr('tradeable', { n: c.tradeable })]));
-    }
-    if (form.give && form.get && typeof DigCard !== 'undefined' && DigCard.isEnabled()) box.appendChild(_preview(form.give, form.get));
-    if (form.give && form.get) box.appendChild(el('p', 'mon-note trd-summary', tr('summary', { g: cardName(form.give), p: form.player, r: cardName(form.get), h: data.limits.ttlHours })));
-    const ok = el('button', 'btn btn-primary', busy ? tr('sending') : tr('send')); ok.type = 'button';
-    ok.disabled = busy || !(form.give && form.get);
-    ok.addEventListener('click', _send);
-    const no = el('button', 'btn mon-cancel', tr('cancel_form')); no.type = 'button'; no.dataset.navBack = '';
-    no.addEventListener('click', () => { form = null; _draw(); });
-    const btns = el('div', 'mon-actions'); btns.append(ok, no);
-    box.appendChild(btns);
-    if (form.msg) box.appendChild(el('p', 'mon-msg', form.msg));
-    return box;
+    return _flow(form, { title: tr('with_p', { p: form.player }), cards: form.cards,
+      noMissing: tr(form.cards.length ? 'peer_none_new' : 'no_their', { p: form.player }), chooseGet: tr('choose_get'), sendLabel: tr('send'),
+      summary: () => tr('summary', { p: form.player, h: data.limits.ttlHours }),
+      onSend: _send, onCancel: () => { form = null; _draw(); } });
   }
 
   async function _send() {
@@ -582,43 +684,35 @@ const DigTrades = (() => {
   async function _openCounter(t) {
     const r = await _call('GET', `/api/souvenirs/trades/players/${encodeURIComponent(t.from)}`);
     if (!r.ok) { flash = _err(r); _draw(); return; }
-    ctr = { trade: t, cards: r.data.cards, get: null, requestId: null, msg: null };
-    _draw();
+    ctr = { trade: t, cards: r.data.cards, give: t.want, lockGive: true, get: null, requestId: null, msg: null };
+    _draw(); _toFlow();
   }
 
   function _counterBox() {
     const t = ctr.trade;
-    const box = el('div', 'mon-form trd-counter');
-    box.appendChild(el('p', 'mon-note', tr('counter_title', { g: cardName(t.want), p: t.from })));
-    const cards = ctr.cards.filter(c => keyOf(c) !== keyOf(t.want));
-    if (!cards.length) box.appendChild(el('p', 'mon-note muted', tr('no_their', { p: t.from })));
-    else box.appendChild(_picker(cards, ctr.get && keyOf(ctr.get), c => { ctr.get = c; ctr.requestId = null; _draw(); }, tr('choose_get'),
-      c => [c.iHave ? tr('you_have', { n: c.iHave }) : `✨ ${tr('new_for_you')}`]));
-    const ok = el('button', 'btn btn-primary', busy ? tr('sending') : tr('counter_send')); ok.type = 'button';
-    ok.disabled = busy || !ctr.get;
-    ok.addEventListener('click', async () => {
-      if (!ctr || !ctr.get || busy) return;
-      ctr.requestId = ctr.requestId || _reqId();
-      busy = true; _draw();
-      const r = await _call('POST', `/api/souvenirs/trades/${t.id}/counter`, { version: t.version, want: { eventId: ctr.get.eventId, itemId: ctr.get.itemId }, requestId: ctr.requestId });
-      busy = false;
-      if (r.ok) { ctr = null; flash = tr('done_counter'); tab = 'out'; await load(); return; }
-      if (r.status !== 0) ctr.requestId = null;
-      ctr.msg = _err(r); _draw();
-    });
-    const no = el('button', 'btn mon-cancel', tr('cancel_form')); no.type = 'button'; no.dataset.navBack = '';
-    no.addEventListener('click', () => { ctr = null; _draw(); });
-    const btns = el('div', 'mon-actions'); btns.append(ok, no);
-    box.appendChild(btns);
-    if (ctr.msg) box.appendChild(el('p', 'mon-msg', ctr.msg));
-    return box;
+    const none = ctr.cards.some(c => keyOf(c) !== keyOf(t.want)) ? 'peer_none_new' : 'no_their';
+    return _flow(ctr, { title: tr('counter'), cls: 'trd-counter', cards: ctr.cards, noMissing: tr(none, { p: t.from }), chooseGet: tr('choose_get'),
+      sendLabel: tr('counter_send'), summary: () => tr('counter_title', { g: cardName(t.want), p: t.from, r: cardName(ctr.get) }),
+      onSend: _sendCounter, onCancel: () => { ctr = null; _draw(); } });
+  }
+
+  async function _sendCounter() {
+    if (!ctr || !ctr.get || busy) return;
+    const t = ctr.trade;
+    ctr.requestId = ctr.requestId || _reqId();
+    busy = true; _draw();
+    const r = await _call('POST', `/api/souvenirs/trades/${t.id}/counter`, { version: t.version, want: { eventId: ctr.get.eventId, itemId: ctr.get.itemId }, requestId: ctr.requestId });
+    busy = false;
+    if (r.ok) { ctr = null; flash = tr('done_counter'); tab = 'out'; await load(); return; }
+    if (r.status !== 0) ctr.requestId = null;
+    ctr.msg = _err(r); _draw();
   }
 
   function _tradeRow(t) {
     const li = el('li', `trd-trade st-${t.status}`);
     const pair = el('div', 'trd-pair');
     pair.append(_card(t.offer), el('span', 'trd-arrow', '⇄'), _card(t.want));
-    const line = t.mine ? (t.public && !t.to ? tr('public_line', { g: cardName(t.offer), r: cardName(t.want) }) : tr('to_line', { g: cardName(t.offer), p: t.to, r: cardName(t.want) }))
+    const line = t.mine ? (t.public && !t.to ? tr('public_line', { g: cardName(t.offer), r: fullName(t.want) }) : tr('to_line', { g: cardName(t.offer), p: t.to, r: cardName(t.want) }))
       : tr('from_line', { p: t.from, g: cardName(t.offer), r: cardName(t.want) });
     li.appendChild(el('p', 'mon-note', line));
     li.appendChild(pair);
@@ -676,6 +770,7 @@ const DigTrades = (() => {
     ib.setAttribute('aria-label', tr('info_aria')); ib.title = tr('info_aria');
     ib.setAttribute('aria-expanded', String(infoOpen)); ib.setAttribute('aria-controls', 'trd-rules');
     ib.addEventListener('click', () => { infoOpen = !infoOpen; _draw(); document.querySelector('.trd-info-btn')?.focus(); });
+    if (onBack) head.appendChild(_backBtn());
     head.append(q, ib);
     wrap.appendChild(head);
     if (infoOpen) {
