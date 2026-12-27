@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-27-essai-rendement-forge",
+  "ticket": 204,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "⛏️",
+  "link": "village",
+  "audience": "registered",
+  "image": "/assets/village/v1/affinity-pierre-256.webp",
+  "titles": {
+    "fr": "Essaie le Rendement : plus de pierre par bloc cassé",
+    "en": "Try Yield: more stone for each block you break",
+    "nl": "Probeer Opbrengst: meer steen per gebroken blok",
+    "es": "Prueba el Rendimiento: más piedra por cada bloque roto"
+  },
+  "summaries": {
+    "fr": "Village → Forge → Pierre, Grès ou Granite : casse des blocs d'essai et améliore ton Rendement pour récolter 1,1 puis jusqu'à 1,5 par bloc. C'est un essai gratuit : ton vrai stock, ta Forge et ton minage ne changent pas.",
+    "en": "Village → Forge → Stone, Sandstone or Granite: break trial blocks and upgrade your Yield to collect 1.1, then up to 1.5 per block. It's a free trial: your real stock, your Forge and your mining don't change.",
+    "nl": "Dorp → Smederij → Steen, Zandsteen of Graniet: breek proefblokken en verbeter je Opbrengst om 1,1 en later tot 1,5 per blok te krijgen. Het is gratis uitproberen: je echte voorraad, je Smederij en je mijnwerk veranderen niet.",
+    "es": "Aldea → Forja → Piedra, Arenisca o Granito: rompe bloques de prueba y mejora tu Rendimiento para conseguir 1,1 y luego hasta 1,5 por bloque. Es una prueba gratuita: tu reserva, tu Forja y tu minería reales no cambian."
+  }
+}
