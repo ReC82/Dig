@@ -47,3 +47,17 @@ test('poses et gestes : pose absente si l\'illustration change, chaque geste du 
   const html = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8');
   assert.ok(html.indexOf('js/combatArena.js') > html.indexOf('js/diglingAnim.js') && html.indexOf('js/combatArena.js') < html.indexOf('js/wildCave.js'));
 });
+
+test('interface : une illustration par action, annonces au nom de l\'adversaire, recharge en toutes lettres', async () => {
+  for (const a of C.ACTIONS) {
+    const f = path.join(PUB, `assets/creatures/combat/v1/${a}.webp`), m = await sharp(f).metadata();
+    assert.ok(m.hasAlpha && m.width === 192 && m.height === 192 && fs.statSync(f).size < 30000, a);
+  }
+  assert.ok(fs.existsSync(path.join(PUB, 'assets/creatures/combat/v1/sol.svg')));
+  for (const l of ['fr', 'en', 'nl', 'es']) {
+    const t = Cave._txt[l];
+    for (const i of C.INTENTS) assert.match(t[`i_${i}`], /^\{n\} \S/, `${l} ${i}`);
+    assert.match(t.wait, /\{n\} \p{L}{4,}/u, l); assert.match(t.wait1, /1 \p{L}{4,}/u, l);
+    assert.ok(t.pause && t.yes && t.no && t.pause !== t.yes, l);
+  }
+});

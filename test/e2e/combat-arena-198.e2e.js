@@ -86,6 +86,37 @@ const SPECIES = { opalisse: '80a45d778758774b', mousselin: '8bdab4a562d29c63', p
   }
   await page.setViewportSize({ width: 390, height: 844 });
 
+  // ── Interface : quatre langues, aucune coupure, annonces, recharge, sortie unique ──
+  const fits = () => page.evaluate(() => [...document.querySelectorAll('.wc-act b, .wc-act small, .wc-hp-top b, .wc-intent, .wc-turn, .wc-quit, .wc-shield > b')].filter(e => e.getClientRects().length).flatMap(e => {
+    const bad = e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline', r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(), b = (e.closest('.wc-act') || e).getBoundingClientRect();
+    const words = [...e.childNodes].filter(n => n.nodeType === 3).flatMap(n => [...n.textContent.matchAll(/[\p{L}\d]+/gu)].filter(m => { const w = document.createRange(); w.setStart(n, m.index); w.setEnd(n, m.index + m[0].length); return new Set([...w.getClientRects()].map(q => Math.round(q.top))).size > 1; }).map(m => m[0]));
+    return bad || t.right > b.right + 1 || t.left < b.left - 1 || words.length ? [`${e.className || e.tagName} « ${e.textContent} » ${words}`] : []; }));
+  const won = db.prepare("INSERT INTO wild_cave_battles (uuid, scope, user_id, cave_id, stage_id, creature_uuid, request_id, status, state, params, stamina_cost, started_ms, ended_ms) VALUES (?, 'sandbox', ?, 'calcaire', ?, 'x', ?, 'won', '{\"turn\":5}', '{}', 15, ?, ?)");
+  const winAll = () => { for (const s of ['entree', 'galerie', 'salle', 'veilleur']) won.run(crypto.randomUUID(), uid, s, crypto.randomUUID(), Date.now() - 9e7, Date.now() - 8e7); };
+  await post('leave', { battleUuid: row().uuid }); winAll();
+  const SAY = { 1: 'va attaquer', 2: 'prend son élan', 3: 'prépare un coup puissant', 4: 'se met en boule' };
+  for (const l of ['fr', 'en', 'nl', 'es']) for (const [t, say] of Object.entries(SAY)) {
+    await battle('mousselin', 'gardienne', { turn: +t, cooldown: t % 2 ? 2 : 0 });
+    await page.evaluate(l => { I18n.setLanguage ? I18n.setLanguage(l) : I18n.setLang(l); DigWildCave.close(); DigWildCave.open(); }, l); await page.waitForSelector('.ca-scene');
+    for (const [w, h] of [[320, 640], [390, 844], [1280, 900]]) {
+      await page.setViewportSize({ width: w, height: h }); await pause(120);
+      const cut = await fits(); check(`textes ${l} ${w} annonce ${t}`, !cut.length, cut.join(' | '));
+      const q = await pose(); for (const k of ['me', 'foe']) for (const p of ['.wc-intent', '.is-foe .wc-hp', '.is-me .wc-hp', '.wc-turn']) check(`${l} ${w} annonce ${t} : ${p} ne couvre pas ${k}`, !hit(q[k], await box(p)), JSON.stringify([q[k], await box(p)]));
+      check(`${l} ${w} : cibles tactiles`, await page.evaluate(() => [...document.querySelectorAll('.wc-act, .wc-quit')].every(e => { const r = e.getBoundingClientRect(); return r.height >= 44 && r.width >= 44 && r.bottom <= innerHeight && r.right <= innerWidth; })));
+      await page.screenshot({ path: `${SHOTS}/hud198-${l}-${w}-${t}.png` });
+    }
+    if (l === 'fr') check(`annonce ${t} au nom du Karsto`, (await page.locator('.wc-intent').innerText()).includes(`Karsto ${say}`));
+  }
+  await page.evaluate(() => { I18n.setLanguage ? I18n.setLanguage('fr') : I18n.setLang('fr'); }); await page.setViewportSize({ width: 390, height: 844 });
+  await post('leave', { battleUuid: row().uuid }); db.prepare('DELETE FROM wild_cave_battles WHERE user_id = ?').run(uid);
+  await battle('opalisse', 'entree'); const card = await page.locator('.wc-act.is-skill').innerText();
+  check('recharge en toutes lettres, bouton inactif', /Dans 2 tours/.test(card) && await page.locator('.wc-act.is-skill').isDisabled(), card);
+  check('une seule sortie', await page.locator('.wc-close').count() === 0 && await page.locator('.wc-quit').count() === 1);
+  await page.locator('.wc-quit').click(); await page.screenshot({ path: `${SHOTS}/hud198-quitter.png` });
+  await page.keyboard.press('Escape'); check('Échap ferme le choix, pas le combat', await page.locator('.wc-ask').count() === 0 && await page.locator('.ca-scene').count() === 1);
+  await page.locator('.wc-quit').click(); await page.locator('.wc-ask .is-pause').click(); check('pause : combat gardé', row().status === 'active' && await page.locator('#wild-cave-modal').count() === 0);
+  await reopen(); await page.locator('.wc-quit').click(); await page.locator('.wc-ask .is-give').click(); await page.waitForSelector('.wc-pct'); check('abandon après confirmation', row().status === 'left' && await page.locator('.wc-close').count() === 1);
+
   // ── Gestes : chiffres du serveur, retour au point de départ, image de chaque moment ──
   let film = 0;
   const shoot = async (name, ms) => { const t = Date.now(), end = t + ms; let i = 0; while (Date.now() < end) { await page.screenshot({ path: `${SHOTS}/film-${name}-${String(i++).padStart(3, '0')}-${Date.now() - t}.jpg`, type: 'jpeg', quality: 82, clip: await page.evaluate(() => { const r = document.querySelector('.wc-arena').getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; }) }).catch(() => {}); film++; } };
@@ -109,13 +140,13 @@ const SPECIES = { opalisse: '80a45d778758774b', mousselin: '8bdab4a562d29c63', p
     }
     return { events, seen };
   }
+  db.prepare('DELETE FROM wild_cave_battles WHERE user_id = ?').run(uid);
   await battle('opalisse', 'entree', { cooldown: 0 });
   await turn('attaque', 'attack', [['impact', 330], ['riposte', 960]]);
   await turn('boule', 'skill', [['vol', 420], ['impact', 620]]);
   const g = await turn('protection', 'guard', [['bouclier', 200], ['coup', 720]]);
   check('protection : coup puissant encaissé derrière le bouclier', g.events.some(e => e.act === 'smash') && g.seen.some(s => /is-block/.test(s[0])));
-  const won = db.prepare("INSERT INTO wild_cave_battles (uuid, scope, user_id, cave_id, stage_id, creature_uuid, request_id, status, state, params, stamina_cost, started_ms, ended_ms) VALUES (?, 'sandbox', ?, 'calcaire', ?, 'x', ?, 'won', '{\"turn\":5}', '{}', 15, ?, ?)");
-  await post('leave', { battleUuid: row().uuid }); for (const s of ['entree', 'galerie', 'salle', 'veilleur']) won.run(crypto.randomUUID(), uid, s, crypto.randomUUID(), Date.now() - 9e7, Date.now() - 8e7);
+  await post('leave', { battleUuid: row().uuid }); winAll();
   await battle('mousselin', 'gardienne', { turn: 4 });
   for (const [w, h, tag] of [[320, 640, '320'], [1280, 900, 'pc']]) { await page.setViewportSize({ width: w, height: h }); await pause(200); const q = await pose(), a = await box('.wc-arena'); check(`gardienne ${tag} : dans le cadre, sans chevauchement`, q.foe.right <= a.right + 1 && !hit(q.foe, await box('.is-foe .wc-hp')) && !hit(q.foe, await box('.wc-intent')) && !hit(q.foe, q.me), JSON.stringify([q, a])); await page.screenshot({ path: `${SHOTS}/arene198-gardienne-${tag}.png` }); }
   await page.setViewportSize({ width: 390, height: 844 });
@@ -128,7 +159,9 @@ const SPECIES = { opalisse: '80a45d778758774b', mousselin: '8bdab4a562d29c63', p
   // ── Double appui, fermeture et rechargement en plein geste ──
   await battle('opalisse', 'gardienne');
   await act('attack').dblclick().catch(() => {}); await ready(); check('double appui : un seul tour', JSON.parse(row().state).turn === 2, row().state);
-  await act('attack').click(); await page.waitForFunction(() => document.querySelector('.ca-fx')); await page.locator('.wc-close').click(); await pause(100);
+  await act('attack').click(); await page.waitForFunction(() => document.querySelector('.ca-fx')); await page.locator('.wc-quit').click();
+  check('quitter en plein geste : pause possible, abandon en attente de la fin du tour', await page.locator('.wc-ask .is-give').isDisabled() && await page.locator('.ca-scene').count() === 1);
+  await page.locator('.wc-ask .is-pause').click(); await pause(100);
   check('fermeture en plein geste', await page.locator('#wild-cave-modal').count() === 0);
   await reopen(); await ready(); const s3 = JSON.parse(row().state);
   check('reprise : tour compté une fois, jauges du serveur', s3.turn === 3 && await page.evaluate(() => [...document.querySelectorAll('.wc-hp-n')].map(e => parseInt(e.textContent, 10)).join()) === `${s3.foeHp},${s3.hp}`, JSON.stringify(s3));
