@@ -73,7 +73,7 @@ function travel(ms) {
 function expedition(zoneId, pick = 0) {
   c().prepare('UPDATE creatures SET stamina = 100, stamina_ms = NULL WHERE uuid = ?').run(digling);
   let seedRoll = false;
-  const rand = n => { if (n === 100) { seedRoll = true; return 0; } if (seedRoll) { seedRoll = false; return Math.min(pick, n - 1); } return 0; };
+  const rand = n => { if (n === 10_000) { seedRoll = true; return 0; } if (seedRoll) { seedRoll = false; return Math.min(pick, n - 1); } return 0; };
   explore.depart(player, { creatureUuid: digling, zoneId, requestId: rid() }, { rand });
   travel(2 * HOUR + MIN);
   const requestId = rid(), r = explore.claim(player, { creatureUuid: digling, requestId }).result, after = real(player);

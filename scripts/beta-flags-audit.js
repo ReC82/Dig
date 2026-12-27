@@ -168,6 +168,8 @@ function inventory(conn, { features = require(path.join(ROOT, 'server', 'preview
     rows.push(_row('creatures:givre', 'Expéditions hivernales Niviko (#168)', gv.enabled ? 'public' : 'off', [], `givre ${gv.enabled ? 'ON' : 'OFF'}, Niviko éclos seulement`));
     // #170 — butins naturels publics : ouverts par la décision conjointe #170/#171/#172 seulement
     rows.push(_row('creatures:forage', 'Butins naturels d\'expédition (#170)', fp.enabled ? 'public' : 'off', [], fp.openedAt ? `ouverts le ${fp.openedAt.slice(0, 10)}, ${fp.enabled ? 'ON' : 'OFF'}` : 'prêts, ouverture avec #171/#172'));
+    const hv = xs.harvest ?? {}, nm = xs.normal ?? {};   // #205 : sorties ordinaires, bois garanti, matériau de construction
+    rows.push(_row('creatures:harvest', 'Expéditions de récolte (#158, #205)', nm.enabled ? 'public' : 'off', [], `${nm.durationMinutes} min, ⚡${nm.staminaCost} ; bois garanti ${hv.activeAt ? 'ON' : 'OFF'}, matériau de construction ${hv.activeAt && hv.build?.enabled ? 'ON' : 'OFF'}`));
   }
   return rows;
 }

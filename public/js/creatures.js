@@ -64,7 +64,7 @@ const DigCreatures = (() => {
       x_depart: '🥾 En chemin…', x_explore: '🔎 Explore {z}', x_return: '🏃 Sur le retour…', x_back: '🏡 Rentrée avec un butin !', x_left: 'Retour dans {t}',
       x_claim: '🎒 Récupérer le butin', x_got: 'Butin rapporté : {l} — ajouté à ton inventaire', x_got_test: 'Butin d\'essai : {l} (non crédité)', x_nothing: 'rien cette fois',
       x_test_loot: 'Cumul de tes essais (non crédité) : {l}', x_test_legacy: '🗄️ Anciens essais, ressources de mine retirées (non créditées) : {l}', x_old: 'ancien', x_last_test: 'Dernier butin d\'essai (non crédité) : {l}', x_rules: 'Règles',
-      x_rules_txt: 'Une exploration dure {d} et coûte ⚡{c} de stamina. La stamina revient à la maison (+{r} par heure) ; ton absence ne coûte rien. Une seule exploration à la fois. Le butin (ressources hors mine seulement) est tiré au départ et récupéré au retour, une seule fois.',
+      x_rules_txt: 'Une exploration dure {d} et coûte ⚡{c} de stamina. La stamina revient à la maison (+{r} par heure) ; ton absence ne coûte rien. Une seule exploration à la fois. Chaque lieu affiche ce qu\'il peut donner. Le butin est tiré au départ et récupéré au retour, une seule fois.',
       x_test_txt: 'Essai gratuit : le butin est inscrit à part et n\'entre jamais dans ton inventaire.', x_last: 'Dernier butin : {l}',
       e_tired: 'Ton {DIGLING} est trop fatigué : laisse-le se reposer.', e_already_away: 'Ton {DIGLING} est déjà en exploration.', e_not_back: 'Pas encore rentrée.',
       e_nothing_to_claim: 'Butin déjà récupéré.', e_explore_closed: 'L\'exploration n\'est pas encore ouverte.', e_explore_soon: 'Les explorations arrivent bientôt.',
@@ -102,7 +102,7 @@ const DigCreatures = (() => {
       vm_none_egg: 'Pas encore de {DIGLING} : fais éclore ton œuf dans un incubateur.', vm_none_short: 'Pas encore de {DIGLING} : trouve un œuf en minant à la main, puis fais-le éclore dans un incubateur.',
       s_idle: 'Au repos', s_ready: '✅ Prêt à partir', s_away: '🧭 En expédition · {t}', s_back: '🎒 Butin prêt', s_rest: '💤 Repos · {t}', s_done: '🌙 Sorties du jour faites',
       x_title_givre: '❄️ Expédition hivernale', x_givre_tag: '🎄 Talent unique', x_daily: 'Sorties aujourd\'hui : {u} / {m}', x_daily_done: 'Reviens demain (dans {t}).',
-      x_rules_givre: 'Seul Niviko trouve ces ressources. Une expédition dure {d} et coûte ⚡{c} (+{r} par heure au repos, ton absence ne coûte rien). {m} sorties par jour (minuit, heure de Bruxelles), une à la fois. Chaque sortie rapporte 1 ressource de la destination choisie, rangée pour toujours dans ton inventaire.',
+      x_rules_givre: 'Seul Niviko trouve ces ressources. Une expédition dure {d} et coûte ⚡{c} (+{r} par heure au repos, ton absence ne coûte rien). {m} sorties par jour (minuit, heure de Bruxelles), une à la fois. Chaque sortie rapporte 1 ressource de la destination choisie et du bois, rangés dans ton inventaire.',
       e_daily_limit: 'Plus d\'expédition aujourd\'hui : reviens demain.', e_givre_off: 'Les expéditions hivernales sont en pause.',
     },
     en: {
@@ -157,7 +157,7 @@ const DigCreatures = (() => {
       x_depart: '🥾 On the way…', x_explore: '🔎 Exploring {z}', x_return: '🏃 On the way back…', x_back: '🏡 Back with some loot!', x_left: 'Back in {t}',
       x_claim: '🎒 Collect the loot', x_got: 'Loot brought back: {l} — added to your inventory', x_got_test: 'Trial loot: {l} (not credited)', x_nothing: 'nothing this time',
       x_test_loot: 'All your trials (not credited): {l}', x_test_legacy: '🗄️ Older trials, mine resources removed (not credited): {l}', x_old: 'old', x_last_test: 'Last trial loot (not credited): {l}', x_rules: 'Rules',
-      x_rules_txt: 'An exploration lasts {d} and costs ⚡{c} stamina. Stamina comes back at home (+{r} per hour); being away costs you nothing. One exploration at a time. The loot (off-mine resources only) is drawn at departure and collected on return, only once.',
+      x_rules_txt: 'An exploration lasts {d} and costs ⚡{c} stamina. Stamina comes back at home (+{r} per hour); being away costs you nothing. One exploration at a time. Each place shows what it can give. The loot is drawn at departure and collected on return, only once.',
       x_test_txt: 'Free trial: the loot is recorded separately and never enters your inventory.', x_last: 'Last loot: {l}',
       e_tired: 'Your {DIGLING} is too tired: let it rest.', e_already_away: 'Your {DIGLING} is already exploring.', e_not_back: 'Not back yet.',
       e_nothing_to_claim: 'Loot already collected.', e_explore_closed: 'Exploration is not open yet.', e_explore_soon: 'Explorations are coming soon.',
@@ -192,7 +192,7 @@ const DigCreatures = (() => {
       vm_none_egg: 'No {DIGLING} yet: hatch your egg in an incubator.', vm_none_short: 'No {DIGLING} yet: find an egg by mining by hand, then hatch it in an incubator.',
       s_idle: 'Resting', s_ready: '✅ Ready to go', s_away: '🧭 On an expedition · {t}', s_back: '🎒 Loot ready', s_rest: '💤 Resting · {t}', s_done: '🌙 Done for today',
       x_title_givre: '❄️ Winter expedition', x_givre_tag: '🎄 Unique talent', x_daily: 'Trips today: {u} / {m}', x_daily_done: 'Come back tomorrow (in {t}).',
-      x_rules_givre: 'Only Niviko can find these resources. An expedition lasts {d} and costs ⚡{c} (+{r} per hour at rest, being away costs nothing). {m} trips per day (midnight, Brussels time), one at a time. Each trip brings back 1 resource from the chosen destination, kept forever in your inventory.',
+      x_rules_givre: 'Only Niviko can find these resources. An expedition lasts {d} and costs ⚡{c} (+{r} per hour at rest, being away costs nothing). {m} trips per day (midnight, Brussels time), one at a time. Each trip brings back 1 resource from the chosen destination plus some wood, stored in your inventory.',
       e_daily_limit: 'No more expeditions today: come back tomorrow.', e_givre_off: 'Winter expeditions are paused.',
     },
     nl: {
@@ -247,7 +247,7 @@ const DigCreatures = (() => {
       x_depart: '🥾 Onderweg…', x_explore: '🔎 Verkent {z}', x_return: '🏃 Op de terugweg…', x_back: '🏡 Terug met buit!', x_left: 'Terug over {t}',
       x_claim: '🎒 Buit ophalen', x_got: 'Meegebrachte buit: {l} — in je inventaris', x_got_test: 'Proefbuit: {l} (niet bijgeschreven)', x_nothing: 'niets deze keer',
       x_test_loot: 'Totaal van je proeven (niet bijgeschreven): {l}', x_test_legacy: '🗄️ Oudere proeven, mijngrondstoffen verwijderd (niet bijgeschreven): {l}', x_old: 'oud', x_last_test: 'Laatste proefbuit (niet bijgeschreven): {l}', x_rules: 'Regels',
-      x_rules_txt: 'Een verkenning duurt {d} en kost ⚡{c} uithouding. Uithouding komt thuis terug (+{r} per uur); je afwezigheid kost niets. Eén verkenning tegelijk. De buit (alleen grondstoffen van buiten de mijn) wordt bij vertrek getrokken en bij terugkeer opgehaald, maar één keer.',
+      x_rules_txt: 'Een verkenning duurt {d} en kost ⚡{c} uithouding. Uithouding komt thuis terug (+{r} per uur); je afwezigheid kost niets. Eén verkenning tegelijk. Elke plek toont wat ze kan opleveren. De buit wordt bij vertrek getrokken en bij terugkeer opgehaald, maar één keer.',
       x_test_txt: 'Gratis proef: de buit wordt apart genoteerd en komt nooit in je inventaris.', x_last: 'Laatste buit: {l}',
       e_tired: 'Je {DIGLING} is te moe: laat hem rusten.', e_already_away: 'Je {DIGLING} is al op verkenning.', e_not_back: 'Nog niet terug.',
       e_nothing_to_claim: 'Buit al opgehaald.', e_explore_closed: 'Verkennen is nog niet open.', e_explore_soon: 'Verkenningen komen binnenkort.',
@@ -282,7 +282,7 @@ const DigCreatures = (() => {
       vm_none_egg: 'Nog geen {DIGLING}: laat je ei uitkomen in een broedmachine.', vm_none_short: 'Nog geen {DIGLING}: vind een ei door met de hand te graven en laat het uitkomen in een broedmachine.',
       s_idle: 'In rust', s_ready: '✅ Klaar om te vertrekken', s_away: '🧭 Op expeditie · {t}', s_back: '🎒 Buit klaar', s_rest: '💤 Rust · {t}', s_done: '🌙 Klaar voor vandaag',
       x_title_givre: '❄️ Winterexpeditie', x_givre_tag: '🎄 Uniek talent', x_daily: 'Tochten vandaag: {u} / {m}', x_daily_done: 'Kom morgen terug (over {t}).',
-      x_rules_givre: 'Alleen Niviko vindt deze grondstoffen. Een expeditie duurt {d} en kost ⚡{c} (+{r} per uur rust, afwezig zijn kost niets). {m} tochten per dag (middernacht, Brusselse tijd), één tegelijk. Elke tocht brengt 1 grondstof van de gekozen bestemming mee, voor altijd in je inventaris.',
+      x_rules_givre: 'Alleen Niviko vindt deze grondstoffen. Een expeditie duurt {d} en kost ⚡{c} (+{r} per uur rust, afwezig zijn kost niets). {m} tochten per dag (middernacht, Brusselse tijd), één tegelijk. Elke tocht brengt 1 grondstof van de gekozen bestemming en wat hout mee, in je inventaris.',
       e_daily_limit: 'Vandaag geen expeditie meer: kom morgen terug.', e_givre_off: 'De winterexpedities zijn gepauzeerd.',
     },
     es: {
@@ -337,7 +337,7 @@ const DigCreatures = (() => {
       x_depart: '🥾 En camino…', x_explore: '🔎 Explora {z}', x_return: '🏃 De regreso…', x_back: '🏡 ¡De vuelta con botín!', x_left: 'Vuelve en {t}',
       x_claim: '🎒 Recoger el botín', x_got: 'Botín traído: {l} — añadido a tu inventario', x_got_test: 'Botín de prueba: {l} (no acreditado)', x_nothing: 'nada esta vez',
       x_test_loot: 'Total de tus pruebas (no acreditado): {l}', x_test_legacy: '🗄️ Pruebas antiguas, recursos de mina retirados (no acreditados): {l}', x_old: 'antiguo', x_last_test: 'Último botín de prueba (no acreditado): {l}', x_rules: 'Reglas',
-      x_rules_txt: 'Una exploración dura {d} y cuesta ⚡{c} de energía. La energía vuelve en casa (+{r} por hora); tu ausencia no cuesta nada. Una sola exploración a la vez. El botín (solo recursos de fuera de la mina) se sortea al salir y se recoge al volver, una sola vez.',
+      x_rules_txt: 'Una exploración dura {d} y cuesta ⚡{c} de energía. La energía vuelve en casa (+{r} por hora); tu ausencia no cuesta nada. Una sola exploración a la vez. Cada lugar muestra lo que puede dar. El botín se sortea al salir y se recoge al volver, una sola vez.',
       x_test_txt: 'Prueba gratuita: el botín se anota aparte y nunca entra en tu inventario.', x_last: 'Último botín: {l}',
       e_tired: 'Tu {DIGLING} está demasiado cansado: déjalo descansar.', e_already_away: 'Tu {DIGLING} ya está explorando.', e_not_back: 'Aún no ha vuelto.',
       e_nothing_to_claim: 'Botín ya recogido.', e_explore_closed: 'La exploración aún no está abierta.', e_explore_soon: 'Las exploraciones llegan pronto.',
@@ -372,7 +372,7 @@ const DigCreatures = (() => {
       vm_none_egg: 'Aún no tienes {DIGLING}: haz eclosionar tu huevo en una incubadora.', vm_none_short: 'Aún no tienes {DIGLING}: encuentra un huevo minando a mano y haz que eclosione en una incubadora.',
       s_idle: 'Descansando', s_ready: '✅ Listo para partir', s_away: '🧭 De expedición · {t}', s_back: '🎒 Botín listo', s_rest: '💤 Descanso · {t}', s_done: '🌙 Salidas de hoy hechas',
       x_title_givre: '❄️ Expedición invernal', x_givre_tag: '🎄 Talento único', x_daily: 'Salidas hoy: {u} / {m}', x_daily_done: 'Vuelve mañana (en {t}).',
-      x_rules_givre: 'Solo Niviko encuentra estos recursos. Una expedición dura {d} y cuesta ⚡{c} (+{r} por hora en reposo, tu ausencia no cuesta nada). {m} salidas al día (medianoche, hora de Bruselas), una a la vez. Cada salida trae 1 recurso del destino elegido, guardado para siempre en tu inventario.',
+      x_rules_givre: 'Solo Niviko encuentra estos recursos. Una expedición dura {d} y cuesta ⚡{c} (+{r} por hora en reposo, tu ausencia no cuesta nada). {m} salidas al día (medianoche, hora de Bruselas), una a la vez. Cada salida trae 1 recurso del destino elegido y algo de madera, guardados en tu inventario.',
       e_daily_limit: 'No más expediciones hoy: vuelve mañana.', e_givre_off: 'Las expediciones invernales están en pausa.',
     },
   };
@@ -845,8 +845,30 @@ const DigCreatures = (() => {
     return parts.length ? parts.join(' · ') : tr('x_nothing');
   }
   function _range(r) {
-    const it = ((data && data.exploreItems) || {})[r.item];
-    return `${(it && it.icon) || '•'} ${_iname(r.item)} ${r.min === r.max ? num(r.max) : `${num(r.min)}–${num(r.max)}`}`;
+    return `${_iname(r.item)} ${r.min === r.max ? num(r.max) : `${num(r.min)}–${num(r.max)}`}`;
+  }
+  /** Icône d'une ressource : image servie (bois, nature), sinon image du bloc de mine (#205), sinon emoji. */
+  function _resIcon(id) {
+    const it = ((data && data.exploreItems) || {})[id] || {};
+    if (it.image) { const im = document.createElement('img'); im.src = it.image; im.alt = ''; im.onerror = () => im.replaceWith(el('span', null, _iicon(id))); return im; }
+    const s = el('span', 'crx-blk');
+    try { const t = Blocks.byId(id); if (t && typeof IconLibrary !== 'undefined') { IconLibrary.render(s, t); return s; } } catch (_) {}
+    s.textContent = _iicon(id);
+    return s;
+  }
+  /** #205 — « Pierre ou Granite 1–2 » : un seul matériau de construction par sortie. */
+  function _buildLine(b) {
+    const line = el('span', 'crx-loot crx-build');
+    for (const e of b.items) line.appendChild(_resIcon(e.item));
+    const q = e => (e.min === e.max ? num(e.max) : `${num(e.min)}–${num(e.max)}`), same = b.items.every(e => q(e) === q(b.items[0]));
+    const names = b.items.map(e => (same ? _iname(e.item) : `${_iname(e.item)} ${q(e)}`));
+    let txt = names.join(' / ');
+    try { txt = new Intl.ListFormat(document.documentElement.lang || 'fr', { type: 'disjunction' }).format(names); } catch (_) {}
+    const t = el('span', null, txt);
+    if (same) t.append(' ', el('span', 'crx-nb', q(b.items[0])));
+    if (b.chancePct < 100) t.append(' · ', el('span', 'crx-nb', tr('x_seed', { p: num(b.chancePct) })));
+    line.appendChild(t);
+    return line;
   }
   /** #170 — pastilles illustrées de ressources : [{ item, text, seed?, title? }] (visuel IA, repli emoji). */
   function _resChips(list, cls = '') {
@@ -854,8 +876,7 @@ const DigCreatures = (() => {
     for (const x of list) {
       const it = ((data && data.exploreItems) || {})[x.item] || {};
       const li = el('li', `crx-chip rar-${x.rarity || it.rarity || 'commun'}${x.seed ? ' is-seed' : ''}`);
-      if (it.image) { const im = document.createElement('img'); im.src = it.image; im.alt = ''; im.onerror = () => im.replaceWith(el('span', null, _iicon(x.item))); li.appendChild(im); }
-      else li.appendChild(el('span', null, _iicon(x.item)));
+      li.appendChild(_resIcon(x.item));
       li.appendChild(el('span', null, `${_iname(x.item)} ${x.text}`));
       if (x.title) li.title = x.title;
       ul.appendChild(li);
@@ -869,7 +890,7 @@ const DigCreatures = (() => {
     const d = loc(x.forage && x.forage.diet && x.forage.diet.names) || '—';
     const label = x.forage && x.forage.simulated ? `${d}, ${tr('x_sim')}` : d;
     if (!f.items.length && !f.seeds.length) { box.appendChild(el('span', 'crx-fo-none', tr('x_natural_none', { d: label }))); return box; }
-    if (f.items.length) box.appendChild(el('span', 'crx-fo-title', tr('x_natural', { n: num(f.finds), d: x.forage && x.forage.simulated ? ` (${label})` : '' })));
+    if (f.items.length) box.appendChild(el('span', 'crx-fo-title', tr('x_natural', { n: f.findsMin < f.finds ? `${num(f.findsMin)}–${num(f.finds)}` : num(f.finds), d: x.forage && x.forage.simulated ? ` (${label})` : '' })));
     const _pct = r => num(r.pct ?? f.seedChancePct, 1);
     const q = r => (r.min === r.max ? num(r.max) : `${num(r.min)}–${num(r.max)}`);
     box.appendChild(_resChips([...f.items.map(r => ({ item: r.item, rarity: r.rarity, text: q(r), title: _rar(r.rarity) })),
@@ -979,8 +1000,9 @@ const DigCreatures = (() => {
     if (x.mode === 'test') head.appendChild(el('span', 'cri-tag', tr('x_test')));
     if (gv) head.appendChild(el('span', 'cri-tag crx-givre-tag', tr('x_givre_tag')));
     box.appendChild(head);
-    if (flash && flash.x === c.uuid) box.appendChild(el('p', `cri-msg${flash.ok ? '' : ' is-error'}`, flash.loot && x.forage ? tr(flash.test ? 'x_got_bag' : 'x_got_real') : flash.text));
-    if (flash && flash.x === c.uuid && flash.loot && x.forage) { box.appendChild(_lootChips(flash.loot, flash.shown ? '' : 'is-new')); flash.shown = true; }   // #170 : animé une seule fois
+    const _chips = f => !!f.loot && Object.keys(f.loot).length > 0 && (!f.test || !!x.forage);
+    if (flash && flash.x === c.uuid) box.appendChild(el('p', `cri-msg${flash.ok ? '' : ' is-error'}`, _chips(flash) ? tr(flash.test ? 'x_got_bag' : 'x_got_real') : flash.text));
+    if (flash && flash.x === c.uuid && _chips(flash)) { box.appendChild(_lootChips(flash.loot, flash.shown ? '' : 'is-new')); flash.shown = true; }   // #170 : animé une seule fois
     const zoneOf = id => x.zones.find(z => z.id === id) || null;
     if (x.current) {
       const zone = zoneOf(x.current.zoneId);
@@ -1016,12 +1038,11 @@ const DigCreatures = (() => {
         t.appendChild(th);
         const info = el('div', 'crx-info');
         info.appendChild(el('strong', null, `${z.icon ? z.icon + ' ' : ''}${loc(z.names)}`));
-        // Visuel IA de la ressource (bois #158, givre #168) à la place de son emoji (pas de doublon image + emoji)
-        const rimg = z.rewards[0] && ((data && data.exploreItems) || {})[z.rewards[0].item];
-        const withImg = !!(rimg && rimg.image);
-        const lootLine = el('span', 'crx-loot', z.rewards.map((r, i) => (withImg && i === 0 ? _range(r).replace(/^\S+\s/, '') : _range(r))).join(' · '));
-        if (withImg) { const im = document.createElement('img'); im.className = 'crx-res-img'; im.src = rimg.image; im.alt = ''; im.onerror = () => im.remove(); lootLine.prepend(im); }
+        // Chaque ressource garantie avec son visuel (bois #158, givre #168)
+        const lootLine = el('span', 'crx-loot crx-sure');
+        for (const r of z.rewards) { const g = el('span'), ic = _resIcon(r.item); ic.classList.add('crx-res-img'); g.append(ic, el('span', null, _range(r))); lootLine.appendChild(g); }
         if (z.rewards.length) info.appendChild(lootLine);
+        if (z.build) info.appendChild(_buildLine(z.build));   // #205
         t.appendChild(info);
         if (z.forage) t.appendChild(_forageBlock(z.forage, x));
         const b = el('button', 'btn btn-primary crx-go', tr('x_go', { t: dur(x.rules.durationMinutes * 60_000), c: x.rules.staminaCost })); b.type = 'button';
@@ -1034,7 +1055,11 @@ const DigCreatures = (() => {
     }
     // #158 (recette du 25/12) : « dernier butin » (même pendant une nouvelle sortie) distinct du « cumul » des recettes ;
     // les anciennes ressources de mine sont sur une ligne à part, marquées comme retirées (journal et registre inchangés).
-    if (x.last && x.last.loot && !(flash && flash.x === c.uuid)) box.appendChild(el('p', 'cr-line muted crx-last', tr(x.mode === 'test' ? 'x_last_test' : 'x_last', { l: _items(x.last.loot, x.last.legacy || []) })));
+    if (x.last && x.last.loot && x.mode !== 'test' && Object.keys(x.last.loot).length) {   // #205 : dernier butin réel, icônes de l'inventaire
+      if (!(flash && flash.x === c.uuid)) {
+        const l = el('div', 'crx-last'); l.append(el('span', 'cr-line muted', tr('x_last', { l: '' }).trim()), _lootChips(x.last.loot)); box.appendChild(l);
+      }
+    } else if (x.last && x.last.loot && !(flash && flash.x === c.uuid)) box.appendChild(el('p', 'cr-line muted crx-last', tr(x.mode === 'test' ? 'x_last_test' : 'x_last', { l: _items(x.last.loot, x.last.legacy || []) })));
     if (x.testLoot && Object.keys(x.testLoot).length) {
       if (x.forage) {   // #170 : inventaire de recette illustré, replié
         const inv = el('details', 'cri-rules crx-bag');
