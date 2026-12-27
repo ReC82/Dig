@@ -1,7 +1,7 @@
 /**
  * #139 (décision du propriétaire du 26/12/2026) — deux modes joueur : BÊTA (réel) et TEST (gratuit, isolé), jamais réservés à `lody` :
  * mode TEST refusé sans isolation déclarée, même accès pour le propriétaire et un inscrit, stocks de test séparés et conservés d'un mode à
- * l'autre, table existante complétée sans être recréée, retour arrière du code sans ouverture réelle, pastille, audit et règle permanente.
+ * l'autre, table existante complétée sans être recréée, retour arrière du code sans ouverture réelle, mention d'essai (#211), audit et règle permanente.
  * Lancer : npm test
  */
 'use strict';
@@ -83,7 +83,7 @@ test('changements de mode : données de test conservées, jamais servies ni écr
   assert.deepStrictEqual([lody, player].map(u => previews.playerMode(KEY, u)), ['beta', 'beta']);
 });
 
-test('pastille : rien pour une fonctionnalité stable, fermée ou en mise au point', () => {
+test('mention d\'essai : rien pour une fonctionnalité stable, fermée ou en mise au point', () => {
   assert.strictEqual(previews.playerMode('inventory', player), null, 'fermée');
   previews.updateSettings('inventory', { mode: 'public', go: 'GO', note: NOTE });
   assert.strictEqual(previews.playerMode('inventory', player), null, 'stable');
@@ -91,8 +91,11 @@ test('pastille : rien pour une fonctionnalité stable, fermée ou en mise au poi
   assert.deepStrictEqual([lody, player].map(u => previews.playerMode('smelting', u)), [null, null]);
   assert.strictEqual(previews.playerMode('inconnue', player), null);
   assert.deepStrictEqual(Badge.LANGS, ['fr', 'en', 'nl', 'es']);
-  for (const l of Badge.LANGS) for (const m of ['beta', 'test']) { const t = Badge.text(m, l); assert.ok(t.tag && t.note.length > 20 && t.note.length < 110, `${l} ${m}`); }
-  assert.strictEqual(Badge.text('beta', 'fr').note, 'Les règles peuvent encore évoluer. Tes ressources et ta progression sont réelles.');
+  for (const l of Badge.LANGS) {
+    const t = Badge.text('test', l);
+    assert.ok(t.short.length <= 8 && t.note.length > 20 && t.note.length < 110 && !/TEST/.test(t.short + t.note), l);
+    assert.strictEqual(Badge.text('beta', l), null, '#211 : la bêta est dite par le seul bandeau global');
+  }
   assert.strictEqual(Badge.text('test', 'fr').note, 'Essai gratuit : aucune ressource réelle utilisée, aucun gain réel.');
   assert.strictEqual(Badge.text(null, 'fr'), null);
 });
@@ -124,7 +127,7 @@ test('audit : statuts des rapports, TEST distinct, ouvertures décidées suivies
   }
 });
 
-test('règle permanente et chargement de la pastille', () => {
+test('règle permanente et chargement de la mention d\'essai', () => {
   const md = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8').replace(/\s+/g, ' ');
   for (const t of [...new Set(Object.values(audit.LABELS))].filter(x => x !== 'NON EN LIGNE')) assert.ok(md.includes(t), t);
   assert.match(md, /jamais de recette de gameplay réservée à `lody`/);

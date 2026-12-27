@@ -4,6 +4,7 @@
  *
  * - Rien ne s'affiche tant que l'admin n'a rien activé (GET /api/beta/config) : par défaut la page
  *   n'est pas modifiée.
+ * - #211 : le bandeau est le seul endroit qui dit « bêta » ; le toucher ouvre l'explication (aussi dans Paramètres → Bêta).
  * - Le lien Discord n'apparaît que s'il est configuré dans le panel (jamais d'adresse inventée).
  * - Signalement : texte du joueur ; les informations techniques ne partent que si la case est
  *   cochée, et leur contenu exact est visible avant l'envoi. Aucune capture n'est prise.
@@ -124,10 +125,18 @@ const DigBeta = (() => {
     const bar = document.createElement('div');
     bar.id = 'beta-banner';
     bar.setAttribute('role', 'note');
+    // #211 : le bandeau ouvre l'explication unique de la bêta ; la croix, bouton voisin et non imbriqué, ferme sans l'ouvrir
+    const open = document.createElement('button');
+    open.type = 'button'; open.className = 'beta-banner-open'; open.title = t('beta.about_open');
+    open.setAttribute('aria-haspopup', 'dialog');
     const label = document.createElement('span');
     label.className = 'beta-banner-label';
     label.textContent = t('beta.banner');
-    bar.appendChild(label);
+    const info = document.createElement('span');
+    info.className = 'beta-banner-i'; info.setAttribute('aria-hidden', 'true'); info.textContent = 'ⓘ';
+    open.append(label, info);
+    open.addEventListener('click', openAbout);
+    bar.appendChild(open);
     // #194 : plus de bouton de signalement dans le bandeau ; le formulaire reste dans Paramètres → Bêta
     const close = document.createElement('button');
     close.type = 'button'; close.className = 'beta-banner-close'; close.textContent = '×';
@@ -135,6 +144,43 @@ const DigBeta = (() => {
     close.addEventListener('click', () => { _ss.set(HIDE_KEY, '1'); bar.remove(); });
     bar.appendChild(close);
     document.querySelector('header')?.after(bar);
+  }
+
+  // ── Explication de la bêta (#211) : une seule fenêtre, depuis le bandeau ou Paramètres ──
+
+  /** « Aucun achat réel » n'est dit que si aucun fournisseur de paiement n'est branché. */
+  function _noRealMoney() { return typeof Monetization !== 'undefined' && Monetization.PAYMENTS_ENABLED === false; }
+
+  function openAbout() {
+    document.getElementById('beta-about-modal')?.remove();
+    const from = document.activeElement;
+    const modal = document.createElement('div');
+    modal.id = 'beta-about-modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'beta-about-title');
+    const lines = [['🛠️', 'about_change'], ['🎒', 'about_keep'], ['🎈', 'about_trial'], ...(_noRealMoney() ? [['🪙', 'about_free']] : [])];
+    modal.innerHTML = `<div id="beta-about-inner">
+      <h2 id="beta-about-title">${escapeHtml(t('beta.about_title'))}</h2>
+      <ul>${lines.map(([i, k]) => `<li><span aria-hidden="true">${i}</span><span>${escapeHtml(t(`beta.${k}`))}</span></li>`).join('')}</ul>
+      <p>${escapeHtml(t('beta.about_thanks'))}</p>
+      <button type="button" class="beta-report-btn" id="btn-beta-about-ok">${escapeHtml(t('beta.about_ok'))}</button>
+    </div>`;
+    const close = () => {
+      modal.remove();
+      // Le bandeau a pu être redessiné : le focus revient au bouton équivalent
+      const back = from?.isConnected ? from : document.querySelector('.beta-banner-open');
+      back?.focus?.({ preventScroll: true });
+    };
+    modal.addEventListener('click', e => { if (e.target === modal) close(); });
+    modal.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+      else if (e.key === 'Tab') { e.preventDefault(); ok.focus(); }   // une seule action : le focus reste dans la fenêtre
+    });
+    document.body.appendChild(modal);
+    const ok = modal.querySelector('#btn-beta-about-ok');
+    ok.addEventListener('click', close);
+    ok.focus({ preventScroll: true });
   }
 
   // ── Paramètres ─────────────────────────────────────────────────────────────
@@ -154,6 +200,7 @@ const DigBeta = (() => {
     return `<div class="settings-section settings-section-beta">
       <div class="settings-section-label">${escapeHtml(t('beta.section'))}</div>
       <p class="beta-text">${escapeHtml(policy)}</p>
+      <div class="beta-actions"><button type="button" class="beta-ghost-btn" id="btn-beta-about">ⓘ ${escapeHtml(t('beta.about_open'))}</button></div>
       ${known}
       <p class="beta-version">${escapeHtml(t('beta.version', { v: window.APP_VERSION || '—' }))}</p>
       <div class="beta-actions">${report}${discord}</div>
@@ -187,6 +234,7 @@ const DigBeta = (() => {
 
   function bindSettings(container, loggedIn) {
     container.querySelector('#btn-beta-report')?.addEventListener('click', openReport);
+    container.querySelector('#btn-beta-about')?.addEventListener('click', openAbout);
     _loadMine(loggedIn);
   }
 
@@ -358,7 +406,7 @@ const DigBeta = (() => {
 
   return {
     init, pendingInvite, inviteAccepted, inviteBlocked, clearInvite, showInviteField, inviteNoticeHtml, registerError,
-    registrationMode, settingsSectionHtml, bindSettings, openReport,
+    registrationMode, settingsSectionHtml, bindSettings, openReport, openAbout,
     reportsEnabled: () => !!_config?.reports,
     clearDraft: () => { _draft = null; document.getElementById('beta-report-modal')?.remove(); },
     discordUrl: () => _config?.discordUrl || null,

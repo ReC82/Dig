@@ -307,8 +307,8 @@ const DigRage = (() => {
       row.append(pb);
     } else if (test) {
       // #139 : essai gratuit des potions dans une mine à part (rageTest.js), jamais sur ce bloc ; caché pendant une vraie Rage
-      const tb = btn('potions', 'rage-pbtn is-test'), tag = (DigModeBadge.text('test', _lang()) || {}).tag;
-      tb.setAttribute('aria-haspopup', 'dialog'); tb.setAttribute('aria-label', `${DigRageTest.tr('title')} (${tag})`); tb.title = DigRageTest.tr('title');
+      const tb = btn('potions', 'rage-pbtn is-test'), tag = DigModeBadge.text('test', _lang()).short;
+      tb.setAttribute('aria-haspopup', 'dialog'); tb.setAttribute('aria-label', DigRageTest.tr('title')); tb.title = DigRageTest.tr('title');
       tb.append(potionIco('rage_2'), el('span', 'rage-pn', tag));
       tb.addEventListener('click', () => DigRageTest.open({ api: deps.api, kept: data.keptPotions || 0 }));
       row.append(tb);

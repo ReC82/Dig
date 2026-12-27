@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1671/1671 textes. Absents → français. */
+/* Italian (preview) : 1679/1679 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -255,6 +255,14 @@ I18n.registerLocale("it", {
   "unpin": "Togli dai miei badge fissati"
  },
  "beta": {
+  "about_change": "Il gioco è in sviluppo: funzionalità, regole, grafica o bilanciamento possono essere aggiunti, modificati, disattivati o rimossi.",
+  "about_free": "Il gioco è gratuito: non è possibile fare acquisti con denaro reale.",
+  "about_keep": "Quello che hai guadagnato conta: la beta non è un motivo per togliertelo. Le modifiche importanti vengono annunciate nelle notizie (campanella).",
+  "about_ok": "Capito",
+  "about_open": "Informazioni sulla beta",
+  "about_thanks": "Grazie per aiutarci a migliorare DIG!",
+  "about_title": "DIG! è in beta",
+  "about_trial": "Alcune attività sono prove gratuite: te lo diciamo all’ingresso e non ci spendi né guadagni nulla di reale.",
   "banner": "🧪 BETA — gioco in sviluppo",
   "banner_close": "Nascondi il banner",
   "cancel": "Chiudi",
@@ -286,7 +294,7 @@ I18n.registerLocale("it", {
   "mine_title": "Le mie segnalazioni",
   "modal_intro": "Descrivi cosa stavi facendo, cosa ti aspettavi e cosa è successo. Per uno screenshot, pubblicalo su Discord.",
   "modal_title": "🐞 Segnala un bug",
-  "policy_default": "Gioco in sviluppo: durante la beta i progressi possono essere modificati o azzerati e non è promessa alcuna ricompensa reale.",
+  "policy_default": "Gioco in sviluppo: le regole e il bilanciamento possono cambiare. Non è promessa alcuna ricompensa reale.",
   "report": "🐞 Segnala un bug",
   "section": "🧪 Beta",
   "send": "Invia",
@@ -775,7 +783,7 @@ I18n.registerLocale("it", {
     "q": "Cosa si conserva alla fine di una stagione?"
    }
   },
-  "footer": "Questo aiuto descrive il gioco così come funziona oggi. Durante la beta, alcune impostazioni possono cambiare.",
+  "footer": "Questa guida descrive il gioco così com’è oggi.",
   "groups": {
    "basics": "Le basi",
    "daily": "Ogni giorno",
@@ -1468,8 +1476,8 @@ I18n.registerLocale("it", {
  },
  "referral": {
   "attached": "Il tuo account è collegato all’amico che ti ha invitato. Benvenuto!",
-  "beta_note": "Beta: le regole possono cambiare, senza promessa di guadagni futuri. La tua e-mail e i tuoi dati non vengono mai condivisi.",
-  "cap_rule": "Prova beta: al massimo {cap} amici premiati ogni 7 giorni; oltre, vengono contati senza frammento.",
+  "beta_note": "Non è promesso alcun guadagno futuro. La tua e-mail e i tuoi dati non vengono mai condivisi.",
+  "cap_rule": "Al massimo {cap} amici ricevono una ricompensa ogni 7 giorni; gli altri vengono conteggiati, ma senza frammenti.",
   "copied": "Link copiato ✔",
   "copy": "Copia il link",
   "copy_failed": "Copia non riuscita: seleziona il link e copialo a mano.",
@@ -1487,7 +1495,7 @@ I18n.registerLocale("it", {
   "form_notice": "🤝 Invito di un amico: la tua iscrizione sarà collegata a lui o lei.",
   "intro": "Condividi il tuo link personale con gli amici (SMS, WhatsApp, Discord…). Ogni amico che crea un account da questo link viene collegato al tuo.",
   "link_label": "Il tuo link di invito",
-  "no_reward": "Durante la beta, invitare un amico non dà ancora nessuna ricompensa.",
+  "no_reward": "Al momento, invitare un amico non dà ricompense.",
   "reward_rule": "+{n} frammento per ogni amico che si iscrive e inizia a giocare ({blocks} blocchi scavati a mano, verificati dal server).",
   "share": "Condividi",
   "share_text": "Vieni a scavare con me su DIG! (gioco gratuito in beta):",
@@ -1796,7 +1804,7 @@ I18n.registerLocale("it", {
  },
  "ui": {
   "ad_cooldown": "Disponibile tra {min}:{sec}",
-  "ad_mock_sub": "Beta: pubblicità simulata, nessuna vera pubblicità. Aspetta la fine del conto alla rovescia per raddoppiare le tue monete.",
+  "ad_mock_sub": "Pubblicità simulata, nessuna pubblicità vera. Aspetta la fine del conto alla rovescia per raddoppiare le tue monete.",
   "ad_mock_title": "Bonus ×2 per 2 min",
   "ad_soon": "Ricompensa presto disponibile",
   "ad_used": "Bonus già usato",
@@ -1804,7 +1812,7 @@ I18n.registerLocale("it", {
   "admin_reset_title": "Progressi azzerati dal team",
   "block_aria": "Scava il blocco (Invio o Spazio)",
   "block_reward": "Ricompensa: 💰 {amount}",
-  "bonus_explain": "Guarda una breve pubblicità (simulata durante la beta): le tue monete valgono ×{mult} per {min} min.",
+  "bonus_explain": "Guarda una breve pubblicità simulata: le tue monete valgono ×{mult} per {min} min.",
   "bonus_watch": "Guarda",
   "boost_active": "⚡ Bonus monete ×{mult} attivo",
   "boost_remaining": "— ancora {min}:{sec}",

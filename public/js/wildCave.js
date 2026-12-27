@@ -202,7 +202,6 @@ const DigWildCave = (() => {
     x.dataset.k = b ? 'quit' : 'close'; head.appendChild(x); body.classList.toggle('is-battle', !!b);
     body.appendChild(head);
     const mb = data && !b && typeof DigModeBadge !== 'undefined' ? DigModeBadge.node(data.mode, lang()) : null; if (mb) body.appendChild(mb);   // #139
-    else if (b && data.test) head.insertBefore(el('span', 'wc-test', DigModeBadge.text('test', lang()).tag), x);
     const m = el('p', `wc-msg${msg ? '' : ' is-empty'}`, msg || ''); m.setAttribute('role', 'status');
     if (!data) { body.append(msg ? m : el('p', 'wc-note', tr('loading'))); if (msg) body.appendChild(btn('btn btn-primary wc-go', '↻', () => { msg = null; draw(); load(); })); }
     else if (b) drawBattle(b, m); else if (result) drawResult(); else drawMap(m);
@@ -372,7 +371,6 @@ const DigWildCave = (() => {
     const b = btn(`wc-tile${s.egg || s.battle ? ' has-news' : ''}`, null, () => open(done));
     b.style.backgroundImage = `linear-gradient(90deg, rgba(16, 20, 32, 0.92) 30%, rgba(16, 20, 32, 0.25)), url("${s.image}")`;
     const t = el('span', 'wc-tile-txt'), title = el('b', null, tr('tile')), k = s.egg ? 't_egg' : s.done ? 't_done' : s.battle ? 't_battle' : s.ready ? 't_ready' : 't_wait';
-    if (s.test) title.append(' ', el('span', 'wc-test', DigModeBadge.text('test', lang()).tag));
     const state = el('small', 'wc-tile-state', tr(k, { t: dur(s.waitMs) }));
     if (k === 't_wait') setTimeout(() => { if (state.isConnected) state.textContent = tr('t_ready'); }, Math.min(s.waitMs + 500, 2 ** 31 - 1));
     t.append(title); if (s.test) t.append(el('small', 'wc-tile-free', tr('free')));

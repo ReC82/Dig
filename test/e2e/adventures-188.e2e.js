@@ -70,7 +70,7 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']], MIN = 6
     const moss = digling('mousselin', 901); digling('lithor', 902);
     const before = real();
     await diglings(); const t = await page.locator('.adv-tile').innerText();
-    check('entrée : TEST annoncé, 2/10 lieux', /TEST[^]*aucun gain réel[^]*2\/10/.test(t), t); await page.evaluate(() => document.querySelector('.adv-tile').scrollIntoView({ block: 'center' })); await shots('entree');
+    check('entrée : essai gratuit annoncé, sans étiquette, 2/10 lieux', /^(?![^]*TEST)[^]*aucun gain réel[^]*2\/10/.test(t), t); await page.evaluate(() => document.querySelector('.adv-tile').scrollIntoView({ block: 'center' })); await shots('entree');
     await open(); check('fenêtre : durée et énergie avant départ, deux lieux connus, huit mystères', /2 h · ⚡60/.test(await text()) && await page.locator('.adv-grid button').count() === 2 && await page.locator('.adv-tilep.is-unknown').count() === 8);
     await shots('depart', '.adv-go');
     await page.locator('.adv-go').dblclick().catch(() => {}); await page.waitForSelector('.adv-run'); await pause(300);
@@ -106,7 +106,7 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']], MIN = 6
     const found = id => db.prepare("INSERT OR IGNORE INTO adventure_places (scope, user_id, place_id, discovered_ms, run_uuid, seen_ms) VALUES ('sandbox', ?, ?, ?, 'e2e', 1)").run(uid, id, Date.now());
     await diglings(); await open(); check('sans Digling : Mousselin prêté', /Mousselin \(prêté\)/.test(await text())); await shots('pret', '.adv-go');
     // Dernier lieu réservé
-    secret.slice(0, 7).forEach(found); await page.keyboard.press('Escape'); await diglings(); await open(); await page.locator('.adv-go').click(); await page.waitForSelector('.adv-run');
+    secret.slice(0, 7).forEach(found); await page.keyboard.press('Escape'); await pause(300); await diglings(); await open(); await page.locator('.adv-go').click(); await page.waitForSelector('.adv-run');
     check('dernier lieu réservé : 9/10', /9\/10/.test(await text()) && runs()[0].place_id === secret[7]);
     shift(121 * MIN); await diglings(); await open(); await page.locator('.adv-found .wc-go').click(); await page.waitForSelector('.adv-hero'); rest(); await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await pause(400);
     check('tout est découvert : départ impossible, raison affichée', /Tous les lieux sont découverts/.test(await text()) && await page.locator('.adv-go').isDisabled() && /10\/10/.test(await text())); await shots('complet');

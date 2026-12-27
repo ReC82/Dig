@@ -57,8 +57,8 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
   const running = () => page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && a.effect.target.closest && a.effect.target.closest('.dga')).length);
   // ① Inscrit SANS aucun Digling : la démonstration est là, repliée, et n'appelle jamais le serveur
   await open();
-  let st = await page.evaluate(() => ({ open: document.querySelector('.dga-demo').open, tag: document.querySelector('.dga-demo .wc-test')?.textContent, mine: document.querySelectorAll('.cr-creature').length }));
-  check('sans Digling : démonstration TEST repliée', !st.open && st.tag === 'TEST' && st.mine === 0, JSON.stringify(st));
+  let st = await page.evaluate(() => ({ open: document.querySelector('.dga-demo').open, tag: /TEST/.test(document.querySelector('.dga-demo').innerText), mine: document.querySelectorAll('.cr-creature').length }));
+  check('sans Digling : démonstration repliée, sans étiquette', !st.open && !st.tag && st.mine === 0, JSON.stringify(st));
   await page.screenshot({ path: `${SHOTS}/anim185-entree-390.png` });
   const writes = []; page.on('request', q => { if (q.method() !== 'GET') writes.push(`${q.method()} ${q.url()}`); });
   const gets = []; page.on('request', q => { if (/\/api\/creatures/.test(q.url())) gets.push(q.url()); });

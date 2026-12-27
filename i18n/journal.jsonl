@@ -1,3 +1,4 @@
 {"at":"2026-12-26T22:12:07.555Z","source":"i18n","kind":"text","lang":"it","model":"gpt-6-luna","keys":6,"accepted":6,"rejected":0,"cost_usd":0.00018,"cost_basis":"usage API × tarifs configurés","duration_ms":3213}
 {"at":"2026-12-27T15:33:02.830Z","source":"i18n","kind":"text","lang":"it","model":"gpt-6-luna","keys":4,"accepted":4,"rejected":0,"cost_usd":0.00015,"cost_basis":"usage API × tarifs configurés","duration_ms":3012}
 {"at":"2026-12-27T15:37:05.906Z","source":"i18n","kind":"text","lang":"it","model":"gpt-6-luna","keys":2,"accepted":2,"rejected":0,"cost_usd":0.00008,"cost_basis":"usage API × tarifs configurés","duration_ms":1249}
+{"at":"2026-12-27T16:15:10.549Z","source":"i18n","kind":"text","lang":"it","model":"gpt-6-luna","keys":15,"accepted":15,"rejected":0,"cost_usd":0.00039,"cost_basis":"usage API × tarifs configurés","duration_ms":5578}

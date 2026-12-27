@@ -23,7 +23,7 @@ Décisions du propriétaire du 19/12/2026 (#139, commentaires 13:20 et 13:28). R
 | # | Critère | Comment le vérifier |
 |---|---------|---------------------|
 | U1 | Action principale visible sans défilement à 320×640, 390×844 et 1280×900 | captures réelles (outil §4) |
-| U2 | Aucun débordement horizontal, aucun texte tronqué ou chevauché | captures + mesure `scrollWidth` |
+| U2 | Aucun débordement horizontal, aucun texte tronqué ou chevauché, **aucun défilement horizontal imposé** pour menus, onglets, filtres, listes et catalogues (#211 ; exceptions : carte du village, gestes de jeu) | captures + mesure `scrollWidth` de la page et de chaque conteneur en `overflow-x: auto` |
 | U3 | Aucun bloc explicatif de plus de ~2 lignes ouvert par défaut ; règles/aide derrière ⓘ, accordéon fermé ou écran dédié | captures + compteur « long(s) texte(s) » |
 | U4 | Libellés courts (bouton ≤ 3 mots en FR), quotas et compteurs compacts, 4 langues sans casse de mise en page | captures FR + au moins une langue longue (NL ou ES) |
 | U5 | Zones tactiles ≥ 44 px (ou zone de toucher élargie) pour toute action | mesure automatique |
@@ -36,13 +36,15 @@ Décisions du propriétaire du 19/12/2026 (#139, commentaires 13:20 et 13:28). R
 | U12 | Navigation : retour unique et prévisible, état conservé, bouton Retour du téléphone compris (#196 : `_backLayers()` de `main.js` ; une vraie fenêtre `role="dialog" aria-modal="true"` qui se ferme avec Échap est gérée d'office, un sous-écran ou une saisie en ligne porte `data-nav-back` sur son bouton « ← » ou « Annuler », jamais sur une action qui valide, refuse ou supprime ; aucun autre appel à `history.pushState`), pas de sous-menu supplémentaire inutile (voir #155) | parcours réel |
 | U13 | **Visuel adapté de chaque nouvel élément de jeu** (#154, 24/12/2026) : objet, matériau, consommable, œuf/créature, bâtiment, coffre, récompense, bouton de jeu spécifique — illustration IA créée et intégrée par la session (réutiliser un asset IA existant s'il représente exactement la même chose) ; pas d'emoji, glyphe ou placeholder générique comme rendu final. Pictogrammes utilitaires (fermer, retour, aide…) et libellés conservés | captures à taille réelle + section « API IA » du rapport (ou « crédits épuisés : placeholder provisoire, cible en file graphique ») |
 | U14 | **Feedback et animation contextuels** (#154, 24/12/2026) : chaque nouveau mécanisme a un retour visuel dans l'élément concerné (destruction, découverte, éclosion, construction, effet consommable, succès/état), court et soigné ; pas de toast/pop-up superflu ni de texte technique, pas de flash/vibration agressif ; vraie fenêtre volontaire pour une découverte importante (#163) ; `prefers-reduced-motion` respecté, aucun double déclenchement, aucune règle de jeu dépendante du rendu, fluidité/batterie mobile préservées (CSS/canvas/sprites, pas de vidéo) | parcours réel + capture/enregistrement + test reduced-motion |
+| U15 | **Bêta dite une seule fois** (#211) : aucun badge ou mot BÊTA / TEST / Recette ni jargon de développement dans l'écran ; un essai isolé le dit en une phrase à l'entrée (`DigModeBadge.node`), une action gratuite voisine d'une action réelle a un libellé de sens | captures + recherche des mots dans le texte visible |
+| U16 | **Économie d'espace** (#211) : pas de pavé répété ni de grande illustration sans action dans une liste ; icône seule = nom accessible et libellé de la sélection visible ; sélection indiquée autrement que par la couleur seule | captures 320 / 390 |
 
 Les P0 et urgences restent prioritaires : une correction urgente n'attend pas la recette UX complète, mais le rapport
 dit ce qui reste à reprendre.
 
 ## 3. Application
 
-- **Nouveaux écrans** : critères U1–U14 dès la première livraison.
+- **Nouveaux écrans** : critères U1–U16 dès la première livraison.
 - **Corrections en cours** : appliquées aux corrections existantes **#82 (Compagnies)** et **#137 (cartes de
   collection)** lors de leur prochaine reprise, et à la refonte de navigation **#155**.
 - **Écrans existants** : audit **progressif** (§5), corrections **groupées** par lot cohérent pour éviter que le
@@ -97,6 +99,16 @@ visible sans défilement sur les 9 écrans et les 3 formats.
 
 **Décision du propriétaire (21/12/2026, #139)** : les lots **A, B et C** sont traités **dans #155** (refonte
 navigation globale et écran Amélios), pas dans un ticket dédié ni au fil des autres tickets.
+
+### Passage 2 — 27/12/2026 (#211) : défilements horizontaux imposés
+
+| Endroit | État | Ticket |
+|---------|------|--------|
+| Choix du Digling (Aventures, Grottes) | ✅ corrigé : retour à la ligne | #211 |
+| Onglets de l'Inventaire | ✅ corrigé : retour à la ligne | #211 |
+| Rayons de la Boutique (`.shop-tabs`) | à faire | #208 |
+| Onglets du catalogue de construction (`.vil-cat-tabs`) | à faire | #212 |
+| Filtres de rareté de la Forge (`.vil-fchips`) | à faire | #202 |
 
 Passages suivants : écrans « chargés » (Amélios avancé, Inventaire, Village construit, Échanges, Compagnies,
 fiches/popups), puis NL/ES.
