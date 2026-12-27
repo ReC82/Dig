@@ -5039,6 +5039,26 @@ button.collection-week-season { font: inherit; font-size: 0.66rem; background: n
 .sb-row:hover .sb-row-name, .sb-row:focus-visible .sb-row-name { text-decoration: underline; }
 .sb-row-name { font-weight: 700; font-size: 0.8rem; }
 .sb-row-fx { font-size: 0.74rem; color: #c9c9d8; overflow-wrap: anywhere; }
+/* #176 : filtres bloc / jour du détail des bonus */
+.sb-filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 2px 0 8px; }
+.sb-filter-top { display: flex; gap: 6px; }
+.sb-select { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 6px 8px; font: inherit; font-size: 1rem; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.sb-reset { flex: 0 0 auto; min-height: 44px; padding: 6px 10px; font: inherit; font-size: 0.76rem; font-weight: 700; color: var(--gold); background: none; border: 1px solid rgba(250, 204, 21, 0.45); border-radius: 10px; cursor: pointer; }
+.sb-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.sb-day { min-width: 0; min-height: 44px; padding: 0; font: inherit; font-size: 0.78rem; font-weight: 700; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
+.sb-day.today { border-color: var(--gold); }
+.sb-day[aria-pressed="true"] { color: #1a1206; background: var(--gold); border-color: var(--gold); }
+.sb-select:focus-visible, .sb-reset:focus-visible, .sb-day:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.sb-choice::first-letter { text-transform: uppercase; }
+.sb-note { margin: 0 0 4px; font-size: 0.74rem; color: #c9c9d8; }
+.sb-table { width: 100%; margin: 4px 0 6px; border-collapse: collapse; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+.sb-table th, .sb-table td { padding: 5px 3px; text-align: right; border-bottom: 1px solid var(--border); }
+.sb-table th:first-child { text-align: left; overflow-wrap: anywhere; }
+.sb-table thead th { font-size: 0.72rem; color: #c9c9d8; }
+.sb-table thead th::first-letter { text-transform: uppercase; }
+.sb-table td { white-space: nowrap; }
+.sb-table .sb-total { font-weight: 800; color: var(--gold); }
+.sb-row-month { display: inline-block; font-weight: 400; font-size: 0.72rem; color: #c9c9d8; }
 .month-year-group { margin-top: 6px; }
 .month-year-group > summary.month-year { cursor: pointer; min-height: 36px; display: flex; align-items: center; margin: 4px 0; }
 

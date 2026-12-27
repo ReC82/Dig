@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1647/1647 textes. Absents → français. */
+/* Italian (preview) : 1665/1665 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -569,6 +569,24 @@ I18n.registerLocale("it", {
   "dup_note": "I doppioni saranno scambiabili all’apertura degli scambi; il tuo ultimo esemplare resta sempre tuo. Il bonus non si somma per esemplare.",
   "dup_note_open": "Scambia i tuoi doppioni nella scheda 🔄 Scambi; il tuo ultimo esemplare resta sempre tuo. Il bonus non si somma per esemplare.",
   "ended": "Terminato il {date}",
+  "flt_all_blocks": "Tutti i blocchi",
+  "flt_all_days": "tutti i giorni",
+  "flt_always": "Sempre",
+  "flt_block": "Scegli un blocco o una categoria",
+  "flt_cat": "{cat} (tutta la categoria)",
+  "flt_day": "Scegli un giorno della settimana",
+  "flt_effect": "Effetto",
+  "flt_empty": "Nessuno dei tuoi souvenir dà un bonus per questa scelta.",
+  "flt_fx_charge_save_pct": "Colpi senza carica",
+  "flt_fx_coins_pct": "Monete",
+  "flt_fx_damage_flat": "Danni per colpo",
+  "flt_list_day": "Legati al giorno: {day}",
+  "flt_list_exact": "Un solo blocco della categoria (non contato)",
+  "flt_preview": "Solo un’anteprima: nella tua partita non cambia nulla.",
+  "flt_reset": "Mostra tutto",
+  "flt_some_days": "Certi giorni",
+  "flt_today": "oggi",
+  "flt_total": "Totale",
   "found_on": "Trovato il {date}",
   "keep": "Gli oggetti trovati restano nella tua collezione anche dopo l’evento.",
   "load_error": "Ricordi non disponibili al momento.",

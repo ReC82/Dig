@@ -3733,6 +3733,132 @@
    "by": "claude-opus-5-5 (session #39, relu)",
    "at": "2026-11-03T13:49:23.660Z"
   },
+  "events.flt_all_blocks": {
+   "text": "Tutti i blocchi",
+   "src": "96ac5bf7bccc",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.042Z"
+  },
+  "events.flt_all_days": {
+   "text": "tutti i giorni",
+   "src": "58d344efe04a",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.125Z"
+  },
+  "events.flt_always": {
+   "text": "Sempre",
+   "src": "6098a834bc63",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.271Z"
+  },
+  "events.flt_block": {
+   "text": "Scegli un blocco o una categoria",
+   "src": "25f85b6fc13d",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.013Z"
+  },
+  "events.flt_cat": {
+   "text": "{cat} (tutta la categoria)",
+   "src": "3d94850ed604",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.077Z"
+  },
+  "events.flt_day": {
+   "text": "Scegli un giorno della settimana",
+   "src": "c6a7f608e773",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.101Z"
+  },
+  "events.flt_effect": {
+   "text": "Effetto",
+   "src": "83f387ebcf05",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.249Z"
+  },
+  "events.flt_empty": {
+   "text": "Nessuno dei tuoi souvenir dà un bonus per questa scelta.",
+   "src": "b5722352f57e",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.224Z"
+  },
+  "events.flt_fx_charge_save_pct": {
+   "text": "Colpi senza carica",
+   "src": "3b12d689b114",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.388Z"
+  },
+  "events.flt_fx_coins_pct": {
+   "text": "Monete",
+   "src": "9573520bd14d",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.365Z"
+  },
+  "events.flt_fx_damage_flat": {
+   "text": "Danni per colpo",
+   "src": "341649f75989",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.342Z"
+  },
+  "events.flt_list_day": {
+   "text": "Legati al giorno: {day}",
+   "src": "48edfb200797",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.422Z"
+  },
+  "events.flt_list_exact": {
+   "text": "Un solo blocco della categoria (non contato)",
+   "src": "1d1e2a1e65e9",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.446Z"
+  },
+  "events.flt_preview": {
+   "text": "Solo un’anteprima: nella tua partita non cambia nulla.",
+   "src": "f29d4b0d4e7d",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.201Z"
+  },
+  "events.flt_reset": {
+   "text": "Mostra tutto",
+   "src": "e5fe33c6408f",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.176Z"
+  },
+  "events.flt_some_days": {
+   "text": "Certi giorni",
+   "src": "7d0909b18832",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.296Z"
+  },
+  "events.flt_today": {
+   "text": "oggi",
+   "src": "3aae4817e14c",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.149Z"
+  },
+  "events.flt_total": {
+   "text": "Totale",
+   "src": "bba745e2169c",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.320Z"
+  },
   "events.found_on": {
    "text": "Trovato il {date}",
    "src": "b3a414b9677f",
