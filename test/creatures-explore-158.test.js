@@ -62,7 +62,9 @@ function hatchTestCreature(u) {
   }
   const { egg } = creatures.grantOwnerTestEgg({ username: 'lody', confirm: creatures.ownerTestView().nextConfirm, attempt: creatures.ownerTestView().attempts });
   creatures.incubate(u, { eggUuid: egg.uuid, requestId: rid() });
-  creatures.fuel(u, { eggUuid: egg.uuid, qty: 3, requestId: rid() });
+  const heat = creatures.playerView(u).incubators.find(b => b.type === 'incubateur').heat;   // #216 : la chaleur restante du bâtiment sert à l'œuf suivant
+  const qty = Math.min(3, heat.need, Math.floor(heat.max - heat.fuel));
+  if (qty > 0) creatures.fuel(u, { eggUuid: egg.uuid, qty, requestId: rid() });
   db.getDb().prepare("UPDATE creature_incubations SET progress_ms = 2 * 3600000 WHERE egg_uuid = ? AND status = 'active'").run(egg.uuid);
   const h = creatures.hatch(u, { eggUuid: egg.uuid, requestId: rid() });
   return h.result.creature;
