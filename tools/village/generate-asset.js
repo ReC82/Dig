@@ -317,6 +317,19 @@ PROMPTS['sanctuary-1'] = {
     'square. Fully transparent background: no ground, no grass, no terrain, no cast shadow on the ground, no smoke, no text, no ' +
     'icon, no emoji, no border, no frame.',
 };
+// #203 (demande du propriétaire du 27/12/2026 + politique #154) : Fonderie niveau 1 (emprise 2×2), autour du fourneau de la Fonte (#181).
+PROMPTS['foundry-1'] = {
+  kind: 'building', ref: 'furnace-on',
+  prompt: 'Original game asset in the exact same style as the reference image (same stylized low-poly rendering, same stones, same dark iron bands, same ' +
+    'soft daylight from the top-left). Create a small level-1 foundry BUILDING for a cozy village-builder game, compact, whose footprint reads as a ' +
+    'square that fits a square grid of 2 by 2 tiles. High top-down camera at about 65 degrees, orthographic, perfectly frontal, front side parallel to the ' +
+    'bottom edge, left-right symmetric framing, no three-quarter or isometric rotation. The furnace of the reference stands inside the building and is ' +
+    'clearly visible through a wide open front (bottom) side, with its glowing fire and molten metal pouring into the casting mould. Around it: thick ' +
+    'pale-stone walls, a dark slate-grey tiled roof with copper-orange ridge trim, one short fat stone chimney at the back, a neat stack of three shiny ' +
+    'metal ingots on the left and a small wooden crate of rusty iron ore on the right. No anvil, no hammer, no sword, no key, no egg. Centered, the ' +
+    'building fills about 90% of the square. Fully transparent background: no ground, no grass, no cast shadow on the ground, no smoke, no text, no ' +
+    'icon, no emoji, no border, no frame.',
+};
 PROMPTS['ritual-off'] = {
   kind: 'sprite',
   prompt: 'Original game asset, stylized low-poly rendering for a cozy mobile village-builder game, frontal view slightly from above: a friendly old ' +

@@ -1278,6 +1278,19 @@ function _nextParcel(scope, userId, state, st, house, stock) {
   return { ...out, version: Parcels.version(out) };
 }
 
+/**
+ * COPIE du terrain réel (#203, essai de la Fonderie) : lecture seule, sans identifiant ni règlement des travaux. null = aucun village avec maison.
+ * `taken` : cases prises par les cultures. La parcelle en travaux n'est pas encore acquise, comme pour une vraie construction.
+ */
+function landCopy(userId) {
+  const a = access(userId), st = settings();
+  if (!a || a.scope !== 'real') return null;
+  const s = _state('real', userId);
+  if (s.stage !== 'developing') return null;
+  return { parcels: s.parcels.map(p => ({ px: p.px, py: p.py, ordinal: p.ordinal })), taken: _occupied('real', userId, st).map(r => ({ x: r.x, y: r.y, w: r.w, h: r.h })),
+    buildings: s.buildings.map(b => ({ type: b.type, kind: b.kind, x: b.x, y: b.y, w: b.w, h: b.h, level: b.level })) };
+}
+
 /** Vue joueur complète. */
 function playerView(userId) {
   const a = _must(userId);
@@ -1331,6 +1344,7 @@ function playerView(userId) {
     smelting: (() => { try { return require('./smelting').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #181 : null = fonte fermée
     chestKeys: (() => { try { return require('./chestKeys').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #182 : null = clés fermées
     lithomancy: (() => { try { return require('./lithomancy').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #183 : null = sanctuaire fermé
+    foundry: (() => { try { return require('./foundry').summary(userId); } catch (_) { return null; } })(),   // #203 : essai gratuit de la Fonderie, null = fermé
     forgeTrial: (() => { try { return require('./forgeTrial').villageView(userId, a.scope, now); } catch (_) { return null; } })(),   // #180 : null hors recette de la Forge v3
     incubations: a.scope !== 'real' ? [] : (() => { try { return require('./creatures').mapIncubations(userId, now); } catch (_) { return []; } })(),   // #191 : jauges de la carte
     land: s.stage === 'none' ? { recipe: st.landRecipe, check: _cmp(st.landRecipe, have) } : null,
@@ -1797,7 +1811,7 @@ function adminView() {
 module.exports = {
   effectsAt, KEY, KINDS, STATUSES, LEVEL_MODES, LEVEL_EFFECTS, DEFAULT_SETTINGS, DEFAULT_CATALOG, DEFAULT_LEVELS, OWNER_DECISIONS, VillageError,
   FORGE_TRACKS, FORGE_SLOTS, PROPOSED_PARCEL_FRAGMENTS, PROPOSED_PARCEL_COINS, nextParcelRecipe, forgeTracks, forgeRecipeSets, applyForgeRecipeSet,
-  init, applyOwnerDecisions, applyParcelWorks, PARCEL_WORKS_DECISION, PARCEL_COSTS_DECISION, registerKindGate, registerTestKind, registerOccupancy, settings, catalog, updateSettings, saveCatalogItem, access, playerView,
+  init, applyOwnerDecisions, applyParcelWorks, PARCEL_WORKS_DECISION, PARCEL_COSTS_DECISION, registerKindGate, registerTestKind, registerOccupancy, settings, catalog, updateSettings, saveCatalogItem, access, playerView, landCopy,
   availability, buildingActive, buyLand, buyParcel, build, move, upgrade, forgeUpgrade, forgeBonuses, forgeOwnedMax, levels, saveLevels, stats, adminView, parcelSeed, _setNow,
   operate: _op, pay: _pay, checkRecipe: _checkRecipe,   // #169 : opérations des ateliers (même transaction, même journal)
 };

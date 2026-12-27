@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-27-essai-fonderie",
+  "ticket": 203,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🔥",
+  "link": "village",
+  "audience": "registered",
+  "image": "/assets/village/v1/furnace-on-256.webp",
+  "titles": {
+    "fr": "Essaie la Fonderie, un bâtiment rien que pour tes lingots",
+    "en": "Try the Foundry, a building just for your ingots",
+    "nl": "Probeer de Gieterij, een gebouw alleen voor je staven",
+    "es": "Prueba el taller de fundición, un edificio solo para tus lingotes"
+  },
+  "summaries": {
+    "fr": "Village → Construire → Artisanat : choisis où poser une Fonderie sur une copie de ton village, puis fonds des minerais d'essai. C'est un essai gratuit : rien n'est dépensé ni gagné, et ta vraie fonte reste dans ta Forge.",
+    "en": "Village → Build → Crafting: choose where to place a Foundry on a copy of your village, then smelt trial ore. It's a free trial: nothing is spent or earned, and your real smelting stays in your Forge.",
+    "nl": "Dorp → Bouwen → Ambacht: kies waar je een Gieterij plaatst op een kopie van je dorp en smelt daarna proeferts. Het is gratis uitproberen: er wordt niets verbruikt of verdiend en je echte smeltoven blijft in je Smederij.",
+    "es": "Aldea → Construir → Artesanía: elige dónde colocar un taller de fundición en una copia de tu aldea y funde mineral de prueba. Es una prueba gratuita: no se gasta ni se gana nada, y tu fundición real sigue en tu Forja."
+  }
+}

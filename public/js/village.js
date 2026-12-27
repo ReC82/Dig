@@ -692,6 +692,7 @@ const DigVillage = (() => {
       if (!ok) box.appendChild(el('p', 'vil-muted', tr('missing_hint')));
     }
     box.appendChild(el('p', 'vil-muted', tr('coins_note')));
+    if (_foundry() && !_confirm) box.appendChild(_foundryBtn('vil-btn-wide', 'try_it'));   // #203 : essai possible sans village
     _root.appendChild(box);
   }
 
@@ -845,6 +846,19 @@ const DigVillage = (() => {
     foot.append(st, go); li.appendChild(foot);
     return li;
   }
+  // ── Essai gratuit de la Fonderie (#203) : rien de constructible ici, l'écran DigFoundry travaille sur une copie ──
+  const _foundry = () => (typeof DigFoundry !== 'undefined' && _data && _data.foundry) || null;
+  const _foundryOpen = () => DigFoundry.open(async () => { if (_opened && await _load()) render(); });
+  const _foundryBtn = (cls, label) => btn(DigFoundry.tr(label || (_foundry().started ? 'resume' : 'try')), `vil-btn ${cls} vil-foundry-go`, _foundryOpen);
+  function _foundryCard() {
+    const f = _foundry(); if (!f) return null;
+    const li = el('li', 'vil-cat-item vil-foundry'), head = el('div', 'vil-cat-head'), info = el('div', 'vil-cat-info'), name = el('strong', null, `${DigFoundry.tr('title')} `), foot = el('div', 'vil-cat-foot');
+    li.dataset.type = 'foundry-trial';
+    name.appendChild(el('span', 'vil-cat-size', `· ${f.w}×${f.h}`));
+    info.append(name, el('span', 'vil-desc', DigFoundry.tr('card'))); head.append(_catArt({ id: 'foundry', kind: 'foundry', icon: '🔥' }), info);
+    foot.append(el('p', 'vil-cat-why', DigFoundry.tr('free')), _foundryBtn('vil-btn-primary vil-cat-go')); li.append(head, foot);
+    return li;
+  }
   /** Plus de place : montre la parcelle suivante sur la carte (coût, travaux en cours ou niveau de maison) — rien n'est acheté. */
   const _growAt = () => _data.parcelWork || (_data.buyable || [])[0] || (_data.lockedParcels || [])[0] || null;
   function _goGrow() { const p = _growAt(); _sel = p ? { kind: 'parcel', px: p.px, py: p.py } : null; _msg = null; render(); _fitOwned(); }
@@ -876,6 +890,7 @@ const DigVillage = (() => {
     if (tab === 'crops' && _data.crops) page.appendChild(btn(`🌱 ${tr('cr_title')}`, 'vil-btn vil-btn-wide vil-cat-crops', () => { _sel = { kind: 'crops' }; _msg = null; render(); }));
     let focused = null;
     for (const c of items) { const li = _catCard(c); if (_sel.focus === c.id) { li.classList.add('is-focus'); focused = li; } list.appendChild(li); }
+    if (tab === 'craft') { const li = _foundryCard(); if (li) list.appendChild(li); }   // #203 : après les vrais bâtiments
     page.appendChild(list); _sheet.append(nav, page);
     page.scrollTop = _catScroll.tab === tab ? _catScroll.top : 0;   // le nouveau rendu (stock, chantier fini) ne fait pas remonter la liste
     page.addEventListener('scroll', () => { _catScroll = { tab, top: page.scrollTop }; }, { passive: true });
@@ -2162,6 +2177,7 @@ const DigVillage = (() => {
     const foot = el('div', 'vil-row vil-scr-foot');
     if (_inSmelt()) {   // la Fonte n'est pas un bâtiment : ni déplacement ni date
       foot.appendChild(btn(tr('fg_village'), 'vil-btn', () => _closeScreen()));
+      if (_foundry()) foot.appendChild(_foundryBtn('', 'try_it'));   // #203
       scr.appendChild(foot); scr.scrollTop = keepScroll; return;
     }
     foot.appendChild(btn(tr('scr_move'), 'vil-btn', () => { _closeScreen(false); _startMove(b); }));
