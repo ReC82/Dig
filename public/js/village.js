@@ -19,7 +19,7 @@ const DigVillage = (() => {
 
   const TXT = {
     fr: {
-      inc_run: '{n} : incubation {p} %', inc_wait: '{n} : {p} %, ton œuf a besoin de toi', inc_ready: '{n} : œuf prêt à éclore',
+      inc_run: '{n} : incubation {p} %', inc_wait: '{n} : {p} %, ton œuf a besoin de toi', inc_ready: '{n} : œuf prêt à éclore', inc_eggs: '{n} œufs', inc_slots: '{n} œufs en même temps',
       nav: 'Village', title: '🏡 Mon village', back: 'Retour', loading: 'Chargement…', load_err: 'Impossible de charger ton village.', retry: 'Réessayer',
       sandbox: 'Avant-première : village de TEST (stock de test ; aucune pièce, gemme ni fragment n\'est débité).',
       acq_title: 'Ton futur terrain', acq_intro: 'Achète ton premier terrain pour fonder ton village. Il est à toi pour toujours, d\'une saison à l\'autre.',
@@ -88,7 +88,7 @@ const DigVillage = (() => {
       ky_need: '🔒 Atelier niveau {n}', ky_tier_eff: 'ouvre : {k}', ky_smelt: '🔥 Fondre des lingots', e_key_locked: 'Améliore ton atelier pour cette clé. Rien n\'a été débité.', ky_opens: 'Ouvre : {chest}', ky_owned: 'Tu en as {n}', ky_go: '🗝️ Fabriquer ×{n}', ky_confirm: 'Fabriquer {n} × {item} pour {cost} ? Durée : {t}.', ky_works: 'Fabrication : {t}', ky_ready: 'Clés prêtes !', ky_collect: 'Récupérer ×{n}', ky_paused: 'Cette clé est en pause.', ky_pick: 'Choisis quoi fabriquer', ky_help_txt: 'Quand un coffre apparaît dans la mine, touche le bouton clé à côté du bloc : sa clé l\'ouvre d\'un coup. Le contenu est celui que tu aurais eu en le cassant. Un coffre ouvert avec une clé ne compte pas pour le classement et ne donne pas d\'œuf. Améliore l\'atelier pour débloquer les autres clés. Un lot à la fois, {m} clés de chaque type au plus. Tes clés restent à toi d\'une saison à l\'autre.', ky_test: 'Essai gratuit : ingrédients et clés de test, coffre non ouvert pour de vrai', ky_off: 'L\'atelier ouvrira bientôt.', e_key_busy: 'L\'atelier travaille déjà. Rien n\'a été débité.', e_key_empty: 'Ce lot a déjà été récupéré.', e_key_wait: 'Les clés ne sont pas encore prêtes.', e_key_full: 'Tu as déjà le maximum de clés de ce type. Rien n\'a été débité.', e_craft_required: 'Construis d\'abord ton Atelier d\'artisanat.',
     },
     en: {
-      inc_run: '{n}: incubation {p}%', inc_wait: '{n}: {p}%, your egg needs you', inc_ready: '{n}: egg ready to hatch',
+      inc_run: '{n}: incubation {p}%', inc_wait: '{n}: {p}%, your egg needs you', inc_ready: '{n}: egg ready to hatch', inc_eggs: '{n} eggs', inc_slots: '{n} eggs at once',
       nav: 'Village', title: '🏡 My village', back: 'Back', loading: 'Loading…', load_err: 'Couldn\'t load your village.', retry: 'Try again',
       sandbox: 'Preview: TEST village (test stock; no coins, gems or fragments are spent).',
       acq_title: 'Your future land', acq_intro: 'Buy your first plot of land to found your village. It\'s yours forever, from one season to the next.',
@@ -157,7 +157,7 @@ const DigVillage = (() => {
       ky_need: '🔒 Workshop level {n}', ky_tier_eff: 'unlocks: {k}', ky_smelt: '🔥 Smelt ingots', e_key_locked: 'Upgrade your workshop for this key. Nothing was charged.', ky_opens: 'Opens: {chest}', ky_owned: 'You have {n}', ky_go: '🗝️ Craft ×{n}', ky_confirm: 'Craft {n} × {item} for {cost}? Time: {t}.', ky_works: 'Crafting: {t}', ky_ready: 'Keys ready!', ky_collect: 'Collect ×{n}', ky_paused: 'This key is paused.', ky_pick: 'Choose what to craft', ky_help_txt: 'When a chest appears in the mine, tap the key button next to the block: its key opens it in one go. You get exactly what breaking it would have given you. A chest opened with a key doesn\'t count for the ranking and gives no egg. Upgrade the workshop to unlock the other keys. One batch at a time, up to {m} keys of each type. Your keys stay yours from season to season.', ky_test: 'Free trial: test ingredients and keys, chest not really opened', ky_off: 'The workshop will open soon.', e_key_busy: 'The workshop is already busy. Nothing was charged.', e_key_empty: 'This batch has already been collected.', e_key_wait: 'The keys aren\'t ready yet.', e_key_full: 'You already have the maximum number of these keys. Nothing was charged.', e_craft_required: 'Build your Craft workshop first.',
     },
     nl: {
-      inc_run: '{n}: broeden {p}%', inc_wait: '{n}: {p}%, je ei heeft je nodig', inc_ready: '{n}: ei klaar om uit te komen',
+      inc_run: '{n}: broeden {p}%', inc_wait: '{n}: {p}%, je ei heeft je nodig', inc_ready: '{n}: ei klaar om uit te komen', inc_eggs: '{n} eieren', inc_slots: '{n} eieren tegelijk',
       nav: 'Dorp', title: '🏡 Mijn dorp', back: 'Terug', loading: 'Laden…', load_err: 'Je dorp kon niet geladen worden.', retry: 'Opnieuw proberen',
       sandbox: 'Voorproefje: TEST-dorp (testvoorraad; er worden geen munten, edelstenen of fragmenten uitgegeven).',
       acq_title: 'Je toekomstige grond', acq_intro: 'Koop je eerste stuk grond om je dorp te stichten. Het blijft voor altijd van jou, van seizoen tot seizoen.',
@@ -226,7 +226,7 @@ const DigVillage = (() => {
       ky_need: '🔒 Werkplaats niveau {n}', ky_tier_eff: 'ontgrendelt: {k}', ky_smelt: '🔥 Staven smelten', e_key_locked: 'Verbeter je werkplaats voor deze sleutel. Er is niets aangerekend.', ky_opens: 'Opent: {chest}', ky_owned: 'Je hebt er {n}', ky_go: '🗝️ Maak ×{n}', ky_confirm: '{n} × {item} maken voor {cost}? Duur: {t}.', ky_works: 'Aan het maken: {t}', ky_ready: 'Sleutels klaar!', ky_collect: 'Ophalen ×{n}', ky_paused: 'Deze sleutel is gepauzeerd.', ky_pick: 'Kies wat je maakt', ky_help_txt: 'Verschijnt er een kist in de mijn, tik dan op de sleutelknop naast het blok: haar sleutel opent ze in één keer. Je krijgt precies wat je ook door breken had gekregen. Een kist die je met een sleutel opent, telt niet mee voor de ranglijst en geeft geen ei. Verbeter de werkplaats om de andere sleutels te ontgrendelen. Eén lading tegelijk, hoogstens {m} sleutels van elk type. Je sleutels blijven van jou, seizoen na seizoen.', ky_test: 'Gratis proef: testingrediënten en -sleutels, kist gaat niet echt open', ky_off: 'De werkplaats opent binnenkort.', e_key_busy: 'De werkplaats is al bezig. Er is niets aangerekend.', e_key_empty: 'Deze partij is al opgehaald.', e_key_wait: 'De sleutels zijn nog niet klaar.', e_key_full: 'Je hebt al het maximum van deze sleutels. Er is niets aangerekend.', e_craft_required: 'Bouw eerst je Ambachtswerkplaats.',
     },
     es: {
-      inc_run: '{n}: incubación {p} %', inc_wait: '{n}: {p} %, tu huevo te necesita', inc_ready: '{n}: huevo listo para eclosionar',
+      inc_run: '{n}: incubación {p} %', inc_wait: '{n}: {p} %, tu huevo te necesita', inc_ready: '{n}: huevo listo para eclosionar', inc_eggs: '{n} huevos', inc_slots: '{n} huevos a la vez',
       nav: 'Aldea', title: '🏡 Mi aldea', back: 'Volver', loading: 'Cargando…', load_err: 'No se pudo cargar tu aldea.', retry: 'Reintentar',
       sandbox: 'Avance: aldea de PRUEBA (stock de prueba; no se gastan monedas, gemas ni fragmentos).',
       acq_title: 'Tu futuro terreno', acq_intro: 'Compra tu primer terreno para fundar tu aldea. Es tuyo para siempre, de una temporada a otra.',
@@ -721,7 +721,7 @@ const DigVillage = (() => {
       for (const b of _data.buildings) {   // #191 : même information que les jauges du canevas, pour les lecteurs d'écran
         const st = _incOf(b); if (st.state === 'empty') continue;
         const c = _cat(b.type);
-        over.appendChild(el('p', 'sr-only vil-inc-sr', tr(`inc_${st.state}`, { n: c ? loc(c.names) : b.type, p: Math.floor(st.progress * 100) })));
+        over.appendChild(el('p', 'sr-only vil-inc-sr', tr(`inc_${st.state}`, { n: c ? loc(c.names) : b.type, p: Math.floor(st.progress * 100) }) + (st.count > 1 ? ` (${tr('inc_eggs', { n: st.count })})` : '')));
       }
       if (_pw()) over.appendChild(el('p', 'sr-only vil-pw-sr', `${tr('pw_title')} : ${Math.floor(_pwState(_pw()).progress * 100)} %`));
     }
@@ -1111,11 +1111,11 @@ const DigVillage = (() => {
   const INC_TICK = 2000, INC_RESYNC = 120_000, INC_MIN_GAP = 15_000;
   let _incTimer = 0, _incSigLast = '', _incAsked = 0;
   function _incOf(b) {
-    if (!G || !_data || b.kind !== 'incubator') return { state: 'empty', progress: 0, due: false };
-    return G.incState((_data.incubations || []).find(i => i.buildingId === b.id), Date.now() - _data._incAt);
+    if (!G || !_data || b.kind !== 'incubator') return { state: 'empty', progress: 0, due: false, count: 0 };
+    return G.incGroup((_data.incubations || []).filter(i => i.buildingId === b.id), Date.now() - _data._incAt);
   }
   const _incAll = () => (_data && _data.buildings || []).map(_incOf).filter(s => s.state !== 'empty');
-  const _incSig = () => _incAll().map(s => `${s.state}:${Math.floor(s.progress * 100)}`).join();
+  const _incSig = () => _incAll().map(s => `${s.state}:${s.count}:${Math.floor(s.progress * 100)}`).join();
   function _incStop() { if (_incTimer) { clearInterval(_incTimer); _incTimer = 0; } }
   /** Au retour de l'écran de l'incubateur : ses données (caresse, charbon, éclosion) remplacent celles de la carte si plus fraîches. */
   function _incAdopt() {
@@ -1428,6 +1428,7 @@ const DigVillage = (() => {
   function _effText(kind, eff) {
     if (!eff) return '';
     if (kind === 'house' && Number.isFinite(eff.maxRing)) return tr('eff_ring');
+    if (kind === 'incubator' && Number.isFinite(eff.slots)) return tr('inc_slots', { n: eff.slots });   // #216
     if (kind === 'sanctuary' && Number.isFinite(eff.tier)) return tr('li_tier_eff', { r: _rarPl(eff.tier) });
     if (kind === 'crafting' && Number.isFinite(eff.tier)) {   // #182 : la clé ouverte par ce niveau
       const k = _data.chestKeys && _data.chestKeys.items.find(i => i.tier === eff.tier);
@@ -1961,8 +1962,8 @@ const DigVillage = (() => {
   let _incBox = null;
   _screens.incubator = (box, b) => {
     if (typeof DigCreatures === 'undefined' || !DigCreatures.mountIncubator) { box.appendChild(el('p', 'vil-muted', tr('scr_no_effect'))); return; }
-    if (_incBox && _incBox.dataset.bid === String(b.id)) { box.appendChild(_incBox); return; }
-    _incBox = el('div', 'vil-incubator'); _incBox.dataset.bid = String(b.id);
+    if (_incBox && _incBox.dataset.bid === String(b.id) && _incBox.dataset.lv === String(b.level)) { box.appendChild(_incBox); return; }
+    _incBox = el('div', 'vil-incubator'); _incBox.dataset.bid = String(b.id); _incBox.dataset.lv = String(b.level);   // #216 : niveau gagné → emplacement affiché
     box.appendChild(_incBox);
     DigCreatures.mountIncubator(_incBox, { buildingId: b.id });
   };

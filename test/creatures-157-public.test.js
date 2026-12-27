@@ -100,13 +100,13 @@ test('décision unique : OFF posé par décision → public ; jamais rejouée ; 
 test('paramètres normaux par espèce (réels) ; bac à sable et recette inchangés ; réglage de l\'espèce borné', () => {
   const s = creatures.settings().incubation;
   assert.deepStrictEqual([creatures.speciesIncubation('mousselin').durationHours, creatures.speciesIncubation('taupyre').durationHours,
-    creatures.speciesIncubation('opalisse').durationHours, creatures.speciesIncubation('lithor').durationHours], [48, 120, 72, 168]);
+    creatures.speciesIncubation('opalisse').durationHours, creatures.speciesIncubation('lithor').durationHours], [24, 24, 24, 24]);
   assert.strictEqual(creatures.speciesIncubation('inconnue').durationHours, s.durationHours, 'repli sur les réglages communs');
   err(() => creatures.saveSpecies('mousselin', { incubation: { durationHours: 0, fuelPerHour: 1, reserveMax: 24, careIntervalHours: 24, careExpired: 'pause', slowPct: 0 } }, { actor: 't' }), 'bad_incubation');
   err(() => creatures.saveSpecies('mousselin', { incubation: { durationHours: 48, fuelPerHour: 1, reserveMax: 24, careIntervalHours: 24, careExpired: 'x', slowPct: 0 } }, { actor: 't' }), 'bad_incubation');
-  creatures.saveSpecies('taupyre', { incubation: { durationHours: 100, fuelPerHour: 1, reserveMax: 48, careIntervalHours: 24, careExpired: 'pause', slowPct: 0 } }, { actor: 't' });
-  assert.strictEqual(creatures.speciesIncubation('taupyre').durationHours, 100);
-  creatures.saveSpecies('taupyre', { incubation: { durationHours: 120, fuelPerHour: 1, reserveMax: 48, careIntervalHours: 24, careExpired: 'pause', slowPct: 0 } }, { actor: 't' });
+  creatures.saveSpecies('taupyre', { incubation: { durationHours: 36, fuelPerHour: 1, reserveMax: 48, careIntervalHours: 24, careExpired: 'pause', slowPct: 0 } }, { actor: 't' });
+  assert.strictEqual(creatures.speciesIncubation('taupyre').durationHours, 36);
+  creatures.saveSpecies('taupyre', { incubation: { durationHours: 24, fuelPerHour: 1, reserveMax: 24, careIntervalHours: 24, careExpired: 'pause', slowPct: 0 } }, { actor: 't' });
   // Œuf de recette (compte propriétaire) : toujours les réglages de RECETTE, pas ceux de l'espèce
   creatures.grantOwnerTestEgg({ username: 'lody', confirm: 'GO' }, { actor: 't' });
   const t = creatures.playerView(owner).eggs.find(e => e.test);
@@ -114,6 +114,7 @@ test('paramètres normaux par espèce (réels) ; bac à sable et recette inchang
 });
 
 test('parcours public complet d\'un œuf déjà possédé : placement, froid, charbon réel, caresse, pause, hors ligne, éclosion, fiche persistante', () => {
+  creatures.saveSpecies('mousselin', { incubation: { durationHours: 48, fuelPerHour: 1, reserveMax: 24, careIntervalHours: 24, careExpired: 'pause', slowPct: 0 } }, { actor: 't' });   // plafond exceptionnel (#216) : pause et reprise observées sur deux jours
   const u = withSave(newUser());
   const egg = starterEgg(u);
   let v = creatures.playerView(u);
@@ -170,6 +171,7 @@ test('parcours public complet d\'un œuf déjà possédé : placement, froid, ch
   assert.ok(!v.eggs.some(x => x.uuid === egg.uuid));
   // Exploration publique toujours fermée pour une créature non-recette
   assert.strictEqual(c.exploration ?? null, null);
+  creatures.saveSpecies('mousselin', { incubation: { durationHours: 24, fuelPerHour: 1, reserveMax: 24, careIntervalHours: 24, careExpired: 'pause', slowPct: 0 } }, { actor: 't' });
 });
 
 test('le changement d\'un réglage d\'espèce n\'altère pas une incubation en cours (paramètres figés)', () => {
@@ -178,6 +180,6 @@ test('le changement d\'un réglage d\'espèce n\'altère pas une incubation en c
   const egg = starterEgg(u);
   creatures.incubate(u, { eggUuid: egg.uuid, requestId: rid() });
   creatures.saveSpecies('mousselin', { incubation: { durationHours: 10, fuelPerHour: 1, reserveMax: 24, careIntervalHours: 24, careExpired: 'pause', slowPct: 0 } }, { actor: 't' });
-  assert.strictEqual(eggView(u, egg.uuid).incubation.durationMs, 48 * H);
-  creatures.saveSpecies('mousselin', { incubation: { durationHours: 48, fuelPerHour: 1, reserveMax: 24, careIntervalHours: 24, careExpired: 'pause', slowPct: 0 } }, { actor: 't' });
+  assert.strictEqual(eggView(u, egg.uuid).incubation.durationMs, 24 * H);
+  creatures.saveSpecies('mousselin', { incubation: { durationHours: 24, fuelPerHour: 1, reserveMax: 24, careIntervalHours: 24, careExpired: 'pause', slowPct: 0 } }, { actor: 't' });
 });

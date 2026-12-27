@@ -54,8 +54,11 @@ const H = 3_600_000;
   await page.evaluate(async () => { GameState.coinsCents = 2_000_000_000; GameState.relicFragments = 50; renderStats(); Save.save(); await _syncToCloud(); });
   for (const it of ['pierre', 'gres', 'charbon', 'granite', 'minerai_fer', 'quartz', 'obsidienne'])
     db.prepare("INSERT INTO inventory_stock (user_id, item, qty, updated_at) VALUES (?, ?, 5000, datetime('now')) ON CONFLICT(user_id, item) DO UPDATE SET qty = 5000").run(uid, it);
-  for (const [p, b] of [['/api/village/land', {}], ['/api/village/build', { type: 'maison', x: 12, y: 12 }], ['/api/village/parcel', { px: 4, py: 3 }],
-    ['/api/village/build', { type: 'incubateur', x: 16, y: 12 }], ['/api/village/parcel', { px: 2, py: 3 }], ['/api/village/build', { type: 'incubateur_evenement', x: 10, y: 12 }]]) {
+  for (const [p, b] of [['/api/village/land', {}], ['/api/village/build', { type: 'maison', x: 12, y: 12 }], 
+    ['/api/village/build', { type: 'incubateur', x: 16, y: 12 }], ['/api/village/build', { type: 'incubateur_evenement', x: 10, y: 12 }]]) {
+    // Extensions posées directement : leur coût (ressources fabriquées, #199) n'est pas l'objet du parcours
+    const px = { incubateur: 4, incubateur_evenement: 2 }[b.type];
+    if (px) db.prepare("INSERT INTO village_parcels (scope, user_id, px, py, ordinal) VALUES ('real', ?, ?, 3, ?)").run(uid, px, px === 4 ? 1 : 2);
     const r = await page.evaluate(async ([p, b]) => { const r = await _villagePay(p, b); return { ok: r && r.ok, d: r && r.data && r.data.code }; }, [p, { ...b, requestId: rid() }]);
     if (!r.ok) check(`préparation ${p} ${b.type || ''}`, false, JSON.stringify(r));
   }

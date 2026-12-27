@@ -197,8 +197,18 @@ const VillageGrid = (() => {
     const wait = p < 1 && waitAt(ms);   // fin prévue atteinte avant la pause : au chaud jusqu'à la réponse du serveur
     return { state: wait ? 'wait' : 'run', progress: Math.max(0, Math.min(0.99, p)), due: p >= 1 || wait !== waitAt(0) };
   }
+  /**
+   * Incubateur à plusieurs œufs (#216) : un œuf prêt prime (à faire éclore), puis un œuf qui attend un geste, sinon en cours. Jauge =
+   * l'œuf le plus avancé de cet état ; `count` œufs en incubation, `ready` prêts.
+   */
+  function incGroup(list, elapsed = 0) {
+    const all = (list || []).map(i => incState(i, elapsed)), ready = all.filter(s => s.state === 'ready').length;
+    if (!all.length) return { ...incState(null), count: 0, ready };
+    const state = ready ? 'ready' : all.some(s => s.state === 'wait') ? 'wait' : 'run';
+    return { state, progress: Math.max(...all.filter(s => s.state === state).map(s => s.progress)), due: all.some(s => s.due), count: all.length, ready };
+  }
 
-  return { incState, wellState, parcelRect, parcelFree, checkBuild, cropState, firstParcel, worldTiles, pkey, parcelOfTile, ownedSet, adjacentParcels, originOf, ringOf, splitByRing, isAdjacent, overlaps, checkPlacement, firstFreeSpot, scaleRecipe, compare };
+  return { incState, incGroup, wellState, parcelRect, parcelFree, checkBuild, cropState, firstParcel, worldTiles, pkey, parcelOfTile, ownedSet, adjacentParcels, originOf, ringOf, splitByRing, isAdjacent, overlaps, checkPlacement, firstFreeSpot, scaleRecipe, compare };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = VillageGrid;

@@ -69,7 +69,7 @@ test.before(() => {
 test('initialisation idempotente : réglages provisoires, drop réel OFF, édition fondatrice en brouillon, incubateur « bientôt »', () => {
   creatures.init();
   const s = creatures.settings();
-  assert.deepStrictEqual([s.drop.enabled, s.drop.chancePerMillion, s.incubation.durationHours, s.incubation.careIntervalHours, s.incubation.fuelItem], [false, 0, 168, 48, 'charbon']);
+  assert.deepStrictEqual([s.drop.enabled, s.drop.chancePerMillion, s.incubation.durationHours, s.incubation.careIntervalHours, s.incubation.fuelItem], [false, 0, 24, 48, 'charbon']);
   const e = creatures.editions().find(x => x.id === 'fondatrice');
   // Proposition du propriétaire du 17/12 16:27–16:28 : Lithor, 20 = 10 minage / 4 classement / 3 VIP / 3 événement, dès 250 m
   assert.deepStrictEqual([e.status, e.cap, e.issued, e.speciesId, e.minDepth], ['draft', 20, 0, 'lithor', 250]);
@@ -313,8 +313,9 @@ test('incubation réelle : incubateur du village obligatoire (porte), charbon de
   const bld = village.build(u, { type: 'incubateur', x: 16, y: 12, requestId: rid() }).result.building;
   const inc = creatures.incubate(u, { eggUuid: egg.uuid, requestId: rid() });
   assert.strictEqual(inc.result.incubatorId, bld.id);
+  // Cycle long d'avant #216 (7 j, réserve 72) : la mécanique chaleur/soin/ralenti reste vérifiée sur la durée
+  db.getDb().prepare("UPDATE creature_incubations SET params = json_set(params, '$.durationMs', ?, '$.reserveMax', 72) WHERE egg_uuid = ?").run(168 * H, egg.uuid);
   const other = creatures.mintEgg({ scope: 'real', userId: u, editionId: 'fondatrice', channel: 'ranking' });
-  err(() => creatures.incubate(u, { eggUuid: other.uuid, requestId: rid() }), 'incubator_busy');
   err(() => creatures.incubate(u, { eggUuid: egg.uuid, requestId: rid() }), 'bad_state');
   // Un autre joueur ne touche pas cet œuf
   const intruder = player();
@@ -391,10 +392,9 @@ test('sexe équilibré par espèce, même pour de petites populations', () => {
   for (let i = 0; i < 6; i++) {
     const { egg } = creatures.grantTestEgg({ user: String(u), fuel: 1000 });
     creatures.incubate(u, { eggUuid: egg.uuid, requestId: rid() });
-    creatures.fuel(u, { eggUuid: egg.uuid, qty: 72, requestId: rid() });
-    shift(egg.uuid, 30 * 60_000);   // 30 min réelles × 10 000 : bien plus que 7 jours… mais caresse 48 h/10 000 ≈ 17 s → ralenti
+    shift(egg.uuid, 30 * 60_000);   // 30 min réelles × 10 000, au froid ou au ralenti (caresse 48 h/10 000 ≈ 17 s)
     for (let j = 0; j < 8 && !creatures.playerView(u).eggs.find(e => e.uuid === egg.uuid).incubation.ready; j++) {
-      const room = Math.floor(72 - creatures.playerView(u).eggs.find(e => e.uuid === egg.uuid).incubation.fuel);
+      const room = Math.floor(24 - creatures.playerView(u).eggs.find(e => e.uuid === egg.uuid).incubation.fuel);
       if (room > 0) creatures.fuel(u, { eggUuid: egg.uuid, qty: room, requestId: rid() });
       creatures.care(u, { eggUuid: egg.uuid, requestId: rid() });
       shift(egg.uuid, 15_000);
@@ -416,7 +416,7 @@ test('bac à sable : œuf synthétique réservé aux comptes listés, aucun quot
   assert.deepStrictEqual([egg.scope, egg.synthetic, egg.channel], ['sandbox', true, 'admin']);
   assert.strictEqual(creatures.editions().find(x => x.id === 'fondatrice').issued, before, 'quota réel intact');
   const v = creatures.playerView(u);
-  assert.deepStrictEqual([v.sandbox, v.incubators, v.fuelStock, v.rules.timeScale], [true, [{ id: 0, test: true, busy: false }], 10, 24]);
+  assert.deepStrictEqual([v.sandbox, v.incubators.map(({ id, test, busy, used, capacity }) => ({ id, test, busy, used, capacity })), v.fuelStock, v.rules.timeScale], [true, [{ id: 0, test: true, busy: false, used: 0, capacity: 2 }], 10, 24]);
   const c0 = realStock(u, 'charbon');
   creatures.incubate(u, { eggUuid: egg.uuid, requestId: rid() });
   creatures.fuel(u, { eggUuid: egg.uuid, qty: 10, requestId: rid() });
@@ -518,7 +518,7 @@ test('HTTP : accès, recette synthétique, éclosions concurrentes (une seule cr
     assert.deepStrictEqual([r.status, r.body.code], [400, 'bad_request_id']);
     r = await p('POST', '/api/creatures/incubate', { eggUuid: uuid, requestId: rid() });
     assert.strictEqual(r.status, 200, JSON.stringify(r.body));
-    r = await p('POST', '/api/creatures/fuel', { eggUuid: uuid, qty: 72, requestId: rid() });
+    r = await p('POST', '/api/creatures/fuel', { eggUuid: uuid, qty: 24, requestId: rid() });
     assert.deepStrictEqual([r.status, r.body.creatures.eggs[0].incubation.heating], [200, true], JSON.stringify(r.body));
     // 7 jours de jeu = 60,5 s réelles à × 10 000 : on recule l'horloge d'une minute et demie
     raw = new Database(dbFile);

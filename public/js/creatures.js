@@ -34,7 +34,7 @@ const DigCreatures = (() => {
       hunt: 'Sous {d} m, un bloc de {m} cassé à la main peut cacher un œuf fossilisé de l\'{e} : encore {r} / {c} à découvrir, 1 par joueur. Ni l\'Auto-Dig, ni les bombes, ni les runes ne comptent.',
       no_creatures: 'Aucun {DIGLING} pour l\'instant. Fais éclore un œuf dans ton incubateur.',
       st_stored: 'Conservé dans ton inventaire', incubate: '🪺 Mettre en incubation', need_incubator: 'Construis d\'abord un incubateur dans 🏡 Mon village (après la maison).',
-      incubator_busy: 'Ton incubateur est occupé par un autre œuf.',
+      incubator_busy: 'Tous les emplacements de ton incubateur sont occupés.',
       warm: '🔥 Au chaud', cold: '🥶 Froid : ajoute du charbon', slowed: '😴 Ralenti ({p} %) : caresse-le !', paused: '⏸️ En pause : caresse-le !', ready: '🐣 Prêt à éclore !',
       progress: 'Incubation : {p} %', fuel: 'Charbon : {f} / {m}', fuel_left: '≈ {t} de chaleur', care_last: 'Dernière caresse : il y a {t}', care_due: 'Prochaine caresse avant : {d}',
       care_late: 'Caresse en retard depuis {t}', eta: 'Éclosion estimée (au chaud et caressé) : dans {t}',
@@ -49,11 +49,11 @@ const DigCreatures = (() => {
       disc_title: 'Œuf fossilisé découvert !', disc_story: 'Une forme ovale et lourde, fissurée d\'ambre, s\'est détachée de la roche. Quelque chose dort à l\'intérieur depuis des millénaires…',
       disc_note: 'Il est rangé dans Collection → 🎒 Inventaire → 🥚 Objets spéciaux. Son numéro est unique et le restera.', disc_edition: '{e} · n° {n} / {c}',
       incubation_soon: 'Garde-le précieusement : l\'incubation arrive bientôt.',
-      e_incubation_closed: 'L\'incubation des œufs ouvre bientôt.', e_no_incubator: 'Construis d\'abord un incubateur dans ton village.', e_incubator_busy: 'Ton incubateur est déjà occupé.',
+      e_incubation_closed: 'L\'incubation des œufs ouvre bientôt.', e_no_incubator: 'Construis d\'abord un incubateur dans ton village.', e_incubator_busy: 'Tous les emplacements de ton incubateur sont occupés.',
       i_title: 'Incubateur', i_empty: 'Aucun œuf à incuber pour l\'instant.', i_public_soon: '🔒 L\'incubation des œufs ouvre bientôt : garde tes œufs, ils ne craignent rien.', i_dur: '⏳ Éclosion en {t} au chaud et caressé',
-      i_place: '🪺 Placer cet œuf', i_heat: 'Chaleur', i_care: 'Soins', i_heat_ok: '≈ {t}', i_heat_none: 'Froid', i_care_ok: 'Encore {t}', i_care_late: 'Maintenant !',
+      i_place: '🪺 Placer cet œuf', i_heat: 'Chaleur', i_heat_rate: '{f} charbon/h · œufs au chaud : {a}', i_heat_enough: 'Assez de chaleur', i_slots: 'Emplacements', i_add: 'Ajouter un œuf', i_pet_all: '🤲 Caresser tous les œufs', petted_all: 'Tu caresses tous tes œufs… ils frémissent doucement. 💛', i_s_ready: 'Prêt !', i_s_cold: 'Froid', i_s_care: 'À caresser', i_care: 'Soins', i_heat_ok: '≈ {t}', i_heat_none: 'Froid', i_care_ok: 'Encore {t}', i_care_late: 'Maintenant !',
       i_fuel1: '+1 🔥', i_fuel_fill: 'Remplir (+{n})', i_left: 'Éclosion dans ≈ {t}', i_paused: 'En pause — rien n\'est perdu', i_rules: 'Règles',
-      i_rules_txt: 'Chaleur : {f} charbon/h, réserve {m} (≈ {h}). Soin : toutes les {c}. Sans chaleur ou sans soin, l\'incubation se met en pause sans rien perdre, et reprend dès que tu agis. Calculé par le serveur, même hors ligne. Durée : {d}.',
+      i_rules_txt: 'Chaleur commune à tes œufs : {f} charbon/h et {m} de réserve par œuf (≈ {h}) ; sans œuf à couver, rien ne brûle. Soin : toutes les {c}. Sans chaleur ou sans soin, l\'incubation se met en pause sans rien perdre, et reprend dès que tu agis. Calculé par le serveur, même hors ligne. Durée : {d}.',
       i_test: 'Œuf d\'essai', i_test_c: '{DIGLING} d\'essai', i_test_note: 'Œuf expérimental : sans effet sur le classement ni bonus, non échangeable.', i_hatching: 'Éclosion…', i_meet: 'Voici {n} !',
       i_sheet: 'Toujours dans Collection → 🦎 {DIGLINGS}.', i_see: 'Voir {n}', i_close: 'Fermer', i_stock: 'Charbon en stock : {n}', i_retry: 'Réessayer',
       ch_referral: 'Cadeau de parrainage', ch_admin: 'Essai', disc_title_ref: 'Œuf de parrainage reçu !', disc_story_ref: 'Tes filleuls ont creusé profond : ce gros œuf chaud est ta récompense. Quelque chose bouge à l\'intérieur…',
@@ -127,7 +127,7 @@ const DigCreatures = (() => {
       hunt: 'Below {d} m, a {m} block broken by hand may hide a fossil egg from the {e}: {r} / {c} still to find, 1 per player. Auto-Dig, bombs and runes never count.',
       no_creatures: 'No {DIGLINGS} yet. Hatch an egg in your incubator.',
       st_stored: 'Kept in your inventory', incubate: '🪺 Place in incubator', need_incubator: 'First build an incubator in 🏡 My village (after the house).',
-      incubator_busy: 'Your incubator is busy with another egg.',
+      incubator_busy: 'All your incubator slots are taken.',
       warm: '🔥 Warm', cold: '🥶 Cold: add coal', slowed: '😴 Slowed down ({p}%): pet it!', paused: '⏸️ Paused: pet it!', ready: '🐣 Ready to hatch!',
       progress: 'Incubation: {p}%', fuel: 'Coal: {f} / {m}', fuel_left: '≈ {t} of heat', care_last: 'Last petted: {t} ago', care_due: 'Pet it again before: {d}',
       care_late: 'Petting overdue for {t}', eta: 'Estimated hatching (kept warm and petted): in {t}',
@@ -142,11 +142,11 @@ const DigCreatures = (() => {
       disc_title: 'Fossil egg discovered!', disc_story: 'A heavy oval shape, cracked with amber, came loose from the rock. Something has been sleeping inside for millennia…',
       disc_note: 'It is stored in Collection → 🎒 Inventory → 🥚 Special items. Its number is unique and will stay that way.', disc_edition: '{e} · No. {n} / {c}',
       incubation_soon: 'Keep it safe: incubation is coming soon.',
-      e_incubation_closed: 'Egg incubation opens soon.', e_no_incubator: 'First build an incubator in your village.', e_incubator_busy: 'Your incubator is already busy.',
+      e_incubation_closed: 'Egg incubation opens soon.', e_no_incubator: 'First build an incubator in your village.', e_incubator_busy: 'All your incubator slots are taken.',
       i_title: 'Incubator', i_empty: 'No egg to incubate yet.', i_public_soon: '🔒 Egg incubation opens soon: keep your eggs, they are safe.', i_dur: '⏳ Hatches in {t} kept warm and petted',
-      i_place: '🪺 Place this egg', i_heat: 'Heat', i_care: 'Care', i_heat_ok: '≈ {t}', i_heat_none: 'Cold', i_care_ok: '{t} left', i_care_late: 'Now!',
+      i_place: '🪺 Place this egg', i_heat: 'Heat', i_heat_rate: '{f} coal/h · eggs kept warm: {a}', i_heat_enough: 'Warm enough', i_slots: 'Slots', i_add: 'Add an egg', i_pet_all: '🤲 Pet all eggs', petted_all: 'You pet all your eggs… they gently quiver. 💛', i_s_ready: 'Ready!', i_s_cold: 'Cold', i_s_care: 'Needs petting', i_care: 'Care', i_heat_ok: '≈ {t}', i_heat_none: 'Cold', i_care_ok: '{t} left', i_care_late: 'Now!',
       i_fuel1: '+1 🔥', i_fuel_fill: 'Fill (+{n})', i_left: 'Hatches in ≈ {t}', i_paused: 'Paused — nothing is lost', i_rules: 'Rules',
-      i_rules_txt: 'Heat: {f} coal/h, reserve {m} (≈ {h}). Care: every {c}. Without heat or care, incubation pauses without losing anything and resumes as soon as you act. Computed by the server, even offline. Duration: {d}.',
+      i_rules_txt: 'Heat is shared by your eggs: {f} coal/h and a reserve of {m} per egg (≈ {h}); with no egg to warm, nothing burns. Care: every {c}. Without heat or care, incubation pauses without losing anything and resumes as soon as you act. Computed by the server, even offline. Duration: {d}.',
       i_test: 'Trial egg', i_test_c: 'Trial {DIGLING}', i_test_note: 'Experimental egg: no effect on rankings or bonuses, not tradable.', i_hatching: 'Hatching…', i_meet: 'Meet {n}!',
       i_sheet: 'Always in Collection → 🦎 {DIGLINGS}.', i_see: 'See {n}', i_close: 'Close', i_stock: 'Coal in stock: {n}', i_retry: 'Retry',
       ch_referral: 'Referral gift', ch_admin: 'Trial', disc_title_ref: 'Referral egg received!', disc_story_ref: 'Your friends dug deep: this big warm egg is your reward. Something is moving inside…',
@@ -217,7 +217,7 @@ const DigCreatures = (() => {
       hunt: 'Onder {d} m kan een met de hand gebroken blok {m} een fossiel ei van de {e} verbergen: nog {r} / {c} te vinden, 1 per speler. Auto-Dig, bommen en runen tellen nooit mee.',
       no_creatures: 'Nog geen {DIGLINGS}. Laat een ei uitkomen in je broedmachine.',
       st_stored: 'Bewaard in je inventaris', incubate: '🪺 In de broedmachine leggen', need_incubator: 'Bouw eerst een broedmachine in 🏡 Mijn dorp (na het huis).',
-      incubator_busy: 'Je broedmachine is bezet door een ander ei.',
+      incubator_busy: 'Alle plaatsen in je broedmachine zijn bezet.',
       warm: '🔥 Warm', cold: '🥶 Koud: voeg steenkool toe', slowed: '😴 Vertraagd ({p} %): aai het!', paused: '⏸️ Gepauzeerd: aai het!', ready: '🐣 Klaar om uit te komen!',
       progress: 'Broeden: {p} %', fuel: 'Steenkool: {f} / {m}', fuel_left: '≈ {t} warmte', care_last: 'Laatst geaaid: {t} geleden', care_due: 'Opnieuw aaien vóór: {d}',
       care_late: 'Aaien {t} te laat', eta: 'Verwacht uitkomen (warm gehouden en geaaid): over {t}',
@@ -232,11 +232,11 @@ const DigCreatures = (() => {
       disc_title: 'Fossiel ei ontdekt!', disc_story: 'Een zware ovale vorm vol barnsteenbarsten kwam los uit de rots. Er slaapt al millennia iets in…',
       disc_note: 'Het ligt in Collectie → 🎒 Inventaris → 🥚 Speciale voorwerpen. Het nummer is uniek en blijft dat ook.', disc_edition: '{e} · nr. {n} / {c}',
       incubation_soon: 'Bewaar het goed: broeden komt binnenkort.',
-      e_incubation_closed: 'Eieren uitbroeden kan binnenkort.', e_no_incubator: 'Bouw eerst een broedmachine in je dorp.', e_incubator_busy: 'Je broedmachine is al bezet.',
+      e_incubation_closed: 'Eieren uitbroeden kan binnenkort.', e_no_incubator: 'Bouw eerst een broedmachine in je dorp.', e_incubator_busy: 'Alle plaatsen in je broedmachine zijn bezet.',
       i_title: 'Broedmachine', i_empty: 'Nog geen ei om uit te broeden.', i_public_soon: '🔒 Eieren uitbroeden kan binnenkort: bewaar je eieren, ze zijn veilig.', i_dur: '⏳ Komt uit in {t} als het warm blijft en geaaid wordt',
-      i_place: '🪺 Dit ei plaatsen', i_heat: 'Warmte', i_care: 'Zorg', i_heat_ok: '≈ {t}', i_heat_none: 'Koud', i_care_ok: 'Nog {t}', i_care_late: 'Nu!',
+      i_place: '🪺 Dit ei plaatsen', i_heat: 'Warmte', i_heat_rate: '{f} steenkool/u · warme eieren: {a}', i_heat_enough: 'Warm genoeg', i_slots: 'Plaatsen', i_add: 'Ei toevoegen', i_pet_all: '🤲 Alle eieren aaien', petted_all: 'Je aait al je eieren… ze trillen zachtjes. 💛', i_s_ready: 'Klaar!', i_s_cold: 'Koud', i_s_care: 'Aaien', i_care: 'Zorg', i_heat_ok: '≈ {t}', i_heat_none: 'Koud', i_care_ok: 'Nog {t}', i_care_late: 'Nu!',
       i_fuel1: '+1 🔥', i_fuel_fill: 'Vullen (+{n})', i_left: 'Komt uit over ≈ {t}', i_paused: 'Gepauzeerd — er gaat niets verloren', i_rules: 'Regels',
-      i_rules_txt: 'Warmte: {f} steenkool/u, reserve {m} (≈ {h}). Zorg: om de {c}. Zonder warmte of zorg pauzeert het broeden zonder verlies en gaat het verder zodra je iets doet. Berekend door de server, ook offline. Duur: {d}.',
+      i_rules_txt: 'Je eieren delen de warmte: {f} steenkool/u en een reserve van {m} per ei (≈ {h}); zonder ei verbrandt er niets. Zorg: om de {c}. Zonder warmte of zorg pauzeert het broeden zonder verlies en gaat het verder zodra je iets doet. Berekend door de server, ook offline. Duur: {d}.',
       i_test: 'Proefei', i_test_c: 'Proef-{DIGLING}', i_test_note: 'Experimenteel ei: geen effect op klassement of bonussen, niet ruilbaar.', i_hatching: 'Uitkomen…', i_meet: 'Maak kennis met {n}!',
       i_sheet: 'Altijd in Collectie → 🦎 {DIGLINGS}.', i_see: '{n} bekijken', i_close: 'Sluiten', i_stock: 'Steenkool in voorraad: {n}', i_retry: 'Opnieuw',
       ch_referral: 'Peterschapscadeau', ch_admin: 'Proef', disc_title_ref: 'Peterschapsei ontvangen!', disc_story_ref: 'Je vrienden groeven diep: dit grote warme ei is je beloning. Er beweegt iets binnenin…',
@@ -307,7 +307,7 @@ const DigCreatures = (() => {
       hunt: 'Por debajo de {d} m, un bloque de {m} roto a mano puede esconder un huevo fósil de la {e}: quedan {r} / {c} por descubrir, 1 por jugador. Ni el Auto-Dig, ni las bombas, ni las runas cuentan.',
       no_creatures: 'Aún no tienes {DIGLINGS}. Haz eclosionar un huevo en tu incubadora.',
       st_stored: 'Guardado en tu inventario', incubate: '🪺 Poner en la incubadora', need_incubator: 'Primero construye una incubadora en 🏡 Mi aldea (después de la casa).',
-      incubator_busy: 'Tu incubadora está ocupada por otro huevo.',
+      incubator_busy: 'Todos los huecos de tu incubadora están ocupados.',
       warm: '🔥 Caliente', cold: '🥶 Frío: añade carbón', slowed: '😴 Ralentizado ({p} %): ¡acarícialo!', paused: '⏸️ En pausa: ¡acarícialo!', ready: '🐣 ¡Listo para eclosionar!',
       progress: 'Incubación: {p} %', fuel: 'Carbón: {f} / {m}', fuel_left: '≈ {t} de calor', care_last: 'Última caricia: hace {t}', care_due: 'Próxima caricia antes de: {d}',
       care_late: 'Caricia atrasada desde hace {t}', eta: 'Eclosión estimada (caliente y acariciado): en {t}',
@@ -322,11 +322,11 @@ const DigCreatures = (() => {
       disc_title: '¡Huevo fósil descubierto!', disc_story: 'Una forma ovalada y pesada, agrietada de ámbar, se ha desprendido de la roca. Algo duerme dentro desde hace milenios…',
       disc_note: 'Está guardado en Colección → 🎒 Inventario → 🥚 Objetos especiales. Su número es único y lo seguirá siendo.', disc_edition: '{e} · n.º {n} / {c}',
       incubation_soon: 'Guárdalo bien: la incubación llegará pronto.',
-      e_incubation_closed: 'La incubación de huevos abrirá pronto.', e_no_incubator: 'Primero construye una incubadora en tu aldea.', e_incubator_busy: 'Tu incubadora ya está ocupada.',
+      e_incubation_closed: 'La incubación de huevos abrirá pronto.', e_no_incubator: 'Primero construye una incubadora en tu aldea.', e_incubator_busy: 'Todos los huecos de tu incubadora están ocupados.',
       i_title: 'Incubadora', i_empty: 'Aún no tienes huevos que incubar.', i_public_soon: '🔒 La incubación de huevos abrirá pronto: guarda tus huevos, están a salvo.', i_dur: '⏳ Eclosiona en {t} con calor y caricias',
-      i_place: '🪺 Colocar este huevo', i_heat: 'Calor', i_care: 'Cuidados', i_heat_ok: '≈ {t}', i_heat_none: 'Frío', i_care_ok: 'Quedan {t}', i_care_late: '¡Ahora!',
+      i_place: '🪺 Colocar este huevo', i_heat: 'Calor', i_heat_rate: '{f} de carbón/h · huevos al calor: {a}', i_heat_enough: 'Calor suficiente', i_slots: 'Huecos', i_add: 'Añadir un huevo', i_pet_all: '🤲 Acariciar todos', petted_all: 'Acaricias todos tus huevos… tiemblan suavemente. 💛', i_s_ready: '¡Listo!', i_s_cold: 'Frío', i_s_care: 'Acariciar', i_care: 'Cuidados', i_heat_ok: '≈ {t}', i_heat_none: 'Frío', i_care_ok: 'Quedan {t}', i_care_late: '¡Ahora!',
       i_fuel1: '+1 🔥', i_fuel_fill: 'Llenar (+{n})', i_left: 'Eclosiona en ≈ {t}', i_paused: 'En pausa — no se pierde nada', i_rules: 'Reglas',
-      i_rules_txt: 'Calor: {f} carbón/h, reserva {m} (≈ {h}). Cuidados: cada {c}. Sin calor o sin cuidados, la incubación se pausa sin perder nada y sigue en cuanto actúas. Calculado por el servidor, incluso sin conexión. Duración: {d}.',
+      i_rules_txt: 'Tus huevos comparten el calor: {f} de carbón/h y una reserva de {m} por huevo (≈ {h}); sin huevos que calentar no se gasta nada. Cuidados: cada {c}. Sin calor o sin cuidados, la incubación se pausa sin perder nada y sigue en cuanto actúas. Calculado por el servidor, incluso sin conexión. Duración: {d}.',
       i_test: 'Huevo de prueba', i_test_c: '{DIGLING} de prueba', i_test_note: 'Huevo experimental: sin efecto en la clasificación ni bonus, no intercambiable.', i_hatching: 'Eclosionando…', i_meet: '¡Te presentamos a {n}!',
       i_sheet: 'Siempre en Colección → 🦎 {DIGLINGS}.', i_see: 'Ver a {n}', i_close: 'Cerrar', i_stock: 'Carbón en reserva: {n}', i_retry: 'Reintentar',
       ch_referral: 'Regalo de padrino', ch_admin: 'Prueba', disc_title_ref: '¡Huevo de padrino recibido!', disc_story_ref: 'Tus ahijados cavaron hondo: este gran huevo tibio es tu recompensa. Algo se mueve dentro…',
@@ -459,7 +459,7 @@ const DigCreatures = (() => {
       const c = r.data && r.data.code;
       const key = `e_${c}`;
       flash = { ok: false, text: TXT.fr[key] ? tr(key, { room: r.data.room ?? '' }) : (r.data && r.data.error) || tr('err') };
-    } else if (kind === 'care') flash = { ok: true, text: tr('petted'), pet: egg.uuid };
+    } else if (kind === 'care') flash = { ok: true, text: tr(extra.all ? 'petted_all' : 'petted'), pet: egg.uuid, all: !!extra.all };
     else if (kind === 'fuel') flash = { ok: true, text: tr('fueled', { q: num(extra.qty) }), egg: egg.uuid };
     else if (kind === 'catalyst') {   // #169 : gain et temps restant réels renvoyés par le serveur
       const res = r.data.result || {};
@@ -468,7 +468,7 @@ const DigCreatures = (() => {
       // `gainMs` conservé tant que l'œuf n'est pas prêt : le temps restant du message suit alors le compte à rebours
       flash = { ok: true, text: _catMsg(gainMs, res.ready ? 0 : res.afterMs), egg: egg.uuid, boost: egg.uuid, gainMs: res.ready ? null : gainMs };
     }
-    else if (kind === 'incubate') flash = { ok: true, text: tr('incubated') };
+    else if (kind === 'incubate') { flash = { ok: true, text: tr('incubated') }; if (_inc) _inc.sel = egg.uuid; }
     else if (kind === 'hatch') {
       const cr = r.data.result && r.data.result.creature;
       const sp = cr && data && data.creatures.find(x => x.uuid === cr.uuid);
@@ -491,7 +491,7 @@ const DigCreatures = (() => {
       if (inc.progress >= 0.5) cls.push('crack-1');
       if (inc.progress >= 0.85) cls.push('crack-2');
     }
-    if (flash && flash.pet === e.uuid && (flash.inc || null) === (_inc || null)) cls.push('is-petted');
+    if (flash && flash.pet && (flash.all ? inc && !inc.ready : flash.pet === e.uuid) && (flash.inc || null) === (_inc || null)) cls.push('is-petted');
     const a = el('div', cls.join(' '));
     a.setAttribute('aria-hidden', 'true');
     if (e.eggImage) {   // visuel validé et publié (atelier d'icônes) ; repli : œuf dessiné en CSS
@@ -1285,10 +1285,19 @@ const DigCreatures = (() => {
       _tickIncubator();
     }, 1000);
   }
+  /** Œufs de CET incubateur, dans l'ordre des emplacements (#216). */
+  function _incEggs() {
+    if (!data) return [];
+    return data.eggs.filter(e => e.incubation && (_inc.buildingId == null || e.incubation.buildingId === _inc.buildingId)).sort((a, b) => a.incubation.slot - b.incubation.slot);
+  }
+  const _incBld = () => (data && _inc.buildingId != null ? (data.incubators || []).find(i => i.id === _inc.buildingId) : null) || null;
+  /** Œuf affiché : celui que le joueur a touché, sinon un œuf prêt, puis un œuf qui attend un geste. null = ajout ou incubateur vide. */
   function _incEgg() {
-    if (!data) return null;
-    const inBld = data.eggs.find(e => e.incubation && (_inc.buildingId == null || e.incubation.buildingId === _inc.buildingId));
-    return inBld || null;
+    const eggs = _incEggs(), b = _incBld();
+    if (_inc.sel === 'add' && b && !b.busy) return null;
+    const e = eggs.find(x => x.uuid === _inc.sel) || eggs.find(x => x.incubation.ready) || eggs.find(x => !x.incubation.heating) || eggs[0] || null;
+    _inc.sel = e ? e.uuid : null;
+    return e;
   }
   /** Projection locale de l'incubation `sec` secondes après la lecture du serveur (pleine vitesse tant que chaleur et soin). */
   function _project(inc, ms) {
@@ -1306,15 +1315,16 @@ const DigCreatures = (() => {
   }
   function _tickIncubator() {
     const e = _incEgg();
-    if (!e) return;
+    if (!_incEggs().length) return;
     const ms = Date.now() - _inc.at;
-    const p = _project(e.incubation, ms);
-    // Seuil franchi (froid, soin dû, prêt) : relecture serveur ; sinon simple mise à jour de l'affichage
+    const p = e && _project(e.incubation, ms);
+    // Seuil franchi par un des œufs (froid, soin dû, prêt) : relecture serveur ; sinon simple mise à jour de l'affichage
     const was = _inc.last;
-    _inc.last = `${p.cold}|${p.careExpired}|${p.ready}`;
+    _inc.last = _incEggs().map(x => _project(x.incubation, ms)).map(x => `${x.cold}|${x.careExpired}|${x.ready}`).join();
     if (was && was !== _inc.last) { load().then(() => { if (_inc) { _inc.at = Date.now(); _drawIncubator(); } }); return; }
     if (ms > 60_000) { load().then(() => { if (_inc) { _inc.at = Date.now(); _drawIncubator(); } }); _inc.at = Date.now(); return; }
-    _fillIncubator(e, p);
+    _fillSlots(ms);
+    if (e) _fillIncubator(e, p);
   }
   function _gauge(cls, icon, label) {
     const g = el('div', `cri-gauge ${cls}`);
@@ -1326,18 +1336,56 @@ const DigCreatures = (() => {
     const bar = el('div', 'cri-g-bar'); bar.appendChild(el('span')); g.appendChild(bar);
     return g;
   }
+  /** Emplacements (#216) : une tuile par œuf (état, temps restant), une tuile par place libre. Rien à montrer pour une seule place. */
+  function _slotsRow(e) {
+    const b = _incBld(), eggs = _incEggs();
+    if (!b || Math.max(b.capacity, eggs.length) < 2) return null;
+    const row = el('div', 'cri-slots'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', `${tr('i_slots')} : ${eggs.length} / ${b.capacity}`);
+    for (const x of eggs) {
+      const t = el('button', `cri-slot${e && e.uuid === x.uuid ? ' is-on' : ''}`); t.type = 'button'; t.dataset.egg = x.uuid;
+      t.setAttribute('aria-pressed', String(!!e && e.uuid === x.uuid));
+      t.append(_eggArt(x), el('b', 'cri-slot-main'), el('span', 'cri-slot-sub'));
+      t.addEventListener('click', () => { _inc.sel = x.uuid; _cat = null; flash = null; _drawIncubator(); });
+      row.appendChild(t);
+    }
+    for (let i = eggs.length; i < b.capacity; i++) {
+      const t = el('button', `cri-slot is-free${!e && i === eggs.length ? ' is-on' : ''}`); t.type = 'button';
+      t.append(el('span', 'cri-slot-plus', '+'), el('span', 'cri-slot-sub', tr('i_add')));
+      t.addEventListener('click', () => { _inc.sel = 'add'; _cat = null; flash = null; _drawIncubator(); });
+      row.appendChild(t);
+    }
+    return row;
+  }
+  function _fillSlots(ms) {
+    const eggs = _incEggs();
+    _inc.box.querySelectorAll('.cri-slot[data-egg]').forEach(t => {
+      const x = eggs.find(y => y.uuid === t.dataset.egg); if (!x) return;
+      const p = _project(x.incubation, ms), state = p.ready ? 'ready' : p.cold ? 'cold' : p.careExpired ? 'care' : 'run';
+      const main = p.ready ? '🐣' : `${Math.floor(p.progress * 100)} %`, sub = state === 'run' ? dur(p.etaMs) : tr(`i_s_${state}`);
+      t.classList.toggle('is-ready', state === 'ready'); t.classList.toggle('is-wait', state === 'cold' || state === 'care');
+      t.querySelector('.cri-slot-main').textContent = main; t.querySelector('.cri-slot-sub').textContent = sub;
+      t.setAttribute('aria-label', `${_eggName(x)} : ${p.ready ? '' : `${main}, `}${sub}`);
+    });
+  }
+  /** Chaleur commune de l'incubateur (#216) ; sans bâtiment connu, celle lue avec l'œuf. */
+  function _heatOf(inc) {
+    const b = _incBld();
+    return (b && b.heat) || { fuel: inc.fuel, max: inc.fuelMax, perHour: inc.fuelPerHour * (inc.timeScale || 1), need: Infinity, active: inc.ready ? 0 : 1, msLeft: inc.fuelRealMsLeft };
+  }
   function _drawIncubator() {
     const box = _inc.box;
     box.textContent = '';
     // #168 : incubateur événementiel → décor givré (dôme glacé, flocons) ; même mécanique que l'incubateur ordinaire
-    const bld = _inc.buildingId != null && data ? (data.incubators || []).find(i => i.id === _inc.buildingId) : null;
+    const bld = _incBld();
     box.classList.toggle('is-event', !!bld && bld.eggClass === 'event');
     const e = _incEgg();
     // #168 : message affiché seulement s'il vient d'une action faite dans CET incubateur ; une caresse (ou le
     // charbon) ne s'affiche qu'avec l'œuf concerné encore présent — incubateur vide = jamais « Tu caresses l'œuf ».
-    const own = !!flash && flash.inc === _inc && (!flash.pet || (!!e && e.uuid === flash.pet)) && (!!e || !flash.egg || !!_inc.hatch);
+    const own = !!flash && flash.inc === _inc && (!flash.pet || flash.all || (!!e && e.uuid === flash.pet)) && (!!e || !flash.egg || !!_inc.hatch);
     if (own) box.appendChild(el('p', `cri-msg${flash.ok ? '' : ' is-error'}${flash.gainMs ? ' is-cat' : ''}`, flash.text));
     if (_inc.hatch) { box.appendChild(_hatchScene(_inc.hatch)); return; }
+    const slots = _slotsRow(e);
+    if (slots) { box.appendChild(slots); _fillSlots(Date.now() - _inc.at); }
     if (!e) { _drawPlacement(box); return; }
     const inc = e.incubation;
     const scene = el('div', 'cri-scene');
@@ -1358,37 +1406,46 @@ const DigCreatures = (() => {
     bar.appendChild(el('span')); pr.appendChild(bar);
     pr.appendChild(el('p', 'cri-pct'));
     box.appendChild(pr);
-    if (!inc.ready) {
-      const gs = el('div', 'cri-gauges');
-      const gh = _gauge('is-heat', '🔥', tr('i_heat'));
-      const room = Math.max(0, Math.floor(inc.fuelMax - inc.fuel));
-      const stock = data.fuelStock || 0;
-      const row = el('div', 'cri-g-acts');
-      const b1 = el('button', 'btn cri-btn', tr('i_fuel1')); b1.type = 'button'; b1.disabled = busy || room < 1 || stock < 1;
-      b1.addEventListener('click', () => _act('fuel', e, { qty: 1 }));
-      const fill = Math.min(room, stock);
-      const b2 = el('button', 'btn cri-btn', tr('i_fuel_fill', { n: fill })); b2.type = 'button'; b2.disabled = busy || fill < 2;
-      b2.addEventListener('click', () => _act('fuel', e, { qty: fill }));
-      row.append(b1, b2);
-      gh.appendChild(row);
-      gh.appendChild(el('p', 'cri-muted', tr('i_stock', { n: num(stock) })));
-      const gc = _gauge('is-care', '🤲', tr('i_care'));
-      const pb = el('button', 'btn cri-btn cri-pet', tr('pet')); pb.type = 'button'; pb.disabled = busy;
-      pb.addEventListener('click', () => _act('care', e));
-      const row2 = el('div', 'cri-g-acts'); row2.appendChild(pb); gc.appendChild(row2);
-      gs.append(gh, gc);
-      box.appendChild(gs);
-      const cs = _catalystSection(e); if (cs) box.appendChild(cs);
-    } else {
+    if (inc.ready) {
       const hb = el('button', 'btn btn-primary cri-hatch', tr('hatch')); hb.type = 'button'; hb.disabled = busy;
       hb.addEventListener('click', () => _hatchFlow(e));
       box.appendChild(hb);
+    }
+    const heat = _heatOf(inc), open = _incEggs().filter(x => !x.incubation.ready);
+    if (open.length) {
+      const gs = el('div', `cri-gauges${inc.ready ? ' is-single' : ''}`), warm = inc.ready ? open[0] : e;   // le charbon va au bâtiment, par un œuf qui couve
+      const gh = _gauge('is-heat', '🔥', tr('i_heat'));
+      const stock = data.fuelStock || 0, room = Math.min(Math.max(0, Math.floor(heat.max - heat.fuel)), stock);
+      const row = el('div', 'cri-g-acts');
+      const b1 = el('button', 'btn cri-btn', tr('i_fuel1')); b1.type = 'button'; b1.disabled = busy || room < 1;
+      b1.addEventListener('click', () => _act('fuel', warm, { qty: 1 }));
+      const fill = Math.min(room, heat.need);   // jamais plus que ce qu'il reste à couver
+      const b2 = el('button', 'btn cri-btn', heat.need < 1 ? tr('i_heat_enough') : tr('i_fuel_fill', { n: fill })); b2.type = 'button'; b2.disabled = busy || fill < 1;
+      b2.addEventListener('click', () => _act('fuel', warm, { qty: fill }));
+      row.append(b1, b2);
+      gh.appendChild(row);
+      gh.appendChild(el('p', 'cri-muted', `${tr('i_heat_rate', { f: num(heat.perHour, 2), a: heat.active })} · ${tr('i_stock', { n: num(stock) })}`));
+      gs.appendChild(gh);
+      if (!inc.ready) {
+        const gc = _gauge('is-care', '🤲', tr('i_care'));
+        const pb = el('button', 'btn cri-btn cri-pet', tr('pet')); pb.type = 'button'; pb.disabled = busy;
+        pb.addEventListener('click', () => _act('care', e));
+        const row2 = el('div', 'cri-g-acts'); row2.appendChild(pb); gc.appendChild(row2);
+        gs.appendChild(gc);
+      }
+      box.appendChild(gs);
+      if (open.length > 1) {
+        const all = el('button', 'btn cri-btn cri-pet-all', tr('i_pet_all')); all.type = 'button'; all.disabled = busy;
+        all.addEventListener('click', () => _act('care', warm, { all: true }));
+        box.appendChild(all);
+      }
+      const cs = inc.ready ? null : _catalystSection(e); if (cs) box.appendChild(cs);
     }
     if (e.test) box.appendChild(el('p', 'cri-muted', tr('i_test_note')));
     box.appendChild(_rulesBox(_eggRules(e)));
     _fillIncubator(e, _project(inc, Date.now() - _inc.at));
     if (own && flash.boost === e.uuid) { scene.appendChild(el('div', 'cri-boost')); flash.boost = null; }
-    if (own && flash.pet === e.uuid) { const h = box.querySelector('.cri-hearts'); if (h) h.classList.add('is-on'); }
+    if (own && flash.pet && (flash.all ? !inc.ready : flash.pet === e.uuid)) { const h = box.querySelector('.cri-hearts'); if (h) h.classList.add('is-on'); }
   }
   // ── Catalyseurs d'éclosion (#169) ───────────────────────────────────────────────
   let _cat = null;   // { egg, item } : catalyseur choisi, en attente de confirmation
@@ -1478,10 +1535,12 @@ const DigCreatures = (() => {
     if (cm) { if (stateKey === 'warm' && flash && flash.gainMs) cm.textContent = _catMsg(flash.gainMs, p.etaMs); else cm.remove(); }
     const heat = q('.is-heat');
     if (heat) {
-      const ratio = p.fuelMax ? Math.max(0, Math.min(1, (p.fuelRealMsLeft ?? 0) / ((p.fuelMax / Math.max(0.0001, p.fuelPerHour)) * 3_600_000))) : 0;
-      heat.querySelector('.cri-g-val').textContent = p.cold ? tr('i_heat_none') : tr('i_heat_ok', { t: dur(p.fuelRealMsLeft) });
+      const h = _heatOf(e.incubation), left = h.msLeft ? Math.max(0, h.msLeft - (Date.now() - _inc.at)) : 0;   // commune : vaut aussi quand l'œuf affiché est prêt
+      const ratio = h.max && h.msLeft ? Math.max(0, Math.min(1, (h.fuel / h.max) * (left / h.msLeft))) : 0;
+      const none = h.perHour > 0 && left <= 0;
+      heat.querySelector('.cri-g-val').textContent = none ? tr('i_heat_none') : tr('i_heat_ok', { t: dur(left) });
       heat.querySelector('.cri-g-bar > span').style.width = `${Math.round(ratio * 100)}%`;
-      heat.classList.toggle('is-low', p.cold || ratio < 0.25);
+      heat.classList.toggle('is-low', none || ratio < 0.25);
     }
     const care = q('.is-care');
     if (care) {
@@ -1505,9 +1564,11 @@ const DigCreatures = (() => {
   }
   /** Aucun œuf dans CET incubateur : œufs qu'on peut y placer, sinon état expliqué. */
   function _drawPlacement(box) {
-    const scene = el('div', 'cri-scene is-empty');
-    const dome = el('div', 'cri-dome'); dome.appendChild(el('div', 'cri-straw')); scene.appendChild(dome);
-    box.appendChild(scene);
+    if (!_incEggs().length) {   // #216 : ajout à côté d'autres œufs → la liste d'abord, pas de grand dôme vide
+      const scene = el('div', 'cri-scene is-empty');
+      const dome = el('div', 'cri-dome'); dome.appendChild(el('div', 'cri-straw')); scene.appendChild(dome);
+      box.appendChild(scene);
+    }
     if (_inc.err) {
       box.appendChild(el('p', 'cri-muted', tr('e_net')));
       const b = el('button', 'btn cri-btn', tr('i_retry')); b.type = 'button';

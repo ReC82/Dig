@@ -27,7 +27,7 @@ const KARSTO = {
   skills: { active: [{ id: 'pluie_stalactites', names: N('Pluie de stalactites', 'Stalactite rain', 'Stalactietenregen', 'Lluvia de estalactitas'), cost: 15, cooldownS: 20 }],
     passive: [{ id: 'dos_calcaire', names: N('Dos de calcaire', 'Limestone back', 'Kalkstenen rug', 'Lomo de caliza') }] },
   variants: [{ id: 'normal', weight: 95, names: N('Normal', 'Normal', 'Normaal', 'Normal') }, { id: 'nacree', weight: 5, names: N('Nacrée', 'Pearly', 'Parelmoer', 'Nacarada') }],
-  incubation: { durationHours: 96, fuelPerHour: 1, reserveMax: 48, careIntervalHours: 24, careExpired: 'pause', slowPct: 0 },
+  incubation: { durationHours: 24, fuelPerHour: 1, reserveMax: 24, careIntervalHours: 24, careExpired: 'pause', slowPct: 0 },
 };
 
 /** Édition cavernicole : canal « cave » seulement, brouillon. Les œufs de recette sont synthétiques (aucun quota consommé). */

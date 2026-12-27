@@ -396,3 +396,21 @@ h4.cr-bh { margin: 8px 0 2px; font-size: 0.8rem; text-transform: uppercase; lett
 .cr-origin { min-height: 44px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.05); color: inherit; font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
 .cr-origin.is-on { border-color: #ffcf7a; background: rgba(255, 207, 122, 0.2); color: #ffe3a3; }
 @media (max-width: 360px) { .cr-origins { gap: 4px; } .cr-origin { padding: 6px 9px; font-size: 0.74rem; } .cr-pg-depth { font-size: 0.6rem; } }
+
+/* #216 — emplacements de l'incubateur : une tuile par œuf ou place libre, sans défilement horizontal */
+.cri-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 6px; }
+.cri .cri-slot { position: relative; min-height: 96px; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 12px;
+  border: 1px solid rgba(255, 200, 120, 0.25); background: rgba(255, 255, 255, 0.04); color: #f8eedc; font: inherit; cursor: pointer; }
+.cri-slot .cr-egg, .cri-slot .cr-egg.is-warm, .cri-slot .cr-egg.is-ready { width: 38px; height: 48px; flex: 0 0 auto; box-shadow: none; animation: none; }   /* pas de halo carré dans la tuile */
+.cri-slot-main { font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.cri-slot-sub { font-size: 0.75rem; line-height: 1.15; opacity: 0.85; text-align: center; }
+.cri-slot-plus { font-size: 1.7rem; line-height: 1; color: #ffcf7a; }
+.cri .cri-slot.is-free { border-style: dashed; }
+.cri .cri-slot.is-wait { border-color: rgba(158, 196, 255, 0.65); } .cri-slot.is-wait .cri-slot-sub { color: #9ec4ff; opacity: 1; }
+.cri .cri-slot.is-ready { border-color: #8fe38f; } .cri-slot.is-ready .cri-slot-sub { color: #8fe38f; opacity: 1; font-weight: 700; }
+.cri .cri-slot.is-on { border-color: #ffd98a; background: rgba(255, 210, 140, 0.16); box-shadow: 0 0 0 1px #ffd98a; }
+.cri .cri-slot:focus-visible { outline: 2px solid #ffe2a6; outline-offset: 2px; }
+.cri-slots ~ .cri-scene { height: 150px; }
+.cri-slots ~ .cri-scene .cri-dome { width: 132px; height: 124px; }
+.cri-gauges.is-single { grid-template-columns: 1fr; }
+.cri-pet-all { width: 100%; }
