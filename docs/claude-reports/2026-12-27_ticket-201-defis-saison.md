@@ -72,3 +72,9 @@ Aucune décision utilisateur nécessaire.
 ## Reste à réaliser
 
 Rien dans ce ticket.
+
+## Nettoyage
+
+**Nettoyage fin de ticket #201** : 2 élément(s) supprimé(s) (287.7 Mo) · libre 21.98 Go → 22.26 Go · conservés 0 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-201-zZxZC5 (496 Ko)
+- supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-201 (287.2 Mo)
