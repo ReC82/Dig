@@ -61,7 +61,7 @@ Panel → Diglings → exploration → « Régimes et butins naturels » → « 
 
 ## Vérifications
 - **Tests locaux** : profil CRITIQUE, 311/311 fichiers, 2 380/2 380 verts en 15 min 12 s (arbre `8271a950285c`). Preuve réutilisée pour `develop` et la release, de contenu identique.
-- **GitHub Actions** : branche verte, https://github.com/ReC82/Dig/actions/runs/52167203303. Un premier run était rouge (52165998394) : un test figeait la liste des décisions du module sans la nouvelle. Test complété, aucun changement de code. Run de `develop` et `main` : voir le commentaire du ticket.
+- **GitHub Actions** : branche verte, https://github.com/ReC82/Dig/actions/runs/52167203303. Un premier run était rouge (52165998394) : un test figeait la liste des décisions du module sans la nouvelle. Test complété, aucun changement de code. Run de `develop` (SHA livré) vert : https://github.com/ReC82/Dig/actions/runs/52169065698.
 - **Nouveau test** `test/expeditions-30min-205.test.js` (8 cas) : décision unique, réglages du panel gardés, sortie de 2 h en cours intacte, tous les lieux et régimes, stamina, F5, crédit unique, Niviko, essai isolé, liste fermée, contrat de rendement. `test/crops-opening-171.test.js` : tirage simulé adapté à la chance au centième.
 - **Navigateur** (`test/e2e/expeditions-30min-205.e2e.js`) : 27/27 à 320, 390 et PC, en français, anglais, néerlandais et espagnol.
 - **Non vérifié** : une vraie attente de 30 min en production avec un compte joueur ; c'est l'essai proposé. Les retours sont testés en avançant l'horloge.
@@ -91,3 +91,8 @@ Aucune décision nécessaire. La chance de graine peut être relevée si les cul
 
 ## Reste à faire
 Rien sur ce ticket. Niveaux (#214) et sacoches (#213) brancheront le rendement.
+
+## Nettoyage
+**Nettoyage fin de ticket #205** : 2 élément(s) supprimé(s) (300.6 Mo) · libre 21.85 Go → 22.14 Go · conservés 0 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-205-7Nip9g (12.4 Mo)
+- supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-205 (288.3 Mo)
