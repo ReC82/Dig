@@ -48,14 +48,15 @@ Images existantes mais jamais choisies, donc laissées en emoji : `festif_bonhom
 | Cible | Avant | Après | Remarque |
 |---|---|---|---|
 | `ui:duel` — raccourci « Duel » de l'écran de minage (#195, 26/12/2026) | ⬜ ⚔️ | ✅ deux mineurs face à face | 1 essai ; même pipeline et même import unique au démarrage |
+| `ui:pioche_reserve`, `ui:pioche_vitesse`, `ui:pioche_recharge` — rayon Pioche de la Boutique (#208, 27/12/2026) | ⬜ 🔋 ⏱ ⚡ | ✅ pile à charges, chronomètre, pioche à l'éclair | 1 essai chacun ; même pipeline |
 
 Les dégâts affichés sous le bloc réutilisent `upgrade_pickaxe` (#195, aucun appel).
 
 ### Pictogrammes d'interface restants (`ui:`), constat du 25/12/2026 sur la production
 
-⬜ sans image appliquée (22 après le lot 2) : `upgrade_fragment_shop` 🔮, `upgrade_block_reroll` 🔄, `quete_depth25` 🗺, `quete_upgrade5` 🔧, `info` ℹ️, `saison_theme` 🏮, `points_recompense` 🏅,
+⬜ sans image appliquée (22 après le lot 2, 19 après #208) : `upgrade_fragment_shop` 🔮, `upgrade_block_reroll` 🔄, `quete_depth25` 🗺, `quete_upgrade5` 🔧, `info` ℹ️, `saison_theme` 🏮, `points_recompense` 🏅,
 `cadeaux_boutique` 🎁, `coffres` 📦, `argent_reel` 💶 (⛔ tant que la monétisation est fermée), `pack_gems_5/20/60` 💎
-(⛔ idem), `pioche_entretien` ⛏, `pioche_reserve` 🔋, `pioche_vitesse` ⏱, `pioche_recharge` ⚡, `fragments` 🔮,
+(⛔ idem), `pioche_entretien` ⛏, `fragments` 🔮,
 `objectifs` 🎯, `missions_jour` 🎯, `badges` 🏅, `evenements` 🎉.
 
 Réutilisation possible avant tout appel : `coffres` ← coffre simple (`chest:simple`) — via « Réutiliser » de l'atelier (aucun coût).
@@ -86,5 +87,5 @@ Réutilisation possible avant tout appel : `coffres` ← coffre simple (`chest:s
 ## Prochain lot proposé (lot 3, ≤ 6 images)
 
 1. `upgrade_fragment_shop` et `fragments` (même cristal), `upgrade_block_reroll`.
-2. `pioche_reserve`, `pioche_vitesse`, `pioche_recharge`.
+2. ~~`pioche_reserve`, `pioche_vitesse`, `pioche_recharge`~~ : faits (#208).
 3. Réutilisation sans coût : `coffres` (demande d'accepter une image `chest:` comme source).

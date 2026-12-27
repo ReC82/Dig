@@ -185,7 +185,9 @@ test('#145 (b) : client, HUD, boutique et simulation lisent le même seuil (max(
   const src = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
   assert.match(src('public/js/pickaxeCharges.js'), /Math\.max\(1, Math\.ceil\(\(this\.config\?\.resumeThreshold \?\? 0\) \* this\.capacity\(\)\)\)/);
   assert.match(src('public/js/hudSheets.js'), /resumeAt: PickaxeCharges\.resumeAt\(\)/);
-  assert.match(src('public/js/main.js'), /need: _fmtN\(PickaxeCharges\.resumeAt\(\)\)/);
+  // Boutique (#208) : temps avant la puissance normale, calculé par le client sur ce même seuil
+  assert.match(src('public/js/main.js'), /shop_line_blunt', \{ time: _fmtExact\(Math\.ceil\(PickaxeCharges\.msUntilResume\(\) \/ 1000\)\)/);
+  assert.match(src('public/js/pickaxeCharges.js'), /\(this\.resumeAt\(\) - p\.charges\) \* this\.regenSeconds\(\) \* 1000/);
   assert.match(src('server/souvenirEffects.js'), /Math\.max\(1, Math\.ceil\(resume \* capacity\)\)/);
   // Annonces : panne au plus 1 fois / 10 min, retour seulement après ≥ 1 min de panne (pas de toasts toutes les 8 s)
   const main = src('public/js/main.js');

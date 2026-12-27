@@ -405,13 +405,12 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 @media (max-width: 340px) {
   header { padding-left: 56px; }
 }
-/* ── Boutique en rayons exclusifs (#134, 18/12) : barre d'onglets collée en haut, défilable au doigt sur téléphone ── */
+/* ── Boutique en rayons exclusifs (#134, 18/12) : barre d'onglets collée en haut, sans défilement latéral (#208) ── */
 .shop-tabs {
   position: sticky; top: -16px; z-index: 5;
-  display: flex; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  display: flex; flex-wrap: wrap; gap: 6px;
   margin: -16px -16px 10px; padding: 6px 12px; background: var(--bg); border-bottom: 1px solid var(--border);
 }
-.shop-tabs::-webkit-scrollbar { display: none; }
 .shop-tab {
   flex: 0 0 auto; min-height: 44px; padding: 4px 12px; border-radius: 10px; white-space: nowrap;
   font: inherit; font-size: 0.82rem; font-weight: 700; color: var(--muted);
@@ -420,10 +419,22 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 .shop-tab[hidden] { display: none; }
 .shop-tab.is-active, .shop-tab[aria-selected="true"] { color: var(--text); border-color: rgba(245, 197, 24, 0.7); background: rgba(245, 197, 24, 0.12); }
 .shop-tab:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
-@media (min-width: 700px) { .shop-tabs { justify-content: center; flex-wrap: wrap; } }
-@media (max-width: 340px) { .shop-tab { font-size: 0.74rem; padding: 4px 9px; } }
+@media (min-width: 700px) { .shop-tabs { justify-content: center; } .shop-title-cur { display: none; } }
+/* Téléphone (#208) : un pictogramme par rayon sur une seule ligne, nom du rayon choisi dans le titre */
+@media (max-width: 699.98px) {
+  .shop-tabs { flex-wrap: nowrap; gap: 4px; }
+  .shop-tab { position: relative; flex: 1 1 0; min-width: 0; padding: 4px 0; font-size: 1.25rem; line-height: 1; }
+  .shop-tab .ui-ico { width: 26px; height: 26px; vertical-align: middle; }
+  .shop-tab.is-active { box-shadow: inset 0 -3px 0 var(--gold); }
+  .shop-tab-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+.shop-title-cur b { color: var(--text); font-size: 0.72rem; letter-spacing: 1px; }
 #view-shop .shop-balance { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin: 0 0 10px; font-size: 1rem; }
 #view-shop .shop-bal { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+/* #208 : pièces et gemmes sur une seule ligne (libellés lus par les lecteurs d'écran) */
+#view-shop .shop-balance.is-both { margin-bottom: 4px; }
+#view-shop .is-both .shop-bal-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#view-shop .shop-bal { position: relative; }
 #view-shop .shop-bal .ui-ico { width: 1.1em; height: 1.1em; }
 /* Vue de l'en-tête ouverte (Boutique, Profil, Paramètres) : aucun onglet du bas ne paraît sélectionné */
 #bottom-nav.hdr-view-open .nav-btn.active { color: var(--muted); }
@@ -4302,12 +4313,41 @@ body.has-top-strip.top-strip-collapsed header { padding-top: calc(14px + env(saf
 .pick-charges.is-blunt .pick-charges-btn { border-color: #fbbf24; background: rgba(251,191,36,0.16); color: #fcd34d; }
 .pick-charges-btn:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 2px; }
 .float-text.dmg-blunt { color: #9ca3af; }
-.pick-shop-intro { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; }
-.pick-shop-status { font-size: 0.8rem; font-weight: 700; color: #7dd3fc; margin: 0 0 4px; }
-.pick-shop-status.is-blunt { color: #fbbf24; }
-.pick-shop-help { font-size: 0.68rem; color: var(--muted); margin: 0; line-height: 1.4; }
-.pick-shop-sub { font-size: 0.7rem; color: var(--muted); margin: 12px 0 6px; font-weight: 700; }
-.pick-card .shop-btn { width: 100%; }
+/* Rayon Pioche compact (#208) : réserve, recharge immédiate, améliorations — une ligne par action, texte lisible */
+.pick-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 8px 12px; margin-bottom: 8px; color: #d5dbe5; }
+.pick-box-t { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 0.86rem; font-weight: 800; color: var(--text); }
+.pick-box-t .pick-row-ico { width: 28px; height: 28px; font-size: 1.1rem; }
+.pick-now { border-color: rgba(245, 197, 24, 0.45); }
+.pick-reserve-head { display: flex; align-items: center; justify-content: space-between; margin: -4px -8px -4px 0; }
+.pick-reserve-head b { font-size: 1rem; color: #7dd3fc; font-variant-numeric: tabular-nums; }
+.pick-reserve.is-blunt .pick-reserve-head b, .pick-reserve.is-blunt .pick-reserve-line { color: #fbbf24; }
+.pick-help-btn { width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; flex-shrink: 0; }
+.pick-help-btn > span { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid #7dd3fc; color: #7dd3fc; font-weight: 800; font-size: 0.8rem; }
+.pick-help-btn[aria-expanded="true"] > span { background: #7dd3fc; color: #0b1220; }
+.pick-help-btn:focus-visible { outline: 2px solid #7dd3fc; outline-offset: -4px; border-radius: 12px; }
+.pick-reserve-bar { height: 12px; border-radius: 6px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.pick-reserve-bar i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #0284c7, #38bdf8); transition: width 0.3s ease; }
+.pick-reserve.is-blunt .pick-reserve-bar i { background: #fbbf24; }
+.pick-reserve-line { margin: 5px 0 0; font-size: 0.8rem; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.pick-reserve-note { margin: 2px 0 0; font-size: 0.74rem; line-height: 1.35; }
+.pick-help { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 0.76rem; line-height: 1.45; }
+.pick-help[hidden] { display: none; }
+.pick-help p { margin: 0 0 6px; }
+.pick-rows { list-style: none; margin: 0; padding: 0; }
+.pick-row { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 0; }
+.pick-rows .pick-row + .pick-row { border-top: 1px solid var(--border); }
+.pick-row-ico { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; font-size: 1.5rem; }
+.pick-row-ico .ui-ico { width: 100%; height: 100%; object-fit: contain; }
+.pick-row-txt { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 1px; font-size: 0.76rem; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.pick-row-txt b { font-size: 0.86rem; color: var(--text); overflow-wrap: anywhere; }
+.pick-row-miss { color: #fdba74; font-weight: 700; }
+.shop-btn.pick-row-btn { flex: 0 0 auto; width: auto; max-width: 48%; min-width: 84px; min-height: 44px; margin: 0; padding: 6px 12px; }
+.shop-btn.pick-row-btn.is-gems:not(:disabled) { background: linear-gradient(135deg, #67e8f9, #38bdf8); color: #08243a; }
+.shop-btn.pick-row-btn:disabled { color: #aab4c3; border: 1px solid var(--border); }
+.shop-btn.pick-row-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.pick-row-max { flex: 0 0 auto; max-width: 40%; overflow-wrap: anywhere; text-align: center; font-size: 0.74rem; font-weight: 800; color: var(--green); }
+@media (max-width: 340px) { .pick-row { gap: 8px; } .pick-row-ico { width: 34px; height: 34px; } .pick-row-txt b { font-size: 0.8rem; } .shop-btn.pick-row-btn { padding: 6px 8px; min-width: 72px; } .pick-row-max { font-size: 0.68rem; max-width: 34%; } }
+@media (prefers-reduced-motion: reduce) { .pick-reserve-bar i { transition: none; } }
 
 /* ── Aide du joueur (#78) ───────────────────────────────────────────────────
    Bouton ? de l'en-tête (tout à gauche, avant la cloche), fiche « Comment jouer ? » par-dessus le jeu,

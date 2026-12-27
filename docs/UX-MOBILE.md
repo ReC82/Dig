@@ -80,7 +80,7 @@ visible sans défilement sur les 9 écrans et les 3 formats.
 | Dig | À 320 px, la pastille de rareté (« COMMUN ») est **coupée / chevauchée** par le bouton du journal de minage | U2 | A — corrigé #195 |
 | Dig | Bouton du journal de minage < 44 px | U5 | A — corrigé #195 |
 | Tous (« ? » contextuels) | Boutons d'aide de 28 px, sans zone de toucher élargie | U5 | A |
-| Boutique › Pioche | Paragraphe explicatif de la réserve (≈ 6 lignes) **ouvert par défaut** au-dessus des achats | U3 | B |
+| Boutique › Pioche | Paragraphe explicatif de la réserve (≈ 6 lignes) **ouvert par défaut** au-dessus des achats | U3 | B — corrigé #208 |
 | Paramètres | Une description de 2 à 4 lignes sous chaque option affichée par défaut ; cases à cocher < 44 px | U3, U5 | B |
 | Amélios | ≈ 2–3 hauteurs d'écran dès le compte neuf (cartes + coffres + guide « Où dépenser quoi ? ») ; plus long en progression (recette du 19/12) | U9, U12 | ✅ #155 (20/12) : améliorations seules (≈ 1 écran) ; coffres → Boutique › 📦 Coffres, objectifs → Quotidien (repliés), Compagnies → Saison, réinitialisation → Paramètres (repliée) |
 | Collection | Onglets : icône en ligne pour « Semaine », empilée pour les autres (mise en page incohérente) | U6 | C |
@@ -106,7 +106,7 @@ navigation globale et écran Amélios), pas dans un ticket dédié ni au fil des
 |---------|------|--------|
 | Choix du Digling (Aventures, Grottes) | ✅ corrigé : retour à la ligne | #211 |
 | Onglets de l'Inventaire | ✅ corrigé : retour à la ligne | #211 |
-| Rayons de la Boutique (`.shop-tabs`) | à faire | #208 |
+| Rayons de la Boutique (`.shop-tabs`) | ✅ corrigé : un pictogramme par rayon, nom du rayon choisi dans le titre | #208 |
 | Onglets du catalogue de construction (`.vil-cat-tabs`) | à faire | #212 |
 | Filtres de rareté de la Forge (`.vil-fchips`) | ✅ supprimés : tuiles de matériaux en grille | #202 |
 

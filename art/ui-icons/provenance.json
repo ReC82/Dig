@@ -478,6 +478,210 @@
     },
     "masterSha256": "ca1812740ca43078a06d3ea8495e97b181da6faf526a08d21bfd9a62db5f1597"
    }
+  },
+  "pioche_reserve": {
+   "target": "ui:pioche_reserve",
+   "sha": "6891fe81d67b71d8",
+   "file": "pioche_reserve-6891fe81d67b71d8.webp",
+   "meta": {
+    "kind": "ui",
+    "prompt": "Interface pictogram to depict: \"Charge capacity\" (French label: \"Capacité de réserve\"), the icon of the pickaxe charge capacity upgrade card; the icon must clearly evoke this function and nothing else. Visual description: A battery gauge with full bars, game interface pictogram in a premium stylized 3D low-poly style. Upright battery with three bright bars, a tiny pickaxe emblem on its side. Palette: dark casing, bright green bars. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "ui-v1.2",
+    "identity": null,
+    "uiTarget": {
+     "name": "Capacité de réserve",
+     "en": "Charge capacity",
+     "context": "icon of the pickaxe charge capacity upgrade card"
+    },
+    "brief": {
+     "subject": "A battery gauge with full bars",
+     "details": "Upright battery with three bright bars, a tiny pickaxe emblem on its side.",
+     "palette": "Palette: dark casing, bright green bars.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Interface pictogram to depict: \"Charge capacity\" (French label: \"Capacité de réserve\"), the icon of the pickaxe charge capacity upgrade card; the icon must clearly evoke this function and nothing else. Visual description: A battery gauge with full bars, game interface pictogram in a premium stylized 3D low-poly style. Upright battery with three bright bars, a tiny pickaxe emblem on its side. Palette: dark casing, bright green bars. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0818,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 34046,
+    "checks": {
+     "margins": {
+      "left": 0.2490234375,
+      "top": 0.1201171875,
+      "right": 0.248046875,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       90,
+       113,
+       75
+      ],
+      "highlightRatio": 0.314,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.4,
+       "bloc pierre (#374151)": 1.9,
+       "page (#111827)": 3.28
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.555,
+      "partialRatio": 0.4448
+     }
+    },
+    "masterSha256": "8ee8116a606d6d47b5e29bd56084fdb177d90b8eecaa2387322f2c273be2fa3e"
+   }
+  },
+  "pioche_vitesse": {
+   "target": "ui:pioche_vitesse",
+   "sha": "98a1f1738ac4efa5",
+   "file": "pioche_vitesse-98a1f1738ac4efa5.webp",
+   "meta": {
+    "kind": "ui",
+    "prompt": "Interface pictogram to depict: \"Recharge speed\" (French label: \"Vitesse de recharge\"), the icon of the pickaxe recharge speed upgrade card; the icon must clearly evoke this function and nothing else. Visual description: A stopwatch with motion lines, game interface pictogram in a premium stylized 3D low-poly style. Round stopwatch, hand moving fast, two short speed lines. Palette: steel case, white dial, orange hand. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "ui-v1.2",
+    "identity": null,
+    "uiTarget": {
+     "name": "Vitesse de recharge",
+     "en": "Recharge speed",
+     "context": "icon of the pickaxe recharge speed upgrade card"
+    },
+    "brief": {
+     "subject": "A stopwatch with motion lines",
+     "details": "Round stopwatch, hand moving fast, two short speed lines.",
+     "palette": "Palette: steel case, white dial, orange hand.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Interface pictogram to depict: \"Recharge speed\" (French label: \"Vitesse de recharge\"), the icon of the pickaxe recharge speed upgrade card; the icon must clearly evoke this function and nothing else. Visual description: A stopwatch with motion lines, game interface pictogram in a premium stylized 3D low-poly style. Round stopwatch, hand moving fast, two short speed lines. Palette: steel case, white dial, orange hand. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0818,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 37801,
+    "checks": {
+     "margins": {
+      "left": 0.1298828125,
+      "top": 0.1201171875,
+      "right": 0.1298828125,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       152,
+       141,
+       127
+      ],
+      "highlightRatio": 0.534,
+      "contrast": {
+       "bloc pierre (#4b5563)": 2.31,
+       "bloc pierre (#374151)": 3.16,
+       "page (#111827)": 5.43
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.551,
+      "partialRatio": 0.4494
+     }
+    },
+    "masterSha256": "29db537597e89f50d51b799b7517599b1a91daa12327413e67ff14448bcdfa3b"
+   }
+  },
+  "pioche_recharge": {
+   "target": "ui:pioche_recharge",
+   "sha": "125dcfc9c3075021",
+   "file": "pioche_recharge-125dcfc9c3075021.webp",
+   "meta": {
+    "kind": "ui",
+    "prompt": "Interface pictogram to depict: \"Instant recharge\" (French label: \"Recharge immédiate (+10/+25/+50 %)\"), the icon of the instant pickaxe recharge cards; the icon must clearly evoke this function and nothing else. Visual description: A pickaxe head with a lightning bolt, game interface pictogram in a premium stylized 3D low-poly style. Pickaxe head crossed by a small lightning bolt, meaning instant refill; distinct from the earnings boost. Palette: steel head, electric yellow bolt. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "ui-v1.2",
+    "identity": null,
+    "uiTarget": {
+     "name": "Recharge immédiate (+10/+25/+50 %)",
+     "en": "Instant recharge",
+     "context": "icon of the instant pickaxe recharge cards"
+    },
+    "brief": {
+     "subject": "A pickaxe head with a lightning bolt",
+     "details": "Pickaxe head crossed by a small lightning bolt, meaning instant refill; distinct from the earnings boost.",
+     "palette": "Palette: steel head, electric yellow bolt.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Interface pictogram to depict: \"Instant recharge\" (French label: \"Recharge immédiate (+10/+25/+50 %)\"), the icon of the instant pickaxe recharge cards; the icon must clearly evoke this function and nothing else. Visual description: A pickaxe head with a lightning bolt, game interface pictogram in a premium stylized 3D low-poly style. Pickaxe head crossed by a small lightning bolt, meaning instant refill; distinct from the earnings boost. Palette: steel head, electric yellow bolt. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0819,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 32547,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.1416015625,
+      "right": 0.1201171875,
+      "bottom": 0.1416015625,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       137,
+       119,
+       82
+      ],
+      "highlightRatio": 0.344,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.74,
+       "bloc pierre (#374151)": 2.37,
+       "page (#111827)": 4.08
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.708,
+      "partialRatio": 0.292
+     }
+    },
+    "masterSha256": "7b6a1ef1e10833223e3e26bcc6e19502a8c5a83c45ba67f6703e5b133b04ccec"
+   }
   }
  },
  "calls": [
@@ -633,6 +837,72 @@
      "text_tokens": 0
     },
     "total_tokens": 3097
+   }
+  },
+  {
+   "target": "ui:pioche_reserve",
+   "sha": "6891fe81d67b71d8",
+   "at": "2026-12-27T21:23:29.360Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0818,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 29700,
+   "usage": {
+    "input_tokens": 1289,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 265
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3045
+   }
+  },
+  {
+   "target": "ui:pioche_vitesse",
+   "sha": "98a1f1738ac4efa5",
+   "at": "2026-12-27T21:24:07.327Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0818,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 31405,
+   "usage": {
+    "input_tokens": 1285,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 261
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3041
+   }
+  },
+  {
+   "target": "ui:pioche_recharge",
+   "sha": "125dcfc9c3075021",
+   "at": "2026-12-27T21:24:40.038Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0819,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 27954,
+   "usage": {
+    "input_tokens": 1299,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 275
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3055
    }
   }
  ],
