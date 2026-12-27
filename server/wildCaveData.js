@@ -38,7 +38,7 @@ const stage = (id, requires, level, names, foe) => ({ id, requires, level, names
 const CAVES = [{
   id: 'calcaire', editionId: 'cavernicole', speciesId: 'karsto', level: 1,
   names: N('Grotte des Karstos', 'Karsto cave', 'Karstogrot', 'Cueva de los Karstos'),
-  images: { scene: '/assets/creatures/caves/v2/calcaire.webp', arena: '/assets/creatures/caves/v2/arene.webp', nest: '/assets/creatures/caves/v2/nid.webp' },
+  images: { scene: '/assets/creatures/caves/v2/calcaire.webp', arena: '/assets/creatures/caves/v2/arene-sol.webp', nest: '/assets/creatures/caves/v2/nid.webp' },
   stages: [
     stage('entree', [], 1, N('Entrée', 'Entrance', 'Ingang', 'Entrada'), { hp: 52, atk: 8, def: 8, shield: 0, speed: 8, pattern: ['strike', 'gather', 'smash'] }),
     stage('galerie', ['entree'], 2, N('Galerie basse', 'Low tunnel', 'Lage gang', 'Galería baja'), { hp: 62, atk: 9, def: 9, shield: 4, speed: 8, pattern: ['strike', 'strike', 'gather', 'smash'] }),
@@ -62,4 +62,9 @@ const TRIAL = { loanSpeciesId: 'mousselin', staminaMax: 100, staminaPerHour: 60 
 const VISUALS = { creature: '/assets/creatures/caves/v2/karsto.webp', egg: '/assets/creatures/caves/v2/karsto-oeuf.webp' };
 const PROVISIONAL = { creature: '/assets/creatures/caves/v1/karsto.webp', egg: '/assets/creatures/caves/v1/karsto-oeuf.webp' };
 
-module.exports = { LEVELS, TRIAL, VISUALS, PROVISIONAL, KARSTO, EDITION, CAVES };
+/** Poses de combat (#198), liées à l'illustration dont elles sont tirées (nom du fichier) : autre image appliquée dans l'atelier = pas de pose. */
+const KARSTO_POSES = { shell: '/assets/creatures/caves/v2/karsto-boule.webp' };
+const POSES = { karsto: KARSTO_POSES, b686e74ab6f91349: KARSTO_POSES };
+const posesOf = image => { const m = /([^/]+)\.webp$/.exec(String(image ?? '')); return (m && Object.hasOwn(POSES, m[1]) && POSES[m[1]]) || null; };
+
+module.exports = { posesOf, LEVELS, TRIAL, VISUALS, PROVISIONAL, KARSTO, EDITION, CAVES };

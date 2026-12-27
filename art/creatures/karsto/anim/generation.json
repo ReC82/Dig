@@ -1,0 +1,35 @@
+{
+ "ticket": 198,
+ "calls": [
+  {
+   "at": "2026-12-27T10:32:44.780Z",
+   "target": "creature:karsto/anim/ball",
+   "file": "ball-20261227T103244.webp",
+   "reference": "creature-b686e74ab6f91349.webp",
+   "prompt": "The same creature as in the provided image, now curled up into a tight defensive ball like a hedgehog: head, snout, ears and legs tucked in and hidden, only a small hint of the beige face with one closed eye may peek out on the lower left side. The outside is a round shell of the same back spikes, same colours, same coloured spike tips, same glowing moss patches, same materials, same faceted low-poly painterly rendering, same lighting and same camera angle as the original. The ball rests on the ground on its lowest point, centred, slightly smaller than the standing creature. True transparent alpha background, no floor, no shadow, no text, nothing added.",
+   "model": "gpt-image-2.5-sunburst",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent",
+    "reference": "creature-b686e74ab6f91349.webp"
+   },
+   "usage": {
+    "input_tokens": 1181,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 157
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 2937
+   },
+   "cost_usd": 0.0813,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 29471
+  }
+ ]
+}

@@ -40,3 +40,12 @@ créature créée, aucun appel au serveur depuis la démonstration.
 ## Expéditions
 Le sens de marche appartient à la scène (#186, `.crx-turn` et `server/creatureFacing.js`) ; l'animation ne choisit que la boucle
 marche ou repos selon l'étape.
+
+## Combat (#198)
+`public/js/combatArena.js` (`DigCombatArena.build` / `play`) rejoue les événements d'un tour déjà résolu par le serveur ; il ne décide de rien.
+- **Sol** : points `GROUND` de `wildCave.js` en % du décor 3:2, un par camp et par grotte. Les pattes sont cherchées dans l'image (dernière ligne
+  opaque) : aucune valeur à saisir par espèce. Orientation : `server/creatureFacing.js`.
+- **Gestes** : table `GESTURES` ; compétences au contact dans `MELEE`, couleurs des projectiles dans `ORBS` (sinon couleur de l'espèce).
+- **Poses** : `POSES` de `server/wildCaveData.js`, liées au nom de l'illustration. Seule pose existante : Karsto en boule
+  (`generate-pose.js karsto ball`, puis `generate-cave.js --export`). Sans pose : corps tassé et halo.
+- Mouvement réduit ou réglage coupé : mêmes poses et mêmes chiffres, sans déplacement.

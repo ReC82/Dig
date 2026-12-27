@@ -23,7 +23,7 @@ const SCENES = {
     'entrance on the far left edge, stalactites hanging from the ceiling, one winding pale stepping-stone path that starts at the lower left, rises and dips along the rocky ground and climbs to a high ' +
     'ledge at the right edge, where a round nest of small stalagmites holds one cream limestone egg in a soft teal glow. Redraw it with far richer rock shapes, light and materials than the reference. ' +
     'The path stays clear and uncluttered: game markers will be placed on it.' },
-  arene: { ref: 'arene.svg', size: [960, 540], prompt: STYLE + 'Background of a turn-based duel inside the cave. Keep the composition of the reference image: a wide calm flat limestone floor fills the ' +
+  arene: { ref: 'arene.svg', file: 'arene-sol', size: [960, 640], prompt: STYLE + 'Background of a turn-based duel inside the cave. Keep the composition of the reference image: a wide calm flat limestone floor fills the ' +
     'lower 40 percent, with one lighter flat stone area at the lower left and one at the middle right where two small creatures will stand; behind, a deep dark blue-teal cavern wall with soft glowing moss, ' +
     'large stalactites only along the top edge, small stalagmites only at the far sides. The centre stays empty and low in contrast.' },
   nid: { ref: 'egg', size: [960, 640], prompt: STYLE + 'The heart of the cave: a wide round nest made of smooth cream stalagmites and soft glowing teal moss, standing on a limestone ledge in the centre. ' +
@@ -39,11 +39,14 @@ async function exportAll() {
   for (const [id, s] of Object.entries(SCENES)) {
     const f = latest(id);
     if (!f) { console.warn(`source absente : ${id}`); continue; }
-    await sharp(path.join(SRC, f)).resize(...s.size, { fit: 'cover' }).webp({ quality: 80, effort: 6 }).toFile(path.join(OUT, `${id}.webp`));
-    console.log(`${id}.webp ← ${f}`);
+    await sharp(path.join(SRC, f)).resize(...s.size, { fit: 'cover' }).webp({ quality: 80, effort: 6 }).toFile(path.join(OUT, `${s.file || id}.webp`));
+    console.log(`${s.file || id}.webp ← ${f}`);
   }
   const d = path.join(ROOT, 'art/creatures/karsto');
   for (const [prefix, name] of [['creature-', 'karsto'], ['oeuf-', 'karsto-oeuf']]) fs.copyFileSync(path.join(d, fs.readdirSync(d).find(f => f.startsWith(prefix))), path.join(OUT, `${name}.webp`));
+  // #198 : Karsto en boule, même échelle que l'illustration debout (1024 → 256, sans recadrage)
+  const pose = path.join(d, 'anim/source'), ball = fs.readdirSync(pose).filter(f => f.startsWith('ball-')).sort().pop();
+  await sharp(path.join(pose, ball)).resize(256, 256).webp({ quality: 88, alphaQuality: 100, effort: 6 }).toFile(path.join(OUT, 'karsto-boule.webp'));
 }
 
 async function main() {

@@ -112,14 +112,15 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
   await enter(); check('F5 en plein combat : repris au même tour', /Tour 2/.test(await text()));
   const ctx2 = await context(); await ctx2.addCookies(await ctx.cookies()); const two = await ctx2.newPage(); watch(two); await enter(two);
   await two.locator('.wc-act.is-guard').click(); await two.waitForFunction(() => /Tour 3/.test(document.querySelector('#wild-cave-modal').innerText));
-  await act('attack').click(); await page.waitForFunction(() => /Tour 3/.test(document.querySelector('#wild-cave-modal').innerText)); check('second appareil : tour déjà joué, état relu', turns() === 2 && /Tour déjà joué/.test(await text())); await ctx2.close();
+  await act('attack').evaluate(e => e.click()); /* direct : l'avis « autre appareil » (#150) peut déjà couvrir l'écran */ await page.waitForFunction(() => /Tour 3/.test(document.querySelector('#wild-cave-modal').innerText)); check('second appareil : tour déjà joué, état relu', turns() === 2 && /Tour déjà joué/.test(await text())); await ctx2.close();
+  await enter();   // la partie est reprise ici : sinon le battement de session annonce, à raison, l'autre appareil (#150)
   await page.locator('.wc-link').click(); await shots('quitter', '.wc-ask .btn'); await page.locator('.wc-ask .btn-secondary').click(); await page.waitForSelector('.wc-go'); check('abandon : étape à refaire', battle().status === 'left' && /0 %/.test(await text()));
 
   // ── Défaite (se protéger sans fin) puis victoire ──
   await page.emulateMedia({ reducedMotion: 'reduce' }); rest(); await enter(); await page.locator('.wc-go').click(); await page.waitForSelector('.wc-arena');
   check('mouvement réduit : aucune animation', await page.evaluate(() => [...document.querySelectorAll('#wild-cave-modal *')].every(e => getComputedStyle(e).animationName === 'none')));
   db.prepare("UPDATE wild_cave_battles SET state = json_set(state, '$.hp', 1, '$.shield', 0) WHERE status = 'active'").run();
-  for (let i = 0; i < 4 && !(await page.locator('.wc-result').count()); i++) { await page.waitForSelector('.wc-act.is-guard:not(:disabled)'); await act('guard').click(); await pause(350); }
+  for (let i = 0; i < 4 && !(await page.locator('.wc-result').count()); i++) { await act('guard').click(); await page.waitForSelector('.wc-act.is-guard:not(:disabled), .wc-result'); }   // l'issue reste lisible un instant, même sans mouvement (#198)
   check('défaite : rien de perdu, nouvel essai proposé', await page.locator('.wc-result.is-lost').count() === 1 && /restent acquises/.test(await text()) && /Retenter/.test(await text()), battle().state); await shots('defaite');
   await page.emulateMedia({ reducedMotion: 'no-preference' }); rest(); await page.locator('.wc-result .btn-primary').click(); await page.waitForSelector('.wc-arena');
   check('victoire de l\'entrée', await win() === 1); await shots('victoire', '.wc-result .btn');

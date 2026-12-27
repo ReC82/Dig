@@ -7,7 +7,7 @@
  * l'API ne redessine jamais l'espèce, et build-anim.js ne reprend de sa sortie que la zone utile (yeux, pattes).
  * Au plus 2 essais par pose (contrôle humain entre deux), jamais d'essai automatique ; journal du lot + journal commun.
  *
- * Usage : node tools/creatures/generate-pose.js <espèce> <blink|walk-a|walk-b> [--dry-run]
+ * Usage : node tools/creatures/generate-pose.js <espèce> <blink|walk-a|walk-b|ball> [--dry-run]
  *   Sortie : art/creatures/<espèce>/anim/source/<pose>-<horodatage>.webp + anim/generation.json
  */
 'use strict';
@@ -36,6 +36,12 @@ const POSES = {
     + 'the near front leg is moved backward (under the belly) and the near back leg is moved forward (under the belly), so the '
     + 'two near legs come close together; the far front leg reaches forward and the far back leg pushes backward. Feet stay on '
     + 'the same ground line. Body, head and tail are unchanged.',
+  // #198 : pose complète (remplace l'illustration le temps du geste), donc sans contrainte de superposition
+  ball: 'The same creature as in the provided image, now curled up into a tight defensive ball like a hedgehog: head, snout, ears and legs '
+    + 'tucked in and hidden, only a small hint of the beige face with one closed eye may peek out on the lower left side. The outside is a round shell of the '
+    + 'same back spikes, same colours, same coloured spike tips, same glowing moss patches, same materials, same faceted low-poly painterly rendering, '
+    + 'same lighting and same camera angle as the original. The ball rests on the ground on its lowest point, centred, slightly smaller than the '
+    + 'standing creature. True transparent alpha background, no floor, no shadow, no text, nothing added.',
 };
 
 async function main() {

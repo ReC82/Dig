@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-27-combat-grottes-anime",
+  "ticket": 198,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "⚔️",
+  "link": "creatures",
+  "audience": "registered",
+  "image": "/assets/creatures/caves/v2/arene-sol.webp",
+  "titles": {
+    "fr": "Les combats des grottes prennent vie",
+    "en": "Cave fights come to life",
+    "nl": "Grotgevechten komen tot leven",
+    "es": "Los combates de las cuevas cobran vida"
+  },
+  "summaries": {
+    "fr": "Dans l'essai gratuit des grottes sauvages, les créatures se font face, bien posées au sol. Tu vois maintenant chaque attaque, chaque protection et chaque compétence, et le Karsto se met vraiment en boule. Les règles et la difficulté ne changent pas.",
+    "en": "In the free wild caves trial, the creatures now face each other, standing firmly on the ground. You can see every attack, guard and skill, and the Karsto really curls up. Rules and difficulty stay the same.",
+    "nl": "In de gratis proef van de wilde grotten staan de wezens nu stevig op de grond, oog in oog. Je ziet elke aanval, bescherming en vaardigheid, en de Karsto rolt zich echt op. De regels en de moeilijkheid blijven gelijk.",
+    "es": "En la prueba gratuita de las cuevas salvajes, las criaturas se miran de frente, bien apoyadas en el suelo. Ahora ves cada ataque, cada protección y cada habilidad, y el Karsto se hace una bola de verdad. Las reglas y la dificultad no cambian."
+  }
+}
