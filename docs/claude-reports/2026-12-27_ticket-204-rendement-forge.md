@@ -113,3 +113,10 @@ Aucun appel IA.
 
 ## Reste à faire
 La bascule réelle, seulement après tes réponses. #210 peut déjà s'appuyer sur `server/yield.js`.
+
+## Nettoyage (#138)
+**Nettoyage fin de ticket #204** : 2 élément(s) supprimé(s) (11.1 Mo) · libre 21.88 Go → 21.89 Go · conservés 1 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-204-blv9wa (4.3 Mo)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-204/server/data/test-204.sqlite (6.8 Mo)
+- conservé : /home/ubuntu/dig-worktrees/ticket-204 — worktree du ticket conservé (ajouter --remove-worktree une fois tout intégré)
+- supprimé avant ce bilan : worktree de release release-a3dd61a
