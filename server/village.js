@@ -1129,6 +1129,16 @@ function _state(scope, userId) {
   return { plot, rev: plot?.rev ?? 0, parcels, parcelWork, buildings, stage };
 }
 
+/** #200 : existe-t-il UN emplacement valable pour ce type (mêmes règles que `build`) ? Une recherche par empreinte, pas par bâtiment. */
+function _roomFor(scope, userId, state, st) {
+  const taken = _occupied(scope, userId, st), seen = new Map();
+  return t => {
+    const k = `${t.w}x${t.h}${t.kind === 'house' ? 'h' : ''}`;
+    if (!seen.has(k)) seen.set(k, !!Grid.firstFreeSpot(st, state, { w: t.w, h: t.h, kind: t.kind }, taken));
+    return seen.get(k);
+  };
+}
+
 /** Ressources du joueur : matériaux (inventaire réel ou de TEST) et, en réel, pièces/gemmes/fragments de la sauvegarde. */
 function _have(scope, userId, stockKey) {
   const materials = monuments.stockOf(scope, userId, stockKey);
@@ -1252,6 +1262,7 @@ function playerView(userId) {
       // Forge (#180) : paliers fermés = rien d'annoncé sur l'écran (barème non arbitré, ni effet ni coût affichés)
       upcoming: on || (t && t.kind === 'forge') ? null : (u => (u ? { level: u.level, effects: u.effects } : null))(levels(b.type).find(r => r.level === b.level + 1)) };
   };
+  const room = _roomFor(a.scope, userId, s, st);
   const recent = conn().prepare('SELECT id, kind, payload, cost, created_at FROM village_ops WHERE scope = ? AND user_id = ? ORDER BY id DESC LIMIT 10')
     .all(a.scope, userId).map(r => ({ id: r.id, kind: r.kind, payload: _json(r.payload, null), cost: _json(r.cost, null), at: r.created_at }));
   return {
@@ -1276,7 +1287,8 @@ function playerView(userId) {
     nextParcel: next ? { ...next, check: _cmp(next.recipe, have),
       blocked: s.parcelWork ? { reason: 'parcel_busy' } : house && house.level < next.houseLevel ? { reason: 'house_level', needLevel: next.houseLevel } : capBlocked ? { reason: 'house_level', maxRing: house.maxRing, needLevel: house.needLevel } : null } : null,
     catalog: cat.map(c => ({ id: c.id, kind: c.kind, w: c.w, h: c.h, maxCount: c.maxCount, status: shown(c), test: _isTestKind(c.kind), icon: c.icon, color: c.color, image: c.image,
-      names: c.names, descriptions: c.descriptions, recipe: c.recipe, built: counts[c.id] ?? 0, check: _cmp(c.recipe, have) })),
+      names: c.names, descriptions: c.descriptions, recipe: c.recipe, built: counts[c.id] ?? 0, check: _cmp(c.recipe, have),
+      ...(shown(c) === 'active' && s.stage !== 'none' && !(c.maxCount > 0 && (counts[c.id] ?? 0) >= c.maxCount) ? { room: room(c) } : {}) })),
     resources: _craftedInfo(),
     have: { coins: have.coins, gems: have.gems, fragments: have.fragments, materials: have.materials, noSave: !!have.noSave },
     recent,

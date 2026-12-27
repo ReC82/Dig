@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-27-village-catalogue-construction",
+  "ticket": 200,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🔨",
+  "link": "village",
+  "audience": "registered",
+  "image": "/assets/village/v1/forge-1-256.webp",
+  "titles": {
+    "fr": "Un vrai catalogue pour construire ton village",
+    "en": "A proper catalogue to build your village",
+    "nl": "Een echte catalogus om je dorp te bouwen",
+    "es": "Un catálogo de verdad para construir tu aldea"
+  },
+  "summaries": {
+    "fr": "Le marteau ouvre maintenant une page complète, rangée par catégories, avec l'image de chaque bâtiment et ce qui te manque pour le construire. S'il n'y a plus assez de place, le jeu te le dit avant : rien n'est débité tant que tu n'as pas confirmé l'emplacement.",
+    "en": "The hammer now opens a full page sorted by category, with a picture of each building and what you still need to build it. If there isn't enough space, the game tells you first: nothing is charged until you confirm the spot.",
+    "nl": "De hamer opent nu een volledige pagina per categorie, met een afbeelding van elk gebouw en wat je nog nodig hebt. Is er niet genoeg plaats, dan zegt het spel dat vooraf: er wordt niets afgeschreven zolang je de plek niet bevestigt.",
+    "es": "El martillo abre ahora una página completa por categorías, con la imagen de cada edificio y lo que te falta para construirlo. Si no hay espacio suficiente, el juego te avisa antes: no se cobra nada hasta que confirmas el lugar."
+  }
+}

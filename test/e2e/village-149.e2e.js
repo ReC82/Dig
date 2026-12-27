@@ -151,7 +151,7 @@ const tileToScreen = (page, tx, ty) => page.evaluate(([tx, ty]) => {
       // placement : Entrepôt (grille marquée, aperçu vert/rouge) puis annulation
       await page.evaluate(() => { const b = document.querySelector('.vil-bub-build'); b && b.click(); });
       await pause(300);
-      await page.evaluate(() => { const li = [...document.querySelectorAll('.vil-cat-item')].find(x => /Entrepôt/.test(x.textContent)); const b = li && li.querySelector('button'); b && b.click(); });
+      await page.evaluate(() => { const li = [...document.querySelectorAll('.vil-cat-item')].find(x => /Entrepôt/.test(x.textContent)); const b = li && li.querySelector('.vil-cat-go'); b && b.click(); });
       await pause(400);
       const mode = await page.evaluate(() => DigVillage._test.mode());
       check(tag, 'placement Entrepôt ouvert', mode === 'place', mode);
