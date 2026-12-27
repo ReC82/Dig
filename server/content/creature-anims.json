@@ -1,0 +1,64 @@
+{
+ "opalisse": {
+  "image": "/media/icons/80a45d778758774b.webp",
+  "facing": "left",
+  "clips": {
+   "idle": {
+    "src": "/assets/creatures/anim/v1/opalisse-idle-311a40f40e4f2c4b.webp",
+    "frames": 2,
+    "sequence": [
+     [
+      0,
+      2600
+     ],
+     [
+      1,
+      140
+     ],
+     [
+      0,
+      3400
+     ],
+     [
+      1,
+      120
+     ],
+     [
+      0,
+      160
+     ],
+     [
+      1,
+      120
+     ]
+    ],
+    "breath": {
+     "scale": 0.02,
+     "ms": 3600
+    }
+   },
+   "walk": {
+    "src": "/assets/creatures/anim/v1/opalisse-walk-f81a8c19224711bb.webp",
+    "frames": 3,
+    "sequence": [
+     [
+      1,
+      190
+     ],
+     [
+      0,
+      170
+     ],
+     [
+      2,
+      190
+     ],
+     [
+      0,
+      170
+     ]
+    ]
+   }
+  }
+ }
+}

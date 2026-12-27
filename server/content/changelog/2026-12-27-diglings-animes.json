@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-27-diglings-animes",
+  "ticket": 185,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🎞️",
+  "link": "creatures",
+  "audience": "registered",
+  "titles": {
+    "fr": "Un Digling prend vie : regarde Opalisse bouger",
+    "en": "A Digling comes to life: watch Opaline move",
+    "nl": "Een Digling komt tot leven: bekijk Opalijn",
+    "es": "Un Digling cobra vida: mira cómo se mueve Opalina"
+  },
+  "summaries": {
+    "fr": "Collection → Diglings → « Opalisse prend vie » : elle respire, cligne des yeux et marche. C'est une démonstration marquée TEST, ouverte même sans Digling : rien n'est dépensé ni gagné. Tu peux couper l'animation d'une case.",
+    "en": "Collection → Diglings → “Opaline comes to life”: it breathes, blinks and walks. This demonstration is marked TEST and open even without a Digling: nothing is spent or earned. One checkbox turns the animation off.",
+    "nl": "Collectie → Diglings → “Opalijn komt tot leven”: ze ademt, knippert en wandelt. Deze demonstratie heeft het label TEST en werkt ook zonder Digling: je verbruikt of verdient niets. Met één vakje zet je de animatie uit.",
+    "es": "Colección → Diglings → «Opalina cobra vida»: respira, parpadea y camina. Es una demostración marcada PRUEBA, abierta aunque no tengas ningún Digling: no se gasta ni se gana nada. Una casilla desactiva la animación."
+  }
+}

@@ -137,6 +137,7 @@ function renderCreaturesAdmin(d) {
   _creSpMeta(d, sel.value);
   _creStarter(d);
   _creOwnerTest(d);
+  _creEl('cre-anim-mode').value = d.settings.anim.mode; _creEl('cre-anim-go').value = ''; _creEl('cre-anim-note').value = '';   // #185
   _creExplore(d);
   _creHoliday(d);
   if (typeof admZoneClean === 'function') admZoneClean(_creEl('cre-card'));
@@ -321,6 +322,10 @@ function _creExplore(d) {
   }
   if (!x.recent.length) { const tr = document.createElement('tr'); mbCell(tr, 'Aucune exploration.').colSpan = 5; log.appendChild(tr); }
 }
+/** #185 — animations : off / démonstration pour tous / tous les Diglings (GO + note). */
+function creaturesAdminAnimSave() {
+  return _creSend('PUT', '/api/admin/creatures/settings', { anim: { mode: _creEl('cre-anim-mode').value }, go: _creEl('cre-anim-go').value.trim(), note: _creEl('cre-anim-note').value }, 'Animations enregistrées.');
+}
 /** #170 — régimes par espèce et butins naturels (recette et public) : réglages et aperçu espèce × lieu. */
 const _CRE_FO_W = [['cre-fo-w0', 'commun'], ['cre-fo-w1', 'peu-commun'], ['cre-fo-w2', 'rare']];
 function _creForage(x) {
@@ -485,6 +490,7 @@ if (_creEl('cre-card')) {
   _creEl('cre-ot-save').addEventListener('click', creaturesAdminOwnerSave);
   _creEl('cre-ref-save').addEventListener('click', creaturesAdminReferralSave);
   _creEl('cre-x-save').addEventListener('click', creaturesAdminExploreSave);
+  _creEl('cre-anim-save').addEventListener('click', creaturesAdminAnimSave);
   _creEl('cre-x-save-zones').addEventListener('click', creaturesAdminExploreZones);
   _creEl('cre-x-reset').addEventListener('click', creaturesAdminExploreReset);
   _creEl('cre-fo-save').addEventListener('click', creaturesAdminForageSave);

@@ -12,6 +12,7 @@ const DigCreatures = (() => {
 
   const TXT = {
     fr: {
+      an_title: '{n} prend vie', an_note: 'Démonstration : ce {DIGLING} ne rejoint pas les tiens.', an_before: 'Image fixe', an_idle: 'Repos', an_walk: 'Marche', an_toggle: 'Animer les {DIGLINGS} sur cet appareil', an_reduced: 'Ton appareil demande moins d\'animations : images fixes.',
       tab_special: '🥚 Objets spéciaux', tab_creatures: '🦎 {DIGLINGS}', sandbox: 'Avant-première : œufs et charbon de TEST, horloge accélérée (×{k}). Rien ne touche ta vraie partie.',
       egg: 'Œuf fossilisé', serial: 'n° {n} / {c}', serial_test: 'n° {n} (TEST)', found: 'Trouvé le {d}', edition: '{e}',
       no_special: 'Aucun objet spécial pour l\'instant. Les œufs fossilisés sont extrêmement rares : continue de miner !',
@@ -98,6 +99,7 @@ const DigCreatures = (() => {
       e_daily_limit: 'Plus d\'expédition aujourd\'hui : reviens demain.', e_givre_off: 'Les expéditions hivernales sont en pause.',
     },
     en: {
+      an_title: '{n} comes to life', an_note: 'Demonstration: this one doesn\'t join your {DIGLINGS}.', an_before: 'Still image', an_idle: 'Idle', an_walk: 'Walk', an_toggle: 'Animate {DIGLINGS} on this device', an_reduced: 'Your device asks for reduced motion: still images.',
       tab_special: '🥚 Special items', tab_creatures: '🦎 {DIGLINGS}', sandbox: 'Preview: TEST eggs and coal, accelerated clock (×{k}). Nothing touches your real game.',
       egg: 'Fossil egg', serial: 'No. {n} / {c}', serial_test: 'No. {n} (TEST)', found: 'Found on {d}', edition: '{e}',
       no_special: 'No special items yet. Fossil eggs are extremely rare: keep digging!',
@@ -181,6 +183,7 @@ const DigCreatures = (() => {
       e_daily_limit: 'No more expeditions today: come back tomorrow.', e_givre_off: 'Winter expeditions are paused.',
     },
     nl: {
+      an_title: '{n} komt tot leven', an_note: 'Demonstratie: deze komt niet bij jouw {DIGLINGS}.', an_before: 'Stilstaand', an_idle: 'Rust', an_walk: 'Wandelen', an_toggle: '{DIGLINGS} animeren op dit toestel', an_reduced: 'Je toestel vraagt minder animaties: stilstaande beelden.',
       tab_special: '🥚 Speciale voorwerpen', tab_creatures: '🦎 {DIGLINGS}', sandbox: 'Voorproef: TEST-eieren en -steenkool, versnelde klok (×{k}). Niets raakt je echte spel.',
       egg: 'Fossiel ei', serial: 'nr. {n} / {c}', serial_test: 'nr. {n} (TEST)', found: 'Gevonden op {d}', edition: '{e}',
       no_special: 'Nog geen speciale voorwerpen. Fossiele eieren zijn uiterst zeldzaam: blijf graven!',
@@ -264,6 +267,7 @@ const DigCreatures = (() => {
       e_daily_limit: 'Vandaag geen expeditie meer: kom morgen terug.', e_givre_off: 'De winterexpedities zijn gepauzeerd.',
     },
     es: {
+      an_title: '{n} cobra vida', an_note: 'Demostración: no se une a tus {DIGLINGS}.', an_before: 'Imagen fija', an_idle: 'Reposo', an_walk: 'Marcha', an_toggle: 'Animar los {DIGLINGS} en este dispositivo', an_reduced: 'Tu dispositivo pide menos animaciones: imágenes fijas.',
       tab_special: '🥚 Objetos especiales', tab_creatures: '🦎 {DIGLINGS}', sandbox: 'Vista previa: huevos y carbón de PRUEBA, reloj acelerado (×{k}). Nada toca tu partida real.',
       egg: 'Huevo fósil', serial: 'n.º {n} / {c}', serial_test: 'n.º {n} (PRUEBA)', found: 'Encontrado el {d}', edition: '{e}',
       no_special: 'Aún no tienes objetos especiales. Los huevos fósiles son extremadamente raros: ¡sigue cavando!',
@@ -648,7 +652,7 @@ const DigCreatures = (() => {
     const card = el('article', `cr-card cr-creature rar-${c.rarity || 'commun'}${c.synthetic ? ' is-test' : ''}`);
     const head = el('div', 'cr-head');
     const ico = el('div', `cr-portrait variant-${c.variant}`, c.species.image ? null : (c.species.icon || '🦎'));
-    if (c.species.image) { const img = document.createElement('img'); img.src = c.species.image; img.alt = ''; img.loading = 'lazy'; ico.appendChild(img); }
+    if (c.species.image) { const img = document.createElement('img'); img.src = c.species.image; img.alt = ''; img.loading = 'lazy'; ico.appendChild(_alive(img, c.species.anim)); }
     ico.style.setProperty('--cr-color', c.species.color || '#d98a1f');
     ico.setAttribute('aria-hidden', 'true');
     head.appendChild(ico);
@@ -689,6 +693,59 @@ const DigCreatures = (() => {
     if (c.exploration && opts.explore !== false) card.appendChild(_exploreBlock(c));
     if (opts.explore !== false && !(c.exploration && c.exploration.mode === 'givre') && data.adventures && typeof DigAdventures !== 'undefined') card.appendChild(DigAdventures.shortcut(data.adventures, c.uuid, () => load().then(_redraw)));   // #188
     return card;
+  }
+
+  // ── Diglings animés (#185) ─────────────────────────────────────────────────────
+  /** Illustration, animée si le catalogue le prévoit (sinon l'image fixe, inchangée). */
+  function _alive(img, anim, clip) { return anim && typeof DiglingAnim !== 'undefined' ? DiglingAnim.wrap(img, anim, { clip }) : img; }
+  /** Démonstration publique : trajet en boucle, image fixe / repos / marche, option statique. Affichage seul : aucun appel au serveur. */
+  const DEMO_MS = 18_000;
+  let _demoOpen = false;
+  function _animTile() {
+    const d = data && data.animDemo;
+    if (!d || typeof DiglingAnim === 'undefined') return null;
+    const c = { variant: 'normal', species: d.species }, name = loc(d.species.names);
+    const pic = () => { const i = document.createElement('img'); i.src = d.species.image; i.alt = ''; return i; };
+    const det = el('details', 'dga-demo'), sum = el('summary'), ava = el('span', 'dga-ava');
+    ava.setAttribute('aria-hidden', 'true'); ava.appendChild(_alive(pic(), d.species.anim));
+    const mode = typeof DigModeBadge !== 'undefined' ? DigModeBadge.text('test', _lang()) : null;
+    sum.append(ava, el('b', null, tr('an_title', { n: name })));
+    if (mode) sum.appendChild(el('span', 'wc-test', mode.tag));
+    det.appendChild(sum);
+    const fill = () => {
+      const body = el('div', 'dga-body-box');
+      const sc = _xScene(d.zone, c);
+      const step = snap => {
+        const on = DiglingAnim.active();
+        const f = on ? (Date.now() % DEMO_MS) / DEMO_MS : 0;
+        _xStage(sc, { phase: !on ? 'still' : f < TRIP.out ? 'depart' : f < TRIP.back ? 'explore' : 'return', progress: f }, TRIP, snap);
+        sc.classList.toggle('is-still', !on);
+      };
+      step(true); body.appendChild(sc);
+      const tiles = el('div', 'dga-tiles');
+      for (const [key, clip] of [['an_before', null], ['an_idle', 'idle'], ['an_walk', 'walk']]) {
+        const f = el('figure', 'dga-tile'), st = el('span', 'dga-stage');
+        st.appendChild(clip ? _alive(pic(), d.species.anim, clip) : pic());
+        f.append(st, el('figcaption', null, tr(key))); tiles.appendChild(f);
+      }
+      body.appendChild(tiles);
+      const lab = el('label', 'dga-toggle'), cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.checked = DiglingAnim.enabled();
+      cb.addEventListener('change', () => { DiglingAnim.setEnabled(cb.checked); step(true); });
+      lab.append(cb, el('span', null, tr('an_toggle'))); body.appendChild(lab);
+      if (DiglingAnim.reduced()) body.appendChild(el('p', 'cr-line muted', tr('an_reduced')));
+      body.appendChild(el('p', 'cr-line muted dga-note', `${tr('an_note')}${mode ? ` ${mode.note}` : ''}`));
+      det.appendChild(body);
+      let last = Date.now();
+      const timer = setInterval(() => {
+        if (!sc.isConnected) { clearInterval(timer); return; }
+        if (!det.open || document.hidden || sc.hasAttribute('data-off')) return;
+        const now = Date.now(); step(now - last > 3000); last = now;
+      }, 1000);
+    };
+    if (_demoOpen) { det.open = true; fill(); }
+    det.addEventListener('toggle', () => { _demoOpen = det.open; if (det.open && !det.querySelector('.dga-body-box')) fill(); });
+    return det;
   }
 
   // ── Exploration (#158) : départ, trajet animé dans l'illustration de la zone, retour, butin ─────────────
@@ -792,6 +849,8 @@ const DigCreatures = (() => {
     const w = _xPlace(p.progress, trip);
     sc.className = `crx-scene is-${p.phase}${sc.dataset.facing === w.toward ? '' : ' is-flip'}${snap ? ' is-snap' : ''}`;
     sc.style.setProperty('--crx-at', w.at.toFixed(5));
+    const d = sc.querySelector('.dga');   // #185 : marche pendant les trajets, repos pendant la fouille et à l'arrivée
+    if (d) DiglingAnim.set(d, { clip: p.phase === 'depart' || p.phase === 'return' ? 'walk' : 'idle' });
   }
   const _xPct = p => `${(p.progress * 100).toFixed(2)}%`;
   /** Animations de la scène en pause hors écran. */
@@ -823,7 +882,7 @@ const DigCreatures = (() => {
     if (zone && zone.image) sc.style.backgroundImage = `url("${zone.image}")`;
     const sp = el('div', `crx-walker variant-${c.variant}`);
     const turn = el('span', 'crx-turn', c.species.image ? null : (c.species.icon || '🦎'));   // #186 : seul le Digling se retourne
-    if (c.species.image) { const img = document.createElement('img'); img.src = c.species.image; img.alt = ''; turn.appendChild(img); }
+    if (c.species.image) { const img = document.createElement('img'); img.src = c.species.image; img.alt = ''; turn.appendChild(_alive(img, c.species.anim)); }
     sp.appendChild(turn);
     sc.dataset.facing = c.species.facing === 'right' ? 'right' : 'left';
     if (_xSeen) _xSeen.observe(sc);
@@ -984,7 +1043,7 @@ const DigCreatures = (() => {
     a.style.setProperty('--cr-color', sp.color || '#5a6070');
     a.setAttribute('aria-hidden', 'true');
     const src = sp.discovered ? sp.image : sp.silhouette;
-    if (src) { const img = document.createElement('img'); img.src = src; img.alt = ''; img.loading = 'lazy'; img.onerror = () => { img.remove(); a.textContent = sp.discovered ? (sp.icon || '🦎') : '❔'; }; a.appendChild(img); }
+    if (src) { const img = document.createElement('img'); img.src = src; img.alt = ''; img.loading = 'lazy'; img.onerror = () => { img.remove(); a.textContent = sp.discovered ? (sp.icon || '🦎') : '❔'; }; a.appendChild(_alive(img, sp.discovered ? sp.anim : null)); }
     else a.textContent = sp.discovered ? (sp.icon || '🦎') : '❔';
     return a;
   }
@@ -1080,6 +1139,7 @@ const DigCreatures = (() => {
     if (flash && flash.ok && /🎉/.test(flash.text)) box.appendChild(el('p', 'mon-msg', flash.text));
     const adv = _adventureTile(); if (adv) box.appendChild(adv);
     const cave = _caveTile(); if (cave) box.appendChild(cave);
+    const demo = _animTile(); if (demo) box.appendChild(demo);   // #185
     const b = data.bestiary;
     // Sans créature, le bestiaire s'ouvre d'abord (silhouettes et sources) ; sinon la collection personnelle
     const view = b ? (bView || (data.creatures.length ? 'mine' : 'bestiary')) : 'mine';
@@ -1507,7 +1567,7 @@ const DigCreatures = (() => {
   }
   function _mini(c) {
     const ico = el('span', `cr-portrait crm-ava variant-${c.variant}`, c.species.image ? null : (c.species.icon || '🦎'));
-    if (c.species.image) { const img = document.createElement('img'); img.src = c.species.image; img.alt = ''; img.loading = 'lazy'; ico.appendChild(img); }
+    if (c.species.image) { const img = document.createElement('img'); img.src = c.species.image; img.alt = ''; img.loading = 'lazy'; ico.appendChild(_alive(img, c.species.anim)); }
     ico.style.setProperty('--cr-color', c.species.color || '#d98a1f');
     ico.setAttribute('aria-hidden', 'true');
     return ico;
