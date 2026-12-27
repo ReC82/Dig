@@ -49,3 +49,6 @@ marche ou repos selon l'étape.
 - **Poses** : `POSES` de `server/wildCaveData.js`, liées au nom de l'illustration. Seule pose existante : Karsto en boule
   (`generate-pose.js karsto ball`, puis `generate-cave.js --export`). Sans pose : corps tassé et halo.
 - Mouvement réduit ou réglage coupé : mêmes poses et mêmes chiffres, sans déplacement.
+- **Interface** (`wildCave.js`, `wild-cave.css`) : fiches, annonce et cartes en CSS ; illustrations d'action communes à toutes les espèces dans
+  `public/assets/creatures/combat/v1/` (`node tools/creatures/generate-combat-icon.js`, `--export` sans appel). Ces fichiers sont en cache un an :
+  une image remplacée va dans un dossier `v2`. « Quitter » est la seule sortie en combat : pause (combat gardé) ou abandon (étape à refaire).

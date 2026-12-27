@@ -114,7 +114,7 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
   await two.locator('.wc-act.is-guard').click(); await two.waitForFunction(() => /Tour 3/.test(document.querySelector('#wild-cave-modal').innerText));
   await act('attack').evaluate(e => e.click()); /* direct : l'avis « autre appareil » (#150) peut déjà couvrir l'écran */ await page.waitForFunction(() => /Tour 3/.test(document.querySelector('#wild-cave-modal').innerText)); check('second appareil : tour déjà joué, état relu', turns() === 2 && /Tour déjà joué/.test(await text())); await ctx2.close();
   await enter();   // la partie est reprise ici : sinon le battement de session annonce, à raison, l'autre appareil (#150)
-  await page.locator('.wc-link').click(); await shots('quitter', '.wc-ask .btn'); await page.locator('.wc-ask .btn-secondary').click(); await page.waitForSelector('.wc-go'); check('abandon : étape à refaire', battle().status === 'left' && /0 %/.test(await text()));
+  await page.locator('.wc-quit').click(); await shots('quitter', '.wc-ask .is-give'); await page.locator('.wc-ask .is-give').click(); await page.waitForSelector('.wc-go'); check('abandon : étape à refaire', battle().status === 'left' && /0 %/.test(await text()));
 
   // ── Défaite (se protéger sans fin) puis victoire ──
   await page.emulateMedia({ reducedMotion: 'reduce' }); rest(); await enter(); await page.locator('.wc-go').click(); await page.waitForSelector('.wc-arena');

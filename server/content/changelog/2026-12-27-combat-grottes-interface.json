@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-27-combat-grottes-interface",
+  "ticket": 198,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "⚔️",
+  "link": "creatures",
+  "audience": "registered",
+  "image": "/assets/creatures/combat/v1/skill.webp",
+  "titles": {
+    "fr": "Des combats plus lisibles dans les grottes",
+    "en": "Clearer fights in the caves",
+    "nl": "Duidelijkere gevechten in de grotten",
+    "es": "Combates más claros en las cuevas"
+  },
+  "summaries": {
+    "fr": "Dans l'essai gratuit des grottes sauvages, tes trois actions deviennent des cartes illustrées avec leurs dégâts. L'annonce de l'adversaire et ton bouclier se lisent d'un coup d'œil. « Quitter » propose une pause ou l'abandon. Les règles ne changent pas.",
+    "en": "In the free wild caves trial, your three actions are now real illustrated cards that show their damage. Your opponent's next move and your shield can be read at a glance, and “Leave” lets you choose between taking a break and giving up. The rules stay the same.",
+    "nl": "In de gratis proef van de wilde grotten zijn je drie acties nu echte geïllustreerde kaarten met hun schade erop. De volgende zet van je tegenstander en je schild lees je in één oogopslag, en met “Verlaten” kies je tussen even pauzeren en opgeven. De regels blijven gelijk.",
+    "es": "En la prueba gratuita de las cuevas salvajes, tus tres acciones son ahora cartas ilustradas con su daño. El gesto siguiente del rival y tu escudo se leen de un vistazo, y «Salir» te deja elegir entre hacer una pausa y abandonar. Las reglas no cambian."
+  }
+}

@@ -1,0 +1,99 @@
+{
+ "ticket": 198,
+ "authorization": "commentaire du propriétaire du 27/12/2026 (#198) + politique #154",
+ "calls": [
+  {
+   "at": "2026-12-27T12:12:35.030Z",
+   "source": "combat-198",
+   "target": "combat:attack",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "attack-20261227T121235.webp",
+   "cost_usd": 0.0709,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 40867,
+   "usage": {
+    "input_tokens": 137,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 137
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1893
+   },
+   "prompt": "A single game action emblem for a cozy mobile mining game, stylized softly faceted low-poly illustration, chunky simple silhouette that stays readable at 48 pixels, crisp facets, soft warm light from the upper left, rich colours, centred, filling about 85 percent of the frame. True transparent alpha background. No creature, no person, no hand, no text, no letters, no numbers, no frame, no button, no floor, no cast shadow. Subject: three thick curved claws carved from glowing amber crystal, side by side, sweeping diagonally down to the left, with a few small amber and cream rock chips flying off their tips."
+  },
+  {
+   "at": "2026-12-27T12:13:16.015Z",
+   "source": "combat-198",
+   "target": "combat:guard",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "guard-20261227T121316.webp",
+   "cost_usd": 0.0709,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 36142,
+   "usage": {
+    "input_tokens": 131,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 131
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1887
+   },
+   "prompt": "A single game action emblem for a cozy mobile mining game, stylized softly faceted low-poly illustration, chunky simple silhouette that stays readable at 48 pixels, crisp facets, soft warm light from the upper left, rich colours, centred, filling about 85 percent of the frame. True transparent alpha background. No creature, no person, no hand, no text, no letters, no numbers, no frame, no button, no floor, no cast shadow. Subject: a sturdy rounded shield carved from cream limestone, with a large faceted sapphire blue crystal set in its centre and a thick bevelled blue crystal rim."
+  },
+  {
+   "at": "2026-12-27T12:13:52.264Z",
+   "source": "combat-198",
+   "target": "combat:skill",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "skill-20261227T121352.webp",
+   "cost_usd": 0.071,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 36200,
+   "usage": {
+    "input_tokens": 143,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 143
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1899
+   },
+   "prompt": "A single game action emblem for a cozy mobile mining game, stylized softly faceted low-poly illustration, chunky simple silhouette that stays readable at 48 pixels, crisp facets, soft warm light from the upper left, rich colours, centred, filling about 85 percent of the frame. True transparent alpha background. No creature, no person, no hand, no text, no letters, no numbers, no frame, no button, no floor, no cast shadow. Subject: a luminous faceted opal orb with pearly white, pink, mint, lavender and pale gold reflections, wrapped by one swirling ribbon of opalescent light, with three tiny opal shards around it."
+  }
+ ]
+}
