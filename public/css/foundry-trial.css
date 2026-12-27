@@ -1,0 +1,35 @@
+/* foundry-trial.css — Essai de la Fonderie (#203). Fenêtre et en-tête : wild-cave.css (.wc-*) ; scène du fourneau : village.css (.vil-smelt). */
+.fdt-box .btn { min-height: 44px; border-radius: 10px; font-weight: 700; }
+.fdt-lead { margin: 0; font-size: 0.92rem; color: #e6dfcb; }
+.fdt-map { position: relative; align-self: center; width: min(100%, calc(46vh * var(--fdt-ratio, 1))); border-radius: 12px; background: #22301f; overflow: hidden; cursor: pointer; touch-action: manipulation; }
+.fdt-map > span { position: absolute; box-sizing: border-box; pointer-events: none; }
+.fdt-parcel { background-size: 50% 50%; }
+.fdt-parcel::after { content: ''; position: absolute; inset: 0; background-image: linear-gradient(to right, rgba(20, 30, 14, 0.28) 1px, transparent 1px), linear-gradient(to bottom, rgba(20, 30, 14, 0.28) 1px, transparent 1px); background-size: calc(100% / var(--fdt-n, 4)) calc(100% / var(--fdt-n, 4)); }
+.fdt-parcel.is-lent { box-shadow: inset 0 0 0 3px #8fd3ff; }
+.fdt-bld img, .fdt-ghost img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.fdt-bld.is-plain { background: #7a5b39; border: 2px solid #c79a5e; border-radius: 6px; transform: scale(0.88); }
+.fdt-crop { display: grid; place-items: center; background: rgba(94, 62, 30, 0.75); border-radius: 6px; }
+.fdt-ghost { border: 3px solid #7be08a; border-radius: 8px; background: rgba(123, 224, 138, 0.35); }
+.fdt-ghost.is-bad { border-color: #ff7b6b; border-style: dashed; background: rgba(255, 90, 70, 0.45); }
+.fdt-pad { display: flex; justify-content: center; gap: 8px; }
+.fdt-box .fdt-step { flex: 0 0 48px; width: 48px; min-height: 44px; padding: 0; font-size: 1.15rem; }
+.fdt-state { margin: 0; text-align: center; font-weight: 700; color: #9be8a6; }
+.fdt-state.is-bad { color: #ffa79b; }
+.fdt-where { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+.fdt-box .fdt-small { min-height: 44px; padding: 6px 14px; font-size: 0.9rem; }
+.fdt-kept { margin: 0; padding: 6px 10px; border-radius: 8px; background: rgba(123, 224, 138, 0.14); color: #c8f3cf; font-size: 0.92rem; }
+.fdt-scene { width: 100%; box-sizing: border-box; margin: 0; }
+.fdt-scene.fx-placed .vil-smelt-pic { animation: fdt-drop 0.6s ease-out; }
+@keyframes fdt-drop { 0% { transform: translateY(-34px) scale(1.06); opacity: 0; } 70% { transform: translateY(0) scale(1, 0.95); opacity: 1; } 100% { transform: none; } }
+.fdt-cost { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.fdt-cost li { display: flex; align-items: center; gap: 6px; font-size: 0.92rem; }
+.fdt-cost li.is-lack { color: #ffa79b; }
+.fdt-ico { width: 30px; height: 30px; display: grid; place-items: center; }
+.fdt-ico img { width: 100%; height: 100%; object-fit: contain; }
+.fdt-row { display: flex; gap: 8px; }
+.fdt-row > .btn-primary { flex: 1 1 auto; }
+.fdt-busy { margin: 0; display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.fdt-bar { height: 10px; border-radius: 5px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+.fdt-bar > span { display: block; height: 100%; background: linear-gradient(90deg, #ff9a3c, #ffd54a); transition: width 0.5s linear; }
+.fdt-help summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.fdt-help p { margin: 0 0 6px; font-size: 0.88rem; color: #c9cddb; }

@@ -3195,6 +3195,7 @@ require('./villageRoutes').register(app, { limit, requireAdmin, actorOf: req => 
 require('./creatureRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
 require('./wildCaveRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
 require('./adventureRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
+require('./foundryRoutes').register(app, { limit });   // essai gratuit de la Fonderie (#203)
 require('./ownerGallery').register(app, { limit });   // galerie privée du propriétaire (#178) : lecture seule, session joueur du propriétaire
 // Pass VIP (#130) : avant-première « vip_pass » OFF par défaut (404) ; aucun paiement, aucun avantage branché
 require('./vipRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
@@ -3863,6 +3864,8 @@ require('./wildCave').init();    // Grottes sauvages (#184) : tables en ajout se
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./wildCave').applyOwnerDecisions(); require('./wildCave').applyTrialOpening(); }
 require('./adventures').init();  // Aventures de découverte (#188) : tables d'essai en ajout seul ; TEST gratuit isolé pour tous, ouvert une fois ; réel verrouillé
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./adventures').applyTrialOpening();
+// Fonderie (#203) : TEST gratuit isolé pour tous, ouvert une fois ; aucune table, tout tient dans le bac à sable ; réel verrouillé
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./foundry').applyTrialOpening();
 // #168 : DIG_HOLIDAY_GIFT=0 (posé par scripts/run-tests.js) — pas de cadeau de Noël dans les serveurs de test des autres suites
 // (l'horloge réelle peut tomber dans la fenêtre) ; la production n'a pas cette variable.
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') creatures.applyOwnerDecisions(process.env.DIG_HOLIDAY_GIFT === '0' ? creatures.OWNER_DECISIONS.filter(d => d.kind !== 'holiday168') : undefined);

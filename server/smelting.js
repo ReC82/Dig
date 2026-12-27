@@ -192,21 +192,31 @@ function _op(userId, kind, body, opts, fn) {
   });
 }
 
+/**
+ * Règles d'un lancement, sans aucune écriture : recette ouverte, quantité, barème vu par le joueur, fourneau libre, ingrédients présents.
+ * Partagées par la vraie fonte et l'essai de la Fonderie (#203, server/foundry.js) : une seule définition, donc jamais deux barèmes.
+ */
+function plan(s, { recipe, qty, version, busy, stock }) {
+  const r = BY_ID.get(String(recipe ?? ''));
+  if (!r) throw new VillageError(400, 'Recette inconnue.', 'bad_recipe');
+  const x = s.recipes[r.id];
+  if (!Number.isSafeInteger(qty) || qty < 1 || qty > s.maxQty) throw new VillageError(400, `Quantité : entre 1 et ${s.maxQty}.`, 'bad_qty');
+  if (busy) throw new VillageError(409, 'Le fourneau est déjà occupé.', 'smelt_busy');
+  if (version !== undefined && version !== s.version) throw new VillageError(409, 'La recette vient de changer : vérifie le nouveau coût.', 'recipe_changed');
+  if (!x.enabled) throw new VillageError(409, 'Cette recette est en pause.', 'recipe_off');
+  const materials = Object.fromEntries(Object.entries(x.materials).map(([k, q]) => [k, q * qty]));
+  const cost = { coins: 0, gems: 0, fragments: 0, materials };
+  const cmp = Grid.compare(cost, { coins: 0, gems: 0, fragments: 0, materials: stock() });
+  if (!cmp.ok) throw new VillageError(409, 'Ressources insuffisantes.', 'missing', { missing: cmp.lines.filter(l => l.missing > 0) });
+  return { recipe: r, materials, cost };
+}
+
 /** Lance un lot : ingrédients vérifiés puis débités dans la même transaction. `version` = barème vu par le joueur. */
 function start(userId, body = {}, opts = {}) {
   const r = BY_ID.get(String(body.recipe ?? ''));
   const qty = body.qty;
   return _op(userId, 'smelt_start', body, opts, ({ scope, req, now }, cur) => {
-    if (!r) throw new VillageError(400, 'Recette inconnue.', 'bad_recipe');
-    const s = settings(), x = s.recipes[r.id];
-    if (!Number.isSafeInteger(qty) || qty < 1 || qty > s.maxQty) throw new VillageError(400, `Quantité : entre 1 et ${s.maxQty}.`, 'bad_qty');
-    if (cur) throw new VillageError(409, 'Le fourneau est déjà occupé.', 'smelt_busy');
-    if (body.version !== undefined && body.version !== s.version) throw new VillageError(409, 'La recette vient de changer : vérifie le nouveau coût.', 'recipe_changed');
-    if (!x.enabled) throw new VillageError(409, 'Cette recette est en pause.', 'recipe_off');
-    const materials = Object.fromEntries(Object.entries(x.materials).map(([k, q]) => [k, q * qty]));
-    const cost = { coins: 0, gems: 0, fragments: 0, materials };
-    const cmp = Grid.compare(cost, { coins: 0, gems: 0, fragments: 0, materials: stockOf(scope, userId) });
-    if (!cmp.ok) throw new VillageError(409, 'Ressources insuffisantes.', 'missing', { missing: cmp.lines.filter(l => l.missing > 0) });
+    const s = settings(), { materials, cost } = plan(s, { recipe: body.recipe, qty, version: body.version, busy: !!cur, stock: () => stockOf(scope, userId) });
     for (const [item, q] of Object.entries(materials)) _move(scope, userId, item, -q, 'smelt', req);
     const readyMs = now + _unitMs(s, r.id, scope) * qty;
     const id = Number(conn().prepare('INSERT INTO village_smelts (scope, user_id, recipe, output, qty, cost, version, started_ms, ready_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
@@ -231,6 +241,7 @@ function collect(userId, body = {}, opts = {}) {
 
 // ── Vues ─────────────────────────────────────────────────────────────────────────
 
+const recipesView = (s, scope) => RECIPES.map(r => ({ id: r.id, ..._item(r.output), enabled: s.recipes[r.id].enabled, materials: s.recipes[r.id].materials, minutes: s.recipes[r.id].minutes, unitMs: _unitMs(s, r.id, scope) }));
 /** Bloc `smelting` de la vue du village ; null = fermé pour ce compte (l'onglet reste « bientôt »). */
 function villageView(userId, villageScope) {
   const scope = scopeOf(userId, villageScope);
@@ -238,7 +249,7 @@ function villageView(userId, villageScope) {
   const s = settings(), own = stockOf(scope, userId);
   return { test: scope === 'sandbox', version: s.version, maxQty: s.maxQty, speed: scope === 'sandbox' ? s.speed : 1,
     stock: Object.fromEntries(itemIds().map(id => [id, own[id] ?? 0])),
-    recipes: RECIPES.map(r => ({ id: r.id, ..._item(r.output), enabled: s.recipes[r.id].enabled, materials: s.recipes[r.id].materials, minutes: s.recipes[r.id].minutes, unitMs: _unitMs(s, r.id, scope) })),
+    recipes: recipesView(s, scope),
     job: _pub(active(scope, userId)) };
 }
 
@@ -293,4 +304,4 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
 }
 
 module.exports = { KEY, INGOT, ITEMS, RECIPES, DEFAULTS, LIMITS, KIT, OWNER_DECISIONS, init, applyOwnerDecisions, isPublic, scopeOf, open, settings, updateSettings, itemIds, stockOf,
-  giveKit, start, collect, villageView, adminView };
+  giveKit, plan, unitMs: _unitMs, recipesView, start, collect, villageView, adminView };

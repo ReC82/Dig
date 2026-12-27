@@ -42,6 +42,7 @@ const VillageAssets = (() => {
     alchemy: { 1: { file: 'alchemy-1', fit: 'bottom' } },   // #169 : emprise 2×2
     well: { 1: { file: 'well-1', fit: 'bottom' } },   // #172 : emprise 2×2
     sanctuary: { 1: { file: 'sanctuary-1', fit: 'bottom' } },   // #183 : emprise 2×2
+    foundry: { 1: { file: 'furnace-off', fit: 'bottom' } },   // #203 : essai, fourneau de la Fonte réutilisé (emprise 2×2)
     crafting: { 1: { file: 'crafting-1', fit: 'bottom' } },   // #182 : emprise 2×2
   };
   /** Écran du puits (#172) : fond du conduit et seau suspendu (vide / plein, même cadre). */
