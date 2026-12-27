@@ -109,6 +109,9 @@ const FORGE_DESC = N('Le feu de ta forge renforce ta pioche, matériau par maté
   'Your forge fire strengthens your pickaxe, one material at a time. Permanent upgrades, works continue offline.',
   'Het vuur van je smidse versterkt je houweel, materiaal per materiaal. Blijvende verbeteringen, werken gaan offline door.',
   'El fuego de tu forja refuerza tu pico, material a material. Mejoras permanentes, las obras siguen sin conexión.');
+/** #211 : bâtiment sans fonction de jeu, dit simplement (plus de « bâtiment de test »). */
+const NO_USE_YET = ['Fonction à venir : aucun effet de jeu pour l\'instant.', 'Feature to come: no gameplay effect yet.',
+  'Functie volgt later: nog geen effect in het spel.', 'Función por venir: aún sin efecto en el juego.'];
 /** Catalogue initial (inséré une fois, jamais réécrit ensuite : le panel fait foi). */
 const DEFAULT_CATALOG = [
   { id: 'maison', kind: 'house', w: 4, h: 4, maxCount: 1, status: 'active', sort: 10, icon: '🏠', color: '#c0703a',
@@ -118,13 +121,11 @@ const DEFAULT_CATALOG = [
     recipe: { coins: 8000, gems: 0, fragments: 0, materials: { pierre: 60, granite: 30, minerai_fer: 15 } } },
   { id: 'entrepot', kind: 'storage', w: 3, h: 3, maxCount: 2, status: 'active', sort: 20, icon: '📦', color: '#8a6a3c',
     names: N('Entrepôt', 'Storehouse', 'Opslagplaats', 'Almacén'),
-    descriptions: N('Bâtiment de test, sans effet de jeu pour l\'instant.', 'Test building, no gameplay effect yet.',
-      'Testgebouw, nog zonder spelfunctie.', 'Edificio de prueba, aún sin efecto en el juego.'),
+    descriptions: N(...NO_USE_YET),
     recipe: { coins: 4000, gems: 0, fragments: 0, materials: { pierre: 30, gres: 20, minerai_fer: 5 } } },
   { id: 'atelier', kind: 'workshop', w: 3, h: 3, maxCount: 1, status: 'active', sort: 30, icon: '🔨', color: '#6d7a8c',
     names: N('Atelier', 'Workshop', 'Werkplaats', 'Taller'),
-    descriptions: N('Bâtiment de test, sans effet de jeu pour l\'instant.', 'Test building, no gameplay effect yet.',
-      'Testgebouw, nog zonder spelfunctie.', 'Edificio de prueba, aún sin efecto en el juego.'),
+    descriptions: N(...NO_USE_YET),
     recipe: { coins: 5000, gems: 0, fragments: 0, materials: { granite: 25, charbon: 10, minerai_fer: 5 } } },
   { id: 'champ', kind: 'farm', w: 2, h: 2, maxCount: 4, status: 'active', sort: 40, icon: '🌱', color: '#6b8e23',
     names: N('Parcelle cultivable', 'Farm plot', 'Akker', 'Parcela de cultivo'),
@@ -529,6 +530,14 @@ const OWNER_DECISIONS = [
       conn().prepare("UPDATE village_catalog SET recipe = ?, updated_at = datetime('now'), updated_by = ? WHERE id = ?").run(JSON.stringify(to), `décision ${d.id}`, it.id);
       return { incubateur: { from, to } };
     } },
+  { id: 'issue211-no-use-yet-text-2026-12-27', configKey: 'village_catalog_descriptions',
+    note: 'Demande du propriétaire du 27/12/2026 (#211) : Entrepôt et Atelier disent « Fonction à venir » au lieu de « Bâtiment de test » (texte seul, sauf s\'il a été réécrit au panel)',
+    apply: d => Object.fromEntries(['entrepot', 'atelier'].map(id => {
+      const it = catalog().find(c => c.id === id);
+      if (it?.descriptions?.fr !== 'Bâtiment de test, sans effet de jeu pour l\'instant.') return [id, 'inchangé (texte du panel)'];
+      conn().prepare("UPDATE village_catalog SET descriptions = ?, updated_at = datetime('now'), updated_by = ? WHERE id = ?").run(JSON.stringify(N(...NO_USE_YET)), `décision ${d.id}`, id);
+      return [id, 'description'];
+    })) },
 ];
 
 /**

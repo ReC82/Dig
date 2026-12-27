@@ -155,12 +155,12 @@ séparation dev/test/production, #140), l'objectif est de tester les **mécaniqu
   autorisation écrite : la session le saisit en la citant. La clôture du ticket reste au propriétaire après sa recette.
 - **Deux modes joueur, jamais de recette de gameplay réservée à `lody` (décision du propriétaire du 26/12/2026, prime sur toute
   restriction de recette antérieure)**. Même gameplay, mêmes accès et mêmes statuts pour le propriétaire et un inscrit :
-  - **BÊTA — progression réelle** (`public`) : fonctionnalité mûre, contrôlée et autorisée ; débits, gains, durées et règles réels. Pastille
-    BÊTA là où c'est utile (`beta: true` dans `FEATURES`, `public/js/modeBadge.js`), confirmation avant toute dépense réelle.
+  - **BÊTA — progression réelle** (`public`) : fonctionnalité mûre, contrôlée et autorisée ; débits, gains, durées et règles réels. Aucune
+    étiquette dans l'écran (#211 : la bêta est expliquée par le seul bandeau global), confirmation avant toute dépense réelle.
   - **TEST — essai gratuit isolé** (`test`) : gameplay jouable mais pas prêt ou pas arbitré pour l'économie réelle, ouvert à tous les
     inscrits. Données, consommables, énergie et temps de test par compte ; **aucun** débit, gain, statistique, classement, mission, œuf ni
-    immobilisation réels ; jamais de conversion vers le réel, données de test existantes conservées. Pastille TEST visible à l'entrée et
-    sur l'écran. La fonctionnalité déclare `testReady: '<preuve>'` seulement quand ses tests prouvent cette isolation pour un compte
+    immobilisation réels ; jamais de conversion vers le réel, données de test existantes conservées. Phrase « Essai gratuit :
+    aucune ressource réelle utilisée, aucun gain réel » à l'entrée (`DigModeBadge.node`), sans étiquette TEST (#211). La fonctionnalité déclare `testReady: '<preuve>'` seulement quand ses tests prouvent cette isolation pour un compte
     standard ET `lody` ; sans elle le serveur refuse le mode. Pas de GO à redemander pour ouvrir un TEST sûr.
   - **Ni l'un ni l'autre possible** (inachevé, dangereux, isolation absente) → OFF, « en développement », avec un ticket de suivi
     (`FOLLOWUPS` de `scripts/beta-flags-audit.js`). Jamais une fausse simulation ni un vrai débit déguisé en test.
@@ -235,7 +235,7 @@ harmonisation : `docs/AI-API-POLICY.md`.
 ## UX mobile-first et qualité visuelle (#139, règle permanente du propriétaire du 19/12/2026)
 
 Ergonomie **et** qualité visuelle font partie du « terminé », pas seulement le fonctionnement. Détails, critères
-U1–U14 et audit progressif : `docs/UX-MOBILE.md`.
+U1–U16 et audit progressif : `docs/UX-MOBILE.md`.
 
 - **Mobile-first, espace écran prioritaire** : actions et informations essentielles visibles immédiatement (320, 390
   et PC) ; **aucun long texte explicatif par défaut** — règles/aide derrière une icône ⓘ/?, un accordéon fermé ou un
@@ -248,6 +248,21 @@ U1–U14 et audit progressif : `docs/UX-MOBILE.md`.
 - **Existant** : appliquer aux corrections #82 et #137 à leur reprise ; auditer progressivement les autres écrans
   (inventaire dans `docs/UX-MOBILE.md` §5) et proposer des **corrections groupées** pour éviter que le propriétaire
   répète les mêmes retours. Les P0 et urgences restent prioritaires : l'audit ne les bloque jamais.
+
+## Une seule explication de la bêta, écrans compacts sans défilement horizontal (#211, règle permanente du propriétaire du 27/12/2026)
+
+S'applique à tout ticket qui touche un écran joueur ; critères U2, U15 et U16 de `docs/UX-MOBILE.md`, à citer dans la « Recette UX » du rapport.
+
+- **Bêta dite une fois** : seul le bandeau global (touchable, aussi Paramètres → Bêta) parle de bêta. Aucun badge ou mot « BÊTA », « TEST »,
+  « Recette », « pilote » ni jargon de développement dans les écrans joueurs. États techniques, API, drapeaux, panel et rapports : inchangés.
+- **Essai isolé** : une phrase courte à l'entrée (« Essai gratuit : aucune ressource réelle utilisée, aucun gain réel »), jamais répétée sur
+  chaque bouton ou fiche. Réel et gratuit sur le même écran → libellés de sens (« Essayer gratuitement » / action réelle + coût). L'isolation
+  de #139 ne change pas. Bâtiment ou objet sans fonction : « Fonction à venir » ou « Décoration », sans laisser croire à un bonus.
+- **Aucun défilement horizontal imposé** pour menus, onglets, filtres, listes, cartes et catalogues : retour à la ligne, grille, icônes avec le
+  libellé de la catégorie choisie, ou sélecteur. Jamais de texte coupé. Exceptions : carte du village (pan/zoom) et gestes de jeu.
+- **Portrait d'abord (320 / 390, puis PC)** : actions essentielles avant le premier défilement, pas de pavé ni de grande illustration qui ne
+  sert pas à agir, détails à un tap. Nom accessible de chaque icône, sélection indiquée, bouton Retour, clavier et zone de sécurité préservés.
+- Un écart repéré hors du ticket est signalé avec le ticket responsable (inventaire : `docs/UX-MOBILE.md` §5), pas corrigé en passant.
 
 ## Assets IA et animations = définition de « livré » (#154, instruction permanente du propriétaire du 24/12/2026)
 

@@ -28,7 +28,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(BASE + '/?lang=it'); await page.waitForSelector('#block-name:not(:empty)'); await pause(1200);
   await page.addStyleTag({ content: '#pvp-intro, #discovery-modal, #whatsnew-recap { display: none !important; }' });
-  check('bandeau bêta : une seule action, la croix', await page.locator('#beta-banner button').count() === 1 && await page.locator('.beta-banner-close').count() === 1);
+  check('bandeau bêta : explication (#211) et croix', await page.locator('#beta-banner button').count() === 2 && await page.locator('.beta-banner-close').count() === 1);
   check('un seul bouton à droite', await page.locator('.header-btns button').count() === 1);
 
   for (const lang of ['fr', 'en', 'nl', 'es', 'it']) for (const [w, h] of [[320, 640], [390, 844], [1280, 900]]) {

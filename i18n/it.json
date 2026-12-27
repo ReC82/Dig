@@ -1661,6 +1661,62 @@
    "by": "claude-opus-5-5 (session #38)",
    "at": "2026-12-06T00:49:47.732Z"
   },
+  "beta.about_change": {
+   "text": "Il gioco è in sviluppo: funzionalità, regole, grafica o bilanciamento possono essere aggiunti, modificati, disattivati o rimossi.",
+   "src": "fd8a82a0273f",
+   "origin": "ai",
+   "by": "gpt-6-luna",
+   "at": "2026-12-27T16:15:10.531Z"
+  },
+  "beta.about_free": {
+   "text": "Il gioco è gratuito: non è possibile fare acquisti con denaro reale.",
+   "src": "c58a64fefd84",
+   "origin": "ai",
+   "by": "gpt-6-luna",
+   "at": "2026-12-27T16:15:10.532Z"
+  },
+  "beta.about_keep": {
+   "text": "Quello che hai guadagnato conta: la beta non è un motivo per togliertelo. Le modifiche importanti vengono annunciate nelle notizie (campanella).",
+   "src": "c1e091dfac94",
+   "origin": "ai",
+   "by": "gpt-6-luna",
+   "at": "2026-12-27T16:15:10.532Z"
+  },
+  "beta.about_ok": {
+   "text": "Capito",
+   "src": "81aec8917990",
+   "origin": "ai",
+   "by": "gpt-6-luna",
+   "at": "2026-12-27T16:15:10.532Z"
+  },
+  "beta.about_open": {
+   "text": "Informazioni sulla beta",
+   "src": "df6e9cd56cf3",
+   "origin": "ai",
+   "by": "gpt-6-luna",
+   "at": "2026-12-27T16:15:10.531Z"
+  },
+  "beta.about_thanks": {
+   "text": "Grazie per aiutarci a migliorare DIG!",
+   "src": "3bbb3a18c4b8",
+   "origin": "ai",
+   "by": "gpt-6-luna",
+   "at": "2026-12-27T16:15:10.532Z"
+  },
+  "beta.about_title": {
+   "text": "DIG! è in beta",
+   "src": "cca49d2bd400",
+   "origin": "ai",
+   "by": "gpt-6-luna",
+   "at": "2026-12-27T16:15:10.531Z"
+  },
+  "beta.about_trial": {
+   "text": "Alcune attività sono prove gratuite: te lo diciamo all’ingresso e non ci spendi né guadagni nulla di reale.",
+   "src": "1ca1e68685b0",
+   "origin": "ai",
+   "by": "gpt-6-luna",
+   "at": "2026-12-27T16:15:10.532Z"
+  },
   "beta.banner": {
    "text": "🧪 BETA — gioco in sviluppo",
    "src": "11f622f75ce0",
@@ -1879,11 +1935,11 @@
    "at": "2026-11-03T05:30:00.000Z"
   },
   "beta.policy_default": {
-   "text": "Gioco in sviluppo: durante la beta i progressi possono essere modificati o azzerati e non è promessa alcuna ricompensa reale.",
-   "src": "44660f8a92e4",
+   "text": "Gioco in sviluppo: le regole e il bilanciamento possono cambiare. Non è promessa alcuna ricompensa reale.",
+   "src": "9c71488503ff",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #59, relu)",
-   "at": "2026-11-03T05:30:00.000Z"
+   "by": "gpt-6-luna",
+   "at": "2026-12-27T16:15:10.531Z"
   },
   "beta.report": {
    "text": "🐞 Segnala un bug",
@@ -4896,11 +4952,11 @@
    "at": "2026-11-05T17:00:00.000Z"
   },
   "help.footer": {
-   "text": "Questo aiuto descrive il gioco così come funziona oggi. Durante la beta, alcune impostazioni possono cambiare.",
-   "src": "f48449117dd9",
+   "text": "Questa guida descrive il gioco così com’è oggi.",
+   "src": "e32360d59626",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #78, relu)",
-   "at": "2026-11-05T17:00:00.000Z"
+   "by": "gpt-6-luna",
+   "at": "2026-12-27T16:15:10.530Z"
   },
   "help.groups.basics": {
    "text": "Le basi",
@@ -8843,18 +8899,18 @@
    "at": "2026-12-05T20:30:00.000Z"
   },
   "referral.beta_note": {
-   "text": "Beta: le regole possono cambiare, senza promessa di guadagni futuri. La tua e-mail e i tuoi dati non vengono mai condivisi.",
-   "src": "2d9f01e2eeee",
+   "text": "Non è promesso alcun guadagno futuro. La tua e-mail e i tuoi dati non vengono mai condivisi.",
+   "src": "a7d93a37a38f",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #99, relu)",
-   "at": "2026-12-05T20:30:00.000Z"
+   "by": "gpt-6-luna",
+   "at": "2026-12-27T16:15:10.533Z"
   },
   "referral.cap_rule": {
-   "text": "Prova beta: al massimo {cap} amici premiati ogni 7 giorni; oltre, vengono contati senza frammento.",
-   "src": "ba81f77f291c",
+   "text": "Al massimo {cap} amici ricevono una ricompensa ogni 7 giorni; gli altri vengono conteggiati, ma senza frammenti.",
+   "src": "706edfbaaada",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #99, relu)",
-   "at": "2026-12-05T20:30:00.000Z"
+   "by": "gpt-6-luna",
+   "at": "2026-12-27T16:15:10.533Z"
   },
   "referral.copied": {
    "text": "Link copiato ✔",
@@ -8976,11 +9032,11 @@
    "at": "2026-12-05T20:30:00.000Z"
   },
   "referral.no_reward": {
-   "text": "Durante la beta, invitare un amico non dà ancora nessuna ricompensa.",
-   "src": "2f95427a2120",
+   "text": "Al momento, invitare un amico non dà ricompense.",
+   "src": "82caea925f53",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #99, relu)",
-   "at": "2026-12-05T20:30:00.000Z"
+   "by": "gpt-6-luna",
+   "at": "2026-12-27T16:15:10.533Z"
   },
   "referral.reward_rule": {
    "text": "+{n} frammento per ogni amico che si iscrive e inizia a giocare ({blocks} blocchi scavati a mano, verificati dal server).",
@@ -10575,11 +10631,11 @@
    "at": "2026-11-03T05:30:00.000Z"
   },
   "ui.ad_mock_sub": {
-   "text": "Beta: pubblicità simulata, nessuna vera pubblicità. Aspetta la fine del conto alla rovescia per raddoppiare le tue monete.",
-   "src": "ddafad45a59b",
+   "text": "Pubblicità simulata, nessuna pubblicità vera. Aspetta la fine del conto alla rovescia per raddoppiare le tue monete.",
+   "src": "f68a04357508",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #84, relu)",
-   "at": "2026-11-06T17:24:12.233Z"
+   "by": "gpt-6-luna",
+   "at": "2026-12-27T16:15:10.533Z"
   },
   "ui.ad_mock_title": {
    "text": "Bonus ×2 per 2 min",
@@ -10631,11 +10687,11 @@
    "at": "2026-11-03T05:30:00.000Z"
   },
   "ui.bonus_explain": {
-   "text": "Guarda una breve pubblicità (simulata durante la beta): le tue monete valgono ×{mult} per {min} min.",
-   "src": "fd562cc53f1c",
+   "text": "Guarda una breve pubblicità simulata: le tue monete valgono ×{mult} per {min} min.",
+   "src": "ebe13d0ae15e",
    "origin": "ai",
    "by": "gpt-6-luna",
-   "at": "2026-12-26T22:12:07.539Z"
+   "at": "2026-12-27T16:15:10.533Z"
   },
   "ui.bonus_watch": {
    "text": "Guarda",

@@ -1,28 +1,26 @@
 /**
- * modeBadge.js — pastille BÊTA / TEST d'un écran (#139, décision du propriétaire du 26/12/2026).
- * Le statut vient du serveur (previews.playerMode) : 'beta', 'test' ou rien. BÊTA : pastille seule, avertissement au toucher.
- * TEST : avertissement toujours visible, le joueur doit savoir avant d'agir que rien n'est réel.
+ * modeBadge.js — mention « Essai gratuit » à l'entrée d'une activité isolée (#139, #211).
+ * Le statut vient du serveur (previews.playerMode) : 'beta', 'test' ou rien. #211 (décision du propriétaire du 27/12/2026) : la bêta
+ * est expliquée une seule fois, par le bandeau global (beta.js), donc rien pour 'beta' ; plus d'étiquette TEST. Une activité isolée
+ * dit en une phrase, à l'entrée, que rien n'y est réel : le joueur le sait avant d'agir.
  */
 const DigModeBadge = (() => {
   'use strict';
   const TXT = {
-    fr: { beta: 'BÊTA', beta_t: 'Les règles peuvent encore évoluer. Tes ressources et ta progression sont réelles.', test: 'TEST', test_t: 'Essai gratuit : aucune ressource réelle utilisée, aucun gain réel.' },
-    en: { beta: 'BETA', beta_t: 'The rules may still change. Your resources and progress are real.', test: 'TEST', test_t: 'Free trial: no real resources used, no real rewards.' },
-    nl: { beta: 'BÈTA', beta_t: 'De regels kunnen nog veranderen. Je grondstoffen en voortgang zijn echt.', test: 'TEST', test_t: 'Gratis uitproberen: geen echte grondstoffen gebruikt, geen echte beloningen.' },
-    es: { beta: 'BETA', beta_t: 'Las reglas aún pueden cambiar. Tus recursos y tu progreso son reales.', test: 'PRUEBA', test_t: 'Prueba gratuita: no se usan recursos reales ni se obtienen recompensas reales.' },
+    fr: { try: 'Essai', test: 'Essai gratuit : aucune ressource réelle utilisée, aucun gain réel.' },
+    en: { try: 'Try', test: 'Free trial: no real resources used, no real rewards.' },
+    nl: { try: 'Proef', test: 'Gratis uitproberen: geen echte grondstoffen gebruikt, geen echte beloningen.' },
+    es: { try: 'Probar', test: 'Prueba gratuita: no se usan recursos reales ni se obtienen recompensas reales.' },
   };
-  const text = (mode, lang) => { const t = TXT[lang] || TXT.fr; return mode === 'beta' || mode === 'test' ? { tag: t[mode], note: t[`${mode}_t`] } : null; };
-  /** Élément prêt à insérer, ou null (fonctionnalité stable ou statut inconnu). */
+  /** { short, note } d'une activité isolée ; null pour une progression réelle ou un statut inconnu. */
+  const text = (mode, lang) => { const t = TXT[lang] || TXT.fr; return mode === 'test' ? { short: t.try, note: t.test } : null; };
+  /** Phrase prête à insérer à l'entrée de l'activité, ou null. */
   function node(mode, lang) {
     const t = text(mode, lang);
     if (!t) return null;
-    const box = document.createElement(mode === 'beta' ? 'details' : 'p'), tag = document.createElement(mode === 'beta' ? 'summary' : 'b'), note = document.createElement('span');
-    box.className = `mode-badge is-${mode}`; box.dataset.mode = mode;
-    const pill = document.createElement('span'); pill.className = 'mode-badge-tag'; pill.textContent = t.tag; tag.appendChild(pill);
-    if (mode === 'beta') { const i = document.createElement('span'); i.className = 'mode-badge-i'; i.setAttribute('aria-hidden', 'true'); i.textContent = 'ⓘ'; tag.appendChild(i); }
-    note.className = 'mode-badge-note'; note.textContent = t.note;
-    box.append(tag, note);
-    return box;
+    const p = document.createElement('p');
+    p.className = 'mode-note'; p.dataset.mode = mode; p.textContent = t.note;
+    return p;
   }
   return { text, node, LANGS: Object.keys(TXT) };
 })();

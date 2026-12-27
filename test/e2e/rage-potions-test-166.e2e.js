@@ -31,6 +31,7 @@ async function run(browser, [w, h, tag, lang]) {
   await admin('POST', '/api/admin/rage/grant', { username: user, item: 'rage_2', qty: mobile ? 0 : 2, fillGauge: true });
   await page.goto(`${BASE}/`);
   await page.waitForSelector('#rage-bar .rage-pbtn.is-test', { timeout: 15_000 });
+  await page.addStyleTag({ content: '#pvp-intro, #discovery-modal, #whatsnew-recap { display: none !important; }' });   // annonces d'un serveur aux décisions actives
   await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); });
   await page.evaluate(async () => { Save.save(); await _syncToCloud(); });
   const real = () => page.evaluate(async () => { const r = await (await fetch('/api/rage')).json(); return JSON.stringify({ d: GameState.depth, c: GameState.coinsCents, s: Blocks.current.seq, hp: Blocks.current.hp, st: GameState.stats, ss: GameState.seasonStats, pick: GameState.pickaxe && GameState.pickaxe.charges, g: r.gauge, a: r.active, k: r.keptPotions }); });
@@ -42,9 +43,9 @@ async function run(browser, [w, h, tag, lang]) {
   await page.waitForSelector('#rage-test-modal .rt-drink');
   await pause(500);
   await page.screenshot({ path: `${SHOTS}/rt-${tag}-2-ouvert.png` });
-  const vis = await page.evaluate(() => { const b = [...document.querySelectorAll('.rt-drink, .rt-block')].map(e => e.getBoundingClientRect().bottom); return { max: Math.max(...b), h: innerHeight, badge: !!document.querySelector('.rt-modal .mode-badge.is-test'), over: document.querySelector('.rt-modal').scrollWidth > innerWidth + 1, small: [...document.querySelectorAll('.rt-modal button')].filter(x => x.getBoundingClientRect().height < 44).length }; });
+  const vis = await page.evaluate(() => { const b = [...document.querySelectorAll('.rt-drink, .rt-block')].map(e => e.getBoundingClientRect().bottom); return { max: Math.max(...b), h: innerHeight, badge: !!document.querySelector('.rt-modal .mode-note[data-mode="test"]'), over: document.querySelector('.rt-modal').scrollWidth > innerWidth + 1, small: [...document.querySelectorAll('.rt-modal button')].filter(x => x.getBoundingClientRect().height < 44).length }; });
   check('bloc et boutons « Boire » visibles sans défiler', vis.max <= vis.h, `${Math.round(vis.max)}/${vis.h}`);
-  check('pastille TEST, aucun débordement, cibles ≥ 44 px', vis.badge && !vis.over && !vis.small, JSON.stringify(vis));
+  check('phrase « Essai gratuit », aucun débordement, cibles ≥ 44 px', vis.badge && !vis.over && !vis.small, JSON.stringify(vis));
   const cdp = mobile ? await ctx.newCDPSession(page) : null;
   const press = async () => { const r = await page.locator('.rt-block').boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2; if (mobile) await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); else { await page.mouse.move(x, y); await page.mouse.down(); } };
   const release = () => (mobile ? cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }) : page.mouse.up());

@@ -15,7 +15,7 @@ const DigCompanies = (() => {
 
   const TXT = {
     fr: {
-      entry: 'Duo', title: '👥 Compagnies', beta: 'Bêta', close: 'Fermer',
+      entry: 'Duo', title: '👥 Compagnies', close: 'Fermer',
       intro: 'Fais équipe avec un autre mineur. Vos blocs cassés à la main s\'additionnent dans un classement commun.',
       rules_link: 'Règles détaillées', consent: 'Créer ou rejoindre une compagnie, c\'est accepter ses règles.',
       tab_duo: 'Mon duo', tab_ranking: '🏆 Classement',
@@ -60,7 +60,7 @@ const DigCompanies = (() => {
       err: 'Action impossible : {msg}', done: 'C\'est fait !',
     },
     en: {
-      entry: 'Duo', title: '👥 Companies', beta: 'Beta', close: 'Close',
+      entry: 'Duo', title: '👥 Companies', close: 'Close',
       intro: 'Team up with another miner. The blocks you both break by hand add up in a shared ranking.',
       rules_link: 'Detailed rules', consent: 'Creating or joining a company means accepting its rules.',
       tab_duo: 'My duo', tab_ranking: '🏆 Ranking',
@@ -105,7 +105,7 @@ const DigCompanies = (() => {
       err: 'Action not possible: {msg}', done: 'Done!',
     },
     nl: {
-      entry: 'Duo', title: '👥 Compagnieën', beta: 'Bèta', close: 'Sluiten',
+      entry: 'Duo', title: '👥 Compagnieën', close: 'Sluiten',
       intro: 'Vorm een team met een andere mijnwerker. De blokken die jullie met de hand breken, tellen samen in een gedeeld klassement.',
       rules_link: 'Uitgebreide regels', consent: 'Een compagnie oprichten of erbij komen betekent de regels aanvaarden.',
       tab_duo: 'Mijn duo', tab_ranking: '🏆 Klassement',
@@ -150,7 +150,7 @@ const DigCompanies = (() => {
       err: 'Actie niet mogelijk: {msg}', done: 'Gelukt!',
     },
     es: {
-      entry: 'Dúo', title: '👥 Compañías', beta: 'Beta', close: 'Cerrar',
+      entry: 'Dúo', title: '👥 Compañías', close: 'Cerrar',
       intro: 'Forma equipo con otro minero. Los bloques que rompéis a mano se suman en una clasificación común.',
       rules_link: 'Reglas detalladas', consent: 'Crear o unirte a una compañía supone aceptar sus reglas.',
       tab_duo: 'Mi dúo', tab_ranking: '🏆 Clasificación',
@@ -393,7 +393,6 @@ const DigCompanies = (() => {
     if (!_modal || !state) return;
     const h2 = _modal.querySelector('#co-title');
     h2.textContent = tr('title');
-    h2.appendChild(el('span', 'co-beta', tr('beta')));
     _modal.querySelector('.co-close').setAttribute('aria-label', tr('close'));
     _body.textContent = '';
     const s = state;

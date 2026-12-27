@@ -1,6 +1,6 @@
 /**
- * Parcours Chromium réel #139 — pastilles BÊTA / TEST, serveur de TEST seulement, base neuve, décisions de démarrage ACTIVES :
- * mêmes statuts pour `lody` et un compte normal, avertissement au toucher, 320 / 390 / PC, 4 langues, panel.
+ * Parcours Chromium réel #139 — aucune pastille (#211), essai annoncé à l'entrée, serveur de TEST seulement, base neuve, décisions de démarrage ACTIVES :
+ * mêmes statuts pour `lody` et un compte normal, 320 / 390 / PC, 4 langues, panel.
  *
  *   DIG_HOLIDAY_GIFT=0 DB_FILE=test-139.sqlite PORT=3139 ADMIN_SECRET=… node server/index.js
  *   DIG_E2E_BASE=http://127.0.0.1:3139 DIG_E2E_ADMIN=… DIG_E2E_DB=<base> DIG_E2E_SHOTS=<dossier> NODE_PATH=<playwright-core> node test/e2e/player-modes-139.e2e.js
@@ -42,43 +42,36 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
       add('maison', 12, 12, 4, 4);
       const ids = { sanctuary: add(type('sanctuary'), 16, 12, 2, 2), alchemy: add(type('alchemy'), 18, 12, 2, 2), forge: add(type('forge'), 8, 12, 3, 3) };
       const village = async () => { await page.goto(BASE + '/'); await page.waitForSelector('#block-name:not(:empty)'); await page.waitForFunction(() => DigVillage.isAllowed()); await page.evaluate(() => switchView('village')); await page.waitForSelector('.vil-canvas'); await pause(500); };
-      const modes = () => page.evaluate(() => [...document.querySelectorAll('.mode-badge')].filter(b => b.offsetParent).map(b => b.dataset.mode));
+      const modes = () => page.evaluate(() => [...document.querySelectorAll('.mode-badge, .mode-note')].filter(b => b.offsetParent).map(b => b.dataset.mode));
       const got = seen[name] = {};
       await village();
       for (const [k, id] of Object.entries(ids)) { await page.evaluate(i => DigVillage._test.openScreen(i), id); await pause(300); got[k] = await modes(); }
       await village(); await page.click('.vil-crops-open'); await pause(300); got.crops = await modes();
-      await page.click('.vil-sheet .mode-badge summary'); await pause(150);
-      check(`${name} : avertissement au toucher`, /peuvent encore évoluer/.test(await page.locator('.vil-sheet .mode-badge-note').innerText()));
       const view = await page.evaluate(async () => { const r = await (await fetch('/api/creatures')).json(), v = await (await fetch('/api/village')).json(); return { badge: r.badge, modes: v.modes, caves: r.caves }; });
       got.api = view;
       if (name !== 'lody') {
         for (const [w, h, tag] of SIZES) {
           await page.setViewportSize({ width: w, height: h });
           await village(); await page.evaluate(i => DigVillage._test.openScreen(i), ids.sanctuary); await pause(500);
-          const box = await page.locator('.vil-bscreen .mode-badge summary').boundingBox();
-          check(`${tag} : zone tactile de 44 px, aucun débordement`, box.height >= 44 && !(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)), JSON.stringify(box));
+          check(`${tag} : aucun débordement`, !(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)));
           await page.screenshot({ path: `${SHOTS}/m139-sanctuaire-${tag}.png` });
           await village(); await page.click('.vil-crops-open'); await pause(300);
           await page.screenshot({ path: `${SHOTS}/m139-cultures-${tag}.png` });
-          await page.evaluate(() => { document.querySelector('.vil-sheet .mode-badge').replaceWith(DigModeBadge.node('test', 'fr')); }); await pause(100);
-          check(`${tag} : TEST, avertissement visible sans toucher`, await page.locator('.mode-badge.is-test .mode-badge-note').isVisible());
+          await page.evaluate(() => { document.querySelector('.vil-sheet').prepend(DigModeBadge.node('test', 'fr')); }); await pause(100);
+          check(`${tag} : essai gratuit annoncé sans toucher`, await page.locator('.mode-note[data-mode="test"]').isVisible());
           await page.screenshot({ path: `${SHOTS}/m139-test-${tag}.png` });
         }
         await page.setViewportSize({ width: 390, height: 844 });
-        for (const [l, re] of [['en', /BETA/], ['nl', /BÈTA/], ['es', /BETA/]]) {
-          await page.evaluate(x => localStorage.setItem('dig_lang', x), l); await village(); await page.click('.vil-crops-open'); await pause(250);
-          check(`langue ${l}`, re.test(await page.locator('.vil-sheet .mode-badge').innerText()));
-        }
         await page.evaluate(() => localStorage.setItem('dig_lang', 'fr')); await page.goto(BASE + '/'); await page.waitForSelector('#block-name:not(:empty)'); await page.waitForTimeout(500);
         await page.evaluate(() => switchView('collection')); await pause(500);
         for (const re of [/Inventaire/, /Diglings/]) { const b = page.locator('button:visible, [role=tab]:visible').filter({ hasText: re }).first(); if (await b.count()) { await b.click(); await pause(600); } }
-        check('écran des Diglings : BÊTA une seule fois', (await modes()).join() === 'beta', (await modes()).join());
+        check('écran des Diglings : aucune pastille', (await modes()).join() === '', (await modes()).join());
         await page.screenshot({ path: `${SHOTS}/m139-diglings-390.png` });
       }
       await ctx.close();
     }
-    check('ateliers, cultures : BÊTA ; Forge stable sans pastille', JSON.stringify([seen.inscrit139.sanctuary, seen.inscrit139.alchemy, seen.inscrit139.forge, seen.inscrit139.crops]) === '[["beta"],["beta"],[],["beta"]]', JSON.stringify(seen.inscrit139));
-    check('lody et compte normal : mêmes pastilles', JSON.stringify({ ...seen.lody, api: seen.lody.api.modes }) === JSON.stringify({ ...seen.inscrit139, api: seen.inscrit139.api.modes }) && seen.lody.api.badge === seen.inscrit139.api.badge, JSON.stringify(seen));
+    check('ateliers, cultures, Forge : aucune pastille', JSON.stringify([seen.inscrit139.sanctuary, seen.inscrit139.alchemy, seen.inscrit139.forge, seen.inscrit139.crops]) === '[[],[],[],[]]', JSON.stringify(seen.inscrit139));
+    check('lody et compte normal : mêmes statuts serveur', JSON.stringify({ ...seen.lody, api: seen.lody.api.modes }) === JSON.stringify({ ...seen.inscrit139, api: seen.inscrit139.api.modes }) && seen.lody.api.badge === seen.inscrit139.api.badge, JSON.stringify(seen));
     const adm = (m, u, b) => fetch(BASE + u, { method: m, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.DIG_E2E_ADMIN}` }, body: b ? JSON.stringify(b) : undefined }).then(async r => ({ status: r.status, body: await r.json().catch(() => null) }));
     const no = await adm('PUT', '/api/admin/previews/crops', { mode: 'test', note: 'essai' });
     check('panel : TEST refusé tant que l\'isolation n\'est pas déclarée', no.status === 409 && no.body.code === 'test_not_isolated', JSON.stringify(no));

@@ -145,7 +145,7 @@ test('instructions du 24/12 inscrites : image individuelle sans plafond, assets 
   assert.match(claude, /Assets IA et animations = définition de « livré »/);
   assert.match(claude, /Aucun plafond à\s+saisir pour une image individuelle/);
   assert.match(claude, /prefers-reduced-motion/);
-  assert.match(claude, /U1–U14/);
+  assert.match(claude, /U1–U16/);
   assert.ok(doc.includes('Reprise du 24/12/2026 : image individuelle sans plafond obligatoire'));
   assert.ok(doc.includes('Instruction permanente du 24/12/2026 : assets IA et animations'));
   assert.ok(doc.includes('quota_exhausted'));

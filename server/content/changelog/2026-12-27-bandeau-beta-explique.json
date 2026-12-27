@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-27-bandeau-beta-explique",
+  "ticket": 211,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "💡",
+  "link": "settings",
+  "audience": "all",
+  "titles": {
+    "fr": "La bêta expliquée en un seul endroit",
+    "en": "The beta explained in one place",
+    "nl": "De bèta op één plek uitgelegd",
+    "es": "La beta explicada en un solo lugar"
+  },
+  "summaries": {
+    "fr": "Touche le bandeau « BÊTA » en haut du jeu pour savoir ce qui peut changer. Les étiquettes répétées ont disparu des écrans : une activité d'essai gratuit te le dit simplement à l'entrée.",
+    "en": "Tap the “BETA” banner at the top of the game to see what may change. The repeated labels are gone from the screens: a free trial activity simply tells you at the entrance.",
+    "nl": "Tik op de balk ‘BÈTA’ bovenaan het spel om te zien wat er kan veranderen. De herhaalde labels zijn weg: een gratis proefactiviteit zegt het gewoon bij de ingang.",
+    "es": "Toca la barra «BETA» en la parte superior del juego para saber qué puede cambiar. Las etiquetas repetidas han desaparecido: una actividad de prueba gratuita te lo dice en la entrada."
+  }
+}

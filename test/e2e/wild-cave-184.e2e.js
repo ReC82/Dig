@@ -93,11 +93,11 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
   if (PART === 'combat') {
   // ── Fermé puis TEST ──
   mode('off'); await diglings(); check('fermé : aucune entrée', await page.locator('.wc-tile').count() === 0);
-  mode('test'); await diglings(); check('TEST : entrée visible, essai annoncé', await page.locator('.wc-tile').count() === 1 && /TEST[^]*Essai gratuit, aucun gain réel/.test(await page.locator('.wc-tile').innerText()));
+  mode('test'); await diglings(); check('TEST : entrée visible, essai annoncé', await page.locator('.wc-tile').count() === 1 && /^(?![^]*TEST)[^]*Essai gratuit, aucun gain réel/.test(await page.locator('.wc-tile').innerText()));
   await page.evaluate(() => document.querySelector('.wc-tile').scrollIntoView({ block: 'center' })); await shots('entree');
   await page.locator('.wc-tile').click(); await page.waitForSelector('.wc-go');
   check('carte : 0 %, cinq étapes, une ouverte', /Conquête : 0 %/.test(await text()) && await page.locator('.wc-spot:not(.wc-spot-nest)').count() === 5 && await page.locator('.wc-spot.is-open').count() === 1);
-  check('dans la grotte : TEST expliqué, étape et niveau distincts', /TEST[^]*aucune ressource réelle utilisée, aucun gain réel/.test(await text()) && /Karsto · Étape 1/.test(await text()) && /Grotte niveau 1/.test(await text()) && /Niveau 2 · Verrouillée/.test(await text()));
+  check('dans la grotte : essai gratuit expliqué, étape et niveau distincts', /^(?![^]*TEST)[^]*aucune ressource réelle utilisée, aucun gain réel/.test(await text()) && /Karsto · Étape 1/.test(await text()) && /Grotte niveau 1/.test(await text()) && /Niveau 2 · Verrouillée/.test(await text()));
   await shots('carte', '.wc-go');
   await page.keyboard.press('Escape'); await pause(250); check('Échap ferme la grotte', await page.locator('#wild-cave-modal').count() === 0);
   await page.locator('.wc-tile').click(); await page.waitForSelector('.wc-go'); await pause(400);

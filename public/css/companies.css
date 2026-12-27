@@ -29,7 +29,6 @@
 .co-close { min-width: 40px; min-height: 40px; border: 0; background: transparent; color: var(--co-soft); font-size: 1.1rem; cursor: pointer; border-radius: 10px; }
 .co-close:hover, .co-close:focus-visible { color: var(--text); }
 .co-intro { margin: 0 0 10px; font-size: 0.88rem; color: var(--co-soft); }
-.co-beta { display: inline-block; padding: 1px 7px; border-radius: 999px; background: var(--gold); color: #1c1917; font-size: 0.7rem; font-weight: 800; vertical-align: 1px; }
 .co-box { border: 1px solid var(--co-line); border-radius: 12px; padding: 10px 12px; margin: 10px 0; }
 .co-box h3 { margin: 0 0 6px; font-size: 0.98rem; }
 .co-box h4 { margin: 10px 0 4px; font-size: 0.88rem; }
@@ -81,7 +80,6 @@
 
 /* Recette mobile du 19/12 : en-tête compact, onglets en haut, création en une ligne, règles repliées */
 .co-head h2 { display: flex; align-items: center; gap: 8px; }
-.co-head .co-beta { font-size: 0.65rem; }
 .co-intro { color: var(--text); opacity: 0.9; line-height: 1.4; }
 .co-tabs { display: flex; gap: 6px; margin: 0 0 10px; }
 .co-tabs .co-tab { flex: 1 1 0; margin: 0; min-height: 40px; padding: 6px 8px; font-size: 0.9rem; border-color: var(--co-line); color: var(--co-soft); }
