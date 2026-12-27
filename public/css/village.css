@@ -120,9 +120,31 @@ html.vil-open, html.vil-open body { overscroll-behavior: none; }
 .vil-cat-info { min-width: 0; font-size: 0.84rem; }
 .vil-cat-info strong { display: block; }
 
+/* #193 — carte au repos : pas de bandeau, seulement des bulles aux coins du bas (la carte reste touchable entre elles) */
+.vil-sheet.is-dock {
+  background: none; border: 0; overflow: visible; max-height: none; pointer-events: none;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+.vil-sheet.is-dock .vil-msg { background: rgba(14, 22, 16, 0.94); border: 1px solid rgba(255, 255, 255, 0.25); margin: 0 0 8px; }
+.vil-sheet.is-dock .vil-msg-ok { border-color: #66bb6a; }
+.vil-sheet.is-dock .vil-msg-err { border-color: #ff7373; }
+.vil-dock { display: flex; justify-content: space-between; align-items: flex-end; }
+.vil-dock-r { display: flex; flex-direction: column; gap: 10px; }
+.vil-bub {
+  position: relative; pointer-events: auto; width: 56px; height: 56px; padding: 0; border-radius: 50%; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; color: #fff; touch-action: manipulation;
+  background: rgba(10, 18, 12, 0.86); border: 2px solid rgba(255, 213, 74, 0.7); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+}
+.vil-bub:active { transform: scale(0.94); }
+.vil-bub:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.vil-bub-i { display: inline-flex; font-size: 1.6rem; line-height: 1; }
+.vil-bub-i .ui-ico { display: block; width: 38px; height: 38px; }
+
 /* PC : feuille latérale compacte, la carte garde la largeur */
 @media (min-width: 900px) {
   .vil-sheet { left: auto; right: 64px; bottom: 12px; top: auto; width: 380px; max-height: calc(100% - 24px); border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.12); }
+  .vil-sheet.is-dock { left: 0; right: 0; bottom: 0; width: auto; border: 0; }
+  .vil-sheet.is-dock .vil-msg { max-width: 420px; margin-left: auto; margin-right: auto; }
   .vil-acq { padding-top: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { .vil-prog-fill { transition: none; } }
@@ -181,13 +203,6 @@ html.vil-open, html.vil-open body { overscroll-behavior: none; }
 .vil-sec.is-soon { border-style: dashed; background: rgba(255, 255, 255, 0.025); }
 .vil-soon-title { margin: 0 0 4px; font-weight: 700; }
 .vil-soon-note { margin: 6px 0; padding: 6px 10px; border-radius: 10px; border: 1px dashed rgba(255, 255, 255, 0.25); font-size: 0.86rem; }
-.vil-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
-.vil-stat { display: flex; gap: 8px; align-items: flex-start; padding: 8px; border-radius: 10px; background: rgba(0, 0, 0, 0.18); }
-.vil-stat-ico { font-size: 1.3rem; line-height: 1; }
-.vil-stat-txt { display: flex; flex-direction: column; min-width: 0; }
-.vil-stat-lbl { font-size: 0.74rem; opacity: 0.75; }
-.vil-stat-val { font-size: 1rem; }
-.vil-stat-note { font-size: 0.74rem; opacity: 0.8; }
 .vil-works { display: flex; flex-direction: column; gap: 6px; }
 .vil-works-bar { display: block; height: 6px; border-radius: 999px; background: rgba(0, 0, 0, 0.3); overflow: hidden; }
 .vil-works-fill { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff9a3c, #ffd25a); transition: width 0.9s linear; }

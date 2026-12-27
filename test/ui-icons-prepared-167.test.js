@@ -19,7 +19,7 @@ const { makeTmpDir } = require('./helpers/tmp-dir');
 const ROOT = path.join(__dirname, '..');
 const ART = path.join(ROOT, 'art', 'ui-icons');
 const LOT = ['village', 'runes', 'objets_speciaux', 'duel',   // duel : #195
-  'medaille_argent', 'medaille_bronze'];   // lot 2
+  'medaille_argent', 'medaille_bronze', 'construire'];   // lot 2
 const dir = makeTmpDir('dig-ui-prepared-167-');
 process.env.DB_FILE = path.join(dir, 'unit.sqlite');
 

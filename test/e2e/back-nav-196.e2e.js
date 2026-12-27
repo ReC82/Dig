@@ -94,7 +94,7 @@ async function player(browser, db, name, opts) {
   await back(); check('Retour : liste → maison', await page.locator('.vil-hero').count() === 1 && await page.locator('.crm-row').count() === 0);
   await back(); check('Retour : maison → carte', await page.evaluate(() => DigVillage._test.screen()) === null && await view() === 'village');
   const c0 = await paid();
-  await open('.vil-sheet .vil-btn-primary');
+  await open('.vil-bub-build');
   check('catalogue de construction ouvert', await page.evaluate(() => DigVillage._test.sel()?.kind) === 'catalog');
   await back(); check('Retour : catalogue refermé, village affiché', await page.evaluate(() => DigVillage._test.sel()) === null && await view() === 'village');
   await page.evaluate(id => DigVillage._test.openScreen(id), hid); await pause(400);

@@ -89,7 +89,8 @@ test('raccordement : chaque pictogramme déployable est lu par le jeu au bon end
     else if (u.zone === 'quests') wired = /UiIcons\.html\(`quete_\$\{def\.id\}`/.test(main) && quests.includes(`id: '${u.id.slice(6)}'`);
     else wired = new RegExp(`data-ui-(icon|lead)="${u.id}"`).test(html) || main.includes(`'${u.id}'`) || help.includes(`'${u.id}'`)
       || read('public/js/runes.js').includes(`uiIcon = '${u.id}'`) || read('public/js/monuments.js').includes(`uiLead = '${u.id}'`)   // #167
-      || read('public/js/pvp.js').includes(`data-ui-icon="${u.id}"`);   // #195
+      || read('public/js/pvp.js').includes(`data-ui-icon="${u.id}"`)   // #195
+      || read('public/js/village.js').includes(`bubble('${u.id}'`);   // #193
     assert.ok(wired, `pictogramme raccordé au jeu : ${u.id}`);
   }
   // Missions du jour : emblèmes du catalogue #68 (mission:<id>), lus par le jeu sous mission_<id>, sans doublon ui:
