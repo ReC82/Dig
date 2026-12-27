@@ -29,6 +29,7 @@ const monuments = require('./monuments');
 const Wallet    = require('./wallet');
 const Grid      = require('../public/js/villageGrid');
 const FR        = require('./forgeRecipes');
+const Parcels   = require('./villageParcels');
 
 const conn = () => db.getDb();
 const KEY = 'village';
@@ -388,6 +389,21 @@ function _migrateLevels() {
   add('village_settings', 'parcel_fragments', 'TEXT');
   add('village_settings', 'parcel_coins', 'TEXT');   // #136 (20/12) : pièces par rang d'extension, vide = croissance
   add('village_settings', 'forge_tiers_mode', "TEXT NOT NULL DEFAULT 'off'");   // #180 : paliers du bâtiment Forge
+  add('village_settings', 'parcel_ranks', 'TEXT');   // #199 : barème par rang (matériaux, durée, maison), vide = ancien barème instantané
+  // #199 : aménagement d'UNE parcelle à la fois par compte (clé primaire), payé au lancement, attribué par le serveur à l'échéance.
+  c.exec(`
+    CREATE TABLE IF NOT EXISTS village_parcel_works (
+      scope      TEXT    NOT NULL,
+      user_id    INTEGER NOT NULL,
+      px         INTEGER NOT NULL,
+      py         INTEGER NOT NULL,
+      rank       INTEGER NOT NULL,
+      started_ms INTEGER NOT NULL,
+      ends_ms    INTEGER NOT NULL CHECK (ends_ms > started_ms),
+      request_id TEXT    NOT NULL,
+      PRIMARY KEY (scope, user_id)
+    );
+  `);
   c.exec(`
     CREATE TABLE IF NOT EXISTS village_tracks (
       scope           TEXT    NOT NULL,
@@ -455,7 +471,7 @@ function parcelSeed(scope, userId, px, py) {
 
 function _sandboxRows(uid, mode) {
   let n = 0;
-  for (const t of ['village_ops', 'village_tracks', 'village_buildings', 'village_parcels', 'village_plots']) {
+  for (const t of ['village_ops', 'village_tracks', 'village_parcel_works', 'village_buildings', 'village_parcels', 'village_plots']) {
     const where = uid === previews.SHARED ? "scope = 'sandbox'" : "scope = 'sandbox' AND user_id = ?";
     const args = uid === previews.SHARED ? [] : [uid];
     n += mode === 'count' ? conn().prepare(`SELECT COUNT(*) n FROM ${t} WHERE ${where}`).get(...args).n
@@ -504,6 +520,20 @@ const OWNER_DECISIONS = [
     note: 'GO explicite du propriétaire du 21/12/2026 (#136, issuecomment-7914389928) : Forge Pierre/Charbon barème recommandé +1 à +5 activée pour tous, maison niv. 2 = 500 000 pièces + 60 pierre/40 granite/20 fer en 2 h, couronnes actives, extensions 50 k/100 k/200 k/400 k/1,25 M/2 M/3 M/5 M puis 5 M, fragments 0/0/1/1/2/3/4/5 puis 5, 13 parcelles au plus ; acquis préservés',
     apply: d => _activateEconomy(d) },
 ];
+
+/**
+ * #199 (demande du propriétaire du 27/12/2026) : barème par rang et travaux d'aménagement. Appliqué une fois, seulement si le panel n'a encore rien
+ * réglé ; pièces, fragments, nombre maximum et parcelles acquises inchangés. À part de OWNER_DECISIONS : appliqué APRÈS la fonte et l'artisanat.
+ */
+const PARCEL_WORKS_DECISION = { id: 'issue199-parcel-works-2026-12-27', configKey: 'village_parcel_ranks',
+  note: 'Demande du propriétaire du 27/12/2026 (#199) : extensions avec peu de matériaux bruts, lingots et planches fabriqués, durée d\'aménagement de 15 min à 12 h ; '
+    + 'barème de départ réversible ; pièces et fragments de #136 inchangés, aucune parcelle acquise modifiée',
+  apply: d => {
+    if (settings().parcelRanks.length) return { parcelRanks: 'inchangé (réglé au panel)' };
+    updateSettings({ parcelRanks: Parcels.RANKS_199 }, { actor: `décision ${d.id}` });
+    return { parcelRanks: Parcels.RANKS_199 };
+  } };
+const applyParcelWorks = () => applyOwnerDecisions([PARCEL_WORKS_DECISION]);
 
 /** Barème des extensions validé le 21/12 (#136, GO du propriétaire) : la dernière valeur se répète (rangs 9–12 = 5 M / 5). */
 const GO_PARCEL_COINS = [50_000, 100_000, 200_000, 400_000, 1_250_000, 2_000_000, 3_000_000, 5_000_000];
@@ -595,13 +625,14 @@ function _normRecipe(r) {
 
 function settings() {
   const r = conn().prepare('SELECT * FROM village_settings WHERE id = 1').get();
-  if (!r) return { ...DEFAULT_SETTINGS, workSlots: 1, levelsPilots: [], parcelFragments: [], parcelCoins: [], forgeTiersMode: 'off', updatedAt: null, updatedBy: null };
+  if (!r) return { ...DEFAULT_SETTINGS, workSlots: 1, levelsPilots: [], parcelFragments: [], parcelCoins: [], parcelRanks: [], forgeTiersMode: 'off', updatedAt: null, updatedBy: null };
   return { parcelSize: r.parcel_size, gridParcels: r.grid_parcels, maxParcels: r.max_parcels, parcelGrowth: r.parcel_growth, longPressMs: r.long_press_ms,
     landRecipe: _normRecipe(_json(r.land_recipe, {})), parcelRecipe: _normRecipe(_json(r.parcel_recipe, {})),
     workSlots: Number.isSafeInteger(r.work_slots) && r.work_slots > 0 ? r.work_slots : 1,
     levelsPilots: (_json(r.levels_pilots, []) || []).filter(Number.isSafeInteger),
     parcelFragments: _fragList(_json(r.parcel_fragments, [])),
     parcelCoins: _coinList(_json(r.parcel_coins, [])),
+    parcelRanks: _json(r.parcel_ranks, []) || [],
     forgeTiersMode: LEVEL_MODES.includes(r.forge_tiers_mode) ? r.forge_tiers_mode : 'off',
     updatedAt: r.updated_at, updatedBy: r.updated_by };
 }
@@ -637,6 +668,23 @@ function _checkRecipe(v, label) {
   }
   if (Object.keys(out.materials).length > MAX_MATS) throw new VillageError(400, `${label} : ${MAX_MATS} matériaux au plus.`, 'bad_recipe');
   return out;
+}
+
+/** Barème par rang (#199). Une ressource fabriquée est toujours admise : si elle devient infabricable, son équivalent brut est demandé. */
+function _checkRanks(list) {
+  if (!Array.isArray(list) || list.length > 40) throw new VillageError(400, 'Extensions : 40 rangs au plus.', 'bad_setting');
+  return list.map((x, i) => {
+    const label = `Extension ${i + 1}`, mats = x?.materials;
+    if (!mats || typeof mats !== 'object' || Array.isArray(mats)) throw new VillageError(400, `${label} : matériaux invalides.`, 'bad_recipe');
+    const raw = {}, crafted = {};
+    for (const [k, q] of Object.entries(mats)) (Parcels.CRAFTED.includes(k) ? crafted : raw)[k] = Number(q);
+    for (const [k, q] of Object.entries(crafted)) if (!Number.isSafeInteger(q) || q < 0 || q > MAX_MAT_QTY) throw new VillageError(400, `${label} : quantité de ${k} invalide.`, 'bad_recipe');
+    const materials = { ..._checkRecipe({ materials: raw }, label).materials, ...Object.fromEntries(Object.entries(crafted).filter(([, q]) => q > 0)) };
+    const durationSec = Number(x.durationSec ?? 0), houseLevel = Number(x.houseLevel ?? 1);
+    if (!Number.isSafeInteger(durationSec) || durationSec < 0 || durationSec > MAX_WORK_SEC) throw new VillageError(400, `${label} : durée entre 0 et ${MAX_WORK_SEC} s.`, 'bad_setting');
+    if (!Number.isSafeInteger(houseLevel) || houseLevel < 1 || houseLevel > MAX_LEVEL) throw new VillageError(400, `${label} : niveau de maison entre 1 et ${MAX_LEVEL}.`, 'bad_setting');
+    return { materials, durationSec, houseLevel };
+  });
 }
 
 const _realVillages = () => conn().prepare("SELECT COUNT(*) n FROM village_plots WHERE scope = 'real'").get().n;
@@ -689,6 +737,7 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
       }
       next.parcelCoins = raw;
     }
+    if (input.parcelRanks !== undefined) next.parcelRanks = _checkRanks(input.parcelRanks);
     if (input.parcelGrowth !== undefined) {
       const v = Number(input.parcelGrowth);
       if (!Number.isFinite(v) || v < 1 || v > 5) throw new VillageError(400, 'parcelGrowth : entre 1 et 5.', 'bad_setting');
@@ -702,14 +751,14 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     if (input.landRecipe !== undefined) next.landRecipe = _checkRecipe(input.landRecipe, 'Terrain initial');
     if (input.parcelRecipe !== undefined) next.parcelRecipe = _checkRecipe(input.parcelRecipe, 'Extension');
     const changes = {};
-    for (const k of ['parcelSize', 'gridParcels', 'maxParcels', 'parcelGrowth', 'longPressMs', 'landRecipe', 'parcelRecipe', 'workSlots', 'levelsPilots', 'parcelFragments', 'parcelCoins', 'forgeTiersMode']) {
+    for (const k of ['parcelSize', 'gridParcels', 'maxParcels', 'parcelGrowth', 'longPressMs', 'landRecipe', 'parcelRecipe', 'workSlots', 'levelsPilots', 'parcelFragments', 'parcelCoins', 'parcelRanks', 'forgeTiersMode']) {
       if (JSON.stringify(next[k]) !== JSON.stringify(before[k])) changes[k] = { from: before[k], to: next[k] };
     }
     if (Object.keys(changes).length) {
       conn().prepare(`UPDATE village_settings SET parcel_size = ?, grid_parcels = ?, max_parcels = ?, parcel_growth = ?, long_press_ms = ?, land_recipe = ?,
-          parcel_recipe = ?, work_slots = ?, levels_pilots = ?, parcel_fragments = ?, parcel_coins = ?, forge_tiers_mode = ?, updated_at = datetime('now'), updated_by = ? WHERE id = 1`)
+          parcel_recipe = ?, work_slots = ?, levels_pilots = ?, parcel_fragments = ?, parcel_coins = ?, parcel_ranks = ?, forge_tiers_mode = ?, updated_at = datetime('now'), updated_by = ? WHERE id = 1`)
         .run(next.parcelSize, next.gridParcels, next.maxParcels, next.parcelGrowth, next.longPressMs, JSON.stringify(next.landRecipe), JSON.stringify(next.parcelRecipe),
-          next.workSlots, JSON.stringify(next.levelsPilots), JSON.stringify(next.parcelFragments), JSON.stringify(next.parcelCoins), next.forgeTiersMode, actor);
+          next.workSlots, JSON.stringify(next.levelsPilots), JSON.stringify(next.parcelFragments), JSON.stringify(next.parcelCoins), JSON.stringify(next.parcelRanks), next.forgeTiersMode, actor);
       _audit('settings', changes, actor);
     }
     return { changed: Object.keys(changes).length > 0, changes };
@@ -927,6 +976,20 @@ function _settleTracks(scope, userId, now) {
   return n;
 }
 
+/** Aménagement terminé (#199) → parcelle attribuée une seule fois : le chantier disparaît dans la même transaction. */
+function _settleParcel(scope, userId, now) {
+  const w = conn().prepare('SELECT * FROM village_parcel_works WHERE scope = ? AND user_id = ? AND ends_ms <= ?').get(scope, userId, now);
+  if (!w || !conn().prepare('DELETE FROM village_parcel_works WHERE scope = ? AND user_id = ? AND request_id = ?').run(scope, userId, w.request_id).changes) return 0;
+  const ordinal = conn().prepare('SELECT MAX(ordinal) m FROM village_parcels WHERE scope = ? AND user_id = ?').get(scope, userId).m + 1;
+  conn().prepare('INSERT INTO village_parcels (scope, user_id, px, py, ordinal, seed) VALUES (?, ?, ?, ?, ?, ?)').run(scope, userId, w.px, w.py, ordinal, _newSeed());
+  const rev = conn().prepare('SELECT rev FROM village_plots WHERE scope = ? AND user_id = ?').get(scope, userId)?.rev ?? 0;
+  const payload = { px: w.px, py: w.py, index: w.rank, endsAt: w.ends_ms };
+  conn().prepare('INSERT INTO village_ops (scope, user_id, kind, request_id, payload, cost, result, rev_after) VALUES (?, ?, ?, ?, ?, NULL, ?, ?)')
+    .run(scope, userId, 'parcel_done', `done-${w.request_id}`, JSON.stringify(payload), JSON.stringify({ parcel: { px: w.px, py: w.py, ordinal } }), rev);
+  if (scope === 'real') db.logUserEvent(userId, 'village_parcel_done', payload);
+  return 1;
+}
+
 /**
  * Travaux terminés → niveau appliqué (hors ligne : l'heure de fin est en base, le serveur conclut à la lecture ou
  * à la prochaine action). Idempotent ; ne change pas la révision (aucun effet sur le placement). Journal : une
@@ -936,9 +999,10 @@ function _settle(scope, userId) {
   const now = _now();
   const due = conn().prepare('SELECT * FROM village_buildings WHERE scope = ? AND user_id = ? AND work_ends_ms IS NOT NULL AND work_ends_ms <= ?').all(scope, userId, now);
   const dueT = conn().prepare('SELECT 1 FROM village_tracks WHERE scope = ? AND user_id = ? AND work_ends_ms IS NOT NULL AND work_ends_ms <= ? LIMIT 1').get(scope, userId, now);
-  if (!due.length && !dueT) return 0;
+  const dueP = conn().prepare('SELECT 1 FROM village_parcel_works WHERE scope = ? AND user_id = ? AND ends_ms <= ?').get(scope, userId, now);
+  if (!due.length && !dueT && !dueP) return 0;
   return db.runTransaction(() => {
-    let n = dueT ? _settleTracks(scope, userId, now) : 0;
+    let n = (dueT ? _settleTracks(scope, userId, now) : 0) + (dueP ? _settleParcel(scope, userId, now) : 0);
     for (const b of due) {
       const r = conn().prepare(`UPDATE village_buildings SET level = work_target, work_target = NULL, work_started_ms = NULL, work_ends_ms = NULL, work_request = NULL, work_version = NULL
         WHERE id = ? AND work_ends_ms IS NOT NULL AND work_ends_ms <= ? AND work_target > level`).run(b.id, now);
@@ -1052,9 +1116,11 @@ function _state(scope, userId) {
       work: r.work_ends_ms != null ? { target: r.work_target, startedAt: r.work_started_ms, endsAt: r.work_ends_ms } : null })) : [];
   const kinds = new Map(conn().prepare('SELECT id, kind FROM village_catalog').all().map(r => [r.id, r.kind]));
   for (const b of buildings) b.kind = kinds.get(b.type) ?? 'other';
+  const w = plot ? conn().prepare('SELECT * FROM village_parcel_works WHERE scope = ? AND user_id = ?').get(scope, userId) : null;
+  const parcelWork = w ? { px: w.px, py: w.py, index: w.rank, startedAt: w.started_ms, endsAt: w.ends_ms } : null;   // #199
   const hasHouse = buildings.some(b => b.kind === 'house');
   const stage = !plot ? 'none' : hasHouse ? 'developing' : 'house_required';
-  return { plot, rev: plot?.rev ?? 0, parcels, buildings, stage };
+  return { plot, rev: plot?.rev ?? 0, parcels, parcelWork, buildings, stage };
 }
 
 /** Ressources du joueur : matériaux (inventaire réel ou de TEST) et, en réel, pièces/gemmes/fragments de la sauvegarde. */
@@ -1078,6 +1144,12 @@ function _cmp(recipe, have) {
   return Grid.compare(recipe, have);
 }
 
+/** Noms et visuels des ressources fabriquées en circulation (lingot, planche, bois) : hors catalogue des blocs, donc inconnues du client. */
+function _craftedInfo() {
+  const all = monuments.resources();
+  return Object.fromEntries([...Parcels.CRAFTED, 'bois'].filter(id => all.has(id)).map(id => { const r = all.get(id); return [id, { names: r.names, image: r.image }]; }));
+}
+
 function nextParcelRecipe(st, count) {
   const n = Math.max(1, count);   // count = nombre d'extensions déjà achetées + 1
   const r = Grid.scaleRecipe(st.parcelRecipe, n, st.parcelGrowth);
@@ -1090,6 +1162,54 @@ function nextParcelRecipe(st, count) {
   const fr = st.parcelFragments || [];
   if (fr.length) r.fragments += fr[Math.min(n, fr.length) - 1];
   return r;
+}
+
+/**
+ * Chaîne de fabrication d'une ressource (#199) pour CE compte : null = impossible (atelier ou recette fermés, bois introuvable), sinon l'atelier et
+ * les bâtiments encore à construire. Ouverture réelle seulement : un stock de TEST n'entre jamais dans une extension réelle.
+ */
+function _chain(userId, state, stock) {
+  const type = kind => catalog().find(c => c.kind === kind && _effectiveStatus(c, userId) === 'active');
+  const works = kind => state.buildings.some(b => b.kind === kind && !b.test);
+  return (item, qty) => {
+    try {
+      const mod = require(item === 'lingot_fer' ? './smelting' : './chestKeys'), kind = item === 'lingot_fer' ? 'forge' : mod.KIND;
+      const x = mod.settings().recipes[item], t = type(kind), built = works(kind), needs = [];
+      if (mod.scopeOf(userId, 'real') !== 'real' || !x.enabled || (!built && !t)) return null;
+      if (!built) needs.push({ type: t.id, w: t.w, h: t.h });
+      if (item !== 'lingot_fer' && (stock.bois ?? 0) < x.materials.bois * Math.max(0, qty - (stock[item] ?? 0))) {   // bois : expédition d'un Digling
+        const src = require('./creatures').woodSource(userId);
+        if (!src.open) return null;
+        if (!src.creature && !state.buildings.some(b => b.type === src.incubator)) {
+          const i = catalog().find(c => c.id === src.incubator && _effectiveStatus(c, userId) === 'active');
+          if (!i) return null;
+          needs.push({ type: i.id, w: i.w, h: i.h });
+        }
+      }
+      return { type: built ? state.buildings.find(b => b.kind === kind && !b.test).type : t.id, built, needs };
+    } catch (_) { return null; }   // module fermé ou absent : équivalent brut
+  };
+}
+
+/**
+ * Prochaine extension d'un village (#199) : recette, durée et condition de maison du rang, telles que ce joueur les paiera. null = aucune autre.
+ * Sans barème par rang (réglage vide) : ancienne recette × progression, achat immédiat.
+ */
+function _nextParcel(scope, userId, state, st, house, stock) {
+  const index = state.parcels.length + (state.parcelWork ? 1 : 0);
+  if (index >= st.maxParcels) return null;
+  const recipe = nextParcelRecipe(st, index), ranks = st.parcelRanks;
+  let durationSec = 0, houseLevel = 1, crafted = [], replaced = [];
+  if (ranks.length) {
+    const r = ranks[index - 1];
+    if (!r) return null;
+    const x = Parcels.resolve(r.materials, { st, state, stock, chain: scope === 'real' ? _chain(userId, state, stock) : () => null });
+    recipe.materials = x.materials; crafted = x.crafted; replaced = x.replaced; durationSec = r.durationSec;
+    // Condition de maison seulement si les niveaux sont ouverts et que ce niveau existe : jamais une exigence impossible
+    if (house && house.levelsOn && r.houseLevel > 1) houseLevel = Math.min(r.houseLevel, Math.max(house.level, ...levels(house.type).map(l => l.level)));
+  }
+  const out = { index, recipe, durationSec, houseLevel, crafted, replaced };
+  return { ...out, version: Parcels.version(out) };
 }
 
 /** Vue joueur complète. */
@@ -1106,8 +1226,8 @@ function playerView(userId) {
   // Type masqué pour ce compte : absent du catalogue, sauf s'il en possède déjà un (nom et visuel conservés, plus constructible)
   const shown = c => { const e = _effectiveStatus(c, userId); return e === 'hidden' && counts[c.id] ? 'soon' : e; };
   const cat = catalog({ includeHidden: false }).filter(c => shown(c) !== 'hidden');
-  const extensions = Math.max(0, s.parcels.length - 1);
-  const nextRecipe = s.parcels.length >= st.maxParcels ? null : nextParcelRecipe(st, extensions + 1);
+  const next = _nextParcel(a.scope, userId, s, st, house, have.materials);
+  const inWork = p => !!s.parcelWork && p.px === s.parcelWork.px && p.py === s.parcelWork.py;
   const capBlocked = !!(house && house.capReached);
   const typeCache = new Map(cat.map(c => [c.id, c]));
   const working = s.buildings.filter(b => b.work).length;
@@ -1133,8 +1253,9 @@ function playerView(userId) {
     config: { parcelSize: st.parcelSize, gridParcels: st.gridParcels, maxParcels: st.maxParcels, longPressMs: st.longPressMs, firstParcel: Grid.firstParcel(st.gridParcels) },
     now, workSlots: st.workSlots, working,
     parcels: s.parcels, buildings: s.buildings.map(bView), house,
-    buyable: s.stage === 'developing' && nextRecipe ? (house ? house.open.map(p => ({ px: p.px, py: p.py, ring: p.ring })) : Grid.adjacentParcels(s.parcels, st.gridParcels)) : [],
-    lockedParcels: s.stage === 'developing' && nextRecipe && house ? house.locked : [],
+    parcelWork: s.parcelWork,
+    buyable: s.stage === 'developing' && next ? (house ? house.open.map(p => ({ px: p.px, py: p.py, ring: p.ring })) : Grid.adjacentParcels(s.parcels, st.gridParcels)).filter(p => !inWork(p)) : [],
+    lockedParcels: s.stage === 'developing' && next && house ? house.locked : [],
     forge: _forgeView(a.scope, userId, s, have, st, now),
     // #139 : pastille BÊTA / TEST de chaque atelier (null = aucune), identique pour tous les comptes
     modes: Object.fromEntries(['alchemy', 'crops', 'smelting', 'chest_keys', 'lithomancy'].map(k => [k, previews.playerMode(k, userId)])),
@@ -1146,10 +1267,11 @@ function playerView(userId) {
     forgeTrial: (() => { try { return require('./forgeTrial').villageView(userId, a.scope, now); } catch (_) { return null; } })(),   // #180 : null hors recette de la Forge v3
     incubations: a.scope !== 'real' ? [] : (() => { try { return require('./creatures').mapIncubations(userId, now); } catch (_) { return []; } })(),   // #191 : jauges de la carte
     land: s.stage === 'none' ? { recipe: st.landRecipe, check: _cmp(st.landRecipe, have) } : null,
-    nextParcel: nextRecipe ? { recipe: nextRecipe, check: _cmp(nextRecipe, have), index: extensions + 1,
-      blocked: capBlocked ? { reason: 'house_level', maxRing: house.maxRing, needLevel: house.needLevel } : null } : null,
+    nextParcel: next ? { ...next, check: _cmp(next.recipe, have),
+      blocked: s.parcelWork ? { reason: 'parcel_busy' } : house && house.level < next.houseLevel ? { reason: 'house_level', needLevel: next.houseLevel } : capBlocked ? { reason: 'house_level', maxRing: house.maxRing, needLevel: house.needLevel } : null } : null,
     catalog: cat.map(c => ({ id: c.id, kind: c.kind, w: c.w, h: c.h, maxCount: c.maxCount, status: shown(c), test: _isTestKind(c.kind), icon: c.icon, color: c.color, image: c.image,
       names: c.names, descriptions: c.descriptions, recipe: c.recipe, built: counts[c.id] ?? 0, check: _cmp(c.recipe, have) })),
+    resources: _craftedInfo(),
     have: { coins: have.coins, gems: have.gems, fragments: have.fragments, materials: have.materials, noSave: !!have.noSave },
     recent,
   };
@@ -1250,13 +1372,18 @@ function buyLand(userId, body = {}, opts = {}) {
   });
 }
 
-/** Extension : une parcelle adjacente, après la maison, dans la limite du nombre de parcelles. */
+/**
+ * Extension : une parcelle adjacente, après la maison, dans la limite du nombre de parcelles. #199 : tout est vérifié puis débité au lancement ;
+ * la parcelle n'est possédée (donc constructible, cultivable, voisine d'une autre) qu'à la fin des travaux. Ni accélération ni annulation.
+ * `version` = ce que le joueur avait sous les yeux : refus sans débit si le coût, la durée ou la condition a changé.
+ */
 function buyParcel(userId, body = {}, opts = {}) {
   const px = Number(body.px), py = Number(body.py);
   if (!Number.isSafeInteger(px) || !Number.isSafeInteger(py)) throw new VillageError(400, 'Parcelle invalide.', 'bad_parcel');
-  return _op(userId, 'parcel', body, opts, ({ scope, stockKey, req, state, st }) => {
+  return _op(userId, 'parcel', body, opts, ({ scope, stockKey, req, state, st, now }) => {
     if (!state.plot) throw new VillageError(409, 'Achète d\'abord ton terrain.', 'no_land');
     if (state.stage !== 'developing') throw new VillageError(409, 'Construis d\'abord ta maison principale.', 'house_required');
+    if (state.parcelWork) throw new VillageError(409, 'Une parcelle est déjà en travaux.', 'parcel_busy', { endsAt: state.parcelWork.endsAt });
     if (state.parcels.length >= st.maxParcels) throw new VillageError(409, 'Nombre maximum de parcelles atteint.', 'max_parcels');
     if (!Grid.isAdjacent(state.parcels, px, py, st.gridParcels)) throw new VillageError(409, 'Cette parcelle n\'est pas à côté de ton terrain.', 'not_adjacent');
     const house = _houseInfo(state, userId, st);
@@ -1265,11 +1392,19 @@ function buyParcel(userId, body = {}, opts = {}) {
       throw new VillageError(409, lock.needLevel ? `Maison niveau ${lock.needLevel} nécessaire pour cette parcelle.` : 'Ta maison ne permet pas encore d\'acheter cette parcelle.',
         'house_level', { ring: lock.ring, maxRing: house.maxRing, needLevel: lock.needLevel });
     }
-    const index = state.parcels.length;   // 1 = première extension
-    const recipe = nextParcelRecipe(st, index);
+    const next = _nextParcel(scope, userId, state, st, house, monuments.stockOf(scope, userId, stockKey));
+    if (!next) throw new VillageError(409, 'Nombre maximum de parcelles atteint.', 'max_parcels');
+    const { index, recipe, durationSec } = next;   // 1 = première extension
+    if (house && house.level < next.houseLevel) throw new VillageError(409, `Maison niveau ${next.houseLevel} nécessaire pour cette parcelle.`, 'house_level', { needLevel: next.houseLevel });
+    if (body.version !== undefined && body.version !== next.version) throw new VillageError(409, 'Le coût vient de changer : vérifie-le avant de confirmer.', 'recipe_changed');
     const paid = _pay(scope, userId, stockKey, recipe, req);
-    conn().prepare('INSERT INTO village_parcels (scope, user_id, px, py, ordinal, seed) VALUES (?, ?, ?, ?, ?, ?)').run(scope, userId, px, py, index, _newSeed());
-    return { payload: { px, py, index }, cost: recipe, result: { parcel: { px, py, ordinal: index } }, paid };
+    if (durationSec <= 0) {
+      conn().prepare('INSERT INTO village_parcels (scope, user_id, px, py, ordinal, seed) VALUES (?, ?, ?, ?, ?, ?)').run(scope, userId, px, py, index, _newSeed());
+      return { payload: { px, py, index }, cost: recipe, result: { parcel: { px, py, ordinal: index } }, paid };
+    }
+    const endsAt = now + durationSec * 1000;
+    conn().prepare('INSERT INTO village_parcel_works (scope, user_id, px, py, rank, started_ms, ends_ms, request_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(scope, userId, px, py, index, now, endsAt, req);
+    return { payload: { px, py, index, durationSec, endsAt, ...(next.replaced.length ? { replaced: next.replaced } : {}) }, cost: recipe, result: { work: { px, py, index, startedAt: now, endsAt } }, paid };
   });
 }
 
@@ -1563,6 +1698,7 @@ function stats() {
     ops: c.prepare("SELECT kind, COUNT(*) n FROM village_ops WHERE scope = 'real' GROUP BY kind").all(),
     levels: c.prepare("SELECT type, level, COUNT(*) n FROM village_buildings WHERE scope = 'real' GROUP BY type, level ORDER BY type, level").all(),
     works: c.prepare("SELECT COUNT(*) n FROM village_buildings WHERE scope = 'real' AND work_ends_ms IS NOT NULL").get().n,
+    parcelWorks: c.prepare("SELECT COUNT(*) n FROM village_parcel_works WHERE scope = 'real'").get().n,
     forge: c.prepare("SELECT track, level, COUNT(*) n, SUM(work_ends_ms IS NOT NULL) working FROM village_tracks WHERE scope = 'real' GROUP BY track, level ORDER BY track, level").all(),
   };
 }
@@ -1586,14 +1722,14 @@ function adminView() {
       ...(f => (f ? forgeTracks().map(tk => ({ type: `${f.id}.${tk.id}`, kind: 'forge_track', track: tk.id, material: tk.material, rarity: tk.rarity, tier: tk.tier, legacy: !!tk.legacy,
         mode: f.levelsMode, sharedModeWith: f.id, levels: levels(`${f.id}.${tk.id}`) })) : []))(_forgeType()),
     ],
-    forgeTracks: forgeTracks(), forgeTiersMode: settings().forgeTiersMode, forgeRecipeSets: forgeRecipeSets(), proposedParcelFragments: PROPOSED_PARCEL_FRAGMENTS, proposedParcelCoins: PROPOSED_PARCEL_COINS,
+    forgeTracks: forgeTracks(), forgeTiersMode: settings().forgeTiersMode, forgeRecipeSets: forgeRecipeSets(), proposedParcelFragments: PROPOSED_PARCEL_FRAGMENTS, proposedParcelCoins: PROPOSED_PARCEL_COINS, proposedParcelRanks: Parcels.RANKS_199, parcelSubstitutes: Parcels.SUBSTITUTES,
     materials: [...monuments.resources().values()].map(m => ({ id: m.id, name: m.names?.fr ?? m.id, rarity: m.rarity, minDepth: m.minDepth, source: m.source })) };
 }
 
 module.exports = {
   KEY, KINDS, STATUSES, LEVEL_MODES, LEVEL_EFFECTS, DEFAULT_SETTINGS, DEFAULT_CATALOG, DEFAULT_LEVELS, OWNER_DECISIONS, VillageError,
   FORGE_TRACKS, FORGE_SLOTS, PROPOSED_PARCEL_FRAGMENTS, PROPOSED_PARCEL_COINS, nextParcelRecipe, forgeTracks, forgeRecipeSets, applyForgeRecipeSet,
-  init, applyOwnerDecisions, registerKindGate, registerTestKind, registerOccupancy, settings, catalog, updateSettings, saveCatalogItem, access, playerView,
+  init, applyOwnerDecisions, applyParcelWorks, PARCEL_WORKS_DECISION, registerKindGate, registerTestKind, registerOccupancy, settings, catalog, updateSettings, saveCatalogItem, access, playerView,
   availability, buildingActive, buyLand, buyParcel, build, move, upgrade, forgeUpgrade, forgeBonuses, forgeOwnedMax, levels, saveLevels, stats, adminView, parcelSeed, _setNow,
   operate: _op, pay: _pay, checkRecipe: _checkRecipe,   // #169 : opérations des ateliers (même transaction, même journal)
 };

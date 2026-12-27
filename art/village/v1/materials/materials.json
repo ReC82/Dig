@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "note": "Ressources fabriquées au village (#199). Même format que tools/icons/materials.json ; node tools/icons/generate.js planche_bois --materials art/village/v1/materials/materials.json",
+  "materials": {
+    "planche_bois": {
+      "subject": "A small neat stack of three freshly sawn wooden planks",
+      "details": "Three thick straight rectangular boards stacked and slightly fanned, flat smooth sawn faces with visible wood grain lines, crisp squared edges, pale end grain, no bark at all, no leaf, no nails, no rope; a crafted building material of a mining game, clearly sawn planks and not round logs.",
+      "palette": "Warm honey and golden-oak browns, pale cream end grain, slightly darker chestnut grain lines and lower faces."
+    }
+  }
+}

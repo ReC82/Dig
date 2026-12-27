@@ -352,6 +352,7 @@ button.vil-tab { min-height: 44px; border: 1px solid transparent; color: inherit
 
 /* Atelier d'artisanat (#182) */
 .vil-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0; }
+.vil-keys.has-4 { grid-template-columns: repeat(4, 1fr); gap: 6px; }   /* #199 : planches */
 .vil-key { position: relative; min-height: 96px; padding: 6px; border-radius: 12px; border: 2px solid rgba(255, 255, 255, 0.18); background: rgba(14, 18, 24, 0.55); cursor: pointer; }
 .vil-key img { width: 100%; height: clamp(76px, 13vh, 112px); object-fit: contain; }
 .vil-key.is-on { border-color: #ffd54a; background: radial-gradient(circle at 50% 45%, rgba(255, 213, 74, 0.28), rgba(14, 18, 24, 0.6)); }
@@ -400,3 +401,17 @@ button.vil-tab { min-height: 44px; border: 1px solid transparent; color: inherit
 @media (max-width: 359px) { .vil-up-cost .vil-line-lack { display: none; } }   /* nom entier ; possédé / nécessaire dit déjà ce qui manque */
 .vil-hero-lv-real { left: auto; right: 10px; color: #f1f5ec; font-weight: 600; font-size: 0.8rem; border-color: rgba(255, 255, 255, 0.25); }
 @media (prefers-reduced-motion: reduce) { .vil-modal-sheet.is-in { animation: none; } }
+/* #199 : aménagement d'une parcelle */
+.vil-pw-time { display: block; margin-top: 2px; font-size: 0.84rem; font-weight: 700; color: #ffd3a0; }
+.vil-pw-why { margin: 8px 0; font-weight: 700; color: #ffe08a; }
+.vil-to-craft { min-height: 36px; padding: 4px 10px; font-size: 0.8rem; white-space: nowrap; margin: 0; }
+.vil-pw-box .vil-lines { display: grid; grid-template-columns: 3fr 2fr; gap: 4px; }
+.vil-pw-box { margin: 6px 0; }
+.vil-pw-box .vil-line { margin: 0; min-width: 0; gap: 6px; }
+.vil-pw-box .vil-line-qty { white-space: nowrap; }
+.vil-sheet:has(.vil-pw-box) { max-height: 54%; }
+.vil-pw-box .vil-line.has-buy { grid-column: 1 / -1; }
+.vil-pw-box .vil-line:not(.has-buy) .vil-line-name, .vil-pw-box .vil-line-lack { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.vil-pw-box .vil-line:not(.has-buy) .vil-line-qty { margin-left: auto; }
+.vil-parcel-go { position: sticky; bottom: 0; z-index: 1; margin-top: 8px; }
+.vil-parcel-go:disabled { opacity: 1; background: #3a4038; color: #b9c2b4; border-color: transparent; }
