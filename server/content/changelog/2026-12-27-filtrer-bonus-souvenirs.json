@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-27-filtrer-bonus-souvenirs",
+  "ticket": 176,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🔎",
+  "link": "collection",
+  "audience": "registered",
+  "titles": {
+    "fr": "Souvenirs : filtre tes bonus par bloc et par jour",
+    "en": "Souvenirs: filter your bonuses by block and by day",
+    "nl": "Souvenirs: filter je bonussen per blok en per dag",
+    "es": "Recuerdos: filtra tus bonus por bloque y por día"
+  },
+  "summaries": {
+    "fr": "Dans Collection, onglet Événements, ouvre « Voir tous mes bonus » puis choisis un bloc, un jour de la semaine ou les deux. Tu vois le total de tes bonus pour ce choix et les souvenirs qui les donnent.",
+    "en": "In Collection, Events tab, open “See all my bonuses”, then pick a block, a day of the week or both. You see your total bonuses for that choice and the souvenirs that give them.",
+    "nl": "Open in Collectie, tabblad Evenementen, „Al mijn bonussen bekijken” en kies een blok, een dag van de week of allebei. Je ziet het totaal van je bonussen voor die keuze en de souvenirs die ze geven.",
+    "es": "En Colección, pestaña Eventos, abre «Ver todos mis bonus» y elige un bloque, un día de la semana o ambos. Ves el total de tus bonus para esa elección y los recuerdos que los dan."
+  }
+}

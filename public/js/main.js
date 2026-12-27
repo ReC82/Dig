@@ -1819,6 +1819,7 @@ let _eventsData = null;        // dernière réponse GET /api/events (vue Évén
 let _eventsMonth = null;       // mois passé ouvert (id d'événement) ou null : liste des tuiles
 let _eventsMonthScroll = 0;    // défilement de la vue avant l'ouverture d'un mois (restauré au retour)
 let _eventsBonusOpen = false;  // « Voir tous mes bonus » déplié
+let _sbFilter = { block: '', day: 0 };   // #176 : filtres du détail — '' | 'c:<catégorie>' | 'b:<bloc>' ; jour 0 (tous) | 1–7 (lundi = 1)
 let _eventsAt = 0;             // heure de la dernière lecture réussie
 let _eventsUid = null;         // compte de cette lecture
 const EVENTS_CACHE_MS = 30_000;
@@ -2002,13 +2003,31 @@ function _bindEventsPanel(el) {
       if (it) showEventItemSheet(entry.ev, it, entry.active, row);
       return;
     }
-    const more = e.target.closest?.('[data-sb-toggle]');
-    if (more) {
-      _eventsBonusOpen = !_eventsBonusOpen;
+    const redraw = focus => {
       const box = document.getElementById('souvenir-bonus');
       if (box) box.outerHTML = _souvenirBonusSummary(d, I18n.getCurrent());
-      document.querySelector('#souvenir-bonus [data-sb-toggle]')?.focus();
+      document.querySelector(`#souvenir-bonus ${focus}`)?.focus({ preventScroll: true });
+    };
+    const day = e.target.closest?.('[data-sb-day]');   // #176 : retoucher le jour choisi = tous les jours
+    if (day) {
+      const n = Number(day.dataset.sbDay);
+      _sbFilter.day = n === _sbFilter.day ? 0 : n;
+      redraw(`[data-sb-day="${n}"]`);
+      return;
     }
+    if (e.target.closest?.('[data-sb-reset]')) { _sbFilter = { block: '', day: 0 }; redraw('[data-sb-block]'); return; }
+    if (e.target.closest?.('[data-sb-toggle]')) {
+      _eventsBonusOpen = !_eventsBonusOpen;
+      redraw('[data-sb-toggle]');
+    }
+  };
+  el.onchange = e => {
+    const sel = e.target.closest?.('[data-sb-block]');
+    if (!sel) return;
+    _sbFilter.block = sel.value;
+    const box = document.getElementById('souvenir-bonus');
+    if (box) box.outerHTML = _souvenirBonusSummary(d, I18n.getCurrent());
+    document.querySelector('#souvenir-bonus [data-sb-block]')?.focus({ preventScroll: true });
   };
 }
 
@@ -2061,6 +2080,7 @@ function _showEventSheet(ev, opener) {
  *  - « +N bonus sous conditions » (autres jours) sans prétendre qu'ils jouent maintenant ;
  *  - « Voir tous mes bonus » → une seule vue : totaux par effet (dont part « certains jours »), puis les listes
  *    « Actifs aujourd'hui » et « Sous conditions » repliées ; chaque ligne ouvre la fiche du souvenir.
+ *  - #176 : dans ce détail, filtres par bloc / catégorie et par jour de la semaine (_sbFilteredHtml).
  * Les bonus ne changent pas : ce n'est qu'un affichage (le jeu et le serveur calculent ailleurs).
  */
 function _souvenirBonusSummary(d, lang) {
@@ -2130,15 +2150,133 @@ function _souvenirBonusSummary(d, lang) {
     const totals = families(entries).map(f => `<li>${escapeHtml(chipText(f))}`
       + `${f.sched ? ` <span class="souvenir-bonus-sched">${escapeHtml(t('events.bonus_part_sched', { v: fmt(f.sched / 100) }))}</span>` : ''}</li>`).join('');
     const saved = Number(GameState.pickaxe?.saved) || 0;
-    html += `<div class="sb-detail" id="sb-detail">`
-      + `<p class="sb-sub">${escapeHtml(t('events.bonus_totals', { n: new Set(entries.map(e => `${e.ev.id}/${e.it.id}`)).size }))}</p><ul class="souvenir-bonus-families">${totals}</ul>`
+    const filtered = _sbFilteredHtml(entries, { lang, now, fmt, icon, order, targetName });
+    html += `<div class="sb-detail" id="sb-detail">${_sbFilterBar(lang, now)}`
+      + (filtered || `<p class="sb-sub">${escapeHtml(t('events.bonus_totals', { n: new Set(entries.map(e => `${e.ev.id}/${e.it.id}`)).size }))}</p><ul class="souvenir-bonus-families">${totals}</ul>`
       // Plus de « réserve » de pièces (#113) : la part des souvenirs est créditée au centime dans le solde
       + (saved > 0 ? `<p class="badges-note">${escapeHtml(t('events.bonus_saved', { n: saved }))}</p>` : '')
       + `<details class="souvenir-bonus-list"><summary>${escapeHtml(t('events.bonus_today'))} · ${active.length}</summary><ul>${active.map(row).join('')}</ul></details>`
-      + (cond.length ? `<details class="souvenir-bonus-list"><summary>${escapeHtml(t('events.bonus_cond'))} · ${cond.length}</summary><ul>${cond.map(row).join('')}</ul></details>` : '')
+      + (cond.length ? `<details class="souvenir-bonus-list"><summary>${escapeHtml(t('events.bonus_cond'))} · ${cond.length}</summary><ul>${cond.map(row).join('')}</ul></details>` : ''))
       + '</div>';
   }
   return `${html}</section>`;
+}
+
+// ── #176 : filtres « bloc » et « jour » du détail des bonus de souvenirs ────
+// Consultation seulement : mêmes règles que le moteur (MicroBonus.appliesTo + isActiveAt), jamais l'horloge du jeu.
+
+/** Catégories et blocs proposés : catalogue publié, types actifs seulement. */
+function _sbCatalog() {
+  const types = typeof Blocks !== 'undefined' ? Blocks.TYPES.filter(b => b.active !== false) : [];
+  return MicroBonus.CATEGORIES.map(id => ({ id, types: types.filter(b => b.category === id) }));
+}
+
+const _sbCatName = id => (I18n.has(`hud.cats.${id}`, 'fr') ? t(`hud.cats.${id}`) : id);
+
+/**
+ * Bloc choisi → { label, block } au format du moteur ; null = tous les blocs. Une catégorie entière n'a pas
+ * d'identifiant de bloc : un bonus limité à un bloc précis ne s'y applique donc pas.
+ */
+function _sbBlock(value = _sbFilter.block) {
+  const [kind, id] = [value.slice(0, 2), value.slice(2)];
+  if (kind === 'c:' && MicroBonus.CATEGORIES.includes(id)) return { label: _sbCatName(id), block: { id: '', category: id }, category: id };
+  const type = kind === 'b:' && typeof Blocks !== 'undefined' ? Blocks.byId(id) : null;
+  return type ? { label: Blocks.displayName(type), block: { id, category: type.category } } : null;
+}
+
+/** Prochaine date (aujourd'hui compris, heure de Bruxelles) tombant ce jour de la semaine (1 = lundi) : midi UTC. */
+function _sbDayMs(day, now) {
+  const today = MicroBonus.brusselsDay(now);
+  return Date.parse(`${today.ymd}T12:00:00Z`) + ((day - today.weekday + 7) % 7) * 86_400_000;
+}
+
+/** Bonus possédés applicables au choix, rangés en permanents / liés au calendrier (/ limités à un bloc de la catégorie). */
+function _sbSelect(entries, { sel = null, day = 0, now = Date.now() } = {}) {
+  const at = day ? _sbDayMs(day, now) : now;
+  const out = { always: [], sched: [], exact: [], at };
+  for (const e of entries) {
+    const permanent = !Object.keys(e.b.schedule || {}).length;
+    // Un jour : actif à cette date. Tous les jours : tout sauf un calendrier définitivement terminé.
+    if (day ? !MicroBonus.isActiveAt(e.b, at) : MicroBonus.stateAt(e.b, now).code === 'ended') continue;
+    if (sel && !MicroBonus.appliesTo(e.b, sel.block)) {
+      const only = sel.category && e.b.target?.type === 'block' && typeof Blocks !== 'undefined' ? Blocks.byId(e.b.target.id) : null;
+      if (only && only.category === sel.category) out.exact.push(e);
+      continue;
+    }
+    out[permanent ? 'always' : 'sched'].push(e);
+  }
+  return out;
+}
+
+function _sbFilterBar(lang, now) {
+  const opt = (v, label) => `<option value="${escapeHtml(v)}"${v === _sbFilter.block ? ' selected' : ''}>${escapeHtml(label)}</option>`;
+  const options = opt('', t('events.flt_all_blocks')) + _sbCatalog().map(c => {
+    const name = _sbCatName(c.id);
+    return `<optgroup label="${escapeHtml(name)}">${opt(`c:${c.id}`, t('events.flt_cat', { cat: name }))}${c.types.map(b => opt(`b:${Blocks.idOf(b)}`, Blocks.displayName(b))).join('')}</optgroup>`;
+  }).join('');
+  const today = MicroBonus.brusselsDay(now).weekday;
+  const days = [1, 2, 3, 4, 5, 6, 7].map(n => {
+    const d = new Date(Date.UTC(2024, 0, n));   // 1er janvier 2024 = lundi
+    const name = style => d.toLocaleDateString(lang, { weekday: style, timeZone: 'UTC' });
+    const long = name('long') + (n === today ? ` (${t('events.flt_today')})` : '');
+    return `<button type="button" class="sb-day${n === today ? ' today' : ''}" data-sb-day="${n}" aria-pressed="${_sbFilter.day === n}" aria-label="${escapeHtml(long)}" title="${escapeHtml(long)}">${escapeHtml(name('short').replace('.', ''))}</button>`;
+  }).join('');
+  return `<div class="sb-filters"><div class="sb-filter-top"><select class="sb-select" data-sb-block="1" aria-label="${escapeHtml(t('events.flt_block'))}">${options}</select>`
+    + `${_sbFilter.block || _sbFilter.day ? `<button type="button" class="sb-reset" data-sb-reset="1">✕ ${escapeHtml(t('events.flt_reset'))}</button>` : ''}</div>`
+    + `<div class="sb-days" role="group" aria-label="${escapeHtml(t('events.flt_day'))}">${days}</div></div>`;
+}
+
+/** Totaux et souvenirs du choix en cours ; '' sans filtre (le détail complet #114 s'affiche alors). */
+function _sbFilteredHtml(entries, { lang, now, fmt, icon, order, targetName }) {
+  const sel = _sbBlock();
+  const day = _sbFilter.day;
+  if (!sel && !day) return '';
+  const r = _sbSelect(entries, { sel, day, now });
+  const dayName = day ? new Date(r.at).toLocaleDateString(lang, { weekday: 'long', timeZone: 'UTC' }) : '';
+  const when = day ? new Date(r.at).toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }) : t('events.flt_all_days');
+  const isToday = day === MicroBonus.brusselsDay(now).weekday;
+  let html = `<p class="sb-sub sb-choice" role="status">${escapeHtml(sel ? sel.label : t('events.flt_all_blocks'))} · ${escapeHtml(when)}${isToday ? ` (${escapeHtml(t('events.flt_today'))})` : ''}</p>`;
+  if (day && !isToday) html += `<p class="sb-note">${escapeHtml(t('events.flt_preview'))}</p>`;
+  if (!r.always.length && !r.sched.length && !r.exact.length) return `${html}<p class="badges-note">${escapeHtml(t('events.flt_empty'))}</p>`;
+  // Une ligne par effet ; sans bloc choisi, les bonus ciblés gardent leur propre ligne (ils ne valent pas partout)
+  const rows = new Map();
+  for (const part of ['always', 'sched']) {
+    for (const { b } of r[part]) {
+      const tg = sel || !b.target ? { type: 'all' } : b.target;
+      const key = `${b.kind}|${tg.type}|${tg.id || ''}`;
+      const f = rows.get(key) || { kind: b.kind, target: tg, always: 0, sched: 0 };
+      f[part] += Math.round(Number(b.value) * 100);
+      rows.set(key, f);
+    }
+  }
+  const val = (f, c) => (c ? escapeHtml(t(`events.chip_short_${f.kind}`, { v: fmt(c / 100) })) : '–');
+  const list = [...rows.values()].sort((a, b) => order[a.kind] - order[b.kind] || (a.target.type === 'all' ? -1 : b.target.type === 'all' ? 1 : 0));
+  if (list.length) {
+    html += `<table class="sb-table"><thead><tr><th scope="col">${escapeHtml(t('events.flt_effect'))}</th><th scope="col">${escapeHtml(t('events.flt_always'))}</th>`
+      + `<th scope="col">${escapeHtml(day ? dayName : t('events.flt_some_days'))}</th>${day ? `<th scope="col">${escapeHtml(t('events.flt_total'))}</th>` : ''}</tr></thead><tbody>`
+      + list.map(f => {
+        const where = targetName(f.target);
+        return `<tr><th scope="row">${icon[f.kind]} ${escapeHtml(t(`events.flt_fx_${f.kind}`))}${where ? ` · ${escapeHtml(where)}` : ''}</th><td>${val(f, f.always)}</td><td>${val(f, f.sched)}</td>`
+          + `${day ? `<td class="sb-total">${val(f, f.always + f.sched)}</td>` : ''}</tr>`;
+      }).join('') + '</tbody></table>';
+  }
+  // Un souvenir = une ligne, même s'il porte deux effets ; mois de l'événement et conditions (texte du moteur)
+  const month = ev => new Date(ev.startsAt ? Date.parse(ev.startsAt) : Date.parse(ev.endsAt) - 1).toLocaleDateString(lang, { month: 'long', year: 'numeric', timeZone: 'Europe/Brussels' });
+  const group = (title, part, open) => {
+    if (!part.length) return '';
+    const items = new Map();
+    for (const e of part) {
+      const k = `${e.ev.id}/${e.it.id}`;
+      if (!items.has(k)) items.set(k, { ...e, fx: [] });
+      items.get(k).fx.push(MicroBonus.describe(e.b, lang));
+    }
+    return `<details class="souvenir-bonus-list"${open ? ' open' : ''}><summary>${escapeHtml(title)} · ${items.size}</summary><ul>${[...items.values()].map(e =>
+      `<li><button type="button" class="sb-row" data-sb-ev="${escapeHtml(e.ev.id)}" data-sb-item="${escapeHtml(e.it.id)}">`
+      + `<span class="sb-row-name">${escapeHtml(e.ev.icon || '')} ${escapeHtml(_badgeText(e.it.names))} <span class="sb-row-month">${escapeHtml(month(e.ev))}</span></span>`
+      + `<span class="sb-row-fx">${escapeHtml(e.fx.join(' + '))}</span></button></li>`).join('')}</ul></details>`;
+  };
+  return html + group(day ? t('events.flt_list_day', { day: dayName }) : t('events.flt_some_days'), r.sched, !!day)
+    + group(t('events.flt_always'), r.always, false) + group(t('events.flt_list_exact'), r.exact, false);
 }
 
 /** « Possédé ×1 » / « Possédé ×3 · doubles disponibles ×2 » (souvenirs du mois uniquement). */
@@ -2836,6 +2974,7 @@ function _leaveCollectionTab() {
   if (_collTab !== 'events') return;
   _eventsReq++;   // réponse en vol ignorée
   _eventsBonusOpen = false;
+  _sbFilter = { block: '', day: 0 };
   _eventsMonth = null;
 }
 
