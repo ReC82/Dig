@@ -1345,6 +1345,7 @@ function playerView(userId) {
     chestKeys: (() => { try { return require('./chestKeys').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #182 : null = clés fermées
     lithomancy: (() => { try { return require('./lithomancy').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #183 : null = sanctuaire fermé
     foundry: (() => { try { return require('./foundry').summary(userId); } catch (_) { return null; } })(),   // #203 : essai gratuit de la Fonderie, null = fermé
+    forgeYield: (() => { try { return require('./forgeYield').summary(userId); } catch (_) { return null; } })(),   // #204 : essai gratuit du Rendement, null = fermé
     forgeTrial: (() => { try { return require('./forgeTrial').villageView(userId, a.scope, now); } catch (_) { return null; } })(),   // #180 : null hors recette de la Forge v3
     incubations: a.scope !== 'real' ? [] : (() => { try { return require('./creatures').mapIncubations(userId, now); } catch (_) { return []; } })(),   // #191 : jauges de la carte
     land: s.stage === 'none' ? { recipe: st.landRecipe, check: _cmp(st.landRecipe, have) } : null,

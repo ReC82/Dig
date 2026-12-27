@@ -693,6 +693,7 @@ const DigVillage = (() => {
     }
     box.appendChild(el('p', 'vil-muted', tr('coins_note')));
     if (_foundry() && !_confirm) box.appendChild(_foundryBtn('vil-btn-wide', 'try_it'));   // #203 : essai possible sans village
+    if (_yield() && !_confirm) box.appendChild(_yieldBtn('vil-btn-wide'));   // #204
     _root.appendChild(box);
   }
 
@@ -850,6 +851,9 @@ const DigVillage = (() => {
   const _foundry = () => (typeof DigFoundry !== 'undefined' && _data && _data.foundry) || null;
   const _foundryOpen = () => DigFoundry.open(async () => { if (_opened && await _load()) render(); });
   const _foundryBtn = (cls, label) => btn(DigFoundry.tr(label || (_foundry().started ? 'resume' : 'try')), `vil-btn ${cls} vil-foundry-go`, _foundryOpen);
+  // ── Essai gratuit du Rendement (#204) : la vraie Forge et le vrai stock ne changent pas ──
+  const _yield = () => (typeof DigYield !== 'undefined' && _data && _data.forgeYield) || null;
+  const _yieldBtn = (cls, material) => btn(DigYield.tr(_yield().started ? 'resume' : 'try'), `vil-btn ${cls} vil-yield-go`, () => DigYield.open(async () => { if (_opened && await _load()) render(); }, material));
   function _foundryCard() {
     const f = _foundry(); if (!f) return null;
     const li = el('li', 'vil-cat-item vil-foundry'), head = el('div', 'vil-cat-head'), info = el('div', 'vil-cat-info'), name = el('strong', null, `${DigFoundry.tr('title')} `), foot = el('div', 'vil-cat-foot');
@@ -891,6 +895,7 @@ const DigVillage = (() => {
     let focused = null;
     for (const c of items) { const li = _catCard(c); if (_sel.focus === c.id) { li.classList.add('is-focus'); focused = li; } list.appendChild(li); }
     if (tab === 'craft') { const li = _foundryCard(); if (li) list.appendChild(li); }   // #203 : après les vrais bâtiments
+    if (tab === 'craft' && _yield() && !(_data.buildings || []).some(b => b.kind === 'forge')) { const li = el('li', 'vil-cat-item'); li.dataset.type = 'yield-trial'; li.appendChild(_yieldBtn('vil-btn-wide')); list.appendChild(li); }   // #204 : sans Forge
     page.appendChild(list); _sheet.append(nav, page);
     page.scrollTop = _catScroll.tab === tab ? _catScroll.top : 0;   // le nouveau rendu (stock, chantier fini) ne fait pas remonter la liste
     page.addEventListener('scroll', () => { _catScroll = { tab, top: page.scrollTop }; }, { passive: true });
@@ -1654,7 +1659,7 @@ const DigVillage = (() => {
     _fgSeen = Object.fromEntries(tracks.map(t => [t.id, t.level]));
     box.appendChild(grid);
   }
-  /** Fiche du matériau choisi. Un futur choix Puissance / Rendement (#204) se placera entre l'en-tête et `_fgPower`. */
+  /** Fiche du matériau choisi. Le Rendement (#204) n'est qu'un essai isolé : simple bouton en bas de la fiche tant que son barème n'est pas validé. */
   function _fgCard(box, f, tk, b) {
     const card = el('div', `vil-branch vil-fg-card${tk.work ? ' is-working' : ''}`), head = el('div', 'vil-branch-head'), nm = el('div', 'vil-branch-name');
     nm.append(el('b', null, _matName(tk.material)), el('span', 'vil-scr-level', tr('f_lv', { n: tk.level, m: tk.maxLevel || '?' })));
@@ -1665,6 +1670,7 @@ const DigVillage = (() => {
       card.appendChild(el('p', 'vil-key-lock', tk.locked.needLevel ? tr('f_locked', { n: tk.locked.needLevel }) : tr('f_locked_none')));
       if (tk.locked.needLevel && b.levelsOn && b.next && !b.work) { const up = _fgUpBtn(b, 'vil-fg-unlock'); up.classList.add('vil-btn-wide', 'vil-btn-primary'); card.appendChild(up); }
     } else _fgPower(card, f, tk);
+    if (_yield() && _yield().materials.includes(tk.material)) card.appendChild(_yieldBtn('vil-btn-wide', tk.material));   // #204
     box.appendChild(card);
   }
   function _fgPower(card, f, tk) {

@@ -42,7 +42,7 @@ test('bandeau : la croix est un bouton voisin, jamais imbriqué dans celui qui o
 });
 
 test('écrans joueurs : plus d\'étiquette BÊTA / TEST ni de « recette » affichée hors bac à sable technique', () => {
-  for (const f of ['modeBadge', 'wildCave', 'adventures', 'rage', 'rageTest', 'companies', 'creatures', 'village', 'foundryTrial']) {
+  for (const f of ['modeBadge', 'wildCave', 'adventures', 'rage', 'rageTest', 'companies', 'creatures', 'village', 'foundryTrial', 'forgeYield']) {
     const src = js(f).replace(/\/\*[^]*?\*\//g, '').replace(/\/\/ .*$/gm, '');
     assert.ok(!/mode-badge|co-beta|wc-test/.test(src), f);
     for (const m of src.matchAll(/\b(\w+): '((?:[^'\\]|\\.)*)'/g)) {
