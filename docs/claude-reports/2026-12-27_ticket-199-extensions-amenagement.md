@@ -1,6 +1,76 @@
-# Ticket #199 — [P2][Village] Rééquilibrer les extensions — matériaux fabriqués, conditions et durée d'aménagement
+# Ticket #199 — [P2][Village] Réduire les pièces/fragments des extensions — deuxième lot
 
 https://github.com/ReC82/Dig/issues/199 · Session DIGORCH du 27/12/2026
+
+## Deuxième lot — pièces et fragments réduits (session du 27/12/2026, soir)
+
+**EN LIGNE — BÊTA RÉELLE (tous)**, SHA servi `fe14c7d`. En attente de ta recette. Après lancement (non bloquant pour le MVP).
+
+Déjà livré : extensions à matériaux fabriqués et chantiers de 15 min à 12 h, barème et affichage confirmés par toi le 27/12 → Cette session : chaque extension coûte moins de pièces et de fragments, selon ton GO ajouté au ticket à 17:09 (heure de Bruxelles).
+
+### Test à faire en jeu (1 min, puis 6 h)
+1. Recharger → Village → une parcelle « + » : ta 6e extension demande **800 000 pièces et 1 fragment** (avant : 2 000 000 et 3), toujours 30 pierre, 3 planches, 2 lingots et 6 h.
+2. Quand tu as tout : « Aménager cette parcelle » → Confirmer. Après 6 h, la parcelle est à toi et tu peux y construire. C'est la fin de chantier réelle qui restait à valider.
+
+### Barème en service
+
+| Extension | Pièces avant | Pièces maintenant | Fragments avant | Fragments maintenant |
+|---|---|---|---|---|
+| 1 | 50 000 | 25 000 | 0 | 0 |
+| 2 | 100 000 | 50 000 | 0 | 0 |
+| 3 | 200 000 | 100 000 | 1 | 0 |
+| 4 | 400 000 | 200 000 | 1 | 1 |
+| 5 | 1 250 000 | 500 000 | 2 | 1 |
+| 6 | 2 000 000 | 800 000 | 3 | 1 |
+| 7 | 3 000 000 | 1 200 000 | 4 | 2 |
+| 8 à 12 | 5 000 000 | 2 000 000 | 5 | 2 |
+
+De 6 à 13 parcelles : 12 millions de pièces et 13 fragments (avant : 30 millions et 32). Matériaux, durées et niveau de maison inchangés. Réglable : panneau → Mon village → Terrain & réglages.
+
+### Ce qui a été vérifié
+- **Premiers incubateurs (#168, #206)** : la maison occupe toute la première parcelle, il faut donc une extension avant tout incubateur. Extension + incubateur = **28 000 pièces** (avant : 53 000), 40 pierre, 10 argile, 10 charbon, aucun fragment. Le deuxième incubateur (celui des événements) tient sur la 2e extension : 53 000 pièces de plus.
+- **Chantier déjà payé** : ni remboursé, ni refacturé, même heure de fin. Aucun chantier n'était en cours en production avant le déploiement.
+- **Paiement** : double clic et demande rejouée = un seul débit. Une page restée ouverte sur l'ancien prix est refusée sans débit, puis affiche le nouveau prix.
+- **Écran et serveur** : prix identiques sur la fiche, dans la confirmation et au panneau, en 320, 390 et PC, en FR/EN/NL/ES.
+
+### Choix faits seul
+- Le nouveau barème remplace seulement celui du 21/12. S'il avait été modifié au panneau, il aurait été laissé tel quel.
+- La décision `issue199-parcel-costs-2026-12-27` s'applique une seule fois : un changement fait ensuite au panneau est respecté.
+- Pas de nouvelle image ni d'écran modifié : seuls les prix changent.
+
+### Données et retour arrière
+- Seuls deux réglages du village changent. Aucune table, colonne, parcelle ni solde de joueur modifié.
+- Copie de la base de production, deux démarrages : décision appliquée une fois, contrôle d'intégrité correct, empreintes identiques (comptes, parties, classements, saisons, ligues, clics, parcelles, bâtiments, chantiers, inventaire, Diglings). Mêmes empreintes en production juste avant et après la mise en ligne. Copie supprimée. Sauvegarde vérifiée : `dig-20261227-191023-pre-deploy-fe14c7d.sqlite`.
+- **Retour rapide** : remettre les anciens nombres dans le panneau, sans livraison. **Retour du code** : `20eff9f` ; il garde les nouveaux prix, qui sont des réglages.
+
+### Validation
+- **Tests locaux** : profil CRITIQUE, 306/306 fichiers, 2 341/2 341 verts, 16 min 10 s (arbre `89c8e0b50277`). Preuve réutilisée pour develop et la mise en ligne, arbre identique.
+- **GitHub Actions** : vert sur `fe14c7d` — https://github.com/ReC82/Dig/actions/runs/52150004346
+- **Version servie** : `1.0.0+fe14c7d` (`/api/version`, les deux domaines).
+- Deux tests ajoutés dans `test/parcel-works-199.test.js` ; parcours navigateur `test/e2e/village-extensions-199.e2e.js` vert (prix ajoutés).
+- **Non vérifié** : vrai téléphone, fin d'un chantier réel en production.
+
+### Recette UX, API IA, changelog
+- UX : captures 320 / 390 / PC relues ; prix visibles sans défiler, aucun débordement (U1, U2, U15, U16 tenus). À 320 px, « Planche de bois » est abrégé en « Planche de… », comme avant. L'italien (préversion) reste en partie en anglais.
+- API IA : aucun appel.
+- Changelog : `2026-12-27-village-parcelles-moins-cheres` (nouveauté, mineure). Bientôt : rien à annoncer ni à archiver. Aucun drapeau changé.
+
+![Fiche de la 6e extension en 320 px](img/2026-12-27_ticket-199-lot2-cout-320.jpg)
+
+### Décisions demandées
+Aucune décision utilisateur nécessaire.
+
+### Reste à faire
+La fin d'un chantier réel, à constater par toi.
+
+### Stockage
+Dossier de session (13,1 Mo), copie de base et worktree de mise en ligne supprimés ; worktree du ticket retiré après intégration. Aucun échec.
+
+---
+
+# Premier lot (27/12/2026, après-midi) — matériaux fabriqués et travaux
+
+Les pièces et fragments de cette partie sont ceux d'avant le deuxième lot.
 
 ## État réel
 **EN LIGNE — BÊTA RÉELLE (tous)**, SHA servi `312d6ad`. En attente de ta recette.
