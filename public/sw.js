@@ -8,6 +8,8 @@
  * Stratégie volontairement prudente :
  *  - page d'accueil (navigation) : réseau d'abord, copie en cache pour le hors-ligne ;
  *  - fichiers statiques versionnés (?v=…) : cache d'abord (ils ne changent jamais) ;
+ *  - notifications du téléphone (#209) : affichées à la réception d'un message du serveur, seulement sur un appareil activé par le
+ *    joueur ; le toucher ramène au jeu déjà ouvert, sinon l'ouvre sur le bon écran (liste fermée, public/js/push.js) ;
  *  - tout le reste (API, admin, autres origines, POST…) : non intercepté.
  */
 'use strict';
@@ -82,4 +84,45 @@ self.addEventListener('fetch', (event) => {
       return res;
     })());
   }
+});
+
+// ── Notifications du téléphone (#209) ─────────────────────────────────────────
+
+const GO_RE = /^\/\?go=[a-z]+(?:-\d{1,12})?$/;   // seules les pages du jeu prévues, jamais une autre adresse
+
+self.addEventListener('push', (event) => {
+  let m = {};
+  try { m = event.data?.json() || {}; } catch (_) { /* message illisible : texte neutre, une notification est toujours due */ }
+  const text = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
+  event.waitUntil(self.registration.showNotification(text(m.t, 120) || 'DIG!', {
+    body: text(m.b, 500), tag: text(m.g, 60) || 'dig', icon: '/assets/pwa/icon-192.png', badge: '/assets/pwa/badge-96.png',
+    data: { url: GO_RE.test(m.u) ? m.u : '/' },
+  }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = event.notification.data?.url || '/';
+  event.waitUntil((async () => {
+    const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const win = wins.find(c => new URL(c.url).pathname === '/' && c.visibilityState === 'visible') || wins.find(c => new URL(c.url).pathname === '/');
+    if (win) {   // partie déjà ouverte : aucun rechargement
+      win.postMessage({ type: 'dig-go', url });
+      try { await win.focus(); return; } catch (_) { /* focus refusé : nouvelle fenêtre */ }
+    }
+    await self.clients.openWindow(url);
+  })());
+});
+
+// Le navigateur a renouvelé son abonnement : même appareil, même compte (vérifié par le serveur avec la session)
+self.addEventListener('pushsubscriptionchange', (event) => {
+  event.waitUntil((async () => {
+    const old = event.oldSubscription, key = old?.options?.applicationServerKey;
+    if (!old) return;
+    const sub = event.newSubscription || (key && await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }));
+    if (!sub) return;
+    const res = await fetch('/api/push/renew', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ oldEndpoint: old.endpoint, subscription: sub.toJSON() }) });
+    if (!res.ok) await sub.unsubscribe();
+  })().catch(() => {}));
 });

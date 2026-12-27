@@ -113,7 +113,7 @@ Regroupement par **domaines** (#162, recette du 24/12) : une seule catégorie ou
   - ⚔ Duels PvP (`#pvp`) — drapeau OFF par défaut (#126) : duels asynchrones, mode off / pilote / actif (GO + note), barème (un défi en attente reste ouvert jusqu'à la fin de la saison, #201), diagnostic des duels
   - 👥 Compagnies (duos) (`#companies`) — pilote duos de mineurs (#82, GO du 17/12) : mode off / actif, paramètres provisoires, classement provisoire et éligibilité au concours privé, anomalies, palmarès figés, renommer / retirer un membre, journal
 - **📰 Contenu & visuels**
-  - 📰 Actualités (`#news`)
+  - 📰 Actualités (`#news`) — carte repliée « 📱 Notifications du téléphone » (#209) : interrupteur global et par catégorie, horaire du résumé, volumes agrégés
   - 🎉 Événements (`#events`)
   - ✨ Micro-bonus (brouillons) (`#microbonus`) — #81 : bonus de dégâts fractionnaires préparés en brouillon, jamais actifs en jeu
   - 📿 Collections (`#collections`)

@@ -2839,7 +2839,7 @@ function _saveChamber(ch, milli = ch.fuelMilli) {
 /** Incubations RÉELLES en cours dans un bâtiment du village, tant que l'incubation est ouverte à ce compte (ou œuf de recette). */
 function _placedIncs(userId, nowMs) {
   const open = access(userId)?.scope === 'real';
-  const rows = conn().prepare(`SELECT i.*, b.type AS b_type, b.level AS b_level, k.names AS b_names FROM creature_incubations i
+  const rows = conn().prepare(`SELECT i.*, e.test AS e_test, b.type AS b_type, b.level AS b_level, k.names AS b_names FROM creature_incubations i
       JOIN creature_eggs e ON e.uuid = i.egg_uuid AND e.status = 'incubating' AND e.retired_at IS NULL
       JOIN village_buildings b ON b.id = i.building_id AND b.scope = 'real' AND b.user_id = i.user_id
       LEFT JOIN village_catalog k ON k.id = b.type
@@ -2870,6 +2870,13 @@ function readyNotices(userId, nowMs = Date.now()) {
     }
   }
   return { items, nextMs };
+}
+/** #209 — état réel de chaque œuf placé, pour les notifications du téléphone (lecture seule, œufs de recette exclus). `stopped` : l'œuf n'avance plus du tout. */
+function incubationStates(userId, nowMs = Date.now()) {
+  return _placedIncs(userId, nowMs).filter(p => !p.row.e_test).map(({ row, st, view: v }) => {
+    const stopped = !v.ready && !st.heating;
+    return { id: v.id, buildingId: v.buildingId, building: _json(row.b_names, {}), ready: v.ready, stopped, heat: stopped && v.cold, care: stopped && v.careExpired && v.speed === 0 };
+  });
 }
 /** Avis lus (panneau ouvert) : seulement ceux du compte, seulement une fois l'œuf réellement prêt. */
 function markReadyRead(userId, ids, nowMs = Date.now()) {
@@ -3610,7 +3617,7 @@ module.exports = {
   // #184 — grottes sauvages
   creature: _creature, speciesView, retireTestEggs,
   // #191 — jauge de la carte du village et avis « prêt à éclore »
-  mapIncubations, readyNotices, markReadyRead,
+  mapIncubations, readyNotices, incubationStates, markReadyRead,
   advanceTogether, applyDurations216, MAX_HOURS, incubatorSlots,   // #216
   // #206 — œufs de progression
   applyProgress206, processProgress, progressGoal, progressView, depthRecord, originOf,

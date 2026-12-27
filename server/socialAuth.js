@@ -334,6 +334,7 @@ function registerSocialRoutes(app, { limit, mailer, config, oidc }) {
         if (!user || !allowed(user)) return done(req, res, 'notallowed');
         db.touchUserIdentity(owner.id);
         db.logUserEvent(user.id, 'social_login', { provider: identity.provider });
+        if (req.session.userId !== user.id) require('./push').revokeSession(req.sessionID);   // #209 : changement de compte dans ce navigateur
         // Nouvelle session (identifiant régénéré) : protection contre la fixation de session.
         return req.session.regenerate((err) => {
           if (err) return res.redirect(302, '/?social=error');

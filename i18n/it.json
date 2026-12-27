@@ -8598,11 +8598,11 @@
    "at": "2026-12-06T21:16:30.038Z"
   },
   "profile.row_settings_state": {
-   "text": "Account, password, lingua, suoni",
-   "src": "b1cc547a5b2f",
+   "text": "Account, notifiche, lingua, suoni",
+   "src": "e22b964f50d0",
    "origin": "ai",
-   "by": "claude-opus-5-6 (session #194)",
-   "at": "2026-12-26T21:29:19.060Z"
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.041Z"
   },
   "profile.season_title": {
    "text": "Stagione",
@@ -8827,6 +8827,293 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #45, relu)",
    "at": "2026-11-05T02:07:00.408Z"
+  },
+  "push.btn_on": {
+   "text": "Attiva su questo dispositivo",
+   "src": "eb6a3c8fa079",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.043Z"
+  },
+  "push.btn_test": {
+   "text": "Invia una prova",
+   "src": "c8ef13afaba5",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.044Z"
+  },
+  "push.cat_craft": {
+   "text": "Anche lingotti e chiavi",
+   "src": "9c4b63ad6cde",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.043Z"
+  },
+  "push.cat_egg": {
+   "text": "Uovo pronto a schiudersi",
+   "src": "e2d5db2e450d",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.043Z"
+  },
+  "push.cat_incubation": {
+   "text": "Incubazione ferma (calore o carezza)",
+   "src": "395d39abee94",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.043Z"
+  },
+  "push.cat_return": {
+   "text": "Spedizione rientrata, coltura matura",
+   "src": "4d896b984e02",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.043Z"
+  },
+  "push.cat_weekly": {
+   "text": "Novità della settimana",
+   "src": "fb1c28566c86",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.043Z"
+  },
+  "push.cat_works": {
+   "text": "Lavori terminati",
+   "src": "aa947842c121",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.043Z"
+  },
+  "push.close": {
+   "text": "Chiudi",
+   "src": "50eadd29b11c",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.041Z"
+  },
+  "push.denied": {
+   "text": "Il tuo browser blocca le notifiche di DIG!. Per riattivarle, apri le impostazioni del sito (o dell'app) sul telefono, poi Notifiche.",
+   "src": "1bd59c14f0e1",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.043Z"
+  },
+  "push.devices": {
+   "text": "Dispositivi attivi",
+   "src": "9463039798cf",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.044Z"
+  },
+  "push.err": {
+   "text": "Non ha funzionato. Riprova tra un attimo.",
+   "src": "8f36fb0cad77",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.044Z"
+  },
+  "push.err_load": {
+   "text": "Impostazioni non disponibili al momento.",
+   "src": "94d5ace6656d",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.044Z"
+  },
+  "push.guest": {
+   "text": "Accedi per ricevere le notifiche.",
+   "src": "c50c6ff53cdc",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.043Z"
+  },
+  "push.intro": {
+   "text": "Ricevi un avviso anche a gioco chiuso. Scegli tu quali e li fermi quando vuoi.",
+   "src": "980c6683ed1b",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.043Z"
+  },
+  "push.ios": {
+   "text": "Su iPhone e iPad, aggiungi prima DIG! alla schermata Home, poi aprilo dalla sua icona.",
+   "src": "390cc0d195dc",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.043Z"
+  },
+  "push.ios_btn": {
+   "text": "Mostrami come",
+   "src": "381568b8d3cd",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.043Z"
+  },
+  "push.loading": {
+   "text": "Caricamento…",
+   "src": "f1064fdbc651",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.042Z"
+  },
+  "push.master": {
+   "text": "Ricevi le notifiche",
+   "src": "7ed03d4f51b4",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.043Z"
+  },
+  "push.none": {
+   "text": "Spunta almeno una riga per ricevere qualcosa.",
+   "src": "c86ede59ae8c",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.043Z"
+  },
+  "push.not_granted": {
+   "text": "Autorizzazione non concessa: non è cambiato nulla.",
+   "src": "8f5c9bd9ebfa",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.043Z"
+  },
+  "push.on": {
+   "text": "Attive su questo dispositivo",
+   "src": "59cb7849d35b",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.043Z"
+  },
+  "push.paused": {
+   "text": "Le notifiche del telefono sono in pausa per ora.",
+   "src": "cae419926a50",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.043Z"
+  },
+  "push.pick": {
+   "text": "Avvisami per",
+   "src": "725cd5f27135",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.043Z"
+  },
+  "push.quiet": {
+   "text": "Ore di silenzio",
+   "src": "6ed169178e20",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.044Z"
+  },
+  "push.quiet_from": {
+   "text": "Inizio delle ore di silenzio",
+   "src": "125ea5f856d6",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.044Z"
+  },
+  "push.quiet_to": {
+   "text": "Fine delle ore di silenzio",
+   "src": "cf078a46dd52",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.044Z"
+  },
+  "push.remove": {
+   "text": "Rimuovi",
+   "src": "21b75daac1cc",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.044Z"
+  },
+  "push.remove_aria": {
+   "text": "Rimuovi {name}",
+   "src": "4e06b9ed68c3",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.044Z"
+  },
+  "push.row_denied": {
+   "text": "Bloccate dal browser",
+   "src": "930ea6b780de",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.042Z"
+  },
+  "push.row_no": {
+   "text": "Non disponibili in questo browser",
+   "src": "26a78ccd2a8b",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.042Z"
+  },
+  "push.row_off": {
+   "text": "Disattivate su questo dispositivo",
+   "src": "5137229dd7b3",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.041Z"
+  },
+  "push.row_on": {
+   "text": "Attive su questo dispositivo",
+   "src": "59cb7849d35b",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.041Z"
+  },
+  "push.test_sent": {
+   "text": "Prova inviata: arriva tra qualche istante.",
+   "src": "ae611b8ae3d1",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.044Z"
+  },
+  "push.test_wait": {
+   "text": "Troppe prove: riprova tra qualche minuto.",
+   "src": "fea78a699f96",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.044Z"
+  },
+  "push.this": {
+   "text": "(questo dispositivo)",
+   "src": "838ce6bc834c",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.044Z"
+  },
+  "push.title": {
+   "text": "Notifiche del telefono",
+   "src": "1c8051fadd46",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.041Z"
+  },
+  "push.two_sites": {
+   "text": "Se lo stesso dispositivo compare con due indirizzi, tienine uno solo per non ricevere tutto due volte.",
+   "src": "d2ebe8c4dbbc",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.044Z"
+  },
+  "push.tz": {
+   "text": "ora di Bruxelles",
+   "src": "32e37e528925",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.044Z"
+  },
+  "push.unsupported": {
+   "text": "Questo browser non consente le notifiche. La campanella nel gioco continua a funzionare.",
+   "src": "28ceb9305809",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.043Z"
+  },
+  "push.weekly_when": {
+   "text": "Una volta a settimana: {day}, ore {h}",
+   "src": "f8afbdd4c26f",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #209)",
+   "at": "2026-12-27T21:59:45.044Z"
   },
   "quest.break10.desc": {
    "text": "Rompi 10 blocchi",

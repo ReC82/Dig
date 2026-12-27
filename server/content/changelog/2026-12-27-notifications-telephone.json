@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-27-notifications-telephone",
+  "ticket": 209,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "📳",
+  "link": "settings",
+  "audience": "registered",
+  "titles": {
+    "fr": "Des notifications sur ton téléphone",
+    "en": "Notifications on your phone",
+    "nl": "Meldingen op je telefoon",
+    "es": "Notificaciones en tu teléfono"
+  },
+  "summaries": {
+    "fr": "Reçois une alerte même quand le jeu est fermé : œuf arrêté ou à faire éclore, travaux finis, expédition rentrée, nouveautés de la semaine. Tout est éteint au départ : tu choisis dans Paramètres → Notifications du téléphone.",
+    "en": "Get told even when the game is closed: egg stopped or ready to hatch, works finished, expedition back, news of the week. Everything starts switched off: you choose in Settings → Phone notifications.",
+    "nl": "Krijg bericht, ook als het spel gesloten is: ei staat stil of kan uitkomen, werken klaar, expeditie terug, nieuws van de week. Alles staat eerst uit: jij kiest in Instellingen → Meldingen op je telefoon.",
+    "es": "Recibe avisos aunque el juego esté cerrado: huevo parado o listo, obras terminadas, expedición de vuelta, novedades de la semana. Al principio todo está apagado: tú eliges en Ajustes → Notificaciones del teléfono."
+  }
+}

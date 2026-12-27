@@ -194,6 +194,7 @@ function registerAccountRoutes(app, { limit, mailer }) {
         return { user, version };
       });
       if (!result) return res.status(400).json({ error: 'Lien invalide ou expiré.' });
+      if (req.session.userId !== result.user.id) require('./push').revokeSession(req.sessionID);   // #209
       // Nouvelle session (identifiant régénéré) pour ce navigateur ; les autres sont fermées.
       req.session.regenerate((err) => {
         if (err) return res.status(500).json({ error: 'Erreur serveur.' });
@@ -221,6 +222,7 @@ function registerAccountRoutes(app, { limit, mailer }) {
       }
       const version = db.setUserPassword(user.id, await bcrypt.hash(newPassword, 10));
       req.session.authVersion = version;   // ce navigateur reste connecté, les autres non
+      require('./push').keepSession(user.id, req.sessionID);   // #209 : même règle pour les notifications des appareils
       db.logUserEvent(user.id, 'password_changed');
       res.json({ ok: true });
     } catch (err) {

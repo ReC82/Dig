@@ -86,6 +86,10 @@ const FEATURES = [
   { key: 'duels', since: '2026-12-16', minBlocks: 200, label: 'Mine › Duels',
     gate: uid => { try { const a = require('./pvpDuels').accessFor(uid); return a.allowed === true && a.reason !== 'pilot'; } catch (_) { return false; } },
     evidence: 'SELECT 1 FROM pvp_matches WHERE creator_id = ? OR opponent_id = ? LIMIT 1' },
+  // #209 (27/12) : notifications du téléphone (Paramètres), seulement si elles sont ouvertes à tous
+  { key: 'phone_notifs', since: '2026-12-27', minBlocks: 100, label: 'Profil › Paramètres › Notifications du téléphone',
+    gate: () => { try { return require('./push').settings().enabled; } catch (_) { return false; } },
+    evidence: 'SELECT 1 FROM push_prefs WHERE user_id = ? LIMIT 1' },
 ];
 const KEYS = FEATURES.map(f => f.key);
 const BY_KEY = new Map(FEATURES.map(f => [f.key, f]));

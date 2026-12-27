@@ -625,3 +625,27 @@ e-mails ne changent pas (contrôlé dans `ticket-101/2026-12-24/test_combined.py
 
 **Raccord à `digorch status`** (section « POUR VOUS ») : patch `ticket-101/2026-12-24/lqorch.py.197.patch`, inclus dans
 l'installateur unique de #101 et actif seulement après son lancement par l'opérateur. D'ici là, utiliser la commande ci-dessus.
+
+## Notifications du téléphone (ticket #209)
+
+Web Push standard (VAPID + chiffrement `aes128gcm`), sans dépendance ni service payant : le serveur parle directement au service de
+notification du navigateur (Google, Mozilla, Microsoft, Apple). Code : `server/push.js` (moteur), `pushTransport.js` (chiffrement,
+envoi), `pushText.js` (textes), `pushRoutes.js` ; client `public/js/push.js` et `public/sw.js`.
+
+- **Opt-in strict** : un compte ne reçoit rien tant qu'il n'a pas activé un appareil (geste + autorisation du navigateur) **et** coché une
+  catégorie. Déconnexion, changement de compte ou de mot de passe, suppression du compte : l'appareil ne reçoit plus rien.
+- **Arrêt d'urgence** : admin → 📰 Actualités → 📱 Notifications du téléphone → décocher « activées » (ou une seule catégorie) → Enregistrer.
+  Effet immédiat, sans redémarrage. À la reprise, rien de ce qui s'est passé pendant l'arrêt n'est envoyé.
+- **Réglages** (`admin_config`) : `push_enabled` (true), `push_off_cats` (vide), `push_weekly_day` (7 = dimanche), `push_weekly_hour` (18, heure de
+  Bruxelles), `push_gap_minutes` (5 : délai minimal entre deux envois, les événements sont réunis), `push_daily_max` (12 par 24 h).
+- **Clé du serveur** : `server/data/dig.sqlite.push-vapid.json`, créé au premier démarrage (mode 600, jamais versionné, servi ni journalisé).
+  Ne pas le supprimer : les appareils déjà activés devraient l'être à nouveau. `DIG_VAPID_PRIVATE_KEY` (facultatif) prime sur le fichier.
+  La sauvegarde de la base ne le contient pas : après une restauration sur une autre machine, copier aussi ce fichier.
+- **Autres variables, facultatives** : `DIG_PUSH=0` (arrêt complet), `PUSH_CONTACT` (contact VAPID ; défaut : adresse publique du jeu),
+  `PUSH_TRANSPORT=file` + `PUSH_OUTBOX_DIR` (tests seulement, refusé en production).
+- **Aucun envoi réel hors production** : base autre que `dig.sqlite`, `NODE_ENV` différent de `production` ou exécuteur de tests → envoi coupé.
+- **Fonctionnement** : un passage par minute, comptes abonnés seulement. `push_watch` = dernier état observé ; une transition crée un
+  événement unique, revérifié juste avant l'envoi. 4 essais au plus par appareil ; 404/410 → appareil retiré. Un envoi interrompu par
+  un redémarrage n'est pas refait. Données effacées après 30 jours ; appareil non revu depuis 90 jours retiré.
+- **Journal** : `journalctl -u dig | grep '\[push\]'` (jamais d'adresse, de clé ni de pseudo) ; volumes sur 14 jours dans la carte admin.
+- **Retour arrière** : couper l'interrupteur, puis redéployer la version précédente ; les tables `push_*` (ajout seul) sont ignorées.
