@@ -64,7 +64,7 @@ test('village : la maison montre « Mes Diglings » via DigCreatures, sans nouve
   assert.match(v, /_screens\.house = [\s\S]*?_diglingsSection\(box\)/);
   assert.match(v, /mountMine\(/);
   // retour fiche → liste → maison, Échap compris
-  assert.match(v, /if \(_crSub\) _crBack\(\); else _closeScreen\(\)/);
+  assert.match(v, /if \(_crSub\) _crBack\(\); else if \(_inSmelt\(\)\) _forgeGo\('pick'\); else _closeScreen\(\)/);
   const block = v.slice(v.indexOf('function _diglingsSection'), v.indexOf('function _renderDiglings'));
   assert.ok(!/\/api\/creatures/.test(block), 'aucun appel direct aux routes des créatures depuis le village');
   // les actions d'expédition restent celles du module commun (mêmes routes et clés d'idempotence)
