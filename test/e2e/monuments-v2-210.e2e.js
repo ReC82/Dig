@@ -102,6 +102,14 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
   const C = await open(d.USER, 1280, 800, false); await C.village(); await C.shot('carte-pc');
   await C.page.evaluate(() => { switchView('dig'); _whatsNewGo('monuments'); }); await C.page.waitForSelector('.vil-mon-page .mon-tab'); await pause(500); check('ancien lien « monuments » → page du village', true); await C.shot('page-pc');
   await C.page.evaluate(() => _whatsNewGo('inventory')); await C.page.waitForSelector('.inv-row'); await pause(400); const inv = await C.page.innerText('#inventory-panel'); check('inventaire : 40,34 et +0,08, sans onglet Monuments', /40,34/.test(inv) && /\+0,08/.test(inv) && !/Monuments\n|Galerie/.test(inv)); await C.shot('inventaire-pc');
+  // Vrais coups de pioche : compteur par matériau = blocs manuels ordinaires, sauvegarde lue par le serveur ; bombe : jamais comptée
+  await C.page.evaluate(() => switchView('dig')); await pause(400);
+  const cnt = () => C.page.evaluate(() => ({ by: { ...GameState.seasonStats.manualByType }, man: GameState.seasonStats.manualBlocks, hp: Blocks.current.hp }));
+  const c0 = await cnt(), sum = o => Object.values(o.by).reduce((x, y) => x + y, 0), blk = await C.page.locator('#block').boundingBox();
+  for (let i = 0; i < 40 && sum(await cnt()) < sum(c0) + 3; i++) { await C.page.mouse.click(blk.x + blk.width / 2 + (i * 7) % 23 - 11, blk.y + blk.height / 2 + (i * 5) % 19 - 9); await pause(170 + (i * 37) % 90); }
+  const c1 = await cnt(); check('minage réel : blocs à la main comptés par matériau', sum(c1) >= sum(c0) + 3 && sum(c1) - sum(c0) <= c1.man - c0.man, JSON.stringify(c1));
+  await C.page.evaluate(() => _bombDestroy('essai')); await pause(900); check('bombe : aucun bloc compté, aucune erreur', sum(await cnt()) === sum(c1));
+  await C.page.evaluate(() => Save.save()); await pause(6000); check('sauvegarde : compteur reçu par le serveur', !!db.prepare('SELECT 1 FROM harvest_cursors WHERE user_id = ?').get(uid));
   for (const l of ['en', 'nl', 'es']) { const L = await open(a.USER, 320, 640, true, l); await L.village(); await L.page.click('.vil-bub-mon'); await L.page.waitForSelector('.mon-tab'); await L.page.click('.mon-tab >> nth=2'); await L.page.click(`.mon-tile[data-mid="${mid}"]`); await pause(400); check(`${l} 320 : sans débordement ni clé brute`, await L.fits() && !/\b[pm]_\w+|my_/.test(await L.page.innerText('.vil-mon-page'))); await L.shot(`${l}-320`); await L.ctx.close(); }
   await browser.close(); db.close();
 })().catch(e => { results.push(`FAIL exception : ${e.message.slice(0, 600)}`); }).finally(() => {

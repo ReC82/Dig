@@ -210,3 +210,10 @@ test('client : textes en 4 langues, liens, bulle au centre, anciens chemins et r
   assert.match(disc, /monuments: \{ path: \['nav:village', 'vil:mon'\]/);
   assert.ok(v.indexOf("'vil-bub-mine'") < v.indexOf('dock.appendChild(mb)') && v.indexOf('dock.appendChild(mb)') < v.indexOf("'vil-crops-open'"));
 });
+
+test('client : compteur par matériau dans la destruction à la main, jamais dans la bombe', () => {
+  const main = fs.readFileSync(path.join(root, 'public/js/main.js'), 'utf8'), at = main.indexOf('seasonStats.manualByType || (');
+  const owner = main.slice(0, at).match(/^(?:async )?function (\w+)\(/gm).pop();
+  assert.match(owner, /handleBlockDestroyed/); assert.strictEqual(main.split('seasonStats.manualByType || (').length, 2);
+  assert.match(main.slice(main.lastIndexOf('if (', at - 1), at), /isManual && minedId && !type\.isChest && !festiveId && !Blocks\.current\.runeId && shown === type/);
+});

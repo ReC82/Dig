@@ -703,8 +703,9 @@ const DigMonuments = (() => {
       else if (asking) {
         const f = el('div', 'mon-form'); f.setAttribute('role', 'group'); f.setAttribute('aria-label', tr('p_go'));
         f.appendChild(el('p', 'mon-note', tr('p_ask', { l: _list(nx.recipe) })));
-        const row = el('div', 'mon-actions'), ok = el('button', 'btn btn-primary mon-confirm', pending.busy ? tr('sending') : tr('p_ok')), no = el('button', 'btn mon-cancel', tr('cancel'));
-        ok.type = no.type = 'button'; ok.disabled = no.disabled = !!pending.busy; no.dataset.navBack = '';
+        const row = el('div', 'mon-actions'), ok = el('button', 'btn btn-primary mon-confirm', pending.busy ? tr('sending') : tr('p_ok'));
+        const no = el('button', 'btn mon-cancel', tr('cancel')); no.dataset.navBack = '';
+        ok.type = no.type = 'button'; ok.disabled = no.disabled = !!pending.busy;
         ok.addEventListener('click', () => _sendPart(m));
         no.addEventListener('click', () => { pending = null; _syncBack(); _draw(); });
         row.append(ok, no); f.appendChild(row); card.appendChild(f);

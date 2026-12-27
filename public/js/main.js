@@ -8072,11 +8072,6 @@ function _bombDestroy(message) {
   const type = cur.type;
   const minedId = Blocks.idOf(Blocks.natureOf(cur));   // rune (#144) : nature tirée validée par le serveur
   if (minedId) GameState.stats.minedByType[minedId] = (GameState.stats.minedByType[minedId] || 0) + 1;
-  // Bonus de récolte (#210) : bloc ordinaire compté manuel, par matériau ; le serveur borne ce compteur par ses propres blocs validés
-  if (isManual && minedId && !type.isChest && !festiveId && !Blocks.current.runeId && shown === type) {
-    const m = GameState.seasonStats.manualByType || (GameState.seasonStats.manualByType = {});
-    m[minedId] = (m[minedId] || 0) + 1;
-  }
   if (typeof DigRunes !== 'undefined') DigRunes.noteBroken(cur);   // rune active (#144) : bloc transformé compté une fois
   cur.hp = 0;
   GameState.nextDepth();
@@ -9080,6 +9075,11 @@ function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSusp
   if (minedId) GameState.stats.minedByType[minedId] = (GameState.stats.minedByType[minedId] || 0) + 1;
   // Rune active (#144) : bloc transformé cassé, compté une seule fois (sauvegardé, le serveur convertit à la sauvegarde)
   if (typeof DigRunes !== 'undefined') DigRunes.noteBroken(Blocks.current);
+  // Bonus de récolte (#210) : bloc ordinaire compté manuel, par matériau ; le serveur borne ce compteur par ses propres blocs validés
+  if (isManual && minedId && !type.isChest && !festiveId && !Blocks.current.runeId && shown === type) {
+    const m = GameState.seasonStats.manualByType || (GameState.seasonStats.manualByType = {});
+    m[minedId] = (m[minedId] || 0) + 1;
+  }
 
   GameState.nextDepth();
   spawnParticles(shown.accent);
