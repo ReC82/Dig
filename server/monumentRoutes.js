@@ -8,7 +8,12 @@
  *   GET  /api/monuments/history?monument=ID journal de mes dons (+ derniers dons de tous sur ce monument)
  *   POST /api/monuments/:id/contribute      { item, qty, requestId } don volontaire, transaction atomique et idempotente
  *
+ *   POST /api/monuments/:id/participate     { requestId, rank, version } participation d'un monument V2 (#210)
+ *
  * Admin :
+ *   POST   /api/admin/monuments/sizing                { active?, days?, ratePct?, dailyMax?, strict? } simulateur V2 (#210)
+ *   POST   /api/admin/monuments/:id/open              { go: 'GO', acceptBudget? } ouvre un chantier V2, règles figées
+ *   POST   /api/admin/monuments/harvest               { on } bonus de récolte (interrupteur d'urgence)
  *   GET    /api/admin/monuments                       monuments (progression test/réelle), matériaux, journal, état IA
  *   POST   /api/admin/monuments                       ajouter
  *   PUT    /api/admin/monuments/:id                   modifier (dates, recette, visibilité, état, récompense…)
@@ -18,6 +23,8 @@
  */
 
 const monuments  = require('./monuments');
+const parts      = require('./monumentParts');
+const harvest    = require('./harvest');
 const previews   = require('./previews');
 const blockAi    = require('./blockAi');
 const aiSpendCap = require('./aiSpendCap');
@@ -29,7 +36,7 @@ const MATERIAL_WORDS = { pierre: 'grey stone', minerai_fer: 'dark iron', minerai
 const _jobs = new Map();
 
 function send(res, err, label) {
-  if (err instanceof monuments.MonumentError) return res.status(err.status).json({ error: err.message, code: err.code });
+  if (err instanceof monuments.MonumentError) return res.status(err.status).json({ error: err.message, code: err.code, ...(err.extra ?? {}) });
   if (err instanceof previews.PreviewError) return res.status(err.status).json({ error: err.message, code: err.code });
   if (err instanceof blockAi.AiError) return res.status(err.status).json({ error: err.message, code: err.code ?? null });
   console.error(`[${label}]`, err);
@@ -37,7 +44,7 @@ function send(res, err, label) {
 }
 
 function imagePrompt(m) {
-  const main = m.recipe[0]?.item;
+  const main = m.parts ? m.parts.item : m.recipe[0]?.item;
   const mat = MATERIAL_WORDS[main] || String(main || 'stone').replace(/_/g, ' ');
   return {
     subject: `a small low-poly statue of Santa Claus sculpted in ${mat}`,
@@ -75,6 +82,10 @@ function register(app, { limit, requireAdmin, actorOf }) {
   app.post('/api/monuments/:id/contribute', limit.shop, player('POST /api/monuments/:id/contribute', (uid, req) =>
     monuments.contribute(uid, Number(req.params.id), req.body ?? {})));
 
+  // #210 : une participation entière (recette du rang), renvoi sans second débit
+  app.post('/api/monuments/:id/participate', limit.village || limit.shop, player('POST /api/monuments/:id/participate', (uid, req) =>
+    parts.participate(uid, Number(req.params.id), req.body ?? {})));
+
   const admin = (label, fn) => async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     try { res.json(await fn(req)); } catch (err) { send(res, err, label); }
@@ -98,6 +109,13 @@ function register(app, { limit, requireAdmin, actorOf }) {
   app.delete('/api/admin/monuments/:id', requireAdmin, admin('DELETE /api/admin/monuments/:id', req => {
     monuments.deleteMonument(Number(req.params.id), { actor: actorOf(req) });
     return view();
+  }));
+  // #210 : simulateur (aucune écriture), ouverture en un geste, interrupteur des bonus de récolte
+  app.post('/api/admin/monuments/sizing', requireAdmin, admin('POST sizing', req => parts.proposal(req.body ?? {})));
+  app.post('/api/admin/monuments/harvest', requireAdmin, admin('POST harvest', req => { harvest.setEnabled(req.body?.on === true, actorOf(req)); return view(); }));
+  app.post('/api/admin/monuments/:id/open', requireAdmin, admin('POST open', req => {
+    const m = parts.open(Number(req.params.id), req.body ?? {}, { actor: actorOf(req) });
+    return { monument: m, ...view() };
   }));
   app.post('/api/admin/monuments/:id/image', requireAdmin, admin('POST image', req => {
     const m = monuments.getMonument(Number(req.params.id));

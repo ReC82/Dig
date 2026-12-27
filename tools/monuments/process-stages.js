@@ -50,6 +50,16 @@ async function main() {
       report[`${slug}-${stage}`] = { source: path.relative(ROOT, src), bytes };
       row.push(path.join(OUT, `${slug}-${stage}-320.webp`));
     }
+    if (MONUMENTS[slug].sprite && latest(slug, 'sprite')) {   // #210 : version détourée, posée en bas du cadre comme un bâtiment
+      const { data, info } = await sharp(latest(slug, 'sprite')).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+      for (let k = 3; k < data.length; k += 4) if (data[k] <= 3) data[k - 3] = data[k - 2] = data[k - 1] = data[k] = 0;
+      if (data[3] || data[(info.width - 1) * 4 + 3]) throw new Error(`${slug}-sprite : fond non transparent`);
+      const cut = await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } }).trim({ threshold: 16 }).png().toBuffer({ resolveWithObject: true });
+      const { width: w, height: h } = cut.info, side = Math.max(w, h);
+      const square = await sharp({ create: { width: side, height: side, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+        .composite([{ input: cut.data, left: Math.round((side - w) / 2), top: side - h }]).png().toBuffer();
+      for (const size of SIZES) await sharp(square).resize(size, size).webp({ quality: 86, alphaQuality: 100, effort: 6 }).toFile(path.join(OUT, `${slug}-sprite-${size}.webp`));
+    }
     rows.push(row);
   }
   if (checks && rows.length) {

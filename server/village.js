@@ -30,6 +30,7 @@ const Wallet    = require('./wallet');
 const Grid      = require('../public/js/villageGrid');
 const FR        = require('./forgeRecipes');
 const Parcels   = require('./villageParcels');
+const MParts    = require('./monumentParts');
 
 const conn = () => db.getDb();
 const KEY = 'village';
@@ -1171,7 +1172,7 @@ function _state(scope, userId) {
     .map(r => ({ id: r.id, type: r.type, x: r.x, y: r.y, w: r.w, h: r.h, level: r.level, test: r.state === 'test', builtAt: r.built_at, movedAt: r.moved_at,
       work: r.work_ends_ms != null ? { target: r.work_target, startedAt: r.work_started_ms, endsAt: r.work_ends_ms } : null })) : [];
   const kinds = new Map(conn().prepare('SELECT id, kind FROM village_catalog').all().map(r => [r.id, r.kind]));
-  for (const b of buildings) b.kind = kinds.get(b.type) ?? 'other';
+  for (const b of buildings) b.kind = kinds.get(b.type) ?? (MParts.idOf(b.type) ? 'monument' : 'other');   // #210 : monument mérité, hors catalogue
   const w = plot ? conn().prepare('SELECT * FROM village_parcel_works WHERE scope = ? AND user_id = ?').get(scope, userId) : null;
   const parcelWork = w ? { px: w.px, py: w.py, index: w.rank, startedAt: w.started_ms, endsAt: w.ends_ms } : null;   // #199
   const hasHouse = buildings.some(b => b.kind === 'house');
@@ -1188,6 +1189,9 @@ function _roomFor(scope, userId, state, st) {
     return seen.get(k);
   };
 }
+
+/** #210 : même contrôle de place que `build`, pour le monument personnel. */
+const checkSpot = (userId, scope, state, st, cand) => Grid.checkBuild(st, state, cand, _occupied(scope, userId, st));
 
 /** Ressources du joueur : matériaux (inventaire réel ou de TEST) et, en réel, pièces/gemmes/fragments de la sauvegarde. */
 function _have(scope, userId, stockKey) {
@@ -1355,6 +1359,7 @@ function playerView(userId) {
       names: c.names, descriptions: c.descriptions, recipe: c.recipe, built: counts[c.id] ?? 0, check: _cmp(c.recipe, have),
       ...(shown(c) === 'active' && s.stage !== 'none' && !(c.maxCount > 0 && (counts[c.id] ?? 0) >= c.maxCount) ? { room: room(c) } : {}) })),
     resources: _craftedInfo(),
+    monuments: (() => { try { return MParts.summary(userId, { room: a.scope === 'real' && s.stage === 'developing' ? () => room({ w: MParts.FOOT, h: MParts.FOOT, kind: 'monument' }) : null }); } catch (err) { console.error('[village] monuments', err.message); return null; } })(),   // #210 : null = monuments fermés
     have: { coins: have.coins, gems: have.gems, fragments: have.fragments, materials: have.materials, noSave: !!have.noSave },
     recent,
   };
@@ -1814,5 +1819,5 @@ module.exports = {
   FORGE_TRACKS, FORGE_SLOTS, PROPOSED_PARCEL_FRAGMENTS, PROPOSED_PARCEL_COINS, nextParcelRecipe, forgeTracks, forgeRecipeSets, applyForgeRecipeSet,
   init, applyOwnerDecisions, applyParcelWorks, PARCEL_WORKS_DECISION, PARCEL_COSTS_DECISION, registerKindGate, registerTestKind, registerOccupancy, settings, catalog, updateSettings, saveCatalogItem, access, playerView, landCopy,
   availability, buildingActive, buyLand, buyParcel, build, move, upgrade, forgeUpgrade, forgeBonuses, forgeOwnedMax, levels, saveLevels, stats, adminView, parcelSeed, _setNow,
-  operate: _op, pay: _pay, checkRecipe: _checkRecipe,   // #169 : opérations des ateliers (même transaction, même journal)
+  operate: _op, checkSpot, pay: _pay, checkRecipe: _checkRecipe,   // #169 : opérations des ateliers (même transaction, même journal)
 };

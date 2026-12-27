@@ -41,6 +41,10 @@ const SCENE =
   'left, cold soft blue ambient fill from the right. No text, no letters, no numbers, no watermark, no border, no frame, ' +
   'no user interface, no people other than the statue.';
 
+/** #210 : même cadre, sans neige (monument hors saison). */
+const SCENE_PLAIN = SCENE.replace('light snow falling softly, a thin layer of snow on the cavern floor', 'a few dust motes in the air, a bare stone cavern floor')
+  .replace('no people other than the statue', 'no living people');
+
 const MONUMENTS = {
   'noel-2026-pere-noel-pierre': {
     material: 'grey stone',
@@ -63,14 +67,33 @@ const MONUMENTS = {
       'polished gold, adorned with a few red rubies (buttons, hat pompom, belt buckle), the pedestal trimmed with grey stone. ' +
       'Radiant, finished, a few sparkles; no scaffolding, no tools.',
   },
+  // #210 — premier monument « à participations » ; `sprite` = version détourée pour la carte du village et la bulle Monuments.
+  'premier-mineur': {
+    material: 'grey stone',
+    scene: SCENE_PLAIN,
+    final: 'A finished monumental statue of a sturdy legendary miner (generic original character: rounded friendly proportions, short ' +
+      'beard, simple round mining helmet with a small lamp, thick apron and boots), standing proudly and holding a big pickaxe upright, ' +
+      'its head resting near the shoulder, carved entirely in grey stone with a few warm sandstone accents (belt, pickaxe handle) and ' +
+      'small black coal details, the helmet lamp glowing with a small warm amber light. Finished, polished; no scaffolding, no tools around.',
+    parts: { 25: ['only the boots and the bottom of the apron are carved', 'everything above is missing'],
+      50: ['carved from the boots up to the belt', 'the chest, arms, pickaxe, beard and head are still missing'],
+      75: ['boots, apron, belt, chest, arms and pickaxe are carved', 'the head, beard and helmet are still only a rough unfinished block'] },
+    sprite: 'Isolate the statue of the reference image together with its round stone pedestal as a single game building sprite: exactly the ' +
+      'same statue design, material and low-poly style, seen from a high camera tilted down about 40 degrees, soft daylight from the top-left, ' +
+      'centered, filling the square with a small margin, crisp clean silhouette readable at 40 pixels wide. Fully transparent background: no ' +
+      'cavern, no ground, no cast shadow, no lanterns, no text, no letters, no border, no frame.',
+  },
 };
 
 function stagePrompt(slug, stage) {
-  const m = MONUMENTS[slug];
-  if (stage === 100) return `${m.final} ${SCENE}`;
+  const m = MONUMENTS[slug], scene = m.scene || SCENE;
+  if (stage === 'sprite') return m.sprite;
+  if (stage === 100) return `${m.final} ${scene}`;
   const keep = 'Using the reference image as the exact base: keep EXACTLY the same camera, framing, pedestal, cavern ' +
     'background, lanterns, snow, lighting and art style, and the same statue design and material where it exists. ';
-  const body = {
+  const p = m.parts && m.parts[stage];
+  const body = p ? `Show the same statue unfinished, ${stage} percent built: ${p[0]} in ${m.material}; ${p[1]} (empty air inside a wooden ` +
+    `scaffolding frame). A few raw blocks of ${m.material} and simple tools lie on the pedestal.` : {
     0: `Remove the statue completely: the pedestal is an empty construction site, with a simple wooden scaffolding frame ` +
       `standing where the statue will be, a few rough raw blocks of ${m.material} stacked on the pedestal and a couple of ` +
       `simple tools. No statue and no part of the character yet.`,
@@ -84,7 +107,7 @@ function stagePrompt(slug, stage) {
       `beard and hat are still only a rough unfinished block of ${m.material}. Part of the wooden scaffolding remains ` +
       `around the top, a few tools on the pedestal.`,
   }[stage];
-  return `${keep}${body} ${SCENE}`;
+  return `${keep}${body} ${scene}`;
 }
 
 function lotEntries() { return oa.readLedger(LOT_LEDGER); }
@@ -97,10 +120,10 @@ function latestSource(slug, stage) {
 
 async function main() {
   const slug = process.argv[2];
-  const stage = Number(process.argv[3]);
+  const stage = process.argv[3] === 'sprite' ? 'sprite' : Number(process.argv[3]);
   const dry = process.argv.includes('--dry-run');
   if (!MONUMENTS[slug]) { console.error(`monument inconnu : ${slug} (connus : ${Object.keys(MONUMENTS).join(', ')})`); process.exit(2); }
-  if (!STAGES.includes(stage)) { console.error(`stade inconnu : ${process.argv[3]} (${STAGES.join(', ')})`); process.exit(2); }
+  if (stage === 'sprite' ? !MONUMENTS[slug].sprite : !STAGES.includes(stage)) { console.error(`stade inconnu : ${process.argv[3]} (${STAGES.join(', ')})`); process.exit(2); }
   const cfg = oa.loadConfig();
   const budget = oa.checkBudget(cfg, 1, lotEntries());
   let reference = null;
@@ -110,9 +133,11 @@ async function main() {
   }
   const req = oa.buildRequest(cfg, { prompt: stagePrompt(slug, stage), reference });
   // Illustration opaque (le client commun force la transparence) : fond de caverne identique à tous les stades
-  req.params.background = 'opaque';
-  if (req.json) req.body = JSON.stringify({ ...JSON.parse(req.body), background: 'opaque' });
-  else req.body.set('background', 'opaque');
+  if (stage !== 'sprite') {
+    req.params.background = 'opaque';
+    if (req.json) req.body = JSON.stringify({ ...JSON.parse(req.body), background: 'opaque' });
+    else req.body.set('background', 'opaque');
+  }
   console.log(`[monuments-132] ${slug} ${stage} : ${req.endpoint.split('/v1/')[1]}, modèle ${req.params.model}, qualité ${req.params.quality}, ` +
     `référence ${reference ? path.basename(reference) : 'aucune'} — lot : ${budget.spent.toFixed(4)} USD / plafond ${cfg.budgetUsd} USD`);
   if (dry) { console.log('[monuments-132] --dry-run : aucun appel'); return; }

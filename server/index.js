@@ -685,6 +685,9 @@ app.post('/api/me/save', limit.save, (req, res) => {
     // n'est pas ouverte à ce compte ; bac à sable en avant-première. AUCUN don automatique aux monuments.
     try { monuments.processSave(req.session.userId); }
     catch (err) { console.error('[POST /api/me/save] inventaire', err.message); }
+    // Bonus de récolte au centième (#210) : blocs manuels validés × monuments posés, une seule fois par bloc
+    try { require('./harvest').processSave(req.session.userId, data.seasonStats); }
+    catch (err) { console.error('[POST /api/me/save] récolte', err.message); }
     // Runes de transmutation (#144) : effet actif (décompte serveur) renvoyé au client pour le compteur
     let runeState = null;
     try { runeState = require('./runes').stateFor(req.session.userId); }
@@ -3828,7 +3831,7 @@ autodigOffline.init();           // crédits de l'Auto-Dig hors ligne (#132) : t
 monuments.init();                // inventaire et monuments (#132) : tables en ajout seul, 3 Pères Noël en avant-première, rien de public
 // GO public du propriétaire du 16/12/2026 (#132) : inventaire + monuments ouverts à tous, UNE fois (admin_config_decisions),
 // sans écraser un choix fait depuis le panel ; pas en test (bases neuves : chaque test règle ses drapeaux)
-if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') monuments.applyOwnerDecisions();
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { monuments.applyOwnerDecisions(); require('./monumentParts').seedFirst(); }   // #210 : premier projet en brouillon invisible
 materialSale.init();             // revente des matériaux (#134) : tables en ajout seul, barème par défaut 2 % de la récompense de base
 require('./materialShop').init();   // boutique communautaire (#134, 17/12) : stock commun alimenté par les ventes, reprise idempotente
 // GO public du propriétaire du 16/12/2026 16:49 UTC (#134) : vente ouverte à tous, UNE fois, sans écraser un choix du panel

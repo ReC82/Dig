@@ -48,6 +48,8 @@ function renderMonumentsAdmin(d) {
       : ' — 🏁 Aucun monument achevé (la liste des contributeurs est figée à l\'achèvement).';
   }
   document.getElementById('mon-materials').textContent = d.materials.map(m => `${m.icon || ''} ${m.id} (${m.category}, ≥ ${m.minDepth} m)`).join(' · ');
+  const hv = document.getElementById('mon-harvest');
+  if (hv) { hv.textContent = d.harvestOn ? '⏸ Suspendre les bonus de récolte' : '▶ Réactiver les bonus de récolte'; hv.dataset.on = d.harvestOn ? '1' : '0'; }
   const host = document.getElementById('mon-list');
   host.textContent = '';
   if (!d.monuments.length) host.appendChild(monEl('p', { class: 'muted' }, 'Aucun monument.'));
@@ -77,7 +79,11 @@ function _monCard(m) {
   card.appendChild(head);
   card.appendChild(monEl('p', { class: 'contest-banner' }, `${MON_STATUS[m.status] || m.status} · ${MON_VIS[m.visibility] || m.visibility} · du ${m.startsAt} au ${m.endsAt} (UTC)`
     + `${m.eventKey ? ` · événement ${m.eventKey}` : ''}`));
-  card.appendChild(monEl('p', { style: 'font-size:0.85rem;margin:4px 0' }, `Recette : ${m.recipe.map(x => `${x.qty} ${x.item}`).join(' + ')}`));
+  if (m.parts) {
+    const p = m.parts;
+    card.appendChild(monEl('p', { style: 'font-size:0.85rem;margin:4px 0', 'data-mon-parts': String(m.id) }, `🧱 Participations : ${p.total} parts · ${p.dailyMax} par joueur et par jour · bonus ${_monUnits(p.budget)} ${p.item} par bloc au total, soit ${_monUnits(Math.floor(p.budget / p.total))} au minimum par contributeur · ${p.lockedAt ? `🔒 règles figées depuis ${p.lockedAt}` : `pas encore ouvert (ouverture prévue : ${p.windowDays} jours)`}`));
+    card.appendChild(monEl('p', { class: 'muted', style: 'font-size:0.8rem;margin:2px 0' }, `Recettes : ${p.tiers.map((t, i) => `${i + 1}${i === p.tiers.length - 1 ? '+' : ''}) ${_monTier(t)}`).join(' · ')}`));
+  } else card.appendChild(monEl('p', { style: 'font-size:0.85rem;margin:4px 0' }, `Recette : ${m.recipe.map(x => `${x.qty} ${x.item}`).join(' + ')}`));
   card.appendChild(monEl('p', { class: 'muted', style: 'font-size:0.8rem;margin:2px 0' }, `TEST (bac à sable) : ${_monProgress(m.scopes.sandbox)}`));
   card.appendChild(monEl('p', { class: 'muted', style: 'font-size:0.8rem;margin:2px 0' }, `RÉEL : ${_monProgress(m.scopes.real)}`));
   if (m.rewardNote?.fr) card.appendChild(monEl('p', { class: 'muted', style: 'font-size:0.8rem;margin:2px 0' }, `Récompense affichée : ${m.rewardNote.fr}`));
@@ -118,6 +124,11 @@ function _monCard(m) {
   gen.disabled = st?.status === 'pending' || _mon.ai?.configured === false;
   gen.title = _mon.ai?.configured === false ? 'API IA non configurée.' : 'Une image low poly statique, avec la référence de style ; une à la fois, coût et modèle journalisés.';
   gen.addEventListener('click', () => _monGenerate(m));
+  if (m.parts && !m.parts.lockedAt) {
+    const op = monEl('button', { class: 'btn btn-sm btn-primary', type: 'button', 'data-mon-open': String(m.id) }, '🚧 Valider et ouvrir le chantier');
+    op.addEventListener('click', () => _monOpenParts(m));
+    row.appendChild(op);
+  }
   row.append(edit, gen);
   if (m.image) { const rm = monEl('button', { class: 'btn btn-sm', type: 'button' }, 'Retirer l\'image'); rm.addEventListener('click', () => _monImageAction(m, 'remove')); row.appendChild(rm); }
   const del = monEl('button', { class: 'btn btn-sm btn-danger', type: 'button' }, 'Supprimer');
@@ -130,11 +141,11 @@ function _monCard(m) {
 }
 
 /** Ajouter / Modifier : fiche dédiée (#162) — confirmation si on la ferme avec des saisies non enregistrées (#61). */
-function _monForm(m, opener) {
+function _monForm(m, opener, preset = null) {
   _monEdit = m ? m.id : 'new';
   const body = document.getElementById('mon-dialog-body');
   body.textContent = '';
-  body.appendChild(_monFormEl(m));
+  body.appendChild(_monFormEl(m, preset));
   document.getElementById('mon-dialog-title').textContent = m ? `✎ Modifier « ${m.names.fr || m.slug} »` : '＋ Ajouter un monument';
   admDialogOpen('mon-dialog', opener, body.querySelector(m ? '[data-k="name_fr"]' : '[data-k="slug"]'));
 }
@@ -144,7 +155,12 @@ function _monCloseForm(force = false) {
 }
 document.getElementById('mon-dialog')?.addEventListener('close', () => { _monEdit = null; });
 
-function _monFormEl(m) {
+const _monUnits = c => `+${(c / 100).toLocaleString('fr', { minimumFractionDigits: 2 })}`;
+const _monTier = t => Object.entries(t).map(([id, q]) => `${q} ${id}`).join(' + ');
+const _monParseTiers = text => String(text || '').split('\n').map(l => l.trim()).filter(Boolean)
+  .map(l => Object.fromEntries(l.split(/[,+]/).map(x => x.trim().split(/[\s:=]+/)).map(([id, q]) => [id, Number(q)])));
+
+function _monFormEl(m, preset) {
   const f = monEl('div', { 'data-mon-form': '1', style: 'border-top:1px solid var(--border);margin-top:8px;padding-top:8px;display:grid;gap:6px' });
   const field = (label, input) => { const l = monEl('label', { style: 'font-size:0.8rem' }, label); l.appendChild(document.createElement('br')); l.appendChild(input); f.appendChild(l); return input; };
   const inp = (key, value, attrs = {}) => { const i = monEl('input', { type: 'text', 'data-k': key, autocomplete: 'off', style: 'width:100%', ...attrs }); i.value = value ?? ''; return i; };
@@ -154,7 +170,27 @@ function _monFormEl(m) {
   for (const l of MON_LANGS) field(`Récompense affichée ${l.toUpperCase()} (aucun bonus de jeu)`, inp(`rew_${l}`, m?.rewardNote?.[l], { maxlength: '200' }));
   const recipe = monEl('textarea', { 'data-k': 'recipe', rows: '4', style: 'width:100%' });
   recipe.value = (m?.recipe ?? []).map(x => `${x.item} ${x.qty}`).join('\n');
-  field('Recette : une ligne « identifiant quantité » (ex. pierre 140)', recipe);
+  // #210 : dons libres (hérité) ou participations ; règles figées dès l'ouverture
+  const P = m ? m.parts : preset, locked = !!P?.lockedAt, px = {};
+  if (m && !P) field('Recette : une ligne « identifiant quantité » (ex. pierre 140)', recipe);
+  else if (locked) f.appendChild(monEl('p', { class: 'muted', style: 'font-size:0.8rem' }, '🔒 Chantier ouvert : parts, budget, recettes et début sont figés. Textes, stades et fin (plus tard seulement) restent modifiables.'));
+  else {
+    const mode = monEl('select', { 'data-k': 'mode' });
+    for (const [k, v] of [['parts', '🧱 Participations : petites recettes, bonus permanent partagé'], ['free', '🎁 Dons libres (ancien modèle, sans bonus)']]) { const o = monEl('option', { value: k }, v); if (k === (P ? 'parts' : 'free')) o.selected = true; mode.appendChild(o); }
+    if (!m) field('Fonctionnement', mode);
+    const from = f.children.length;
+    px.total = field('Nombre de parts (1 participation = 1 part)', inp('p_total', P?.total ?? 20, { type: 'number', min: '1' }));
+    px.budget = field('Budget de bonus en centièmes par bloc (100 = +1 au total ; jamais moins que le nombre de parts)', inp('p_budget', P?.budget ?? 100, { type: 'number', min: '1' }));
+    px.item = field('Matériau du bonus (identifiant, commun ou peu commun)', inp('p_item', P?.item ?? 'pierre'));
+    px.dailyMax = field('Participations par joueur et par jour', inp('p_daily', P?.dailyMax ?? 1, { type: 'number', min: '1', max: '5' }));
+    px.windowDays = field('Durée d\'ouverture en jours', inp('p_window', P?.windowDays ?? 30, { type: 'number', min: '1', max: '120' }));
+    px.tiers = monEl('textarea', { 'data-k': 'p_tiers', rows: '4', style: 'width:100%' });
+    px.tiers.value = (P?.tiers ?? [{ pierre: 5 }]).map(t => Object.entries(t).map(([id, q]) => `${id} ${q}`).join(', ')).join('\n');
+    field('Recettes par rang : une ligne par participation, la dernière se répète (ex. « pierre 5, charbon 5 »)', px.tiers);
+    const partRows = [...f.children].slice(from);
+    if (!m) { field('Recette (dons libres) : une ligne « identifiant quantité »', recipe); const lib = f.lastElementChild, sync = () => { partRows.forEach(x => { x.hidden = mode.value !== 'parts'; }); lib.hidden = mode.value === 'parts'; }; mode.addEventListener('change', sync); sync(); }
+    px.on = () => (m ? true : mode.value === 'parts');
+  }
   const starts = field('Début (UTC ISO, ex. 2026-12-01T00:00:00Z)', inp('startsAt', m?.startsAt));
   const ends = field('Fin (UTC ISO ; 2026-12-31T23:00:00Z = 1er janvier 00:00 Bruxelles)', inp('endsAt', m?.endsAt));
   const status = monEl('select', { 'data-k': 'status' });
@@ -197,6 +233,12 @@ function _monFormEl(m) {
       sortOrder: Number(order.value) || 0, eventKey: ev.value.trim(),
       stages: _monParseStages(stages.value),
     };
+    if (P && locked) { delete body.recipe; delete body.startsAt; }
+    else if (px.on && px.on()) {
+      delete body.recipe;
+      body.parts = { ...(P?.sizing ? { sizing: P.sizing } : {}), item: px.item.value.trim(), total: Number(px.total.value), budget: Number(px.budget.value), dailyMax: Number(px.dailyMax.value), windowDays: Number(px.windowDays.value), tiers: _monParseTiers(px.tiers.value) };
+      if (!m && !body.startsAt) { const iso = ms => `${new Date(ms).toISOString().slice(0, 19)}Z`; body.startsAt = iso(Date.now()); body.endsAt = iso(Date.now() + Math.max(1, body.parts.windowDays || 30) * 86400000); }
+    }
     if (!m) body.slug = slug.value.trim();
     if (vis.value === 'public' && m?.visibility !== 'public') {
       const go = await admPrompt({ title: 'Rendre ce monument public ?', ok: 'Valider', label: 'Tape GO (décision écrite du propriétaire)', placeholder: 'GO',
@@ -258,6 +300,48 @@ async function _monDelete(m) {
   adMessage('mon-msg', r.ok ? 'Monument supprimé.' : (r.data.error || 'Erreur.'), r.ok);
   if (r.ok) renderMonumentsAdmin(r.data);
 }
+
+/** #210 : ouverture validée par le propriétaire — les règles deviennent définitives. */
+async function _monOpenParts(m) {
+  const p = m.parts, big = p.budget > 100;
+  const go = await admPrompt({ title: `Ouvrir « ${m.names.fr || m.slug} » à tous ?`, ok: 'Ouvrir', label: big ? `Tape GO ${_monUnits(p.budget)} pour accepter ce budget et ouvrir` : 'Tape GO', placeholder: big ? `GO ${_monUnits(p.budget)}` : 'GO',
+    text: `${p.total} parts, ${p.windowDays} jours, bonus permanent de ${_monUnits(p.budget)} ${p.item} par bloc au total. ${big ? '⚠️ Ce budget dépasse +1. ' : ''}Après l'ouverture, parts, budget et recettes ne changent plus.` });
+  if (go == null) return;
+  const txt = go.trim(), accept = big && txt === `GO ${_monUnits(p.budget)}`;
+  const r = await api('POST', `/api/admin/monuments/${m.id}/open`, { go: accept ? 'GO' : txt, acceptBudget: accept });
+  adMessage('mon-msg', r.ok ? 'Chantier ouvert : les joueurs peuvent participer.' : (r.data.error || 'Erreur.'), r.ok);
+  if (r.ok) renderMonumentsAdmin(r.data);
+}
+
+/** #210 : simulateur déterministe ; il propose, il n'écrit rien. */
+async function _monSimulate() {
+  const v = id => document.getElementById(id).value.trim();
+  const r = await api('POST', '/api/admin/monuments/sizing', { active: v('ms2-active'), days: v('ms2-days'), ratePct: v('ms2-rate'), dailyMax: v('ms2-daily'), strict: document.getElementById('ms2-strict').checked });
+  const out = document.getElementById('ms2-out'); out.textContent = '';
+  if (!r.ok) { out.appendChild(monEl('p', { class: 'muted' }, r.data.error || 'Erreur.')); return; }
+  const { sizing: z, population: pop, tiers, rateSource } = r.data, li = [], days = n => `${n} jour${n > 1 ? 's' : ''}`;
+  li.push(`Taille : ${z.total} parts${z.sections > 1 ? ` × ${z.sections} sections (un monument par section)` : ''}, environ ${z.perPlayer} par joueur.`);
+  li.push(`Bonus : ${_monUnits(z.budget)} par bloc au total, ${_monUnits(z.minCents)} garanti dès une participation.`);
+  li.push(`Hypothèses : ${z.active} joueur(s) actif(s)${z.known ? '' : ' (inconnu, valeur prudente)'}, ${days(z.days)} visés, ${z.ratePct} % de participation (${{ manual: 'saisi', observed: 'observé', default: 'par défaut' }[rateSource]}), ${z.dailyMax} par jour.`);
+  li.push(`Durée : pessimiste ${days(z.scenarios.low.days)} (${z.scenarios.low.ratePct} %) · centrale ${days(z.scenarios.central.days)} · optimiste ${days(z.scenarios.high.days)} · deux fois plus de joueurs ${days(z.scenarios.crowd.days)}. Minimum possible : ${days(z.minDays)}.`);
+  li.push(`Premières recettes : ${z.first.map((t, i) => `${i + 1}) ${_monTier(t)} (${pop.canPay[i] ?? 0} joueur(s) peuvent la payer)`).join(' · ')}`);
+  li.push(`Matériaux au total : ${_monTier(z.materials)}. En stock / minés par jour : ${pop.resources.map(x => `${x.id} ${x.held} / ${x.minedPerDay}`).join(' · ')}.`);
+  const warn = { population_unknown: 'Aucun joueur actif mesuré : vérifie le nombre de joueurs.', population_small: 'Très peu de joueurs : une seule absence change beaucoup la durée.', budget_choice: `Le budget dépasse +1 : il faudra taper « GO ${_monUnits(z.budget)} » à l'ouverture, ou cocher « Garder +1 » pour couper en sections.`, sections: `+1 par monument : crée ${z.sections} monuments de ${z.total} parts.` };
+  const ul = monEl('ul', { style: 'margin:6px 0 6px 18px;font-size:0.85rem;line-height:1.5' });
+  for (const t of li) ul.appendChild(monEl('li', {}, t));
+  for (const w of z.warnings) ul.appendChild(monEl('li', { style: 'color:#fcd34d' }, `⚠️ ${warn[w] || w}`));
+  const use = monEl('button', { class: 'btn btn-sm btn-primary', type: 'button', id: 'ms2-use' }, 'Créer un brouillon avec ces valeurs');
+  use.addEventListener('click', e => _monForm(null, e.currentTarget, { item: 'pierre', total: z.total, budget: z.budget, dailyMax: z.dailyMax, windowDays: z.windowDays, tiers, sizing: { active: z.active, days: z.days, ratePct: z.ratePct } }));
+  out.append(ul, use);
+}
+document.getElementById('ms2-run')?.addEventListener('click', _monSimulate);
+document.getElementById('mon-harvest')?.addEventListener('click', async e => {
+  const on = e.currentTarget.dataset.on !== '1';
+  if (!await admConfirm({ title: on ? 'Réactiver les bonus de récolte ?' : 'Suspendre les bonus de récolte ?', ok: on ? 'Réactiver' : 'Suspendre', text: 'Interrupteur d\'urgence des bonus de monuments. Les droits et les centièmes déjà gagnés sont conservés ; les blocs cassés pendant la pause ne sont pas rattrapés.' })) return;
+  const r = await api('POST', '/api/admin/monuments/harvest', { on });
+  adMessage('mon-msg', r.ok ? 'Bonus de récolte mis à jour.' : (r.data.error || 'Erreur.'), r.ok);
+  if (r.ok) renderMonumentsAdmin(r.data);
+});
 
 function monumentsAdminAdd(e) { _monForm(null, e?.currentTarget); }
 document.getElementById('mon-add')?.addEventListener('click', monumentsAdminAdd);

@@ -3876,7 +3876,22 @@
       <p id="mon-telemetry" class="muted" style="font-size:0.85rem"></p>
       <p id="mon-msg" class="hidden"></p>
       <button type="button" class="btn btn-primary" id="mon-add">＋ Ajouter un monument</button>
-      <details class="mb-fold adm-help"><summary>ⓘ Règles et fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.85rem">Les joueurs donnent <strong>volontairement</strong> des matériaux de leur inventaire (blocs détruits validés par le serveur, 1 bloc = 1 matériau). Aucun don automatique, aucun bonus de jeu : classement des contributeurs et galerie permanente. Qui voit quoi dépend de DEUX drapeaux séparés (🧪 Avant-premières) : « inventory » (collecte et inventaire) et « monuments » (dons, exige aussi l'inventaire) ; en privé/pilote, stocks et dons vont dans le bac à sable de TEST (réinitialisable là-bas), jamais transférés vers le réel.</p></div></details>
+      <button type="button" class="btn btn-outline" id="mon-harvest">Bonus de récolte</button>
+      <details class="mb-fold adm-help"><summary>ⓘ Règles et fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.85rem">Les joueurs donnent <strong>volontairement</strong> des matériaux de leur inventaire (blocs détruits validés par le serveur, 1 bloc = 1 matériau). Aucun don automatique, aucun bonus de jeu : classement des contributeurs et galerie permanente. Qui voit quoi dépend de DEUX drapeaux séparés (🧪 Avant-premières) : « inventory » (collecte et inventaire) et « monuments » (dons, exige aussi l'inventaire) ; en privé/pilote, stocks et dons vont dans le bac à sable de TEST (réinitialisable là-bas), jamais transférés vers le réel.</p>
+        <p class="muted" style="font-size:0.85rem"><strong>Chantier à participations (#210)</strong> : une participation = une petite recette = 1 part, une fois par jour. À la fin, chaque contributeur reçoit un monument à poser dans son village et un bonus permanent, au moins +0,01 matériau par bloc cassé à la main. 1) Calcule la taille. 2) Crée ou modifie le brouillon. 3) « Valider et ouvrir le chantier » : les règles sont alors figées. Rien ne s'ouvre tout seul.</p></div></details>
+    </div>
+    <!-- #210 : simulateur des monuments à participations ; calcul seul, aucune ouverture automatique -->
+    <div class="overview-card" id="mon-sim">
+      <h3 class="overview-card-title">🧮 Taille d'un chantier à participations</h3>
+      <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+        <label>Joueurs actifs (vide = mesuré sur 7 jours)<br><input type="number" id="ms2-active" min="1" style="width:8em"></label>
+        <label>Durée visée (jours)<br><input type="number" id="ms2-days" min="1" max="60" value="5" style="width:6em"></label>
+        <label>Participation % (vide = observée, sinon 60)<br><input type="number" id="ms2-rate" min="1" max="100" style="width:6em"></label>
+        <label>Par joueur et par jour<br><input type="number" id="ms2-daily" min="1" max="5" value="1" style="width:5em"></label>
+        <label><input type="checkbox" id="ms2-strict"> Garder +1 par monument (coupe en sections)</label>
+        <button type="button" class="btn btn-primary" id="ms2-run">Calculer</button>
+      </div>
+      <div id="ms2-out" aria-live="polite"></div>
     </div>
     <div id="mon-list"></div>
     <div class="overview-card">

@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-28-monuments-village",
+  "ticket": 210,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🗿",
+  "link": "monuments",
+  "audience": "registered",
+  "titles": {
+    "fr": "Les monuments s'ouvrent depuis ton village",
+    "en": "Open monuments from your village",
+    "nl": "Open de monumenten vanuit je dorp",
+    "es": "Abre los monumentos desde tu aldea"
+  },
+  "summaries": {
+    "fr": "Une bulle au centre de ton village mène aux monuments à construire ensemble. Un « ! » te signale quand tu peux donner quelque chose. Les monuments quittent l'inventaire de ta Collection.",
+    "en": "A bubble in the middle of your village leads to the monuments you build together. A “!” tells you when you can give something. Monuments have left the inventory in your Collection.",
+    "nl": "Een bubbel in het midden van je dorp brengt je naar de monumenten die jullie samen bouwen. Een ‘!’ laat zien wanneer je iets kunt geven. De monumenten staan niet meer in de inventaris van je Collectie.",
+    "es": "Una burbuja en el centro de tu aldea lleva a los monumentos que construís juntos. Un «!» te avisa cuando puedes dar algo. Los monumentos ya no están en el inventario de tu Colección."
+  }
+}

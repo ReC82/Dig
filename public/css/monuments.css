@@ -141,3 +141,36 @@
 
 /* #167 : œuf mystère de l'atelier devant « Objets spéciaux » (repli 🥚) */
 .mon-tab .ui-lead .ui-ico { width: 1.35em; height: 1.35em; vertical-align: -0.3em; }
+/* #210 — monuments à participations */
+.mon-part { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 1px solid #22d3ee; border-radius: 12px; background: rgba(34, 211, 238, 0.07); }
+.mon-today { margin: 0; font-size: 0.86rem; font-weight: 800; }
+.mon-today.is-done { color: #86efac; }
+.mon-need-list, .mon-brought, .mon-tiers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; }
+.mon-need-it, .mon-brought li { display: flex; align-items: center; gap: 8px; min-height: 30px; }
+.mon-need-it.is-ok .mon-need { color: #86efac; }
+.mon-need-it.is-low .mon-need { color: #fca5a5; }
+.mon-need-it .mon-buy { min-height: 36px; min-width: 40px; }
+.mon-after { font-weight: 700; color: #fcd34d; }
+.mon-part-go, .mon-part .mon-confirm { min-height: 44px; }
+.mon-tiers li { display: flex; flex-wrap: wrap; gap: 2px 8px; margin: 2px 0; }
+.mon-msg.is-err { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.55); }
+.mon-own { display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px dashed #fcd34d; border-radius: 12px; }
+.mon-own.is-on { border-style: solid; border-color: rgba(34, 197, 94, 0.6); }
+.mon-own-vis { flex: 0 0 64px; height: 64px; font-size: 2.4rem; text-align: center; }
+.mon-own-vis img { width: 64px; height: 64px; object-fit: contain; }
+.mon-own-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 0.8rem; }
+.mon-own-st { color: #fcd34d; font-weight: 700; } .mon-own.is-on .mon-own-st { color: #86efac; }
+.mon-own .btn { min-height: 44px; }
+.inv-harvest { margin-left: 6px; font-size: 0.7rem; font-weight: 700; color: #fcd34d; }
+.mon-fig.is-cheer { animation: mon-cheer 0.9s ease-out; }
+.mon-fig.is-cheer::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 60%, rgba(252, 211, 77, 0.55), transparent 65%); animation: mon-glow 0.9s ease-out forwards; }
+@keyframes mon-cheer { 0% { transform: scale(0.96); } 45% { transform: scale(1.03); } 100% { transform: none; } }
+@keyframes mon-glow { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .mon-fig.is-cheer, .mon-fig.is-cheer::after { animation: none; } .mon-fig.is-cheer::after { opacity: 0; } }
+.mon-part-go, .mon-part .mon-confirm, .mon-own .btn { padding: 8px 14px; border-radius: 10px; font: inherit; font-weight: 800; cursor: pointer; touch-action: manipulation; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.mon-part-go, .mon-part .mon-confirm, .mon-own .btn-primary { border-color: #ffb300; background: linear-gradient(180deg, #ffd54a, #f5a524); color: #1c1400; }
+.mon-part-go:disabled { background: transparent; border: 1px dashed var(--border); color: #b6c0b8; cursor: not-allowed; }
+.mon-part-go:focus-visible, .mon-own .btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.vil-mon-page .muted, .vil-mon-page .mon-tab, .vil-mon-page .mon-tile-due { color: #b6c0b8; }
+.vil-mon-page .mon-tab[aria-selected="true"] { color: var(--text); }
+.vil-mon-page .mon-tab { min-height: 44px; }

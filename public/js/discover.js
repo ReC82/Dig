@@ -28,7 +28,7 @@ const DigDiscover = (() => {
     crops: { path: ['nav:village', 'vil:crops'], leaves: ['vil:crops'] },   // #171
     well: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:puits'] },   // #172
     inventory: { path: ['nav:collection', 'coll:inventory', 'inv:inv'], leaves: ['inv:inv'] },
-    monuments: { path: ['nav:collection', 'coll:inventory', 'inv:mon'], leaves: ['inv:mon', 'inv:gal'] },
+    monuments: { path: ['nav:village', 'vil:mon'], leaves: ['vil:mon', 'inv:mon', 'inv:gal'] },   // #210 : bulle du village
     eggs:      { path: ['nav:collection', 'coll:inventory', 'inv:egg'], leaves: ['inv:egg'] },
     creatures: { path: ['nav:collection', 'coll:creatures'], leaves: ['coll:creatures'] },   // #192 : onglet de premier niveau
     trades:    { path: ['nav:collection', 'coll:trades'], leaves: ['coll:trades'] },
