@@ -12911,6 +12911,44 @@ document.getElementById('btn-disc-save')?.addEventListener('click', async () => 
   renderDiscover(data);
 });
 
+// ── Notifications du téléphone (#209) : interrupteurs et volumes agrégés ──────────
+const PUSH_CATS = { incubation: 'Incubation arrêtée', egg: 'Œuf prêt à éclore', works: 'Travaux terminés', craft: 'Lingots et clés (sous-option)', return: 'Expédition rentrée, culture mûre', weekly: 'Nouveautés de la semaine' };
+function renderPush(d) {
+  const tb = document.getElementById('push-rows');
+  if (!tb || !d) return;
+  const s = d.settings;
+  if (!admZoneDirty(document.getElementById('push-card'))) {
+    document.getElementById('push-enabled').checked = s.enabled;
+    for (const [id, v] of [['push-weekly-day', s.weeklyDay], ['push-weekly-hour', s.weeklyHour], ['push-gap', s.gapMinutes], ['push-max', s.dailyMax]]) document.getElementById(id).value = v;
+  }
+  tb.textContent = '';
+  for (const c of d.cats) {
+    const tr = document.createElement('tr'), td = document.createElement('td'), box = document.createElement('input'), n = k => c.stats[k] || 0;
+    box.type = 'checkbox'; box.dataset.pushCat = c.key; box.checked = c.active;
+    box.setAttribute('aria-label', `Catégorie active : ${PUSH_CATS[c.key]}`);
+    td.appendChild(box); tr.appendChild(td);
+    [PUSH_CATS[c.key], c.accounts, n('event'), n('delivered'), n('retry'), n('failed'), n('gone'), n('cancelled') + n('expired')].forEach(x => addCell(tr, x));
+    tb.appendChild(tr);
+  }
+  document.getElementById('push-state').textContent = `${d.transport.available ? 'Envoi opérationnel' : `Aucun envoi : ${d.transport.reason}`} · ${d.accounts} compte(s), ${d.devices} appareil(s) · ${d.pending} événement(s) en attente · prochain résumé : ${d.nextWeekly ? new Date(d.nextWeekly).toLocaleString('fr-BE', { timeZone: 'Europe/Brussels', dateStyle: 'full', timeStyle: 'short' }) : '—'}`;
+}
+admZone(document.getElementById('push-card'));
+document.getElementById('push-card')?.addEventListener('toggle', async e => {
+  if (!e.currentTarget.open) return;
+  const { ok, data } = await api('GET', '/api/admin/push');
+  if (ok) renderPush(data);
+});
+document.getElementById('btn-push-save')?.addEventListener('click', async () => {
+  const num = id => Number(document.getElementById(id).value);
+  const { ok, data } = await api('PUT', '/api/admin/push', { enabled: document.getElementById('push-enabled').checked,
+    off: [...document.querySelectorAll('#push-rows input[data-push-cat]')].filter(b => !b.checked).map(b => b.dataset.pushCat),
+    weeklyDay: num('push-weekly-day'), weeklyHour: num('push-weekly-hour'), gapMinutes: num('push-gap'), dailyMax: num('push-max') });
+  if (!ok) return nwMessage('push-msg', data.error ?? 'Réglages refusés.', true);
+  admZoneClean(document.getElementById('push-card'));
+  nwMessage('push-msg', 'Réglages enregistrés.');
+  renderPush(data);
+});
+
 admZone(document.getElementById('news-settings-card'));
 document.getElementById('btn-news-settings')?.addEventListener('click', async () => {
   const { ok, data } = await api('PUT', '/api/admin/news/settings', {

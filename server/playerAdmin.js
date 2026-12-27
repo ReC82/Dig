@@ -92,7 +92,8 @@ const LABELS = {
   security_events: 'journal de sécurité', anticheat_logs: 'journal anti-triche', antibot_save_samples: 'échantillons anti-bot',
   antibot_activity: 'activité anti-bot', antibot_challenges: 'vérifications anti-bot', antibot_suspensions: 'suspensions anti-bot',
   risk_scores: 'score de risque', user_events: 'journal d\'événements du compte', gem_anomalies: 'anomalies de gemmes',
-  pickaxe_charge_anomalies: 'anomalies de pioche', test_accounts: 'marque « compte de test »',
+  push_prefs: 'notifications du téléphone (choix)', push_subscriptions: 'notifications du téléphone (appareils)', push_events: 'notifications du téléphone (événements)', push_messages: 'notifications du téléphone (messages)',
+  push_deliveries: 'notifications du téléphone (envois)', push_watch: 'notifications du téléphone (suivi)', pickaxe_charge_anomalies: 'anomalies de pioche', test_accounts: 'marque « compte de test »',
 };
 
 class PlayerAdminError extends Error {

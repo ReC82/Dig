@@ -4508,6 +4508,7 @@ async function _fetchMe() {
   }
   if (isViewActive('settings')) renderSettings();
   if (isViewActive('profile'))  renderProfile();
+  if (!_account && typeof DigPush !== 'undefined') DigPush.onAccount();   // #209 : session expirée, une notification touchée mène à l'accueil
   // Non lues par compte une fois la session connue (#50) ; puis « Quoi de neuf ? » au retour (#102),
   // seulement une fois le compte ET la sauvegarde repris (_syncAfterLogin ci-dessus).
   DigNews.refresh().then(() => { if (_account) DigNews.checkRecap(); });
@@ -4606,6 +4607,7 @@ async function _doLogout() {
   // d'une sauvegarde vierge (#18).
   Save.save();
   await _syncToCloud();
+  if (typeof DigPush !== 'undefined') await DigPush.onLogout();   // #209 : plus de notification du compte sur cet appareil
   await _apiFetch('POST', '/api/logout', { controllerId: _tabId });
   DigNews.reset();     // plus de récapitulatif du compte précédent (#102)
   DigNews.refresh();   // invité : non lues suivies dans le navigateur (#50)
@@ -5117,8 +5119,10 @@ async function _syncAfterLogin(forceCloud = false) {
     if (typeof DigPvp !== 'undefined') DigPvp.onAccount(_account);   // duels PvP (#126) : invisible si le serveur ne l'ouvre pas
     if (typeof DigDiscover !== 'undefined') DigDiscover.onAccount(_account);   // points « nouveau » (#164)
     if (typeof DigCompanies !== 'undefined') DigCompanies.onAccount(_account);   // Compagnies (#82) : invisible si OFF
-    if (typeof DigVillage !== 'undefined') DigVillage.onAccount(_account);   // Mon village (#136) : onglet seulement si le serveur l'ouvre
-    _loadInventoryAccess();      // onglet 🎒 Inventaire (#132) : seulement si le serveur l'ouvre à ce compte
+    const opened = [];
+    if (typeof DigVillage !== 'undefined') opened.push(DigVillage.onAccount(_account));   // Mon village (#136) : onglet seulement si le serveur l'ouvre
+    opened.push(_loadInventoryAccess());      // onglet 🎒 Inventaire (#132) : seulement si le serveur l'ouvre à ce compte
+    if (typeof DigPush !== 'undefined') Promise.allSettled(opened).then(() => DigPush.onAccount());   // #209 : écran demandé par une notification, une fois ses accès connus
     if (_tutoBooted) DigTutorial.onAccount(_account, { fresh: _tutoIsFresh() });   // l'état du tutoriel suit le compte (#79)
   } catch (_) { /* silencieux */ }
 }
@@ -6530,6 +6534,7 @@ function _profileTabsHtml() {
 function renderProfile({ tab = null, sub = null } = {}) {
   const container = document.getElementById('view-profile');
   if (!container) return;
+  if (typeof DigDiscover !== 'undefined') setTimeout(() => DigDiscover.render(), 0);   // #209 : point « nouveau » vers Paramètres
   if (tab) {
     _profTab = PROFILE_TABS.includes(tab) ? tab : 'overview';
     _profSub = _profTab === 'account' && PROFILE_SUBS.includes(sub) ? sub : null;
@@ -6601,7 +6606,7 @@ function _profileOverviewHtml() {
         ${since}${x}
       </div>
     </section>
-    <div class="prof-rows prof-settings-entry">${_profileRow('data-profile-go="settings" id="prof-row-settings"', UiIcons.html('parametres', '⚙️'), t('settings.title'), t('profile.row_settings_state'))}</div>
+    <div class="prof-rows prof-settings-entry" data-disc-node="prof:settings">${_profileRow('data-profile-go="settings" id="prof-row-settings"', UiIcons.html('parametres', '⚙️'), t('settings.title'), t('profile.row_settings_state'))}</div>
     ${acc ? '' : `<section class="settings-section profile-guest">
       <p class="profile-line">${t('profile.guest_hint')}</p>
       <button type="button" class="account-submit-btn profile-action" data-profile-go="settings">${t('profile.btn_login')}</button>
@@ -7085,6 +7090,7 @@ function renderSettings() {
   container.innerHTML = `
     <div class="view-title-bar">${t('settings.title')}</div>
     ${accountHtml}
+    ${typeof DigPush !== 'undefined' ? `<div class="prof-rows push-entry" data-disc-node="set:push">${_profileRow('id="push-open" aria-haspopup="dialog"', '📳', t('push.title'), escapeHtml(DigPush.rowState()))}</div>` : ''}
     <div class="settings-section settings-section-lang">
       <div class="settings-section-label" id="lang-title">${t('settings.lang_title')}</div>
       <div class="lang-picker">
@@ -7124,6 +7130,9 @@ function renderSettings() {
   _bindLangPicker(container);
 
   _bindAccountSection(container);
+  // Notifications du téléphone (#209) : fenêtre dédiée, rien n'est demandé au navigateur avant le bouton « Activer »
+  document.getElementById('push-open')?.addEventListener('click', () => { DigPush.open(); if (typeof DigDiscover !== 'undefined') DigDiscover.visit('set:push'); });
+  if (typeof DigDiscover !== 'undefined') setTimeout(() => DigDiscover.render(), 0);
   // Valeurs précises (#81) : affichage seulement, mémorisé sur l'appareil ; le calcul ne change pas
   document.getElementById('opt-precise').addEventListener('change', e => {
     NumFmt.setPrecise(e.target.checked);
@@ -9447,6 +9456,8 @@ function init() {
   // « Quoi de neuf ? » (#102) : jamais par-dessus une autre fenêtre (anti-bot, découverte, invité, installation…)
   DigNews.hooks({ canShow: _whatsNewCanShow, go: _whatsNewGo, toast: msg => showAchievement('📰', msg) });
   _updateMinelogDot();   // pastille du Journal (#106) : événements notés depuis la dernière lecture
+  // Notifications du téléphone (#209) : aucun appel ni demande tant que le joueur n'a rien activé
+  if (typeof DigPush !== 'undefined') DigPush.init({ api: _apiFetch, account: () => _account, go: _whatsNewGo, changed: () => { if (isViewActive('settings')) renderSettings(); } });
   // Aide du joueur (#78) : bouton ? en haut à gauche et ? contextuels (fiche par-dessus le jeu).
   DigHelp.init();
   _initRarityChips();   // pastilles de rareté compactes + bulle (#39, retour du 06/12)

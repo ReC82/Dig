@@ -447,6 +447,7 @@ app.post('/api/register', limit.register, async (req, res) => {
       }
     };
     const user = beta.registerWithInvite(inviteCode, () => createUser(username, email, hash), new Date(), { referralPass, afterCreate });
+    require('./push').revokeSession(req.sessionID);   // #209 : nouveau compte dans ce navigateur
     req.session.userId      = user.id;
     req.session.authVersion = 0;
     _eggTouch(user.id, 'register');   // #168 : œuf de Noël (nouveau compte inscrit pendant la fenêtre)
@@ -482,6 +483,7 @@ app.post('/api/login', limit.login, async (req, res) => {
     if (!ok) {
       return res.status(401).json({ error: 'Nom d\'utilisateur ou mot de passe incorrect.' });
     }
+    if (req.session.userId !== row.id) require('./push').revokeSession(req.sessionID);   // #209 : changement de compte dans ce navigateur
     req.session.userId      = row.id;
     req.session.authVersion = row.auth_version ?? 0;
     _eggTouch(row.id, 'login');       // #168 : œuf de Noël (connexion authentifiée pendant la fenêtre)
@@ -542,6 +544,7 @@ app.post('/api/logout', (req, res) => {
   if (req.session.userId && playSession.isValidControllerId(controllerId)) {
     try { playSession.release(req.session.userId, controllerId); } catch (err) { console.error('[POST /api/logout] session de jeu', err.message); }
   }
+  require('./push').revokeSession(req.sessionID);   // #209 : plus aucune notification du compte sur cet appareil
   req.session.destroy(() => res.json({ ok: true }));
 });
 
@@ -2710,6 +2713,9 @@ app.get('/api/news/changes', limit.news, newsRoute('GET /api/news/changes', req 
   offset: intParam(req.query.offset, { def: 0, min: 0, max: 10000 }), limit: intParam(req.query.limit, { def: 20, min: 1, max: 50 }),
   kind: String(req.query.kind || '') || null })));
 
+// Notifications du téléphone (#209) : opt-in par appareil et par catégorie
+require('./pushRoutes').registerPushRoutes(app, { limit, requireUser, requireAdmin });
+
 // Points « nouveau » sur les fonctionnalités jamais consultées (#164) : état serveur par compte, multi-appareils.
 function discoverRoute(label, fn) {
   return (req, res) => {
@@ -3945,6 +3951,7 @@ souvenirEffects.init();          // bonus EN JEU des souvenirs : tables en ajout
 souvenirEffects.sync();          // un effet figé par souvenir d'événement public (barème v1), nouveaux mois compris
 if (process.env.NODE_ENV !== 'test') setInterval(() => { try { souvenirEffects.sync(); } catch (err) { console.error('[souvenirEffects.sync]', err); } }, 3_600_000).unref();
 require('./seasonMail').init();  // e-mails de début/fin de saison au propriétaire : file persistée, tables en ajout seul (#94)
+require('./push').init();        // notifications du téléphone (#209) : tables en ajout seul, tout éteint par défaut
 playerAdmin.init();              // liste paginée des joueurs, comptes de test et suppression contrôlée (#90)
 testRuns.init();                 // essais de test : instantanés, reset complet, restauration, audit chaîné (#75)
 rewardPoints.ensureDefaults();   // barème proposé v1 en simulation si aucun barème (#33)
@@ -3954,6 +3961,9 @@ rewardPoints.applyOwnerDecision();   // décision du 30/10/2026 : barème v1 val
 // Compagnies (#82) : palmarès figé à la clôture de chaque saison (une seule fois, jamais recalculé)
 if (process.env.NODE_ENV !== 'test') setInterval(() => { try { companies.freezeClosed(); } catch (err) { console.error('[companies.freeze]', err.message); } }, 60_000).unref();
 if (process.env.NODE_ENV !== 'test') setInterval(() => { try { pvpDuels.sweepTx(); } catch (err) { console.error('[pvp.sweep]', err.message); } }, 60_000).unref();
+
+// Notifications du téléphone (#209) : un passage par minute, comptes abonnés seulement ; aucun envoi hors production
+if (process.env.NODE_ENV !== 'test' || process.env.PUSH_TRANSPORT === 'file') require('./push').start(process.env.NODE_ENV === 'test' ? 2000 : undefined);
 
 // Rotation planifiée des saisons : une passe au démarrage puis chaque minute (#16)
 startSeasonScheduler();

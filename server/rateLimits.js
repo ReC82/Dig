@@ -18,6 +18,7 @@
  *   RATE_CREATURES_MAX   actions des Diglings (placer, charbon, caresse, éclosion, expédition) par compte / minute (défaut 60, #168)
  *   RATE_ICONS_MAX       actions de l'atelier d'icônes (génération, téléversement, application) par IP / 15 min (défaut 60, #40)
  *   RATE_INVITE_CHECK_MAX vérifications de lien d'invitation par IP / 15 min (défaut 30, #57)
+ *   RATE_PUSH_MAX        réglages des notifications du téléphone par compte / minute (défaut 40, #209) ; RATE_PUSH_TEST_MAX : essais / 10 min (défaut 5)
  *   RATE_LIMIT           « off » désactive toutes les limites (diagnostic uniquement)
  */
 
@@ -42,12 +43,12 @@ function tooManyRequests(req, res) {
 
 /**
  * Construit les trois limiteurs. Avec RATE_LIMIT=off, chaque limiteur est un middleware neutre.
- * @returns {{ login: Function, register: Function, save: Function, mail: Function, token: Function, chest: Function, social: Function, shop: Function, play: Function, icons: Function, feedback: Function, inviteCheck: Function, news: Function, tutorial: Function, village: Function, creatures: Function, rage: Function, rageTest: Function, yieldTest: Function }}
+ * @returns {{ login: Function, register: Function, save: Function, mail: Function, token: Function, chest: Function, social: Function, shop: Function, play: Function, icons: Function, feedback: Function, inviteCheck: Function, news: Function, push: Function, pushTest: Function, tutorial: Function, village: Function, creatures: Function, rage: Function, rageTest: Function, yieldTest: Function }}
  */
 function createRateLimiters(env = process.env) {
   if (String(env.RATE_LIMIT || '').toLowerCase() === 'off') {
     const pass = (_req, _res, next) => next();
-    return { login: pass, register: pass, save: pass, mail: pass, token: pass, chest: pass, social: pass, shop: pass, play: pass, icons: pass, feedback: pass, inviteCheck: pass, news: pass, tutorial: pass, profile: pass, pvp: pass, companies: pass, village: pass, creatures: pass, rage: pass, rageTest: pass, yieldTest: pass };
+    return { login: pass, register: pass, save: pass, mail: pass, token: pass, chest: pass, social: pass, shop: pass, play: pass, icons: pass, feedback: pass, inviteCheck: pass, news: pass, push: pass, pushTest: pass, tutorial: pass, profile: pass, pvp: pass, companies: pass, village: pass, creatures: pass, rage: pass, rageTest: pass, yieldTest: pass };
   }
 
   const common = {
@@ -201,6 +202,20 @@ function createRateLimiters(env = process.env) {
       ...common,
       windowMs:     MINUTE,
       limit:        intFromEnv(env, 'RATE_NEWS_MAX', 30),
+      keyGenerator: (req) => (req.session?.userId ? `u:${req.session.userId}` : `ip:${req.ip}`),
+    }),
+
+    // Notifications du téléphone (#209) : réglages et abonnement ; essai vers son propre appareil bien plus rare.
+    push: rateLimit({
+      ...common,
+      windowMs:     MINUTE,
+      limit:        intFromEnv(env, 'RATE_PUSH_MAX', 40),
+      keyGenerator: (req) => (req.session?.userId ? `u:${req.session.userId}` : `ip:${req.ip}`),
+    }),
+    pushTest: rateLimit({
+      ...common,
+      windowMs:     10 * MINUTE,
+      limit:        intFromEnv(env, 'RATE_PUSH_TEST_MAX', 5),
       keyGenerator: (req) => (req.session?.userId ? `u:${req.session.userId}` : `ip:${req.ip}`),
     }),
 

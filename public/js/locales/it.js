@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1685/1685 textes. Absents → français. */
+/* Italian (preview) : 1726/1726 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -1415,7 +1415,7 @@ I18n.registerLocale("it", {
   "rewards_title": "Badge e stagione",
   "row_linked": "Account collegati",
   "row_privacy_state": "Cosa vedono gli altri di te",
-  "row_settings_state": "Account, password, lingua, suoni",
+  "row_settings_state": "Account, notifiche, lingua, suoni",
   "season_title": "Stagione",
   "stat_active_days": "Giorni attivi",
   "stat_blocks": "Blocchi distrutti",
@@ -1450,6 +1450,49 @@ I18n.registerLocale("it", {
   "tag": "Promozione DIG!",
   "text": "Tutte le offerte di gemme sono nel negozio.",
   "title": "Ti servono gemme?"
+ },
+ "push": {
+  "btn_on": "Attiva su questo dispositivo",
+  "btn_test": "Invia una prova",
+  "cat_craft": "Anche lingotti e chiavi",
+  "cat_egg": "Uovo pronto a schiudersi",
+  "cat_incubation": "Incubazione ferma (calore o carezza)",
+  "cat_return": "Spedizione rientrata, coltura matura",
+  "cat_weekly": "Novità della settimana",
+  "cat_works": "Lavori terminati",
+  "close": "Chiudi",
+  "denied": "Il tuo browser blocca le notifiche di DIG!. Per riattivarle, apri le impostazioni del sito (o dell'app) sul telefono, poi Notifiche.",
+  "devices": "Dispositivi attivi",
+  "err": "Non ha funzionato. Riprova tra un attimo.",
+  "err_load": "Impostazioni non disponibili al momento.",
+  "guest": "Accedi per ricevere le notifiche.",
+  "intro": "Ricevi un avviso anche a gioco chiuso. Scegli tu quali e li fermi quando vuoi.",
+  "ios": "Su iPhone e iPad, aggiungi prima DIG! alla schermata Home, poi aprilo dalla sua icona.",
+  "ios_btn": "Mostrami come",
+  "loading": "Caricamento…",
+  "master": "Ricevi le notifiche",
+  "none": "Spunta almeno una riga per ricevere qualcosa.",
+  "not_granted": "Autorizzazione non concessa: non è cambiato nulla.",
+  "on": "Attive su questo dispositivo",
+  "paused": "Le notifiche del telefono sono in pausa per ora.",
+  "pick": "Avvisami per",
+  "quiet": "Ore di silenzio",
+  "quiet_from": "Inizio delle ore di silenzio",
+  "quiet_to": "Fine delle ore di silenzio",
+  "remove": "Rimuovi",
+  "remove_aria": "Rimuovi {name}",
+  "row_denied": "Bloccate dal browser",
+  "row_no": "Non disponibili in questo browser",
+  "row_off": "Disattivate su questo dispositivo",
+  "row_on": "Attive su questo dispositivo",
+  "test_sent": "Prova inviata: arriva tra qualche istante.",
+  "test_wait": "Troppe prove: riprova tra qualche minuto.",
+  "this": "(questo dispositivo)",
+  "title": "Notifiche del telefono",
+  "two_sites": "Se lo stesso dispositivo compare con due indirizzi, tienine uno solo per non ricevere tutto due volte.",
+  "tz": "ora di Bruxelles",
+  "unsupported": "Questo browser non consente le notifiche. La campanella nel gioco continua a funzionare.",
+  "weekly_when": "Una volta a settimana: {day}, ore {h}"
  },
  "quest": {
   "break10": {

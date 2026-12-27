@@ -3653,6 +3653,23 @@
       <p id="disc-msg" class="hidden"></p>
     </details>
 
+    <!-- Notifications du téléphone (#209) : sous-section d'Actualités, pas de nouveau menu (#162) -->
+    <details class="overview-card" id="push-card">
+      <summary>📱 Notifications du téléphone (interrupteurs, résumé hebdomadaire, volumes)</summary>
+      <p class="muted" style="font-size:0.8rem">Envoyées seulement aux joueurs qui ont activé leur appareil <strong>et</strong> coché la catégorie. Couper l'interrupteur arrête tout de suite les envois ; à la reprise, rien de ce qui s'est passé entre-temps n'est envoyé. Volumes des 14 derniers jours, sans adresse ni nom de joueur.</p>
+      <p id="push-state" class="muted" style="font-size:0.8rem"></p>
+      <label style="display:flex;align-items:center;gap:8px;margin:8px 0"><input type="checkbox" id="push-enabled" style="width:auto"> <span>Notifications du téléphone activées</span></label>
+      <div style="overflow-x:auto"><table><thead><tr><th>Active</th><th>Catégorie</th><th>Comptes</th><th>Événements</th><th>Reçues par le service</th><th>Nouveaux essais</th><th>Échecs</th><th>Appareils retirés</th><th>Annulés / périmés</th></tr></thead><tbody id="push-rows"></tbody></table></div>
+      <div class="form-grid">
+        <label>Jour du résumé <select id="push-weekly-day"><option value="1">Lundi</option><option value="2">Mardi</option><option value="3">Mercredi</option><option value="4">Jeudi</option><option value="5">Vendredi</option><option value="6">Samedi</option><option value="7">Dimanche</option></select></label>
+        <label>Heure (Bruxelles) <input type="number" id="push-weekly-hour" min="0" max="23" step="1"></label>
+        <label>Délai entre deux envois (min) <input type="number" id="push-gap" min="0" max="240" step="1"></label>
+        <label>Maximum par compte et par jour <input type="number" id="push-max" min="1" max="100" step="1"></label>
+      </div>
+      <div class="form-actions"><button class="btn" id="btn-push-save" type="button">Enregistrer</button></div>
+      <p id="push-msg" class="hidden"></p>
+    </details>
+
     <details class="overview-card">
       <summary>Journal des actualités (40 dernières actions)</summary>
       <div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Annonce</th><th>Action</th><th>Détails</th></tr></thead><tbody id="news-log"></tbody></table></div>
