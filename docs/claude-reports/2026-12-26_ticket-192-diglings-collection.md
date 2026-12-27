@@ -88,3 +88,27 @@ Rien pour #192 ni #187, hors ta recette.
 - supprimé : dossier de session /tmp/dig-session-192-UYuYZb (13.1 Mo)
 - supprimé : worktree de release /home/ubuntu/dig-worktrees/release-7f2f6fc (278.4 Mo)
 - supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-192 (278.8 Mo)
+
+---
+
+## Mise à jour du 27/12/2026 — #187 relu par une nouvelle session
+**EN LIGNE — BÊTA RÉELLE (tous)**, version servie `9fb984b` (contient `7f2f6fc`). Déjà livré : Reliques dans Amélios →
+Cette session : contrôle seulement, **aucun changement de code ni déploiement**.
+
+Le superviseur a relancé #187 parce que sa fiche était vide : la livraison du 26/12 avait été enregistrée sous #192 seulement.
+L'écran de minage et l'en-tête ayant changé depuis (#194, #195), le parcours a été rejoué.
+
+- **Parcours Chromium** sur develop `1cce042` (code identique à la version servie, un rapport en plus) : **57/57**, en 320, 390 et
+  PC, FR/EN/NL/ES : onglet, déblocage d'une relique, aide, retours, ancien lien Collection → Reliques, pastille sur Amélios seulement.
+- **Tests locaux complets** : non relancés, aucun code modifié. **GitHub Actions** sur `9fb984b` : success
+  (main https://github.com/ReC82/Dig/actions/runs/52036480367, develop https://github.com/ReC82/Dig/actions/runs/52036236762).
+- **Recette UX** : capture Reliques en 390 relue, écran lisible et actions visibles. Les reliques gardent leurs emojis d'origine
+  (hors périmètre de ce déplacement). Téléphone réel non testé.
+- **API IA** : aucun appel. **Changelog et Bientôt** : rien à ajouter, l'entrée `2026-12-26-reliques-dans-amelios` existe.
+- **Décision** : aucune.
+
+**Essai restant (1 min)** : recharger → Amélios → Reliques → ouvrir une relique, l'améliorer si possible → Retour (Améliorations)
+→ Retour (mine).
+
+**Nettoyage fin de ticket #187** : 1 élément(s) supprimé(s) (5.8 Mo) · libre 22.49 Go → 22.49 Go · conservés 0 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-187-yn80LZ (5.8 Mo)
