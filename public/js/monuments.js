@@ -13,6 +13,14 @@ const DigMonuments = (() => {
 
   const TXT = {
     fr: {
+      vt_site: 'Chantiers', vt_mine: 'Mes monuments', tabs_aria: 'Monuments',
+      p_parts: '{d} / {t} parts', p_today: 'Participation aujourd\'hui : {n}/{t}', p_tomorrow: 'Reviens demain pour la suivante.', p_recipe: 'Ta prochaine participation', p_have: '{h} / {n}',
+      p_mine: 'Tes parts : {k} → {b} {m} par bloc', p_none: 'Une participation = 1 part. Ton bonus grandit avec tes parts.', p_after: 'Avec ce lot : {b} {m} par bloc', p_go: 'Participer', p_ask: 'Donner {l} ? Le lot est donné en entier et ne revient pas.', p_ok: 'Donner ce lot',
+      p_thanks: 'Merci ! 1 part ajoutée au chantier.', p_done: 'Monument achevé ! Ton exemplaire t\'attend dans « Mes monuments ».', p_brought: 'Matériaux apportés', p_tiers: 'Recettes par participation', p_tier: '{n}ᵉ', p_tier1: '1ʳᵉ', p_tier_last: '{n}ᵉ et suivantes',
+      p_rules: 'La recette dépend du nombre de lots que tu as déjà donnés ici, et reste la même pour tout le monde. À la fin du chantier, chaque part compte pour ton bonus de récolte, 0,01 au minimum. Pose ton monument dans ton village pour l\'activer.',
+      p_rules_bonus: 'Le bonus s\'ajoute seulement quand tu casses toi-même un bloc à la pioche. Les centièmes s\'accumulent dans ton inventaire jusqu\'à former un matériau entier.', p_contrib: '{k} part(s)',
+      e_daily_done: 'Tu as déjà participé aujourd\'hui : reviens demain.', e_stale_rank: 'Ta participation a changé : vérifie la recette.', p_net: 'Réseau indisponible : réessaie, ton lot ne sera pas compté deux fois.',
+      my_empty: 'Participe à un chantier : une fois terminé, tu reçois ton monument ici.', my_place: 'Placer', my_see: 'Voir', my_on: 'Posé · bonus actif', my_off: 'À placer · bonus en pause', my_bonus: '{b} {m} par bloc cassé à la main', my_noroom: 'Construis d\'abord ta maison pour le placer.', per_block: '{b} / bloc',
       sell: 'Vendre', sell_title: 'Vendre {m}', unit_price: 'Prix unitaire', sell_total: 'Total', sell_after: 'Après la vente : il te restera {s}.',
       sell_confirm: 'Confirmer la vente', sell_ok: 'Vendu : {q} × {m} pour {c} pièces.', sell_ok_test: 'Vente de TEST : {q} × {m} (aurait rapporté {c} pièces, rien n\'est crédité).',
       sell_intro: 'Tu peux vendre au jeu les matériaux dont tu n\'as pas besoin, contre des pièces. Rien n\'est vendu sans ta confirmation. Pense aux monuments avant de vendre !',
@@ -46,6 +54,14 @@ const DigMonuments = (() => {
       e_net: 'Réseau indisponible : réessaie, ton don ne sera pas compté deux fois.', loading: 'Chargement…', load_err: 'Impossible de charger les monuments.',
     },
     en: {
+      vt_site: 'Building sites', vt_mine: 'My monuments', tabs_aria: 'Monuments',
+      p_parts: '{d} / {t} shares', p_today: 'Contribution today: {n}/{t}', p_tomorrow: 'Come back tomorrow for the next one.', p_recipe: 'Your next contribution', p_have: '{h} / {n}',
+      p_mine: 'Your shares: {k} → {b} {m} per block', p_none: 'One contribution = 1 share. Your bonus grows with your shares.', p_after: 'With this batch: {b} {m} per block', p_go: 'Contribute', p_ask: 'Give {l}? The whole batch is given and cannot be returned.', p_ok: 'Give this batch',
+      p_thanks: 'Thank you! 1 share added to the site.', p_done: 'Monument complete! Your copy is waiting in “My monuments”.', p_brought: 'Materials brought', p_tiers: 'Recipes by contribution', p_tier: 'No. {n}', p_tier1: 'No. 1', p_tier_last: 'No. {n} and later',
+      p_rules: 'The recipe depends on how many batches you have already given here, and is the same for everyone. When the site is finished, every share counts towards your harvest bonus, 0.01 at least. Place your monument in your village to activate it.',
+      p_rules_bonus: 'The bonus is added only when you break a block yourself with the pickaxe. Hundredths add up in your inventory until they make a whole material.', p_contrib: '{k} share(s)',
+      e_daily_done: 'You already contributed today: come back tomorrow.', e_stale_rank: 'Your contribution changed: check the recipe.', p_net: 'Network unavailable: try again, your batch will not be counted twice.',
+      my_empty: 'Contribute to a site: once it is finished, you receive your monument here.', my_place: 'Place', my_see: 'View', my_on: 'Placed · bonus active', my_off: 'To place · bonus paused', my_bonus: '{b} {m} per block broken by hand', my_noroom: 'Build your house first to place it.', per_block: '{b} / block',
       sell: 'Sell', sell_title: 'Sell {m}', unit_price: 'Unit price', sell_total: 'Total', sell_after: 'After the sale you\'ll have {s} left.',
       sell_confirm: 'Confirm sale', sell_ok: 'Sold: {q} × {m} for {c} coins.', sell_ok_test: 'TEST sale: {q} × {m} (would have earned {c} coins, nothing is credited).',
       sell_intro: 'You can sell materials you don\'t need to the game for coins. Nothing is sold without your confirmation. Think of the monuments before selling!',
@@ -79,6 +95,14 @@ const DigMonuments = (() => {
       e_net: 'Network unavailable: try again, your donation won\'t be counted twice.', loading: 'Loading…', load_err: 'Couldn\'t load the monuments.',
     },
     nl: {
+      vt_site: 'Bouwplaatsen', vt_mine: 'Mijn monumenten', tabs_aria: 'Monumenten',
+      p_parts: '{d} / {t} delen', p_today: 'Bijdrage vandaag: {n}/{t}', p_tomorrow: 'Kom morgen terug voor de volgende.', p_recipe: 'Je volgende bijdrage', p_have: '{h} / {n}',
+      p_mine: 'Jouw delen: {k} → {b} {m} per blok', p_none: 'Eén bijdrage = 1 deel. Je bonus groeit met je delen.', p_after: 'Met dit pakket: {b} {m} per blok', p_go: 'Bijdragen', p_ask: '{l} geven? Je geeft het hele pakket en krijgt het niet terug.', p_ok: 'Dit pakket geven',
+      p_thanks: 'Bedankt! 1 deel toegevoegd aan de bouwplaats.', p_done: 'Monument af! Jouw exemplaar wacht in “Mijn monumenten”.', p_brought: 'Gebrachte materialen', p_tiers: 'Recepten per bijdrage', p_tier: '{n}e', p_tier1: '1e', p_tier_last: '{n}e en later',
+      p_rules: 'Het recept hangt af van hoeveel pakketten je hier al hebt gegeven en is voor iedereen gelijk. Als de bouw klaar is, telt elk deel mee voor je oogstbonus, minstens 0,01. Zet je monument in je dorp om hem te activeren.',
+      p_rules_bonus: 'De bonus komt er alleen bij als je zelf een blok breekt met je houweel. Honderdsten tellen op in je inventaris tot ze een heel materiaal vormen.', p_contrib: '{k} deel/delen',
+      e_daily_done: 'Je hebt vandaag al bijgedragen: kom morgen terug.', e_stale_rank: 'Je bijdrage is veranderd: controleer het recept.', p_net: 'Geen netwerk: probeer opnieuw, je pakket wordt niet dubbel geteld.',
+      my_empty: 'Draag bij aan een bouwplaats: als die klaar is, krijg je hier je monument.', my_place: 'Plaatsen', my_see: 'Bekijken', my_on: 'Geplaatst · bonus actief', my_off: 'Te plaatsen · bonus gepauzeerd', my_bonus: '{b} {m} per blok dat je met de hand breekt', my_noroom: 'Bouw eerst je huis om het te plaatsen.', per_block: '{b} / blok',
       sell: 'Verkopen', sell_title: '{m} verkopen', unit_price: 'Prijs per stuk', sell_total: 'Totaal', sell_after: 'Na de verkoop heb je nog {s}.',
       sell_confirm: 'Verkoop bevestigen', sell_ok: 'Verkocht: {q} × {m} voor {c} munten.', sell_ok_test: 'TEST-verkoop: {q} × {m} (zou {c} munten opbrengen, er wordt niets bijgeschreven).',
       sell_intro: 'Je kunt materialen die je niet nodig hebt aan het spel verkopen voor munten. Niets wordt verkocht zonder jouw bevestiging. Denk aan de monumenten voor je verkoopt!',
@@ -112,6 +136,14 @@ const DigMonuments = (() => {
       e_net: 'Netwerk niet beschikbaar: probeer opnieuw, je gift telt niet dubbel.', loading: 'Laden…', load_err: 'De monumenten konden niet worden geladen.',
     },
     es: {
+      vt_site: 'Obras', vt_mine: 'Mis monumentos', tabs_aria: 'Monumentos',
+      p_parts: '{d} / {t} partes', p_today: 'Participación de hoy: {n}/{t}', p_tomorrow: 'Vuelve mañana para la siguiente.', p_recipe: 'Tu próxima participación', p_have: '{h} / {n}',
+      p_mine: 'Tus partes: {k} → {b} {m} por bloque', p_none: 'Una participación = 1 parte. Tu bono crece con tus partes.', p_after: 'Con este lote: {b} {m} por bloque', p_go: 'Participar', p_ask: '¿Dar {l}? El lote se da entero y no se devuelve.', p_ok: 'Dar este lote',
+      p_thanks: '¡Gracias! 1 parte añadida a la obra.', p_done: '¡Monumento terminado! Tu ejemplar te espera en «Mis monumentos».', p_brought: 'Materiales aportados', p_tiers: 'Recetas por participación', p_tier: '{n}.ª', p_tier1: '1.ª', p_tier_last: '{n}.ª y siguientes',
+      p_rules: 'La receta depende de cuántos lotes has dado ya aquí y es igual para todos. Al terminar la obra, cada parte cuenta para tu bono de cosecha, 0,01 como mínimo. Coloca tu monumento en tu aldea para activarlo.',
+      p_rules_bonus: 'El bono se añade solo cuando rompes tú mismo un bloque con el pico. Las centésimas se acumulan en tu inventario hasta formar un material entero.', p_contrib: '{k} parte(s)',
+      e_daily_done: 'Ya has participado hoy: vuelve mañana.', e_stale_rank: 'Tu participación ha cambiado: revisa la receta.', p_net: 'Sin red: inténtalo de nuevo, tu lote no se contará dos veces.',
+      my_empty: 'Participa en una obra: cuando termine, recibirás aquí tu monumento.', my_place: 'Colocar', my_see: 'Ver', my_on: 'Colocado · bono activo', my_off: 'Por colocar · bono en pausa', my_bonus: '{b} {m} por bloque roto a mano', my_noroom: 'Construye primero tu casa para colocarlo.', per_block: '{b} / bloque',
       sell: 'Vender', sell_title: 'Vender {m}', unit_price: 'Precio por unidad', sell_total: 'Total', sell_after: 'Tras la venta te quedarán {s}.',
       sell_confirm: 'Confirmar la venta', sell_ok: 'Vendido: {q} × {m} por {c} monedas.', sell_ok_test: 'Venta de PRUEBA: {q} × {m} (habría dado {c} monedas, no se acredita nada).',
       sell_intro: 'Puedes vender al juego los materiales que no necesitas a cambio de monedas. Nada se vende sin tu confirmación. ¡Piensa en los monumentos antes de vender!',
@@ -204,22 +236,29 @@ const DigMonuments = (() => {
 
   // Œufs fossilisés (#135) : un onglet de plus, seulement si le serveur l'ouvre à ce compte. Les Diglings ont leur propre
   // onglet de Collection depuis #192 (main.js → _setCollectionTab('creatures')).
+  // #210 : page « Monuments » du village (vil = { place, locate, house }) ; dans Collection, seulement si le village est fermé à ce compte.
+  let vil = null, _celebrate = null;
+  const VTABS = ['mon', 'mine', 'gal'];
+  const _villageOpen = () => { try { return typeof DigVillage !== 'undefined' && DigVillage.isAllowed(); } catch (_) { return false; } };
+  /** Centièmes → « +0,08 ». */
+  const cents = c => `+${(c / 100).toLocaleString(_lang(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const _cr = () => (typeof DigCreatures !== 'undefined' && DigCreatures.available() ? DigCreatures : null);
   function _tabList() {
+    if (vil) return data && data.monumentsEnabled ? [['mon', tr('vt_site')], ['mine', tr('vt_mine')], ['gal', tr('tab_gal').replace(/^\P{L}+/u, '')]] : [];
     const list = [['inv', tr('tab_inv')]];
-    if (data && data.monumentsEnabled) list.push(['mon', tr('tab_mon')], ['gal', tr('tab_gal')]);
+    if (data && data.monumentsEnabled && !_villageOpen()) list.push(['mon', tr('tab_mon')], ['gal', tr('tab_gal')]);
     if (_cr()) list.push(['egg', _cr().tr('tab_special')]);
     return list;
   }
   function _tabs() {
     const nav = el('div', 'mon-tabs');
-    nav.setAttribute('role', 'tablist');
+    nav.setAttribute('role', 'tablist'); if (vil) nav.setAttribute('aria-label', tr('tabs_aria'));
     for (const [k, label] of _tabList()) {
       const b = el('button', 'mon-tab', label);
       b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(tab === k));
-      b.dataset.discNode = `inv:${k}`;   // point « nouveau » (#164)
+      if (!vil) b.dataset.discNode = `inv:${k}`;   // point « nouveau » (#164)
       if (k === 'egg') b.dataset.uiLead = 'objets_speciaux';   // œuf mystère de l'atelier (#167), repli 🥚
-      b.addEventListener('click', () => { tab = k; pending = null; detail = null; _scrollMem = null; if (_cr()) _cr().clearFlash(); _draw(); });
+      b.addEventListener('click', () => { tab = k; pending = null; detail = null; _scrollMem = null; _syncBack(); if (_cr()) _cr().clearFlash(); _draw(); });
       nav.appendChild(b);
       if (tab === k && typeof requestAnimationFrame === 'function') requestAnimationFrame(() => { if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = Math.max(0, b.offsetLeft - nav.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2); });   // #163 : onglet actif visible
     }
@@ -282,7 +321,9 @@ const DigMonuments = (() => {
       ul.textContent = '';
       for (const s of rows) {
         const li = el('li', `inv-row has-rar rar-${RANK[s.rarity] == null ? 'commun' : s.rarity}`);
-        li.append(_ico(s.item, s.icon), el('span', 'inv-name', _matName(s.item)), el('span', 'inv-rar', _rarLabel(s.rarity)), el('span', 'inv-qty', num(s.qty)));
+        li.append(_ico(s.item, s.icon), el('span', 'inv-name', _matName(s.item)), el('span', 'inv-rar', _rarLabel(s.rarity)), el('span', 'inv-qty', _qtyTxt(s)));
+        const hb = data.harvest && data.harvest[s.item];   // #210 : bonus de récolte actif sur ce matériau
+        if (hb > 0) li.querySelector('.inv-name').appendChild(el('span', 'inv-harvest', tr('per_block', { b: cents(hb) })));
         // Ressource hors mine (bois #158, givre #168) : jamais vendable → pas de bouton « Vendre » grisé trompeur
         if (sale && !s.source) {
           const price = _price(s.item);
@@ -304,6 +345,8 @@ const DigMonuments = (() => {
     return box;
   }
   let _drawList = () => {};
+  /** Quantité ; les centièmes de bonus en attente (#210) sont montrés, jamais arrondis. */
+  const _qtyTxt = s => (s.rest > 0 ? (s.qty + s.rest / 100).toLocaleString(_lang(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : num(s.qty));
 
   /** Temps restant jusqu'à la remise à zéro du plafond du jour (« 3 h 20 min » / « 12 min »). */
   function _until(iso) {
@@ -426,12 +469,12 @@ const DigMonuments = (() => {
     return tr('ends_on', { d: shortDay(_lastDay(m)) });
   }
 
-  function _bar(p) {
+  function _bar(p, label) {
     const wrap = el('div', 'mon-bar');
     wrap.setAttribute('role', 'progressbar'); wrap.setAttribute('aria-valuemin', '0'); wrap.setAttribute('aria-valuemax', '100');
     wrap.setAttribute('aria-valuenow', String(Math.floor(p.percent)));
     const fill = el('span', 'mon-bar-fill'); fill.style.width = `${Math.min(100, p.percent)}%`;
-    wrap.append(fill, el('span', 'mon-bar-txt', tr('progress', { p: p.percent.toLocaleString(_lang()) })));
+    wrap.append(fill, el('span', 'mon-bar-txt', label || tr('progress', { p: p.percent.toLocaleString(_lang()) })));
     return wrap;
   }
 
@@ -518,7 +561,7 @@ const DigMonuments = (() => {
       const info = el('span', 'mon-tile-info');
       info.appendChild(el('strong', 'mon-tile-name', loc(m.names)));
       const row = el('span', 'mon-tile-row');
-      row.append(el('span', 'mon-tile-pct', `${Math.floor(m.progress.percent)} %`), el('span', `mon-tile-due mon-ph-${m.phase}`, _due(m)));
+      row.append(el('span', 'mon-tile-pct', m.parts ? `${num(m.progress.done)}/${num(m.progress.need)}` : `${Math.floor(m.progress.percent)} %`), el('span', `mon-tile-due mon-ph-${m.phase}`, _due(m)));
       info.appendChild(row);
       const bar = el('span', 'mon-tile-bar'); const fill = el('span', 'mon-tile-fill'); fill.style.width = `${Math.min(100, m.progress.percent)}%`; bar.appendChild(fill);
       info.appendChild(bar);
@@ -543,14 +586,14 @@ const DigMonuments = (() => {
   function _openDetail(id) {
     const sc = _scroller();
     _scrollMem = { el: sc, top: sc.scrollTop, tab };
-    detail = id; pending = null;
+    detail = id; pending = null; _syncBack();
     _draw();
     try { host.scrollIntoView({ block: 'start' }); } catch (_) {}
     const back = host.querySelector('.mon-back'); if (back) back.focus({ preventScroll: true });
   }
   function _closeDetail() {
     const mem = _scrollMem; const id = detail;
-    detail = null; pending = null; _scrollMem = null;
+    detail = null; pending = null; _scrollMem = null; _syncBack();
     _draw();
     if (mem && mem.el) mem.el.scrollTop = mem.top;
     const t = host && host.querySelector(`.mon-tile[data-mid="${id}"]`); if (t) t.focus({ preventScroll: true });
@@ -599,7 +642,7 @@ const DigMonuments = (() => {
     const box = el('article', `mon-detail mon-${m.phase}`);
     const back = el('button', 'mon-back', tr(m.phase === 'completed' && tab === 'gal' ? 'back_gal' : 'back')); back.type = 'button'; back.dataset.navBack = '';
     back.addEventListener('click', _closeDetail);
-    box.appendChild(back);
+    if (!vil) box.appendChild(back);   // #210 : dans le village, le retour de l'en-tête remonte déjà d'un niveau
     const fig = el('figure', 'mon-fig');
     fig.appendChild(_visual(m, true));
     if (m.stage) fig.appendChild(el('figcaption', 'mon-stage-cap', m.phase === 'completed' ? tr('stage_done') : tr('stage', { p: m.stage.at })));
@@ -607,7 +650,9 @@ const DigMonuments = (() => {
     const t = el('div', 'mon-dtitle');
     t.append(el('h3', 'mon-dname', loc(m.names)), el('span', `mon-phase mon-ph-${m.phase}`, `${tr(`ph_${m.phase}`)} · ${_due(m)}`));
     box.appendChild(t);
-    box.appendChild(_bar(m.progress));
+    if (_celebrate === m.id) { fig.classList.add('is-cheer'); _celebrate = null; }
+    box.appendChild(_bar(m.progress, m.parts && tr('p_parts', { d: num(m.progress.done), t: num(m.progress.need) })));
+    if (m.parts) { _partsDetail(box, m); return box; }
     if (m.nextStageAt != null && m.phase === 'open') box.appendChild(el('p', 'mon-note muted mon-next', tr('next_stage', { p: m.nextStageAt })));
     if (m.mine) box.appendChild(el('p', 'mon-note mon-mine', tr('my_share', { u: num(m.mine.units), s: m.mine.share.toLocaleString(_lang()), r: m.mine.rank })));
     const ul = el('ul', 'mon-lines'); ul.setAttribute('aria-label', tr('mats'));
@@ -632,6 +677,109 @@ const DigMonuments = (() => {
     return box;
   }
 
+  const _list = recipe => Object.entries(recipe).map(([id, q]) => `${num(q)} ${_matName(id)}`).join(' + ');
+  /** #210 : fiche d'un monument à participations — quota, recette du rang, effet du lot, puis confirmation. */
+  function _partsDetail(box, m) {
+    const p = m.parts, nx = p.next, mat = _matName(p.item);
+    if (p.parts || m.phase === 'open') box.appendChild(el('p', p.parts ? 'mon-note mon-mine' : 'mon-note muted', p.parts ? tr('p_mine', { k: num(p.parts), b: cents(p.reward ? p.reward.cents : p.cents), m: mat }) : tr('p_none')));
+    if (nx) {
+      const card = el('section', 'mon-part'); card.setAttribute('aria-label', tr('p_recipe'));
+      const today = el('p', `mon-today${nx.wait ? ' is-done' : ''}`, tr('p_today', { n: p.today, t: p.dailyMax }));
+      card.appendChild(today);
+      const ul = el('ul', 'mon-need-list'); ul.setAttribute('aria-label', tr('p_recipe'));
+      for (const [id, q] of Object.entries(nx.recipe)) {
+        const have = _stock(id), li = el('li', `mon-need-it${have >= q ? ' is-ok' : ' is-low'}`);
+        li.append(_ico(id), el('span', 'mon-name', _matName(id)), el('span', 'mon-need', `${tr('p_have', { h: num(have), n: num(q) })} ${have >= q ? '✓' : '✕'}`));
+        if (have < q && !nx.wait && typeof DigMatShop !== 'undefined') {
+          const buy = DigMatShop.shortcut(id, q - have, 'monuments');
+          if (buy) { buy.title = buy.textContent; buy.setAttribute('aria-label', buy.textContent); buy.textContent = '🛒'; buy.classList.add('mon-buy'); li.appendChild(buy); }
+        }
+        ul.appendChild(li);
+      }
+      card.appendChild(ul);
+      card.appendChild(el('p', 'mon-note mon-after', tr('p_after', { b: cents(nx.cents), m: mat })));
+      const asking = pending && pending.mid === m.id && pending.part;
+      if (nx.wait) card.appendChild(el('p', 'mon-note muted', tr('p_tomorrow')));
+      else if (asking) {
+        const f = el('div', 'mon-form'); f.setAttribute('role', 'group'); f.setAttribute('aria-label', tr('p_go'));
+        f.appendChild(el('p', 'mon-note', tr('p_ask', { l: _list(nx.recipe) })));
+        const row = el('div', 'mon-actions'), ok = el('button', 'btn btn-primary mon-confirm', pending.busy ? tr('sending') : tr('p_ok')), no = el('button', 'btn mon-cancel', tr('cancel'));
+        ok.type = no.type = 'button'; ok.disabled = no.disabled = !!pending.busy; no.dataset.navBack = '';
+        ok.addEventListener('click', () => _sendPart(m));
+        no.addEventListener('click', () => { pending = null; _syncBack(); _draw(); });
+        row.append(ok, no); f.appendChild(row); card.appendChild(f);
+      } else {
+        const go = el('button', 'btn btn-primary mon-part-go', tr('p_go')); go.type = 'button'; go.disabled = !nx.afford;
+        go.addEventListener('click', () => { pending = { mid: m.id, part: true, requestId: _reqId(), rank: nx.rank, version: nx.version }; _syncBack(); _draw(); const b = host.querySelector('.mon-confirm'); if (b) b.focus(); });
+        card.appendChild(go);
+      }
+      if (_partMsg) { const e = el('p', 'mon-msg is-err', _partMsg); e.setAttribute('role', 'alert'); card.appendChild(e); }
+      box.appendChild(card);
+    }
+    if (p.reward && vil) box.appendChild(_mineCard((data.myMonuments || []).find(r => r.monumentId === m.id)));
+    const acc = (title, ...nodes) => { const d = el('details', 'mon-acc'); d.append(el('summary', null, title), ...nodes); box.appendChild(d); };
+    const brought = Object.entries(m.brought || {}).filter(([, q]) => q > 0);
+    if (brought.length) {
+      const ul = el('ul', 'mon-brought');
+      for (const [id, q] of brought) { const li = el('li'); li.append(_ico(id), el('span', 'mon-name', _matName(id)), el('strong', null, num(q))); ul.appendChild(li); }
+      acc(tr('p_brought'), ul);
+    }
+    if (m.contributors.length) {
+      const ol = el('ol', 'mon-contrib');
+      for (const c of m.contributors) ol.appendChild(el('li', c.me ? 'mon-me' : null, `${c.username}${c.me ? ` (${tr('you')})` : ''} · ${tr('p_contrib', { k: num(c.units) })}`));
+      acc(tr('contributors', { n: m.contributorCount }), ol);
+    }
+    const tiers = el('ul', 'mon-tiers');
+    p.tiers.forEach((t, i) => { const n = i + 1, li = el('li', nx && Math.min(nx.rank, p.tiers.length) === n ? 'mon-me' : null); li.append(el('strong', null, n === p.tiers.length ? tr('p_tier_last', { n }) : n === 1 ? tr('p_tier1') : tr('p_tier', { n })), el('span', null, _list(t))); tiers.appendChild(li); });
+    acc(tr('rules'), ...(loc(m.descriptions) ? [el('p', 'mon-note', loc(m.descriptions))] : []), el('p', 'mon-note', tr('p_rules')), el('p', 'mon-note', tr('p_rules_bonus')), el('p', 'mon-note', tr('p_tiers')), tiers);
+  }
+  let _partMsg = null;
+  async function _sendPart(m) {
+    const p = pending;
+    if (!p || p.busy) return;
+    p.busy = true; _partMsg = null; _draw();
+    let r = { ok: false, status: 0, data: null };
+    try { r = await api('POST', `/api/monuments/${m.id}/participate`, { requestId: p.requestId, rank: p.rank, version: p.version }); } catch (_) {}
+    if (r.ok) {
+      pending = null; _partMsg = null; _celebrate = m.id; _syncBack();
+      await load();
+      _flash(tr(r.data && r.data.completed ? 'p_done' : 'p_thanks'));
+      if (vil && vil.changed) vil.changed();
+      return;
+    }
+    p.busy = false;
+    const code = r.data && r.data.code;
+    _partMsg = !r.status ? tr('p_net') : (TXT.fr[`e_${code}`] ? tr(`e_${code}`) : tr('err'));
+    if (r.status) { pending = null; _syncBack(); await load(); } else _draw();   // coupure : même clé au prochain essai
+  }
+
+  /** Monument personnel : visuel, bonus exact, état, puis Placer ou Voir. */
+  function _mineCard(r) {
+    const card = el('article', `mon-own${r && r.buildingId ? ' is-on' : ''}`);
+    if (!r) return card;
+    const v = el('div', 'mon-own-vis');
+    if (r.image) { const im = el('img'); im.alt = ''; im.src = r.image.thumb; im.addEventListener('error', () => { v.textContent = r.icon; }, { once: true }); v.appendChild(im); } else v.textContent = r.icon;
+    const mid = el('div', 'mon-own-mid');
+    mid.append(el('strong', null, loc(r.names)), el('span', null, tr('my_bonus', { b: cents(r.cents), m: _matName(r.item) })), el('span', 'mon-own-st', tr(r.buildingId ? 'my_on' : 'my_off')));
+    card.append(v, mid);
+    if (vil && (r.buildingId || vil.house())) {
+      const b = el('button', r.buildingId ? 'btn' : 'btn btn-primary', tr(r.buildingId ? 'my_see' : 'my_place')); b.type = 'button';
+      b.addEventListener('click', () => (r.buildingId ? vil.locate(r.buildingId) : vil.place(r)));
+      card.appendChild(b);
+    } else mid.appendChild(el('span', 'muted', tr('my_noroom')));
+    return card;
+  }
+  function _mineList() {
+    const box = el('div', 'mon-pane'), l = data.myMonuments || [];
+    if (!l.length) box.appendChild(el('p', 'mon-note muted', tr('my_empty')));
+    for (const r of l) box.appendChild(_mineCard(r));
+    return box;
+  }
+  function _syncBack() { _partMsg = null; if (vil && typeof DigBack !== 'undefined') DigBack.sync(); }
+  /** Retour du téléphone dans la page du village : niveaux ouverts, puis un de moins. */
+  const depth = () => (vil ? (detail != null ? 1 : 0) + (pending ? 1 : 0) : 0);
+  function up() { if (pending) { if (pending.busy) return true; pending = null; _syncBack(); _draw(); return true; } if (detail != null) { _closeDetail(); return true; } return false; }
+
   function _gallery() {
     const box = el('div', 'mon-pane');
     const done = data.monuments.filter(m => m.phase === 'completed');
@@ -649,12 +797,14 @@ const DigMonuments = (() => {
     if (data.sandbox && !host.closest('.previews-feature')) host.appendChild(el('p', 'previews-badge', tr('sandbox')));
     else if (!data.sandbox && data.monumentsSandbox && tab !== 'inv') host.appendChild(el('p', 'previews-badge', tr('mon_sandbox')));
     const tabs = _tabList();
-    if (!tabs.some(([k]) => k === tab)) tab = 'inv';
-    if (tabs.length > 1) host.appendChild(_tabs());
-    if (_flashMsg) host.appendChild(el('p', 'mon-msg', _flashMsg));
+    if (vil && !tabs.length) { host.appendChild(el('p', 'mon-note muted', tr('mon_empty'))); return; }
+    if (!tabs.some(([k]) => k === tab)) tab = tabs[0][0];
+    if (tabs.length > 1 && !(vil && detail != null)) host.appendChild(_tabs());
+    if (_flashMsg) { const f = el('p', 'mon-msg', _flashMsg); f.setAttribute('role', 'status'); host.appendChild(f); }
     if (tab === 'egg') host.appendChild(_cr().paneSpecial());
     else if (tab === 'inv') host.appendChild(_inventory());
     else if (detail != null && data.monuments.some(m => m.id === detail)) host.appendChild(_detail(data.monuments.find(m => m.id === detail)));
+    else if (tab === 'mine') host.appendChild(_mineList());
     else if (tab === 'gal') host.appendChild(_gallery());
     else {
       detail = null;
@@ -668,7 +818,7 @@ const DigMonuments = (() => {
     if (keepFocus && keepFocus.includes('inv-sell')) { const i = host.querySelector('.inv-sell-qty') || host.querySelector('.inv-sell[aria-expanded="true"]'); if (i) i.focus(); }
     // #164 : onglet réellement affiché au joueur (jamais l'aperçu admin ni le bac à sable) → consulté ; points reposés
     if (typeof DigDiscover !== 'undefined') {
-      if (!data.sandbox && !host.closest('.previews-feature') && host.getClientRects().length) DigDiscover.visit(`inv:${tab}`);
+      if (!data.sandbox && !host.closest('.previews-feature') && host.getClientRects().length) { if (vil) DigDiscover.visit('vil:mon'); else DigDiscover.visit(`inv:${tab}`); }
       DigDiscover.render();
     }
   }
@@ -693,8 +843,11 @@ const DigMonuments = (() => {
    * « 🧪 Aperçu » (avant-première). `opts.tab` : 'inv' (défaut), 'mon' ou 'gal'.
    */
   function render(holder, apiFn, opts = {}) {
-    api = apiFn || api; host = holder; pending = null; data = null; sellPending = null; detail = null; _scrollMem = null;
-    if (opts.tab && ['inv', 'mon', 'gal', 'egg'].includes(opts.tab)) tab = opts.tab;
+    api = apiFn || api; host = holder; pending = null; data = null; sellPending = null; detail = null; _scrollMem = null; _partMsg = null; _flashMsg = null;
+    vil = opts.village || null;
+    if (vil && !VTABS.includes(tab)) tab = 'mon';
+    if (opts.tab && ['inv', 'mon', 'mine', 'gal', 'egg'].includes(opts.tab)) tab = opts.tab;
+    if (opts.detail != null) detail = opts.detail;
     if (typeof DigCreatures !== 'undefined') DigCreatures.setRedraw(() => { if (host && host.isConnected) _draw(); });
     _draw();
     return load();
@@ -710,7 +863,7 @@ const DigMonuments = (() => {
     return { inventory: false, monuments: false, sandbox: false, creatures: false };
   }
   /** Onglet quitté : rien de caché ne reste dans le DOM. */
-  function detach() { if (host) host.textContent = ''; host = null; pending = null; sellPending = null; detail = null; _scrollMem = null; }
+  function detach() { if (host) host.textContent = ''; host = null; vil = null; pending = null; sellPending = null; detail = null; _scrollMem = null; }
   /** Le jeu fournit la vente réelle (#134) : sauvegarde envoyée d'abord, main de jeu, solde au centime mis à jour. */
   function setSeller(fn) { seller = typeof fn === 'function' ? fn : null; }
 
@@ -736,6 +889,6 @@ const DigMonuments = (() => {
     return box;
   }
 
-  return { render, load, access, detach, setSeller, tr, offlineReport, _txt: TXT, _sorted: rows => _sorted(rows), _setSort: k => { sort = k; } };
+  return { render, load, access, detach, depth, up, inVillage: () => !!vil, setSeller, tr, offlineReport, _txt: TXT, _sorted: rows => _sorted(rows), _setSort: k => { sort = k; } };
 })();
 if (typeof module !== 'undefined') module.exports = DigMonuments;

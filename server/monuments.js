@@ -39,6 +39,7 @@ const crypto       = require('crypto');
 const db           = require('./db');
 const previews     = require('./previews');
 const blockCatalog = require('./blockCatalog');
+const Parts        = require('./monumentParts');   // #210 : monuments à participations
 
 const conn = () => db.getDb();
 const INV_KEY = 'inventory';
@@ -168,6 +169,8 @@ function init() {
   // Stades illustrés (#132, GO du propriétaire du 19/12) : colonne AJOUTÉE, nulle = pas de stade (image de repli)
   if (!conn().prepare('PRAGMA table_info(monuments)').all().some(c => c.name === 'stages')) conn().exec('ALTER TABLE monuments ADD COLUMN stages TEXT');
   _seedNoel2026();
+  Parts.init();
+  require('./harvest').init();
   _backfillCompletions();
   // Réinitialisation d'un bac à sable « monuments » (#131) : efface aussi les dons de TEST de ce compte (ou tous, compte 0)
   previews.registerSandboxHook(MON_KEY, {
@@ -501,13 +504,14 @@ function _row(r) {
   return r && { id: r.id, slug: r.slug, eventKey: r.event_key, names: _json(r.names, {}), descriptions: _json(r.descriptions, {}),
     rewardNote: _json(r.reward_note, {}), recipe: _json(r.recipe, []), startsAt: r.starts_at, endsAt: r.ends_at, status: r.status,
     visibility: r.visibility, icon: r.icon, sortOrder: r.sort_order, imageSha: r.image_sha, imageCandidateSha: r.image_candidate_sha,
-    imageState: _json(r.image_state, null), imagePrompt: r.image_prompt, stages: _json(r.stages, []), createdAt: r.created_at, updatedAt: r.updated_at, updatedBy: r.updated_by };
+    imageState: _json(r.image_state, null), imagePrompt: r.image_prompt, stages: _json(r.stages, []), parts: _json(r.parts, null), createdAt: r.created_at, updatedAt: r.updated_at, updatedBy: r.updated_by };
 }
 const getMonument = id => _row(conn().prepare('SELECT * FROM monuments WHERE id = ?').get(Number(id)));
 const allMonuments = () => conn().prepare('SELECT * FROM monuments ORDER BY sort_order, id').all().map(_row);
 
 function _visibleIn(m, scope) {
   if (!m || m.status === 'draft') return false;
+  if (m.parts) return scope === 'real' && m.visibility === 'public' && !!m.parts.lockedAt;   // #210 : jamais de part de TEST
   return scope === 'sandbox' ? VISIBILITY.includes(m.visibility) : m.visibility === 'public';
 }
 
@@ -527,6 +531,9 @@ function _progress(m, given) {
   return { items, need, done, percent: need ? Math.floor((done / need) * 1000) / 10 : 0, complete: need > 0 && done >= need };
 }
 
+/** Progression d'un monument, quel que soit son type : matériaux donnés (#132) ou parts (#210). */
+const _progressOf = (scope, m) => (m.parts ? Parts.progress(m, scope) : _progress(m, _given(scope, m.id)));
+
 function _phase(m, prog, nowMs) {
   if (prog.complete) return 'completed';
   if (m.status === 'archived' || nowMs >= Date.parse(m.endsAt)) return 'ended';
@@ -538,6 +545,10 @@ const _uname = id => db.getUserById(id)?.username ?? `#${id}`;
 
 /** Classement des contributeurs : part du besoin total apportée (en points de %), puis unités, puis ancienneté. */
 function _contributors(scope, m, limit = 10) {
+  if (m.parts) {
+    const all = scope === 'real' ? Parts.contributors(m).map(e => ({ ...e, username: _uname(e.userId) })) : [];
+    return { top: all.slice(0, limit), all, count: all.length };
+  }
   const need = Object.fromEntries(m.recipe.map(x => [x.item, x.qty]));
   const rows = conn().prepare(`SELECT user_id, item, SUM(qty) q, MIN(id) first FROM monument_contributions
       WHERE scope = ? AND monument_id = ? GROUP BY user_id, item`).all(scope, m.id);
@@ -632,9 +643,8 @@ function stageOf(m, prog) {
   return { stage: cur && img ? { at: cur.at, ...img } : null, nextAt: prog.complete ? null : (next ? next.at : null) };
 }
 
-function _playerMonument(scope, m, userId, nowMs) {
-  const given = _given(scope, m.id);
-  const prog = _progress(m, given);
+function _playerMonument(scope, m, userId, nowMs, stock = null) {
+  const prog = _progressOf(scope, m);
   const c = _contributors(scope, m);
   const mine = c.all.find(x => x.userId === userId) ?? null;
   const myItems = {};
@@ -646,6 +656,7 @@ function _playerMonument(scope, m, userId, nowMs) {
     ...(({ stage, nextAt }) => ({ stage, nextStageAt: nextAt }))(stageOf(m, prog)),
     progress: prog, contributors: c.top.map(({ userId: _u, ...x }) => ({ ...x, me: _u === userId })), contributorCount: c.count,
     mine: mine ? { rank: mine.rank, units: mine.units, share: mine.share, items: myItems } : null,
+    ...(m.parts ? { parts: Parts.playerInfo(m, userId, _phase(m, prog, nowMs), stock ?? stockOf('real', userId), nowMs), brought: _given('real', m.id) } : {}),
   };
 }
 
@@ -660,23 +671,26 @@ const RARITY_RANK = { commun: 0, 'peu-commun': 1, rare: 2, epique: 3, legendaire
 function playerView(userId, { nowMs = Date.now() } = {}) {
   const scope = scopeFor(userId);
   const stock = stockOf(scope, userId);
-  const mats = resources();
-  const items = Object.entries(stock).filter(([, q]) => q > 0).map(([id, qty]) => {
+  const mats = resources(), harvest = require('./harvest'), rests = scope === 'real' ? harvest.restOf(userId) : {};
+  const items = Object.entries({ ...Object.fromEntries(Object.keys(rests).map(id => [id, 0])), ...stock }).filter(([id, q]) => q > 0 || rests[id] > 0).map(([id, qty]) => {
     const t = mats.get(id);
     // #168 : ressource NON minière (source enregistrée) → nom et visuel du serveur (le client ne la connaît pas par le catalogue de blocs)
+    const rest = rests[id] ? { rest: rests[id] } : {};   // #210 : centièmes de bonus en attente
     const extra = t && t.source && t.source !== 'mining' ? { names: t.names ?? null, image: t.image ?? null, source: t.source } : {};
-    return { item: id, qty, category: t?.category ?? null, rarity: t?.rarity ?? null, icon: t?.icon ?? null, minDepth: t?.minDepth ?? 0, ...extra };
+    return { item: id, qty, category: t?.category ?? null, rarity: t?.rarity ?? null, icon: t?.icon ?? null, minDepth: t?.minDepth ?? 0, ...rest, ...extra };
   }).sort((a, b) => (RARITY_RANK[b.rarity] ?? -1) - (RARITY_RANK[a.rarity] ?? -1) || b.qty - a.qty || a.item.localeCompare(b.item));
   const cur = conn().prepare('SELECT created_at FROM inventory_cursors WHERE scope = ? AND user_id = ?').get(scope, userId);
   const ma = monAccess(userId);
   let monuments = [], monumentStock = {};
   if (ma) {
-    monuments = allMonuments().filter(m => _visibleIn(m, ma.scope)).map(m => _playerMonument(ma.scope, m, userId, nowMs));
     monumentStock = ma.scope === scope && (ma.stockKey ?? INV_KEY) === INV_KEY ? stock : stockOf(ma.scope, userId, ma.stockKey);
+    monuments = allMonuments().filter(m => _visibleIn(m, ma.scope)).map(m => _playerMonument(ma.scope, m, userId, nowMs, monumentStock));
   }
   return { scope, sandbox: scope === 'sandbox', collectingSince: cur?.created_at ?? null, stock: items,
     totalUnits: items.reduce((a, b) => a + b.qty, 0),
-    monumentsEnabled: !!ma, monumentsSandbox: ma?.scope === 'sandbox', monumentStock, monuments };
+    monumentsEnabled: !!ma, monumentsSandbox: ma?.scope === 'sandbox', monumentStock, monuments,
+    harvest: scope === 'real' ? Object.fromEntries(Object.entries(harvest.bonusesOf(userId)).map(([id, l]) => [id, l.reduce((a, b) => a + b.cents, 0)])) : {},
+    myMonuments: ma?.scope === 'real' ? Parts.rewards(userId) : [] };
 }
 
 /** Journal du joueur (portée courante) : dons faits, plus derniers dons de tous sur un monument. */
@@ -717,6 +731,7 @@ function contribute(userId, monumentId, { item, qty, requestId } = {}, { nowMs =
     }
     const m = getMonument(monumentId);
     if (!_visibleIn(m, scope)) throw new MonumentError(404, 'Monument introuvable.', 'not_found');
+    if (m.parts) throw new MonumentError(409, 'Ce monument se construit par participations.', 'parts_only');
     const line = m.recipe.find(x => x.item === it);
     if (!line) throw new MonumentError(400, 'Ce matériau n\'entre pas dans ce monument.', 'not_in_recipe');
     const prog = _progress(m, _given(scope, m.id));
@@ -786,7 +801,7 @@ function _snapshotCompletion(scope, m, lastId) {
       items: Object.fromEntries(rows.map(r => [r.item, r.q])),
       firstAt: rows.map(r => r.first_at).sort()[0] ?? null, lastAt: rows.map(r => r.last_at).sort().pop() ?? null };
   });
-  const need = m.recipe.reduce((a, x) => a + x.qty, 0);
+  const need = m.parts ? m.parts.total : m.recipe.reduce((a, x) => a + x.qty, 0);
   conn().prepare('INSERT INTO monument_completions (scope, monument_id, last_contribution_id, need, contributors) VALUES (?, ?, ?, ?, ?)')
     .run(scope, m.id, lastId ?? null, need, JSON.stringify(list));
   if (scope === 'real') _audit(m.id, 'complete', { need, contributors: list.length, recipe: m.recipe }, 'serveur');
@@ -797,7 +812,7 @@ function _snapshotCompletion(scope, m, lastId) {
 function _backfillCompletions() {
   for (const m of allMonuments()) {
     for (const scope of ['real', 'sandbox']) {
-      if (!_progress(m, _given(scope, m.id)).complete) continue;
+      if (!_progressOf(scope, m).complete) continue;
       const last = conn().prepare('SELECT MAX(id) id FROM monument_contributions WHERE scope = ? AND monument_id = ?').get(scope, m.id).id;
       _snapshotCompletion(scope, m, last);
     }
@@ -815,7 +830,7 @@ function completions(scope = 'real') {
 function _realGiven(id) { return conn().prepare("SELECT COUNT(*) n FROM monument_contributions WHERE scope = 'real' AND monument_id = ?").get(id).n; }
 
 /** Création (bouton « Ajouter ») ou mise à jour. Une recette ne peut pas descendre sous ce qui est déjà donné en réel. */
-function saveMonument(id, input = {}, { actor = 'admin' } = {}) {
+function saveMonument(id, input = {}, { actor = 'admin', nowMs = Date.now() } = {}) {
   const before = id == null ? null : getMonument(id);
   if (id != null && !before) throw new MonumentError(404, 'Monument introuvable.', 'not_found');
   const b = { ...(before ?? {}) };
@@ -828,7 +843,8 @@ function saveMonument(id, input = {}, { actor = 'admin' } = {}) {
   if (id == null || input.names !== undefined) b.names = _texts(input.names, 'Nom', 60, { required: true });
   if (input.descriptions !== undefined) b.descriptions = _texts(input.descriptions, 'Description', 280);
   if (input.rewardNote !== undefined) b.rewardNote = _texts(input.rewardNote, 'Récompense', 200);
-  if (id == null || input.recipe !== undefined) b.recipe = _recipe(input.recipe);
+  if (input.parts !== undefined) b.parts = input.parts;
+  if (!b.parts && (id == null || input.recipe !== undefined)) b.recipe = _recipe(input.recipe);
   if (id == null || input.startsAt !== undefined) b.startsAt = _date(input.startsAt, 'Début');
   if (id == null || input.endsAt !== undefined) b.endsAt = _date(input.endsAt, 'Fin');
   if (Date.parse(b.endsAt) <= Date.parse(b.startsAt)) throw new MonumentError(400, 'La fin doit être après le début.', 'bad_dates');
@@ -842,7 +858,10 @@ function saveMonument(id, input = {}, { actor = 'admin' } = {}) {
   if (before && b.visibility === 'public' && before.visibility !== 'public' && input.go !== 'GO') {
     throw new MonumentError(400, 'Visibilité publique : tape « GO » (décision du propriétaire).', 'go_required');
   }
-  if (before) {
+  const parts = Parts.guard(before, b, input, nowMs);   // #210 : null = dons libres
+  if (parts) b.recipe = [];
+  b.parts = parts;
+  if (before && !parts) {
     const real = _given('real', before.id);
     for (const [it, q] of Object.entries(real)) {
       const line = b.recipe.find(x => x.item === it);
@@ -853,17 +872,17 @@ function saveMonument(id, input = {}, { actor = 'admin' } = {}) {
     let mid = before?.id;
     const vals = [JSON.stringify(b.names), JSON.stringify(b.descriptions ?? {}), JSON.stringify(b.rewardNote ?? {}), JSON.stringify(b.recipe),
       b.startsAt, b.endsAt, b.status, b.visibility, b.icon ?? '🎅', b.sortOrder ?? 0, b.eventKey ?? null,
-      b.stages && b.stages.length ? JSON.stringify(b.stages) : null, actor];
+      b.stages && b.stages.length ? JSON.stringify(b.stages) : null, parts ? JSON.stringify(parts) : null, actor];
     if (!before) {
       if (conn().prepare('SELECT 1 FROM monuments WHERE slug = ?').get(b.slug)) throw new MonumentError(409, 'Identifiant déjà utilisé.', 'slug_taken');
-      mid = conn().prepare(`INSERT INTO monuments (names, descriptions, reward_note, recipe, starts_at, ends_at, status, visibility, icon, sort_order, event_key, stages, updated_by, slug)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(...vals, b.slug).lastInsertRowid;
+      mid = conn().prepare(`INSERT INTO monuments (names, descriptions, reward_note, recipe, starts_at, ends_at, status, visibility, icon, sort_order, event_key, stages, parts, updated_by, slug)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(...vals, b.slug).lastInsertRowid;
       _audit(mid, 'create', { slug: b.slug, recipe: b.recipe, status: b.status, visibility: b.visibility }, actor);
     } else {
       conn().prepare(`UPDATE monuments SET names = ?, descriptions = ?, reward_note = ?, recipe = ?, starts_at = ?, ends_at = ?, status = ?, visibility = ?,
-        icon = ?, sort_order = ?, event_key = ?, stages = ?, updated_by = ?, updated_at = datetime('now') WHERE id = ?`).run(...vals, before.id);
+        icon = ?, sort_order = ?, event_key = ?, stages = ?, parts = ?, updated_by = ?, updated_at = datetime('now') WHERE id = ?`).run(...vals, before.id);
       const changes = {};
-      for (const f of ['names', 'descriptions', 'rewardNote', 'recipe', 'startsAt', 'endsAt', 'status', 'visibility', 'icon', 'sortOrder', 'eventKey', 'stages']) {
+      for (const f of ['names', 'descriptions', 'rewardNote', 'recipe', 'startsAt', 'endsAt', 'status', 'visibility', 'icon', 'sortOrder', 'eventKey', 'stages', 'parts']) {
         if (JSON.stringify(before[f]) !== JSON.stringify(b[f] ?? before[f])) changes[f] = { from: before[f], to: b[f] };
       }
       _audit(before.id, 'update', changes, actor);
@@ -939,7 +958,7 @@ function adminView({ nowMs = Date.now() } = {}) {
   const mons = allMonuments().map(m => {
     const scopes = {};
     for (const scope of ['sandbox', 'real']) {
-      const prog = _progress(m, _given(scope, m.id));
+      const prog = _progressOf(scope, m);
       const c = _contributors(scope, m, 20);
       scopes[scope] = { progress: prog, phase: _phase(m, prog, nowMs), contributors: c.top, contributorCount: c.count, stage: stageOf(m, prog).stage };
     }
@@ -954,13 +973,13 @@ function adminView({ nowMs = Date.now() } = {}) {
     telemetry: telemetry({ nowMs }),
     materials: [...materials().values()].map(t => ({ id: t.id, name: t.names?.fr ?? t.id, category: t.category, rarity: t.rarity, icon: t.icon, minDepth: t.minDepth })),
     stageAssets: [...stageAssets().entries()].map(([name, a]) => ({ name, url: `/assets/monuments/v1/${name}-${STAGE_SIZES.thumb}.webp?v=${a.version}` })),
-    monuments: mons, realInventory: realStock, completions: completions('real'), audit, langs: LANGS, statuses: STATUSES, visibility: VISIBILITY,
+    harvestOn: require('./harvest').enabled(), monuments: mons, realInventory: realStock, completions: completions('real'), audit, langs: LANGS, statuses: STATUSES, visibility: VISIBILITY,
   };
 }
 
 module.exports = {
   INV_KEY, MON_KEY, LANGS, MonumentError, NOEL_2026, OWNER_DECISIONS, init, applyOwnerDecisions, materials, resources, registerResourceSource, scopeFor, monAccess, accessInfo,
   stockOf, processSave, telemetry, adjustStock: _adjust, completions, NOEL_2026_RECIPES_V1,
-  stageAssets, stageImage, stageOf,
+  stageAssets, stageImage, stageOf, phaseOf: _phase, progressOf: _progressOf, snapshotCompletion: _snapshotCompletion,
   getMonument, allMonuments, playerView, history, contribute, saveMonument, deleteMonument, setImageState, validateImage, adminView,
 };

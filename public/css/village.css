@@ -499,3 +499,13 @@ button.vil-tab { min-height: 44px; border: 1px solid transparent; color: inherit
 .vil-fg-go:disabled { opacity: 1; filter: grayscale(0.8) brightness(0.6); }   /* opaque : la liste passe dessous */
 @media (min-width: 700px) { .vil-fg-tiles { grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 6px; } }
 @media (prefers-reduced-motion: reduce) { .vil-fg-work, .vil-fg-tile.is-new .vil-ico { animation: none; } }
+/* #210 — bulle Monuments au centre, page Monuments et monument personnel */
+.vil-dock { gap: 6px; }
+.vil-bub-todo {
+  position: absolute; top: -4px; right: -4px; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  background: #ffd54a; color: #1c1400; font-size: 0.92rem; font-weight: 900; line-height: 1; border: 2px solid #0a120c;
+}
+.vil-dock-mid { display: flex; justify-content: center; margin-top: 10px; }
+.vil-dock-acq { position: absolute; left: 0; right: 0; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: center; pointer-events: none; }
+.vil-mon-page { max-width: 720px; margin: 0 auto; }
+.vil-mon-bonus { font-weight: 700; color: #ffe08a; }

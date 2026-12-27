@@ -4921,6 +4921,7 @@ function _whatsNewGo(link, opts = {}) {
   if (link === 'chests') { _openShopTab('chests'); return; }   // #155 : coffres dans la Boutique
   // #164 : liens directs vers un sous-écran de Collection (repli : Collection si l'onglet n'est pas ouvert à ce compte)
   const INV_SUB = { inventory: 'inv', monuments: 'mon', eggs: 'egg' };
+  if (link === 'monuments' && typeof DigVillage !== 'undefined' && DigVillage.openMonuments('mon')) return;   // #210 : dans le village (repli : Collection)
   if (link in INV_SUB) {
     switchView('collection');
     if (_invAccess.inventory) { _invTabNext = INV_SUB[link]; _setCollectionTab('inventory', { focus: true }); }
@@ -5212,7 +5213,7 @@ function _applySeasonReset(newSeasonId, gemsCap, seasonLabel = null) {
   GameState.damage          = 1;
   GameState.upgrades         = { luck: 0, bag: 0, autodig: 0, fragment_shop: 0, block_reroll: 0 };
   GameState.shopChestsBought = { simple: 0, rare: 0, antique: 0 };
-  GameState.seasonStats      = { seasonId: newSeasonId, maxDepth: 0, manualBlocks: 0, handFinalBlocks: 0, handFinalByType: {}, autoBlocks: 0, manualClicks: 0, suspiciousScore: 0, suspiciousBlocks: 0, suspiciousValidBlocks: 0, fastManualBlocks: 0, fastOnlyBlocks: 0, throttledHits: 0, regularityScore: 0, isActive: false };
+  GameState.seasonStats      = { seasonId: newSeasonId, maxDepth: 0, manualBlocks: 0, handFinalBlocks: 0, handFinalByType: {}, manualByType: {}, autoBlocks: 0, manualClicks: 0, suspiciousScore: 0, suspiciousBlocks: 0, suspiciousValidBlocks: 0, fastManualBlocks: 0, fastOnlyBlocks: 0, throttledHits: 0, regularityScore: 0, isActive: false };
   _clickTimestamps.length   = 0;   // reset du buffer d'intervalles
   _clickLog.length          = 0;   // reset du buffer CPS
   // Recalcule damage = pickaxeLevel (1) + relicBonuses.damageFlat (permanent)
@@ -8071,6 +8072,11 @@ function _bombDestroy(message) {
   const type = cur.type;
   const minedId = Blocks.idOf(Blocks.natureOf(cur));   // rune (#144) : nature tirée validée par le serveur
   if (minedId) GameState.stats.minedByType[minedId] = (GameState.stats.minedByType[minedId] || 0) + 1;
+  // Bonus de récolte (#210) : bloc ordinaire compté manuel, par matériau ; le serveur borne ce compteur par ses propres blocs validés
+  if (isManual && minedId && !type.isChest && !festiveId && !Blocks.current.runeId && shown === type) {
+    const m = GameState.seasonStats.manualByType || (GameState.seasonStats.manualByType = {});
+    m[minedId] = (m[minedId] || 0) + 1;
+  }
   if (typeof DigRunes !== 'undefined') DigRunes.noteBroken(cur);   // rune active (#144) : bloc transformé compté une fois
   cur.hp = 0;
   GameState.nextDepth();

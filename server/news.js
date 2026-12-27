@@ -1273,6 +1273,25 @@ const SOON_DECISIONS = [
       },
     },
   },
+  {
+    // #210 (ticket du propriétaire du 27/12) : moteur livré, premier chantier en brouillon. À passer en « ✅ Livré » quand le propriétaire l'ouvre
+    // dans le panel (l'ouverture fige les règles et crée des bonus permanents).
+    id: 'issue210-soon-monuments-participations-2026-12-28', soonKey: 'monuments-participations',
+    item: {
+      category: SOON, icon: '🗿', sortOrder: 29,
+      titles: { fr: 'Des monuments à bâtir petit à petit', en: 'Monuments built little by little', nl: 'Monumenten, beetje bij beetje gebouwd', es: 'Monumentos construidos poco a poco' },
+      summaries: { fr: 'De petites participations, et un monument rien qu\'à toi dans ton village.',
+        en: 'Small contributions, and a monument of your own in your village.',
+        nl: 'Kleine bijdragen, en een eigen monument in je dorp.',
+        es: 'Pequeñas participaciones y un monumento propio en tu aldea.' },
+      bodies: {
+        fr: 'Apporte quelques matériaux, un petit lot à la fois. Une fois le monument terminé, chaque participant pourra en placer un dans son village et récolter un peu plus.',
+        en: 'Bring a few materials, one small batch at a time. Once the monument is finished, everyone who took part can place one in their village and harvest a little more.',
+        nl: 'Breng een paar materialen, telkens een klein pakket. Als het monument af is, kan iedereen die meedeed er een in het eigen dorp zetten en iets meer oogsten.',
+        es: 'Aporta unos pocos materiales, un pequeño lote cada vez. Cuando el monumento esté terminado, cada participante podrá colocar uno en su aldea y cosechar un poco más.',
+      },
+    },
+  },
   // Annonce « Nouvelles missions quotidiennes » (#121, demande initiale) : NON créée. #68 est activé pour
   // tous à partir du 08/12/2026 00:00 (GO du propriétaire du 07/12) et a sa propre nouveauté du changelog :
   // la consigne est de ne pas annoncer comme future une fonctionnalité active.

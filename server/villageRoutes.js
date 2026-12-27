@@ -8,6 +8,7 @@
  *   POST /api/village/parcel          { px, py, version, requestId, controllerId, expectRev } extension adjacente (travaux #199)
  *   POST /api/village/build           { type, x, y, requestId, controllerId, expectRev } construction
  *   POST /api/village/move            { buildingId, x, y, requestId, expectRev }       déplacement gratuit
+ *   POST /api/village/monument/place  { monumentId, x, y, requestId, expectRev } · /remove { buildingId, … } monument personnel (#210)
  *   POST /api/village/alchemy         { item, qty, version, requestId, controllerId, expectRev } fabrication de catalyseurs (#169)
  *   POST /api/village/upgrade         { buildingId, requestId, controllerId, expectRev } amélioration (travaux)
  *   POST /api/village/crop/plant      { px, py, plant, version, requestId, controllerId, expectRev } cultures (#171, recette)
@@ -42,6 +43,7 @@ const smelting  = require('./smelting');
 const chestKeys = require('./chestKeys');
 const lithomancy = require('./lithomancy');
 const forgeTrial = require('./forgeTrial');
+const monumentParts = require('./monumentParts');
 
 function register(app, { limit, requireAdmin, actorOf, playSession, notControllerBody }) {
   const fail = (res, err, label) => {
@@ -87,6 +89,8 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
   action('/api/village/build', village.build);
   action('/api/village/move', village.move);
   action('/api/village/upgrade', village.upgrade);
+  action('/api/village/monument/place', monumentParts.place);     // #210 : monument mérité, posé gratuitement
+  action('/api/village/monument/remove', monumentParts.remove);
   action('/api/village/forge', village.forgeUpgrade);   // #136 : branche de Forge (améliorations permanentes de pioche)
 
   action('/api/village/alchemy', alchemy.craft);        // #169 : catalyseurs d'éclosion

@@ -649,3 +649,19 @@ envoi), `pushText.js` (textes), `pushRoutes.js` ; client `public/js/push.js` et 
   un redémarrage n'est pas refait. Données effacées après 30 jours ; appareil non revu depuis 90 jours retiré.
 - **Journal** : `journalctl -u dig | grep '\[push\]'` (jamais d'adresse, de clé ni de pseudo) ; volumes sur 14 jours dans la carte admin.
 - **Retour arrière** : couper l'interrupteur, puis redéployer la version précédente ; les tables `push_*` (ajout seul) sont ignorées.
+
+## Monuments à participations et bonus de récolte (ticket #210)
+
+Code : `server/monumentParts.js` (parts, simulateur, ouverture, droits, pose), `server/harvest.js` (bonus au centième), page joueur
+`public/js/monuments.js` ouverte par la bulle du village. Les monuments à dons libres (#132) gardent leur moteur.
+
+- **Ouvrir le premier chantier** : admin → 🎅 Monuments → « Statue du premier mineur » (brouillon invisible, semé une fois) → « 🚧 Valider et ouvrir le
+  chantier » → `GO`. Avant l'ouverture, tout se modifie ; après, parts, budget, recettes, début et visibilité sont figés (la fin peut être repoussée).
+  Penser à passer l'annonce Bientôt `monuments-participations` en « ✅ Livré ».
+- **Calculs** : K = max(1, A, ⌈A × D × r × L⌉) parts ; B = max(100, K) centièmes ; bonus d'un joueur = ⌊B × k / K⌋ centièmes par bloc.
+- **Barème par défaut, réglable avant l'ouverture** : 5 pierres, puis + 5 charbon, + 5 argile, + 5 grès ; 1 participation par jour ; 5 jours visés, 60 %.
+- **Bonus** : blocs ordinaires cassés à la main (sens du classement), bornés par les compteurs validés du serveur ; aucun rattrapage. Reliquat 0–99 dans
+  `inventory_fractions` ; chaque unité entière a sa ligne `mined_bonus` dans `inventory_ledger`.
+- **Arrêt d'urgence** : même rubrique → « ⏸ Suspendre les bonus de récolte » (droits et centièmes conservés).
+- **Retour arrière du code** : suspendre les bonus, puis redéployer ; les tables `monument_parts`, `monument_rewards`, `inventory_fractions`, `harvest_*` sont
+  ignorées et un chantier V2 refuse tout don (recette vide). Un monument posé s'affiche alors comme un bâtiment inconnu, sans perte.

@@ -68,7 +68,7 @@ const FEATURES = [
   { key: 'inventory', since: '2026-12-16', minBlocks: 30, label: 'Collection › Inventaire',
     gate: uid => { const a = _monAccess(uid); return !!a && a.inventory && !a.sandbox; },
     evidence: "SELECT 1 FROM monument_contributions WHERE scope = 'real' AND user_id = ? LIMIT 1" },
-  { key: 'monuments', since: '2026-12-16', minBlocks: 50, label: 'Collection › Inventaire › Monuments',
+  { key: 'monuments', since: '2026-12-16', minBlocks: 50, label: 'Village › Monuments',
     gate: uid => { const a = _monAccess(uid); return !!a && a.monuments && !a.sandbox; },
     evidence: "SELECT 1 FROM monument_contributions WHERE scope = 'real' AND user_id = ? LIMIT 1" },
   { key: 'eggs', since: '2026-12-19', minBlocks: 150, label: 'Collection › Inventaire › Objets spéciaux',
