@@ -529,10 +529,16 @@ const PARCEL_WORKS_DECISION = { id: 'issue199-parcel-works-2026-12-27', configKe
   note: 'Demande du propriétaire du 27/12/2026 (#199) : extensions avec peu de matériaux bruts, lingots et planches fabriqués, durée d\'aménagement de 15 min à 12 h ; '
     + 'barème de départ réversible ; pièces et fragments de #136 inchangés, aucune parcelle acquise modifiée',
   apply: d => {
-    if (settings().parcelRanks.length) return { parcelRanks: 'inchangé (réglé au panel)' };
-    updateSettings({ parcelRanks: Parcels.RANKS_199 }, { actor: `décision ${d.id}` });
-    return { parcelRanks: Parcels.RANKS_199 };
+    const actor = `décision ${d.id}`, shop = catalog().find(c => c.id === 'artisanat'), old = shop?.descriptions?.fr === KEYS_ONLY_DESC;
+    if (old) conn().prepare("UPDATE village_catalog SET descriptions = ?, updated_at = datetime('now'), updated_by = ? WHERE id = ?").run(JSON.stringify(WORKSHOP_DESC), actor, shop.id);
+    const out = { artisanat: old ? 'description' : 'inchangé (texte du panel)' };
+    if (settings().parcelRanks.length) return { ...out, parcelRanks: 'inchangé (réglé au panel)' };
+    updateSettings({ parcelRanks: Parcels.RANKS_199 }, { actor });
+    return { ...out, parcelRanks: Parcels.RANKS_199 };
   } };
+const KEYS_ONLY_DESC = 'Fabrique des clés qui ouvrent d\'un coup les coffres de la mine.';
+const WORKSHOP_DESC = { fr: 'Fabrique des clés de coffre et des planches pour agrandir ton village.', en: 'Craft chest keys, and planks to grow your village.',
+  nl: 'Maak kistsleutels en planken om je dorp te vergroten.', es: 'Fabrica llaves de cofre y tablones para ampliar tu aldea.' };
 const applyParcelWorks = () => applyOwnerDecisions([PARCEL_WORKS_DECISION]);
 
 /** Barème des extensions validé le 21/12 (#136, GO du propriétaire) : la dernière valeur se répète (rangs 9–12 = 5 M / 5). */

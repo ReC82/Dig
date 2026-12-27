@@ -75,6 +75,7 @@ test('sans barème par rang : ancien achat immédiat ; la décision s\'applique 
   const last = view(six).nextParcel.recipe.materials;
   assert.deepStrictEqual(last, { pierre: 304, gres: 152, granite: 114 }, 'coût signalé par le propriétaire');
   assert.strictEqual(village.applyParcelWorks().length, 1); assert.deepStrictEqual(village.applyParcelWorks(), []);
+  assert.match(village.catalog().find(x => x.id === 'artisanat').descriptions.fr, /planches/);
   const s = village.settings();
   assert.deepStrictEqual([s.parcelCoins, s.parcelFragments, s.maxParcels], before);
   assert.deepStrictEqual(s.parcelRanks, Parcels.RANKS_199);
