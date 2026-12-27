@@ -115,7 +115,7 @@ test('adresses : services officiels seulement, jamais une adresse interne', asyn
 
 test('envoi réel coupé hors production, sur une copie de base, sous test ou avec DIG_PUSH=0', () => {
   const prod = { NODE_ENV: 'production', PUBLIC_BASE_URL: 'https://dig.example' };
-  for (const env of [{}, { NODE_ENV: 'development' }, { ...prod, DB_FILE: 'copie.sqlite' }, { ...prod, DIG_PUSH: '0' }, { ...prod, NODE_TEST_CONTEXT: 'child' }, { ...prod, PUSH_TRANSPORT: 'file', PUSH_OUTBOX_DIR: '/tmp/x' }, { ...prod, PUSH_TRANSPORT: 'off' }]) assert.strictEqual(T.resolveTransport(env).available, false, JSON.stringify(env));
+  for (const env of [{}, { NODE_ENV: 'development' }, { ...prod, DB_FILE: 'copie.sqlite' }, { ...prod, DIG_PUSH: '0' }, { ...prod, NODE_TEST_CONTEXT: 'child' }, { ...prod, PUSH_TRANSPORT: 'file', PUSH_OUTBOX_DIR: dir }, { ...prod, PUSH_TRANSPORT: 'off' }]) assert.strictEqual(T.resolveTransport(env).available, false, JSON.stringify(env));
   assert.strictEqual(T.resolveTransport({ PUSH_TRANSPORT: 'file', PUSH_OUTBOX_DIR: dir }).available, true);
 });
 

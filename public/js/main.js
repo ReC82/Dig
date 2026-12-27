@@ -6534,6 +6534,7 @@ function _profileTabsHtml() {
 function renderProfile({ tab = null, sub = null } = {}) {
   const container = document.getElementById('view-profile');
   if (!container) return;
+  if (typeof DigDiscover !== 'undefined') setTimeout(() => DigDiscover.render(), 0);   // #209 : point « nouveau » vers Paramètres
   if (tab) {
     _profTab = PROFILE_TABS.includes(tab) ? tab : 'overview';
     _profSub = _profTab === 'account' && PROFILE_SUBS.includes(sub) ? sub : null;
