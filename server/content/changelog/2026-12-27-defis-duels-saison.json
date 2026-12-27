@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-27-defis-duels-saison",
+  "ticket": 201,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "⚔️",
+  "link": "dig",
+  "image": "/assets/news/v1/duels-256.webp",
+  "audience": "registered",
+  "titles": {
+    "fr": "Tes défis restent ouverts toute la saison",
+    "en": "Your challenges stay open all season",
+    "nl": "Je uitdagingen blijven het hele seizoen open",
+    "es": "Tus retos siguen abiertos toda la temporada"
+  },
+  "summaries": {
+    "fr": "Un duel sans adversaire ne se ferme plus après 24 heures : il attend jusqu'à la fin de la saison, puis se ferme sans rien te faire perdre. Tu peux avoir un seul défi en attente par durée.",
+    "en": "A duel with no opponent no longer closes after 24 hours: it waits until the end of the season, then closes without costing you anything. You can have one pending challenge per length.",
+    "nl": "Een duel zonder tegenstander sluit niet meer na 24 uur: het wacht tot het einde van het seizoen en sluit dan zonder dat je iets verliest. Je kunt één wachtende uitdaging per duur hebben.",
+    "es": "Un duelo sin rival ya no se cierra a las 24 horas: espera hasta el final de la temporada y luego se cierra sin que pierdas nada. Puedes tener un solo reto pendiente por duración."
+  }
+}

@@ -110,7 +110,7 @@ Regroupement par **domaines** (#162, recette du 24/12) : une seule catégorie ou
   - ⭐ Points de récompense (`#points`)
   - 🛍 Boutique de cadeaux (`#shop`)
   - 🎁 Concours (`#contest`)
-  - ⚔ Duels PvP (`#pvp`) — drapeau OFF par défaut (#126) : duels asynchrones, mode off / pilote / actif (GO + note), barème, durée d'un défi ouvert, diagnostic des duels
+  - ⚔ Duels PvP (`#pvp`) — drapeau OFF par défaut (#126) : duels asynchrones, mode off / pilote / actif (GO + note), barème (un défi en attente reste ouvert jusqu'à la fin de la saison, #201), diagnostic des duels
   - 👥 Compagnies (duos) (`#companies`) — pilote duos de mineurs (#82, GO du 17/12) : mode off / actif, paramètres provisoires, classement provisoire et éligibilité au concours privé, anomalies, palmarès figés, renommer / retirer un membre, journal
 - **📰 Contenu & visuels**
   - 📰 Actualités (`#news`)

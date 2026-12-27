@@ -9,7 +9,7 @@ let _pvp = null;
 const PVP_MODES = { off: '⛔ OFF — personne ne voit les duels (API fermée)', pilot: '🧪 PILOTE — comptes listés seulement', on: '✅ ACTIF pour tous les comptes inscrits' };
 const PVP_STATUS = { creator_play: 'manche du créateur', open: 'défi ouvert', opponent_play: 'manche de l\'adversaire', finished: 'terminé', expired: 'fermé/expiré' };
 const PVP_RESULT = { win: 'victoire', tie: 'égalité', low_activity: 'trop peu de taps', void: 'sans résultat' };
-const PVP_REASON = { creator_absent: 'créateur sans envoi', creator_invalid: 'manche du créateur refusée', creator_low_activity: 'créateur sous le minimum', not_accepted: 'sans adversaire', submitted: 'deux manches', deadline: 'adversaire absent' };
+const PVP_REASON = { creator_absent: 'créateur sans envoi', creator_invalid: 'manche du créateur refusée', creator_low_activity: 'créateur sous le minimum', not_accepted: 'sans adversaire', season_over: 'saison terminée, sans adversaire', submitted: 'deux manches', deadline: 'adversaire absent' };
 const pvpList = v => String(v || '').split(/[,;\s]+/).filter(Boolean);
 const pvpInts = v => pvpList(v).map(Number);
 
@@ -29,12 +29,11 @@ function renderPvpAdmin(d) {
   document.getElementById('pvp-maxcps').value = String(s.maxCps);
   document.getElementById('pvp-burst').value = String(s.burstCps);
   document.getElementById('pvp-minblocks').value = String(s.minManualBlocks);
-  document.getElementById('pvp-openttl').value = String(s.openTtlHours);
   const t = d.timings;
   document.getElementById('pvp-rules').textContent = `Règles ${d.version} (asynchrones) : ${s.durations.length} manches au plus par jour et par joueur (Europe/Brussels), durée au choix, chaque palier une fois par jour : `
     + s.durations.map((x, i) => `${x} s → ${s.rewards[i]} 🔮`).join(', ') + ` ; palier réservé au lancement (créateur) ou à l'acceptation (adversaire, même durée que le défi). `
     + `Chaque manche se joue hors ligne (compte à rebours local ${t.countdownMs / 1000} s) et s'envoie au plus ${t.roundSubmitMs / 3600000} h après sa réservation. `
-    + `Le défi s'ouvre si le créateur atteint ${s.minWinCps} tap/s, pendant ${s.openTtlHours} h ; même suite de blocs et mêmes PV pour les deux, pioche standard ${t.arenaDamage} dégât/tap, aucun bonus ni gain ordinaire. `
+    + `Le défi s'ouvre si le créateur atteint ${s.minWinCps} tap/s, et attend un adversaire jusqu'à la fin de la saison de sa création (un seul défi en attente par joueur et par durée) ; même suite de blocs et mêmes PV pour les deux, pioche standard ${t.arenaDamage} dégât/tap, aucun bonus ni gain ordinaire. `
     + `Recomptage serveur : taps < ${t.minIntervalMs} ms fusionnés (sans sanction), > ${t.hardTapsPerSec}/s rejeté, régularité < ${t.regularMaxStdevMs} ms d'écart-type = autoclicker, blocs/PV vérifiés par rejeu. `
     + `Un journal refusé = 0 point. Le score du créateur reste caché à l'adversaire jusqu'à la fin. Le barème est figé dans chaque défi à sa création.`;
   document.getElementById('pvp-days').textContent = d.byDay.length ? `Par jour : ${d.byDay.map(x => `${x.day} : ${x.rounds} manche(s), ${x.duels} duel(s), ${x.players} joueur(s), ${x.fragments} 🔮`).join(' · ')}` : 'Aucune manche pour l\'instant.';
@@ -94,6 +93,5 @@ document.getElementById('btn-pvp-save').addEventListener('click', () => {
     maxCps: Number(document.getElementById('pvp-maxcps').value),
     burstCps: Number(document.getElementById('pvp-burst').value),
     minManualBlocks: Number(document.getElementById('pvp-minblocks').value),
-    openTtlHours: Number(document.getElementById('pvp-openttl').value),
   }, 'Barème enregistré (nouveaux défis seulement).');
 });

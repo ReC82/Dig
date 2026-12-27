@@ -28,16 +28,18 @@ const DigPvp = (() => {
       create: '⚔️ Lancer un défi de {d}', create_hint: 'Tu joues ta manche maintenant. Un autre joueur la relèvera plus tard, même si tu n\'es plus là.',
       open_title: 'Défis à relever', open_none: 'Aucun défi à relever pour l\'instant : lance le tien !', open_other: '{n} défi(s) attendent à une durée que tu as déjà jouée aujourd\'hui.',
       accept: 'Relever', playing: 'Ta manche de {d} est en cours.', resume: '▶️ Reprendre ma manche',
-      waiting_title: 'Mes défis en attente', waiting_open: 'En attente d\'un adversaire · expire dans {t}', waiting_play: '{name} joue sa manche…',
+      waiting_title: 'Mes défis en attente', waiting_open: 'En attente d\'un adversaire · jusqu\'à la fin de la saison ({t})', waiting_play: '{name} joue sa manche…',
       my_score: 'Ton score : {n} taps · {b} blocs',
       history: 'Derniers duels', history_none: 'Aucun duel pour l\'instant.',
       win: 'Victoire', loss: 'Défaite', tie: 'Égalité', absent: 'Absent', invalid: 'Non valide', low_activity: 'Trop peu de taps',
-      void: 'Sans résultat', unmatched: 'Sans adversaire', vs: 'contre {name}', nobody: 'personne',
+      void: 'Sans résultat', unmatched: 'Sans adversaire', season_over: 'Expiré – saison terminée',
+      already_waiting: 'Ton défi de {d} attend déjà un adversaire.', arena_closed_season: 'La saison s\'est terminée pendant ta manche : elle est enregistrée, mais ton défi n\'est pas publié. Rien de perdu.', left_dh: '{d} j {h} h', left_hm: '{h} h {m} min',
+      vs: 'contre {name}', nobody: 'personne',
       collect: 'Récupérer {n} 🔮', collected: 'Duel gagné : +{n} 🔮 fragment(s) !',
       notif_result: 'Duel contre {name} : {out}', notif_win: 'Duel gagné contre {name} : +{n} 🔮 !',
       not_eligible: 'Casse d\'abord {n} blocs à la main pour débloquer les duels.', antibot: 'Vérification anti-bot en cours : les duels attendent.',
       rules_title: 'Règles',
-      rules: 'Choisis ta durée : 1 min (1 🔮), 2 min (2 🔮) ou 3 min (3 🔮), chacune une fois par jour, dans l\'ordre que tu veux, jusqu\'à 6 🔮 par jour. Tu joues ta manche quand tu veux, ton adversaire joue la sienne plus tard : vous n\'avez pas besoin d\'être connectés en même temps. Les deux manches ont exactement les mêmes blocs, sans pioche, bonus ni Auto-Dig. Chaque tap fait 1 dégât ; le plus de taps gagne. Tu ne vois le score de l\'autre qu\'après ta manche. Un défi sans adversaire expire après {h} h, sans perte. L\'arène ne rapporte rien d\'autre que les fragments du gagnant. Défaite ou égalité : rien de perdu.',
+      rules: 'Choisis ta durée : 1 min (1 🔮), 2 min (2 🔮) ou 3 min (3 🔮), chacune une fois par jour, dans l\'ordre que tu veux, jusqu\'à 6 🔮 par jour. Tu joues ta manche quand tu veux, ton adversaire joue la sienne plus tard : vous n\'avez pas besoin d\'être connectés en même temps. Les deux manches ont exactement les mêmes blocs, sans pioche, bonus ni Auto-Dig. Chaque tap fait 1 dégât ; le plus de taps gagne. Tu ne vois le score de l\'autre qu\'après ta manche. Un défi sans adversaire reste ouvert jusqu\'à la fin de la saison, puis se ferme sans perte. Un seul défi en attente par durée. L\'arène ne rapporte rien d\'autre que les fragments du gagnant. Défaite ou égalité : rien de perdu.',
       arena_tap: 'Tape le bloc !', arena_get_ready: 'Prépare-toi… {n}', arena_score: 'Taps', arena_time: 'Temps', arena_blocks: 'Blocs',
       arena_offline_ok: 'Pas besoin de réseau pendant la manche.',
       arena_sending: 'Envoi du résultat…', arena_retry: 'Hors ligne : ton résultat sera envoyé dès le retour du réseau.',
@@ -60,16 +62,18 @@ const DigPvp = (() => {
       create: '⚔️ Post a {d} challenge', create_hint: 'You play your round now. Another player will take it on later, even if you\'re gone.',
       open_title: 'Challenges to take on', open_none: 'No challenge to take on right now: post your own!', open_other: '{n} challenge(s) waiting at a length you already played today.',
       accept: 'Take it on', playing: 'Your {d} round is in progress.', resume: '▶️ Resume my round',
-      waiting_title: 'My pending challenges', waiting_open: 'Waiting for an opponent · expires in {t}', waiting_play: '{name} is playing their round…',
+      waiting_title: 'My pending challenges', waiting_open: 'Waiting for an opponent · until the end of the season ({t})', waiting_play: '{name} is playing their round…',
       my_score: 'Your score: {n} taps · {b} blocks',
       history: 'Latest duels', history_none: 'No duel yet.',
       win: 'Win', loss: 'Loss', tie: 'Draw', absent: 'Absent', invalid: 'Not valid', low_activity: 'Too few taps',
-      void: 'No result', unmatched: 'No opponent', vs: 'vs {name}', nobody: 'nobody',
+      void: 'No result', unmatched: 'No opponent', season_over: 'Expired – season over',
+      already_waiting: 'Your {d} challenge is already waiting for an opponent.', arena_closed_season: 'The season ended during your round: it is saved, but your challenge is not published. Nothing lost.', left_dh: '{d} d {h} h', left_hm: '{h} h {m} min',
+      vs: 'vs {name}', nobody: 'nobody',
       collect: 'Collect {n} 🔮', collected: 'Duel won: +{n} 🔮 fragment(s)!',
       notif_result: 'Duel vs {name}: {out}', notif_win: 'Duel won vs {name}: +{n} 🔮!',
       not_eligible: 'Break {n} blocks by hand first to unlock duels.', antibot: 'Anti-bot check in progress: duels are on hold.',
       rules_title: 'Rules',
-      rules: 'Pick your length: 1 min (1 🔮), 2 min (2 🔮) or 3 min (3 🔮), each once a day, in any order, up to 6 🔮 a day. You play your round whenever you like and your opponent plays theirs later: you don\'t need to be online at the same time. Both rounds have exactly the same blocks, with no pickaxe, bonus or Auto-Dig. Each tap deals 1 damage; most taps wins. You only see the other score after your round. A challenge with no opponent expires after {h} h, with nothing lost. The arena gives nothing but the winner\'s fragments. Loss or draw: nothing lost.',
+      rules: 'Pick your length: 1 min (1 🔮), 2 min (2 🔮) or 3 min (3 🔮), each once a day, in any order, up to 6 🔮 a day. You play your round whenever you like and your opponent plays theirs later: you don\'t need to be online at the same time. Both rounds have exactly the same blocks, with no pickaxe, bonus or Auto-Dig. Each tap deals 1 damage; most taps wins. You only see the other score after your round. A challenge with no opponent stays open until the end of the season, then closes with nothing lost. Only one pending challenge per length. The arena gives nothing but the winner\'s fragments. Loss or draw: nothing lost.',
       arena_tap: 'Tap the block!', arena_get_ready: 'Get ready… {n}', arena_score: 'Taps', arena_time: 'Time', arena_blocks: 'Blocks',
       arena_offline_ok: 'No network needed during the round.',
       arena_sending: 'Sending your result…', arena_retry: 'Offline: your result will be sent as soon as you\'re back online.',
@@ -92,16 +96,18 @@ const DigPvp = (() => {
       create: '⚔️ Plaats een uitdaging van {d}', create_hint: 'Je speelt je ronde nu. Een andere speler neemt ze later aan, ook als jij er niet meer bent.',
       open_title: 'Uitdagingen om aan te nemen', open_none: 'Nu geen uitdaging om aan te nemen: plaats je eigen!', open_other: '{n} uitdaging(en) wachten met een duur die je vandaag al speelde.',
       accept: 'Aannemen', playing: 'Je ronde van {d} loopt.', resume: '▶️ Mijn ronde hervatten',
-      waiting_title: 'Mijn wachtende uitdagingen', waiting_open: 'Wachten op een tegenstander · verloopt over {t}', waiting_play: '{name} speelt zijn ronde…',
+      waiting_title: 'Mijn wachtende uitdagingen', waiting_open: 'Wachten op een tegenstander · tot het einde van het seizoen ({t})', waiting_play: '{name} speelt zijn ronde…',
       my_score: 'Jouw score: {n} tikken · {b} blokken',
       history: 'Laatste duels', history_none: 'Nog geen duel.',
       win: 'Gewonnen', loss: 'Verloren', tie: 'Gelijkspel', absent: 'Afwezig', invalid: 'Ongeldig', low_activity: 'Te weinig tikken',
-      void: 'Geen resultaat', unmatched: 'Geen tegenstander', vs: 'tegen {name}', nobody: 'niemand',
+      void: 'Geen resultaat', unmatched: 'Geen tegenstander', season_over: 'Verlopen – seizoen voorbij',
+      already_waiting: 'Je uitdaging van {d} wacht al op een tegenstander.', arena_closed_season: 'Het seizoen eindigde tijdens je ronde: ze is bewaard, maar je uitdaging wordt niet gepubliceerd. Niets kwijt.', left_dh: '{d} d {h} u', left_hm: '{h} u {m} min',
+      vs: 'tegen {name}', nobody: 'niemand',
       collect: '{n} 🔮 ophalen', collected: 'Duel gewonnen: +{n} 🔮 fragment(en)!',
       notif_result: 'Duel tegen {name}: {out}', notif_win: 'Duel gewonnen tegen {name}: +{n} 🔮!',
       not_eligible: 'Breek eerst {n} blokken met de hand om duels te ontgrendelen.', antibot: 'Anti-botcontrole bezig: de duels wachten.',
       rules_title: 'Regels',
-      rules: 'Kies je duur: 1 min (1 🔮), 2 min (2 🔮) of 3 min (3 🔮), elk één keer per dag, in de volgorde die je wilt, tot 6 🔮 per dag. Je speelt je ronde wanneer je wilt en je tegenstander speelt de zijne later: jullie hoeven niet tegelijk online te zijn. Beide rondes hebben precies dezelfde blokken, zonder houweel, bonus of Auto-Dig. Elke tik doet 1 schade; de meeste tikken wint. Je ziet de andere score pas na je ronde. Een uitdaging zonder tegenstander verloopt na {h} u, zonder verlies. De arena levert niets op behalve de fragmenten van de winnaar. Verloren of gelijkspel: niets kwijt.',
+      rules: 'Kies je duur: 1 min (1 🔮), 2 min (2 🔮) of 3 min (3 🔮), elk één keer per dag, in de volgorde die je wilt, tot 6 🔮 per dag. Je speelt je ronde wanneer je wilt en je tegenstander speelt de zijne later: jullie hoeven niet tegelijk online te zijn. Beide rondes hebben precies dezelfde blokken, zonder houweel, bonus of Auto-Dig. Elke tik doet 1 schade; de meeste tikken wint. Je ziet de andere score pas na je ronde. Een uitdaging zonder tegenstander blijft open tot het einde van het seizoen en sluit dan zonder verlies. Eén wachtende uitdaging per duur. De arena levert niets op behalve de fragmenten van de winnaar. Verloren of gelijkspel: niets kwijt.',
       arena_tap: 'Tik op het blok!', arena_get_ready: 'Maak je klaar… {n}', arena_score: 'Tikken', arena_time: 'Tijd', arena_blocks: 'Blokken',
       arena_offline_ok: 'Geen netwerk nodig tijdens de ronde.',
       arena_sending: 'Resultaat verzenden…', arena_retry: 'Offline: je resultaat wordt verzonden zodra je weer online bent.',
@@ -124,16 +130,18 @@ const DigPvp = (() => {
       create: '⚔️ Lanzar un reto de {d}', create_hint: 'Juegas tu ronda ahora. Otro jugador la aceptará más tarde, aunque ya no estés.',
       open_title: 'Retos por aceptar', open_none: 'Ahora no hay ningún reto por aceptar: ¡lanza el tuyo!', open_other: '{n} reto(s) esperan con una duración que ya jugaste hoy.',
       accept: 'Aceptar', playing: 'Tu ronda de {d} está en curso.', resume: '▶️ Reanudar mi ronda',
-      waiting_title: 'Mis retos pendientes', waiting_open: 'Esperando a un rival · caduca en {t}', waiting_play: '{name} está jugando su ronda…',
+      waiting_title: 'Mis retos pendientes', waiting_open: 'Esperando a un rival · hasta el final de la temporada ({t})', waiting_play: '{name} está jugando su ronda…',
       my_score: 'Tu puntuación: {n} toques · {b} bloques',
       history: 'Últimos duelos', history_none: 'Aún no hay duelos.',
       win: 'Victoria', loss: 'Derrota', tie: 'Empate', absent: 'Ausente', invalid: 'No válido', low_activity: 'Muy pocos toques',
-      void: 'Sin resultado', unmatched: 'Sin rival', vs: 'contra {name}', nobody: 'nadie',
+      void: 'Sin resultado', unmatched: 'Sin rival', season_over: 'Caducado – temporada terminada',
+      already_waiting: 'Tu reto de {d} ya espera a un rival.', arena_closed_season: 'La temporada terminó durante tu ronda: queda guardada, pero tu reto no se publica. No pierdes nada.', left_dh: '{d} d {h} h', left_hm: '{h} h {m} min',
+      vs: 'contra {name}', nobody: 'nadie',
       collect: 'Recoger {n} 🔮', collected: '¡Duelo ganado: +{n} 🔮 fragmento(s)!',
       notif_result: 'Duelo contra {name}: {out}', notif_win: '¡Duelo ganado contra {name}: +{n} 🔮!',
       not_eligible: 'Rompe primero {n} bloques a mano para desbloquear los duelos.', antibot: 'Verificación anti-bot en curso: los duelos esperan.',
       rules_title: 'Reglas',
-      rules: 'Elige tu duración: 1 min (1 🔮), 2 min (2 🔮) o 3 min (3 🔮), cada una una vez al día, en el orden que quieras, hasta 6 🔮 al día. Juegas tu ronda cuando quieras y tu rival juega la suya más tarde: no hace falta estar conectados a la vez. Las dos rondas tienen exactamente los mismos bloques, sin pico, bonus ni Auto-Dig. Cada toque hace 1 de daño; gana quien más toque. Solo ves la puntuación del otro después de tu ronda. Un reto sin rival caduca a las {h} h, sin pérdida. La arena no da nada más que los fragmentos del ganador. Derrota o empate: no pierdes nada.',
+      rules: 'Elige tu duración: 1 min (1 🔮), 2 min (2 🔮) o 3 min (3 🔮), cada una una vez al día, en el orden que quieras, hasta 6 🔮 al día. Juegas tu ronda cuando quieras y tu rival juega la suya más tarde: no hace falta estar conectados a la vez. Las dos rondas tienen exactamente los mismos bloques, sin pico, bonus ni Auto-Dig. Cada toque hace 1 de daño; gana quien más toque. Solo ves la puntuación del otro después de tu ronda. Un reto sin rival sigue abierto hasta el final de la temporada y luego se cierra sin pérdida. Un solo reto pendiente por duración. La arena no da nada más que los fragmentos del ganador. Derrota o empate: no pierdes nada.',
       arena_tap: '¡Toca el bloque!', arena_get_ready: 'Prepárate… {n}', arena_score: 'Toques', arena_time: 'Tiempo', arena_blocks: 'Bloques',
       arena_offline_ok: 'No necesitas red durante la ronda.',
       arena_sending: 'Enviando el resultado…', arena_retry: 'Sin conexión: tu resultado se enviará en cuanto vuelva la red.',
@@ -175,6 +183,12 @@ const DigPvp = (() => {
     const s = Math.max(0, Math.ceil(ms / 1000));
     if (s >= 3600) return `${Math.floor(s / 3600)} h ${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}`;
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  };
+
+  /** Temps restant avant la fin de la saison, arrondi comme l'écran Saison (jours + heures, puis heures + minutes). */
+  const fmtSeasonLeft = ms => {
+    const v = Math.max(0, ms), d = Math.floor(v / 86_400_000), h = Math.floor((v % 86_400_000) / 3_600_000);
+    return d ? tr('left_dh', { d, h }) : tr('left_hm', { h, m: Math.floor((v % 3_600_000) / 60_000) });
   };
 
   /** Bloc n° `i` : le cycle de l'arène se répète indéfiniment (même règle que le serveur, aucun épuisement). */
@@ -431,12 +445,17 @@ const DigPvp = (() => {
     } else if (s.next) {
       // Durée au choix : un bouton par palier pas encore joué aujourd'hui (GO du propriétaire du 09/12)
       const row = el('div', 'pvp-create-row');
-      for (const t of s.tiers.filter(x => !x.done)) {
+      const free = s.tiers.filter(x => !x.done);
+      for (const t of free.filter(x => !x.waiting)) {
         row.appendChild(btn(`${tr('create', { d: fmtDur(t.durationS) })} · ${t.reward} 🔮`, 'pvp-btn-primary pvp-create',
           () => act('POST', '/api/pvp/challenges', { tier: t.index })));
       }
-      box.appendChild(row);
-      box.appendChild(el('p', 'pvp-muted', tr('create_hint')));
+      if (row.childElementCount) {
+        box.appendChild(row);
+        box.appendChild(el('p', 'pvp-muted', tr('create_hint')));
+      }
+      // Un seul défi en attente par durée (#201) : on dit pourquoi le bouton manque
+      for (const t of free.filter(x => x.waiting)) box.appendChild(el('p', 'pvp-muted pvp-already', tr('already_waiting', { d: fmtDur(t.durationS) })));
     }
     _body.appendChild(box);
 
@@ -463,7 +482,7 @@ const DigPvp = (() => {
       const wl = el('ul', 'pvp-list');
       for (const w of s.waiting) {
         const li = el('li', 'pvp-item pvp-waiting');
-        const line = w.status === 'open' ? tr('waiting_open', { t: fmtLeft(Date.parse(w.openUntil) - serverNow()) }) : tr('waiting_play', { name: w.opponent || '?' });
+        const line = w.status === 'open' ? tr('waiting_open', { t: fmtSeasonLeft(Date.parse(w.openUntil) - serverNow()) }) : tr('waiting_play', { name: w.opponent || '?' });
         li.appendChild(el('span', 'pvp-who', `${fmtDur(w.durationS)} · ${line}`));
         if (w.myScore != null) li.appendChild(el('span', 'pvp-muted', tr('my_score', { n: w.myScore, b: w.myBroken ?? 0 })));
         wl.appendChild(li);
@@ -478,14 +497,14 @@ const DigPvp = (() => {
       const li = el('li', 'pvp-item');
       const out = h.outcome || 'void';
       const scores = h.myScore != null ? ` · ${h.myScore}${h.otherScore != null ? ` – ${h.otherScore}` : ''}` : '';
-      li.appendChild(el('span', `pvp-out pvp-out-${out}`, `${OUT_ICON[out] || '—'} ${tr(out)}`));
+      li.appendChild(el('span', `pvp-out pvp-out-${out}`, `${OUT_ICON[out] || '—'} ${tr(h.endReason === 'season_over' ? 'season_over' : out)}`));
       li.appendChild(el('span', 'pvp-who', `${tr('vs', { name: h.opponent || tr('nobody') })} · ${fmtDur(h.durationS)}${scores}${h.fragments ? ` · +${h.fragments} 🔮` : ''}`));
       hl.appendChild(li);
     }
     _body.appendChild(hl);
     const det = el('details', 'pvp-rules');
     det.appendChild(el('summary', null, tr('rules_title')));
-    det.appendChild(el('p', null, tr('rules', { h: s.openTtlHours })));
+    det.appendChild(el('p', null, tr('rules')));
     _body.appendChild(det);
   }
 
@@ -698,7 +717,7 @@ const DigPvp = (() => {
       arena.msg = (msgs[d.outcome] || msgs.void) + (d.fragments > 0 ? ` — ${tr('arena_reward', { n: d.fragments })}` : '');
       if (d.fragments > 0 && d.fragmentsStatus === 'pending') collect();   // versement tout de suite (crédit unique côté serveur)
     } else if (d.status === 'expired') {
-      arena.msg = d.endReason === 'creator_invalid' ? tr('arena_closed_invalid') : tr('arena_closed_low', { n: d.minWinScore });
+      arena.msg = d.endReason === 'season_over' ? tr('arena_closed_season') : d.endReason === 'creator_invalid' ? tr('arena_closed_invalid') : tr('arena_closed_low', { n: d.minWinScore });
     } else arena.msg = tr('arena_open', { n: d.myScore ?? n, b: d.myBroken ?? b });
     _renderArena();
     _closeButton();

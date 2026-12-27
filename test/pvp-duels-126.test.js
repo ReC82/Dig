@@ -54,7 +54,7 @@ const rounds = id => conn().prepare('SELECT * FROM pvp_rounds WHERE match_id = ?
 test('drapeau OFF par défaut : aucun accès, aucune action ; « on » exige GO + note', () => {
   const s = pvp.settings();
   assert.strictEqual(s.mode, 'off');
-  assert.deepStrictEqual([s.durations, s.rewards, s.maxFragmentsPerDay, s.openTtlHours], [[60, 120, 180], [1, 2, 3], 6, 24]);
+  assert.deepStrictEqual([s.durations, s.rewards, s.maxFragmentsPerDay, s.openTtlHours], [[60, 120, 180], [1, 2, 3], 6, undefined], 'plus de durée fixe de 24 h (#201)');
   const a = newUser();
   assert.throws(() => pvp.stateFor(a), code('pvp_off'));
   assert.throws(() => pvp.createChallenge(a), code('pvp_off'));
@@ -265,18 +265,7 @@ test('adversaire absent : le créateur gagne ; égalité sans récompense ; manc
   assert.deepStrictEqual([closed.status, closed.end_reason], ['expired', 'creator_low_activity']);
 });
 
-test('expiration : défi sans adversaire fermé après 24 h, sans récompense ni perte ; refusé ensuite', () => {
-  const a = newUser(), b = newUser();
-  const m = pvp.createChallenge(a, { nowMs: T0 });
-  play(a, m, 70, T0 + 64_000);
-  pvp.sweepTx(T0 + 64_000 + 24 * H + 1);
-  const row = conn().prepare('SELECT status, end_reason FROM pvp_matches WHERE id = ?').get(m.id);
-  assert.deepStrictEqual([row.status, row.end_reason], ['expired', 'not_accepted']);
-  assert.deepStrictEqual(rounds(m.id).map(r => [r.outcome, r.fragments]), [['unmatched', 0]]);
-  assert.throws(() => pvp.acceptChallenge(b, m.id, { nowMs: T0 + 25 * H }), code('gone'));
-  const h = pvp.stateFor(a, { nowMs: T0 + 25 * H }).history.find(x => x.id === m.id);
-  assert.strictEqual(h.outcome, 'unmatched');
-});
+// Expiration d'un défi sans adversaire (fin de saison, #201) : test/pvp-season-201.test.js
 
 test('3 manches par jour (60/120/180 s), 1/2/3 fragments, 6 au plus ; paliers ; reset à minuit Bruxelles', () => {
   const a = newUser(), b = newUser(), c = newUser();
