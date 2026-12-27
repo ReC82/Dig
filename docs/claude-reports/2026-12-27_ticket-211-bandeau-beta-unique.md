@@ -102,3 +102,10 @@ Aucune décision utilisateur nécessaire.
 ## 10. Reste à réaliser
 
 Rien dans ce ticket. Les trois défilements du tableau relèvent de #202, #208 et #212.
+
+## 11. Bilan de stockage
+
+**Nettoyage fin de ticket #211** : 3 élément(s) supprimé(s) (640.6 Mo) · libre 21.73 Go → 22.35 Go · conservés 0 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-211-TwYlE9 (67.0 Mo)
+- supprimé : worktree de release /home/ubuntu/dig-worktrees/release-8b47d9e (286.8 Mo)
+- supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-211 (286.8 Mo)
