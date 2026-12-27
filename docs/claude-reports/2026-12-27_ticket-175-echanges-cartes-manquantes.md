@@ -121,3 +121,7 @@ Aucune décision utilisateur nécessaire.
 ## Reste à faire
 
 Ta recette en jeu. Rien d'autre dans ce ticket.
+
+## Nettoyage de fin de ticket
+
+2 éléments supprimés (291,8 Mo) : dossier de session (9,4 Mo) et worktree du ticket (282,4 Mo). Worktree de release supprimé après le déploiement. Conservés 0, échecs 0. Branche conservée.
