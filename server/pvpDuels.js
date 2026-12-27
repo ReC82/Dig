@@ -12,7 +12,8 @@
  *      puissance de pioche standard, aucun aléa, critique, bonus, Auto-Dig ni consommation de réserve), puis
  *      le client joue la manche LOCALEMENT (durée 60/120/180 s, horloge monotone, aucun appel réseau par tap,
  *      journal persistant) et envoie le résultat quand il peut (fenêtre ROUND_SUBMIT_MS, hors ligne compris) ;
- *   2. la manche validée (≥ minWinCps × durée) OUVRE le défi pour `openTtlHours` ; sinon il se ferme sans
+ *   2. la manche validée (≥ minWinCps × durée) OUVRE le défi jusqu'à la fin de SA saison (#201 : saison du
+ *      serveur à la création, `season_id` ; plus de durée fixe de 24 h) ; sinon il se ferme sans
  *      récompense (un défi vide ne doit pas offrir une victoire gratuite à un complice) ;
  *   3. un AUTRE joueur éligible du MÊME palier l'accepte (atomique, quota réservé à l'acceptation), reçoit la
  *      MÊME configuration et joue sa manche plus tard, sans voir le score du créateur ;
@@ -23,7 +24,8 @@
  *
  * Règles (arbitrages du propriétaire, GO du 09/12) : durée AU CHOIX, chaque palier au plus une fois par jour
  * (Europe/Brussels) — 60 s → 1 🔮, 120 s → 2 🔮, 180 s → 3 🔮 —, donc 3 combats au plus et 6 🔮 au plus par jour ;
- * l'adversaire joue la même durée que le défi ; défi sans adversaire après 24 h = aucun gain ; défaite sans perte ; barème figé dans le duel à sa
+ * l'adversaire joue la même durée que le défi ; défi sans adversaire à la fin de la saison = aucun gain (#201), un seul défi en attente
+ * par créateur et par durée ; défaite sans perte ; barème figé dans le duel à sa
  * création ; crédit unique (pvp_rounds.fragments_status) versé dans la sauvegarde par POST /api/pvp/collect ;
  * anti-bot (#25/#91) ; éligibilité par blocs manuels validés (#73) ; journal `pvp_log` en ajout seul.
  * L'arène ne rapporte RIEN d'autre (ni pièces, ni XP, ni profondeur, ni objets, ni mission) : elle est séparée
@@ -36,6 +38,7 @@
 
 const crypto = require('crypto');
 const db = require('./db');
+const cal = require('./seasonCalendar');
 
 const conn = () => db.getDb();
 const TZ = 'Europe/Brussels';
@@ -78,9 +81,8 @@ const DEFAULTS = Object.freeze({
   maxCps: 15,                            // moyenne au-delà = cadence non humaine → journal invalide
   burstCps: 20,                          // sur une fenêtre de 5 s
   minManualBlocks: 100,                  // éligibilité : blocs manuels validés (#73), anti-comptes jetables
-  openTtlHours: 24,                      // un défi ouvert attend un adversaire 24 h
 });
-const LIMITS = { maxFragmentsPerDay: [0, 30], minWinCps: [0, 5], maxCps: [8, 25], burstCps: [10, 30], minManualBlocks: [0, 100000], openTtlHours: [1, 72] };
+const LIMITS = { maxFragmentsPerDay: [0, 30], minWinCps: [0, 5], maxCps: [8, 25], burstCps: [10, 30], minManualBlocks: [0, 100000] };
 
 class PvpError extends Error {
   constructor(status, message, code) { super(message); this.status = status; this.code = code; }
@@ -107,7 +109,8 @@ function init() {
       finished_at    TEXT,
       result         TEXT,
       winner_id      INTEGER,
-      end_reason     TEXT
+      end_reason     TEXT,
+      season_id      INTEGER
     );
     CREATE INDEX IF NOT EXISTS idx_pvp_matches_status ON pvp_matches (status, tier);
     CREATE INDEX IF NOT EXISTS idx_pvp_matches_creator ON pvp_matches (creator_id, status);
@@ -161,6 +164,60 @@ function init() {
     CREATE TRIGGER IF NOT EXISTS trg_pvp_log_no_delete BEFORE DELETE ON pvp_log
       BEGIN SELECT RAISE(ABORT, 'pvp_log est en ajout seul (#126)'); END;
   `);
+  _migrateSeason();
+}
+
+/**
+ * #201 : ajout de `season_id` et rattachement des défis encore en cours à la saison de leur création. Un défi dont
+ * les 24 h de l'ancienne règle sont déjà passées est fermé comme avant (jamais réactivé) ; les défis encore valides
+ * profitent de la nouvelle limite ; l'historique terminé n'est pas touché. Idempotent (seuls les NULL sont traités,
+ * y compris ceux créés par une version antérieure après un retour arrière).
+ */
+function _migrateSeason(nowMs = Date.now()) {
+  const c = conn();
+  if (!c.prepare('PRAGMA table_info(pvp_matches)').all().some(x => x.name === 'season_id')) {
+    c.exec('ALTER TABLE pvp_matches ADD COLUMN season_id INTEGER');
+  }
+  db.runTransaction(() => {
+    for (const d of c.prepare(`SELECT id FROM pvp_matches WHERE season_id IS NULL AND status = 'open' AND open_until <= ?`).all(_iso(nowMs))) {
+      _expireOpen(d.id, 'not_accepted', nowMs);
+    }
+    for (const d of c.prepare(`SELECT id, status, created_at FROM pvp_matches WHERE season_id IS NULL AND status IN ('creator_play', 'open')`).all()) {
+      const at = cal.fmtUtc(new Date(d.created_at));
+      const season = c.prepare('SELECT * FROM seasons WHERE start_at <= ? AND end_at >= ? ORDER BY id DESC LIMIT 1').get(at, at) ?? db.getActiveSeason();
+      if (!season) continue;
+      c.prepare('UPDATE pvp_matches SET season_id = ?, open_until = CASE WHEN status = \'open\' THEN ? ELSE open_until END WHERE id = ?')
+        .run(season.id, _seasonEndIso(season), d.id);
+      _log('season_attach', { duelId: d.id, details: { season: season.id, status: d.status } });
+    }
+  });
+}
+
+// ── Saison de rattachement (#201) ─────────────────────────────────────────────
+
+const _seasonEndIso = season => { const e = cal.parseUtc(season?.end_at); return e ? e.toISOString() : null; };
+/** La saison accepte-t-elle encore des défis ? Même borne que la rotation : terminée dès que `end_at` est atteint. */
+function _seasonLive(season, nowMs) {
+  if (!season || season.status !== 'active') return false;
+  const e = cal.parseUtc(season.end_at);
+  return !e || e.getTime() > nowMs;   // date illisible : la rotation est suspendue, la saison reste active
+}
+/** Saison active du serveur à cet instant ; la rotation due est faite d'abord (sinon jusqu'à une minute de retard). */
+function _currentSeason(nowMs) {
+  const s = db.getActiveSeason();
+  return _seasonLive(s, nowMs) ? s : require('./seasons').checkAndRotateSeason(new Date(nowMs));
+}
+/** Ferme un défi sans adversaire : manche du créateur sans récompense ni perte (dans une transaction). */
+function _expireOpen(id, reason, nowMs) {
+  const c = conn();
+  if (!c.prepare(`UPDATE pvp_matches SET status = 'expired', finished_at = ?, end_reason = ? WHERE id = ? AND status IN ('open', 'creator_play')`)
+    .run(_iso(nowMs), reason, id).changes) return;
+  c.prepare(`UPDATE pvp_rounds SET outcome = 'unmatched' WHERE match_id = ? AND role = 'creator'`).run(id);
+  _log('expire', { duelId: id, details: { reason } });
+}
+/** Durées (s) pour lesquelles ce créateur a déjà un défi qui attend un adversaire. */
+function _waitingDurations(userId) {
+  return conn().prepare(`SELECT DISTINCT duration_s FROM pvp_matches WHERE creator_id = ? AND status IN ('creator_play', 'open')`).all(userId).map(r => r.duration_s);
 }
 
 function _log(action, { duelId = null, userId = null, details = null, actor = null } = {}) {
@@ -351,7 +408,9 @@ function _pickTier(userId, s, nowMs, { tier, durationS } = {}) {
   if (tier !== undefined && tier !== null) return Number.isInteger(tier) ? tier : -1;
   if (durationS !== undefined && durationS !== null) return s.durations.indexOf(Number(durationS));
   const done = tiersDone(userId, today(nowMs));
-  const free = s.durations.findIndex((_, i) => !done.includes(i));
+  const waiting = _waitingDurations(userId);
+  let free = s.durations.findIndex((d, i) => !done.includes(i) && !waiting.includes(d));
+  if (free < 0) free = s.durations.findIndex((_, i) => !done.includes(i));   // refus explicite plus loin
   return free < 0 ? 0 : free;
 }
 
@@ -433,7 +492,7 @@ function replay(arena, score) {
 
 function _rules(s) {
   return { version: VERSION, durations: s.durations, rewards: s.rewards, maxFragmentsPerDay: s.maxFragmentsPerDay,
-    minWinCps: s.minWinCps, maxCps: s.maxCps, burstCps: s.burstCps, openTtlHours: s.openTtlHours };
+    minWinCps: s.minWinCps, maxCps: s.maxCps, burstCps: s.burstCps };
 }
 function _get(id) { return conn().prepare('SELECT * FROM pvp_matches WHERE id = ?').get(id) ?? null; }
 function _round(id, userId) { return conn().prepare('SELECT * FROM pvp_rounds WHERE match_id = ? AND user_id = ?').get(id, userId) ?? null; }
@@ -449,21 +508,25 @@ function _reserve(userId, day, slot, id, role, nowMs) {
 
 /**
  * Lance un défi à la durée choisie (`tier` = index du palier, ou `durationS`) : quota du créateur réservé sur ce
- * palier, configuration figée, manche du créateur à jouer.
+ * palier, configuration figée, saison du serveur rattachée (#201), manche du créateur à jouer. Refusé tant qu'un
+ * défi de la même durée attend encore un adversaire, même après minuit.
  */
 function createChallenge(userId, { nowMs = Date.now(), tier, durationS } = {}) {
   const s = settings();
+  const season = _currentSeason(nowMs);
   sweepTx(nowMs);   // hors de la transaction de l'action : un refus n'annule pas les expirations dues
   return db.runTransaction(() => {
     const t = _pickTier(userId, s, nowMs, { tier, durationS });
     const { day } = _eligible(userId, s, nowMs, t);
     const id = crypto.randomBytes(12).toString('hex');
     const dur = s.durations[t];
-    conn().prepare(`INSERT INTO pvp_matches (id, status, creator_id, tier, duration_s, reward, rules, arena, created_at)
-        VALUES (?, 'creator_play', ?, ?, ?, ?, ?, ?, ?)`)
-      .run(id, userId, t, dur, s.rewards[t], JSON.stringify(_rules(s)), JSON.stringify(buildArena(dur)), _iso(nowMs));
+    if (_waitingDurations(userId).includes(dur)) throw new PvpError(409, 'Ton défi de cette durée attend déjà un adversaire.', 'already_open');
+    if (!_seasonLive(season, nowMs)) throw new PvpError(409, 'La saison change : réessaie dans un instant.', 'season_over');
+    conn().prepare(`INSERT INTO pvp_matches (id, status, creator_id, tier, duration_s, reward, rules, arena, created_at, season_id)
+        VALUES (?, 'creator_play', ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .run(id, userId, t, dur, s.rewards[t], JSON.stringify(_rules(s)), JSON.stringify(buildArena(dur)), _iso(nowMs), season.id);
     _reserve(userId, day, t, id, 'creator', nowMs);
-    _log('create', { duelId: id, userId, details: { tier: t, day } });
+    _log('create', { duelId: id, userId, details: { tier: t, day, season: season.id } });
     return _get(id);
   });
 }
@@ -477,6 +540,7 @@ function acceptChallenge(userId, id, { nowMs = Date.now() } = {}) {
     const d = _get(id);
     if (!d || d.status !== 'open') throw new PvpError(410, 'Ce défi n\'est plus disponible.', 'gone');
     if (d.creator_id === userId) throw new PvpError(409, 'Tu ne peux pas relever ton propre défi.', 'own');
+    if (!_seasonLive(db.getSeasonById(d.season_id), nowMs)) throw new PvpError(410, 'La saison de ce défi est terminée.', 'gone');
     // Même durée que le défi : l'adversaire joue le palier du créateur, s'il ne l'a pas déjà joué aujourd'hui
     if (d.tier >= s.durations.length) throw new PvpError(410, 'Ce défi n\'est plus disponible.', 'gone');
     const { day } = _eligible(userId, s, nowMs, d.tier);
@@ -570,9 +634,12 @@ function submit(userId, id, payload, { nowMs = Date.now() } = {}) {
           .run(_iso(nowMs), bad ? 'creator_invalid' : 'creator_low_activity', id);
         conn().prepare('UPDATE pvp_rounds SET outcome = ? WHERE match_id = ? AND user_id = ?').run(bad ? 'invalid' : 'low_activity', id, userId);
         _log('close', { duelId: id, details: { reason: bad ? 'creator_invalid' : 'creator_low_activity' } });
+      } else if (!_seasonLive(db.getSeasonById(d.season_id), nowMs)) {
+        // Manche valide envoyée après la fin de sa saison : enregistrée, mais le défi n'est jamais publié (#201)
+        _expireOpen(id, 'season_over', nowMs);
       } else {
         conn().prepare(`UPDATE pvp_matches SET status = 'open', opened_at = ?, open_until = ? WHERE id = ? AND status = 'creator_play'`)
-          .run(_iso(nowMs), _iso(nowMs + rules.openTtlHours * 3_600_000), id);
+          .run(_iso(nowMs), _seasonEndIso(db.getSeasonById(d.season_id)), id);
         _log('open', { duelId: id });
       }
     } else {
@@ -625,12 +692,11 @@ function sweep(nowMs = Date.now()) {
       _log('expire', { duelId: r.id, details: { reason: 'creator_absent' } });
     }
   }
-  // Défi ouvert sans adversaire : fermé, manche du créateur sans récompense ni perte
-  for (const r of c.prepare(`SELECT id FROM pvp_matches WHERE status = 'open' AND open_until <= ?`).all(n)) {
-    if (c.prepare(`UPDATE pvp_matches SET status = 'expired', finished_at = ?, end_reason = 'not_accepted' WHERE id = ? AND status = 'open'`).run(n, r.id).changes) {
-      c.prepare(`UPDATE pvp_rounds SET outcome = 'unmatched' WHERE match_id = ? AND role = 'creator'`).run(r.id);
-      _log('expire', { duelId: r.id, details: { reason: 'not_accepted' } });
-    }
+  // Défi sans adversaire dont la saison est finie (date atteinte ou clôture anticipée) : fermé sans gain ni perte (#201)
+  const seasons = new Map();
+  for (const r of c.prepare(`SELECT id, season_id FROM pvp_matches WHERE status = 'open'`).all()) {
+    if (!seasons.has(r.season_id)) seasons.set(r.season_id, _seasonLive(db.getSeasonById(r.season_id), nowMs));
+    if (!seasons.get(r.season_id)) _expireOpen(r.id, 'season_over', nowMs);
   }
   // Adversaire sans envoi dans sa fenêtre : duel terminé (absent)
   for (const d of c.prepare(`SELECT m.* FROM pvp_matches m JOIN pvp_rounds r ON r.match_id = m.id AND r.role = 'opponent'
@@ -683,6 +749,9 @@ function markIntroSeen(userId, action = 'close', { nowMs = Date.now() } = {}) {
 
 const _name = id => (id ? db.getUserById(id)?.username ?? `#${id}` : null);
 
+/** Fin réelle d'un défi ouvert : celle de sa saison (la date peut être avancée ou reculée dans le panel, #44). */
+const _openUntil = d => (d.status === 'open' ? _seasonEndIso(db.getSeasonById(d.season_id)) : d.open_until);
+
 /**
  * Duel vu par un participant. Le score du créateur n'est JAMAIS montré à l'adversaire avant la fin (manche de
  * l'adversaire verrouillée) ; la configuration de l'arène n'est servie qu'au joueur dont la manche est à jouer.
@@ -699,7 +768,7 @@ function _duelView(d, userId, nowMs) {
   return {
     id: d.id, status: d.status, role: me?.role ?? null, tier: d.tier, durationS: d.duration_s, reward: d.reward,
     minWinScore: _minScore(rules, d.duration_s),
-    opponent: _name(otherId), createdAt: d.created_at, openUntil: d.open_until,
+    opponent: _name(otherId), createdAt: d.created_at, openUntil: _openUntil(d),
     myTurn, startedAt: me?.started_at ?? null, deadline: me?.deadline ?? null,
     arena: myTurn ? JSON.parse(d.arena) : null,
     meSubmitted: !!me?.submitted_at, otherSubmitted: done ? !!other?.submitted_at : null,
@@ -719,19 +788,20 @@ function stateFor(userId, { nowMs = Date.now() } = {}) {
   const day = today(nowMs);
   const done = tiersDone(userId, day);
   const used = done.length;
-  const tiers = s.durations.map((dur, i) => ({ index: i, durationS: dur, reward: s.rewards[i], done: done.includes(i) }));
+  const waitingDur = _waitingDurations(userId);
+  const tiers = s.durations.map((dur, i) => ({ index: i, durationS: dur, reward: s.rewards[i], done: done.includes(i), waiting: waitingDur.includes(dur) }));
   const free = tiers.filter(t => !t.done).map(t => t.index);
   const play = roundInPlay(userId, nowMs);
   const open = free.length && !play
-    ? conn().prepare(`SELECT id, creator_id, tier, duration_s, reward, open_until FROM pvp_matches
-        WHERE status = 'open' AND creator_id != ? ORDER BY opened_at LIMIT 60`).all(userId)
-      .filter(r => free.includes(r.tier) && accessFor(r.creator_id, s).allowed).slice(0, 20)
-      .map(r => ({ id: r.id, creator: _name(r.creator_id), tier: r.tier, durationS: r.duration_s, reward: r.reward, openUntil: r.open_until }))
+    ? conn().prepare(`SELECT id, status, season_id, creator_id, tier, duration_s, reward, open_until FROM pvp_matches
+        WHERE status = 'open' AND creator_id != ? AND tier IN (${free.map(() => '?').join(',')}) ORDER BY opened_at LIMIT 60`).all(userId, ...free)
+      .filter(r => accessFor(r.creator_id, s).allowed).slice(0, 20)
+      .map(r => ({ id: r.id, creator: _name(r.creator_id), tier: r.tier, durationS: r.duration_s, reward: r.reward, openUntil: _openUntil(r) }))
     : [];
   const openAll = conn().prepare(`SELECT tier, COUNT(*) AS n FROM pvp_matches WHERE status = 'open' AND creator_id != ? GROUP BY tier`).all(userId);
   const mine = conn().prepare(`SELECT m.* FROM pvp_matches m JOIN pvp_rounds r ON r.match_id = m.id
       WHERE r.user_id = ? AND (m.status IN ('creator_play', 'open', 'opponent_play') OR m.finished_at >= ?)
-      ORDER BY m.created_at DESC LIMIT 30`).all(userId, _iso(nowMs - 7 * 86_400_000));
+      ORDER BY COALESCE(m.finished_at, '9999') DESC, m.created_at DESC LIMIT 40`).all(userId, _iso(nowMs - 7 * 86_400_000));
   const views = mine.map(d => _duelView(d, userId, nowMs));
   let eligible = true, blockedReason = null;
   if (manualValidated(userId) < s.minManualBlocks) { eligible = false; blockedReason = 'not_eligible'; }
@@ -740,7 +810,7 @@ function stateFor(userId, { nowMs = Date.now() } = {}) {
     ok: true, version: VERSION, mode: s.mode, serverTime: _iso(nowMs), day, nextResetAt: _iso(nextDayMs(nowMs)),
     used, maxPerDay: s.durations.length, tiers, available: free, next: free.length ? tiers[free[0]] : null,
     fragmentsToday: fragmentsOn(userId, day), maxFragmentsPerDay: s.maxFragmentsPerDay,
-    minManualBlocks: s.minManualBlocks, minWinCps: s.minWinCps, openTtlHours: s.openTtlHours, eligible, blockedReason,
+    minManualBlocks: s.minManualBlocks, minWinCps: s.minWinCps, eligible, blockedReason,
     playing: play ? _duelView(_get(play.match_id), userId, nowMs) : null,
     waiting: views.filter(v => ['open', 'opponent_play'].includes(v.status) && v.meSubmitted),
     open, openByTier: Object.fromEntries(openAll.map(r => [r.tier, r.n])),
@@ -774,7 +844,7 @@ function adminView({ nowMs = Date.now(), limit = 40 } = {}) {
       FROM pvp_rounds GROUP BY day ORDER BY day DESC LIMIT 14`).all();
   const recent = c.prepare('SELECT * FROM pvp_matches ORDER BY created_at DESC LIMIT ?').all(limit).map(d => ({
     id: d.id, status: d.status, tier: d.tier, durationS: d.duration_s, reward: d.reward, createdAt: d.created_at,
-    openUntil: d.open_until, finishedAt: d.finished_at, result: d.result, endReason: d.end_reason, winner: _name(d.winner_id),
+    openUntil: _openUntil(d), seasonId: d.season_id, finishedAt: d.finished_at, result: d.result, endReason: d.end_reason, winner: _name(d.winner_id),
     seed: JSON.parse(d.arena).seed,
     participants: c.prepare('SELECT * FROM pvp_rounds WHERE match_id = ? ORDER BY role').all(d.id).map(p => ({
       userId: p.user_id, username: _name(p.user_id), role: p.role, day: p.day, startedAt: p.started_at, submittedAt: p.submitted_at,
