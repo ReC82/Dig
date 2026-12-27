@@ -93,7 +93,7 @@ const DEFAULT_SETTINGS = {
   // de cette rareté comptent, en plus de materialId s'il est classé autrement (l'ensemble est l'union des deux).
   // editionIds (#177) : pool fossile — éditions (une par type) tirées par le MÊME jet ; vide = la seule editionId (#153).
   drop: { enabled: false, chancePerMillion: 0, maxPerPlayerPerEdition: 1, editionId: 'fondatrice', editionIds: [], audience: 'registered', epoch: 0, materialId: null, materialRarity: null },
-  incubation: { durationHours: 168, fuelItem: 'charbon', fuelPerHour: 1, reserveMax: 72, careIntervalHours: 48, careExpired: 'slow', slowPct: 50, sandboxTimeScale: 24 },
+  incubation: { durationHours: 24, fuelItem: 'charbon', fuelPerHour: 1, reserveMax: 24, careIntervalHours: 48, careExpired: 'slow', slowPct: 50, sandboxTimeScale: 24 },
   // #157 — incubateur du village constructible par tous (décision appliquée une fois ; OFF = bouton d'urgence du panel).
   // L'incubation des œufs PUBLICS reste fermée (drapeau `creatures`) jusqu'à la recette + GO du propriétaire.
   building: { enabled: false },
@@ -204,7 +204,7 @@ const DEFAULT_SPECIES = [
       ],
     },
     variants: [{ id: 'normal', weight: 95, names: N('Normal', 'Normal', 'Normaal', 'Normal') }, { id: 'doree', weight: 5, names: N('Dorée', 'Golden', 'Goudkleurig', 'Dorada') }],
-    incubation: { durationHours: 168, fuelPerHour: 1, reserveMax: 72, careIntervalHours: 48, careExpired: 'slow', slowPct: 50 },
+    incubation: { durationHours: 24, fuelPerHour: 1, reserveMax: 24, careIntervalHours: 48, careExpired: 'slow', slowPct: 50 },
     talents: LITHOR_TALENTS },
   { id: 'ambrelin', rarity: 'legendaire', icon: '🦎', color: '#d98a1f', status: 'hidden', typeId: 'roche',
     names: N('Ambrelin', 'Ambrelin', 'Ambrelin', 'Ambrelín'),
@@ -253,7 +253,7 @@ const DEFAULT_SPECIES = [
       ],
     },
     variants: [{ id: 'normal', weight: 95, names: N('Normal', 'Normal', 'Normaal', 'Normal') }, { id: 'cendree', weight: 5, names: N('Cendrée', 'Ashen', 'Asgrauw', 'Cenicienta') }],
-    incubation: { durationHours: 120, fuelPerHour: 1, reserveMax: 48, careIntervalHours: 24, careExpired: 'pause', slowPct: 0 } },
+    incubation: { durationHours: 24, fuelPerHour: 1, reserveMax: 24, careIntervalHours: 24, careExpired: 'pause', slowPct: 0 } },
   // #157 — espèce de RECETTE du propriétaire, sans aucune source publique (ni drop, ni boutique, ni parrainage) : un pangolin
   // d'opale aux écailles irisées. Ses œufs sont marqués « test », jamais échangeables, sans effet sur le classement ni bonus.
   { id: 'opalisse', rarity: 'rare', icon: '🦔', color: '#7fc8d8', status: 'active', typeId: 'cristal', bestiary: 'hidden',
@@ -276,7 +276,7 @@ const DEFAULT_SPECIES = [
       passive: [{ id: 'ecailles_irisees', names: N('Écailles irisées', 'Iridescent scales', 'Iriserende schubben', 'Escamas irisadas') }],
     },
     variants: [{ id: 'normal', weight: 1, names: N('Normal', 'Normal', 'Normaal', 'Normal') }],
-    incubation: { durationHours: 72, fuelPerHour: 1, reserveMax: 24, careIntervalHours: 12, careExpired: 'pause', slowPct: 0 } },
+    incubation: { durationHours: 24, fuelPerHour: 1, reserveMax: 24, careIntervalHours: 12, careExpired: 'pause', slowPct: 0 } },
   // #163 (demande du propriétaire du 24/12, nom et design proposés par Claude) — espèce du PREMIER ŒUF, de type Nature : une
   // petite boule de mousse qui vit entre les racines, juste sous la surface. Commune, accessible à tous une fois par compte.
   { id: 'mousselin', rarity: 'commun', icon: '🌿', color: '#5aa64a', status: 'active', typeId: 'nature',
@@ -299,7 +299,7 @@ const DEFAULT_SPECIES = [
       passive: [{ id: 'racines_amies', names: N('Racines amies', 'Friendly roots', 'Vriendelijke wortels', 'Raíces amigas') }],
     },
     variants: [{ id: 'normal', weight: 95, names: N('Normal', 'Normal', 'Normaal', 'Normal') }, { id: 'fleurie', weight: 5, names: N('Fleurie', 'Blossoming', 'Bloeiend', 'Florida') }],
-    incubation: { durationHours: 48, fuelPerHour: 1, reserveMax: 24, careIntervalHours: 24, careExpired: 'pause', slowPct: 0 } },
+    incubation: { durationHours: 24, fuelPerHour: 1, reserveMax: 24, careIntervalHours: 24, careExpired: 'pause', slowPct: 0 } },
   // #168 (GO du propriétaire du 25/12/2026, nom et design proposés) — Digling EXCLUSIF de Noël 2026, type Cristal : un petit
   // lutin des neiges né dans une géode de givre. Offert en ŒUF (incubation obligatoire) aux inscrits connectés du 25/12 au
   // 31/12/2026 (Bruxelles). Stats équilibrées d'une épique, sans aucun effet de combat ni de classement. Son talent unique
@@ -401,6 +401,8 @@ const OWNER_DECISIONS = [
     note: 'GO du propriétaire du 24/12/2026 (#157, commentaire 8035051389) : éclosion de recette validée, verrou levé — incubation publique des œufs pour tous les inscrits (paramètres normaux par espèce) ; exploration publique non ouverte' },
   { id: 'issue170-species-diets-2026-12-26', kind: 'diets170',
     note: 'Ticket #170 du propriétaire (25/12/2026) : régime propre à chaque espèce — associations proposées pour recette, réglables dans la fiche ; descriptif (ni faim, ni nourrissage, ni bonus)' },
+  { id: 'issue216-incubation-24h-2026-12-27', kind: 'durations216',
+    note: 'GO du propriétaire du 27/12/2026 (#216) : 24 h d\'incubation au plus (48 h au plus pour un œuf d\'événement défini), œufs en cours raccourcis sans perte ; incubateur ordinaire à plusieurs emplacements' },
 ];
 const OWNER_ACCOUNT_ID = 1;   // compte du propriétaire (#131 : lody = ID 1)
 
@@ -563,7 +565,13 @@ function init() {
       finished_ms   INTEGER
     );
     CREATE UNIQUE INDEX IF NOT EXISTS idx_creature_inc_egg ON creature_incubations (egg_uuid);
-    CREATE UNIQUE INDEX IF NOT EXISTS idx_creature_inc_slot ON creature_incubations (scope, user_id, building_id) WHERE status = 'active';
+    CREATE TABLE IF NOT EXISTS creature_incubator_heat (
+      scope       TEXT    NOT NULL,
+      user_id     INTEGER NOT NULL,
+      building_id INTEGER NOT NULL,
+      fuel_milli  INTEGER NOT NULL DEFAULT 0 CHECK (fuel_milli >= 0),
+      PRIMARY KEY (scope, user_id, building_id)
+    );
     CREATE TABLE IF NOT EXISTS creatures (
       uuid          TEXT PRIMARY KEY,
       scope         TEXT    NOT NULL,
@@ -659,6 +667,7 @@ function init() {
   addCol('creatures', 'retired_at', 'TEXT');
   addCol('creature_incubations', 'retired_at', 'TEXT');
   addCol('creature_incubations', 'ready_read_at', 'TEXT');                  // #191 : avis « prêt à éclore » lu dans la cloche
+  _migrateSlots(addCol);                                                    // #216 : plusieurs emplacements par incubateur
   // #163 (24/12) : types d'espèces (descriptifs), numéro public individuel des créatures (#0001…), premier œuf
   addCol('creature_species', 'type_id', 'TEXT');
   addCol('creatures', 'public_no', 'INTEGER');
@@ -729,10 +738,26 @@ function init() {
   } catch (_) { /* table du village absente */ }
 }
 
-const INCUBATOR_TEXT = N('Accueille un œuf fossilisé : garde-le au chaud avec du charbon et caresse-le au moins tous les 2 jours jusqu\'à l\'éclosion.',
-  'Holds a fossil egg: keep it warm with coal and pet it at least every 2 days until it hatches.',
-  'Houdt een fossiel ei: houd het warm met steenkool en aai het minstens om de 2 dagen tot het uitkomt.',
-  'Acoge un huevo fósil: mantenlo caliente con carbón y acarícialo al menos cada 2 días hasta que eclosione.');
+/** Texte du catalogue avant #216 (un seul œuf) : remplacé une fois, seulement s'il n'a pas été réécrit au panel. */
+const INCUBATOR_TEXT_135 = 'Accueille un œuf fossilisé : garde-le au chaud avec du charbon et caresse-le au moins tous les 2 jours jusqu\'à l\'éclosion.';
+const INCUBATOR_TEXT = N('Couve plusieurs œufs à la fois : garde-les au chaud avec du charbon et caresse-les jusqu\'à l\'éclosion.',
+  'Incubates several eggs at once: keep them warm with coal and pet them until they hatch.',
+  'Broedt meerdere eieren tegelijk uit: houd ze warm met steenkool en aai ze tot ze uitkomen.',
+  'Incuba varios huevos a la vez: mantenlos calientes con carbón y acarícialos hasta que eclosionen.');
+
+/**
+ * #216 — un emplacement par œuf : colonne ajoutée (0 pour les cycles existants), index unique élargi à l'emplacement SOUS LE MÊME
+ * NOM (le code précédent, en cas de retour arrière, le trouve déjà là et démarre même si deux œufs partagent un bâtiment).
+ */
+function _migrateSlots(addCol) {
+  addCol('creature_incubations', 'slot', 'INTEGER NOT NULL DEFAULT 0');
+  const c = conn(), idx = c.prepare("SELECT sql FROM sqlite_master WHERE type = 'index' AND name = 'idx_creature_inc_slot'").get();
+  if (idx && /slot\)/.test(idx.sql)) return;
+  db.runTransaction(() => {
+    c.exec('DROP INDEX IF EXISTS idx_creature_inc_slot');
+    c.exec("CREATE UNIQUE INDEX idx_creature_inc_slot ON creature_incubations (scope, user_id, building_id, slot) WHERE status = 'active'");
+  });
+}
 
 /**
  * Édition fondatrice déjà créée par le premier incrément (15/4/1/0, Ambrelin, sans palier) : remplacée UNE fois par la
@@ -755,7 +780,7 @@ function _applyEditionProposal() {
 
 function _sandboxRows(uid, mode) {
   let n = 0;
-  const tables = [['creature_ops', 'user_id'], ['creature_incubations', 'user_id'], ['creatures', 'owner_id'], ['creature_eggs', 'owner_id']];
+  const tables = [['creature_ops', 'user_id'], ['creature_incubations', 'user_id'], ['creature_incubator_heat', 'user_id'], ['creatures', 'owner_id'], ['creature_eggs', 'owner_id']];
   for (const [t, col] of tables) {
     const where = uid === previews.SHARED ? "scope = 'sandbox'" : `scope = 'sandbox' AND ${col} = ?`;
     const args = uid === previews.SHARED ? [] : [uid];
@@ -807,6 +832,11 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
     }
     if (d.kind === 'progress206') {
       try { const r = applyProgress206(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
+      catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
+      continue;
+    }
+    if (d.kind === 'durations216') {
+      try { const r = applyDurations216(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
       catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
       continue;
     }
@@ -1322,6 +1352,55 @@ function applyEventIncubator168(d = { id: EVENT_INC_168.id }, cfg = EVENT_INC_16
   });
 }
 
+/** #216 — durée maximale d'une incubation, en heures : normale, et exceptionnelle (cas d'événement explicitement défini dans la fiche). */
+const MAX_HOURS = { ordinary: 24, event: 48 };
+/**
+ * #216 — durées raisonnables, appliquées UNE fois : réglages communs et fiches au-dessus du plafond ramenés à 24 h (aucune durée déjà
+ * inférieure n'est touchée), réserve par œuf limitée au besoin d'une incubation. Cycles réels EN COURS : seul le temps requis baisse ;
+ * progression (catalyseurs compris), charbon, caresse et début inchangés. Au-delà de la nouvelle durée : prêt, jamais éclos d'office.
+ */
+function applyDurations216(d = OWNER_DECISIONS.find(x => x.kind === 'durations216')) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return null; }
+  const shorter = (x, h) => ({ ...x, durationHours: h, reserveMax: Math.min(x.reserveMax, Math.max(1, Math.ceil(h * x.fuelPerHour))) });
+  return db.runTransaction(() => {
+    if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+    const actor = `décision ${d.id}`, old = { species: {} }, done = { species: [], cycles: { shortened: 0, readyNow: 0 } };
+    const s = settings().incubation;
+    if (s.durationHours > MAX_HOURS.ordinary) {
+      old.common = s.durationHours;
+      updateSettings({ incubation: shorter(s, MAX_HOURS.ordinary) }, { actor });
+      done.common = MAX_HOURS.ordinary;
+    }
+    const eventOnly = new Set(c.prepare("SELECT species_id FROM creature_editions GROUP BY species_id HAVING SUM(COALESCE(category, '') != 'event') = 0").all().map(r => r.species_id));
+    for (const sp of species()) {
+      const max = eventOnly.has(sp.id) ? MAX_HOURS.event : MAX_HOURS.ordinary;
+      if (!(sp.incubation?.durationHours > max)) continue;
+      old.species[sp.id] = sp.incubation;
+      c.prepare("UPDATE creature_species SET def = ?, updated_at = datetime('now'), updated_by = ? WHERE id = ?")
+        .run(JSON.stringify(_speciesDef({ ...sp, incubation: shorter(sp.incubation, max) })), actor, sp.id);
+      done.species.push(sp.id);
+    }
+    const now = Date.now(), upd = c.prepare('UPDATE creature_incubations SET params = ? WHERE id = ?');
+    for (const r of c.prepare("SELECT * FROM creature_incubations WHERE status = 'active' AND scope = 'real'").all()) {
+      const inc = _incRow(r), p = inc.params, max = MAX_HOURS[eggClass(_egg(inc.eggUuid))] * HOUR;
+      if (!(p.durationMs > max)) continue;
+      const params = { ...p, durationMs: max, migratedFrom: { durationMs: p.durationMs, by: d.id } };
+      upd.run(JSON.stringify(params), inc.id);
+      done.cycles.shortened++;
+      if (advance(inc, params, now).ready) done.cycles.readyNow++;
+    }
+    try {
+      done.text = c.prepare(`UPDATE village_catalog SET descriptions = ?, updated_at = datetime('now'), updated_by = ? WHERE id = 'incubateur' AND json_extract(descriptions, '$.fr') = ?`)
+        .run(JSON.stringify(INCUBATOR_TEXT), actor, INCUBATOR_TEXT_135).changes === 1;
+    } catch (_) { done.text = false; }   // village absent (bases de test partielles)
+    _audit('owner_decision', { id: d.id, note: d.note, done }, actor);
+    c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+      .run(d.id, 'creatures_incubation_durations', JSON.stringify(old), JSON.stringify(done), 'applied');
+    return { id: d.id, done };
+  });
+}
+
 // ── Réglages, espèces, éditions ─────────────────────────────────────────────────
 
 const NAMING_LANGS = ['fr', 'en', 'nl', 'es'];
@@ -1372,7 +1451,7 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
   const inc = input.incubation, drp = input.drop;
   if (inc !== undefined) {
     if (!inc || typeof inc !== 'object') throw new CreatureError(400, 'Incubation : réglages invalides.', 'bad_setting');
-    num(next.incubation, 'durationHours', inc, 1, 24 * 60);
+    num(next.incubation, 'durationHours', inc, 1, MAX_HOURS.ordinary);
     num(next.incubation, 'fuelPerHour', inc, 0, 100, { int: false });
     num(next.incubation, 'reserveMax', inc, 1, 100_000);
     num(next.incubation, 'careIntervalHours', inc, 1, 24 * 30);
@@ -2616,7 +2695,7 @@ function _checkIncubation(x) {
   if (typeof x !== 'object' || Array.isArray(x)) throw new CreatureError(400, 'Incubation : objet ou null.', 'bad_incubation');
   const num = (k, min, max) => { const n = Number(x[k]); if (!Number.isFinite(n) || n < min || n > max) throw new CreatureError(400, `Incubation.${k} : ${min} à ${max}.`, 'bad_incubation'); return n; };
   if (!['pause', 'slow'].includes(x.careExpired)) throw new CreatureError(400, 'Incubation.careExpired : pause ou slow.', 'bad_incubation');
-  return { durationHours: num('durationHours', 0.5, 2000), fuelPerHour: num('fuelPerHour', 0.01, 1000), reserveMax: num('reserveMax', 1, 100_000),
+  return { durationHours: num('durationHours', 0.5, MAX_HOURS.event), fuelPerHour: num('fuelPerHour', 0.01, 1000), reserveMax: num('reserveMax', 1, 100_000),
     careIntervalHours: num('careIntervalHours', 0.1, 2000), careExpired: x.careExpired, slowPct: num('slowPct', 0, 100) };
 }
 /** Réglages d'incubation normaux d'une espèce : fiche de l'espèce (champs valides) par-dessus les réglages communs. */
@@ -2636,60 +2715,119 @@ function speciesIncubation(speciesId, s = settings().incubation) {
 }
 
 /**
- * Avance une incubation jusqu'à `nowMs` (temps réel). Le temps « de jeu » = temps réel × timeScale (1 en réel).
- * Chauffe tant qu'il reste du combustible ; vitesse 1 tant que la caresse est récente, puis slowPct % (ou 0 = pause,
- * sans consommer de charbon). L'œuf n'est jamais perdu : au pire il attend.
+ * Moteur commun (#216) : fait vivre ENSEMBLE les œufs d'un incubateur, de `t` à `end` (temps réel), sur une seule réserve de chaleur.
+ * Chaque œuf avance à vitesse 1 tant que sa caresse est récente, puis au ralenti (`slow`) ou pas du tout ; seuls les œufs qui avancent
+ * consomment, chacun à son débit. Réserve vide, soin manquant : l'œuf attend, il n'est jamais perdu. Modifie `eggs[].prog`.
  */
-function advance(st, p, nowMs) {
-  const k = p.timeScale || 1;
-  const rate = (p.fuelPerHour * 1000) / HOUR;               // millièmes d'unité par ms de jeu
-  const slow = p.careExpired === 'pause' ? 0 : Math.max(0, Math.min(100, p.slowPct)) / 100;
-  let prog = st.progressMs, fuel = st.fuelMilli;
-  const from = Math.max(st.lastTickMs, 0), to = Math.max(nowMs, from);
-  const careEnd = st.lastCareMs + p.careMs / k;
-  const segs = [[from, Math.min(to, careEnd), 1], [Math.max(from, careEnd), to, slow]];
-  for (const [a, b, sp] of segs) {
-    if (prog >= p.durationMs) break;
-    if (b <= a || sp <= 0) continue;
-    let v = (b - a) * k;
-    if (rate > 0) v = Math.min(v, fuel / rate);
-    v = Math.min(v, (p.durationMs - prog) / sp);
-    if (v <= 0) continue;
-    prog += v * sp;
-    if (rate > 0) fuel = Math.max(0, fuel - Math.ceil(v * rate - 1e-9));
+function _simulate(eggs, pool, t, end, { care = true } = {}) {
+  let emptyAt = null;
+  while (t < end) {
+    let next = end, burn = 0;
+    const run = [];
+    for (const e of eggs) {
+      if (e.prog >= e.dur) continue;
+      if (e.from > t) { next = Math.min(next, e.from); continue; }
+      const fresh = !care || t < e.careEnd;
+      if (care && fresh) next = Math.min(next, e.careEnd);
+      const v = (fresh ? 1 : e.slow) * e.k;
+      if (v <= 0 || (e.rate > 0 && pool <= 0)) continue;
+      run.push([e, v]); burn += e.rate;
+      next = Math.min(next, t + (e.dur - e.prog) / v);
+    }
+    if (burn > 0) next = Math.min(next, t + pool / burn);
+    if (!run.length && next === end) break;
+    const dt = next - t;
+    for (const [e, v] of run) e.prog = t + (e.dur - e.prog) / v <= next ? e.dur : e.prog + dt * v;
+    if (burn > 0) pool = t + pool / burn <= next ? 0 : pool - dt * burn;
+    if (pool <= 0 && emptyAt === null && eggs.some(e => e.rate > 0 && e.prog < e.dur)) emptyAt = next;
+    t = next;
   }
-  prog = Math.min(p.durationMs, Math.round(prog));
-  const ready = prog >= p.durationMs;
-  const careExpired = to >= careEnd;
-  const speed = ready ? 0 : (careExpired ? slow : 1);
-  const heating = !ready && speed > 0 && (rate === 0 || fuel > 0);
-  return { progressMs: prog, fuelMilli: fuel, lastTickMs: to, ready, careExpired, speed, heating };
+  return { pool, emptyAt };
 }
+/** Débit de charbon d'un œuf, en millièmes d'unité par ms RÉELLE. */
+const _rate = p => ((p.fuelPerHour * 1000) / HOUR) * (p.timeScale || 1);
+const _slow = p => (p.careExpired === 'pause' ? 0 : Math.max(0, Math.min(100, p.slowPct)) / 100);
+const _careEnd = i => i.lastCareMs + i.params.careMs / (i.params.timeScale || 1);
+
+/**
+ * Avance tous les œufs d'un incubateur jusqu'à `nowMs` (temps réel ; temps « de jeu » = temps réel × timeScale). Chaleur commune =
+ * reste du bâtiment + parts enregistrées avec chaque œuf. Rend l'état de chaque œuf (même ordre), la réserve et la jauge du bâtiment.
+ */
+function advanceTogether(incs, idleMilli, nowMs) {
+  const end = Math.max(nowMs, ...incs.map(i => i.lastTickMs));
+  const eggs = incs.map(i => ({ prog: i.progressMs, dur: i.params.durationMs, from: Math.max(i.lastTickMs, 0), careEnd: _careEnd(i), slow: _slow(i.params), k: i.params.timeScale || 1, rate: _rate(i.params) }));
+  const sim = _simulate(eggs, idleMilli + incs.reduce((a, i) => a + i.fuelMilli, 0), Math.min(end, ...eggs.map(e => e.from)), end);
+  const pool = Math.max(0, Math.round(sim.pool * 1000) / 1000);   // fraction gardée : agir souvent ne grignote pas le charbon
+  const states = eggs.map(e => {
+    // Réserve remplie au plus juste : moins d'une seconde de chaleur manquante (arrondis) ne laisse pas l'œuf froid à 99,99 %
+    const progressMs = pool <= 0 && e.rate > 0 && e.dur - e.prog < 1000 ? e.dur : Math.min(e.dur, Math.round(e.prog)), ready = progressMs >= e.dur, careExpired = end >= e.careEnd;
+    const speed = ready ? 0 : careExpired ? e.slow : 1;
+    return { progressMs, fuelMilli: pool, lastTickMs: end, ready, careExpired, speed, heating: !ready && speed > 0 && (e.rate === 0 || pool > 0) };
+  });
+  const open = eggs.filter((e, i) => !states[i].ready), used = open.length ? open : eggs;
+  const sum = f => incs.reduce((a, inc, i) => (used.includes(eggs[i]) ? a + f(inc, i) : a), 0);
+  const burn = sum((_, i) => eggs[i].rate);
+  let msLeft = null;
+  if (burn > 0) {   // autonomie si tous les œufs restent caressés ; un œuf qui finit cesse de consommer
+    const ahead = open.map(e => ({ ...e, prog: e.prog, from: 0 }));
+    const f = _simulate(ahead, pool, 0, Infinity, { care: false });
+    const finish = Math.max(0, ...open.map(e => (e.dur - e.prog) / e.k));
+    msLeft = pool > 0 ? Math.floor(f.emptyAt ?? finish + f.pool / burn) : 0;
+  }
+  const need = Math.ceil(open.reduce((a, e) => a + ((e.dur - e.prog) / e.k) * e.rate, 0) / 1000 - pool / 1000 - 2e-4);
+  return { states, fuelMilli: pool, heat: { fuel: Math.round(pool) / 1000, max: sum(i => i.params.reserveMax), perHour: open.length ? Math.round((burn * HOUR) / 10) / 100 : 0, msLeft, need: Math.max(0, need), active: open.length } };
+}
+/** Un œuf seul dans son incubateur (calcul pur). */
+function advance(st, p, nowMs) { return advanceTogether([{ ...st, params: p }], 0, nowMs).states[0]; }
 
 function _incRow(r) {
-  return { id: r.id, scope: r.scope, userId: r.user_id, eggUuid: r.egg_uuid, buildingId: r.building_id, status: r.status, startedMs: r.started_ms, lastTickMs: r.last_tick_ms,
+  return { id: r.id, scope: r.scope, userId: r.user_id, eggUuid: r.egg_uuid, buildingId: r.building_id, slot: r.slot ?? 0, status: r.status, startedMs: r.started_ms, lastTickMs: r.last_tick_ms,
     lastCareMs: r.last_care_ms, progressMs: r.progress_ms, fuelMilli: r.fuel_milli, fuelLoaded: r.fuel_loaded, cares: r.cares, params: _json(r.params, {}), finishedMs: r.finished_ms };
 }
 
-/** Vue d'une incubation à l'instant `nowMs` (rien n'est écrit). */
-function _incView(inc, nowMs) {
-  const p = inc.params;
-  const st = inc.status === 'active' ? advance(inc, p, nowMs) : { progressMs: inc.progressMs, fuelMilli: inc.fuelMilli, ready: true, careExpired: false, speed: 0, heating: false };
-  const k = p.timeScale || 1;
-  const rate = (p.fuelPerHour * 1000) / HOUR;
+/** Vue d'une incubation (rien n'est écrit) : `st` = son état avancé, `heat` = chaleur COMMUNE de son incubateur (#216). */
+function _incView(inc, st, heat) {
+  const p = inc.params, k = p.timeScale || 1;
   const left = Math.max(0, p.durationMs - st.progressMs);
-  const careEnd = inc.lastCareMs + p.careMs / k;
-  const fuelGameMs = rate > 0 ? st.fuelMilli / rate : null;
   // Estimation en temps réel si l'œuf reste au chaud et caressé (pleine vitesse)
   const etaMs = st.ready ? 0 : Math.ceil(left / k);
   return {
-    id: inc.id, eggUuid: inc.eggUuid, buildingId: inc.buildingId, status: inc.status, ready: st.ready,
+    id: inc.id, eggUuid: inc.eggUuid, buildingId: inc.buildingId, slot: inc.slot, status: inc.status, ready: st.ready,
     progress: p.durationMs ? st.progressMs / p.durationMs : 1, progressMs: st.progressMs, durationMs: p.durationMs,
-    fuel: st.fuelMilli / 1000, fuelMax: p.reserveMax, fuelItem: p.fuelItem, fuelPerHour: p.fuelPerHour, fuelRealMsLeft: fuelGameMs == null ? null : Math.floor(fuelGameMs / k),
-    heating: st.heating, cold: !st.ready && rate > 0 && st.fuelMilli <= 0, speed: st.speed, careExpired: st.careExpired,
-    lastCareAt: new Date(inc.lastCareMs).toISOString(), careDueAt: new Date(careEnd).toISOString(), careMode: p.careExpired, slowPct: p.slowPct,
+    fuel: heat.fuel, fuelMax: heat.max, fuelItem: p.fuelItem, fuelPerHour: p.fuelPerHour, fuelRealMsLeft: heat.msLeft,
+    heating: st.heating, cold: !st.ready && p.fuelPerHour > 0 && heat.fuel <= 0, speed: st.speed, careExpired: st.careExpired,
+    lastCareAt: new Date(inc.lastCareMs).toISOString(), careDueAt: new Date(_careEnd(inc)).toISOString(), careMode: p.careExpired, slowPct: p.slowPct,
     startedAt: new Date(inc.startedMs).toISOString(), etaMs, timeScale: k, cares: inc.cares, fuelLoaded: inc.fuelLoaded, careMs: p.careMs,
   };
+}
+
+/** Incubateur `buildingId` à l'instant `nowMs` (#216) : œufs en cours avec leur état et leur vue, chaleur commune. Lecture seule. */
+function _chamber(scope, userId, buildingId, nowMs) {
+  const incs = conn().prepare("SELECT * FROM creature_incubations WHERE scope = ? AND user_id = ? AND building_id = ? AND status = 'active' ORDER BY slot, id").all(scope, userId, buildingId).map(_incRow);
+  const idle = conn().prepare('SELECT fuel_milli FROM creature_incubator_heat WHERE scope = ? AND user_id = ? AND building_id = ?').get(scope, userId, buildingId)?.fuel_milli ?? 0;
+  const r = advanceTogether(incs, idle, nowMs);
+  return { scope, userId, buildingId, idle, heat: r.heat, fuelMilli: r.fuelMilli, eggs: incs.map((inc, i) => ({ inc, st: r.states[i], view: _incView(inc, r.states[i], r.heat) })) };
+}
+/** Tous les incubateurs occupés d'un compte : Map buildingId → chambre. */
+function _chambers(scope, userId, nowMs) {
+  return new Map(conn().prepare("SELECT DISTINCT building_id b FROM creature_incubations WHERE scope = ? AND user_id = ? AND status = 'active'").all(scope, userId)
+    .map(r => [r.b, _chamber(scope, userId, r.b, nowMs)]));
+}
+/** Parts de la réserve par œuf : partagée entre les œufs qui couvent encore (sinon entre tous) ; somme exacte. */
+function _shares(eggs, milli) {
+  const to = eggs.some(e => !e.st.ready) ? eggs.filter(e => !e.st.ready) : eggs, base = to.length ? Math.floor(milli / to.length) : 0;
+  return new Map(to.map((e, i) => [e.inc.id, base + (i === 0 ? milli - base * to.length : 0)]));
+}
+/**
+ * Enregistre une chambre avancée : progression de chaque œuf, chaleur répartie entre eux (l'ancien code la lit telle quelle en cas de
+ * retour arrière). Sans œuf, la chaleur restante attend dans le bâtiment, sans se consumer.
+ */
+function _saveChamber(ch, milli = ch.fuelMilli) {
+  const parts = _shares(ch.eggs, milli), up = conn().prepare('UPDATE creature_incubations SET progress_ms = ?, fuel_milli = ?, last_tick_ms = ? WHERE id = ?');
+  for (const { inc, st } of ch.eggs) up.run(st.progressMs, parts.get(inc.id) ?? 0, st.lastTickMs, inc.id);
+  const idle = ch.eggs.length ? 0 : milli;
+  if (idle !== ch.idle) conn().prepare(`INSERT INTO creature_incubator_heat (scope, user_id, building_id, fuel_milli) VALUES (?, ?, ?, ?)
+    ON CONFLICT(scope, user_id, building_id) DO UPDATE SET fuel_milli = excluded.fuel_milli`).run(ch.scope, ch.userId, ch.buildingId, idle);
 }
 
 // ── #191 : carte du village et avis « prêt à éclore » (lecture seule, rien n'est avancé en base) ─────────────
@@ -2697,12 +2835,14 @@ function _incView(inc, nowMs) {
 /** Incubations RÉELLES en cours dans un bâtiment du village, tant que l'incubation est ouverte à ce compte (ou œuf de recette). */
 function _placedIncs(userId, nowMs) {
   const open = access(userId)?.scope === 'real';
-  return conn().prepare(`SELECT i.*, b.type AS b_type, b.level AS b_level, k.names AS b_names FROM creature_incubations i
+  const rows = conn().prepare(`SELECT i.*, b.type AS b_type, b.level AS b_level, k.names AS b_names FROM creature_incubations i
       JOIN creature_eggs e ON e.uuid = i.egg_uuid AND e.status = 'incubating' AND e.retired_at IS NULL
       JOIN village_buildings b ON b.id = i.building_id AND b.scope = 'real' AND b.user_id = i.user_id
       LEFT JOIN village_catalog k ON k.id = b.type
      WHERE i.scope = 'real' AND i.user_id = ? AND i.status = 'active' AND i.retired_at IS NULL AND (? OR e.test = 1) ORDER BY i.id`)
-    .all(userId, open ? 1 : 0).map(r => ({ row: r, inc: _incRow(r), view: _incView(_incRow(r), nowMs) }));
+    .all(userId, open ? 1 : 0);
+  const chambers = rows.length ? _chambers('real', userId, nowMs) : null;
+  return rows.map(r => ({ row: r, ...chambers.get(r.building_id).eggs.find(e => e.inc.id === r.id) }));
 }
 /** État compact par incubateur pour la carte : le client ne fait que l'extrapoler (VillageGrid.incState). */
 function mapIncubations(userId, nowMs = Date.now()) {
@@ -2722,7 +2862,7 @@ function readyNotices(userId, nowMs = Date.now()) {
       items.push({ id: inc.id, kind: 'egg_ready', buildingId: inc.buildingId, building: { type: row.b_type, level: row.b_level, names: _json(row.b_names, {}) }, read: !!row.ready_read_at });
     } else if (v.heating && v.speed > 0) {
       const eta = Math.ceil((v.durationMs - v.progressMs) / (v.timeScale * v.speed));
-      if (advance(inc, inc.params, nowMs + eta + 1000).ready) nextMs = nextMs == null ? eta : Math.min(nextMs, eta);
+      if (_chamber('real', userId, inc.buildingId, nowMs + eta + 1000).eggs.some(e => e.inc.id === inc.id && e.st.ready)) nextMs = nextMs == null ? eta : Math.min(nextMs, eta);
     }
   }
   return { items, nextMs };
@@ -2740,12 +2880,16 @@ function markReadyRead(userId, ids, nowMs = Date.now()) {
 // ── Opérations joueur (atomiques, idempotentes) ────────────────────────────────
 
 function _incubators(scope, userId) {
-  if (scope === 'sandbox') return [{ id: 0, test: true }];
+  if (scope === 'sandbox') return [{ id: 0, test: true, level: 1, capacity: 2 }];
   try {
-    return conn().prepare(`SELECT b.id, b.type, k.meta FROM village_buildings b JOIN village_catalog k ON k.id = b.type
-      WHERE b.scope = 'real' AND b.user_id = ? AND k.kind = 'incubator' ORDER BY b.id`).all(userId).map(r => ({ id: r.id, type: r.type, eggClass: _incClass(r.meta), test: false }));
+    // Amélioration terminée mais pas encore constatée par le village : l'emplacement gagné compte déjà
+    return conn().prepare(`SELECT b.id, b.type, k.meta, CASE WHEN b.work_ends_ms <= ? THEN b.work_target ELSE b.level END AS lvl FROM village_buildings b JOIN village_catalog k ON k.id = b.type
+      WHERE b.scope = 'real' AND b.user_id = ? AND k.kind = 'incubator' ORDER BY b.id`).all(Date.now(), userId).map(r => ({ id: r.id, type: r.type, eggClass: _incClass(r.meta), test: false, level: r.lvl, capacity: incubatorSlots(r.type, r.lvl) }));
   } catch (_) { return []; }
 }
+
+/** Emplacements d'un incubateur (#216) : effet `slots` de son niveau dans la table du village ; sans table (événementiel) : un seul. */
+function incubatorSlots(type, level) { return require('./village').effectsAt(type, level)?.slots ?? 1; }
 
 function _fuelStock(scope, userId, item) {
   return scope === 'sandbox' ? (previews.stock(KEY, userId).find(r => r.item === item)?.qty ?? 0) : (monuments.stockOf('real', userId)[item] ?? 0);
@@ -2790,11 +2934,15 @@ function _activeInc(eggUuid) {
   const r = conn().prepare("SELECT * FROM creature_incubations WHERE egg_uuid = ? AND status = 'active'").get(eggUuid);
   return r ? _incRow(r) : null;
 }
-function _persist(inc, st) {
-  conn().prepare('UPDATE creature_incubations SET progress_ms = ?, fuel_milli = ?, last_tick_ms = ? WHERE id = ?').run(st.progressMs, st.fuelMilli, st.lastTickMs, inc.id);
+/** Œuf en incubation, dans sa chambre avancée jusqu'à maintenant : { ch, inc, st }. */
+function _mustInc(eggUuid, nowMs, message = 'Cet œuf n\'est pas en incubation.') {
+  const own = _activeInc(eggUuid);
+  if (!own) throw new CreatureError(409, message, 'bad_state');
+  const ch = _chamber(own.scope, own.userId, own.buildingId, nowMs);
+  return { ch, ...ch.eggs.find(e => e.inc.id === own.id) };
 }
 
-/** Place un œuf (conservé) dans un incubateur libre du joueur. Le bac à sable fournit un incubateur de TEST (id 0). */
+/** Place un œuf (conservé) dans un emplacement libre d'un incubateur du joueur. Le bac à sable fournit un incubateur de TEST (id 0). */
 function incubate(userId, body = {}) {
   return _op(userId, 'incubate', body, ({ scope, egg, nowMs }) => {
     if (egg.status !== 'stored') throw new CreatureError(409, egg.status === 'hatched' ? 'Cet œuf a déjà éclos.' : 'Cet œuf est déjà en incubation.', 'bad_state');
@@ -2810,7 +2958,8 @@ function incubate(userId, body = {}) {
       if (cls === 'event') throw wrongClass();
       throw new CreatureError(409, 'Construis d\'abord un incubateur dans ton village.', 'no_incubator');
     }
-    const busy = new Set(conn().prepare("SELECT building_id FROM creature_incubations WHERE scope = ? AND user_id = ? AND status = 'active'").all(scope, userId).map(r => r.building_id));
+    const chambers = new Map(incs.map(i => [i.id, _chamber(scope, userId, i.id, nowMs)]));
+    const full = i => chambers.get(i.id).eggs.length >= i.capacity;
     // #163 — compatibilité configurable (type de l'espèce ↔ incubateur du catalogue) ; incubateur de TEST et actuel : universels
     const typeId = _species(egg.speciesId)?.typeId ?? null;
     const compat = settings().compat;
@@ -2820,55 +2969,62 @@ function incubate(userId, body = {}) {
       target = incs.find(i => i.id === Number(body.incubatorId));
       if (!target) throw new CreatureError(404, 'Incubateur introuvable.', 'no_incubator');
       if (!classOk(target)) throw wrongClass();
-      if (busy.has(target.id)) throw new CreatureError(409, 'Cet incubateur est déjà occupé.', 'incubator_busy');
+      if (full(target)) throw new CreatureError(409, 'Tous les emplacements de cet incubateur sont occupés.', 'incubator_busy');
       if (!fits(target)) throw new CreatureError(409, 'Cet incubateur n\'accepte pas ce type d\'œuf.', 'incubator_incompatible');
     } else {
       if (!incs.some(classOk)) throw wrongClass();
       if (!incs.some(fits)) throw new CreatureError(409, 'Aucun de tes incubateurs n\'accepte ce type d\'œuf.', 'incubator_incompatible');
-      target = incs.find(i => fits(i) && !busy.has(i.id));
-      if (!target) throw new CreatureError(409, 'Ton incubateur est déjà occupé.', 'incubator_busy');
+      target = incs.find(i => fits(i) && !full(i));
+      if (!target) throw new CreatureError(409, 'Tous les emplacements de ton incubateur sont occupés.', 'incubator_busy');
     }
     const p = _params(scope, settings().incubation, egg);
     // #184 : œuf de recette d'une grotte — réserve pleine offerte, le vrai charbon du joueur n'est pas touché
     const gift = egg.test && egg.channel === 'cave' ? p.reserveMax * 1000 : 0;
-    const id = Number(conn().prepare(`INSERT INTO creature_incubations (scope, user_id, egg_uuid, building_id, started_ms, last_tick_ms, last_care_ms, fuel_milli, params)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(scope, userId, egg.uuid, target.id, nowMs, nowMs, nowMs, gift, JSON.stringify(p)).lastInsertRowid);
+    // Consommation des œufs déjà présents arrêtée à cet instant, AVANT l'arrivée du nouveau ; puis chaleur commune répartie avec lui
+    const ch = chambers.get(target.id), taken = new Set(ch.eggs.map(e => e.inc.slot));
+    let slot = 0; while (taken.has(slot)) slot++;
+    _saveChamber(ch);
+    const id = Number(conn().prepare(`INSERT INTO creature_incubations (scope, user_id, egg_uuid, building_id, slot, started_ms, last_tick_ms, last_care_ms, fuel_milli, params)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(scope, userId, egg.uuid, target.id, slot, nowMs, nowMs, nowMs, gift, JSON.stringify(p)).lastInsertRowid);
+    _saveChamber(_chamber(scope, userId, target.id, nowMs));
     conn().prepare("UPDATE creature_eggs SET status = 'incubating' WHERE uuid = ? AND status = 'stored'").run(egg.uuid);
-    return { payload: { incubatorId: target.id, params: p }, result: { incubationId: id, incubatorId: target.id } };
+    return { payload: { incubatorId: target.id, slot, params: p }, result: { incubationId: id, incubatorId: target.id, slot } };
   });
 }
 
-/** Ajoute du charbon (inventaire réel, ou stock de TEST) à la réserve, dans la limite de reserveMax. */
+/** Ajoute du charbon (inventaire réel, ou stock de TEST) à la chaleur COMMUNE de l'incubateur de cet œuf, dans la limite des réserves de ses œufs. */
 function fuel(userId, body = {}) {
   const qty = Number(body.qty);
   if (!Number.isSafeInteger(qty) || qty < 1 || qty > 100_000) throw new CreatureError(400, 'Quantité invalide.', 'bad_qty');
   return _op(userId, 'fuel', body, ({ scope, egg, req, nowMs }) => {
-    const inc = _activeInc(egg.uuid);
-    if (!inc) throw new CreatureError(409, 'Cet œuf n\'est pas en incubation.', 'bad_state');
-    const st = advance(inc, inc.params, nowMs);
+    const { ch, inc, st } = _mustInc(egg.uuid, nowMs);
     if (st.ready) throw new CreatureError(409, 'L\'œuf est prêt à éclore : plus besoin de charbon.', 'ready');
-    const room = inc.params.reserveMax * 1000 - st.fuelMilli;
+    const room = Math.max(0, ch.heat.max * 1000 - ch.fuelMilli);
     if (qty * 1000 > room) throw new CreatureError(409, 'Réserve de charbon trop pleine pour cette quantité.', 'reserve_full', { room: Math.floor(room / 1000) });
     const item = inc.params.fuelItem;
     if (_fuelStock(scope, userId, item) < qty) throw new CreatureError(409, 'Pas assez de charbon dans ton inventaire.', 'missing', { have: _fuelStock(scope, userId, item), need: qty });
     if (scope === 'sandbox') previews.adjustStock(KEY, userId, item, -qty, { kind: 'incubator_fuel', idem: `fuel:${req}` });
     else monuments.adjustStock('real', userId, item, -qty, { kind: 'incubator', ref: req });
-    const next = { ...st, fuelMilli: st.fuelMilli + qty * 1000 };
-    _persist(inc, next);
+    const milli = ch.fuelMilli + qty * 1000;
+    _saveChamber(ch, milli);
     conn().prepare('UPDATE creature_incubations SET fuel_loaded = fuel_loaded + ? WHERE id = ?').run(qty, inc.id);
-    return { payload: { item, qty, progressMs: next.progressMs }, result: { fuel: next.fuelMilli / 1000 } };
+    return { payload: { item, qty, progressMs: st.progressMs }, result: { fuel: milli / 1000 } };
   });
 }
 
-/** Caresse (soin horodaté) : relance la vitesse normale ; la progression jusqu'ici est d'abord calculée et figée. */
+/**
+ * Caresse (soin horodaté) : relance la vitesse normale ; la progression jusqu'ici est d'abord calculée et figée.
+ * `all: true` (#216) : tous les œufs encore en incubation dans le même incubateur, en une seule action.
+ */
 function care(userId, body = {}) {
   return _op(userId, 'care', body, ({ egg, nowMs }) => {
-    const inc = _activeInc(egg.uuid);
-    if (!inc) throw new CreatureError(409, 'Cet œuf n\'est pas en incubation.', 'bad_state');
-    const st = advance(inc, inc.params, nowMs);
-    _persist(inc, st);
-    conn().prepare('UPDATE creature_incubations SET last_care_ms = ?, cares = cares + 1 WHERE id = ?').run(nowMs, inc.id);
-    return { payload: { progressMs: st.progressMs, wasExpired: st.careExpired }, result: { lastCareAt: new Date(nowMs).toISOString() } };
+    const { ch, inc, st } = _mustInc(egg.uuid, nowMs);
+    const who = body.all === true ? ch.eggs.filter(e => !e.st.ready) : [{ inc }];
+    if (!who.length) throw new CreatureError(409, 'Tous ces œufs sont déjà prêts à éclore.', 'ready');
+    _saveChamber(ch);
+    const up = conn().prepare('UPDATE creature_incubations SET last_care_ms = ?, cares = cares + 1 WHERE id = ?');
+    for (const e of who) up.run(nowMs, e.inc.id);
+    return { payload: { progressMs: st.progressMs, wasExpired: st.careExpired, ...(body.all === true ? { eggs: who.map(e => e.inc.eggUuid) } : {}) }, result: { lastCareAt: new Date(nowMs).toISOString(), cared: who.length } };
   });
 }
 
@@ -2885,9 +3041,7 @@ function catalyst(userId, body = {}) {
     const it = A.item(body.item);
     if (!it) throw new CreatureError(400, 'Catalyseur inconnu.', 'bad_item');
     if (egg.test) throw new CreatureError(409, 'L\'œuf de recette garde son temps réel : aucun catalyseur.', 'catalyst_test');
-    const inc = _activeInc(egg.uuid);
-    if (!inc) throw new CreatureError(409, 'Cet œuf n\'est pas en incubation.', 'bad_state');
-    const p = inc.params, st = advance(inc, p, nowMs);
+    const { ch, inc, st } = _mustInc(egg.uuid, nowMs), p = inc.params;
     if (st.ready) throw new CreatureError(409, 'L\'œuf est déjà prêt à éclore.', 'ready');
     if (st.careExpired) throw new CreatureError(409, 'Caresse d\'abord ton œuf.', 'catalyst_care');
     if (!st.heating) throw new CreatureError(409, 'Remets d\'abord ton œuf au chaud.', 'catalyst_cold');
@@ -2902,7 +3056,8 @@ function catalyst(userId, body = {}) {
     const afterMs = Math.ceil((left - gain) / k);
     const details = { eggUuid: egg.uuid, incubationId: inc.id, minutes: it.minutes, beforeMs, afterMs, lostMs };
     const owned = A.adjust(scope, userId, it.id, -1, { kind: 'use', ref: `use:${req}`, details });
-    _persist(inc, { ...st, progressMs: st.progressMs + gain });
+    st.progressMs += gain; st.ready = st.progressMs >= p.durationMs;
+    _saveChamber(ch);
     return { payload: { item: it.id, ...details }, result: { item: it.id, owned, beforeMs, afterMs, lostMs, ready: gain >= left } };
   });
 }
@@ -2934,10 +3089,8 @@ function _draw(scope, synthetic, sp, rand) {
 function hatch(userId, body = {}, { rand = Math.random } = {}) {
   return _op(userId, 'hatch', body, ({ scope, egg, nowMs }) => {
     if (egg.status === 'hatched') throw new CreatureError(409, 'Cet œuf a déjà éclos.', 'already_hatched', { creatureUuid: egg.creatureUuid });
-    const inc = _activeInc(egg.uuid);
-    if (!inc) throw new CreatureError(409, 'Place d\'abord l\'œuf dans un incubateur.', 'bad_state');
-    const st = advance(inc, inc.params, nowMs);
-    if (!st.ready) { _persist(inc, st); throw new CreatureError(409, 'L\'œuf n\'est pas encore prêt.', 'not_ready', { progress: st.progressMs / inc.params.durationMs }); }
+    const { ch, inc, st } = _mustInc(egg.uuid, nowMs, 'Place d\'abord l\'œuf dans un incubateur.');
+    if (!st.ready) throw new CreatureError(409, 'L\'œuf n\'est pas encore prêt.', 'not_ready', { progress: st.progressMs / inc.params.durationMs });
     const sp = _species(egg.speciesId);
     if (!sp) throw new CreatureError(500, 'Espèce introuvable.', 'bad_species');
     const synth = egg.synthetic ? 1 : 0;
@@ -2951,8 +3104,10 @@ function hatch(userId, body = {}, { rand = Math.random } = {}) {
     const done = conn().prepare("UPDATE creature_eggs SET status = 'hatched', hatched_at = datetime('now'), creature_uuid = ? WHERE uuid = ? AND status = 'incubating'").run(uuid, egg.uuid);
     if (done.changes !== 1) throw new CreatureError(409, 'Cet œuf a déjà éclos.', 'already_hatched');
     conn().prepare("UPDATE creature_incubations SET status = 'done', progress_ms = ?, fuel_milli = ?, last_tick_ms = ?, finished_ms = ? WHERE id = ?")
-      .run(st.progressMs, st.fuelMilli, st.lastTickMs, nowMs, inc.id);
-    return { payload: { incubationId: inc.id, fuelLeft: st.fuelMilli / 1000 }, result: { creature: _creature(uuid) } };
+      .run(st.progressMs, 0, st.lastTickMs, nowMs, inc.id);
+    // Chaleur restante : pour les autres œufs, ou gardée par le bâtiment pour le prochain (#216)
+    _saveChamber({ ...ch, eggs: ch.eggs.filter(e => e.inc.id !== inc.id) });
+    return { payload: { incubationId: inc.id, fuelLeft: ch.fuelMilli / 1000 }, result: { creature: _creature(uuid) } };
   });
 }
 
@@ -3100,8 +3255,8 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
   // #157 — un œuf expérimental réel ouvre l'incubation pour CET œuf seulement (recette du propriétaire)
   const hasTest = eggs.some(e => e.test && e.scope === 'real');
   const incScopes = hasTest && scope !== 'real' ? [scope, 'real'] : [scope];
-  const incs = new Map(incScopes.flatMap(sc => conn().prepare("SELECT * FROM creature_incubations WHERE scope = ? AND user_id = ? AND status = 'active'").all(sc, userId))
-    .map(r => [r.egg_uuid, _incView(_incRow(r), nowMs)]));
+  const chambers = new Map(incScopes.flatMap(sc => [..._chambers(sc, userId, nowMs)]));
+  const incs = new Map([...chambers.values()].flatMap(ch => ch.eggs.map(e => [e.inc.eggUuid, e.view])));
   const eds = new Map();
   const spMap = new Map(species().map(x => [x.id, x]));
   // #177 : éditions du pool fossile → type de l'œuf (jamais l'espèce avant l'éclosion) pour le texte de découverte
@@ -3120,8 +3275,11 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
     for (const k of ['active', 'passive']) for (const sk of x.skills[k] ?? []) skillNames[`${x.id}:${sk.id}`] = { kind: k, names: sk.names, cost: sk.cost, cooldownS: sk.cooldownS };
     for (const v of x.variants ?? []) variantNames[`${x.id}:${v.id}`] = v.names;
   }
-  const busy = new Set([...incs.values()].map(i => i.buildingId));
-  const incubators = va.incubation || hasTest ? _incubators(va.incubation ? scope : 'real', userId).map(i => ({ ...i, busy: busy.has(i.id) })) : [];
+  // #216 : `used` / `capacity` emplacements, `busy` = complet, `heat` = chaleur commune du bâtiment
+  const incubators = va.incubation || hasTest ? _incubators(va.incubation ? scope : 'real', userId).map(i => {
+    const ch = chambers.get(i.id) ?? _chamber(i.test ? 'sandbox' : 'real', userId, i.id, nowMs);
+    return { ...i, used: ch.eggs.length, busy: ch.eggs.length >= i.capacity, heat: ch.heat };
+  }) : [];
   const ts = settings().test;
   // #168 — incubateurs compatibles avec CHAQUE œuf (classe événement/ordinaire + type #163) : boutons et liens du client
   const compat = settings().compat;
@@ -3322,12 +3480,13 @@ function retireTestEggs(uuids, { actor = 'admin', ref } = {}) {
     const e = _egg(uuid);
     if (!e?.test) continue;
     if (!e.retiredAt) {
-      const inc = _activeInc(uuid);
-      if (inc) {
-        const st = advance(inc, inc.params, nowMs);
-        const back = Math.min(Math.floor(st.fuelMilli / 1000), inc.fuelLoaded);
+      if (_activeInc(uuid)) {
+        // Sa part de la chaleur commune part avec lui (entière en charbon rendu, au plus ce qu'il a reçu) ; les autres gardent la leur
+        const { ch, inc, st } = _mustInc(uuid, nowMs), share = _shares(ch.eggs, ch.fuelMilli).get(inc.id) ?? 0;
+        const back = Math.min(Math.floor(share / 1000), inc.fuelLoaded);
         conn().prepare("UPDATE creature_incubations SET status = 'done', progress_ms = ?, fuel_milli = ?, last_tick_ms = ?, finished_ms = ?, retired_at = datetime('now') WHERE id = ?")
-          .run(st.progressMs, st.fuelMilli - back * 1000, st.lastTickMs, nowMs, inc.id);
+          .run(st.progressMs, share - back * 1000, st.lastTickMs, nowMs, inc.id);
+        _saveChamber({ ...ch, eggs: ch.eggs.filter(e => e.inc.id !== inc.id) }, ch.fuelMilli - share);
         if (back > 0) { monuments.adjustStock('real', e.ownerId, inc.params.fuelItem, back, { kind: 'incubator', ref: `${ref}:${uuid}` }); out.refundedFuel += back; }
       }
       conn().prepare("UPDATE creature_eggs SET retired_at = datetime('now'), retired_by = ? WHERE uuid = ? AND test = 1 AND retired_at IS NULL").run(actor, uuid);
@@ -3356,7 +3515,7 @@ function ownerTestView({ nowMs = Date.now() } = {}) {
   const st = settings();
   if (!acc) return { account: null, expected: TEST_ACCOUNT, params: st.test };
   const t = _testRows(acc.id);
-  const inc = t.active ? (r => (r ? _incView(_incRow(r), nowMs) : null))(conn().prepare("SELECT * FROM creature_incubations WHERE egg_uuid = ? AND status = 'active'").get(t.active.uuid)) : null;
+  const inc = t.active && _activeInc(t.active.uuid) ? _mustInc(t.active.uuid, nowMs).view : null;
   const hasIncubator = _incubators('real', acc.id).length > 0;
   const log = conn().prepare(`SELECT kind, egg_uuid, payload, created_at FROM creature_ops WHERE scope = 'real' AND user_id = ? AND (kind = 'test_reset' OR egg_uuid IN
       (SELECT uuid FROM creature_eggs WHERE test = 1 AND edition_id = ? AND owner_id = ?)) ORDER BY id DESC LIMIT 30`).all(acc.id, TEST_EDITION, acc.id)
@@ -3448,6 +3607,7 @@ module.exports = {
   creature: _creature, speciesView, retireTestEggs,
   // #191 — jauge de la carte du village et avis « prêt à éclore »
   mapIncubations, readyNotices, markReadyRead,
+  advanceTogether, applyDurations216, MAX_HOURS, incubatorSlots,   // #216
   // #206 — œufs de progression
   applyProgress206, processProgress, progressGoal, progressView, depthRecord, originOf,
   // #178 — galerie du propriétaire (lecture seule)

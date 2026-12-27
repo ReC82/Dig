@@ -63,6 +63,8 @@ const LEVEL_EFFECTS = {
   sanctuary: { tier: { min: 1, max: 5, label: 'raretés de pierres ouvertes (1 commun … 5 légendaire)' } },
   // Atelier d'artisanat (#182) : niveau du bâtiment → clés ouvertes, dans l'ordre des coffres de la mine (server/chestKeys.js).
   crafting: { tier: { min: 1, max: 3, label: 'clés ouvertes (1 vieille caisse, 2 + coffre en bois, 3 + coffre en fer)' } },
+  // Incubateur (#216) : niveau du bâtiment → œufs couvés en même temps (server/creatures.js). Sans table (événementiel) : un seul.
+  incubator: { slots: { min: 1, max: 12, label: 'emplacements d\'œufs' } },
 };
 
 /**
@@ -203,7 +205,18 @@ const CRAFT_LEVELS = [
   { level: 2, durationSec: 3600, effects: { tier: 2 }, recipe: { coins: 40_000, gems: 0, fragments: 0, materials: { granite: 20, minerai_fer: 10 } } },
   { level: 3, durationSec: 3 * 3600, effects: { tier: 3 }, recipe: { coins: 120_000, gems: 0, fragments: 0, materials: { granite: 30, minerai_fer: 15, minerai_or: 5 } } },
 ];
-const LEVELS_ON = ['sanctuaire', 'artisanat'];
+/**
+ * Niveaux de l'Incubateur (#216, GO du propriétaire du 27/12/2026) : 2 emplacements dès la construction, puis un de plus par niveau. Barème
+ * réversible, sous celui de l'artisanat au même niveau : pièces et minerais courants, ni pierre, ni gemme, ni fragment.
+ */
+const INCUBATOR_LEVELS = [
+  { level: 1, durationSec: 0, effects: { slots: 2 }, recipe: { coins: 0, gems: 0, fragments: 0, materials: {} } },
+  { level: 2, durationSec: 1800, effects: { slots: 3 }, recipe: { coins: 20_000, gems: 0, fragments: 0, materials: { granite: 10, charbon: 15 } } },
+  { level: 3, durationSec: 3600, effects: { slots: 4 }, recipe: { coins: 60_000, gems: 0, fragments: 0, materials: { granite: 15, minerai_fer: 8 } } },
+  { level: 4, durationSec: 2 * 3600, effects: { slots: 5 }, recipe: { coins: 150_000, gems: 0, fragments: 0, materials: { charbon: 25, minerai_fer: 15 } } },
+  { level: 5, durationSec: 4 * 3600, effects: { slots: 6 }, recipe: { coins: 350_000, gems: 0, fragments: 0, materials: { minerai_fer: 20, minerai_or: 5 } } },
+];
+const LEVELS_ON = ['sanctuaire', 'artisanat', 'incubateur'];
 
 /**
  * Maison évolutive (#136, GO du propriétaire du 18/12/2026) : le niveau de la maison fixe le nombre MAXIMAL
@@ -238,6 +251,7 @@ const DEFAULT_LEVELS = {
   forge: FR.BUILDING_TIERS,
   sanctuaire: SANCTUARY_LEVELS,
   artisanat: CRAFT_LEVELS,
+  incubateur: INCUBATOR_LEVELS,
 };
 /**
  * Barème des extensions PROPOSÉ au propriétaire (#136, retour du 20/12/2026 : « ~12 000 pièces beaucoup trop bon
@@ -865,6 +879,9 @@ function _effectsAt(rows, lvl) {
   return best ? best.effects : null;
 }
 
+/** Effets du niveau acquis d'un type (#216), même améliorations fermées : un niveau payé garde son effet. */
+const effectsAt = (type, lvl) => _effectsAt(levels(type), lvl);
+
 /** Les niveaux d'un type sont-ils actifs pour ce compte ? off = personne, pilot = comptes listés, on = tous. */
 function _levelsOn(t, userId, st = settings()) {
   if (!t) return false;
@@ -935,7 +952,7 @@ function saveLevels(type, input = {}, { actor = 'admin' } = {}) {
         if (tr && durationSec < 1) throw new VillageError(400, `${label} : durée d'au moins 1 s (travaux de forge).`, 'bad_levels');
         return { level, recipe, durationSec: level === 1 && !tr ? 0 : durationSec, effects: _checkEffects(effKind, r.effects, label) };
       });
-      const key = tr ? 'damage' : t.kind === 'house' ? 'maxRing' : ['forge', 'sanctuary', 'crafting'].includes(t.kind) ? 'tier' : null;
+      const key = tr ? 'damage' : t.kind === 'house' ? 'maxRing' : ['forge', 'sanctuary', 'crafting'].includes(t.kind) ? 'tier' : t.kind === 'incubator' ? 'slots' : null;
       if (key) {
         for (let i = 1; i < rows.length; i++) {
           if (rows[i].effects[key] < rows[i - 1].effects[key]) throw new VillageError(400, `${LEVEL_EFFECTS[effKind][key].label} : croissant d'un niveau à l'autre.`, 'bad_levels');
@@ -1764,7 +1781,7 @@ function adminView() {
 }
 
 module.exports = {
-  KEY, KINDS, STATUSES, LEVEL_MODES, LEVEL_EFFECTS, DEFAULT_SETTINGS, DEFAULT_CATALOG, DEFAULT_LEVELS, OWNER_DECISIONS, VillageError,
+  effectsAt, KEY, KINDS, STATUSES, LEVEL_MODES, LEVEL_EFFECTS, DEFAULT_SETTINGS, DEFAULT_CATALOG, DEFAULT_LEVELS, OWNER_DECISIONS, VillageError,
   FORGE_TRACKS, FORGE_SLOTS, PROPOSED_PARCEL_FRAGMENTS, PROPOSED_PARCEL_COINS, nextParcelRecipe, forgeTracks, forgeRecipeSets, applyForgeRecipeSet,
   init, applyOwnerDecisions, applyParcelWorks, PARCEL_WORKS_DECISION, registerKindGate, registerTestKind, registerOccupancy, settings, catalog, updateSettings, saveCatalogItem, access, playerView,
   availability, buildingActive, buyLand, buyParcel, build, move, upgrade, forgeUpgrade, forgeBonuses, forgeOwnedMax, levels, saveLevels, stats, adminView, parcelSeed, _setNow,

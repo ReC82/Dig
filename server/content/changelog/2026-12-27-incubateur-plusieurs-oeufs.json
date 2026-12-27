@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-27-incubateur-plusieurs-oeufs",
+  "ticket": 216,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🥚",
+  "image": "/assets/village/v1/incubator-1-256.webp",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "Ton incubateur couve plusieurs œufs à la fois",
+    "en": "Your incubator now holds several eggs at once",
+    "nl": "Je broedmachine broedt meerdere eieren tegelijk uit",
+    "es": "Tu incubadora incuba varios huevos a la vez"
+  },
+  "summaries": {
+    "fr": "Ton incubateur accueille maintenant 2 œufs, et jusqu'à 6 si tu l'améliores. Tous partagent la même chaleur, et un seul geste suffit pour les caresser tous. L'éclosion prend désormais 24 heures au plus, même pour tes œufs déjà en cours : rien de ce que tu as fait n'est perdu.",
+    "en": "Your incubator now holds 2 eggs, and up to 6 when you upgrade it. They all share the same heat, and one tap pets them all. Hatching now takes 24 hours at most, even for eggs already incubating: none of your progress is lost.",
+    "nl": "Je broedmachine heeft nu plaats voor 2 eieren, en tot 6 als je ze verbetert. Ze delen dezelfde warmte en met één tik aai je ze allemaal. Uitkomen duurt nu hoogstens 24 uur, ook voor eieren die al broeden: je verliest niets.",
+    "es": "Tu incubadora acoge ahora 2 huevos, y hasta 6 si la mejoras. Todos comparten el mismo calor y un solo toque los acaricia a todos. La eclosión tarda ahora 24 horas como máximo, también para los huevos ya en curso: no pierdes nada."
+  }
+}

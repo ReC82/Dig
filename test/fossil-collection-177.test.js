@@ -78,7 +78,7 @@ test('catalogue : 9 types, 8 espèces fossiles originales (noms identiques dans 
     const row = creatures.species().find(x => x.id === s.id);
     assert.strictEqual(row.typeId, s.typeId);
     assert.strictEqual(row.diet, s.diet, 'régime conservé comme métadonnée');
-    assert.deepStrictEqual(row.incubation, { durationHours: 168, fuelPerHour: 1, reserveMax: 72, careIntervalHours: 48, careExpired: 'slow', slowPct: 50 }, 'durées normales (Lithor)');
+    assert.deepStrictEqual(row.incubation, { durationHours: 24, fuelPerHour: 1, reserveMax: 24, careIntervalHours: 48, careExpired: 'slow', slowPct: 50 }, 'durées normales (Lithor)');
   }
   const diets = FOSSIL.FOSSIL_SPECIES_177.reduce((a, s) => ({ ...a, [s.diet]: (a[s.diet] || 0) + 1 }), {});
   assert.deepStrictEqual(diets, { carnivore: 3, herbivore: 3, omnivore: 2 });

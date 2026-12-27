@@ -186,7 +186,7 @@ test('œuf ordinaire refusé dans l\'incubateur événementiel (sans rien consom
   village.build(u, { type: 'incubateur', x: 16, y: 12, requestId: rid() });
   creatures.incubate(u, { eggUuid: e, requestId: rid() });
   const p = JSON.parse(incOf(e).params);
-  assert.deepStrictEqual([incOf(e).building_id, p.durationMs], [bld(u, 'incubateur'), 48 * H], 'Mousselin : bâtiment et cycle habituels');
+  assert.deepStrictEqual([incOf(e).building_id, p.durationMs], [bld(u, 'incubateur'), 24 * H], 'Mousselin : bâtiment et cycle habituels');
 });
 
 test('œuf de Noël sans aucun incubateur : message de l\'incubateur événementiel, lien de construction', () => {

@@ -10,12 +10,12 @@
  * Noms : originaux, prononçables, identiques dans toutes les langues (aucune espèce, nom ni design repris d'un jeu existant).
  * Régime (`diet`) : MÉTADONNÉE propre à l'espèce (coordination #170), sans aucun effet (pas de nourrissage) — équilibre
  * proposé sur la gamme fossile de 9 : 3 herbivores, 3 carnivores, 3 omnivores (Lithor proposé omnivore, non modifié ici).
- * Incubation : paramètres NORMAUX identiques à Lithor (168 h, 1 charbon/h, réserve 72, soin 48 h), réglables au panel.
+ * Incubation : paramètres NORMAUX identiques à Lithor (24 h depuis #216, 1 charbon/h, réserve 24, soin 48 h), réglables au panel.
  */
 
 const N = (fr, en, nl, es) => ({ fr, en, nl, es });
 const VARIANT_NORMAL = { id: 'normal', weight: 95, names: N('Normal', 'Normal', 'Normaal', 'Normal') };
-const INCUBATION = { durationHours: 168, fuelPerHour: 1, reserveMax: 72, careIntervalHours: 48, careExpired: 'slow', slowPct: 50 };
+const INCUBATION = { durationHours: 24, fuelPerHour: 1, reserveMax: 24, careIntervalHours: 48, careExpired: 'slow', slowPct: 50 };
 const ORIGINAL = 'an original creature, not resembling any existing franchise character.';
 
 const FOSSIL_TYPES_177 = [

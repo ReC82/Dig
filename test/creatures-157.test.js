@@ -217,7 +217,8 @@ test('remise à zéro ciblée (sans suppression) et réattribution confirmée ; 
   // Incubation en cours puis RESET : incubateur libéré, réserve non brûlée rendue à l'inventaire
   creatures.incubate(owner, { eggUuid: g.egg.uuid, requestId: rid() });
   creatures.care(owner, { eggUuid: g.egg.uuid, requestId: rid() });
-  creatures.fuel(owner, { eggUuid: g.egg.uuid, qty: 3, requestId: rid() });
+  // La chaleur restée dans l'incubateur après l'éclosion précédente sert à cet œuf (#216)
+  creatures.fuel(owner, { eggUuid: g.egg.uuid, qty: 3 - Math.ceil(creatures.playerView(owner).incubators[0].heat.fuel), requestId: rid() });
   const s0 = realStock(owner, 'charbon');
   const r2 = creatures.resetOwnerTest({ confirm: 'RESET' });
   assert.ok([2, 3].includes(r2.refundedFuel), `3 chargés, à peine entamés → 2 ou 3 rendus (${r2.refundedFuel})`);
