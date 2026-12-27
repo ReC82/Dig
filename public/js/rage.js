@@ -87,7 +87,7 @@ const DigRage = (() => {
     if (r && r.ok && r.data) {
       data = r.data; allowed = true;
       if (Number.isFinite(data.serverNow)) clockSkew = data.serverNow - Date.now();
-      sentHits = _localHits();
+      sentHits = _localHits(); synced = false;
       const fresh = (data.milestones || []).filter(m => !m.seen);
       if (fresh.length) {
         for (const m of fresh) _grantMsg(m);
@@ -119,14 +119,35 @@ const DigRage = (() => {
     if (allowed !== true || isActive() || suspicious || !strike || !strike.full || strike.saved) return;
     const before = gaugePct();
     try { GameState.stats.rageHits = (GameState.stats.rageHits || 0) + 1; } catch (_) {}
-    if (gaugePct() !== before) render();   // un rendu par % gagné, pas par coup
+    const pct = gaugePct();
+    if (pct !== before) { render(); _pulse(pct - before); }   // un rendu par % gagné, pas par coup
+  }
+  /**
+   * Point(s) de % réellement gagné(s) (#207) : une seule impulsion de 200 ms sur la barre existante (front de remplissage, liseré,
+   * chiffre), plus vive si plusieurs points arrivent ensemble ; la suivante remplace la précédente, jamais de file d'attente.
+   * Opacité et couleur seulement : rien ne bouge. Rien en mouvement réduit, page cachée ou Rage active.
+   */
+  const PULSE_MS = 200;
+  let pulses = [], synced = false;
+  function _pulse(points) {
+    if (!(points > 0) || !ui || !ui.spark.animate || isActive() || document.hidden) return;
+    try { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (_) {}
+    for (const a of pulses) a.cancel();
+    const peak = Math.min(1, 0.7 + 0.1 * points), opt = { duration: PULSE_MS, easing: 'ease-out' };
+    const glow = [{ opacity: 0 }, { opacity: peak, offset: 0.3 }, { opacity: 0 }];
+    pulses = [ui.spark.animate(glow, opt), ui.glow.animate(glow, opt),
+      ui.label.animate([{ color: '#fff' }, { color: '#fff0c4', offset: 0.3 }, { color: '#fff' }], opt)];
   }
   function snapshot() { return _localHits(); }
   function onSaveState(st, snap) {
     if (!st || !data) return;
-    data.gauge = st.gauge; sentHits = Number.isFinite(snap) ? snap : _localHits();
+    const before = gaugePct(), rescaled = st.threshold > 0 && st.threshold !== data.threshold, first = !synced;
+    if (rescaled) data.threshold = st.threshold;
+    data.gauge = st.gauge; sentHits = Number.isFinite(snap) ? snap : _localHits(); synced = true;
     if (Array.isArray(st.grants) && st.grants.length) { for (const g of st.grants) _grantMsg(g); load().catch(() => {}); }
     render();
+    // Gain confirmé par le serveur et pas encore montré ici ; jamais au premier recalage après un chargement ni pour un changement de barème
+    if (!first && !rescaled) _pulse(gaugePct() - before);
   }
 
   // ── Activation ─────────────────────────────────────────────────────────────────
@@ -289,7 +310,10 @@ const DigRage = (() => {
     const fill = el('span', 'rage-fill'), label = el('span', 'rage-label'), q = el('span', 'rage-q', '?');
     q.setAttribute('aria-hidden', 'true');
     const em = el('img', `rage-emblem${act ? ' is-active' : ''}`); em.src = ICON.emblem; em.alt = ''; em.width = 22; em.height = 22; em.decoding = 'async';
-    bar.append(fill, em, label, q);
+    const spark = el('span', 'rage-spark'), glow = el('span', 'rage-glow');   // impulsion par % gagné (#207), invisibles au repos
+    for (const x of [spark, glow]) x.setAttribute('aria-hidden', 'true');
+    fill.appendChild(spark);
+    bar.append(fill, glow, em, label, q);
     gauge.appendChild(bar);
     gauge.addEventListener('click', () => { infoOpen = !infoOpen; pickOpen = false; render(); });
     row.append(gauge);
@@ -336,7 +360,7 @@ const DigRage = (() => {
       box.appendChild(el('p', 'rage-help', tr('info_potions')));
       host.appendChild(box);
     }
-    ui = { gauge, fill, label };
+    ui = { gauge, fill, label, spark, glow };
     if (focusK) host.querySelector(`[data-rk="${focusK}"]`)?.focus({ preventScroll: true });
   }
 
