@@ -43,7 +43,21 @@ const cropPrompt = plants => 'Keep the garden bed of the reference image exactly
   'frame, same camera, same light, same stylized low-poly rendering. Only add plants growing in its furrows: ' + plants + '. The plants stay ' +
   'inside the bed and inside the image, evenly spread over the whole bed, left-right balanced. ' + CROP_END;
 
+/** Éléments naturels du terrain (#173) : petits sprites posés sur les parcelles non acquises. */
+const natureProp = what => 'Original game asset in the exact same style as the reference image (same stylized low-poly rendering, same high ' +
+  'top-down camera at about 65 degrees, orthographic, same soft daylight from the top-left). Do NOT copy the building of the reference. ' + what +
+  ' A single object, centered, fully inside the image with a small margin, crisp clean silhouette readable at 40 pixels wide. Fully transparent ' +
+  'background: no ground, no grass patch, no cast shadow, no text, no letters, no border, no frame, no watermark.';
+
 const PROMPTS = {
+  'nature-tree': { kind: 'building', ref: 'house-1', prompt: natureProp('Create one round leafy deciduous tree for a cozy village-builder game: ' +
+    'a dense full crown made of a few softly faceted leaf clusters, medium-dark natural greens (roughly #2f5a2a to #5c8f3c), slightly lighter at the ' +
+    'top-left, a short brown trunk barely visible under the crown. About as wide as tall.') },
+  'nature-pine': { kind: 'building', ref: 'house-1', prompt: natureProp('Create one conifer (fir tree) for a cozy village-builder game: three or ' +
+    'four stacked softly faceted tiers of branches, deep cool natural greens (roughly #23492f to #44784a), slightly lighter at the top-left, a very ' +
+    'short brown trunk at the bottom. Slightly taller than wide, plump rather than thin.') },
+  'nature-bush': { kind: 'building', ref: 'house-1', prompt: natureProp('Create one low wild bush for a cozy village-builder game: two or three ' +
+    'merged rounded leafy clumps, medium natural greens (roughly #3d6b2e to #6fa045), a few tiny pale flowers. Wider than tall.') },
   'terrain-grass': {
     kind: 'terrain',
     prompt: 'Seamless tileable ground texture of natural short meadow grass. ' + TERRAIN_COMMON +

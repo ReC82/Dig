@@ -2281,53 +2281,45 @@ const DigVillage = (() => {
     const buy = new Set((_data.buyable || []).map(p => `${p.px},${p.py}`));
     const placing = _mode !== 'view';
     const lw = 1 / cam.s;
-    for (let py = Math.max(0, Math.floor(v0.y / P)); py <= Math.min(gp - 1, Math.floor(v1.y / P)); py++) {
-      for (let px = Math.max(0, Math.floor(v0.x / P)); px <= Math.min(gp - 1, Math.floor(v1.x / P)); px++) {
-        const k = `${px},${py}`, x = px * P, y = py * P;
-        const textured = _terrain(ctx, x, y, P, s);   // #149 : sol naturel texturé (même sol partout, stable par coordonnées)
-        if (own.has(k)) {
-          if (!textured) for (let ty = 0; ty < s; ty++) for (let tx = 0; tx < s; tx++) {
-            ctx.fillStyle = (tx + ty) % 2 ? '#5f9440' : '#67a046';
-            ctx.fillRect(x + tx * T, y + ty * T, T, T);
-          }
-        } else if (textured) {
-          // terrain non acquis : même sol, assombri (achetable) ou nettement voilé (verrouillé)
-          ctx.fillStyle = buy.has(k) ? 'rgba(12,22,14,0.42)' : 'rgba(8,13,12,0.70)';
-          ctx.fillRect(x, y, P, P);
-        } else {
-          ctx.fillStyle = buy.has(k) ? '#2f4a2c' : '#22321f';
-          ctx.fillRect(x, y, P, P);
-          // relief « low poly » des parcelles verrouillées
-          ctx.fillStyle = buy.has(k) ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.12)';
-          ctx.beginPath(); ctx.moveTo(x, y + P); ctx.lineTo(x + P * 0.5, y + P * 0.35); ctx.lineTo(x + P, y + P); ctx.closePath(); ctx.fill();
-        }
-        // grille : légère en vue, marquée en placement et sur la parcelle sélectionnée
-        const selHere = _sel && _sel.kind === 'parcel' && _sel.px === px && _sel.py === py;
-        if ((own.has(k) && (placing || cam.s > 0.6)) || selHere) {
-          ctx.strokeStyle = placing || selHere ? 'rgba(255,255,255,0.38)' : textured ? 'rgba(0,0,0,0.13)' : 'rgba(0,0,0,0.10)';
-          ctx.lineWidth = lw;
-          ctx.beginPath();
-          for (let i = 1; i < s; i++) { ctx.moveTo(x + i * T, y); ctx.lineTo(x + i * T, y + P); ctx.moveTo(x, y + i * T); ctx.lineTo(x + P, y + i * T); }
-          ctx.stroke();
-        }
-        ctx.strokeStyle = own.has(k) ? 'rgba(20,40,10,0.55)' : buy.has(k) ? 'rgba(240,220,140,0.55)' : 'rgba(255,255,255,0.05)';
-        ctx.lineWidth = (own.has(k) ? 2 : 1.5) * lw;
-        if (buy.has(k)) ctx.setLineDash([6 * lw, 4 * lw]);
-        ctx.strokeRect(x + lw, y + lw, P - 2 * lw, P - 2 * lw);
-        ctx.setLineDash([]);
-        if (!own.has(k) && P * cam.s > 36) {
-          ctx.font = `${Math.min(P * 0.28, 28 / cam.s)}px sans-serif`;
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.globalAlpha = buy.has(k) ? 0.95 : 0.35;
-          ctx.fillStyle = '#ffffff';
-          ctx.fillText(buy.has(k) ? '➕' : '🔒', x + P / 2, y + P / 2);
-          ctx.globalAlpha = 1;
-        }
-        if (_sel && _sel.kind === 'parcel' && _sel.px === px && _sel.py === py) {
-          ctx.strokeStyle = '#ffd54a'; ctx.lineWidth = 3 * lw; ctx.strokeRect(x + 2 * lw, y + 2 * lw, P - 4 * lw, P - 4 * lw);
-        }
+    const x0 = Math.max(0, Math.floor(v0.x / P)), x1 = Math.min(gp - 1, Math.floor(v1.x / P));
+    const y0 = Math.max(0, Math.floor(v0.y / P)), y1 = Math.min(gp - 1, Math.floor(v1.y / P));
+    const each = fn => { for (let py = y0; py <= y1; py++) for (let px = x0; px <= x1; px++) fn(`${px},${py}`, px * P, py * P, px, py); };
+    // 1. sol : même texture partout (#149) ; hors du village, prairie à peine assombrie (achetable) ou sous-bois (indisponible)
+    const veil = { buy: new Path2D(), wild: new Path2D() };   // un seul tracé par état : aucun fil clair entre deux parcelles
+    let textured = true;
+    each((k, x, y) => {
+      textured = _terrain(ctx, x, y, P, s) && textured;
+      if (!own.has(k)) veil[buy.has(k) ? 'buy' : 'wild'].rect(x, y, P, P);
+    });
+    if (!textured) { ctx.fillStyle = '#639b43'; ctx.fillRect(x0 * P, y0 * P, (x1 - x0 + 1) * P, (y1 - y0 + 1) * P); }   // images absentes : aplat
+    ctx.fillStyle = 'rgba(14,34,16,0.34)'; ctx.fill(veil.buy);
+    ctx.fillStyle = 'rgba(8,22,12,0.66)'; ctx.fill(veil.wild);
+    // 2. bois des parcelles indisponibles, avec un cadenas discret là où seule la maison bloque (règle du serveur)
+    const gate = new Set((_data.lockedParcels || []).map(p => `${p.px},${p.py}`));
+    each((k, x, y, px, py) => {
+      if (own.has(k) || buy.has(k)) return;
+      if (A) for (const t of A.woodAt(px, py, s)) _sprite(ctx, t.kind, x + t.x * T, y + t.y * T, t.w * T);
+      if (gate.has(k) && P * cam.s > 36) _padlock(ctx, x + P / 2, y + P / 2, Math.min(P * 0.13, 13 / cam.s));
+    });
+    // 3. lisière du village : un seul sentier de terre autour des parcelles réunies, aucun cadre entre elles
+    _edge(ctx, own, P, s);
+    // 4. repères : coins des parcelles, panneau « à acheter », grille seulement en placement ou sur la parcelle touchée
+    each((k, x, y, px, py) => {
+      const mine = own.has(k), selHere = _sel && _sel.kind === 'parcel' && _sel.px === px && _sel.py === py;
+      if (mine) _corners(ctx, x, y, P, P * 0.09, 'rgba(24,48,14,0.42)', 1.5 * lw);
+      else if (buy.has(k)) {
+        _corners(ctx, x, y, P, P * 0.16, 'rgba(255,226,140,0.80)', 2 * lw);
+        if (P * cam.s > 24) _sign(ctx, x + P / 2, y + P / 2, P * 0.30);
       }
-    }
+      if ((mine && placing) || selHere) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.38)'; ctx.lineWidth = lw;
+        ctx.beginPath();
+        for (let i = 1; i < s; i++) { ctx.moveTo(x + i * T, y); ctx.lineTo(x + i * T, y + P); ctx.moveTo(x, y + i * T); ctx.lineTo(x + P, y + i * T); }
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(20,40,10,0.55)'; ctx.lineWidth = 2 * lw; ctx.strokeRect(x + lw, y + lw, P - 2 * lw, P - 2 * lw);
+      }
+      if (selHere) { ctx.strokeStyle = '#ffd54a'; ctx.lineWidth = 3 * lw; ctx.strokeRect(x + 2 * lw, y + 2 * lw, P - 4 * lw, P - 4 * lw); }
+    });
     if (_cr() && G) for (const p of _cr().plots) _drawCrop(ctx, p, P, lw);   // #171 : sous les bâtiments
     for (const b of _data.buildings || []) {
       const c = _cat(b.type);
@@ -2396,6 +2388,67 @@ const DigVillage = (() => {
     }
     return true;
   }
+  // ── Terrain naturel (#173) : décor seulement, aucune règle ; les zones tactiles restent les parcelles de la grille ──
+  /** Élément naturel posé sur son pied (x, y), `w` de large ; false si son image n'est pas (encore) là. */
+  function _sprite(ctx, kind, x, y, w) {
+    if (!A) return false;
+    const f = A.NATURE[kind].file, want = A.pickSize(A.NATURE_SIZES, w * cam.s * _dpr);
+    const im = A.image(A.buildingUrl(f, want)) || A.NATURE_SIZES.map(z => (z === want ? null : A.image(A.buildingUrl(f, z)))).find(Boolean);
+    if (!im) return false;
+    ctx.fillStyle = 'rgba(0,0,0,0.24)';
+    ctx.beginPath(); ctx.ellipse(x, y - w * 0.05, w * 0.36, w * 0.11, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.drawImage(im, x - w / 2, y - w, w, w);
+    return true;
+  }
+  /** Sentier de terre irrégulier le long des côtés du village qui touchent l'extérieur (ondulation fixe par coordonnées). */
+  function _edge(ctx, own, P, s) {
+    const path = new Path2D(), h2 = A ? A.hash2 : () => 0;
+    const wob = (gx, gy) => ((h2(gx + 101, gy + 57) % 100) / 100 - 0.5) * T * 0.30;
+    // sommets nuls aux coins des parcelles : les côtés voisins se rejoignent exactement
+    const side = (gx, gy, dx, dy) => {
+      let ox = gx * T, oy = gy * T; path.moveTo(ox, oy);
+      for (let i = 1; i <= s; i++) {
+        const o = i === s ? 0 : wob(gx + dx * i, gy + dy * i), nx = (gx + dx * i) * T + dy * o, ny = (gy + dy * i) * T + dx * o;
+        path.quadraticCurveTo((ox + nx) / 2 + dy * o * 0.6, (oy + ny) / 2 + dx * o * 0.6, nx, ny); ox = nx; oy = ny;
+      }
+    };
+    for (const k of own) {
+      const [px, py] = k.split(',').map(Number), gx = px * s, gy = py * s;
+      if (!own.has(`${px},${py - 1}`)) side(gx, gy, 1, 0);
+      if (!own.has(`${px},${py + 1}`)) side(gx, gy + s, 1, 0);
+      if (!own.has(`${px - 1},${py}`)) side(gx, gy, 0, 1);
+      if (!own.has(`${px + 1},${py}`)) side(gx + s, gy, 0, 1);
+    }
+    ctx.lineCap = ctx.lineJoin = 'round';
+    for (const [w, c] of [[0.42, 'rgba(38,52,20,0.34)'], [0.28, '#7b5a35'], [0.15, '#a37c4c']]) { ctx.lineWidth = T * w; ctx.strokeStyle = c; ctx.stroke(path); }
+    ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
+  }
+  /** Quatre équerres aux coins d'une parcelle : la limite se lit sans cadre complet. */
+  function _corners(ctx, x, y, P, len, color, lw) {
+    const m = P * 0.05, a = x + m, b = y + m, c = x + P - m, d = y + P - m;
+    ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.beginPath();
+    for (const [cx, cy, sx, sy] of [[a, b, 1, 1], [c, b, -1, 1], [a, d, 1, -1], [c, d, -1, -1]]) { ctx.moveTo(cx + sx * len, cy); ctx.lineTo(cx, cy); ctx.lineTo(cx, cy + sy * len); }
+    ctx.stroke();
+  }
+  /** Panneau de bois « + » d'une parcelle achetable, centré en (x, y), `w` de large. */
+  function _sign(ctx, x, y, w) {
+    const h = w * 0.62, l = x - w / 2, t = y - h * 0.72, r = w * 0.17, cy = t + h / 2;
+    ctx.fillStyle = 'rgba(0,0,0,0.26)'; ctx.beginPath(); ctx.ellipse(x, y + h * 0.78, w * 0.34, w * 0.07, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#5f4022'; ctx.fillRect(x - w * 0.07, t + h * 0.8, w * 0.07, h * 0.72);
+    ctx.fillStyle = '#7d5830'; ctx.fillRect(x, t + h * 0.8, w * 0.07, h * 0.72);
+    ctx.fillStyle = '#5f4022'; ctx.fillRect(l, t, w, h);                                       // tranche
+    ctx.fillStyle = '#b98850'; ctx.fillRect(l + w * 0.04, t + w * 0.04, w * 0.92, h / 2 - w * 0.05);   // deux planches
+    ctx.fillStyle = '#a67642'; ctx.fillRect(l + w * 0.04, cy + w * 0.01, w * 0.92, h / 2 - w * 0.05);
+    ctx.lineCap = 'round';
+    for (const [c, k] of [['#4a2f16', 0.15], ['#fff4d6', 0.095]]) { ctx.strokeStyle = c; ctx.lineWidth = w * k; ctx.beginPath(); ctx.moveTo(x - r, cy); ctx.lineTo(x + r, cy); ctx.moveTo(x, cy - r); ctx.lineTo(x, cy + r); ctx.stroke(); }
+    ctx.lineCap = 'butt';
+  }
+  /** Petit cadenas dessiné (parcelle voisine que seule la maison bloque). */
+  function _padlock(ctx, x, y, r) {
+    ctx.fillStyle = 'rgba(10,18,12,0.78)'; ctx.beginPath(); ctx.arc(x, y, r * 1.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#e9dcb8'; ctx.lineWidth = r * 0.24; ctx.beginPath(); ctx.arc(x, y - r * 0.18, r * 0.42, Math.PI, 0); ctx.stroke();
+    ctx.fillStyle = '#e9dcb8'; ctx.fillRect(x - r * 0.62, y - r * 0.16, r * 1.24, r * 0.9);
+  }
   /** Bâtiment : image du catalogue de visuels si disponible (emprise inchangée, sans pictogramme), sinon dessin vectoriel. */
   function _drawBuilding(ctx, b, x, y, w, h, color, icon, selected, lw) {
     const asset = A ? A.buildingAsset(b) : null;
@@ -2403,9 +2456,14 @@ const DigVillage = (() => {
     const im = asset ? (A.image(A.buildingUrl(asset.file, want)) || A.BUILDING_SIZES.map(z => (z === want ? null : A.image(A.buildingUrl(asset.file, z)))).find(Boolean)) : null;
     if (!im) { _building(ctx, x, y, w, h, color, icon, selected, lw); return; }
     const m = Math.min(w, h) * 0.03;
-    // emprise au sol : terre tassée discrète (l'emprise reste lisible) + ombre de contact
-    ctx.fillStyle = 'rgba(70,48,24,0.22)';
-    ctx.fillRect(x + m, y + m, w - 2 * m, h - 2 * m);
+    // emprise au sol : cadre net en placement (l'emprise exacte compte), sinon terre tassée aux bords fondus ; puis ombre de contact
+    if (_mode !== 'view') { ctx.fillStyle = 'rgba(70,48,24,0.22)'; ctx.fillRect(x + m, y + m, w - 2 * m, h - 2 * m); }
+    else {
+      ctx.save(); ctx.translate(x + w / 2, y + h * 0.62); ctx.scale(w * 0.5, h * 0.38);
+      const pad = ctx.createRadialGradient(0, 0, 0.35, 0, 0, 1);
+      pad.addColorStop(0, 'rgba(112,80,44,0.55)'); pad.addColorStop(0.7, 'rgba(112,80,44,0.34)'); pad.addColorStop(1, 'rgba(112,80,44,0)');
+      ctx.fillStyle = pad; ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
     ctx.fillStyle = 'rgba(0,0,0,0.22)';
     ctx.beginPath(); ctx.ellipse(x + w / 2, y + h - m * 2.2, w * 0.42, h * 0.07, 0, 0, Math.PI * 2); ctx.fill();
     const side = Math.min(w, h) - 2 * m;
