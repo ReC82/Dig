@@ -171,7 +171,7 @@ test('amélioration du bâtiment : confirmation en fenêtre accessible, pour la 
   assert.match(src, /setAttribute\('role', 'dialog'\); wrap\.setAttribute\('aria-modal', 'true'\)/);
   // Une seule entrée « Retour » pour la fenêtre : main.js la compte déjà par son rôle, backDepth ne la compte pas une 2e fois
   assert.match(src, /\(_confirm && !_confirm\.modal\) \|\| _mode !== 'view'/);
-  assert.match(src, /if \(forge\) _confirm = \{ modal: true/);
+  assert.match(src, /_confirm = \{ modal: true, back: `\.\$\{cls\}`, test: !!nx\.free/);
 });
 
 test('amélioration du bâtiment : prévu réel annoncé (coût, 6 h) et durée de test distincte dans la vue', () => {

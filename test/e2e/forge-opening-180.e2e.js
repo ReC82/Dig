@@ -52,7 +52,7 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
     for (const [w, h, tag] of SIZES) {
       await page.setViewportSize({ width: w, height: h }); await pause(300);
       if (sel) await page.locator(sel).first().scrollIntoViewIfNeeded();
-      check(`${n} ${tag} : aucun débordement`, !(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1 || [...document.querySelectorAll('.vil-bscreen button:not(.vil-fchip)')].some(b => b.getBoundingClientRect().right > innerWidth + 1))));
+      check(`${n} ${tag} : aucun débordement`, !(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1 || [...document.querySelectorAll('.vil-bscreen button')].some(b => b.getBoundingClientRect().right > innerWidth + 1))));
       await page.screenshot({ path: `${SHOTS}/ouv180-${n}-${tag}.png` });
     }
     await page.setViewportSize({ width: 390, height: 844 }); await pause(150);
@@ -88,17 +88,17 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
     check(`récupération ×${n} unique`, own('affinite_pierre') === n, String(own('affinite_pierre')));
     const [c0, f0] = wallet(), [cc, ff] = [[100_000, 1], [300_000, 1]][n - 1];
     put('minerai_fer', 20); await show('forge');
-    await page.locator('.vil-branch').first().locator('.vil-btn-primary').click(); await pause(200);
-    await page.locator('.vil-confirm .vil-btn-primary').dblclick(); await pause(900);
+    await page.locator('.vil-fg-go').click(); await pause(200);
+    await pause(300); await page.locator('.vil-modal-yes').dblclick(); await pause(900);
     check(`niveau ${n} : débit exact, une fois`, own('affinite_pierre') === 0 && own('minerai_fer') === 20 - [4, 6][n - 1] && wallet()[0] === c0 - cc && wallet()[1] === f0 - ff, JSON.stringify([own('affinite_pierre'), own('minerai_fer'), wallet(), c0, f0]));
     db.prepare('UPDATE village_tracks SET work_started_ms = work_started_ms - 86400000, work_ends_ms = work_ends_ms - 86400000 WHERE user_id = ?').run(uid);
     await show('forge');
-    check(`niveau ${n} acquis après reconnexion, +${n}`, new RegExp(`${n} / 5`).test(await page.locator('.vil-branch').first().innerText()) && new RegExp(`\\+${n}`).test(await page.locator('.vil-branch-now').first().innerText()));
+    check(`niveau ${n} acquis après reconnexion, +${n}`, new RegExp(`${n} / 5`).test(await page.locator('.vil-branch').first().innerText()) && new RegExp(`\\+${n}`).test(await page.locator('.vil-fg-stat b').first().innerText()));
   }
 
   // Bâtiment : fenêtre, inactif si manque, puis lancement réel
   put('granite', 10); await show('forge');
-  check('amélioration inactive si une ressource manque', await page.locator('.vil-up-go').isDisabled());
+  await page.locator('.vil-up-go').click(); await pause(450); check('amélioration : fenêtre ouvrable, validation inactive si une ressource manque', await page.locator('.vil-modal-yes').isDisabled() && await page.locator('.vil-modal .vil-line.is-missing').count() >= 1); await page.locator('.vil-modal-no').click(); await pause(500);
   put('granite', 40); put('minerai_fer', 25); put('charbon', 40); await show('forge');
   await page.locator('.vil-up-go').scrollIntoViewIfNeeded(); await page.locator('.vil-up-go').click(); await pause(300);
   const dlg = page.locator('[role=dialog]:visible, dialog[open]').last();
@@ -109,7 +109,7 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
   check('amélioration lancée, payée une fois', wallet()[0] === b0 - 250_000 && own('granite') === 0 && !!db.prepare("SELECT work_ends_ms w FROM village_buildings WHERE user_id = ? AND type = 'forge'").get(uid).w);
   db.prepare("UPDATE village_buildings SET work_started_ms = work_started_ms - 86400000, work_ends_ms = work_ends_ms - 86400000 WHERE user_id = ? AND type = 'forge'").run(uid);
   await show('forge');
-  check('niveau 2 : granite et fer ouverts', await page.locator('.vil-branch').count() === 7, String(await page.locator('.vil-branch').count()));
+  check('niveau 2 : granite et fer ouverts', await page.locator('.vil-fg-tile:not(.is-locked)').count() === 7, String(await page.locator('.vil-fg-tile:not(.is-locked)').count()));
   await shots('forge-niv2');
   for (const [l, re] of [['en', /Affinity stone/], ['nl', /Affiniteitssteen/], ['es', /Piedra de afinidad/]]) {
     await page.evaluate(x => localStorage.setItem('dig_lang', x), l); await show('forge');

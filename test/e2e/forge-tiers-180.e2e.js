@@ -84,17 +84,16 @@ const admin = (method, url, body) => fetch(BASE + url, { method, headers: { 'Con
     await openForge();
     const read = () => page.evaluate(() => {
       const s = document.querySelector('.vil-bscreen');
-      return { tier: (s.querySelector('.vil-forge-tier') || {}).textContent || '', chips: [...s.querySelectorAll('.vil-fchip')].map(e => e.textContent),
-        cards: [...s.querySelectorAll('.vil-branch .vil-branch-name b')].map(e => e.textContent), locked: [...s.querySelectorAll('.vil-locked-h')].map(e => e.textContent),
+      return { tier: (s.querySelector('.vil-fg-head .vil-scr-level') || {}).textContent || '',
+        cards: [...s.querySelectorAll('.vil-fg-tile:not(.is-locked)')].map(e => e.dataset.track), locked: [...s.querySelectorAll('.vil-fg-tile.is-locked')].map(e => e.textContent.trim().replace(/^[^🔒]*/u, '')),
         up: [...s.querySelectorAll('button')].filter(b => /Améliorer/.test(b.textContent)).map(b => ({ t: b.textContent, d: b.disabled })),
         txt: s.textContent.replace(/\s+/g, ' '), overflow: document.documentElement.scrollWidth > window.innerWidth + 1 };
     });
     let f = await read();
-    check(tag, 'ligne de palier « Forge niv. 1 »', /Forge niv\. 1 · branches jusqu'à : Commun/.test(f.tier), f.tier);
-    check(tag, 'filtre par rareté (Toutes + 5 raretés)', f.chips.length === 6 && /^Toutes/.test(f.chips[0]), f.chips.join(' | '));
-    check(tag, 'cartes ouvertes : Pierre, Charbon, Grès', f.cards.length === 3, f.cards.join(' | '));
-    check(tag, 'branches verrouillées groupées par niveau requis (2→5)', f.locked.join('|') === '🔒 Forge niveau 2|🔒 Forge niveau 3|🔒 Forge niveau 4|🔒 Forge niveau 5', f.locked.join('|'));
-    check(tag, 'amélioration du bâtiment proposée (niveau 2, ouvre les peu communes)', f.up.length === 1 && !f.up[0].d && /ouvre les branches peu communes/.test(f.txt), JSON.stringify(f.up));
+    check(tag, 'niveau 1 / 5 en tête', /1 \/ 5/.test(f.tier), f.tier);
+    check(tag, 'tuiles ouvertes : Pierre, Charbon, Grès', f.cards.length === 3, f.cards.join(' | '));
+    check(tag, 'tuiles verrouillées avec leur niveau requis (2→5)', [...new Set(f.locked)].join('|') === '🔒2|🔒3|🔒4|🔒5' && f.locked.length === 14, f.locked.join('|'));
+    check(tag, 'amélioration du bâtiment proposée ', f.up.length === 1 && !f.up[0].d, JSON.stringify(f.up));
     check(tag, 'pas de défilement horizontal', !f.overflow);
     await page.screenshot({ path: `${SHOTS}/forge180-${tag}-1-paliers.png`, fullPage: false });
     await page.evaluate(() => { const u = [...document.querySelectorAll('.vil-bscreen .vil-sec-h')].find(e => /Amélioration/.test(e.textContent)); if (u) u.scrollIntoView(); });
@@ -109,7 +108,7 @@ const admin = (method, url, body) => fetch(BASE + url, { method, headers: { 'Con
     // Stock tombé à 0 entre-temps (autre appareil) : le serveur refuse, message près du bouton, rien n'est lancé
     up.run(uid, 'granite', 0);
     await page.locator('.vil-modal-yes').click(); await pause(1200);
-    check(tag, 'ressource disparue : refus du serveur, message dans la section, bouton inactif', await page.locator('.vil-up-sec .vil-msg-err').count() === 1 && await page.locator('.vil-up-go').isDisabled() && db.prepare("SELECT work_target t FROM village_buildings WHERE user_id = ? AND type = 'forge'").get(uid).t === null);
+    check(tag, 'ressource disparue : refus du serveur, message dans la section', await page.locator('.vil-up-sec .vil-msg-err').count() === 1 && await page.locator('.vil-modal').count() === 0 && db.prepare("SELECT work_target t FROM village_buildings WHERE user_id = ? AND type = 'forge'").get(uid).t === null);
     up.run(uid, 'granite', 2000);
     await page.evaluate(() => DigVillage.goUp()); await page.evaluate(() => { switchView('dig'); switchView('village'); }); await page.waitForSelector('.vil-canvas', { timeout: 10_000 }); await pause(800);
     await openForge();
@@ -127,11 +126,7 @@ const admin = (method, url, body) => fetch(BASE + url, { method, headers: { 'Con
     await pause(800);
     await openForge();
     f = await read();
-    check(tag, 'après travaux : Forge niv. 2, peu communes ouvertes', /Forge niv\. 2 · branches jusqu'à : Peu commun/.test(f.tier) && f.cards.length === 7, `${f.tier} / ${f.cards.join(', ')}`);
-    await page.locator('.vil-fchip', { hasText: 'Peu commun' }).click();
-    await pause(400);
-    f = await read();
-    check(tag, 'filtre « Peu commun » : 5 branches (Charbon historique compris)', f.cards.length === 5 && f.locked.length === 0, f.cards.join(', '));
+    check(tag, 'après travaux : Forge niv. 2, peu communes ouvertes', /2 \/ 5/.test(f.tier) && f.cards.length === 7, `${f.tier} / ${f.cards.join(', ')}`);
     await page.screenshot({ path: `${SHOTS}/forge180-${tag}-3-peu-commun.png`, fullPage: false });
     check(tag, 'aucune erreur JavaScript', errors.length === 0, errors.slice(0, 3).join(' | '));
     await ctx.close();

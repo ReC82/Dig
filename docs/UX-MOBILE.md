@@ -108,7 +108,7 @@ navigation globale et écran Amélios), pas dans un ticket dédié ni au fil des
 | Onglets de l'Inventaire | ✅ corrigé : retour à la ligne | #211 |
 | Rayons de la Boutique (`.shop-tabs`) | à faire | #208 |
 | Onglets du catalogue de construction (`.vil-cat-tabs`) | à faire | #212 |
-| Filtres de rareté de la Forge (`.vil-fchips`) | à faire | #202 |
+| Filtres de rareté de la Forge (`.vil-fchips`) | ✅ supprimés : tuiles de matériaux en grille | #202 |
 
 Passages suivants : écrans « chargés » (Amélios avancé, Inventaire, Village construit, Échanges, Compagnies,
 fiches/popups), puis NL/ES.

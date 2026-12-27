@@ -1007,7 +1007,7 @@ I18n.registerLocale("it", {
   "p_coll_help": "Ogni ricordo o trofeo che possiedi mantiene il suo bonus per sempre, senza limite. Alcuni valgono solo su una famiglia di blocchi o in certi giorni: sono elencati in «Non attivi ora» e tornano a sommarsi da soli quando la condizione è soddisfatta.",
   "p_dmg_title": "Danni",
   "p_forge": "Forgia del villaggio",
-  "p_forge_help": "Miglioramenti permanenti della tua forgia: danni aggiunti a ogni colpo di piccone a mano sul materiale del ramo (Pietra, Carbone…). Non vale per l'Auto-Dig né per il piccone smussato.",
+  "p_forge_help": "Miglioramenti permanenti della tua forgia: danni aggiunti a ogni colpo di piccone a mano sul materiale migliorato (Pietra, Carbone…). Non vale per l'Auto-Dig né per il piccone smussato.",
   "p_full_in": "Riserva piena tra",
   "p_hero": "danni per colpo",
   "p_hero_block": "danni su «{block}»",

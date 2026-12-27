@@ -97,7 +97,7 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
 
   // Fonte réelle
   for (let i = 0; i < 2; i++) await page.locator('.vil-alch-step').nth(1).click();
-  await page.locator('.vil-smelt-act').click(); await confirm();
+  await page.locator('.vil-smelt-act').click(); await pause(450); await page.locator('.vil-modal-yes').dblclick(); await pause(900);
   check('fonte ×3 : un seul débit réel', own('minerai_fer') === 21 && own('charbon') === 7 && db.prepare("SELECT COUNT(*) n FROM village_smelts WHERE scope = 'real' AND user_id = ?").get(uid).n === 1, JSON.stringify([own('minerai_fer'), own('charbon')]));
   older('village_smelts', 46 * 60_000); await show('forge');
   await page.locator('.vil-smelt-act').dblclick().catch(() => {}); await pause(900);

@@ -48,10 +48,10 @@ const USER = 'fonte181';
     await page.addStyleTag({ content: '#pvp-intro, #discovery-modal, #news-modal { display: none !important; }' });
     await page.waitForFunction(() => DigVillage.isAllowed(), null, { timeout: 10_000 });
     await page.evaluate(() => switchView('village')); await page.waitForSelector('.vil-canvas'); await pause(500);
-    await page.evaluate(() => DigVillage.goTo('forge')); await page.waitForSelector('.vil-tabs'); await pause(300);
+    await page.evaluate(() => DigVillage.goTo('forge')); await page.waitForSelector('.vil-bscreen'); await pause(300);
   };
   const text = () => page.evaluate(() => document.querySelector('.vil-bscreen').innerText);
-  const tab = () => page.locator('button.vil-tab').nth(1).click();
+  const tab = () => page.evaluate(() => { const b = document.querySelector('.vil-fg-smelt'); if (b) b.click(); });
   const own = (k, item) => (k === 'test' ? db.prepare("SELECT qty FROM preview_sandbox_stock WHERE feature_key = 'smelting' AND item = ?").get(item)
     : db.prepare('SELECT qty FROM inventory_stock WHERE item = ?').get(item))?.qty ?? 0;
   const age = ms => db.prepare('UPDATE village_smelts SET started_ms = started_ms - ?, ready_ms = ready_ms - ? WHERE collected_ms IS NULL').run(ms, ms);
@@ -69,13 +69,13 @@ const USER = 'fonte181';
 
   // ── Fermée ──
   mode('off', uid); await forge();
-  check('fermée : onglet « bientôt » sans bouton', /Fonte · bientôt/.test(await text()) && await page.locator('button.vil-tab').count() === 0);
+  check('fermée : aucune entrée Fonte', !/Fonte/.test(await text()) && await page.locator('.vil-fg-smelt').count() === 0);
 
   // ── Recette : formulaire ──
   mode('private', uid);
   for (const [it, q] of [['minerai_fer', 25], ['charbon', 20]]) db.prepare("INSERT INTO preview_sandbox_stock (feature_key, user_id, item, qty) VALUES ('smelting', ?, ?, ?)").run(uid, it, q);
   await forge();
-  check('onglet Pioche par défaut, inchangé', /Renforce ta pioche/.test(await text()));
+  check('Forge par défaut, Fonte en entrée séparée', await page.locator('.vil-fg-card').count() === 1 && await page.locator('.vil-fg-smelt').count() === 1);
   await tab(); await pause(300);
   check('visuel du fourneau chargé', await page.evaluate(() => { const i = document.querySelector('.vil-smelt-pic'); return i.complete && i.naturalWidth > 0; }));
   check('recette ×1 : stock de test affiché', /25 \/ 3/.test(await text()) && /20 \/ 1/.test(await text()) && /15 s/.test(await text()), (await text()).slice(0, 300));
@@ -86,11 +86,11 @@ const USER = 'fonte181';
   check('stock insuffisant : manque affiché, bouton inactif', /manque 2|Manque 2|2/.test(await text()) && await act().isDisabled() && await page.locator('.vil-line.is-missing').count() === 1);
   await shots('manque');
   await page.locator('.vil-alch-step').nth(0).click(); await act().click(); await pause(200);
-  check('confirmation : coût et durée', /Fondre 8 × Lingot de fer pour 24 .* · 8 .*2 min/.test(await text()), (await text()).slice(0, 260));
+  const dlg = await page.locator('.vil-modal').innerText(); check('confirmation en fenêtre : coût et durée', /Fondre 8 × Lingot de fer/.test(dlg) && /25 \/ 24/.test(dlg) && /2 min/.test(dlg), dlg.slice(0, 260)); await pause(400);
   await shots('confirmation');
 
   // ── Lancement (double clic), attente, prêt sans recharger ──
-  await page.locator('.vil-confirm .vil-btn-primary').dblclick().catch(() => {}); await page.waitForSelector('.vil-smelt.is-melting');
+  await page.locator('.vil-modal-yes').dblclick().catch(() => {}); await page.waitForSelector('.vil-smelt.is-melting');
   check('double clic : un seul lot, un seul débit', db.prepare('SELECT COUNT(*) n FROM village_smelts').get().n === 1 && own('test', 'minerai_fer') === 1 && own('test', 'charbon') === 12);
   const t1 = await text(); await pause(1500);
   check('compte à rebours vivant', /Fonte en cours/.test(t1) && t1 !== await text());
@@ -99,7 +99,7 @@ const USER = 'fonte181';
   await page.waitForSelector('.vil-smelt.is-ready', { timeout: 15_000 });
   check('prêt à l\'écran sans recharger, rien crédité', /Lingots prêts/.test(await text()) && own('test', 'lingot_fer') === 0);
   await pause(300); await shots('pret', '.vil-smelt-act');
-  await page.evaluate(() => DigVillage.goUp()); await pause(400); await shots('carte-prete');
+  await page.evaluate(() => { DigVillage.goUp(); DigVillage.goUp(); }); await pause(400); await shots('carte-prete');
   await page.evaluate(() => DigVillage.goTo('forge')); await page.waitForSelector('.vil-smelt.is-ready');
   check('lot prêt : la Forge s\'ouvre sur la Fonte', true);
   await act().dblclick().catch(() => {}); await page.waitForSelector('.vil-smelt-out.fx-gain'); await pause(900);
@@ -119,7 +119,7 @@ const USER = 'fonte181';
   check('inventaire réel inchangé en recette', own('real', 'minerai_fer') === 40 && own('real', 'charbon') === 40 && own('real', 'lingot_fer') === 0);
 
   // ── Mouvement réduit, langues à 320 px ──
-  await page.emulateMedia({ reducedMotion: 'reduce' }); await forge(); await tab(); await act().click(); await page.locator('.vil-confirm .vil-btn-primary').click(); await page.waitForSelector('.vil-smelt.is-melting');
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await forge(); await tab(); await act().click(); await (await pause(450), page.locator('.vil-modal-yes').click()); await page.waitForSelector('.vil-smelt.is-melting');
   check('mouvement réduit : aucune animation', await page.evaluate(() => [...document.querySelectorAll('.vil-smelt *')].every(e => getComputedStyle(e).animationName === 'none')));
   age(60_000); await forge(); await act().click(); await page.waitForSelector('.vil-alch-row');
   await page.setViewportSize({ width: 320, height: 640 });
@@ -133,7 +133,7 @@ const USER = 'fonte181';
   // ── Public : inventaire réel ──
   mode('public', uid); await forge(); await tab();
   check('public : stock réel et durée réelle', /40 \/ 3/.test(await text()) && /15 min/.test(await text()), (await text()).slice(0, 300));
-  await act().click(); await page.locator('.vil-confirm .vil-btn-primary').click(); await page.waitForSelector('.vil-smelt.is-melting');
+  await act().click(); await (await pause(450), page.locator('.vil-modal-yes').click()); await page.waitForSelector('.vil-smelt.is-melting');
   age(16 * 60_000); await forge(); await act().click(); await page.waitForSelector('.vil-smelt-out.fx-gain');
   check('public : débit et crédit réels', own('real', 'minerai_fer') === 37 && own('real', 'charbon') === 39 && own('real', 'lingot_fer') === 1);
   const it = await page.evaluate(async () => { let r = await fetch('/api/monuments'), d = await r.json();
