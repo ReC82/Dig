@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-27-village-maison-allegee",
+  "ticket": 193,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🏡",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "Mon village : une carte plus dégagée",
+    "en": "My village: a clearer map",
+    "nl": "Mijn dorp: een overzichtelijkere kaart",
+    "es": "Mi aldea: un mapa más despejado"
+  },
+  "summaries": {
+    "fr": "Deux bulles remplacent le grand bandeau : la pioche te ramène à la mine, le marteau ouvre les constructions. Touche une parcelle verrouillée pour savoir comment la débloquer. Dans la maison, tes Diglings sont maintenant tout en haut.",
+    "en": "Two bubbles replace the large banner: the pickaxe takes you back to the mine, the hammer opens the buildings. Tap a locked plot to see how to unlock it. In the house, your Diglings are now right at the top.",
+    "nl": "Twee bubbels vervangen de grote balk: het houweel brengt je terug naar de mijn, de hamer opent de gebouwen. Tik op een vergrendeld perceel om te zien hoe je het vrijspeelt. In het huis staan je Diglings nu helemaal bovenaan.",
+    "es": "Dos burbujas sustituyen a la gran barra: el pico te lleva a la mina y el martillo abre las construcciones. Toca una parcela bloqueada para saber cómo desbloquearla. En la casa, tus Diglings están ahora arriba del todo."
+  }
+}

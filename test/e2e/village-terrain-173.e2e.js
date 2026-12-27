@@ -125,7 +125,7 @@ const pix = async (page, tx, ty, r = 6) => {
     check(`${id} : temps de dessin médian < 16 ms`, g.paint < 16, `${g.paint.toFixed(1)} ms`);
     // placement : grille et cadres des parcelles visibles, aperçu ✓ / ✕, puis annulation
     await page.click('.vil-cbtn >> nth=2'); await pause(200);
-    await page.evaluate(() => [...document.querySelectorAll('.vil-sheet button')].find(x => /Construire/.test(x.textContent)).click()); await pause(400);
+    await page.evaluate(() => document.querySelector('.vil-bub-build').click()); await pause(400);
     await page.locator('.vil-cat-item .vil-btn-small:not([disabled])').first().click(); await pause(700);
     check(`${id} : placement ouvert`, await page.evaluate(() => DigVillage._test.mode()) === 'place'); await shot('placement');
     const over = await at(page, 13, 13);   // sur la maison : refusé

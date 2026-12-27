@@ -3504,6 +3504,7 @@ if (typeof DigVillage !== 'undefined') {
     wallet: () => ({ coins: GameState.coins, gems: GameState.gems, fragments: GameState.relicFragments }),
     toast: (icon, text, type, ev) => showAchievement(icon, text, type, ev ? { ev } : undefined),
     back: () => _viewBack('village'),
+    mine: () => switchView('dig'),   // #193 : bulle pioche de la carte
   });
 }
 
