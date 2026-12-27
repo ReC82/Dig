@@ -81,3 +81,9 @@ Reste : un badge gagné au même moment peut s'afficher quelques secondes par-de
 
 ## Décisions et suites
 Aucune décision nécessaire.
+
+## Stockage
+**Nettoyage fin de ticket #206** : 2 élément(s) supprimé(s) (314.4 Mo) · libre 22.07 Go → 22.37 Go · conservés 0 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-206-PJkxBY (27.7 Mo)
+- supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-206 (286.8 Mo)
+- supprimé juste avant : worktree de release a2b8a39 (286 Mo) et copie de la base
