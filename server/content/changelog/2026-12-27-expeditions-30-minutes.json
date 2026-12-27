@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-27-expeditions-30-minutes",
+  "ticket": 205,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🪵",
+  "image": "/assets/creatures/zones/v1/lisiere-320.webp",
+  "link": "creatures",
+  "audience": "registered",
+  "titles": {
+    "fr": "Des expéditions de 30 minutes",
+    "en": "Expeditions now take 30 minutes",
+    "nl": "Expedities duren nu 30 minuten",
+    "es": "Expediciones de 30 minutos"
+  },
+  "summaries": {
+    "fr": "Tes Diglings reviennent en 30 minutes au lieu de 2 heures et se fatiguent moins, avec un butin plus petit à chaque fois. Ils rapportent toujours du bois, un matériau pour ton village et une ou deux trouvailles. Niviko ajoute du bois à ses expéditions d'hiver.",
+    "en": "Your Diglings come back in 30 minutes instead of 2 hours and get less tired, with a smaller loot each time. They always bring wood, one material for your village and one or two finds. Niviko adds some wood to its winter expeditions.",
+    "nl": "Je Diglings zijn terug na 30 minuten in plaats van 2 uur en worden minder moe, met telkens een kleinere buit. Ze brengen altijd hout mee, één materiaal voor je dorp en één of twee vondsten. Niviko brengt nu ook hout mee van zijn winterexpedities.",
+    "es": "Tus Diglings vuelven en 30 minutos en lugar de 2 horas y se cansan menos, con un botín menor cada vez. Siempre traen madera, un material para tu aldea y uno o dos hallazgos. Niviko añade madera a sus expediciones de invierno."
+  }
+}

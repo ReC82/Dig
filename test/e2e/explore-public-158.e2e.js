@@ -1,4 +1,5 @@
 /**
+ * (Barème public d'avant #205 : 2 h, ⚡40. Le parcours actuel des sorties de 30 min est expeditions-30min-205.e2e.js.)
  * Parcours Chromium réel #158 — expéditions PUBLIQUES de 2 h et cumul de recette clarifié (serveur de TEST seulement, base
  * neuve, décisions appliquées au démarrage : recette ouverte, expéditions publiques ouvertes 2 h / ⚡40 / bois 4–8).
  *  - un compte avec un Digling public (Taupyre) et le Digling de recette (Opalisse, butin historique pierre ×3 + bois ×14) ;

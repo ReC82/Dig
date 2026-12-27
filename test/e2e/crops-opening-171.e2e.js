@@ -1,4 +1,5 @@
 /**
+ * (Barème public d'avant #205 : 2 h, ⚡40. Le parcours actuel des sorties de 30 min est expeditions-30min-205.e2e.js.)
  * Parcours Chromium réel #170/#171/#172 — ouverture publique (GO du 26/12/2026), serveur de TEST seulement, base neuve, décisions de démarrage ACTIVES :
  * sans graine → « Voir mes Diglings » → expédition 2 h → graine → puits payé → seau → plantation → arrosage → récolte → inventaire réel ;
  * double clic, second appareil, 320 / 390 / PC, 4 langues, aucun reste de recette, panel.

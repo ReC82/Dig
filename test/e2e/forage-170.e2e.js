@@ -1,4 +1,5 @@
 /**
+ * (Barème public d'avant #205 : 2 h, ⚡40. Le parcours actuel des sorties de 30 min est expeditions-30min-205.e2e.js.)
  * Parcours Chromium réel #170 — régimes par espèce et butins naturels de recette (serveur de TEST seulement, base neuve,
  * décisions appliquées au démarrage).
  *  - Digling de recette (Opalisse) : 2 lieux, pastilles illustrées selon le régime ; régime simulé depuis l'API admin ;

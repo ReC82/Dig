@@ -349,7 +349,10 @@ function _creForage(x) {
   const p = s.public;
   _creEl('cre-fo-pon').checked = !!p.enabled; _creEl('cre-fo-pon').disabled = !p.openedAt;
   _creEl('cre-fo-pstate').textContent = p.openedAt ? '' : '— prêt, s\'ouvre avec les cultures et le puits (#171)';
-  _creEl('cre-fo-pfinds').value = p.finds; _creEl('cre-fo-pseed').value = p.seedChancePct;
+  const h = x.settings.harvest;   // #205
+  _creEl('cre-hv-w0').value = h.wood.min; _creEl('cre-hv-w1').value = h.wood.max; _creEl('cre-hv-g0').value = h.givreWood.min; _creEl('cre-hv-g1').value = h.givreWood.max;
+  _creEl('cre-hv-on').checked = !!h.build.enabled; _creEl('cre-hv-pct').value = h.build.chancePct; _creEl('cre-hv-tables').value = JSON.stringify(h.build.tables, null, 1);
+  _creEl('cre-fo-pfmin').value = p.findsMin ?? p.finds; _creEl('cre-fo-pfinds').value = p.finds; _creEl('cre-fo-pseed').value = p.seedChancePct;
   _creEl('cre-fo-ptables').value = JSON.stringify(p.tables, null, 1);
   const name = id => f.resources.find(r => r.id === id)?.name ?? id;
   const cell = z => (!z ? '—' : [...z.items.map(i => `${name(i.item)} ${i.min}–${i.max} (${i.rarity})`), ...z.seeds.map(i => `${name(i.item)} ${i.pct} %`)].join(', ') || 'rien pour son régime');
@@ -362,12 +365,13 @@ function _creForage(x) {
   }
 }
 function creaturesAdminForageSave() {
-  let tables, ptables;
-  try { tables = JSON.parse(_creEl('cre-fo-tables').value); ptables = JSON.parse(_creEl('cre-fo-ptables').value); } catch (e) { adMessage('cre-msg', `JSON illisible : ${e.message}`, false); return null; }
+  let tables, ptables, btables;
+  try { tables = JSON.parse(_creEl('cre-fo-tables').value); ptables = JSON.parse(_creEl('cre-fo-ptables').value); btables = JSON.parse(_creEl('cre-hv-tables').value); } catch (e) { adMessage('cre-msg', `JSON illisible : ${e.message}`, false); return null; }
   const n = id => Number(_creEl(id).value);
-  return _creSend('PUT', '/api/admin/creatures/explore', { forage: { enabled: _creEl('cre-fo-on').checked, simulateDiet: _creEl('cre-fo-sim').value || null, finds: n('cre-fo-finds'),
+  return _creSend('PUT', '/api/admin/creatures/explore', { harvest: { wood: { min: n('cre-hv-w0'), max: n('cre-hv-w1') }, givreWood: { min: n('cre-hv-g0'), max: n('cre-hv-g1') },
+    build: { enabled: _creEl('cre-hv-on').checked, chancePct: n('cre-hv-pct'), tables: btables } }, forage: { enabled: _creEl('cre-fo-on').checked, simulateDiet: _creEl('cre-fo-sim').value || null, finds: n('cre-fo-finds'),
     seedChancePct: n('cre-fo-seed'), rarityWeights: Object.fromEntries(_CRE_FO_W.map(([id, k]) => [k, n(id)])), tables,
-    public: { ...(_creEl('cre-fo-pon').disabled ? {} : { enabled: _creEl('cre-fo-pon').checked }), finds: n('cre-fo-pfinds'), seedChancePct: n('cre-fo-pseed'), tables: ptables } } }, 'Butins naturels enregistrés (les sorties en cours gardent leur butin).');
+    public: { ...(_creEl('cre-fo-pon').disabled ? {} : { enabled: _creEl('cre-fo-pon').checked }), findsMin: n('cre-fo-pfmin'), finds: n('cre-fo-pfinds'), seedChancePct: n('cre-fo-pseed'), tables: ptables } } }, 'Butins naturels enregistrés (les sorties en cours gardent leur butin).');
 }
 function creaturesAdminExploreSave() {
   const n = id => Number(_creEl(id).value);
