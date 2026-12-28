@@ -40,7 +40,13 @@ const DigCompanies = (() => {
       founder: 'fondateur', you: 'toi', blocks: '{n} blocs · {pct} %',
       cond_sen: 'Ancienneté {h} h', cond_sen_at: 'atteinte le {when}', cond_pct: 'Part ≥ {pct} %',
       waiting_partner: 'En attente d\'un partenaire : invite quelqu\'un pour former ton duo.',
-      invite_title: 'Inviter un partenaire', invite_ph: 'Pseudo exact', invite_send: 'Inviter', invite_sent: 'Invitation envoyée à {name}.',
+      invite_title: 'Inviter un partenaire', invite_ph: 'Pseudo du partenaire', invite_send: 'Inviter', invite_sent: 'Invitation envoyée à {name}.',
+      sug_label: 'Pseudos proposés', sug_wait: 'Recherche…', sug_none: 'Aucun pseudo ne commence par « {q} ».', sug_off: 'Suggestions indisponibles : tape le pseudo exact.',
+      sug_invited: 'déjà invité', sug_in_company: 'déjà dans une compagnie',
+      e_empty: 'Écris d\'abord un pseudo.', e_unknown_user: 'Aucun joueur ne s\'appelle « {q} ». Vérifie le pseudo.', e_self: 'C\'est ton pseudo : invite un autre joueur.',
+      e_already_invited: 'Ce joueur est déjà invité : attends sa réponse.', e_too_many_invites: 'Trop d\'invitations en attente : annules-en une d\'abord.',
+      e_full: 'Ta compagnie est déjà complète.', e_not_founder: 'Seul le fondateur peut inviter.', e_no_company: 'Tu ne fais plus partie d\'une compagnie.',
+      e_network: 'Pas de réponse du jeu. Vérifie ta connexion et réessaie.', e_rate: 'Trop d\'essais d\'un coup : attends un instant.', e_server: 'Un problème est survenu. Réessaie dans un instant.',
       link_make: 'Créer un lien d\'invitation', link_copy: 'Copier le lien', link_copied: 'Lien copié !', link_valid: 'Valable jusqu\'au {when}. Un nouveau lien annule le précédent.',
       pending: 'Invitations envoyées', pending_user: '{name} · jusqu\'au {when}', pending_link: 'Lien · jusqu\'au {when}', cancel: 'Annuler',
       replacement_note: 'Prochain partenaire = remplacement ({used}/{max} cette saison).',
@@ -85,7 +91,13 @@ const DigCompanies = (() => {
       founder: 'founder', you: 'you', blocks: '{n} blocks · {pct} %',
       cond_sen: '{h} h membership', cond_sen_at: 'reached on {when}', cond_pct: 'Share ≥ {pct} %',
       waiting_partner: 'Waiting for a partner: invite someone to form your duo.',
-      invite_title: 'Invite a partner', invite_ph: 'Exact username', invite_send: 'Invite', invite_sent: 'Invitation sent to {name}.',
+      invite_title: 'Invite a partner', invite_ph: 'Partner\'s username', invite_send: 'Invite', invite_sent: 'Invitation sent to {name}.',
+      sug_label: 'Suggested usernames', sug_wait: 'Searching…', sug_none: 'No username starts with “{q}”.', sug_off: 'Suggestions unavailable: type the exact username.',
+      sug_invited: 'already invited', sug_in_company: 'already in a company',
+      e_empty: 'Type a username first.', e_unknown_user: 'No player is called “{q}”. Check the username.', e_self: 'That is your own username: invite another player.',
+      e_already_invited: 'This player is already invited: wait for their answer.', e_too_many_invites: 'Too many pending invitations: cancel one first.',
+      e_full: 'Your company is already full.', e_not_founder: 'Only the founder can invite.', e_no_company: 'You are no longer in a company.',
+      e_network: 'No answer from the game. Check your connection and try again.', e_rate: 'Too many tries at once: wait a moment.', e_server: 'Something went wrong. Try again in a moment.',
       link_make: 'Create an invitation link', link_copy: 'Copy link', link_copied: 'Link copied!', link_valid: 'Valid until {when}. A new link cancels the previous one.',
       pending: 'Invitations sent', pending_user: '{name} · until {when}', pending_link: 'Link · until {when}', cancel: 'Cancel',
       replacement_note: 'Next partner = replacement ({used}/{max} this season).',
@@ -130,7 +142,13 @@ const DigCompanies = (() => {
       founder: 'oprichter', you: 'jij', blocks: '{n} blokken · {pct} %',
       cond_sen: 'Lid sinds {h} u', cond_sen_at: 'bereikt op {when}', cond_pct: 'Aandeel ≥ {pct} %',
       waiting_partner: 'Wachten op een partner: nodig iemand uit om je duo te vormen.',
-      invite_title: 'Een partner uitnodigen', invite_ph: 'Exacte gebruikersnaam', invite_send: 'Uitnodigen', invite_sent: 'Uitnodiging verstuurd naar {name}.',
+      invite_title: 'Een partner uitnodigen', invite_ph: 'Naam van je partner', invite_send: 'Uitnodigen', invite_sent: 'Uitnodiging verstuurd naar {name}.',
+      sug_label: 'Voorgestelde namen', sug_wait: 'Zoeken…', sug_none: 'Geen naam begint met “{q}”.', sug_off: 'Geen suggesties beschikbaar: typ de exacte naam.',
+      sug_invited: 'al uitgenodigd', sug_in_company: 'al in een compagnie',
+      e_empty: 'Typ eerst een naam.', e_unknown_user: 'Geen enkele speler heet “{q}”. Controleer de naam.', e_self: 'Dat is je eigen naam: nodig een andere speler uit.',
+      e_already_invited: 'Deze speler is al uitgenodigd: wacht op antwoord.', e_too_many_invites: 'Te veel openstaande uitnodigingen: annuleer er eerst een.',
+      e_full: 'Je compagnie is al volledig.', e_not_founder: 'Alleen de oprichter kan uitnodigen.', e_no_company: 'Je zit niet meer in een compagnie.',
+      e_network: 'Geen antwoord van het spel. Controleer je verbinding en probeer opnieuw.', e_rate: 'Te veel pogingen na elkaar: wacht even.', e_server: 'Er ging iets mis. Probeer het zo opnieuw.',
       link_make: 'Uitnodigingslink maken', link_copy: 'Link kopiëren', link_copied: 'Link gekopieerd!', link_valid: 'Geldig tot {when}. Een nieuwe link annuleert de vorige.',
       pending: 'Verstuurde uitnodigingen', pending_user: '{name} · tot {when}', pending_link: 'Link · tot {when}', cancel: 'Annuleren',
       replacement_note: 'Volgende partner = vervanging ({used}/{max} dit seizoen).',
@@ -175,7 +193,13 @@ const DigCompanies = (() => {
       founder: 'fundador', you: 'tú', blocks: '{n} bloques · {pct} %',
       cond_sen: 'Antigüedad {h} h', cond_sen_at: 'alcanzada el {when}', cond_pct: 'Parte ≥ {pct} %',
       waiting_partner: 'Esperando un compañero: invita a alguien para formar tu dúo.',
-      invite_title: 'Invitar a un compañero', invite_ph: 'Nombre de usuario exacto', invite_send: 'Invitar', invite_sent: 'Invitación enviada a {name}.',
+      invite_title: 'Invitar a un compañero', invite_ph: 'Nombre de tu compañero', invite_send: 'Invitar', invite_sent: 'Invitación enviada a {name}.',
+      sug_label: 'Nombres sugeridos', sug_wait: 'Buscando…', sug_none: 'Ningún nombre empieza por «{q}».', sug_off: 'Sugerencias no disponibles: escribe el nombre exacto.',
+      sug_invited: 'ya invitado', sug_in_company: 'ya en una compañía',
+      e_empty: 'Escribe primero un nombre.', e_unknown_user: 'Ningún jugador se llama «{q}». Comprueba el nombre.', e_self: 'Ese es tu nombre: invita a otro jugador.',
+      e_already_invited: 'Este jugador ya está invitado: espera su respuesta.', e_too_many_invites: 'Demasiadas invitaciones pendientes: anula una primero.',
+      e_full: 'Tu compañía ya está completa.', e_not_founder: 'Solo el fundador puede invitar.', e_no_company: 'Ya no formas parte de una compañía.',
+      e_network: 'El juego no responde. Comprueba tu conexión e inténtalo de nuevo.', e_rate: 'Demasiados intentos seguidos: espera un momento.', e_server: 'Ha ocurrido un problema. Inténtalo de nuevo en un momento.',
       link_make: 'Crear un enlace de invitación', link_copy: 'Copiar el enlace', link_copied: '¡Enlace copiado!', link_valid: 'Válido hasta el {when}. Un enlace nuevo anula el anterior.',
       pending: 'Invitaciones enviadas', pending_user: '{name} · hasta el {when}', pending_link: 'Enlace · hasta el {when}', cancel: 'Anular',
       replacement_note: 'Próximo compañero = sustitución ({used}/{max} esta temporada).',
@@ -211,7 +235,7 @@ const DigCompanies = (() => {
   let deps = { api: null, toast: () => {}, confirm: null, onAlert: null };
   let account = null, state = null, enabled = false, pollTimer = null, linkPreview = null, guestNoticeShown = false;
   let _entry = null, _modal = null, _body = null;
-  const ui = { tab: 'duo', rulesOpen: false, name: '', invitee: '', lastLink: null, busy: false };
+  const ui = { tab: 'duo', rulesOpen: false, name: '', invitee: '', lastLink: null, busy: false, msg: null };
 
   // ── Lien d'invitation reçu ────────────────────────────────────────────────
   function _captureLink() {
@@ -245,6 +269,7 @@ const DigCompanies = (() => {
     const r = await call('GET', '/api/companies/state');
     if (!r.ok) { if (r.status === 404 || r.status === 401) _disable(); else _schedule(); return null; }
     enabled = true;
+    const same = _sig(state) === _sig(r.data);
     state = r.data;
     const tok = pendingLink();
     if (tok && !linkPreview) {
@@ -253,10 +278,12 @@ const DigCompanies = (() => {
       else _forgetLink();
     }
     _renderEntry();
-    if (_modal && !_modal.hidden) render();
+    // Rien de nouveau : ne pas redessiner sous les doigts du joueur (saisie, liste de pseudos, clavier du téléphone)
+    if (_modal && !_modal.hidden && !same) render();
     _schedule();
     return state;
   }
+  const _sig = st => (st ? JSON.stringify({ ...st, serverTime: 0 }) : '');
   function _schedule() {
     clearTimeout(pollTimer);
     if (!enabled) return;
@@ -329,20 +356,51 @@ const DigCompanies = (() => {
   function closeModal() {
     if (!_modal) return;
     _modal.hidden = true;
+    ui.msg = null; _closeSug();
     const e = document.getElementById('btn-companies'); if (e && !e.hidden) e.focus();
     _schedule();
   }
 
-  async function act(method, url, body, okMsg) {
+  // ── Messages dans la fenêtre (retour du propriétaire du 28/12) ───────────────
+  // Les messages flottants du jeu passent DERRIÈRE cette fenêtre : tout résultat s'affiche donc dedans, à côté de l'action
+  // (`at` : invite = sous le pseudo, link = sous le lien, create = sous le nom, top = sous les onglets).
+  function _say(at, kind, text) {
+    if (!_modal || _modal.hidden) { deps.toast('👥', text, kind === 'err' ? 'warning' : 'success'); return; }
+    ui.msg = { at, kind, text };
+    render();
+    const n = _body.querySelector('.co-msg');
+    if (n && n.scrollIntoView) n.scrollIntoView({ block: 'nearest' });
+  }
+  function _unsay() { ui.msg = null; if (_body) _body.querySelectorAll('.co-msg').forEach(n => n.remove()); }
+  function _msg(at) {
+    if (!ui.msg || ui.msg.at !== at) return null;
+    const n = el('p', `co-msg ${ui.msg.kind}`, `${ui.msg.kind === 'err' ? '⚠️' : '✅'} ${ui.msg.text}`);
+    n.id = `co-msg-${at}`; n.setAttribute('role', ui.msg.kind === 'err' ? 'alert' : 'status');
+    return n;
+  }
+  const _put = (box, at) => { const n = _msg(at); if (n) box.appendChild(n); };
+  /** Texte d'erreur traduit : code du serveur, réseau, débit, sinon message du serveur. */
+  function _errText(r, vars = {}) {
+    const d = r.data || {};
+    if (d.code && TXT.fr[`e_${d.code}`]) return tr(`e_${d.code}`, vars);
+    if (!r.status) return tr('e_network');
+    if (r.status === 429) return tr('e_rate');
+    if (r.status >= 500 || !d.error) return tr('e_server');
+    return tr('err', { msg: d.error });
+  }
+
+  /** Action serveur ; `ok` : texte de succès ou fonction (données) → texte. Une seule à la fois (clics répétés ignorés). */
+  async function act(method, url, body, ok, at = 'top', vars = {}) {
     if (ui.busy) return null;
-    ui.busy = true;
+    ui.busy = true; _unsay();
     try {
       const r = await call(method, url, body);
-      if (!r.ok) { deps.toast('👥', tr('err', { msg: (r.data && r.data.error) || '—' }), 'warning'); await refresh(); return null; }
+      if (!r.ok) { _say(at, 'err', _errText(r, vars)); await refresh(); return null; }
       const st = r.data && r.data.state ? r.data.state : (r.data && r.data.rules ? r.data : null);
       if (st) state = st;
-      if (okMsg) deps.toast('👥', okMsg, 'success');
-      _renderEntry(); render();
+      const text = typeof ok === 'function' ? ok(r.data) : ok;
+      _renderEntry();
+      if (text) _say(at, 'ok', text); else render();
       return r.data;
     } finally { ui.busy = false; }
   }
@@ -377,7 +435,7 @@ const DigCompanies = (() => {
     const bar = el('div', 'co-tabs');
     bar.setAttribute('role', 'tablist');
     const mk = (id, label) => {
-      const b = btn(label, `co-tab${ui.tab === id ? ' on' : ''}`, () => { if (ui.tab !== id) { ui.tab = id; render(); } });
+      const b = btn(label, `co-tab${ui.tab === id ? ' on' : ''}`, () => { if (ui.tab !== id) { ui.tab = id; ui.msg = null; _closeSug(); render(); } });
       b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(ui.tab === id)); b.dataset.tab = id;
       return b;
     };
@@ -394,13 +452,19 @@ const DigCompanies = (() => {
     const h2 = _modal.querySelector('#co-title');
     h2.textContent = tr('title');
     _modal.querySelector('.co-close').setAttribute('aria-label', tr('close'));
+    // Le champ en cours de saisie garde le focus et le curseur d'un rendu à l'autre
+    const act0 = document.activeElement, key = act0 && _body.contains(act0) ? act0.dataset.fk : null;
+    const sel = key && act0.tagName === 'INPUT' ? [act0.selectionStart, act0.selectionEnd] : null;
     _body.textContent = '';
     const s = state;
     _body.appendChild(el('p', 'co-intro', tr('intro')));
     _body.appendChild(_tabs(s));
+    _put(_body, 'top');
     if (ui.tab === 'ranking') _renderRanking(s);
     else if (s.company) _renderMine(s);
     else _renderJoin(s);
+    const back = key && _body.querySelector(`[data-fk="${key}"]`);
+    if (back) { back.focus({ preventScroll: true }); if (sel) back.setSelectionRange(sel[0], sel[1]); }
   }
 
   function _renderJoin(s) {
@@ -443,18 +507,20 @@ const DigCompanies = (() => {
     form.noValidate = true;
     const input = document.createElement('input');
     input.type = 'text'; input.maxLength = 24; input.minLength = 3; input.placeholder = tr('name_ph'); input.className = 'co-input co-grow'; input.value = ui.name;
-    input.setAttribute('aria-label', tr('name_ph')); input.autocomplete = 'off';
+    input.setAttribute('aria-label', tr('name_ph')); input.autocomplete = 'off'; input.dataset.fk = 'name';
+    if (ui.msg && ui.msg.at === 'create' && ui.msg.kind === 'err') { input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-describedby', 'co-msg-create'); }
     const cbtn = el('button', 'co-btn co-btn-primary', tr('create')); cbtn.type = 'submit';
     const sync = () => { cbtn.disabled = !canAct || ui.name.trim().length < 3; };
-    input.addEventListener('input', () => { ui.name = input.value; sync(); });
+    input.addEventListener('input', () => { ui.name = input.value; input.removeAttribute('aria-invalid'); _unsay(); sync(); });
     form.addEventListener('submit', e => {
       e.preventDefault();
       if (cbtn.disabled) return;
-      act('POST', '/api/companies', { name: ui.name, acceptRules: true }, tr('done')).then(o => { if (o) ui.name = ''; });
+      act('POST', '/api/companies', { name: ui.name, acceptRules: true }, () => { ui.name = ''; return tr('done'); }, 'create');
     });
     sync();
     form.appendChild(input); form.appendChild(cbtn);
     _body.appendChild(form);
+    _put(_body, 'create');
     _body.appendChild(_consent());
   }
 
@@ -525,21 +591,110 @@ const DigCompanies = (() => {
     _body.appendChild(lv);
   }
 
+  // ── Champ d'invitation et pseudos proposés (28/12) ───────────────────────────
+  // Un seul jeu de nœuds, gardé d'un rendu à l'autre. Choisir un pseudo remplit le champ, rien n'est envoyé sans « Inviter ».
+  // La liste est dans le flux (jamais coupée par la fenêtre) et ne se ferme pas à la perte du focus (aucun décalage sous le doigt).
+  const SUG_MIN = 2, SUG_WAIT_MS = 250;
+  let inv = null;
+
+  function _closeSug() {
+    if (!inv) return;
+    clearTimeout(inv.timer); inv.seq++; inv.players = []; inv.active = -1; inv.note = ''; _drawSug();
+  }
+  function _drawSug() {
+    const { input, list, status, players } = inv;
+    list.textContent = '';
+    players.forEach((p, i) => {
+      const o = el('li', `co-sug${i === inv.active ? ' on' : ''}`);
+      o.id = `co-sug-${i}`; o.setAttribute('role', 'option'); o.setAttribute('aria-selected', String(i === inv.active));
+      if (p.status === 'invited') o.setAttribute('aria-disabled', 'true');
+      o.appendChild(el('span', 'co-sug-name', p.username));
+      if (p.status) o.appendChild(el('span', 'co-sub', tr(`sug_${p.status}`)));
+      o.addEventListener('mousedown', e => e.preventDefault());   // le champ garde le focus
+      o.addEventListener('click', () => _pickSug(i));
+      list.appendChild(o);
+    });
+    list.hidden = !players.length;
+    status.textContent = inv.note; status.hidden = !inv.note;
+    input.setAttribute('aria-expanded', String(!!players.length));
+    if (inv.active >= 0) input.setAttribute('aria-activedescendant', `co-sug-${inv.active}`); else input.removeAttribute('aria-activedescendant');
+  }
+  function _pickSug(i) {
+    const p = inv.players[i];
+    if (!p || p.status === 'invited') return;
+    ui.invitee = p.username; inv.input.value = p.username;
+    _closeSug();
+    inv.input.focus({ preventScroll: true });
+  }
+  function _moveSug(step) {
+    const n = inv.players.length;
+    for (let k = 1, i = inv.active < 0 && step < 0 ? n : inv.active; k <= n; k++) {
+      i = (i + step + n) % n;
+      if (inv.players[i].status !== 'invited') { inv.active = i; _drawSug(); return; }
+    }
+  }
+  function _typeSug() {
+    clearTimeout(inv.timer);
+    const seq = ++inv.seq, q = ui.invitee.trim();
+    inv.active = -1;
+    if (q.length < SUG_MIN) { inv.players = []; inv.note = ''; _drawSug(); return; }
+    if (!inv.players.length) inv.note = tr('sug_wait');
+    _drawSug();
+    inv.timer = setTimeout(async () => {
+      const r = await call('GET', `/api/companies/invitees?q=${encodeURIComponent(q)}`);
+      if (seq !== inv.seq) return;   // réponse d'une saisie dépassée
+      inv.players = r.ok && r.data && Array.isArray(r.data.players) ? r.data.players : [];
+      inv.note = !r.ok ? tr('sug_off') : inv.players.length ? '' : tr('sug_none', { q });
+      _drawSug();
+    }, SUG_WAIT_MS);
+  }
+  async function _sendInvite() {
+    if (ui.busy) return;
+    const name = ui.invitee.trim();
+    _closeSug();
+    if (!name) { _say('invite', 'err', tr('e_empty')); return; }
+    inv.send.setAttribute('aria-busy', 'true');
+    try {
+      await act('POST', '/api/companies/invite', { username: name },
+        d => { if (ui.invitee.trim() === name) ui.invitee = ''; return tr('invite_sent', { name: d.invitee }); }, 'invite', { q: name });
+    } finally { inv.send.removeAttribute('aria-busy'); }
+  }
+  function _inviteField() {
+    if (!inv) {
+      const box = el('div', 'co-invite-field'), row = el('div', 'co-row co-inline');
+      const input = document.createElement('input');
+      input.type = 'text'; input.maxLength = 40; input.className = 'co-input co-grow'; input.dataset.fk = 'invitee';
+      input.autocomplete = 'off'; input.spellcheck = false; input.setAttribute('autocapitalize', 'none');
+      input.setAttribute('role', 'combobox'); input.setAttribute('aria-autocomplete', 'list'); input.setAttribute('aria-controls', 'co-sug-list');
+      const send = btn('', 'co-btn-primary co-btn-sm', _sendInvite); send.dataset.fk = 'invite-send';
+      const list = el('ul', 'co-sugs'); list.id = 'co-sug-list'; list.setAttribute('role', 'listbox');
+      const status = el('p', 'co-note co-sug-note'); status.setAttribute('role', 'status');
+      inv = { box, input, send, list, status, players: [], active: -1, note: '', seq: 0, timer: null };
+      input.addEventListener('input', () => { ui.invitee = input.value; input.removeAttribute('aria-invalid'); _unsay(); _typeSug(); });
+      input.addEventListener('keydown', e => {
+        if (e.isComposing) return;
+        const open = inv.players.length > 0;
+        if (open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); _moveSug(e.key === 'ArrowDown' ? 1 : -1); }
+        else if (e.key === 'Enter') { e.preventDefault(); if (open && inv.active >= 0) _pickSug(inv.active); else _sendInvite(); }
+        else if (e.key === 'Escape' && (open || inv.note)) { e.preventDefault(); e.stopPropagation(); _closeSug(); }
+      });
+      row.append(input, send); box.append(row, list, status);
+    }
+    inv.input.placeholder = tr('invite_ph'); inv.input.setAttribute('aria-label', tr('invite_ph'));
+    inv.list.setAttribute('aria-label', tr('sug_label')); inv.send.textContent = tr('invite_send');
+    if (inv.input.value !== ui.invitee) inv.input.value = ui.invitee;
+    const bad = !!ui.msg && ui.msg.at === 'invite' && ui.msg.kind === 'err';
+    if (bad) { inv.input.setAttribute('aria-invalid', 'true'); inv.input.setAttribute('aria-describedby', 'co-msg-invite'); }
+    else { inv.input.removeAttribute('aria-invalid'); inv.input.removeAttribute('aria-describedby'); }
+    _drawSug();
+    return inv.box;
+  }
+
   function _inviteBox(c) {
     const box = el('div', 'co-sub-box');
     box.appendChild(el('h4', null, tr('invite_title')));
-    const row = el('div', 'co-row co-inline');
-    const input = document.createElement('input');
-    input.type = 'text'; input.maxLength = 40; input.placeholder = tr('invite_ph'); input.className = 'co-input co-grow'; input.value = ui.invitee;
-    input.setAttribute('aria-label', tr('invite_ph'));
-    input.addEventListener('input', () => { ui.invitee = input.value; });
-    row.appendChild(input);
-    row.appendChild(btn(tr('invite_send'), 'co-btn-primary co-btn-sm', async () => {
-      const name = ui.invitee.trim(); if (!name) return;
-      const out = await act('POST', '/api/companies/invite', { username: name });
-      if (out) { deps.toast('👥', tr('invite_sent', { name: out.invitee }), 'success'); ui.invitee = ''; render(); }
-    }));
-    box.appendChild(row);
+    box.appendChild(_inviteField());
+    _put(box, 'invite');
     const link = (c.invites || []).find(i => i.kind === 'link');
     const url = link ? `${location.origin}/?compagnie=${encodeURIComponent(link.token)}` : null;
     if (url) {
@@ -549,19 +704,20 @@ const DigCompanies = (() => {
       li.addEventListener('focus', () => li.select());
       lr.appendChild(li);
       lr.appendChild(btn(tr('link_copy'), 'co-btn-sm', async () => {
-        try { await navigator.clipboard.writeText(url); deps.toast('👥', tr('link_copied'), 'success'); } catch (_) { li.focus(); li.select(); }
+        try { await navigator.clipboard.writeText(url); _say('link', 'ok', tr('link_copied')); } catch (_) { li.focus(); li.select(); }
       }));
       box.appendChild(lr);
       box.appendChild(el('p', 'co-note', tr('link_valid', { when: fmtDate(link.expiresAt) })));
     }
-    box.appendChild(btn(tr('link_make'), 'co-btn-outline co-btn-sm', () => act('POST', '/api/companies/invite-link', {})));
+    box.appendChild(btn(tr('link_make'), 'co-btn-outline co-btn-sm', () => act('POST', '/api/companies/invite-link', {}, null, 'link')));
+    _put(box, 'link');
     const users = (c.invites || []).filter(i => i.kind === 'user');
     if (users.length || link) {
       box.appendChild(el('h4', null, tr('pending')));
       for (const i of c.invites) {
         const r = el('div', 'co-row');
         r.appendChild(el('span', 'co-grow co-sub', i.kind === 'link' ? tr('pending_link', { when: fmtDate(i.expiresAt) }) : tr('pending_user', { name: i.username, when: fmtDate(i.expiresAt) })));
-        r.appendChild(btn(tr('cancel'), 'co-btn-sm', () => act('POST', `/api/companies/invites/${i.id}/cancel`, {})));
+        r.appendChild(btn(tr('cancel'), 'co-btn-sm', () => act('POST', `/api/companies/invites/${i.id}/cancel`, {}, null, 'link')));
         box.appendChild(r);
       }
     }
@@ -620,6 +776,7 @@ const DigCompanies = (() => {
       return;
     }
     linkPreview = null;
+    ui.name = ''; ui.invitee = ''; ui.msg = null; _closeSug();
     await refresh();
   }
 

@@ -54,7 +54,7 @@ test('HTTP : OFF fermé ; ON : créer, inviter par lien, rejoindre, crédit par 
       assert.strictEqual((await cl('POST', '/api/register', { username: name, email: `${name}@example.invalid`, password: 'secret123' })).status, 200);
     }
     // OFF (défaut en test) : tout fermé
-    for (const [m, u] of [['GET', '/api/companies/state'], ['POST', '/api/companies'], ['POST', '/api/companies/join'], ['POST', '/api/companies/leave'], ['POST', '/api/companies/invite-link']]) {
+    for (const [m, u] of [['GET', '/api/companies/state'], ['POST', '/api/companies'], ['POST', '/api/companies/join'], ['POST', '/api/companies/leave'], ['POST', '/api/companies/invite-link'], ['GET', '/api/companies/invitees?q=duo']]) {
       const r = await a(m, u, m === 'GET' ? undefined : {});
       assert.strictEqual(r.status, 404, `${m} ${u} : ${JSON.stringify(r.body)}`);
     }
@@ -70,6 +70,14 @@ test('HTTP : OFF fermé ; ON : créer, inviter par lien, rejoindre, crédit par 
     assert.strictEqual(r.status, 200, JSON.stringify(r.body));
     assert.strictEqual(r.body.company.name, 'Les Foreurs');
     assert.ok(r.body.rules && r.body.rules.teamSize === 2);
+    // Suggestions de pseudos (28/12) : fondateur seulement, pseudo seul
+    r = await a('GET', '/api/companies/invitees?q=duo_');
+    assert.deepStrictEqual(r.body, { players: [{ username: 'duo_bob', status: null }] });
+    assert.deepStrictEqual((await a('GET', '/api/companies/invitees?q[]=duo_')).body, { players: [] });
+    assert.strictEqual((await b('GET', '/api/companies/invitees?q=duo_')).body.code, 'no_company');
+    assert.strictEqual((await guest('GET', '/api/companies/invitees?q=duo_')).status, 401);
+    r = await a('POST', '/api/companies/invite', { username: 'duo_inconnu' });
+    assert.strictEqual(r.status, 404); assert.strictEqual(r.body.code, 'unknown_user');
     r = await a('POST', '/api/companies/invite-link', {});
     assert.strictEqual(r.status, 200);
     const token = r.body.token;
@@ -143,6 +151,9 @@ test('interface : chargée avant main.js, textes complets en 4 langues, aucun mo
   assert.ok(!/type = 'checkbox'/.test(src), 'plus de case à cocher');
   assert.ok(/rulesOpen: false/.test(src), 'règles détaillées repliées par défaut');
   assert.ok((src.match(/acceptRules: true/g) || []).length >= 3, 'acceptation toujours transmise (création + 2 voies de rejoindre)');
+  // Retour du 28/12 : aucun message d'une action de la fenêtre dans un toast (caché derrière elle), erreurs traduites
+  assert.strictEqual((src.match(/deps\.toast\(/g) || []).length, 2, 'toast : fenêtre fermée et invité seulement');
+  for (const k of ['unknown_user', 'self', 'already_invited', 'too_many_invites', 'full', 'network', 'rate', 'server']) for (const l of ['fr', 'en', 'nl', 'es']) assert.ok(T[l][`e_${k}`], `e_${k} ${l}`);
   const all = JSON.stringify(T);
   assert.ok(!/€|euro|\bEUR\b/i.test(all), 'aucun montant affiché aux joueurs');
   const adm = fs.readFileSync(path.join(ROOT, 'public/admin/index.html'), 'utf8');

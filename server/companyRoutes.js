@@ -5,6 +5,7 @@
  * Joueur (session d'un compte inscrit ; 404 `companies_off` si le drapeau est OFF) :
  *   GET  /api/companies/state                     ma compagnie, invitations reçues, classement de la saison, règles
  *   POST /api/companies                           { name, acceptRules } créer (règles acceptées)
+ *   GET  /api/companies/invitees?q=…              suggestions de pseudos (fondateur avec une place libre ; pseudo seul)
  *   POST /api/companies/invite                    { username } invitation nominative (fondateur)
  *   POST /api/companies/invite-link               nouveau lien d'invitation (annule le précédent)
  *   POST /api/companies/invites/:id/cancel        annuler une invitation envoyée (fondateur)
@@ -41,6 +42,7 @@ function register(app, { limit, requireAdmin, actorOf }) {
     companies.create(uid, { name: b.name, acceptRules: b.acceptRules, ip: req.ip });
     return state(uid);
   }));
+  app.get('/api/companies/invitees', limit.companySearch, player('GET invitees', (uid, b, req) => companies.searchInvitees(uid, typeof req.query.q === 'string' ? req.query.q : '')));
   app.post('/api/companies/invite', limit.companies, player('POST invite', (uid, b) => ({ ...companies.inviteUser(uid, { username: b.username }), state: state(uid) })));
   app.post('/api/companies/invite-link', limit.companies, player('POST invite-link', uid => ({ ...companies.inviteLink(uid), state: state(uid) })));
   app.post('/api/companies/invites/:id/cancel', limit.companies, player('POST cancel', (uid, b, req) => { companies.cancelInvite(uid, req.params.id); return state(uid); }));

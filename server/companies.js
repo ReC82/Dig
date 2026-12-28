@@ -36,6 +36,7 @@ const TEAM_SIZE = 2;                 // exactement 2 (décision du propriétaire
 const MODES = ['off', 'on'];
 const H = 3_600_000;
 const MAX_PENDING_INVITES = 5;
+const SEARCH_MIN = 2, SEARCH_MAX = 6; // suggestions de pseudos (28/12/2026)
 const NAME_MIN = 3, NAME_MAX = 24;
 
 const DEFAULTS = Object.freeze({
@@ -353,6 +354,32 @@ function _founderCompany(userId) {
 }
 function _seatFree(companyId) {
   if (_members(companyId).length >= TEAM_SIZE) fail(409, 'full', 'La compagnie est déjà complète (2 mineurs).');
+}
+
+/**
+ * Suggestions de pseudos pour l'invitation : réservées au fondateur d'une compagnie qui a une place libre (ce n'est pas un
+ * annuaire), début du pseudo seulement, 2 caractères au moins, 6 réponses au plus. Ne renvoie que le pseudo et ce qui concerne
+ * l'invitation (déjà invité / déjà dans une compagnie). Les comptes suspendus ne sont pas proposés, sans le dire.
+ * Aide à la saisie seulement : inviteUser() revérifie tout.
+ */
+function searchInvitees(userId, q, { nowMs = Date.now() } = {}) {
+  _requireOn(userId);
+  const c = _founderCompany(userId);
+  _seatFree(c.id);
+  const term = String(q ?? '').trim().toLowerCase().slice(0, 40);
+  if (term.length < SEARCH_MIN) return { players: [] };
+  const rows = conn().prepare(`SELECT u.id, u.username,
+      EXISTS (SELECT 1 FROM company_invites i WHERE i.company_id = ? AND i.invitee_id = u.id AND i.status = 'pending' AND i.expires_ms > ?) AS invited,
+      EXISTS (SELECT 1 FROM company_members m WHERE m.user_id = u.id AND m.left_ms IS NULL) AS member
+    FROM users u WHERE u.username LIKE ? ESCAPE '\\' AND u.id <> ? ORDER BY length(u.username), u.username LIMIT 30`)
+    .all(c.id, nowMs, `${term.replace(/[\\%_]/g, x => `\\${x}`)}%`, userId);
+  const players = [];
+  for (const u of rows) {
+    if (antibotHold(u.id, nowMs) === 'suspended') continue;
+    players.push({ username: u.username, status: u.invited ? 'invited' : u.member ? 'in_company' : null });
+    if (players.length >= SEARCH_MAX) break;
+  }
+  return { players };
 }
 
 /** Invitation nominative (pseudo exact). */
@@ -786,7 +813,7 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
 module.exports = {
   VERSION, TEAM_SIZE, DEFAULTS, LIMITS, MODES, CompanyError,
   init, settings, updateSettings, accessFor, currentSeason, validated, cooldownUntil, normalizeName, ipHash,
-  onProgress, create, inviteUser, inviteLink, cancelInvite, previewInvite, join, declineInvite, leave, exclude,
+  onProgress, create, searchInvitees, inviteUser, inviteLink, cancelInvite, previewInvite, join, declineInvite, leave, exclude,
   computeRanking, anomaliesFor, freezeClosed, stateFor, adminView, adminRename, adminRemove, rulesView,
   OWNER_DECISIONS, applyOwnerDecisions,
 };

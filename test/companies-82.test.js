@@ -194,6 +194,42 @@ test('lien d\'invitation : un seul actif, expiration, aperçu ; concurrence : un
   assert.throws(() => conn().prepare('INSERT INTO company_members (company_id, user_id, joined_ms) VALUES (999, ?, 1)').run(b), /UNIQUE/);
 });
 
+test('suggestions de pseudos : fondateur avec une place libre, début du pseudo, 6 au plus, rien de privé, suspendus absents', () => {
+  const t = START + 7 * H;
+  const add = n => conn().prepare("INSERT INTO users (username, email, password_hash, created_at) VALUES (?, ?, 'x', '2026-12-01 10:00:00')").run(n, `${n}@example.invalid`).lastInsertRowid;
+  const boss = add('zoe_boss'), out = add('zoe_out');
+  const ids = {}; for (const n of ['zoe', 'zoe_a', 'zoe_b', 'zoe_c', 'zoexd', 'zoe_long1', 'zoe_long2', 'azoe']) ids[n] = add(n);
+  const find = (q, who = boss) => co.searchInvitees(who, q, { nowMs: t + 1000 }).players;
+  assert.throws(() => find('zoe'), code('no_company'), 'sans compagnie : pas d\'annuaire');
+  co.create(boss, { name: 'Zoé et Cie', acceptRules: true, nowMs: t });
+  assert.deepStrictEqual(find('z'), [], 'moins de 2 caractères');
+  assert.deepStrictEqual(find('  '), []);
+  assert.deepStrictEqual(find('%%'), [], 'joker pris au pied de la lettre');
+  const all = find(' ZOE ');
+  assert.strictEqual(all.length, 6, 'au plus 6');
+  assert.strictEqual(all[0].username, 'zoe', 'le plus court d\'abord');
+  assert.ok(all.every(p => p.username.startsWith('zoe') && p.username !== 'zoe_boss'), 'début du pseudo, jamais soi-même');
+  assert.ok(all.every(p => Object.keys(p).sort().join() === 'status,username'), 'pseudo et état d\'invitation seulement');
+  assert.deepStrictEqual(find('zoe_').map(p => p.username).filter(n => n === 'zoexd'), [], '_ littéral');
+  // États utiles à l'invitation
+  co.inviteUser(boss, { username: 'zoe_a', nowMs: t });
+  duo(ids.zoe_b, ids.zoe_c, t, 'Duo Zoe BC');
+  const st = Object.fromEntries(find('zoe_').map(p => [p.username, p.status]));
+  assert.strictEqual(st.zoe_a, 'invited'); assert.strictEqual(st.zoe_b, 'in_company'); assert.strictEqual(st.zoe_out, null);
+  // Suspendu : absent, sans explication
+  require('../server/antibotResponses').init?.();
+  conn().exec("CREATE TABLE IF NOT EXISTS antibot_suspensions (id INTEGER PRIMARY KEY, user_id INTEGER, status TEXT, ends_ms INTEGER)");
+  const cols = conn().prepare('PRAGMA table_info(antibot_suspensions)').all().filter(c => c.notnull && c.dflt_value === null && !c.pk && !['user_id', 'status', 'ends_ms'].includes(c.name));
+  conn().prepare(`INSERT INTO antibot_suspensions (user_id, status, ends_ms${cols.map(c => `, ${c.name}`).join('')}) VALUES (?, 'active', ?${cols.map(c => (/INT/.test(c.type) ? ', 0' : ", 'x'")).join('')})`).run(out, t + H);
+  assert.ok(!find('zoe_o').length, 'suspendu non proposé');
+  // Le serveur revérifie toujours l'invitation ; un simple membre ou un duo complet n'a pas de recherche
+  assert.throws(() => co.inviteUser(boss, { username: 'zoe_disparu', nowMs: t }), code('unknown_user'));
+  assert.throws(() => co.inviteUser(boss, { username: 'ZOE_BOSS', nowMs: t }), code('self'));
+  assert.throws(() => co.inviteUser(boss, { username: 'zoe_a', nowMs: t }), code('already_invited'));
+  assert.throws(() => find('zoe', ids.zoe_c), code('not_founder'));
+  assert.throws(() => find('zoe', ids.zoe_b), code('full'));
+});
+
 test('palmarès figé à la clôture : présence, ancienneté ≥ 48 h, part ≥ 10 % ; égalités ; jamais recalculé ; anomalies', () => {
   const t = START + 8 * H;
   const a = newUser(), b = newUser(), c = newUser(), d = newUser('2026-12-20 12:00:00');

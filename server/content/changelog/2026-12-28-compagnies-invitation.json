@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-28-compagnies-invitation",
+  "ticket": 82,
+  "kind": "fix",
+  "importance": "minor",
+  "category": "update",
+  "icon": "👥",
+  "link": "season",
+  "audience": "registered",
+  "titles": {
+    "fr": "Compagnies : inviter un partenaire devient plus facile",
+    "en": "Companies: inviting a partner is easier",
+    "nl": "Compagnieën: een partner uitnodigen gaat makkelijker",
+    "es": "Compañías: invitar a un compañero es más fácil"
+  },
+  "summaries": {
+    "fr": "Le problème du message caché derrière la fenêtre Compagnies est corrigé : si un pseudo n'existe pas, tu le vois tout de suite sous le champ. Dès deux lettres, le jeu te propose aussi les pseudos qui correspondent.",
+    "en": "The problem of the message hidden behind the Companies window is fixed: if a username does not exist, you see it right under the field. From two letters on, the game also suggests matching usernames.",
+    "nl": "Het probleem met het bericht dat achter het venster Compagnieën verdween, is opgelost: bestaat een naam niet, dan zie je dat meteen onder het veld. Vanaf twee letters stelt het spel ook passende namen voor.",
+    "es": "Corregido el problema del mensaje oculto detrás de la ventana Compañías: si un nombre no existe, lo ves enseguida debajo del campo. A partir de dos letras, el juego también te propone los nombres que coinciden."
+  }
+}
