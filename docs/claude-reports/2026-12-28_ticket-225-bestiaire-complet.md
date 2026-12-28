@@ -5,7 +5,7 @@ https://github.com/ReC82/Dig/issues/225 · Session DIGORCH du 28/12/2026
 ## Lot 2 — session du 28/12/2026 au soir
 
 ### État réel
-**EN LIGNE — BÊTA RÉELLE (tous)**, SHA servi `@SHA@`. L'essai rapide reste en **TEST GRATUIT (tous)**. Classement : après lancement.
+**EN LIGNE — BÊTA RÉELLE (tous)**, SHA servi `7641be3`. L'essai rapide reste en **TEST GRATUIT (tous)**. Classement : après lancement.
 
 Déjà livré : 28 cases du bestiaire sur 45 → Cette session : **34 sur 45**, avec six nouvelles espèces trouvables. Il reste **11 cases**, en deux lots.
 
@@ -49,16 +49,32 @@ L'essai « Essayer un œuf caché (1 min) » n'a pas changé : inutile de le ref
 Suite : **lot 3**, rare Feu, Terre, Glace, Foudre, Air ; **lot 4**, épique Nature, Eau, Terre, Glace, Foudre, Air. Aucune décision nécessaire.
 
 ### Validation
-@VALID@
+- **Tests locaux** : profil CRITIQUE, 333/333 fichiers, **2 605/2 605 verts**, 18 min 03 s (arbre `f2dbdb8022c7`). Preuve réutilisée pour `develop` et la mise en ligne, arbre identique.
+- **GitHub Actions** : branche, success (https://github.com/ReC82/Dig/actions/runs/52400385765) ; `develop` au SHA livré, success (https://github.com/ReC82/Dig/actions/runs/52403199554) ; `main`, success (https://github.com/ReC82/Dig/actions/runs/52403508150).
+- **Version servie** : `1.0.0+7641be3` sur les deux adresses.
+- **Nouveau test** : un lot s'ouvre seul sur une base où le lot précédent est déjà en ligne, sans modifier les œufs trouvés ni rouvrir un réglage coupé au panel.
+- **Parcours navigateur** : 79 contrôles sur 79, en 320 (FR, ES), 390 (NL), PC (EN), et panel en 390 et PC. Deux passages avaient d'abord échoué à l'étape du butin : le script cliquait avant la réponse du serveur sur une machine chargée. Il attend maintenant le départ réel ; le jeu n'était pas en cause.
+- **Recette rapide** : l'essai de l'œuf caché, joué en 40 s au plus. Il fait trouver Delvo (lot 1) : le mécanisme est le même pour les nouvelles espèces.
+- **À observer à l'usage, sans bloquer** : un premier vrai œuf rare et son éclosion de 18 h.
+- **Non testé** : téléphone réel.
 
 ### Déploiement
-@DEPLOY@
+- Mise en ligne le 28/12 à 23:55. Sauvegarde vérifiée : `dig-20261228-235555-pre-deploy-7641be3.sqlite`.
+- **Données** : comptes, sauvegardes, classements, saisons, œufs, Diglings, incubations, expéditions, inventaires et anciennes espèces identiques avant et après, sur la copie puis sur la base réelle. Seules les six espèces et leurs éditions s'ajoutent.
+- **Couverture sur la copie de production** : 34 / 45.
+- **Retour arrière** : `dc071f3`, démarré sur la copie déjà migrée, base inchangée. En cas de souci, l'interrupteur du panel suffit.
+- Branche : `feature/225-bestiaire-complet`.
 
 ### Recette UX (captures relues : 320, 390, PC)
-@UX@
+- **Corrigé pendant la relecture** : avec 13 œufs, la carte n'affichait qu'une étiquette par ligne sur téléphone. Elle passe à deux colonnes : **366 px de haut au lieu de 528** (espagnol, le plus long). « Naturaleza 100 m » tient à 320 px ; le nom complet reste lu par les lecteurs d'écran.
+- **Corrigé aussi** : dans l'essai, le message vert débordait de la fenêtre pendant 0,2 s à son apparition.
+- **Tenus** : quatre langues, aucun défilement horizontal, boutons d'au moins 44 px, illustrations définitives (U13), découverte volontaire (U14), essai court (U17). Aucun visuel provisoire.
+- **Réserves inchangées** : à 320 px il faut défiler pour atteindre « Œufs cachés », et le filtre de rareté affiche « Peu commun » au ras de sa flèche.
+
+![Carte en français et en espagnol, filtres, en 320 px](img/2026-12-28_ticket-225-lot2-ecrans-320.jpg)
 
 ### API IA
-@IA@
+13 appels `gpt-image-2.5-sunburst` : 12 images gardées (6 Diglings, 6 œufs), **0,94 USD** estimés. La première image de Maplo a été refusée par le contrôle de transparence et refaite une fois ; cet appel a probablement été facturé aussi, environ 0,08 USD. Provenance dans `art/creatures/<espèce>/provenance.json`.
 
 ### Changelog, Bientôt, drapeaux
 - Changelog : `2026-12-28-oeufs-caches-lot-2` (nouveauté, majeure, inscrits), publié après 10 min de service.
@@ -66,7 +82,9 @@ Suite : **lot 3**, rare Feu, Terre, Glace, Foudre, Air ; **lot 4**, épique Natu
 - Drapeaux : aucun changement. Un lot n'allume jamais les œufs cachés si le panel les a coupés (test ajouté).
 
 ### Stockage
-@STOCK@
+**Nettoyage fin de ticket #225** : 1 élément supprimé (17,2 Mo) · libre 20,70 Go → 20,72 Go · conservés 1 · échecs 0
+- supprimé : dossier de session ; copie de la base et worktree de mise en ligne supprimés aussi
+- conservé : worktree `ticket-225`, réutilisé pour le lot 3
 
 ---
 
