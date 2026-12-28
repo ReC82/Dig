@@ -90,6 +90,18 @@ test('expédition, entraînement, grotte : gain exact, contexte et niveau, du pl
   setXp(a, 0); start(u, a, 'long'); travel(481 * MIN); collect(u); assert.deepStrictEqual([hist(u, a).items[0].xp, hist(u, a).items[0].names.fr], [40, 'Longue séance']);
 });
 
+test('chaque lieu d\'expédition, de départ, à découvrir ou d\'événement, a son nom et son image', () => {
+  const u = player(), ids = [...new Set([...explore.startZones(), ...require('../server/adventureData').PLACES, ...explore.GIVRE_ZONES].map(z => z.id))];
+  assert.ok(ids.includes('rives_lac') && ids.length > 8, ids.join());
+  for (const id of ids) {
+    const a = digling(u), e = crypto.randomUUID();
+    c().prepare(`INSERT INTO creature_explorations (uuid, user_id, creature_uuid, test, zone_id, started_ms, ends_ms, stamina_cost, loot, params) VALUES (?, ?, ?, 0, ?, 1, 2, 10, '{}', '{"xp":5}')`).run(e, u, a, id);
+    db.runTransaction(() => training.grant(a, 'expedition', e, 5));
+    const r = hist(u, a).items[0]; assert.deepStrictEqual(['fr', 'en', 'nl', 'es'].filter(l => !r.names?.[l]), [], id); assert.ok(r.image, id);
+  }
+  assert.ok(explore.startZones().some(z => z.id === 'rives_lac'));
+});
+
 test('réessai et second appareil : une seule ligne ; consulter n\'écrit rien', () => {
   const u = player(), a = digling(u);
   depart(u, a); travel(31 * MIN); const k = rid(); claim(u, a, k); claim(u, a, k); err(() => claim(u, a), 'nothing_to_claim');
