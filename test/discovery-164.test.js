@@ -125,7 +125,7 @@ test('registre client = registre serveur ; chaque nœud est porté par un élém
   vm.runInContext(`${read('public/js/discover.js')}\nthis.D = DigDiscover;`, ctx);
   const nodes = ctx.D.NODES;
   assert.deepStrictEqual(Object.keys(nodes).sort(), [...discovery.KEYS].sort());
-  const src = ['public/index.html', 'public/js/monuments.js', 'public/js/village.js', 'public/js/companies.js', 'public/js/pvp.js', 'public/js/main.js'].map(read).join('\n');
+  const src = ['public/index.html', 'public/js/monuments.js', 'public/js/village.js', 'public/js/companies.js', 'public/js/pvp.js', 'public/js/wildCave.js', 'public/js/main.js'].map(read).join('\n');
   for (const n of new Set(Object.values(nodes).flatMap(x => x.path))) {
     const [scope, rest] = n.split(':');
     const literal = src.includes(`data-disc-node="${n}"`) || src.includes(`discNode = '${n}'`);
