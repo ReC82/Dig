@@ -44,7 +44,7 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']], MIN = 6
     }
     await page.setViewportSize({ width: 390, height: 844 }); await pause(100);
   };
-  const diglings = async () => {
+  const diglings = async () => { await pause(300);   // fin d'un éventuel retour d'historique
     await page.goto(BASE + '/'); await page.waitForSelector('#block-name:not(:empty)'); await pause(700);
     for (let i = 0; i < 3; i++) {
       await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); _invTabNext = 'cre'; switchView('collection'); _setCollectionTab('inventory', { focus: true }); });
@@ -61,7 +61,7 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']], MIN = 6
     VALUES (?, 'real', 0, ?, 'parrains', ?, ?, ?, ?, 'm', 'commun', 'normal', '{"hp":90,"atk":9,"def":9,"shield":9,"speed":9}', '{"active":[],"passive":[]}', 100, 100, 0)`).run(uuid, crypto.randomUUID(), sp, crypto.randomInt(1e8), uid, uid); return uuid; };
 
   await page.goto(BASE + '/');
-  const NAME = `a188${PART}`, st = await page.evaluate(async name => (await fetch('/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: name, email: `${name}@example.test`, password: 'Motdepasse188!' }) })).status, NAME);
+  const NAME = `a188${PART}${Date.now() % 1e5}`, st = await page.evaluate(async name => (await fetch('/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: name, email: `${name}@example.test`, password: 'Motdepasse188!' }) })).status, NAME);
   check('inscription', st === 200, String(st));
   const uid = db.prepare('SELECT id FROM users WHERE username = ?').get(NAME).id;
   for (const k of ['inventory', 'village', 'creatures']) db.prepare("INSERT INTO preview_features (feature_key, mode) VALUES (?, 'public') ON CONFLICT(feature_key) DO UPDATE SET mode = 'public'").run(k);
@@ -125,14 +125,13 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']], MIN = 6
     // Village : cultures découvertes et recette naturelle
     db.prepare("INSERT OR IGNORE INTO village_plots (scope, user_id, rev) VALUES ('real', ?, 1)").run(uid); [[3, 3], [4, 3], [3, 4]].forEach(([x, y], i) => db.prepare("INSERT OR IGNORE INTO village_parcels (scope, user_id, px, py, ordinal) VALUES ('real', ?, ?, ?, ?)").run(uid, x, y, i));
     for (const [ty, x, y, w] of [['maison', 12, 12, 4], ['alchimie', 16, 12, 2], ['puits', 18, 12, 1]]) db.prepare("INSERT INTO village_buildings (scope, user_id, type, x, y, w, h, built_at) VALUES ('real', ?, ?, ?, ?, ?, ?, '2026-01-01')").run(uid, ty, x, y, w, w);
-    for (const [k, q] of [['pomme', 4], ['charbon', 4], ['graine_pommier', 1]]) db.prepare("INSERT INTO inventory_stock (scope, user_id, item, qty) VALUES ('real', ?, ?, ?) ON CONFLICT DO UPDATE SET qty = excluded.qty").run(uid, k, q);
+    for (const [k, q] of [['pomme', 4], ['charbon', 4], ['graine_pommier', 1]]) db.prepare("INSERT INTO inventory_stock (user_id, item, qty) VALUES (?, ?, ?) ON CONFLICT DO UPDATE SET qty = excluded.qty").run(uid, k, q);
     await page.goto(BASE + '/'); await page.waitForSelector('#block-name:not(:empty)'); await pause(600);
     const v = await page.evaluate(async () => (await (await fetch('/api/village')).json())); const vv = v.village || v; check('cultures : six plantes de plus', vv.crops && vv.crops.plants.length === 9, String(vv.crops && vv.crops.plants.length)); check('alchimie : recettes naturelles connues', vv.alchemy && vv.alchemy.items.every(i => i.natural));
-    await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); (DigVillage.open || DigVillage.show)(); }); await pause(1200);
-    const b = vv.buildings.find(x => x.type === 'alchimie'); await page.evaluate(id => DigVillage._test && DigVillage._test.openScreen ? DigVillage._test.openScreen(id) : null, b.id); await pause(500);
+    await page.waitForFunction(() => DigVillage.isAllowed()); await page.evaluate(() => switchView('village')); await page.waitForSelector('.vil-dock'); await pause(700); await page.evaluate(() => DigVillage.goTo('alchimie')); await pause(700);
     if (await page.locator('.vil-alch-kind').count()) {
       await page.locator('.vil-alch-kind button').nth(1).click(); await pause(200); check('alchimie : recette au choix', await page.locator('.vil-alch-kind .is-on').first().innerText() === 'Naturelle'); await shots('alchimie');
-      await page.locator('.vil-alch-go').first().click(); await pause(200); await page.locator('.vil-confirm button, .vil-ask button').first().click(); await pause(700);
+      await page.locator('.vil-alch-go').first().click(); await pause(200); await page.locator('.vil-btn-primary', { hasText: 'Confirmer' }).last().click(); await pause(700);
       check('alchimie : catalyseur fabriqué sans gemme', db.prepare("SELECT qty FROM alchemy_stock WHERE user_id = ? AND item = 'catalyst_1'").get(uid)?.qty === 1 && db.prepare("SELECT qty FROM inventory_stock WHERE user_id = ? AND item = 'pomme'").get(uid).qty === 2);
     } else check('alchimie : écran ouvert', false, (await page.evaluate(() => Object.keys(DigVillage).join())).slice(0, 300));
     await page.setViewportSize({ width: 320, height: 640 });

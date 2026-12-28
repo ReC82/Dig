@@ -161,7 +161,7 @@ const DigAdventures = (() => {
   }
   function drawAdventure(d) {
     const c = el('section', `adv-hero${data.blocked ? ' is-off' : ''}`), t = el('div', 'adv-hero-txt'), r = data.rules;
-    c.style.backgroundImage = `linear-gradient(180deg, rgba(16, 20, 32, 0.05) 25%, rgba(16, 20, 32, 0.92)), url("${data.unknown.image}")`;
+    c.style.backgroundImage = `linear-gradient(180deg, rgba(16, 20, 32, 0) 15%, rgba(16, 20, 32, 0.78) 50%, rgba(16, 20, 32, 0.94)), url("${data.unknown.image}")`;
     t.append(el('h3', null, tr('adv')), el('p', null, tr(data.blocked || 'adv_t')));
     if (!data.blocked) { const b = goButton('adv-go', d, r.adventureMs, r.adventureCost, d.adventureInMs, false, () => go('depart', d)); b.dataset.k = 'main'; b.setAttribute('aria-label', `${tr('adv')} · ${b.textContent}`); t.appendChild(b); }
     c.appendChild(t); body.appendChild(c);
