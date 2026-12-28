@@ -94,6 +94,10 @@ const FEATURES = [
   { key: 'duels', since: '2026-12-16', minBlocks: 200, label: 'Mine › Duels',
     gate: uid => { try { const a = require('./pvpDuels').accessFor(uid); return a.allowed === true && a.reason !== 'pilot'; } catch (_) { return false; } },
     evidence: 'SELECT 1 FROM pvp_matches WHERE creator_id = ? OR opponent_id = ? LIMIT 1' },
+  // #217 (28/12) : onglet Semaine du Quotidien, seulement si les missions du serveur sont ouvertes à tous et la semaine publiée
+  { key: 'weekly_missions', since: '2026-12-28', minBlocks: 30, label: 'Quotidien › Semaine',
+    gate: () => { try { return require('./missionsLive').onForAll() && require('./missionCatalog').getPublished().weekly.enabled; } catch (_) { return false; } },
+    evidence: 'SELECT 1 FROM weekly_mission_claims WHERE user_id = ? LIMIT 1' },
   // #209 (27/12) : notifications du téléphone (Paramètres), seulement si elles sont ouvertes à tous
   { key: 'phone_notifs', since: '2026-12-27', minBlocks: 100, label: 'Profil › Paramètres › Notifications du téléphone',
     gate: () => { try { return require('./push').settings().enabled; } catch (_) { return false; } },

@@ -85,7 +85,7 @@ visible sans défilement sur les 9 écrans et les 3 formats.
 | Amélios | ≈ 2–3 hauteurs d'écran dès le compte neuf (cartes + coffres + guide « Où dépenser quoi ? ») ; plus long en progression (recette du 19/12) | U9, U12 | ✅ #155 (20/12) : améliorations seules (≈ 1 écran) ; coffres → Boutique › 📦 Coffres, objectifs → Quotidien (repliés), Compagnies → Saison, réinitialisation → Paramètres (repliée) |
 | Collection | Onglets : icône en ligne pour « Semaine », empilée pour les autres (mise en page incohérente) | U6 | C |
 | Profil | Long pseudo coupé en milieu de mot sur 2 lignes à 320 px | U2 | C |
-| Quotidien | Correct (action principale en avant, historique replié) — modèle à suivre | — | — |
+| Quotidien | Connexion en une carte, puis onglets Jour · Semaine · Objectifs ; mission = une carte, réclamées repliées | — | ✅ #217 (28/12) |
 | Saison | Correct (onglets, classement en premier, règles derrière ?) | — | — |
 
 **Lots proposés** (chacun petit, testable, sans changement économique) :

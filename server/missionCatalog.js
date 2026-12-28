@@ -27,6 +27,7 @@ const vm   = require('vm');
 
 const db = require('./db');
 const blockCatalog = require('./blockCatalog');
+const weeklyCatalog = require('./weeklyCatalog');   // section « Semaine » (#217), versionnée avec le reste
 
 const LANGS = [...require('./languages').CONTENT_LANGS];   // registre des langues (#59)
 const MAX_MISSIONS = 60;
@@ -381,12 +382,12 @@ const _originDayBoost = () => ({ ...ORIGIN_DAY_BOOST });
 function _row(r) {
   if (!r) return null;
   const c = JSON.parse(r.content);
-  return { version: r.version, missions: c.missions, rotation: c.rotation, setBonus: c.setBonus ?? _originSetBonus(), dayBoost: c.dayBoost ?? _originDayBoost(), source: r.source, note: r.note, fromVersion: r.from_version, createdAt: r.created_at };
+  return { version: r.version, missions: c.missions, rotation: c.rotation, setBonus: c.setBonus ?? _originSetBonus(), dayBoost: c.dayBoost ?? _originDayBoost(), weekly: c.weekly ?? weeklyCatalog.origin(), source: r.source, note: r.note, fromVersion: r.from_version, createdAt: r.created_at };
 }
 
 function getPublished() {
   if (!_published) _published = _row(conn().prepare('SELECT * FROM mission_catalog_versions ORDER BY version DESC LIMIT 1').get());
-  return _published ?? { version: 0, missions: originMissions(), rotation: { ...ORIGIN_ROTATION }, setBonus: _originSetBonus(), dayBoost: _originDayBoost(), source: 'origin' };
+  return _published ?? { version: 0, missions: originMissions(), rotation: { ...ORIGIN_ROTATION }, setBonus: _originSetBonus(), dayBoost: _originDayBoost(), weekly: weeklyCatalog.origin(), source: 'origin' };
 }
 
 function getVersion(version) {
@@ -401,7 +402,7 @@ function getDraft() {
   const r = conn().prepare('SELECT * FROM mission_catalog_draft WHERE id = 1').get();
   if (!r) return null;
   const c = JSON.parse(r.content);
-  return { missions: c.missions, rotation: c.rotation, setBonus: c.setBonus ?? _originSetBonus(), dayBoost: c.dayBoost ?? _originDayBoost(), basedOn: r.based_on, updatedAt: r.updated_at };
+  return { missions: c.missions, rotation: c.rotation, setBonus: c.setBonus ?? _originSetBonus(), dayBoost: c.dayBoost ?? _originDayBoost(), weekly: c.weekly ?? weeklyCatalog.origin(), basedOn: r.based_on, updatedAt: r.updated_at };
 }
 
 function publishedIds() {
@@ -602,15 +603,16 @@ function setBonusFor(setBonus, depth) {
  * Valide un catalogue complet (brouillon avant publication).
  * @returns {{ errors: string[], warnings: string[], missions: object[], rotation: object|null }}
  */
-function validateCatalog(raw, rotationRaw, { requiredIds = publishedIds(), setBonus: setBonusRaw = ORIGIN_SET_BONUS, dayBoost: dayBoostRaw = ORIGIN_DAY_BOOST } = {}) {
+function validateCatalog(raw, rotationRaw, { requiredIds = publishedIds(), setBonus: setBonusRaw = ORIGIN_SET_BONUS, dayBoost: dayBoostRaw = ORIGIN_DAY_BOOST, weekly: weeklyRaw = null } = {}) {
   const errors = [], warnings = [];
-  let rotation = null, setBonus = null, dayBoost = null;
+  let rotation = null, setBonus = null, dayBoost = null, weekly = null;
+  try { weekly = weeklyCatalog.normalize(weeklyRaw); } catch (err) { if (!(err instanceof CatalogError)) throw err; errors.push(err.message); }
   try { dayBoost = normalizeDayBoost(dayBoostRaw); } catch (err) { if (!(err instanceof CatalogError)) throw err; errors.push(err.message); }
   if (dayBoost?.enabled) warnings.push(`Bonus du jour activé : +${dayBoost.coinsPct} % de pièces en minant pendant ${dayBoost.hours} h, une fois par jour, pour les comptes en mode serveur (Pilote ou Tous).`);
   try { rotation = normalizeRotation(rotationRaw); } catch (err) { if (!(err instanceof CatalogError)) throw err; errors.push(err.message); }
   try { setBonus = normalizeSetBonus(setBonusRaw); } catch (err) { if (!(err instanceof CatalogError)) throw err; errors.push(err.message); }
   if (setBonus?.enabled) warnings.push('Bonus trois missions activé : le jeu ne l\'applique pas encore (moteur à brancher après validation du barème).');
-  if (!Array.isArray(raw) || !raw.length) return { errors: [...errors, 'Catalogue vide.'], warnings, missions: [], rotation, setBonus, dayBoost };
+  if (!Array.isArray(raw) || !raw.length) return { errors: [...errors, 'Catalogue vide.'], warnings, missions: [], rotation, setBonus, dayBoost, weekly };
   if (raw.length > MAX_MISSIONS) errors.push(`Au plus ${MAX_MISSIONS} missions.`);
   const missions = [];
   const seen = new Set();
@@ -643,7 +645,7 @@ function validateCatalog(raw, rotationRaw, { requiredIds = publishedIds(), setBo
   if (rotation?.mode === 'origin' && missions.some(x => x.bands.length > 1)) {
     warnings.push('Rotation « origin » : seule la première tranche de profondeur est utilisée (comme le jeu actuel).');
   }
-  return { errors, warnings, missions, rotation, setBonus, dayBoost };
+  return { errors, warnings, missions, rotation, setBonus, dayBoost, weekly };
 }
 
 /** Écarts entre deux catalogues, champ par champ (missions + réglages de rotation). */
@@ -670,21 +672,26 @@ function diff(from, to) {
     const bf = ['enabled', 'coinsPct', 'hours'].filter(k => JSON.stringify(a[k]) !== JSON.stringify(b[k])).map(k => ({ field: k, before: a[k], after: b[k] }));
     if (bf.length) changes.push({ id: '(bonus du jour)', kind: 'dayBoost', fields: bf });
   }
+  if (from.weekly !== undefined || to.weekly !== undefined) {
+    const a = from.weekly ?? weeklyCatalog.origin(), b = to.weekly ?? weeklyCatalog.origin();
+    const wf = ['enabled', 'count', 'refBlocks', 'completion', 'missions'].filter(k => JSON.stringify(a[k]) !== JSON.stringify(b[k])).map(k => ({ field: k, before: a[k], after: b[k] }));
+    if (wf.length) changes.push({ id: '(semaine)', kind: 'weekly', fields: wf });
+  }
   return changes;
 }
 
 // ── Brouillon, publication, retour arrière ────────────────────────────────────
 
-function _saveDraft(missions, rotation, basedOn, setBonus, dayBoost) {
+function _saveDraft(missions, rotation, basedOn, setBonus, dayBoost, weekly) {
   conn().prepare(`INSERT INTO mission_catalog_draft (id, content, based_on, updated_at) VALUES (1, ?, ?, datetime('now'))
     ON CONFLICT(id) DO UPDATE SET content = excluded.content, based_on = excluded.based_on, updated_at = excluded.updated_at`)
-    .run(JSON.stringify({ missions, rotation, setBonus: setBonus ?? _originSetBonus(), dayBoost: dayBoost ?? _originDayBoost() }), basedOn);
+    .run(JSON.stringify({ missions, rotation, setBonus: setBonus ?? _originSetBonus(), dayBoost: dayBoost ?? _originDayBoost(), weekly: weekly ?? weeklyCatalog.origin() }), basedOn);
 }
 
 function _draftOrCurrent() {
   const current = getPublished();
   // Copie : la version en vigueur est en cache et ne doit jamais être modifiée en place
-  return getDraft() ?? { ...JSON.parse(JSON.stringify({ missions: current.missions, rotation: current.rotation, setBonus: current.setBonus, dayBoost: current.dayBoost })), basedOn: current.version };
+  return getDraft() ?? { ...JSON.parse(JSON.stringify({ missions: current.missions, rotation: current.rotation, setBonus: current.setBonus, dayBoost: current.dayBoost, weekly: current.weekly })), basedOn: current.version };
 }
 
 /** Brouillon identique à la version en vigueur : supprimé (aucun changement en attente). */
@@ -707,7 +714,7 @@ function upsertDraftMission(input) {
     if (i < 0 && draft.missions.length >= MAX_MISSIONS) throw new CatalogError(400, `Au plus ${MAX_MISSIONS} missions.`);
     const before = i >= 0 ? draft.missions[i] : null;
     if (i >= 0) draft.missions[i] = x; else draft.missions.push(x);
-    _saveDraft(draft.missions, draft.rotation, draft.basedOn, draft.setBonus, draft.dayBoost);
+    _saveDraft(draft.missions, draft.rotation, draft.basedOn, draft.setBonus, draft.dayBoost, draft.weekly);
     _audit(i >= 0 ? 'draft_update' : 'draft_add', null, { id: x.id, changes: before ? diff({ missions: [before] }, { missions: [x] })[0]?.fields ?? [] : null });
     return { mission: x, draftDropped: _dropIfClean() };
   })();
@@ -719,7 +726,7 @@ function setDraftRotation(input) {
   return conn().transaction(() => {
     const draft = _draftOrCurrent();
     const changes = diff({ missions: [], rotation: draft.rotation }, { missions: [], rotation }).flatMap(c => c.fields);
-    _saveDraft(draft.missions, rotation, draft.basedOn, draft.setBonus, draft.dayBoost);
+    _saveDraft(draft.missions, rotation, draft.basedOn, draft.setBonus, draft.dayBoost, draft.weekly);
     _audit('draft_rotation', null, { changes });
     return { rotation, draftDropped: _dropIfClean() };
   })();
@@ -731,7 +738,7 @@ function setDraftSetBonus(input) {
   return conn().transaction(() => {
     const draft = _draftOrCurrent();
     const changes = diff({ missions: [], setBonus: draft.setBonus }, { missions: [], setBonus }).flatMap(c => c.fields);
-    _saveDraft(draft.missions, draft.rotation, draft.basedOn, setBonus, draft.dayBoost);
+    _saveDraft(draft.missions, draft.rotation, draft.basedOn, setBonus, draft.dayBoost, draft.weekly);
     _audit('draft_set_bonus', null, { changes });
     return { setBonus, draftDropped: _dropIfClean() };
   })();
@@ -743,10 +750,42 @@ function setDraftDayBoost(input) {
   return conn().transaction(() => {
     const draft = _draftOrCurrent();
     const changes = diff({ missions: [], dayBoost: draft.dayBoost }, { missions: [], dayBoost }).flatMap(c => c.fields);
-    _saveDraft(draft.missions, draft.rotation, draft.basedOn, draft.setBonus, dayBoost);
+    _saveDraft(draft.missions, draft.rotation, draft.basedOn, draft.setBonus, dayBoost, draft.weekly);
     _audit('draft_day_boost', null, { changes });
     return { dayBoost, draftDropped: _dropIfClean() };
   })();
+}
+
+/** Modifie la section « Semaine » (#217) dans le brouillon : jamais appliquée avant publication, ni aux semaines déjà attribuées. */
+function setDraftWeekly(input) {
+  const weekly = weeklyCatalog.normalize(input);
+  return conn().transaction(() => {
+    const draft = _draftOrCurrent();
+    const changes = diff({ missions: [], weekly: draft.weekly }, { missions: [], weekly }).flatMap(c => c.fields);
+    _saveDraft(draft.missions, draft.rotation, draft.basedOn, draft.setBonus, draft.dayBoost, weekly);
+    _audit('draft_weekly', null, { changes });
+    return { weekly, draftDropped: _dropIfClean() };
+  })();
+}
+
+/**
+ * Publie la section « Semaine » seule (décision du propriétaire #217) : missions du jour, rotation et bonus de la version en
+ * vigueur inchangés. Un brouillon en cours est conservé et rebasé, jamais publié à l'insu du panel.
+ */
+function publishWeekly(input, { note } = {}) {
+  const r = conn().transaction(() => {
+    const cur = getPublished(), draft = getDraft();
+    const v = validateCatalog(cur.missions, cur.rotation, { setBonus: cur.setBonus, dayBoost: cur.dayBoost, weekly: input });
+    if (v.errors.length) throw new CatalogError(400, 'Missions de la semaine invalides.', v.errors);
+    const version = cur.version + 1;
+    conn().prepare("INSERT INTO mission_catalog_versions (version, content, source, note, from_version) VALUES (?, ?, 'publish', ?, ?)")
+      .run(version, JSON.stringify({ missions: cur.missions, rotation: cur.rotation, setBonus: cur.setBonus, dayBoost: cur.dayBoost, weekly: v.weekly }), _text(note, 300) || null, cur.version);
+    if (draft && draft.basedOn === cur.version) _saveDraft(draft.missions, draft.rotation, version, draft.setBonus, draft.dayBoost, v.weekly);
+    _audit('publish', version, { note: _text(note, 300) || null, changes: diff(cur, { ...cur, weekly: v.weekly }), draftRebased: !!draft });
+    return { version };
+  })();
+  _invalidate();
+  return r;
 }
 
 /**
@@ -774,7 +813,7 @@ function loadProposalIntoDraft() {
     const dayBoost = { ...PROPOSAL.dayBoost };
     const v = validateCatalog(draft.missions, PROPOSAL.rotation, { setBonus, dayBoost });
     if (v.errors.length) throw new CatalogError(400, 'Proposition incompatible avec le brouillon.', v.errors);
-    _saveDraft(v.missions, v.rotation, draft.basedOn, v.setBonus, v.dayBoost);
+    _saveDraft(v.missions, v.rotation, draft.basedOn, v.setBonus, v.dayBoost, draft.weekly);
     _audit('draft_proposal', null, { missions: Object.keys(PROPOSAL.missions), added });
     return { draftDropped: _dropIfClean() };
   })();
@@ -789,7 +828,7 @@ function revertDraftMission(id) {
     const i = draft ? draft.missions.findIndex(m => m.id === id) : -1;
     if (i < 0 || !diff({ missions: [pub] }, { missions: [draft.missions[i]] }).length) throw new CatalogError(409, `« ${id} » n'a aucune modification dans le brouillon.`);
     draft.missions[i] = pub;
-    _saveDraft(draft.missions, draft.rotation, draft.basedOn, draft.setBonus, draft.dayBoost);
+    _saveDraft(draft.missions, draft.rotation, draft.basedOn, draft.setBonus, draft.dayBoost, draft.weekly);
     _audit('draft_revert', null, { id });
     return { mission: pub, draftDropped: _dropIfClean() };
   })();
@@ -801,7 +840,7 @@ function removeDraftMission(id) {
     if (publishedIds().has(id)) throw new CatalogError(409, `« ${id} » est déjà publiée : archivez-la au lieu de la supprimer.`);
     const draft = getDraft();
     if (!draft || !draft.missions.some(m => m.id === id)) throw new CatalogError(404, 'Mission absente du brouillon.');
-    _saveDraft(draft.missions.filter(m => m.id !== id), draft.rotation, draft.basedOn, draft.setBonus, draft.dayBoost);
+    _saveDraft(draft.missions.filter(m => m.id !== id), draft.rotation, draft.basedOn, draft.setBonus, draft.dayBoost, draft.weekly);
     _audit('draft_remove', null, { id });
     _dropIfClean();
   })();
@@ -822,13 +861,13 @@ function publishDraft({ note, expectedBasedOn } = {}) {
     if (draft.basedOn !== current.version || (expectedBasedOn != null && Number(expectedBasedOn) !== current.version)) {
       throw new CatalogError(409, `Le brouillon part de la version ${draft.basedOn}, la version en vigueur est la ${current.version} : rechargez.`);
     }
-    const v = validateCatalog(draft.missions, draft.rotation, { setBonus: draft.setBonus, dayBoost: draft.dayBoost });
+    const v = validateCatalog(draft.missions, draft.rotation, { setBonus: draft.setBonus, dayBoost: draft.dayBoost, weekly: draft.weekly });
     if (v.errors.length) throw new CatalogError(400, 'Brouillon invalide.', v.errors);
     const changes = diff(current, v);
     if (!changes.length) throw new CatalogError(409, 'Aucun changement par rapport à la version en vigueur.');
     const version = current.version + 1;
     conn().prepare("INSERT INTO mission_catalog_versions (version, content, source, note, from_version) VALUES (?, ?, 'publish', ?, ?)")
-      .run(version, JSON.stringify({ missions: v.missions, rotation: v.rotation, setBonus: v.setBonus, dayBoost: v.dayBoost }), _text(note, 300) || null, current.version);
+      .run(version, JSON.stringify({ missions: v.missions, rotation: v.rotation, setBonus: v.setBonus, dayBoost: v.dayBoost, weekly: v.weekly }), _text(note, 300) || null, current.version);
     conn().prepare('DELETE FROM mission_catalog_draft WHERE id = 1').run();
     _audit('publish', version, { changes });
     return { version, changes, warnings: v.warnings };
@@ -846,11 +885,11 @@ function rollbackTo(target, { note } = {}) {
     if (old.version === current.version) throw new CatalogError(409, 'Cette version est déjà en vigueur.');
     const ids = new Set(old.missions.map(x => x.id));
     const missions = [...old.missions, ...current.missions.filter(x => !ids.has(x.id)).map(x => ({ ...x, active: false }))];
-    const v = validateCatalog(missions, old.rotation, { setBonus: old.setBonus, dayBoost: old.dayBoost });
+    const v = validateCatalog(missions, old.rotation, { setBonus: old.setBonus, dayBoost: old.dayBoost, weekly: old.weekly });
     if (v.errors.length) throw new CatalogError(400, 'Retour arrière impossible.', v.errors);
     const version = current.version + 1;
     conn().prepare("INSERT INTO mission_catalog_versions (version, content, source, note, from_version) VALUES (?, ?, 'rollback', ?, ?)")
-      .run(version, JSON.stringify({ missions: v.missions, rotation: v.rotation, setBonus: v.setBonus, dayBoost: v.dayBoost }), _text(note, 300) || `Retour à la version ${old.version}`, old.version);
+      .run(version, JSON.stringify({ missions: v.missions, rotation: v.rotation, setBonus: v.setBonus, dayBoost: v.dayBoost, weekly: v.weekly }), _text(note, 300) || `Retour à la version ${old.version}`, old.version);
     conn().prepare('DELETE FROM mission_catalog_draft WHERE id = 1').run();
     _audit('rollback', version, { to: old.version, changes: diff(current, v) });
     return { version, restored: old.version };
@@ -979,6 +1018,9 @@ function eligibility(m, profile, rotation, exp = null) {
   if (!targets.length) return { ok: false, reason: `objectif minimal ${band.targets[0]} > atteignable en une journée de référence (${cap})`, band, cap };
   return { ok: true, band, targets, cap };
 }
+
+/** Tirage reproductible à partir d'un texte (missions de la semaine, #217). */
+const rng = text => _rng(_hash(text));
 
 /** Générateur déterministe (mulberry32) à partir d'une graine. */
 function _rng(seed) {
@@ -1319,7 +1361,7 @@ function previewMission(input, { rotation = null } = {}) {
 function buildAdminView() {
   const published = getPublished();
   const draft = getDraft();
-  const validation = draft ? validateCatalog(draft.missions, draft.rotation, { setBonus: draft.setBonus, dayBoost: draft.dayBoost }) : null;
+  const validation = draft ? validateCatalog(draft.missions, draft.rotation, { setBonus: draft.setBonus, dayBoost: draft.dayBoost, weekly: draft.weekly }) : null;
   const changes = draft ? diff(published, validation) : [];
   const pending = draft && (changes.length || draft.basedOn !== published.version || draft.missions.length !== published.missions.length);
   return {
@@ -1331,6 +1373,7 @@ function buildAdminView() {
     types: TYPES, unavailable: UNAVAILABLE, categories: CATEGORIES, rotationFields: ROTATION_FIELDS, setBonusLimits: SET_BONUS_LIMITS,
     tiers: TIERS, gradedLimits: GRADED_LIMITS, dayBoostLimits: DAY_BOOST_LIMITS,
     proposal: PROPOSAL, profiles: PROFILES, upgradeMax: UPGRADE_MAX,
+    week: { types: weeklyCatalog.TYPES, rewardKinds: weeklyCatalog.REWARD_KINDS, items: weeklyCatalog.allowedItems(), limits: weeklyCatalog.LIMITS, caps: weeklyCatalog.WEEK_CAPS, proposal: weeklyCatalog.PROPOSAL },
     langs: LANGS,
     limits: { maxMissions: MAX_MISSIONS, maxBands: MAX_BANDS, maxTargets: MAX_TARGETS },
   };
@@ -1338,7 +1381,7 @@ function buildAdminView() {
 
 module.exports = {
   CatalogError, TYPES, UNAVAILABLE, CATEGORIES, ROTATION_FIELDS, ORIGIN_ROTATION, ORIGIN_SET_BONUS, SET_BONUS_LIMITS, PROPOSAL, PROFILES, LANGS,
-  TIERS, GRADED_LIMITS, DAY_BOOST_LIMITS, ORIGIN_DAY_BOOST, normalizeGraded, normalizeDayBoost, gradedBand, tiersFor, maxPerDay, gradedTarget, setDraftDayBoost,
+  TIERS, GRADED_LIMITS, DAY_BOOST_LIMITS, ORIGIN_DAY_BOOST, normalizeGraded, normalizeDayBoost, gradedBand, tiersFor, maxPerDay, gradedTarget, setDraftDayBoost, setDraftWeekly, publishWeekly, rng, poissonAtLeast: _poissonAtLeast, MANUAL_SHARE_WITH_AUTODIG,
   init, clientMissions, originMissions, getPublished, getVersion, getDraft, listVersions, publishedIds, isLive,
   normalizeMission, normalizeRotation, normalizeSetBonus, setBonusFor, validateCatalog, diff,
   upsertDraftMission, setDraftRotation, setDraftSetBonus, loadProposalIntoDraft, revertDraftMission, removeDraftMission, discardDraft,

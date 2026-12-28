@@ -2647,7 +2647,7 @@
 
   <section id="tab-missions" class="tab-content hidden">
     <div class="section-header">
-      <h2>🎯 Missions quotidiennes</h2>
+      <h2>🎯 Missions</h2>
       <div class="adm-head-actions">
         <button class="btn btn-primary" id="btn-mq-add" type="button">＋ Ajouter une mission</button>
         <button class="btn" id="btn-refresh-missions">↻ Rafraîchir</button>
@@ -2706,6 +2706,39 @@
         <button class="btn btn-outline" id="btn-mq-proposal" type="button">Charger la proposition graduée dans le brouillon…</button>
       </div>
       <p class="muted" style="font-size:0.72rem;margin:4px 0 0">La proposition graduée (06/12) donne 5 à 7 missions par jour selon la profondeur, de Facile à Défi, avec des objectifs calculés pour chaque joueur (part d'une journée de référence, chances réelles des blocs) et une récompense en pièces indexée sur la profondeur. Rotation pondérée, propre à chaque joueur, anti-répétition. Rien n'est publié : comparez d'abord dans le simulateur (source « Proposition graduée »).</p>
+    </div>
+
+    <div class="overview-card" id="mq-week">
+      <h3 class="overview-card-title">📅 Missions de la semaine <span id="mw-src" class="muted"></span></h3>
+      <p id="mw-msg" class="hidden" role="status"></p>
+      <div class="nw-opts-grid">
+        <label class="adm-check"><input id="mw-enabled" type="checkbox"> Ouvertes aux joueurs</label>
+        <label>Missions par semaine<input id="mw-count" type="number" min="1" max="6" step="1"></label>
+        <label>Blocs de référence (3 séances = 180)<input id="mw-ref" type="number" min="30" max="2000" step="10"></label>
+      </div>
+      <div class="mq-act-field"><span>Récompense quand toutes sont réclamées</span><div id="mw-final"></div></div>
+      <p id="mw-caps" class="muted" style="font-size:0.72rem;margin:4px 0"></p>
+      <div class="bk-table-wrap">
+        <table class="bk-table">
+          <thead><tr><th>Modèle</th><th>Compteur</th><th>Objectif et récompense par profondeur</th><th>Tirage</th><th></th></tr></thead>
+          <tbody id="mw-body"></tbody>
+        </table>
+      </div>
+      <div id="mw-edit" class="hidden"></div>
+      <div class="form-actions">
+        <select id="mw-add-type" aria-label="Compteur du nouveau modèle"></select>
+        <button class="btn btn-outline" id="mw-add" type="button">＋ Ajouter un modèle</button>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" id="mw-save" type="button">Enregistrer dans le brouillon</button>
+        <button class="btn btn-outline" id="mw-simulate" type="button">Simuler (20 / 100 / 250 / 800 m)</button>
+        <button class="btn btn-outline" id="mw-proposal" type="button">Recharger la proposition</button>
+      </div>
+      <div id="mw-sim-out" role="status" style="font-size:0.78rem"></div>
+      <details style="font-size:0.78rem"><summary>Bilan des dernières semaines</summary>
+        <div class="bk-table-wrap"><table class="bk-table"><thead><tr><th>Semaine</th><th>Joueurs</th><th>Missions réclamées</th><th>Semaines complètes</th></tr></thead><tbody id="mw-stats"></tbody></table></div>
+      </details>
+      <details class="muted" style="font-size:0.72rem"><summary>Règles</summary>Semaine = saison officielle (lundi 00:00 UTC). Missions attribuées une fois par joueur, puis figées : une publication ne vaut que pour les semaines suivantes. Une activité fermée ou un bâtiment absent n'est jamais demandé. Une mission terminée reste réclamable pendant la semaine suivante.</details>
     </div>
 
     <div class="overview-card" id="mq-dayboost">
@@ -5068,6 +5101,7 @@
 <script src="admin-ux.js"></script>
 <script src="pvp-admin.js"></script>
 <script src="companies-admin.js"></script>
+<script src="missions-weekly-admin.js"></script>
 <script src="previews-admin.js"></script>
 <script src="vip-admin.js"></script>
 <script src="monuments-admin.js"></script>
