@@ -119,7 +119,7 @@ test('profondeur : rien avant 100 m, accès progressif ; œuf au premier bloc ga
   assert.ok(['cache_nature_2', 'cache_roche_2'].includes(e.editionId), e.editionId);
   assert.strictEqual(m.save(yes), null, 'même sauvegarde rejouée'); m.mine(5, { rand: yes }); assert.strictEqual(m.mine(5, { rand: yes }), null, 'les deux espèces de 100 m sont trouvées : rien avant 150 m');
   m.mine(150, { rand: yes });
-  for (let i = 0; i < 80; i++) m.mine(3, { rand: yes });
+  while (m.depth <= Math.max(...H.EDITIONS_225.map(e => e.minDepth)) + 3 * H.EDITIONS_225.length) m.mine(3, { rand: yes });
   const mine = eggs(m.u).map(x => x.edition_id); assert.strictEqual(new Set(mine).size, mine.length); assert.strictEqual(mine.length, H.EDITIONS_225.length, 'toutes trouvées, puis plus rien');
   const v = creatures.hiddenView(m.u); assert.strictEqual(v.owned, v.list.length);
   const p = JSON.parse(eggs(m.u)[0].provenance); assert.strictEqual(p.source, 'hidden');
@@ -148,6 +148,17 @@ test('garantie : œuf peu commun au plus tard au 200e bloc éligible, rare au 60
   m.sid = season(); const total = m.manual; m.manual = 0; m.depth = 0; m.hand = { terre: 0 };
   assert.ok(total > 0); m.mine(300); assert.ok(m.pity().rare >= 390, JSON.stringify(m.pity()));
   assert.strictEqual(eggs(m.u).length, 2, 'une seule attribution par sauvegarde');
+});
+
+test('épique : rien avant la première profondeur épique, garanti au plus tard au 2 000e bloc éligible, puis compteur remis à zéro', () => {
+  const epics = H.EDITIONS_225.filter(e => e.id.endsWith('_4')), min = Math.min(...epics.map(e => e.minDepth)), cfg = H.DEFAULT_HIDDEN.epique;
+  assert.strictEqual(epics.length, 6); assert.ok(min >= 350, 'plus profond que le premier rare');
+  const near = miner({ depth: min - 50 }); near.mine(40); assert.ok(!near.pity().epique, 'compteur épique arrêté avant la profondeur');
+  const m = miner({ depth: 700 }), drawn = () => c().prepare('SELECT blocks FROM creature_hidden_cursors WHERE user_id = ?').get(m.u).blocks; let won = null;
+  for (let i = 0; i < 300 && !won; i++) if (m.mine(10)?.rarity === 'epique') won = drawn();   // blocs réellement tirés : la fin d'une sauvegarde qui donne un œuf ne compte pas
+  assert.strictEqual(won, cfg.guaranteeBlocks); assert.strictEqual(m.pity().epique, 0);
+  const got = eggs(m.u).filter(e => e.edition_id.endsWith('_4')); assert.strictEqual(got.length, 1);
+  assert.ok(!/mossaro|tidalo|loambo|tuskino|joltelo|nimbato/i.test(JSON.stringify(creatures.hiddenView(m.u))), 'nom secret');
 });
 
 test('panel : OFF sans perte ni rattrapage, valeurs contrôlées ; tirage fossile sur tous les blocs → aucun double jet', () => {

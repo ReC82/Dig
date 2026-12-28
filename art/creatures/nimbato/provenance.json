@@ -1,0 +1,175 @@
+{
+ "ticket": 225,
+ "authorization": "Demande du propriétaire (#225) + politique #154 (autorisation générale images du 21/12/2026) : API images dans les crédits disponibles, une image par appel, créature puis œuf",
+ "pipeline": "server/iconStudio.js (_generateOne) sur base de travail, contrôles tools/icons/process.js, WebP 256 ; œuf avec la créature validée comme référence",
+ "assets": {
+  "creature": {
+   "target": "creature:nimbato",
+   "sha": "bb0c36c28a1d0dec",
+   "file": "creature-bb0c36c28a1d0dec.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small original cloud pelican chick creature named Nimbato, standing upright on two short sturdy legs, premium stylized 3D low-poly game collectible item icon. Round plump young pelican-like body with fluffy cloud-shaped white and pale blue-grey feathers, a large soft golden-peach beak with a rounded pouch, mouth closed, folded wings with feather tips shading into deep sky blue, a puffy crest like a small white cumulus on its head, a thin silver band pattern around its neck, orange webbed feet, cheerful dark eyes, no floating clouds, no rain, no wind lines, nothing around it, fully empty transparent background; cute rounded proportions, an original creature, not resembling any existing franchise character. Palette: cloud white, pale blue grey, deep sky blue tips, golden peach beak, orange feet. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small original cloud pelican chick creature named Nimbato, standing upright on two short sturdy legs",
+     "details": "Round plump young pelican-like body with fluffy cloud-shaped white and pale blue-grey feathers, a large soft golden-peach beak with a rounded pouch, mouth closed, folded wings with feather tips shading into deep sky blue, a puffy crest like a small white cumulus on its head, a thin silver band pattern around its neck, orange webbed feet, cheerful dark eyes, no floating clouds, no rain, no wind lines, nothing around it, fully empty transparent background; cute rounded proportions, an original creature, not resembling any existing franchise character.",
+     "palette": "Palette: cloud white, pale blue grey, deep sky blue tips, golden peach beak, orange feet.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small original cloud pelican chick creature named Nimbato, standing upright on two short sturdy legs, premium stylized 3D low-poly game collectible item icon. Round plump young pelican-like body with fluffy cloud-shaped white and pale blue-grey feathers, a large soft golden-peach beak with a rounded pouch, mouth closed, folded wings with feather tips shading into deep sky blue, a puffy crest like a small white cumulus on its head, a thin silver band pattern around its neck, orange webbed feet, cheerful dark eyes, no floating clouds, no rain, no wind lines, nothing around it, fully empty transparent background; cute rounded proportions, an original creature, not resembling any existing franchise character. Palette: cloud white, pale blue grey, deep sky blue tips, golden peach beak, orange feet. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0825,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 35143,
+    "checks": {
+     "margins": {
+      "left": 0.2041015625,
+      "top": 0.1201171875,
+      "right": 0.2041015625,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       177,
+       164,
+       156
+      ],
+      "highlightRatio": 0.71,
+      "contrast": {
+       "bloc pierre (#4b5563)": 3.11,
+       "bloc pierre (#374151)": 4.25,
+       "page (#111827)": 7.31
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.623,
+      "partialRatio": 0.3771
+     }
+    },
+    "masterSha256": "bcc9a7492b84ef7ade839abc651506bcba861685cb2458a6268fa4dd7c5f157d"
+   }
+  },
+  "egg": {
+   "target": "creature:nimbato/oeuf",
+   "sha": "70d069191b004d16",
+   "file": "oeuf-70d069191b004d16.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small egg of the same cloud pelican chick creature, standing upright, premium stylized 3D low-poly game collectible item icon. Single oval egg with a smooth pale blue-grey shell shading into deep sky blue at its base, raised puffy white cumulus-shaped patterns on its upper half, a thin golden-peach band around its middle, no floating clouds, no rain, nothing around it, fully empty transparent background; same materials as the reference creature, but only the egg is visible. Palette: cloud white, pale blue grey, deep sky blue, golden peach. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small egg of the same cloud pelican chick creature, standing upright",
+     "details": "Single oval egg with a smooth pale blue-grey shell shading into deep sky blue at its base, raised puffy white cumulus-shaped patterns on its upper half, a thin golden-peach band around its middle, no floating clouds, no rain, nothing around it, fully empty transparent background; same materials as the reference creature, but only the egg is visible.",
+     "palette": "Palette: cloud white, pale blue grey, deep sky blue, golden peach.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small egg of the same cloud pelican chick creature, standing upright, premium stylized 3D low-poly game collectible item icon. Single oval egg with a smooth pale blue-grey shell shading into deep sky blue at its base, raised puffy white cumulus-shaped patterns on its upper half, a thin golden-peach band around its middle, no floating clouds, no rain, nothing around it, fully empty transparent background; same materials as the reference creature, but only the egg is visible. Palette: cloud white, pale blue grey, deep sky blue, golden peach. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "nimbato.png"
+    },
+    "reference": "creature:nimbato@bb0c36c28a1d0dec",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0746,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 31884,
+    "checks": {
+     "margins": {
+      "left": 0.2080078125,
+      "top": 0.12109375,
+      "right": 0.2080078125,
+      "bottom": 0.1201171875,
+      "coverage": 0.7587890625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       160,
+       169,
+       181
+      ],
+      "highlightRatio": 0.698,
+      "contrast": {
+       "bloc pierre (#4b5563)": 3.19,
+       "bloc pierre (#374151)": 4.35,
+       "page (#111827)": 7.49
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.684,
+      "partialRatio": 0.3163
+     }
+    },
+    "masterSha256": "341afefae9446ba73fa158fa377b211f4d95b8d4ad99df564e3c2ee8055ebd20"
+   }
+  }
+ },
+ "calls": [
+  {
+   "target": "creature:nimbato",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0825,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 30780,
+   "usage": {
+    "input_tokens": 1435,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 411
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3191
+   }
+  },
+  {
+   "target": "creature:nimbato/oeuf",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0746,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 27694,
+   "usage": {
+    "input_tokens": 614,
+    "input_tokens_details": {
+     "image_tokens": 256,
+     "text_tokens": 358
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 2370
+   }
+  }
+ ]
+}

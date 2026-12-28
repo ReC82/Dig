@@ -16,7 +16,7 @@ const SHOTS = process.env.DIG_E2E_SHOTS || '/tmp', RUN = Date.now() % 1e6, out =
 const check = (n, ok, x = '') => out.push(`${ok ? 'OK  ' : 'FAIL'} ${n}${x ? ' — ' + x : ''}`);
 const H = require('../../server/hiddenEggs225'), CARDS = H.EDITIONS_225.length, UNCOMMON = H.SPECIES_225.filter(x => x.rarity === 'peu-commun').length;
 const pause = ms => new Promise(r => setTimeout(r, ms));
-const SECRET = /Kraggo|Thornik|Marsho|Delvo|Sootik|Hushlo|Opal|Flurro|Zinglo|Beryllo|Ruggo|Maplo|Plungo|Kindlo|Dustik|Berglo|Boltaro|Swirlo/, REAL = ['inventory_stock', 'creature_eggs', 'creatures', 'creature_incubations', 'creature_explorations', 'creature_hidden_cursors'];
+const SECRET = /Kraggo|Thornik|Marsho|Delvo|Sootik|Hushlo|Opal|Flurro|Zinglo|Beryllo|Ruggo|Maplo|Plungo|Kindlo|Dustik|Berglo|Boltaro|Swirlo|Mossaro|Tidalo|Loambo|Tuskino|Joltelo|Nimbato/, REAL = ['inventory_stock', 'creature_eggs', 'creatures', 'creature_incubations', 'creature_explorations', 'creature_hidden_cursors'];
 
 (async () => {
   const db = new Database(DBF); db.pragma('busy_timeout = 5000');
