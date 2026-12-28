@@ -53,7 +53,7 @@ const FRAGMENTS = 1;
 const MAX_BLOCKS_PER_SAVE = 500;
 
 /**
- * Les 6 blocs festifs (catalogue #37). Pictogrammes emoji provisoires (aucune image IA, #103) ; PV de base et
+ * Les 6 blocs festifs (catalogue #37). Emoji = repli : les illustrations sont dans le catalogue publié (#167, #223) ; PV de base et
  * récompense proches de la pierre : le bloc festif prend de toute façon les PV d'un bloc ordinaire tiré au même
  * rang (Blocks.spawn), sa récompense en pièces reste modeste. Poids minimal (0,001) : le validateur l'exige > 0,
  * mais un type inactif n'est jamais tiré.

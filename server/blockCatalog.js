@@ -308,6 +308,41 @@ function publishChosenImages(decision = CHOSEN_IMAGES_167, { hasImage }) {
   })();
 }
 
+/**
+ * Met en jeu UNE fois des illustrations préparées hors ligne (#223), et rien d'autre : un bloc n'est touché que si son
+ * image publiée ET celle du brouillon sont encore l'une de celles que le lot remplace (`replaces`, null = emoji) ; un autre
+ * choix fait dans le panel est gardé. Le brouillon en cours reçoit la même image, ses autres saisies restent non publiées.
+ * Retour arrière : panel → catalogue de blocs → version précédente (jamais rejoué ensuite).
+ */
+function publishPreparedImages(decision, { hasImage }) {
+  const action = `decision:${decision.key}`;
+  const urlOf = sha => (sha ? `/media/icons/${sha}.webp` : null);
+  return conn().transaction(() => {
+    if (conn().prepare('SELECT 1 FROM block_catalog_audit WHERE action = ?').get(action)) return { published: [] };
+    const current = getPublished();
+    const draft = getDraft();
+    const drafted = new Map((draft?.types ?? current.types).map(t => [t.id, t]));
+    const published = [];
+    const apply = t => (published.includes(t.id) ? { ...t, image: urlOf(decision.images[t.id].sha) } : t);
+    for (const t of current.types) {
+      const img = decision.images[t.id];
+      if (!img || !drafted.has(t.id) || !hasImage(img.sha)) continue;
+      const known = img.replaces.map(urlOf);
+      if (known.includes(t.image ?? null) && known.includes(drafted.get(t.id).image ?? null)) published.push(t.id);
+    }
+    if (!published.length) { _audit(action, null, { changes: [] }); return { published }; }
+    const v = validateCatalog(current.types.map(apply));
+    if (v.errors.length) throw new Error(`Images de blocs ${decision.key} : ${v.errors.join(' ; ')}`);
+    const version = current.version + 1;
+    conn().prepare("INSERT INTO block_catalog_versions (version, types, source, note, from_version) VALUES (?, ?, 'publish', ?, ?)")
+      .run(version, JSON.stringify(v.types), decision.note, current.version);
+    _invalidate();
+    _audit(action, version, { changes: diff(current.types, v.types) });
+    if (draft && draft.basedOn === current.version) { _saveDraft(draft.types.map(apply), version); _dropIfClean(); }
+    return { published, version };
+  })();
+}
+
 function _audit(action, version, details) {
   conn().prepare('INSERT INTO block_catalog_audit (action, version, details) VALUES (?, ?, ?)')
     .run(action, version ?? null, details ? JSON.stringify(details) : null);
@@ -761,6 +796,6 @@ module.exports = {
   init, originTypes, liftLegacyBound, getPublished, getVersion, getDraft, listVersions, publicCatalog, publishedIds,
   STEP_B_TYPES, SURFACE_FADE, CONTENT_MIGRATIONS,
   normalizeType, validateCatalog, odds, weightAt, simulate, diff, minHpSegments, refreshAntibot,
-  CHOSEN_IMAGES_167, publishChosenImages,
+  CHOSEN_IMAGES_167, publishChosenImages, publishPreparedImages,
   upsertDraftType, revertDraftType, removeDraftType, discardDraft, publishDraft, rollbackTo, listAudit, buildAdminView,
 };

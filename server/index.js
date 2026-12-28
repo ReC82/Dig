@@ -4005,6 +4005,12 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_PREPARED_UI_ICONS !== '0'
     const r = blockCatalog.publishChosenImages(undefined, { hasImage: sha => !!iconStudio.getImage(sha) });
     if (r.published.length) console.log(`[block-catalog] images publiées (v${r.version}) : ${r.published.join(', ')}`);
   } catch (err) { console.error('[block-catalog] images choisies non publiées :', err.message); }
+  // Blocs festifs (#223) : illustrations originales préparées hors ligne (art/festive-blocks), mises en jeu une seule fois
+  try {
+    const lot = iconStudio.importPreparedBlockImages();
+    const r = lot && blockCatalog.publishPreparedImages(lot.decision, { hasImage: sha => !!iconStudio.getImage(sha) });
+    if (r?.published.length) console.log(`[block-catalog] illustrations préparées publiées (v${r.version}) : ${r.published.join(', ')}`);
+  } catch (err) { console.error('[block-catalog] illustrations préparées non publiées :', err.message); }
 }
 // Décisions écrites du propriétaire (planification de novembre et Noël 2026), une seule fois, mêmes contrôles que « Planifier »
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_EVENT_DECISIONS !== '0') monthlyEvents.applyOwnerDecisions();

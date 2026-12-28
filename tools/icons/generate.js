@@ -46,11 +46,14 @@ function buildPrompt(material, { withReference }) {
   if (material.ownerPrompt && !withReference) {
     return { prompt: material.ownerPrompt, source: 'ownerPrompt (texte du propriétaire, mot pour mot)', masterVersion: masterVersion(master) };
   }
-  const prompt = between(master, 'PROMPT')
+  // Fiche « template: object » (#223) : gabarit des objets, qui garde la forme réelle (bonhomme de neige, biscuit…) au
+  // lieu de décliner la pierre de référence en une autre matière.
+  const suffix = material.template === 'object' ? '_OBJECT' : '';
+  const prompt = between(master, `PROMPT${suffix}`)
     .replace('{{SUBJECT}}', material.subject)
     .replace('{{DETAILS}}', material.details)
     .replace('{{PALETTE}}', material.palette)
-    .replace('{{REFERENCE}}', withReference ? ' ' + between(master, 'REFERENCE') : '');
+    .replace('{{REFERENCE}}', withReference ? ' ' + between(master, `REFERENCE${suffix}`) : '');
   return { prompt, source: 'prompt-master.md', masterVersion: masterVersion(master) };
 }
 
