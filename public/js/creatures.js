@@ -840,7 +840,7 @@ const DigCreatures = (() => {
       const step = snap => {
         const on = DiglingAnim.active();
         const f = on ? (Date.now() % DEMO_MS) / DEMO_MS : 0;
-        _xStage(sc, { phase: !on ? 'still' : f < TRIP.out ? 'depart' : f < TRIP.back ? 'explore' : 'return', progress: f }, TRIP, snap);
+        _xStage(sc, { phase: !on ? 'still' : f < TRIP.out ? 'depart' : f < TRIP.back ? 'explore' : 'return', progress: f }, snap);
         sc.classList.toggle('is-still', !on);
       };
       step(true); body.appendChild(sc);
@@ -1042,24 +1042,24 @@ const DigCreatures = (() => {
     const { out, back } = x.trip || TRIP;
     return { phase: f < out ? 'depart' : f < back ? 'explore' : 'return', progress: f, leftMs: t1 - nowMs };
   }
-  // #186 : étapes affichées du trajet (le serveur envoie les mêmes bornes avec l'expédition)
-  const TRIP = { out: 1 / 3, back: 2 / 3 };
+  // #186 : bornes des ÉTIQUETTES du trajet (le serveur envoie les mêmes avec l'expédition) ; sans effet sur la place
+  const TRIP = { out: 0.45, back: 0.55 };
   /**
    * #186 — place et sens de marche dans la scène, déduits du SEUL temps écoulé (comme la barre et le compte à rebours) :
-   * `at` 0 = point de départ, 1 = lieu exploré, sans saut entre les étapes ; `toward` = côté vers lequel il avance.
+   * aller-retour continu, sans pause. `at` 0 = point de départ, 1 = lieu exploré, atteint à la moitié du temps ;
+   * `toward` = côté vers lequel il avance.
    */
-  function _xPlace(progress, trip) {
-    const { out, back } = trip || TRIP;
-    const at = progress < out ? progress / out : progress < back ? 1 : (1 - progress) / (1 - back);
-    return { at: Math.max(0, Math.min(1, at)), toward: progress < back ? 'right' : 'left' };
+  function _xPlace(progress) {
+    const p = Math.max(0, Math.min(1, progress));
+    return { at: p < 0.5 ? 2 * p : 2 * (1 - p), toward: p < 0.5 ? 'right' : 'left' };
   }
   /** Applique l'étape à la scène ; `snap` = sans glissement (retour sur l'onglet après une pause). */
-  function _xStage(sc, p, trip, snap) {
-    const w = _xPlace(p.progress, trip);
+  function _xStage(sc, p, snap) {
+    const w = _xPlace(p.progress);
     sc.className = `crx-scene is-${p.phase}${sc.dataset.facing === w.toward ? '' : ' is-flip'}${snap ? ' is-snap' : ''}`;
     sc.style.setProperty('--crx-at', w.at.toFixed(5));
-    const d = sc.querySelector('.dga');   // #185 : marche pendant les trajets, repos pendant la fouille et à l'arrivée
-    if (d) DiglingAnim.set(d, { clip: p.phase === 'depart' || p.phase === 'return' ? 'walk' : 'idle' });
+    const d = sc.querySelector('.dga');   // #185 : marche tant qu'il avance, repos une fois rentré ou à l'arrêt
+    if (d) DiglingAnim.set(d, { clip: p.phase === 'back' || p.phase === 'still' ? 'idle' : 'walk' });
   }
   const _xPct = p => `${(p.progress * 100).toFixed(2)}%`;
   /** Animations de la scène en pause hors écran. */
@@ -1079,7 +1079,7 @@ const DigCreatures = (() => {
       const p = _xPhase(x, now);
       if (p.phase === 'back' && n.dataset.phase !== 'back') reload = true;
       n.dataset.phase = p.phase;
-      const sc = n.querySelector('.crx-scene'); if (sc) _xStage(sc, p, x.trip, snap);
+      const sc = n.querySelector('.crx-scene'); if (sc) _xStage(sc, p, snap);
       const lb = n.querySelector('.crx-state'); if (lb) lb.textContent = _xLabel(p.phase, { names: JSON.parse(n.dataset.zone || '{}') });
       const lf = n.querySelector('.crx-left'); if (lf) lf.textContent = p.leftMs > 0 ? tr('x_left', { t: dur(p.leftMs) }) : '';
       const bar = n.querySelector('.crx-bar > span'); if (bar) bar.style.width = _xPct(p);
@@ -1112,7 +1112,7 @@ const DigCreatures = (() => {
   /** #188 — même scène pour les aventures : place le Digling à `progress` (0…1) et renvoie l'étape affichée. */
   function _sceneAt(sc, progress) {
     const phase = progress >= 1 ? 'back' : progress < TRIP.out ? 'depart' : progress < TRIP.back ? 'explore' : 'return';
-    _xStage(sc, { phase, progress }, TRIP);
+    _xStage(sc, { phase, progress });
     return phase;
   }
   function _exploreBlock(c) {
@@ -1138,7 +1138,7 @@ const DigCreatures = (() => {
       if (x.current.trip) live.dataset.trip = JSON.stringify(x.current.trip);
       const p = _xPhase(x.current, Date.now() + _skew);
       live.dataset.phase = p.phase;
-      const sc = _xScene(zone, c); _xStage(sc, p, x.current.trip);
+      const sc = _xScene(zone, c); _xStage(sc, p);
       live.appendChild(sc);
       const row = el('div', 'crx-row');
       row.appendChild(el('span', 'crx-state', _xLabel(p.phase, zone)));

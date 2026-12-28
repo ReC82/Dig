@@ -178,19 +178,17 @@
 .crx-left { font-variant-numeric: tabular-nums; color: #ffcf7a; }
 .crx-scene { --crx-at: 0; position: relative; width: 100%; aspect-ratio: 3 / 1.25; border-radius: 10px; overflow: hidden; background: #2b3a2b center 62% / cover no-repeat; }
 .crx-scene::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.25)); pointer-events: none; }
-/* #186 : --crx-at (0 = point de départ, 1 = lieu exploré) suit le temps écoulé ; .crx-turn tourne la tête vers la destination */
+/* #186 : --crx-at (0 = point de départ, 1 = lieu exploré, à la moitié du temps) suit le temps écoulé, sans pause ; .crx-turn tourne la tête vers la destination */
 .crx-walker { position: absolute; bottom: 10%; width: 22%; max-width: 76px; aspect-ratio: 1; display: grid; place-items: center; font-size: 2rem; z-index: 1;
   left: calc(4% + var(--crx-at) * 72%); transition: left 1s linear; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.45)); }
 .crx-turn { display: grid; place-items: center; width: 100%; height: 100%; transition: transform 0.35s ease-in-out; }
 .crx-scene.is-flip .crx-turn { transform: scaleX(-1); }
 .crx-scene.is-snap .crx-walker, .crx-scene.is-snap .crx-turn { transition: none; }
 .crx-walker img { width: 100%; height: 100%; object-fit: contain; animation: crx-hop 0.9s ease-in-out infinite; }
-.crx-scene.is-explore .crx-walker img { animation: crx-sniff 2.4s ease-in-out infinite; }
 .crx-scene.is-back .crx-walker img { animation: crx-wiggle 1.2s ease-in-out infinite; }
 .crx-scene[data-off] .crx-walker img, .crx-scene[data-off]::before { animation-play-state: paused !important; }
 .crx-scene.is-back::before { content: '🎒'; position: absolute; left: calc(4% + min(22%, 76px) - 8px); bottom: 12%; font-size: 1.4rem; z-index: 2; animation: crx-wiggle 1.2s ease-in-out infinite; }
 @keyframes crx-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7%); } }
-@keyframes crx-sniff { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-6deg) translateY(-3%); } 60% { transform: rotate(5deg); } }
 @keyframes crx-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
 @media (prefers-reduced-motion: reduce) { .crx-walker, .crx-turn, .crx-walker img, .crx-scene.is-back::before { animation: none !important; transition: none !important; } }
 /* Boutons de l'exploration : le volet Collection n'a pas le style commun des boutons (#132) → style local explicite */

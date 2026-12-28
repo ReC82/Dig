@@ -1,7 +1,8 @@
 /**
  * Parcours Chromium réel #186 — progression visuelle et sens de marche des expéditions (serveur de TEST, base neuve).
  * Horloge simulée : les dates de l'expédition sont reculées dans la base de TEST, aucune attente réelle.
- * Digling × durée : Opalisse 30 min (recette, regarde à gauche), Niviko 2 h et Nacrelle 2 h (regarde à droite).
+ * Digling × durée : Opalisse 30 min (essai), Pebbo 30 min et Mousselin 4 h (réels), Niviko 2 h, Nacrelle 2 h (regarde à droite).
+ * Puis un trajet complet de 40 s en temps réel, relevé chaque seconde : vitesse constante, demi-tour à la moitié, sans saut.
  * À chaque étape : place mesurée à l'écran, orientation réelle de l'image, barre et compte à rebours, puis captures.
  *
  *   DB_FILE=<base> PORT=3186 RATE_LIMIT=off ADMIN_SECRET=… node server/index.js   (sans NODE_ENV=test : décisions appliquées)
@@ -26,13 +27,15 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
 const MIN = 60_000;
 const admin = (method, url, body) => fetch(BASE + url, { method, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.DIG_E2E_ADMIN}` }, body: JSON.stringify(body) });
 const CASES = [
-  { sp: 'opalisse', ed: 'recette', test: 1, mode: 'test', min: 30, zone: 'lisiere', native: 'left' },
-  { sp: 'givrelutin', ed: 'noel_2026', test: 0, mode: 'givre', min: 120, zone: 'grotte_givre', native: 'left' },
-  { sp: 'nacrelle', ed: 'parrains', test: 0, mode: 'normal', min: 120, zone: 'lisiere', native: 'right' },
+  { sp: 'opalisse', img: '80a45d778758774b', ed: 'recette', test: 1, mode: 'test', min: 30, zone: 'lisiere', native: 'left' },
+  { sp: 'givrelutin', img: 'edba2ebba5479b83', ed: 'noel_2026', test: 0, mode: 'givre', min: 120, zone: 'grotte_givre', native: 'left' },
+  { sp: 'nacrelle', img: 'ec174b811c05ce21', ed: 'parrains', test: 0, mode: 'normal', min: 120, zone: 'lisiere', native: 'right' },
+  { sp: 'pebbo', img: '553894937e4d2c57', ed: 'palier_50', test: 0, mode: 'normal', min: 30, zone: 'lisiere', native: 'left' },
+  { sp: 'mousselin', img: '8bdab4a562d29c63', ed: 'premiers_pas', test: 0, mode: 'normal', min: 240, zone: 'lisiere', native: 'left' },
 ];
 // [nom, part du temps écoulée ou ms restantes, étape, place 0–1 attendue, sens de marche]
-const STEPS = [['depart', 0.01, 'depart', 0.03, 'right'], ['aller', 0.2, 'depart', 0.6, 'right'], ['milieu', 0.5, 'explore', 1, 'right'],
-  ['avant-retour', 0.66, 'explore', 1, 'right'], ['debut-retour', 0.68, 'return', 0.96, 'left'], ['retour', 0.85, 'return', 0.45, 'left'],
+const STEPS = [['depart', 0.01, 'depart', 0.02, 'right'], ['aller-20', 0.2, 'depart', 0.4, 'right'], ['aller-25', 0.25, 'depart', 0.5, 'right'],
+  ['avant-milieu', 0.48, 'explore', 0.96, 'right'], ['milieu', 0.501, 'explore', 0.998, 'left'], ['retour-75', 0.75, 'return', 0.5, 'left'], ['retour-90', 0.9, 'return', 0.2, 'left'],
   ['1min', { left: MIN }, 'return', null, 'left'], ['zero', { left: 0 }, 'back', 0, 'left']].filter(x => !process.env.DIG_E2E_STEP || x[0] === process.env.DIG_E2E_STEP);
 
 (async () => {
@@ -67,8 +70,8 @@ const STEPS = [['depart', 0.01, 'depart', 0.03, 'right'], ['aller', 0.2, 'depart
     await page.evaluate(async () => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); switchView('collection'); });
     await pause(300);
     await page.evaluate(() => DigCreatures.load());
-    await page.locator('button', { hasText: 'Inventaire' }).first().click();
-    await page.locator('.mon-tab', { hasText: 'Diglings' }).click().catch(async e => { await page.screenshot({ path: `${SHOTS}/walk186-echec.png` }); throw e; });
+    await page.locator('#coll-tab-week').click();   // onglet quitté puis rouvert : vraie réouverture
+    await page.locator('#coll-tab-creatures').click().catch(async e => { await page.screenshot({ path: `${SHOTS}/walk186-echec.png` }); throw e; });
     await page.waitForFunction(n => document.querySelectorAll('.crx-live').length === n, CASES.length, { timeout: 6000 }).catch(async e => {
       await page.screenshot({ path: `${SHOTS}/walk186-echec.png` });
       console.error(JSON.stringify(await page.evaluate(async () => (await (await fetch('/api/creatures')).json()).creatures.map(c => [c.speciesId, c.exploration?.mode, c.exploration?.current?.phase]))));
@@ -85,14 +88,14 @@ const STEPS = [['depart', 0.01, 'depart', 0.03, 'right'], ['aller', 0.2, 'depart
   // Mesures réelles : bord gauche du Digling dans la scène et signe de l'échelle horizontale appliquée à l'image
   const read = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.crx-live')].map(n => {
     const sc = n.querySelector('.crx-scene'), w = n.querySelector('.crx-walker'), s = sc.getBoundingClientRect();
-    return [n.dataset.end + '|' + sc.dataset.facing + '|' + sc.style.backgroundImage.match(/v1\/(\w+)-/)[1], { phase: n.dataset.phase, at: ((w.getBoundingClientRect().left - s.left) / s.width - 0.04) / 0.72,
+    return [n.querySelector('.crx-walker img').src, { phase: n.dataset.phase, at: ((w.getBoundingClientRect().left - s.left) / s.width - 0.04) / 0.72,
       flip: new DOMMatrix(getComputedStyle(n.querySelector('.crx-turn')).transform).a < 0, bar: parseFloat(n.querySelector('.crx-bar > span').style.width) / 100,
       left: n.querySelector('.crx-left').textContent, state: n.querySelector('.crx-state').textContent, img: !!n.querySelector('.crx-walker img')?.naturalWidth }];
   })));
-  const of = (all, k) => Object.entries(all).find(([key]) => key.endsWith(`|${k.native}|${k.zone}`))?.[1];
+  const of = (all, k) => Object.entries(all).find(([key]) => key.includes(k.img))?.[1];
   const judge = (all, name, phase, place, toward, frac) => { for (const k of CASES) {
     const m = of(all, k); if (!m) { check(`${k.sp} ${name} : scène présente`, false, JSON.stringify(Object.keys(all))); continue; }
-    const want = place ?? 3 * MIN / (k.min * MIN), bar = typeof frac === 'number' ? frac : 1 - frac.left / (k.min * MIN);
+    const want = place ?? 2 * MIN / (k.min * MIN), bar = typeof frac === 'number' ? frac : 1 - frac.left / (k.min * MIN);
     const head = m.flip ? (k.native === 'left' ? 'right' : 'left') : k.native;
     check(`${k.sp} ${k.min} min · ${name} : place ${m.at.toFixed(2)}, tête ${head}, barre ${(m.bar * 100).toFixed(1)} % · ${m.state} ${m.left}`,
       m.img && m.phase === phase && Math.abs(m.at - want) < 0.03 && head === toward && Math.abs(m.bar - bar) < 0.01, JSON.stringify({ m, want, toward, bar }));
@@ -111,23 +114,41 @@ const STEPS = [['depart', 0.01, 'depart', 0.03, 'right'], ['aller', 0.2, 'depart
   check('3 s avant l\'échéance : pas encore rentré, tout près', CASES.every(k => { const m = of(before, k); return m.phase === 'return' && m.at < 0.03; }));
   await page.waitForFunction(n => document.querySelectorAll('.crx-claim').length === n, CASES.length, { timeout: 9000 });
   check('échéance atteinte page ouverte : butin proposé sans recharger', true);
+  // Trajet complet en temps réel, page ouverte : aucune horloge simulée, seule la durée est courte (base de TEST)
+  const RUN = 40_000, t0 = Date.now();
+  for (const k of CASES) db.prepare('UPDATE creature_explorations SET started_ms = ?, ends_ms = ? WHERE creature_uuid = ?').run(t0, t0 + RUN, k.cu);
+  await open();
+  const track = [];
+  while (Date.now() < t0 + RUN - 1200) {
+    const all = await read(), f = (Date.now() - t0) / RUN;
+    track.push({ f, all });
+    if (track.length % 4 === 1) await page.locator('.crx-live').first().screenshot({ path: `${SHOTS}/walk186-reel-${String(Math.round(f * 100)).padStart(3, '0')}.png` });
+    await pause(Math.max(0, 1000 - (Date.now() - t0) % 1000));
+  }
+  for (const k of CASES) {
+    const pts = track.map(p => ({ f: p.f, ...of(p.all, k) })), late = 0.09;   // 1 s de glissement + 1 s de cadence = 5 % du temps, soit 0,1 de place au pire
+    const ideal = f => f < 0.5 ? 2 * f : 2 * (1 - f), worst = Math.max(...pts.map(p => Math.min(...[0, 0.0125, 0.025, 0.0375, 0.05].map(d => Math.abs(p.at - ideal(Math.max(0, p.f - d)))))));
+    const jump = Math.max(...pts.slice(1).map((p, i) => Math.abs(p.at - pts[i].at) / Math.max(0.02, p.f - pts[i].f))), top = pts.reduce((a, b) => b.at > a.at ? b : a);
+    check(`${k.sp} · trajet réel de 40 s, ${pts.length} relevés : écart max ${worst.toFixed(3)}, plus loin à ${(top.f * 100).toFixed(0)} % du temps (${top.at.toFixed(2)}), vitesse max ${jump.toFixed(1)}`,
+      pts.length > 25 && worst < late && Math.abs(top.f - 0.5) < 0.08 && top.at > 0.9 && jump < 4);
+  }
   // Rechargement complet en plein retour : même place
   setAt(0.85); await reload();
-  judge(await read(), 'retour après rechargement', 'return', 0.45, 'left', 0.85);
+  judge(await read(), 'retour après rechargement', 'return', 0.3, 'left', 0.85);
   await page.evaluate(() => document.querySelector('.crx-live').scrollIntoView({ block: 'center' })); await pause(300);
   const off = await page.evaluate(() => [...document.querySelectorAll('.crx-scene')].map(s => { const r = s.getBoundingClientRect(); return [r.bottom > 0 && r.top < innerHeight, s.hasAttribute('data-off'), getComputedStyle(s.querySelector('.crx-walker img')).animationPlayState]; }));
   check('hors écran : animation en pause ; à l\'écran : active', off.some(o => o[0] && o[2] === 'running') && off.filter(o => !o[0]).every(o => o[1] && o[2] === 'paused'), JSON.stringify(off));
   for (const [w, h, tag] of [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']]) {
     await page.setViewportSize({ width: w, height: h }); await pause(1300);
     await page.evaluate(() => document.querySelector('.crx-live').scrollIntoView({ block: 'center' })); await pause(150);
-    judge(await read(), `retour ${tag}`, 'return', 0.45, 'left', 0.85);
+    judge(await read(), `retour ${tag}`, 'return', 0.3, 'left', 0.85);
     check(`${tag} : aucun débordement horizontal`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     await page.screenshot({ path: `${SHOTS}/walk186-page-${tag}.png` });
   }
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const rm = await page.evaluate(() => [getComputedStyle(document.querySelector('.crx-walker img')).animationName, getComputedStyle(document.querySelector('.crx-walker')).transitionProperty, getComputedStyle(document.querySelector('.crx-turn')).transform]);
   check('mouvement réduit : aucune animation', rm[0] === 'none', JSON.stringify(rm));
-  judge(await read(), 'mouvement réduit', 'return', 0.45, 'left', 0.85);
+  judge(await read(), 'mouvement réduit', 'return', 0.3, 'left', 0.85);
   check('aucune erreur JavaScript', !errors.length, errors.slice(0, 3).join(' | '));
   await browser.close(); db.close();
   console.log(`\n${ok}/${ok + ko} contrôles OK`);

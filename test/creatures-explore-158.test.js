@@ -120,10 +120,12 @@ test('départ → phases → retour → butin de recette isolé, idempotent, san
   err(() => explore.depart(owner, { creatureUuid: creature.uuid, zoneId: 'lisiere', requestId: rid() }), 'already_away');   // un seul à la fois (autre appareil)
   x = card(owner, creature.uuid).exploration;
   assert.deepStrictEqual([x.stamina, x.current.phase, x.current.zoneId, x.current.loot], [70, 'depart', 'lisiere', undefined], 'butin secret avant le retour');
-  travel(10 * MIN);
+  travel(6 * MIN);
+  assert.strictEqual(card(owner, creature.uuid).exploration.current.phase, 'depart', '#186 : 20 % du temps, encore en chemin');
+  travel(9 * MIN);
   assert.strictEqual(card(owner, creature.uuid).exploration.current.phase, 'explore');
   err(() => explore.claim(owner, { creatureUuid: creature.uuid, requestId: rid() }), 'not_back');
-  travel(18 * MIN);
+  travel(13 * MIN);
   assert.strictEqual(card(owner, creature.uuid).exploration.current.phase, 'return');
   assert.strictEqual(card(owner, creature.uuid).exploration.stamina, 70, 'aucune récupération pendant l\'exploration');
   travel(2 * MIN + 1000);
