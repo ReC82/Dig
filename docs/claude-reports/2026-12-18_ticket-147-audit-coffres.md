@@ -6,7 +6,121 @@
 - Outil : `tools/balance/chest-audit-147.js` · tests : `test/chest-audit-147.test.js`
 
 - **Session du 20/12/2026 (DIGORCH)** : réponse du propriétaire du 19/12 (« GO, toutes recommandations validées »),
-  phase 1 implémentée et déployée, branche `feature/147-coffres-consommables` — section ci-dessous.
+  phase 1 implémentée et déployée, branche `feature/147-coffres-consommables` — section plus bas.
+- **Session du 28/12/2026 (DIGORCH)** : GO « multiplicateur hebdomadaire », livré et déployé, branche `feature/147-tresors` — section ci-dessous.
+
+## 28/12/2026 — « Trésors » livré : multiplicateur hebdomadaire des pièces des coffres trouvés en minant
+
+### État réel
+
+**EN LIGNE — BÊTA RÉELLE (tous)** — déployé en production (SHA `81c6db9`), en attente de recette. Classement : **Après lancement**.
+
+GO du propriétaire du 28/12/2026 (commentaire 8148842219). Il remplace l'option « pièces indexées D′ », qui n'est donc **pas** développée.
+
+| Demande | État |
+|---|---|
+| Amélioration de la semaine payée en pièces, niveaux progressifs, maximum affiché | ✅ actif |
+| Pièces des coffres trouvés en minant multipliées une seule fois, autres récompenses inchangées | ✅ actif |
+| Coffres de la boutique jamais multipliés | ✅ vérifié par test |
+| Retour à ×1 à la nouvelle saison | ✅ vérifié par test (saison simulée) et en navigateur |
+| Barème réglable dans le panel existant | ✅ ⬆ Améliorations → Trésors |
+| Phase 1 (bombes et runes des coffres de la boutique) | inchangée |
+| Phase 2 (bombes et runes dans les coffres de la mine) | ⏳ **reste à faire**, autorisée, livrable séparé |
+
+### Grille retenue
+
+| Niveau | Pièces du coffre | Ouvert dès | Prix | Coffres pour rembourser le niveau (environ) |
+|---|---|---|---|---|
+| 1 | ×2 | 15 m | 200 | 1 |
+| 2 | ×5 | 40 m | 1 200 | 1 |
+| 3 | ×10 | 80 m | 5 000 | 3 |
+| 4 | ×25 | 150 m | 22 000 | 5 |
+| 5 | ×50 | 250 m | 65 000 | 8 |
+| 6 | ×100 | 400 m | 200 000 | 13 |
+| 7 (maximum) | ×200 | 650 m | 600 000 | 19 |
+
+Total des sept niveaux : 893 400 pièces par semaine. La profondeur est celle de la saison en cours, validée par le serveur.
+
+**Gain net sur la saison** (pièces gagnées en plus, prix des niveaux déduit ; 600 parties simulées par case) :
+
+| Saison menée à | Occasionnel | Assidu (Cœur d'or 2) | Maximum (toutes reliques) |
+|---|---|---|---|
+| 50 m | +3,5 % | +1,9 % | +0,6 % |
+| 100 m | +7,1 % | +4,7 % | +4,1 % |
+| 200 m | +7,6 % | +6,8 % | +5,0 % |
+| 400 m | +6,4 % | +3,2 % | +1,2 % |
+| 600 m | +8,6 % | +6,7 % | +4,5 % |
+| 1 000 m | +7,5 % | +5,8 % | +3,8 % |
+
+- Repère du GO : environ +5 à +8 %. Le joueur occasionnel y est de 100 à 600 m environ, l'assidu un peu en dessous à 100 et 400 m, le profil maximum en dessous partout.
+- **Écart à connaître** : les niveaux 1 et 2 se remboursent en un coffre environ, donc presque tout de suite. Deux barèmes plus chers ont été simulés : le gain net tombait à zéro ou devenait négatif entre 50 et 100 m. J'ai gardé un début accessible et des niveaux hauts lents à rembourser.
+- **Limites de la simulation** : boosts, bonus du jour, souvenirs et gains hors ligne ne sont pas comptés. La part réelle des coffres sera donc plus basse.
+- Outil : `node tools/balance/chest-treasure-147-sim.js --runs 600` (lecture seule).
+
+### Comment ça marche
+
+- **Achat** (`POST /api/me/treasure/buy`) : le serveur vérifie saison, niveau suivant, prix affiché, profondeur validée et solde, puis débite dans la même transaction.
+- **Coffre** (`POST /api/me/treasure/claim`) : la page crédite le tirage de base comme avant et note seulement le numéro du bloc. Le serveur rejoue le tirage à partir de la partie enregistrée et crédite `base × (multiplicateur − 1)`. **Aucun montant envoyé par la page n'est lu.**
+- **Une seule fois** : index unique (compte, partie, numéro de bloc), numéros croissants, crédit et journal dans la même transaction.
+- **Rien de rétroactif** : un coffre ouvert avant l'achat reste au tirage de base.
+- **Coupure réseau** : le coffre reste en attente dans la sauvegarde et le bonus arrive au retour, une fois.
+- **Base de données** : deux tables ajoutées (`treasure_buys`, `treasure_bonuses`), aucune donnée existante modifiée. Le barème publié avant ce ticket est complété à la lecture, jamais réécrit.
+
+### Choix techniques faits seul
+
+- Le bonus compte dans le total de pièces gagnées (missions et objectifs « gagner des pièces »), comme les pièces du coffre. Il ne compte **jamais** dans le classement, qui dépend de la profondeur.
+- Un joueur sans compte achète et reçoit le bonus sur son appareil, comme pour les autres améliorations. S'il crée un compte, son niveau est conservé dans la limite des profondeurs requises.
+- Illustration : coffre en bois déjà dessiné pour la mine. Une image dédiée peut être appliquée depuis 🎨 Icônes (`upgrade_treasure`).
+
+### Tests effectués
+
+- `test/treasure-147.test.js` : 12 tests — tirage serveur identique au vrai jeu sur 3 000 blocs, ×1 puis ×N, double attribution refusée, blocs et montants falsifiés, coffre d'avant l'achat, coffres de la boutique, saison simulée, ancien onglet, partie sans compte, panel, routes et second appareil.
+- Navigateur réel (`test/e2e/treasure-147.e2e.js`) : 98 contrôles sur 320, 390 et PC, en FR, EN, NL, ES et IT — palier fermé, trois achats, « 116 × 10 = 1 160 pièces », coupure réseau, rechargement, solde identique écran/serveur, nouvelle semaine.
+- **Tests locaux** : profil CRITIQUE, 322/322 fichiers, **2516/2516** verts en 16 min 03 s (arbre `064d3f8eaaf5`, commit `3b67c2f`). Preuve réutilisée pour develop et release, contenu identique.
+- **GitHub Actions** : verts sur [la branche](https://github.com/ReC82/Dig/actions/runs/52295357579), [develop](https://github.com/ReC82/Dig/actions/runs/52298023766) et [main](https://github.com/ReC82/Dig/actions/runs/52298489689).
+- **Version servie** : `1.0.0+81c6db9` sur les deux domaines.
+- Une première suite complète a été arrêtée volontairement après deux minutes pour corriger un cas rare : bonus écrasé si la réponse du serveur se perdait.
+
+### Impact sur les données des joueurs
+
+Aucune donnée existante modifiée. Joueurs, sauvegardes, classements, saisons, ligues et compteurs de clics ont la même empreinte avant et après, sur la copie de la base comme en production. Contrôle d'intégrité : ok. Sauvegarde : `dig-20261228-134949-pre-deploy-81c6db9.sqlite`.
+
+### Procédure de test en jeu
+
+1. Descends à 15 m cette semaine, puis ouvre **Amélios → Trésors** : la carte affiche « Pièces ×1 → ×2 » et le prix, 200 pièces.
+2. Touche **Améliorer** : le niveau passe à 1 et 200 pièces sont débitées.
+3. Continue de creuser jusqu'à un coffre contenant des pièces : la fenêtre affiche par exemple « 185 × 2 = 370 pièces », et ton solde augmente du total.
+4. Ouvre un coffre dans la Boutique : son montant n'est pas multiplié.
+
+### Recette UX
+
+- **Tenus** : U2 (aucun défilement horizontal, rien de coupé à 320 px en cinq langues), U13 (illustration existante du coffre), U15 (aucune étiquette bêta) et U16 (carte compacte, règle derrière « ? »).
+- **Partiel** : U1. À 390 px et sur PC la carte est visible d'emblée ; à 320×640 elle est la quatrième et son bas demande un court défilement.
+- **Corrigé pendant la recette** : fourchette de pièces illisible retirée ; palier « Dès 150 m » rendu lisible ; textes NL et ES raccourcis.
+- **Non ajouté** : aucune animation propre à Trésors (U14). L'ouverture du coffre garde la sienne.
+
+### Changelog joueur et onglet Bientôt
+
+- Ajouté : `2026-12-28-tresors-coffres-mine` (nouveauté, `replacesSoon: coffres-mine`).
+- Bientôt : l'annonce `coffres-mine` est remplacée ; nouvelle annonce `coffres-mine-objets` pour les bombes et runes de la phase 2.
+
+### API IA
+
+Aucun appel IA.
+
+### Points restants et retour arrière
+
+- **Reste** : phase 2, bombes et runes dans les coffres de la mine.
+- **Question ouverte** (20/12, non bloquante) : conversion des pièces en fragments, option (a) à confirmer.
+- **Arrêt d'urgence** : panel ⬆ Améliorations → Trésors → Suspendre (achats, effets ou affichage). Niveaux et pièces déjà gagnées conservés. À faire **avant** tout retour arrière du code.
+
+### Bilan du nettoyage
+
+**Nettoyage fin de ticket #147** : 1 élément(s) supprimé(s) (2.8 Mo) · libre 21.27 Go → 21.28 Go · conservés 1 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-147-QYqG9x (2.8 Mo)
+- conservé : /home/ubuntu/dig-worktrees/ticket-147 — worktree du ticket conservé (ajouter --remove-worktree une fois tout intégré)
+
+Copies de la base de production supprimées, serveurs de test arrêtés, worktree de release retiré. Le worktree du ticket est retiré après l'intégration de ce rapport.
 
 ## 20/12/2026 — Phase 1 livrée : bombes et runes rares dans les coffres de la boutique, coffre simple < 80 %
 
