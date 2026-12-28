@@ -3843,6 +3843,8 @@ const DAILY_ICON_IDS = { '💰': 'pieces', '💎': 'gemmes', '⚡': 'boost', '�
 
 let _dailyTab = 'day';   // #217 : Jour | Semaine | Objectifs, gardé pendant la visite
 
+const DAILY_TAB_ICONS = { day: () => UiIcons.html('missions_jour', '🎯'), week: () => UiIcons.html('quotidien', '📅'), goals: () => UiIcons.html('objectifs', '🏁') };
+
 /** Onglets visibles : « Semaine » disparaît seulement si le serveur la ferme à ce compte. */
 function _dailyTabs() {
   return ['day', 'week', 'goals'].filter(id => id !== 'week' || (typeof DigWeekly !== 'undefined' && DigWeekly.visible()));
@@ -3902,7 +3904,7 @@ function renderDaily() {
   if (!tabs.includes(_dailyTab)) _dailyTab = 'day';
   html += `<div class="daily-tabs" role="tablist" aria-label="${escapeHtml(t('ui.view_daily'))}">${tabs.map(id => `
       <button type="button" class="daily-tab" role="tab" id="daily-tab-${id}" data-tab="${id}" aria-controls="daily-panel-${id}"${id === 'week' ? ' data-disc-node="daily:week"' : ''}>
-        <span class="daily-tab-name">${escapeHtml(DigWeekly.tx(id))}</span><span class="daily-tab-n" id="daily-tab-n-${id}"></span></button>`).join('')}</div>
+        <span class="daily-tab-ico" aria-hidden="true">${DAILY_TAB_ICONS[id]()}</span><span class="daily-tab-name">${escapeHtml(DigWeekly.tx(id))}</span><span class="daily-tab-n" id="daily-tab-n-${id}"></span></button>`).join('')}</div>
     <div class="daily-panel" id="daily-panel-day" role="tabpanel" aria-labelledby="daily-tab-day"><div id="daily-missions-list"></div></div>
     <div class="daily-panel" id="daily-panel-week" role="tabpanel" aria-labelledby="daily-tab-week"><div id="weekly-missions-list"></div></div>
     <div class="daily-panel" id="daily-panel-goals" role="tabpanel" aria-labelledby="daily-tab-goals"><div id="quests-list"></div></div>`;
@@ -4351,7 +4353,7 @@ function renderDailyMissions() {
   const next = live && live.nextDayAt ? t('ui.missions_next', { t: _fmtDuration(live.nextDayAt - Date.now()) }) : '';
   head.innerHTML = `<span class="missions-head-count">${escapeHtml(t('ui.missions_progress', { n: nClaimed, total }))}</span>`
     + `<span class="missions-head-bar" aria-hidden="true"><span style="width:${total ? Math.round(nClaimed / total * 100) : 0}%"></span></span>`
-    + (next ? `<span class="missions-head-next">${escapeHtml(next)}</span>` : '');
+    + (next ? `<span class="missions-head-next">${escapeHtml(next)}</span>` : '') + DigHelp.tipHtml('missions');
   list.appendChild(head);
 
   // 🎁 Bonus du jour : juste sous le compteur x/N, sur une ligne (recette du propriétaire du 19/12)

@@ -2480,6 +2480,8 @@ button.streak-day:focus-visible { outline: 2px solid var(--gold); outline-offset
   cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
 .daily-tab.active { color: var(--gold); border-color: var(--gold); background: rgba(245,197,24,0.1); }
+.daily-tab-ico .ui-ico { width: 18px; height: 18px; vertical-align: -4px; }
+@media (max-width: 359px) { .daily-tab-ico { display: none; } }
 .daily-tab-n { font-size: 0.7rem; font-variant-numeric: tabular-nums; }
 .daily-tab.has-claim::after { content: ''; position: absolute; top: 5px; right: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--gold); }
 .daily-panel[hidden] { display: none; }
