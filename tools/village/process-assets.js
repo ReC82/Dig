@@ -231,7 +231,8 @@ async function main() {
     console.log(JSON.stringify(out, null, 2)); return;
   }
   const crops = {};
-  if (!process.argv.includes('--buildings')) for (const file of Assets.CROP_FILES) crops[file] = await processCrop(file);
+  const oc = process.argv.indexOf('--only'), onlyCrops = oc > 0 ? process.argv[oc + 1].split(',') : null;   // #188 : ne pas réencoder les cultures déjà livrées
+  if (!process.argv.includes('--buildings')) for (const file of Assets.CROP_FILES) if (!onlyCrops || onlyCrops.includes(file)) crops[file] = await processCrop(file);
   if (process.argv.includes('--crops')) { console.log(JSON.stringify({ crops }, null, 2)); return; }
   const terrain = process.argv.includes('--buildings') ? null : await processTerrain(checks);
   const buildings = {};

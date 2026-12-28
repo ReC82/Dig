@@ -77,7 +77,7 @@ function period(nowMs = Date.now()) {
 
 /** Activités du village et des Diglings : cumuls lus dans les tables d'événements réels, jamais un essai gratuit. */
 const ACTIVITY = {
-  expeditions: ["SELECT COUNT(*) n FROM creature_explorations WHERE user_id = ? AND test = 0 AND status = 'claimed'"],
+  expeditions: ["SELECT COUNT(*) n FROM creature_explorations WHERE user_id = ? AND test = 0 AND kind = 'expedition' AND status = 'claimed'"],
   harvests: ["SELECT COUNT(*) n FROM village_crops WHERE user_id = ? AND scope = 'real' AND ended = 'harvest'"],
   crafts: ["SELECT COUNT(*) n FROM village_smelts WHERE user_id = ? AND scope = 'real' AND claimed_ms IS NOT NULL",
     "SELECT COUNT(*) n FROM chest_key_crafts WHERE user_id = ? AND scope = 'real' AND collected_ms IS NOT NULL",

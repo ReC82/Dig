@@ -35,7 +35,15 @@ const PLANTS = [
   { id: 'ble', seed: 'graine_ble', names: { fr: 'Blé', en: 'Wheat', nl: 'Tarwe', es: 'Trigo', it: 'Grano' } },
   { id: 'roncier', seed: 'graine_roncier', names: { fr: 'Roncier', en: 'Bramble', nl: 'Braamstruik', es: 'Zarza', it: 'Rovo' } },
   { id: 'lampiole', seed: 'graine_lampiole', names: { fr: 'Lampiole', en: 'Lanternbell', nl: 'Lampionbloem', es: 'Farolilla', it: 'Lanternella' } },
+  // #188 : graines des lieux découverts en aventure
+  { id: 'pommier', seed: 'graine_pommier', names: { fr: 'Pommier', en: 'Apple tree', nl: 'Appelboom', es: 'Manzano', it: 'Melo' } },
+  { id: 'saxifrage', seed: 'graine_saxifrage', names: { fr: 'Saxifrage', en: 'Saxifrage', nl: 'Steenbreek', es: 'Saxífraga', it: 'Sassifraga' } },
+  { id: 'champignon', seed: 'graine_champignon', names: { fr: 'Champignons des brumes', en: 'Mist mushrooms', nl: 'Nevelpaddenstoelen', es: 'Setas de la bruma', it: 'Funghi delle nebbie' } },
+  { id: 'roseau', seed: 'graine_roseau', names: { fr: 'Roseaux', en: 'Reeds', nl: 'Riet', es: 'Juncos', it: 'Canne di palude' } },
+  { id: 'racine_doree', seed: 'graine_racine_doree', names: { fr: 'Racine dorée', en: 'Golden root', nl: 'Gouden wortel', es: 'Raíz dorada', it: 'Radice dorata' } },
+  { id: 'airelle', seed: 'graine_airelle', names: { fr: 'Airelle', en: 'Lingonberry', nl: 'Rode bosbes', es: 'Arándano rojo', it: 'Mirtillo rosso' } },
 ];
+const DISCOVERED = new Set(['pommier', 'saxifrage', 'champignon', 'roseau', 'racine_doree', 'airelle']);   // montrées au joueur dès qu'il connaît leur lieu ou possède leur graine
 const BY_ID = new Map(PLANTS.map(p => [p.id, p]));
 const WATER_ITEM = { id: WATER, icon: '🪣', image: '/assets/creatures/resources/v1/seau_eau-128.webp',
   names: { fr: 'Seau d\'eau', en: 'Bucket of water', nl: 'Emmer water', es: 'Cubo de agua', it: 'Secchio d\'acqua' } };
@@ -50,6 +58,13 @@ const DEFAULTS = {
     ble:      { enabled: true, minutes: 240,  water: 1, min: 3, max: 5 },
     roncier:  { enabled: true, minutes: 720,  water: 2, min: 3, max: 6 },
     lampiole: { enabled: true, minutes: 1440, water: 3, min: 1, max: 2 },
+    // #188 : même ordre de grandeur que les trois premières ; récolte modeste, ces ressources servent à l'alchimie
+    pommier:      { enabled: true, minutes: 720,  water: 2, min: 3, max: 5 },
+    saxifrage:    { enabled: true, minutes: 720,  water: 2, min: 2, max: 3 },
+    champignon:   { enabled: true, minutes: 720,  water: 2, min: 2, max: 3 },
+    roseau:       { enabled: true, minutes: 720,  water: 3, min: 2, max: 3 },
+    racine_doree: { enabled: true, minutes: 1440, water: 3, min: 2, max: 4 },
+    airelle:      { enabled: true, minutes: 1440, water: 3, min: 2, max: 4 },
   },
   well: { enabled: true, minutes: 30, qty: 1 },   // #172 : un seau = 30 min réelles, 1 seau d'eau
 };
@@ -323,13 +338,13 @@ function uproot(userId, body = {}, opts = {}) {
 
 // ── Vues ─────────────────────────────────────────────────────────────────────────
 
-/** Lieux d'expédition qui rapportent vraiment chaque graine (barème public #170) : { graine: [noms localisés] } ; vide si les butins sont en pause. */
-function seedSources() {
+/** Lieux d'expédition qui rapportent vraiment chaque graine (barème public #170) : { graine: [noms localisés] } ; vide si les butins sont en pause. Lieux découverts (#188) : ceux du compte seulement. */
+function seedSources(userId = null) {
   const out = {};
   try {
     const x = require('./creatureExplore').settings(), f = x.forage.public;
     if (!x.normal.enabled || !f.enabled || !(f.seedChancePct > 0)) return out;
-    const zones = new Map([...forage.TEST_ZONES, ...x.zones].map(z => [z.id, z]));
+    const zones = new Map([...forage.TEST_ZONES, ...x.zones, ...(userId == null ? [] : require('./adventures').openPlaces(userId))].map(z => [z.id, z]));
     for (const [id, list] of Object.entries(f.tables)) {
       const z = zones.get(id);
       if (z?.status === 'active') for (const e of list) if (SEEDS.includes(e.item)) (out[e.item] ??= []).push(z.names);
@@ -345,12 +360,13 @@ function villageView(userId, villageScope) {
   const s = settings();
   const items = { [WATER]: WATER_ITEM };
   for (const id of ITEM_IDS) { const r = forage.resource(id); if (r) items[id] = { id, icon: r.icon, image: r.image, names: r.names, rarity: r.rarity }; }
-  const own = stockOf(scope, userId), sources = scope === 'real' ? seedSources() : {};
+  const own = stockOf(scope, userId), sources = scope === 'real' ? seedSources(userId) : {}, plots = active(scope, userId);
+  const shown = p => scope === 'sandbox' || !DISCOVERED.has(p.id) || own[p.seed] > 0 || !!sources[p.seed] || plots.some(r => r.plant === p.id);
   return { test: scope === 'sandbox', version: s.version, speed: scope === 'sandbox' ? s.speed : 1, water: WATER,
     stock: Object.fromEntries(ITEM_IDS.filter(id => own[id] > 0).map(id => [id, own[id]])), items,
-    plants: PLANTS.map(p => ({ id: p.id, seed: p.seed, harvest: forage.resource(p.seed).seed.harvest, names: p.names, ...s.plants[p.id],
+    plants: PLANTS.filter(shown).map(p => ({ id: p.id, seed: p.seed, harvest: forage.resource(p.seed).seed.harvest, names: p.names, ...s.plants[p.id],
       durationMs: durationOf(s.plants[p.id].minutes, scope, s), sources: sources[p.seed] ?? [] })),
-    plots: active(scope, userId).map(_pub), well: require('./well').villageView(userId, scope) };
+    plots: plots.map(_pub), well: require('./well').villageView(userId, scope) };
 }
 
 function adminView() {

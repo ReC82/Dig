@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-28-aventures-lieux",
+  "ticket": 188,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🧭",
+  "link": "creatures",
+  "audience": "registered",
+  "image": "/assets/creatures/zones/v1/vallon_lucioles-320.webp",
+  "titles": {
+    "fr": "Pars à l'aventure avec tes Diglings",
+    "en": "Go on adventures with your Diglings",
+    "nl": "Ga op avontuur met je Diglings",
+    "es": "Sal de aventura con tus Diglings"
+  },
+  "summaries": {
+    "fr": "Envoie un Digling à l'aventure pendant 2 heures : il découvre à coup sûr un nouveau lieu, que tu gardes pour toujours. Tes expéditions y rapportent de nouvelles graines à planter et des ingrédients pour fabriquer des catalyseurs sans gemmes à l'Atelier d'alchimie.",
+    "en": "Send a Digling on a 2-hour adventure: it is sure to discover a new place, which you keep forever. Your expeditions there bring back new seeds to plant and ingredients to craft catalysts without gems at the Alchemy workshop.",
+    "nl": "Stuur een Digling 2 uur op avontuur: hij ontdekt gegarandeerd een nieuwe plek, die je voor altijd houdt. Je expedities brengen er nieuwe zaden mee om te planten en ingrediënten om katalysatoren zonder edelstenen te maken in de Alchemiewerkplaats.",
+    "es": "Envía un Digling de aventura durante 2 horas: descubrirá seguro un lugar nuevo, que conservas para siempre. Tus expediciones allí traen semillas nuevas para plantar e ingredientes para fabricar catalizadores sin gemas en el Taller de alquimia."
+  }
+}

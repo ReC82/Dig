@@ -172,6 +172,19 @@ const PROMPTS = {
   'crop-roncier-ripe': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('ripe bramble ready to harvest: four full rounded leafy bramble bushes covered with many large crimson and dark purple berries') },
   'crop-lampiole-grow': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('young magical cave flower: four small curled turquoise sprouts with two leaves and one closed dark indigo bud each, no light yet, soil clearly visible around them') },
   'crop-lampiole-ripe': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('magical lantern flowers ready to harvest, filling ALL FOUR furrows including the bottom (front) one, no loose seeds left: in every furrow, four tall curved turquoise stems, each with large drooping bell-shaped indigo-violet blossoms glowing with warm golden light inside like tiny miner lamps') },
+  // #188 (GO du propriétaire du 27/12/2026) : plantes des lieux découverts en aventure
+  'crop-saxifrage-grow': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('young saxifrage: four small low rosettes of round fleshy green leaves with a few closed pink buds, soil clearly visible around them') },
+  'crop-saxifrage-ripe': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('saxifrage in full bloom ready to pick: four rounded cushions of green leaves covered with many large star-shaped pink and white flowers') },
+  'crop-champignon-grow': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('young mushrooms: four small groups of tiny pale blue button mushrooms just coming out of the soil, soil clearly visible around them') },
+  'crop-champignon-ripe': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('ripe mist mushrooms ready to harvest: four dense groups of large chunky mushrooms with bright blue rounded caps and cream stems') },
+  'crop-pommier-grow': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('young apple trees: four very small saplings with a thin brown stem and a few fresh green leaves each, no fruit at all, soil clearly visible around them') },
+  'crop-pommier-ripe': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('dwarf apple trees ready to harvest: four small round leafy apple trees, each loaded with many large shiny red apples') },
+  'crop-racine_doree-grow': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('young root vegetables: four rows of short feathery green leaf tufts, no root visible, soil clearly visible between them') },
+  'crop-racine_doree-ripe': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('golden roots ready to harvest: four rows of thick glowing golden-yellow carrot-like roots half out of the soil, each topped with a tuft of green leaves') },
+  'crop-airelle-grow': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('young lingonberry: four small low bushes with tiny glossy dark green leaves, no berries at all, soil clearly visible around them') },
+  'crop-airelle-ripe': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('frosted lingonberries ready to harvest: four full low bushes with glossy dark green leaves covered with many large bright red berries lightly dusted with white frost') },
+  'crop-roseau-grow': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('young reeds: four small clumps of short thin upright green blades, soil clearly visible around them') },
+  'crop-roseau-ripe': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('ripe reeds ready to harvest: four dense clumps of tall upright green reeds with chunky brown velvety cattail heads') },
   // #172 (demande du propriétaire du 25/12/2026 + politique #154) : puits niveau 1 (emprise 2×2), fond de l'écran du puits et seau suspendu.
   'well-1': {
     kind: 'building', ref: 'incubator-1',

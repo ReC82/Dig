@@ -4168,7 +4168,7 @@
       <h4 style="margin-top:10px">⚗️ Atelier d'alchimie — catalyseurs d'éclosion</h4>
       <p id="alc-status" class="contest-banner"></p>
       <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Le joueur fabrique dans son atelier, puis utilise le catalyseur sur un œuf en incubation, au chaud et soigné : le temps restant baisse une seule fois. Recette : même format que le catalogue (gemmes, charbon…). Changer les minutes vaut aussi pour les catalyseurs déjà en stock. Décocher « Ouverte » met une recette en pause sans toucher aux stocks. Coût et statut du bâtiment : onglet Bâtiments (<code>alchimie</code>). Arrêt d'urgence : drapeau <code>alchemy</code> sur OFF.</p></div></details>
-      <div style="overflow-x:auto"><table><thead><tr><th>Catalyseur</th><th>Minutes retirées</th><th>Recette (1 unité)</th><th>Ouverte</th><th>Fabriqués / utilisés / en stock</th></tr></thead><tbody id="alc-rows"></tbody></table></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Catalyseur</th><th>Minutes retirées</th><th>Recette (1 unité)</th><th>Recette naturelle (vide = aucune)</th><th>Ouverte</th><th>Fabriqués / utilisés / en stock</th></tr></thead><tbody id="alc-rows"></tbody></table></div>
       <p id="alc-prop" style="font-size:0.85rem"></p>
       <label>Quantité max par fabrication<br><input type="number" id="alc-max" min="1" max="99" style="width:5em"></label>
       <button type="button" class="btn btn-primary" id="alc-save">Enregistrer les recettes</button>
@@ -4451,17 +4451,15 @@
       </div>
     </div>
     <div class="overview-card" id="adva-card" data-sub="adventures">
-      <!-- #188 : aventures de découverte — essai gratuit isolé ; ouverture réelle verrouillée -->
-      <h4 style="margin-top:10px">🧭 Aventures de découverte — essai gratuit isolé</h4>
+      <!-- #188 : aventures de découverte, vrais Diglings (28/12) -->
+      <h4 style="margin-top:10px">🧭 Aventures de découverte</h4>
       <p id="adva-status" class="contest-banner"></p>
-      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Une aventure réserve un lieu inconnu du compte au départ et le découvre au retour. Une expédition récolte dans un lieu connu. Tout est figé au départ : un réglage ne change que les sorties suivantes. Fermer un lieu suspend ses expéditions et sa découverte, sans retirer les découvertes déjà faites. « Faire rentrer » termine les sorties d'essai d'un compte. Recommencer à zéro : 🧪 Avant-premières → <code>adventures</code> → Réinitialiser. Les expéditions réelles (#158, Niviko) se règlent ailleurs et ne changent pas.</p></div></details>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Une aventure réserve au départ un lieu inconnu du compte et le découvre au retour, sans butin ni XP. Le lieu rejoint alors les expéditions ordinaires de ce compte. Durée et énergie sont figées au départ : un réglage ne change que les aventures suivantes. Fermer un lieu suspend sa découverte et ses expéditions, sans retirer les découvertes déjà faites. Butins, durée et énergie des expéditions : 🧭 Exploration. Arrêt d'urgence : drapeau <code>adventures</code> sur OFF (les aventures en cours restent récupérables).</p></div></details>
       <div id="adva-rules" style="display:flex;gap:12px;flex-wrap:wrap;margin:8px 0"></div>
-      <div style="overflow-x:auto"><table><thead><tr><th>Ouvert</th><th>Lieu</th><th>Connu au départ</th><th>Découvert par</th><th>Ce qu'on y trouve (selon le régime)</th></tr></thead><tbody id="adva-places"></tbody></table></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Ouvert</th><th>Lieu</th><th>Découvert par</th><th>Ce qu'on y trouve (selon le régime)</th></tr></thead><tbody id="adva-places"></tbody></table></div>
       <button type="button" class="btn btn-primary" id="adva-save">Enregistrer les aventures</button>
       <p id="adva-msg" class="hidden"></p>
-      <h4>Derniers joueurs</h4>
-      <div id="adva-accounts"></div>
-      <details class="mb-fold"><summary>Dernières sorties</summary><div style="overflow-x:auto"><table><thead><tr><th>Départ (UTC)</th><th>Joueur</th><th>Sortie</th><th>Lieu</th><th>État</th></tr></thead><tbody id="adva-recent"></tbody></table></div></details>
+      <details class="mb-fold"><summary>Dernières aventures</summary><div style="overflow-x:auto"><table><thead><tr><th>Départ (UTC)</th><th>Joueur</th><th>Lieu</th><th>État</th></tr></thead><tbody id="adva-recent"></tbody></table></div></details>
     </div>
     <div class="overview-card" id="wca-card" data-sub="caves">
       <!-- #184 : grottes sauvages — progression réelle pour tous (28/12) ; mode test = essai isolé -->

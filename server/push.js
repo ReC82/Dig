@@ -425,7 +425,7 @@ function _fact(uid, e, ref, now, cache) {
   if (k === 'k') return one('SELECT 1 FROM chest_key_crafts WHERE id = ? AND user_id = ? AND collected_ms IS NULL AND ready_ms <= ?', Number(a), uid, now) ? { kind: 'key' } : null;
   if (k === 'l') return one('SELECT 1 FROM leather_crafts WHERE id = ? AND user_id = ? AND collected_ms IS NULL AND ready_ms <= ?', Number(a), uid, now) ? { kind: 'leather' } : null;
   if (k === 'e') return one("SELECT 1 FROM training_sessions WHERE id = ? AND user_id = ? AND status = 'active' AND ready_ms <= ?", Number(a), uid, now) ? { kind: 'training' } : null;
-  if (k === 'x') return one("SELECT 1 FROM creature_explorations WHERE id = ? AND user_id = ? AND status = 'away' AND ends_ms <= ?", Number(a), uid, now) ? { kind: 'expedition' } : null;
+  if (k === 'x') { const x = one("SELECT kind FROM creature_explorations WHERE id = ? AND user_id = ? AND status = 'away' AND ends_ms <= ?", Number(a), uid, now); return x ? { kind: x.kind === 'adventure' ? 'adventure' : 'expedition' } : null; }   // #188
   return null;
 }
 

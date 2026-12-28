@@ -65,7 +65,8 @@ test.after(() => { Date.now = realNow; });
 
 test('catalogue : ids stables, textes, visuels, rien de minable ni d\'exclusif à Niviko, contrat des graines', () => {
   assert.deepStrictEqual(forage.RESOURCES.map(r => r.id), ['baies', 'herbes', 'roseau', 'insectes', 'soie', 'poisson', 'viande', 'cuir', 'graine_roncier', 'graine_roseau',
-    'graine_ble', 'ble', 'graine_lampiole', 'lampiole'], 'les 4 derniers : cultures (#171)');
+    'graine_ble', 'ble', 'graine_lampiole', 'lampiole', ...require('../server/adventureData').RESOURCES.map(r => r.id)], 'puis cultures (#171) et lieux découverts (#188)');
+  const ADV = {}; for (const p of require('../server/adventureData').PLACES) for (const e of p.table) if (e.item.startsWith('graine_')) (ADV[e.item] ??= []).push(p.id);
   const reserved = new Set(explore.HOLIDAY_RESOURCES.map(r => r.id));
   for (const r of forage.RESOURCES) {
     assert.ok(!monuments.materials().has(r.id), `${r.id} n'est pas minable`);
@@ -78,7 +79,7 @@ test('catalogue : ids stables, textes, visuels, rien de minable ni d\'exclusif �
       assert.ok(forage.isNatural(r.seed.harvest));
       const zones = Object.entries(forage.DEFAULT_PUBLIC.tables).filter(([, t]) => t.some(e => e.item === r.id)).map(([z]) => z);
       // Public : chaque culture de #171 a une source ; une graine sans culture n'est pas distribuée
-      assert.deepStrictEqual(zones, { graine_ble: ['lisiere', 'rives_lac'], graine_roncier: ['lisiere'], graine_lampiole: ['rives_lac'] }[r.id] ?? [], r.id);
+      assert.deepStrictEqual(zones, { graine_ble: ['lisiere', 'rives_lac'], graine_roncier: ['lisiere'], graine_lampiole: ['rives_lac'] }[r.id]?.concat(ADV[r.id] ?? []) ?? ADV[r.id] ?? [], r.id);
       if (zones.length) assert.ok(zones.includes(r.seed.zoneId) && crops.SEEDS.includes(r.id) && crops.PLANTS.some(p => p.seed === r.id));
     }
   }

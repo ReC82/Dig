@@ -246,15 +246,24 @@ const FEATURES = {
     description: 'Collection → Diglings : cinq combats au tour par tour, une attente réglable entre deux étapes, puis un œuf exclusif par compte et par grotte ; le recueillir ouvre le niveau suivant. PUBLIC : vrais Diglings, vraie stamina, vrai œuf. TEST, privé et pilote : copie des Diglings du joueur (ou Digling prêté), énergie, parcours et œuf d\'essai, aucun débit ni gain réel. Réinitialiser le bac à sable : parcours et énergie d\'essai effacés. Réglages 🥚 Diglings → 🕳️ Grottes.',
     testReady: 'test/wild-caves-184.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
   },
-  // #188 : aventures de découverte. TEST gratuit pour tous (#139). `publicLocked` : liaison avec les vrais Diglings, coût et butins réels à décider.
+  // #188 : aventures de découverte, BÊTA réelle pour tous (GO du propriétaire du 27/12/2026). Comme `leather` : en privé/pilote, RÉEL pour les comptes listés.
   adventures: {
     label: 'Aventures de découverte (nouveaux lieux d\'expédition)',
     ticket: 188,
+    beta: true,
     items: 'none',
     ownEntry: true,
-    publicLocked: 'Aventures de découverte (#188) : TEST gratuit seulement. L\'ouverture réelle demande une décision du propriétaire (barème, butins), puis une livraison.',
-    description: 'Collection → Diglings, et Maison du village : une aventure de 2 h découvre un lieu inconnu, une expédition récolte dans un lieu connu. TEST : copie des Diglings du joueur (ou Digling prêté), énergie, lieux et butin d\'essai, aucun débit ni gain réel. Réinitialiser le bac à sable : lieux à redécouvrir. Barème et lieux : 🥚 Diglings → 🧭 Aventures.',
-    testReady: 'test/adventures-188.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans Digling',
+    description: 'Collection → Diglings, et Maison du village : un vrai Digling part 2 h et découvre un lieu inconnu, où toutes les expéditions ordinaires du compte peuvent ensuite aller. Barème et lieux : 🥚 Diglings → 🧭 Aventures. OFF : plus de nouvelle aventure ni d\'expédition dans les lieux découverts ; découvertes conservées, sorties en cours récupérables. Privé/pilote : RÉEL pour les comptes listés.',
+  },
+  // #188/#219 : le même parcours en moins d'une minute, isolé. `publicLocked` : le réel est `adventures`.
+  adventure_trial: {
+    label: 'Aventures (essai rapide)',
+    ticket: 188,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Essai rapide (#188) : TEST gratuit seulement. Les vraies aventures ont leur propre drapeau, adventures.',
+    description: 'Fenêtre Aventures et Mon village → Atelier d\'alchimie : un Digling prêté découvre un lieu, y part en expédition, puis un catalyseur est fabriqué avec les ressources du lieu. Règles et barèmes du vrai jeu, durées ÷ 720 (3 à 30 s). TEST : aucun débit, gain, lieu, créature ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
   },
   // #203 : vraie Fonderie (GO complet du propriétaire du 28/12/2026). Comme `leather` : en privé/pilote, RÉEL pour les comptes listés.
   foundry_building: {

@@ -65,6 +65,7 @@ const DigCreatures = (() => {
       t_xp: '{a} / {b} XP', t_max: 'Niveau maximum', t_next: 'Niveau {l} : {b} par expédition', t_lvl: 'Niveau {l}', t_line: 'Niveau {l} · {b}', t_ret: '+{n} XP au retour', t_gain: '+{n} XP', t_up: 'Niveau {l} atteint !', t_go: 'S\'entraîner', t_on: 'S\'entraîne au camp : encore {t}', t_done: 'Séance terminée : son XP l\'attend au camp.', t_collect: 'Aller au camp', s_train: 'À l\'entraînement : {t}', s_trained: 'XP à récupérer au camp', vm_train: '{n} à l\'entraînement', e_in_training: 'Ton {DIGLING} s\'entraîne au camp.',
       g_title: 'Sacoche', g_empty: 'Aucune sacoche', g_put: 'Mettre', g_off: 'Retirer', g_on: 'Sacoche équipée · {b}', g_make: 'Fabriquer', g_busy: 'Toutes tes sacoches sont portées', e_gear_away: 'Attends son retour d\'expédition.', e_gear_none: 'Aucune sacoche rangée : retire-la d\'abord à un autre {DIGLING}.', e_gear_same: 'Il porte déjà cette sacoche.', e_gear_unfit: 'Ce {DIGLING} ne peut pas porter de sacoche.',
       x_title: '🧭 Exploration', x_test: 'Essai gratuit', x_pick: 'Choisis une zone', x_go: 'Partir · {t} · ⚡{c}', x_tired: 'Repos : encore {t}',
+      xa_depart: '🥾 En route vers l\'inconnu…', xa_explore: '🔎 Explore les environs', xa_back: '🧭 Rentré : il a trouvé un lieu !', xa_claim: '🧭 Découvrir le lieu',   // #188 : aventure
       x_depart: '🥾 En chemin…', x_explore: '🔎 Explore {z}', x_return: '🏃 Sur le retour…', x_back: '🏡 Rentrée avec un butin !', x_left: 'Retour dans {t}',
       x_claim: '🎒 Récupérer le butin', x_got: 'Butin rapporté : {l} — ajouté à ton inventaire', x_got_test: 'Butin d\'essai : {l} (non crédité)', x_nothing: 'rien cette fois',
       x_test_loot: 'Cumul de tes essais (non crédité) : {l}', x_test_legacy: '🗄️ Anciens essais, ressources de mine retirées (non créditées) : {l}', x_old: 'ancien', x_last_test: 'Dernier butin d\'essai (non crédité) : {l}', x_rules: 'Règles',
@@ -162,6 +163,7 @@ const DigCreatures = (() => {
       t_xp: '{a} / {b} XP', t_max: 'Maximum level', t_next: 'Level {l}: {b} per expedition', t_lvl: 'Level {l}', t_line: 'Level {l} · {b}', t_ret: '+{n} XP on return', t_gain: '+{n} XP', t_up: 'Level {l} reached!', t_go: 'Train', t_on: 'Training at the camp: {t} left', t_done: 'Session finished: its XP is waiting at the camp.', t_collect: 'Go to the camp', s_train: 'Training: {t}', s_trained: 'XP to collect at the camp', vm_train: '{n} training', e_in_training: 'Your {DIGLING} is training at the camp.',
       g_title: 'Satchel', g_empty: 'No satchel', g_put: 'Put on', g_off: 'Take off', g_on: 'Satchel equipped · {b}', g_make: 'Craft', g_busy: 'All your satchels are being worn', e_gear_away: 'Wait until it is back from its expedition.', e_gear_none: 'No satchel in store: take it off another {DIGLING} first.', e_gear_same: 'It is already wearing this satchel.', e_gear_unfit: 'This {DIGLING} can\'t wear a satchel.',
       x_title: '🧭 Exploration', x_test: 'Free trial', x_pick: 'Pick a zone', x_go: 'Go · {t} · ⚡{c}', x_tired: 'Resting: {t} left',
+      xa_depart: '🥾 Heading into the unknown…', xa_explore: '🔎 Exploring the area', xa_back: '🧭 Back: it found a place!', xa_claim: '🧭 Reveal the place',   // #188 : aventure
       x_depart: '🥾 On the way…', x_explore: '🔎 Exploring {z}', x_return: '🏃 On the way back…', x_back: '🏡 Back with some loot!', x_left: 'Back in {t}',
       x_claim: '🎒 Collect the loot', x_got: 'Loot brought back: {l} — added to your inventory', x_got_test: 'Trial loot: {l} (not credited)', x_nothing: 'nothing this time',
       x_test_loot: 'All your trials (not credited): {l}', x_test_legacy: '🗄️ Older trials, mine resources removed (not credited): {l}', x_old: 'old', x_last_test: 'Last trial loot (not credited): {l}', x_rules: 'Rules',
@@ -256,6 +258,7 @@ const DigCreatures = (() => {
       t_xp: '{a} / {b} XP', t_max: 'Hoogste niveau', t_next: 'Niveau {l}: {b} per expeditie', t_lvl: 'Niveau {l}', t_line: 'Niveau {l} · {b}', t_ret: '+{n} XP bij terugkeer', t_gain: '+{n} XP', t_up: 'Niveau {l} bereikt!', t_go: 'Trainen', t_on: 'Traint in het kamp: nog {t}', t_done: 'Sessie afgelopen: zijn XP wacht in het kamp.', t_collect: 'Naar het kamp', s_train: 'In training: {t}', s_trained: 'XP op te halen in het kamp', vm_train: '{n} in training', e_in_training: 'Je {DIGLING} traint in het kamp.',
       g_title: 'Tas', g_empty: 'Geen tas', g_put: 'Omdoen', g_off: 'Afdoen', g_on: 'Tas uitgerust · {b}', g_make: 'Maken', g_busy: 'Al je tassen worden gedragen', e_gear_away: 'Wacht tot hij terug is van expeditie.', e_gear_none: 'Geen tas over: doe ze eerst bij een andere {DIGLING} af.', e_gear_same: 'Hij draagt deze tas al.', e_gear_unfit: 'Deze {DIGLING} kan geen tas dragen.',
       x_title: '🧭 Verkenning', x_test: 'Gratis proef', x_pick: 'Kies een zone', x_go: 'Vertrek · {t} · ⚡{c}', x_tired: 'Rust: nog {t}',
+      xa_depart: '🥾 Op weg naar het onbekende…', xa_explore: '🔎 Verkent de omgeving', xa_back: '🧭 Terug: hij heeft een plek gevonden!', xa_claim: '🧭 Plek onthullen',   // #188 : aventure
       x_depart: '🥾 Onderweg…', x_explore: '🔎 Verkent {z}', x_return: '🏃 Op de terugweg…', x_back: '🏡 Terug met buit!', x_left: 'Terug over {t}',
       x_claim: '🎒 Buit ophalen', x_got: 'Meegebrachte buit: {l} — in je inventaris', x_got_test: 'Proefbuit: {l} (niet bijgeschreven)', x_nothing: 'niets deze keer',
       x_test_loot: 'Totaal van je proeven (niet bijgeschreven): {l}', x_test_legacy: '🗄️ Oudere proeven, mijngrondstoffen verwijderd (niet bijgeschreven): {l}', x_old: 'oud', x_last_test: 'Laatste proefbuit (niet bijgeschreven): {l}', x_rules: 'Regels',
@@ -350,6 +353,7 @@ const DigCreatures = (() => {
       t_xp: '{a} / {b} XP', t_max: 'Nivel máximo', t_next: 'Nivel {l}: {b} por expedición', t_lvl: 'Nivel {l}', t_line: 'Nivel {l} · {b}', t_ret: '+{n} XP al volver', t_gain: '+{n} XP', t_up: '¡Nivel {l} alcanzado!', t_go: 'Entrenar', t_on: 'Entrena en el campo: quedan {t}', t_done: 'Sesión terminada: su XP espera en el campo.', t_collect: 'Ir al campo', s_train: 'Entrenando: {t}', s_trained: 'XP por recoger en el campo', vm_train: '{n} entrenando', e_in_training: 'Tu {DIGLING} está entrenando en el campo.',
       g_title: 'Zurrón', g_empty: 'Sin zurrón', g_put: 'Poner', g_off: 'Quitar', g_on: 'Zurrón equipado · {b}', g_make: 'Fabricar', g_busy: 'Todos tus zurrones están en uso', e_gear_away: 'Espera a que vuelva de la expedición.', e_gear_none: 'No queda ningún zurrón: quítaselo antes a otro {DIGLING}.', e_gear_same: 'Ya lleva este zurrón.', e_gear_unfit: 'Este {DIGLING} no puede llevar zurrón.',
       x_title: '🧭 Exploración', x_test: 'Prueba gratuita', x_pick: 'Elige una zona', x_go: 'Partir · {t} · ⚡{c}', x_tired: 'Descanso: quedan {t}',
+      xa_depart: '🥾 Rumbo a lo desconocido…', xa_explore: '🔎 Explora los alrededores', xa_back: '🧭 De vuelta: ¡ha encontrado un lugar!', xa_claim: '🧭 Descubrir el lugar',   // #188 : aventure
       x_depart: '🥾 En camino…', x_explore: '🔎 Explora {z}', x_return: '🏃 De regreso…', x_back: '🏡 ¡De vuelta con botín!', x_left: 'Vuelve en {t}',
       x_claim: '🎒 Recoger el botín', x_got: 'Botín traído: {l} — añadido a tu inventario', x_got_test: 'Botín de prueba: {l} (no acreditado)', x_nothing: 'nada esta vez',
       x_test_loot: 'Total de tus pruebas (no acreditado): {l}', x_test_legacy: '🗄️ Pruebas antiguas, recursos de mina retirados (no acreditados): {l}', x_old: 'antiguo', x_last_test: 'Último botín de prueba (no acreditado): {l}', x_rules: 'Reglas',
@@ -818,7 +822,7 @@ const DigCreatures = (() => {
     card.appendChild(det);
     if (opts.explore !== false) { const g = _gearRow(c); if (g) card.appendChild(g); }   // #213
     if (c.exploration && opts.explore !== false) card.appendChild(_exploreBlock(c));
-    if (opts.explore !== false && !(c.exploration && c.exploration.mode === 'givre') && data.adventures && typeof DigAdventures !== 'undefined') card.appendChild(DigAdventures.shortcut(data.adventures, c.uuid, () => load().then(_redraw)));   // #188
+    if (opts.explore !== false && c.exploration && c.exploration.mode !== 'test' && !c.exploration.current && !data.adventures?.blocked && data.adventures && typeof DigAdventures !== 'undefined') card.appendChild(DigAdventures.shortcut(data.adventures, c.uuid, () => load().then(_redraw)));   // #188
     return card;
   }
 
@@ -922,6 +926,22 @@ const DigCreatures = (() => {
     line.appendChild(t);
     return line;
   }
+  /** Ressources sûres d'un lieu : garanties (bois #158, givre #168), puis un matériau de construction (#205). */
+  function _sureLines(z) {
+    const out = [];
+    if (z.rewards.length) {
+      const line = el('span', 'crx-loot crx-sure');
+      for (const r of z.rewards) { const g = el('span'), ic = _resIcon(r.item); ic.classList.add('crx-res-img'); g.append(ic, el('span', null, _range(r))); line.appendChild(g); }
+      out.push(line);
+    }
+    if (z.build) out.push(_buildLine(z.build));
+    return out;
+  }
+  /** #188 — mêmes lignes de butin et même rapport de retour pour la fenêtre des aventures. */
+  const zoneLoot = (z, x) => { const d = el('div', 'crx-info'); d.append(..._sureLines(z)); return [d, ...(z.forage ? [_forageBlock(z.forage, x)] : [])]; };
+  const tripReport = r => [_lootChips(r.loot, 'is-new'), r.gear && _gearLine(r.gear), r.levelBonus && _levelLine(r.levelBonus), r.gain && _gainLine(r.gain, true)].filter(Boolean);
+  const errorText = code => (code && TXT.fr[`e_${code}`] ? tr(`e_${code}`) : null);
+  const _xPick = new Map();   // lieu choisi par Digling
   /** #170 — pastilles illustrées de ressources : [{ item, text, seed?, title? }] (visuel IA, repli emoji). */
   function _resChips(list, cls = '') {
     const ul = el('ul', `crx-chips${cls ? ` ${cls}` : ''}`);
@@ -1030,6 +1050,10 @@ const DigCreatures = (() => {
     if (!r.ok) {
       const key = `e_${r.data && r.data.code}`;
       flash = { ok: false, text: TXT.fr[key] ? tr(key) : (r.data && r.data.error) || tr('err'), x: c.uuid };
+    } else if (kind === 'claim' && r.data.result && r.data.result.adventure) {   // #188 : la découverte s'affiche dans la fenêtre des aventures
+      _redraw();
+      if (typeof DigAdventures !== 'undefined') DigAdventures.open(() => load().then(_redraw), c.uuid);
+      return;
     } else if (kind === 'claim') {
       const res = r.data.result || {};
       flash = { ok: true, text: tr(res.test ? 'x_got_test' : 'x_got', { l: _items(res.loot) }), x: c.uuid, loot: res.loot, test: !!res.test, gear: res.gear, gain: res.gain, levelBonus: res.levelBonus };
@@ -1070,7 +1094,7 @@ const DigCreatures = (() => {
   const _xSeen = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(es => es.forEach(e => {
     if (!e.target.isConnected) _xSeen.unobserve(e.target); else e.target.toggleAttribute('data-off', !e.isIntersecting);
   }));
-  function _xLabel(ph, zone) { return tr(`x_${ph}`, { z: loc(zone && zone.names) }); }
+  function _xLabel(ph, zone, adv) { return tr(`${adv && ph !== 'return' ? 'xa' : 'x'}_${ph}`, { z: loc(zone && zone.names) }); }
   let _xLast = 0;
   function _xTick() {
     const nodes = document.querySelectorAll('.crx-live');
@@ -1084,7 +1108,7 @@ const DigCreatures = (() => {
       if (p.phase === 'back' && n.dataset.phase !== 'back') reload = true;
       n.dataset.phase = p.phase;
       const sc = n.querySelector('.crx-scene'); if (sc) _xStage(sc, p, snap);
-      const lb = n.querySelector('.crx-state'); if (lb) lb.textContent = _xLabel(p.phase, { names: JSON.parse(n.dataset.zone || '{}') });
+      const lb = n.querySelector('.crx-state'); if (lb) lb.textContent = _xLabel(p.phase, { names: JSON.parse(n.dataset.zone || '{}') }, !!n.dataset.adv);
       const lf = n.querySelector('.crx-left'); if (lf) lf.textContent = p.leftMs > 0 ? tr('x_left', { t: dur(p.leftMs) }) : '';
       const bar = n.querySelector('.crx-bar > span'); if (bar) bar.style.width = _xPct(p);
     });
@@ -1136,8 +1160,8 @@ const DigCreatures = (() => {
     if (flash && flash.x === c.uuid && flash.gain) { box.appendChild(_gainLine(flash.gain, !flash.told)); flash.told = true; }
     const zoneOf = id => x.zones.find(z => z.id === id) || null;
     if (x.current) {
-      const zone = zoneOf(x.current.zoneId);
-      const live = el('div', 'crx-live');
+      const adv = x.current.kind === 'adventure', zone = adv ? { image: x.current.image } : zoneOf(x.current.zoneId);   // #188 : destination inconnue
+      const live = el('div', 'crx-live'); if (adv) live.dataset.adv = '1';
       live.dataset.start = x.current.startedAt; live.dataset.end = x.current.endsAt; live.dataset.zone = JSON.stringify((zone && zone.names) || {});
       if (x.current.trip) live.dataset.trip = JSON.stringify(x.current.trip);
       const p = _xPhase(x.current, Date.now() + _skew);
@@ -1145,7 +1169,7 @@ const DigCreatures = (() => {
       const sc = _xScene(zone, c); _xStage(sc, p);
       live.appendChild(sc);
       const row = el('div', 'crx-row');
-      row.appendChild(el('span', 'crx-state', _xLabel(p.phase, zone)));
+      row.appendChild(el('span', 'crx-state', _xLabel(p.phase, zone, adv)));
       row.appendChild(el('span', 'crx-left', p.leftMs > 0 ? tr('x_left', { t: dur(p.leftMs) }) : ''));
       live.appendChild(row);
       const bar = el('div', 'cr-bar crx-bar'); const f = el('span'); f.style.width = _xPct(p); bar.appendChild(f); live.appendChild(bar);
@@ -1153,7 +1177,7 @@ const DigCreatures = (() => {
       const lv = _levelLine(x.current.levelBonus, x.current.xp); if (lv) live.appendChild(lv);   // #214
       box.appendChild(live);
       if (p.phase === 'back') {
-        const b = el('button', 'btn btn-primary crx-claim', tr('x_claim')); b.type = 'button'; b.disabled = busy;
+        const b = el('button', 'btn btn-primary crx-claim', tr(adv ? 'xa_claim' : 'x_claim')); b.type = 'button'; b.disabled = busy;
         b.addEventListener('click', () => _xact('claim', c));
         box.appendChild(b);
       } else if (!_xTimer) _xTimer = setInterval(_xTick, 1000);
@@ -1174,8 +1198,17 @@ const DigCreatures = (() => {
       if (tn && tn.session) {
         const p = el('p', 'cr-line crx-camp', tr('t_done')), b = el('button', 'btn btn-outline crx-tocamp', tr('t_collect')); b.type = 'button'; b.addEventListener('click', () => _toCamp(tn)); box.append(p, b);
       }
-      const list = el('div', 'crx-zones');
-      for (const z of x.zones) {
+      const list = el('div', 'crx-zones'), many = x.zones.length > 3, picked = many && (zoneOf(_xPick.get(c.uuid)) || x.zones[0]);
+      if (many) {   // #188 : lieux découverts en grille, un seul lieu détaillé à la fois
+        const g = el('div', 'adv-grid crx-pick');
+        for (const z of x.zones) {
+          const b = el('button', `adv-tilep${z === picked ? ' is-on' : ''}`); b.type = 'button'; b.setAttribute('aria-pressed', String(z === picked));
+          b.style.backgroundImage = `linear-gradient(180deg, transparent 40%, rgba(12, 15, 25, 0.9)), url("${z.thumb || z.image}")`;
+          b.appendChild(el('span', null, loc(z.names))); b.addEventListener('click', () => { _xPick.set(c.uuid, z.id); flash = null; _redraw(); }); g.appendChild(b);
+        }
+        box.appendChild(g);
+      }
+      for (const z of many ? [picked] : x.zones) {
         const t = el('div', `crx-zone${z.forage ? ' has-forage' : ''}`);
         const th = el('div', 'crx-thumb');
         if (z.thumb || z.image) th.style.backgroundImage = `url("${z.thumb || z.image}")`; else th.textContent = z.icon || '🧭';
@@ -1183,11 +1216,7 @@ const DigCreatures = (() => {
         t.appendChild(th);
         const info = el('div', 'crx-info');
         info.appendChild(el('strong', null, `${z.icon ? z.icon + ' ' : ''}${loc(z.names)}`));
-        // Chaque ressource garantie avec son visuel (bois #158, givre #168)
-        const lootLine = el('span', 'crx-loot crx-sure');
-        for (const r of z.rewards) { const g = el('span'), ic = _resIcon(r.item); ic.classList.add('crx-res-img'); g.append(ic, el('span', null, _range(r))); lootLine.appendChild(g); }
-        if (z.rewards.length) info.appendChild(lootLine);
-        if (z.build) info.appendChild(_buildLine(z.build));   // #205
+        info.append(..._sureLines(z));
         t.appendChild(info);
         if (z.forage) t.appendChild(_forageBlock(z.forage, x));
         const b = el('button', 'btn btn-primary crx-go', tr('x_go', { t: dur(x.rules.durationMinutes * 60_000), c: x.rules.staminaCost })); b.type = 'button';
@@ -1991,7 +2020,7 @@ const DigCreatures = (() => {
   function clearFlash() { flash = null; }
 
   return { load, mapIncubations, available, sandbox, paneSpecial, paneCreatures, mountTab, unmountTab, discoverySheet, discoveries, setRedraw, clearFlash, tr, dur, mountIncubator, stopIncubator: _stopIncubator,
-    resonate, scene: _xScene, sceneAt: _sceneAt, _xPlace, _xPhase, mineState, mineSummary, mountMine, stopMine: _stopMine, creatureName,
+    resonate, scene: _xScene, sceneAt: _sceneAt, zoneLoot, tripReport, errorText, _xPlace, _xPhase, mineState, mineSummary, mountMine, stopMine: _stopMine, creatureName,
     _txt: TXT, _set: d => { data = d; }, _project, _catMsg };
 })();
 if (typeof module !== 'undefined') module.exports = DigCreatures;
