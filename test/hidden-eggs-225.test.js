@@ -55,7 +55,7 @@ test('fiches : rareté, régimes variés, noms internationaux, statistiques entr
   assert.strictEqual(new Set(all.map(s => s.id)).size, all.length); assert.strictEqual(new Set(all.map(s => s.names.fr)).size, all.length, 'aucun nom en double');
   assert.strictEqual(new Set(H.SPECIES_225.map(s => `${s.typeId}/${s.rarity}`)).size, NEW.length, 'une case par espèce');
   assert.ok(H.SPECIES_225.filter(s => s.diet === 'carnivore' && !s.dietDetail).length >= 2, 'plusieurs carnivores généralistes');
-  assert.ok(avg('commun') < avg('peu-commun') && avg('peu-commun') < avg('legendaire'));
+  assert.ok(avg('commun') < avg('peu-commun') && avg('peu-commun') < avg('rare') && avg('rare') < avg('legendaire'));
   const skills = all.flatMap(s => [...s.skills.active, ...s.skills.passive].map(k => k.id));
   for (const s of H.SPECIES_225) {
     assert.ok(H.TIERS.includes(s.rarity)); assert.ok(sum(s) >= 145 && sum(s) <= 185, `${s.id} : ${sum(s)}`);
@@ -85,6 +85,19 @@ test('décision unique : lot ouvert, espèces, éditions, quotas et œufs exista
   assert.ok(!new RegExp([...NEW, 'opalisse'].join('|'), 'i').test(JSON.stringify([b, creatures.hiddenView(lody)])), 'noms secrets');
 });
 
+test('lot suivant : ouvert seul sur une base où le lot 1 est déjà en ligne, réglages et OFF du panel respectés, œufs trouvés conservés', () => {
+  // État « lot 1 seul » reconstitué : éditions du lot 2 en brouillon, décision retirée, tirage coupé au panel.
+  const lot2 = H.LOTS_225[2], q = lot2.map(() => '?').join(), DEC2 = DEC.filter(d => d.lot === 2); assert.strictEqual(DEC2.length, 1);
+  c().prepare(`UPDATE creature_editions SET status = 'draft' WHERE id IN (${q})`).run(...lot2); c().prepare('DELETE FROM admin_config_decisions WHERE id = ?').run(DEC2[0].id);
+  assert.strictEqual(creatures.hiddenView(1).list.length, H.LOTS_225[1].length);
+  creatures.updateSettings({ hidden: { enabled: false, rare: { chancePerMillion: 4000 } } }, { actor: 'admin' });
+  const lot1 = () => JSON.stringify([creatures.editions().filter(e => !lot2.includes(e.id)), c().prepare('SELECT * FROM creature_eggs ORDER BY uuid').all(), creatures.settings().hidden]), b = lot1();
+  const r = creatures.applyOwnerDecisions(DEC); assert.deepStrictEqual([r.length, r[0].error, r[0].done.enabled], [1, undefined, false], 'OFF du panel jamais rouvert');
+  assert.strictEqual(lot1(), b); assert.ok(lot2.every(id => creatures.editions().find(e => e.id === id).status === 'active'));
+  creatures.updateSettings({ hidden: { enabled: true, rare: { chancePerMillion: H.DEFAULT_HIDDEN.rare.chancePerMillion } } }, { actor: 'admin' });
+  assert.strictEqual(creatures.hiddenView(1).list.length, H.EDITIONS_225.length);
+});
+
 test('tirage pur : un jet par bloc, la plus haute rareté d\'abord, garantie exacte, une rareté sans édition n\'avance pas', () => {
   const cfg = { 'peu-commun': { chancePerMillion: 0, guaranteeBlocks: 10 }, rare: { chancePerMillion: 0, guaranteeBlocks: 10 }, epique: { chancePerMillion: 100_000, guaranteeBlocks: 99 } };
   let calls = 0; const rnd = () => { calls++; return 0.5; };
@@ -106,7 +119,7 @@ test('profondeur : rien avant 100 m, accès progressif ; œuf au premier bloc ga
   assert.ok(['cache_nature_2', 'cache_roche_2'].includes(e.editionId), e.editionId);
   assert.strictEqual(m.save(yes), null, 'même sauvegarde rejouée'); m.mine(5, { rand: yes }); assert.strictEqual(m.mine(5, { rand: yes }), null, 'les deux espèces de 100 m sont trouvées : rien avant 150 m');
   m.mine(150, { rand: yes });
-  for (let i = 0; i < 40; i++) m.mine(3, { rand: yes });
+  for (let i = 0; i < 80; i++) m.mine(3, { rand: yes });
   const mine = eggs(m.u).map(x => x.edition_id); assert.strictEqual(new Set(mine).size, mine.length); assert.strictEqual(mine.length, H.EDITIONS_225.length, 'toutes trouvées, puis plus rien');
   const v = creatures.hiddenView(m.u); assert.strictEqual(v.owned, v.list.length);
   const p = JSON.parse(eggs(m.u)[0].provenance); assert.strictEqual(p.source, 'hidden');

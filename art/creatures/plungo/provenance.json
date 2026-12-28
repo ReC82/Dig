@@ -1,0 +1,175 @@
+{
+ "ticket": 225,
+ "authorization": "Demande du propriétaire (#225) + politique #154 (autorisation générale images du 21/12/2026) : API images dans les crédits disponibles, une image par appel, créature puis œuf",
+ "pipeline": "server/iconStudio.js (_generateOne) sur base de travail, contrôles tools/icons/process.js, WebP 256 ; œuf avec la créature validée comme référence",
+ "assets": {
+  "creature": {
+   "target": "creature:plungo",
+   "sha": "8bea717645da961a",
+   "file": "creature-8bea717645da961a.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small original water kingfisher creature named Plungo, standing upright on two short feet, premium stylized 3D low-poly game collectible item icon. Compact kingfisher-like bird with a big head, a long straight pointed slate-blue beak, glossy sapphire and turquoise feathers, warm orange belly, a crest shaped like three smooth translucent water drops, short wings folded with wave-shaped feather tips, small orange feet, bright focused dark eyes, no fish, no water splash, nothing around it, fully empty transparent background; cute rounded proportions, an original creature, not resembling any existing franchise character. Palette: sapphire blue, turquoise, warm orange belly, slate-blue beak, translucent aqua crest. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small original water kingfisher creature named Plungo, standing upright on two short feet",
+     "details": "Compact kingfisher-like bird with a big head, a long straight pointed slate-blue beak, glossy sapphire and turquoise feathers, warm orange belly, a crest shaped like three smooth translucent water drops, short wings folded with wave-shaped feather tips, small orange feet, bright focused dark eyes, no fish, no water splash, nothing around it, fully empty transparent background; cute rounded proportions, an original creature, not resembling any existing franchise character.",
+     "palette": "Palette: sapphire blue, turquoise, warm orange belly, slate-blue beak, translucent aqua crest.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small original water kingfisher creature named Plungo, standing upright on two short feet, premium stylized 3D low-poly game collectible item icon. Compact kingfisher-like bird with a big head, a long straight pointed slate-blue beak, glossy sapphire and turquoise feathers, warm orange belly, a crest shaped like three smooth translucent water drops, short wings folded with wave-shaped feather tips, small orange feet, bright focused dark eyes, no fish, no water splash, nothing around it, fully empty transparent background; cute rounded proportions, an original creature, not resembling any existing franchise character. Palette: sapphire blue, turquoise, warm orange belly, slate-blue beak, translucent aqua crest. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0824,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 40228,
+    "checks": {
+     "margins": {
+      "left": 0.189453125,
+      "top": 0.1201171875,
+      "right": 0.1884765625,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       102,
+       116,
+       120
+      ],
+      "highlightRatio": 0.336,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.55,
+       "bloc pierre (#374151)": 2.12,
+       "page (#111827)": 3.65
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.645,
+      "partialRatio": 0.3545
+     }
+    },
+    "masterSha256": "b8329d2f7be8995ab82c2edac2a6da274ed276bfa5e6c131442a75e3f155c741"
+   }
+  },
+  "egg": {
+   "target": "creature:plungo/oeuf",
+   "sha": "4c03fdbd5bbe531d",
+   "file": "oeuf-4c03fdbd5bbe531d.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small egg of the same water kingfisher creature, standing upright, premium stylized 3D low-poly game collectible item icon. Single oval egg with a glossy sapphire shell with turquoise wave-shaped feather patterns, a warm orange patch on its lower front and three small smooth aqua water-drop shapes at its top, nothing around it, fully empty transparent background; same materials as the reference creature, but only the egg is visible. Palette: sapphire blue, turquoise, warm orange, aqua. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small egg of the same water kingfisher creature, standing upright",
+     "details": "Single oval egg with a glossy sapphire shell with turquoise wave-shaped feather patterns, a warm orange patch on its lower front and three small smooth aqua water-drop shapes at its top, nothing around it, fully empty transparent background; same materials as the reference creature, but only the egg is visible.",
+     "palette": "Palette: sapphire blue, turquoise, warm orange, aqua.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small egg of the same water kingfisher creature, standing upright, premium stylized 3D low-poly game collectible item icon. Single oval egg with a glossy sapphire shell with turquoise wave-shaped feather patterns, a warm orange patch on its lower front and three small smooth aqua water-drop shapes at its top, nothing around it, fully empty transparent background; same materials as the reference creature, but only the egg is visible. Palette: sapphire blue, turquoise, warm orange, aqua. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "plungo.png"
+    },
+    "reference": "creature:plungo@8bea717645da961a",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0745,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 38292,
+    "checks": {
+     "margins": {
+      "left": 0.25,
+      "top": 0.1201171875,
+      "right": 0.25,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       95,
+       126,
+       136
+      ],
+      "highlightRatio": 0.429,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.74,
+       "bloc pierre (#374151)": 2.38,
+       "page (#111827)": 4.09
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.691,
+      "partialRatio": 0.3087
+     }
+    },
+    "masterSha256": "7c4d82d2b9a7a1e1eccbdf261cbdb4eddc8ee869be34b9448026e22f2161b7b5"
+   }
+  }
+ },
+ "calls": [
+  {
+   "target": "creature:plungo",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0824,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 35717,
+   "usage": {
+    "input_tokens": 1407,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 383
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3163
+   }
+  },
+  {
+   "target": "creature:plungo/oeuf",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0745,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 34060,
+   "usage": {
+    "input_tokens": 596,
+    "input_tokens_details": {
+     "image_tokens": 256,
+     "text_tokens": 340
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 2352
+   }
+  }
+ ]
+}

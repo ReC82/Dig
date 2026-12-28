@@ -1,0 +1,175 @@
+{
+ "ticket": 225,
+ "authorization": "Demande du propriétaire (#225) + politique #154 (autorisation générale images du 21/12/2026) : API images dans les crédits disponibles, une image par appel, créature puis œuf",
+ "pipeline": "server/iconStudio.js (_generateOne) sur base de travail, contrôles tools/icons/process.js, WebP 256 ; œuf avec la créature validée comme référence",
+ "assets": {
+  "creature": {
+   "target": "creature:flurro",
+   "sha": "497d461a47a93438",
+   "file": "creature-497d461a47a93438.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small original arctic musk ox calf creature named Flurro, standing on four short sturdy legs, premium stylized 3D low-poly game collectible item icon. Bulky low body covered in very long shaggy pale ice-blue and white wool hanging almost to its hooves, two smooth downward-curving horns of clear blue ice, a few snowflakes caught in its wool, soft dark blue-grey muzzle, gentle dark eyes under a fluffy fringe, nothing around it, fully empty transparent background; cute rounded proportions, an original creature, not resembling any existing franchise character. Palette: pale ice blue and white wool, clear blue ice horns, dark blue-grey muzzle. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small original arctic musk ox calf creature named Flurro, standing on four short sturdy legs",
+     "details": "Bulky low body covered in very long shaggy pale ice-blue and white wool hanging almost to its hooves, two smooth downward-curving horns of clear blue ice, a few snowflakes caught in its wool, soft dark blue-grey muzzle, gentle dark eyes under a fluffy fringe, nothing around it, fully empty transparent background; cute rounded proportions, an original creature, not resembling any existing franchise character.",
+     "palette": "Palette: pale ice blue and white wool, clear blue ice horns, dark blue-grey muzzle.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small original arctic musk ox calf creature named Flurro, standing on four short sturdy legs, premium stylized 3D low-poly game collectible item icon. Bulky low body covered in very long shaggy pale ice-blue and white wool hanging almost to its hooves, two smooth downward-curving horns of clear blue ice, a few snowflakes caught in its wool, soft dark blue-grey muzzle, gentle dark eyes under a fluffy fringe, nothing around it, fully empty transparent background; cute rounded proportions, an original creature, not resembling any existing franchise character. Palette: pale ice blue and white wool, clear blue ice horns, dark blue-grey muzzle. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0824,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 48422,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.138671875,
+      "right": 0.1201171875,
+      "bottom": 0.1376953125,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       152,
+       161,
+       174
+      ],
+      "highlightRatio": 0.704,
+      "contrast": {
+       "bloc pierre (#4b5563)": 2.89,
+       "bloc pierre (#374151)": 3.94,
+       "page (#111827)": 6.79
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.509,
+      "partialRatio": 0.4913
+     }
+    },
+    "masterSha256": "407c2e15ab7e382e5c2d8bf80c87d9677a9c5bd82bd12d04b0dc01c5390634ab"
+   }
+  },
+  "egg": {
+   "target": "creature:flurro/oeuf",
+   "sha": "1c5b8a02c5a39190",
+   "file": "oeuf-1c5b8a02c5a39190.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small egg of the same arctic musk ox creature, standing upright, premium stylized 3D low-poly game collectible item icon. Single oval egg wrapped in shaggy pale ice-blue and white wool on its lower half, smooth frosted white shell above with two small curved clear ice ridges, nothing around it, fully empty transparent background; same materials as the reference creature, but only the egg is visible. Palette: pale ice blue, frosted white, clear blue ice. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small egg of the same arctic musk ox creature, standing upright",
+     "details": "Single oval egg wrapped in shaggy pale ice-blue and white wool on its lower half, smooth frosted white shell above with two small curved clear ice ridges, nothing around it, fully empty transparent background; same materials as the reference creature, but only the egg is visible.",
+     "palette": "Palette: pale ice blue, frosted white, clear blue ice.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small egg of the same arctic musk ox creature, standing upright, premium stylized 3D low-poly game collectible item icon. Single oval egg wrapped in shaggy pale ice-blue and white wool on its lower half, smooth frosted white shell above with two small curved clear ice ridges, nothing around it, fully empty transparent background; same materials as the reference creature, but only the egg is visible. Palette: pale ice blue, frosted white, clear blue ice. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "flurro.png"
+    },
+    "reference": "creature:flurro@497d461a47a93438",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0745,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 44024,
+    "checks": {
+     "margins": {
+      "left": 0.19140625,
+      "top": 0.1201171875,
+      "right": 0.1904296875,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       167,
+       179,
+       196
+      ],
+      "highlightRatio": 0.809,
+      "contrast": {
+       "bloc pierre (#4b5563)": 3.57,
+       "bloc pierre (#374151)": 4.86,
+       "page (#111827)": 8.37
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.679,
+      "partialRatio": 0.3207
+     }
+    },
+    "masterSha256": "fed561e8fd9b0bc0b465a4e80c1eb18faf0ac3017df0fa7a0d4bc0e235ce7a09"
+   }
+  }
+ },
+ "calls": [
+  {
+   "target": "creature:flurro",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0824,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 43043,
+   "usage": {
+    "input_tokens": 1400,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 376
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3156
+   }
+  },
+  {
+   "target": "creature:flurro/oeuf",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0745,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 39184,
+   "usage": {
+    "input_tokens": 596,
+    "input_tokens_details": {
+     "image_tokens": 256,
+     "text_tokens": 340
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 2352
+   }
+  }
+ ]
+}

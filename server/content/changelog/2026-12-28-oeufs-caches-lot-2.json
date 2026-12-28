@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-28-oeufs-caches-lot-2",
+  "ticket": 225,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🥚",
+  "image": "/assets/news/v1/oeuf-ruggo-256.webp",
+  "link": "creatures",
+  "audience": "registered",
+  "titles": {
+    "fr": "Six nouveaux œufs cachés à trouver",
+    "en": "Six new hidden eggs to find",
+    "nl": "Zes nieuwe verborgen eieren om te vinden",
+    "es": "Seis nuevos huevos ocultos por encontrar"
+  },
+  "summaries": {
+    "fr": "Six Diglings de plus se cachent sous les blocs ordinaires cassés à la main, dès 150 m. Trois sont peu communs (Glace, Foudre, Cristal) et trois sont rares (Roche, Nature, Eau).",
+    "en": "Six more Diglings are hiding under ordinary blocks broken by hand, from 150 m. Three are uncommon (Ice, Lightning, Crystal) and three are rare (Rock, Nature, Water).",
+    "nl": "Er verstoppen zich nog zes Diglings onder gewone blokken die je met de hand breekt, vanaf 150 m. Drie zijn ongewoon (IJs, Bliksem, Kristal) en drie zijn zeldzaam (Rots, Natuur, Water).",
+    "es": "Seis Diglings más se esconden bajo los bloques normales rotos a mano, desde 150 m. Tres son poco comunes (Hielo, Rayo, Cristal) y tres son raros (Roca, Naturaleza, Agua)."
+  }
+}

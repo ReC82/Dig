@@ -1,6 +1,6 @@
 /**
  * Parcours Chromium réel #225 — œuf caché trouvé par une vraie sauvegarde, carte et fenêtre, bestiaire filtré, essai rapide, panel (couverture). Serveur de
- * TEST seulement (base neuve, décisions appliquées). 320 FR · 390 NL · 390 ES · PC EN (clavier) ; admin en 390 et PC.
+ * TEST seulement (base neuve, décisions appliquées). 320 FR · 390 NL · 320 ES · PC EN (clavier) ; admin en 390 et PC.
  *   DB_FILE=<base> PORT=3101 ADMIN_SECRET=<≥ 32 car.> RATE_LIMIT=off DIG_HOLIDAY_GIFT=0 node server/index.js
  *   DIG_E2E_BASE=… DIG_E2E_DB=<base> DIG_E2E_SHOTS=<dossier> DIG_E2E_ADMIN=<secret> NODE_PATH=<playwright-core> node test/e2e/hidden-eggs-225.e2e.js
  */
@@ -14,8 +14,9 @@ const PW = `${process.env.HOME}/.cache/ms-playwright`;
 const EXE = fs.readdirSync(PW).sort().reverse().flatMap(d => [`${PW}/${d}/chrome-linux64/chrome`, `${PW}/${d}/chrome-headless-shell-linux64/chrome-headless-shell`]).find(f => fs.existsSync(f));
 const SHOTS = process.env.DIG_E2E_SHOTS || '/tmp', RUN = Date.now() % 1e6, out = [], errors = [];
 const check = (n, ok, x = '') => out.push(`${ok ? 'OK  ' : 'FAIL'} ${n}${x ? ' — ' + x : ''}`);
+const H = require('../../server/hiddenEggs225'), CARDS = H.EDITIONS_225.length, UNCOMMON = H.SPECIES_225.filter(x => x.rarity === 'peu-commun').length;
 const pause = ms => new Promise(r => setTimeout(r, ms));
-const SECRET = /Kraggo|Thornik|Marsho|Delvo|Sootik|Hushlo|Opal/, REAL = ['inventory_stock', 'creature_eggs', 'creatures', 'creature_incubations', 'creature_explorations', 'creature_hidden_cursors'];
+const SECRET = /Kraggo|Thornik|Marsho|Delvo|Sootik|Hushlo|Opal|Flurro|Zinglo|Beryllo|Ruggo|Maplo|Plungo/, REAL = ['inventory_stock', 'creature_eggs', 'creatures', 'creature_incubations', 'creature_explorations', 'creature_hidden_cursors'];
 
 (async () => {
   const db = new Database(DBF); db.pragma('busy_timeout = 5000');
@@ -43,8 +44,8 @@ const SECRET = /Kraggo|Thornik|Marsho|Delvo|Sootik|Hushlo|Opal/, REAL = ['invent
     const win = await p.innerText('#discovery-modal'); check(`${id} fenêtre : œuf caché, type et rareté, Digling secret`, !SECRET.test(win) && !/disc_|undefined|\{/.test(win), win.replace(/\s+/g, ' ').slice(0, 130));
     await shot('1-fenetre'); await flat('fenêtre'); await p.click('#btn-discovery-close'); await pause(500);
     await p.evaluate(() => _openEggInventory()); await p.waitForSelector('.cr-hidden-card'); await pause(500); await p.locator('.cr-hidden-card').first().scrollIntoViewIfNeeded();
-    const card = await p.evaluate(() => { const k = document.querySelector('.cr-hidden-card'), c = [...k.querySelectorAll('.cr-fossil-chip')]; return { n: c.length, got: c.filter(x => x.classList.contains('is-owned')).length, wide: k.scrollWidth > k.clientWidth + 1, h: Math.round(k.offsetHeight), low: [...k.querySelectorAll('button')].some(b => b.offsetHeight < 44), t: k.innerText }; });
-    check(`${id} carte : 7 œufs, 1 trouvé, rien de coupé`, card.n === 7 && card.got === 1 && !card.wide && !card.low && !SECRET.test(card.t), `hauteur ${card.h}`);
+    const card = await p.evaluate(() => { const k = document.querySelector('.cr-hidden-card'), c = [...k.querySelectorAll('.cr-fossil-chip')]; return { n: c.length, got: c.filter(x => x.classList.contains('is-owned')).length, wide: k.scrollWidth > k.clientWidth + 1, h: Math.round(k.offsetHeight), cut: c.some(x => x.scrollWidth > x.clientWidth + 1), cols: new Set(c.map(x => Math.round(x.getBoundingClientRect().left))).size, low: [...k.querySelectorAll('button')].some(b => b.offsetHeight < 44), t: k.innerText }; });
+    check(`${id} carte : ${CARDS} œufs, 1 trouvé, rien de coupé`, card.n === CARDS && card.got === 1 && !card.wide && !card.cut && card.cols >= 2 && !card.low && !SECRET.test(card.t), `hauteur ${card.h}, ${card.cols} colonnes`);
     await shot('2-carte'); await flat('carte');
     // Essai rapide
     const real = () => JSON.stringify(REAL.map(t => db.prepare(`SELECT COUNT(*) n FROM ${t} WHERE ${t === 'creature_eggs' || t === 'creatures' ? 'owner_id' : 'user_id'} = ?`).get(uid).n)), before = real(), t0 = Date.now();
@@ -55,7 +56,7 @@ const SECRET = /Kraggo|Thornik|Marsho|Delvo|Sootik|Hushlo|Opal/, REAL = ['invent
     let taps = 0; while (taps < 4 && await p.locator('.fyd-rock').count()) { await step(); taps++; await pause(300); }
     check(`${id} essai : œuf en ${taps} fois au plus 4`, taps >= 1 && !(await p.locator('.fyd-rock').count())); await fits('essai : œuf'); await shot('4-essai-oeuf');
     await step(); await p.waitForSelector('.fyd-busy'); await step(); await p.waitForFunction(() => /silhouette/.test(document.querySelector('.fyd-pic img').src)); await fits('essai : éclos');
-    await step(); await step(); await p.waitForSelector('.fyd-loot'); await pause(400); await fits('essai : butin'); await shot('5-essai-butin');
+    await step(); await p.waitForSelector('.fyd-busy'); await step(); await p.waitForSelector('.fyd-loot'); await pause(400); await fits('essai : butin'); await shot('5-essai-butin');
     check(`${id} essai : moins de 90 s, nom secret, rien de réel`, Date.now() - t0 < 90000 && !SECRET.test(await p.innerText('.fyd-box')) && real() === before, `${Math.round((Date.now() - t0) / 1000)} s`);
     await p.keyboard.press('Escape'); await pause(300);
     // Bestiaire : provenance, puis filtres
@@ -64,7 +65,7 @@ const SECRET = /Kraggo|Thornik|Marsho|Delvo|Sootik|Hushlo|Opal/, REAL = ['invent
     const vis = () => p.locator('.cr-btile:visible').count(), total = await vis();
     await shot('6-bestiaire'); await flat('bestiaire');
     await p.locator('.cr-bfilter > summary').click(); await pause(200);
-    await p.locator('.cr-bf-row select').nth(1).selectOption('peu-commun'); check(`${id} filtre rareté : 6 peu communs`, await vis() === 6, `${await vis()} / ${total}`);
+    await p.locator('.cr-bf-row select').nth(1).selectOption('peu-commun'); check(`${id} filtre rareté : ${UNCOMMON} peu communs`, await vis() === UNCOMMON, `${await vis()} / ${total}`);
     await p.locator('.cr-bf-row select').nth(0).selectOption('air'); check(`${id} filtre type : 1`, await vis() === 1); await p.locator('.cr-bfilter').scrollIntoViewIfNeeded(); await shot('7-filtres'); await flat('filtres');
     const low = await p.evaluate(() => [...document.querySelectorAll('.cr-bfilter select, .cr-bfilter input, .cr-bfilter button')].filter(x => x.offsetHeight && x.offsetHeight < 44).length); check(`${id} filtres : cibles de 44 px`, !low);
     await p.fill('.cr-bf-q', 'zzz'); check(`${id} recherche : rien, champ toujours actif`, await vis() === 0 && await p.evaluate(() => document.activeElement.classList.contains('cr-bf-q')));
@@ -81,7 +82,7 @@ const SECRET = /Kraggo|Thornik|Marsho|Delvo|Sootik|Hushlo|Opal/, REAL = ['invent
     check(`${id} barème lu`, await p.inputValue('#cre-hd-c-rare') === '3000' && await p.inputValue('#cre-hd-g-peu-commun') === '200');
     await ctx.close();
   };
-  const jobs = (process.env.DIG_E2E_ONLY === 'admin' ? [] : [[320, 568, 'fr'], [390, 844, 'nl'], [390, 844, 'es'], [1280, 900, 'en']]).map(a => run(...a).catch(e => check(`parcours ${a.join('-')}`, false, e.message.split('\n').slice(0, 3).join(' '))));
+  const jobs = (process.env.DIG_E2E_ONLY === 'admin' ? [] : [[320, 568, 'fr'], [390, 844, 'nl'], [320, 568, 'es'], [1280, 900, 'en']]).map(a => run(...a).catch(e => check(`parcours ${a.join('-')}`, false, e.message.split('\n').slice(0, 3).join(' '))));
   if (process.env.DIG_E2E_ADMIN) jobs.push(admin(390, 844).then(() => admin(1280, 900)).catch(e => check('admin', false, e.message.split('\n').slice(0, 3).join(' '))));
   await Promise.all(jobs);
   await browser.close(); db.close(); check('aucune erreur de page', !errors.length, errors.join(' ; '));
