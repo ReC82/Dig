@@ -5127,8 +5127,9 @@ button.collection-week-season { font: inherit; font-size: 0.66rem; background: n
 .collection-week-bar:has(> .sb-open) { flex-wrap: nowrap; }
 .sb-open { flex: 0 0 auto; margin-left: auto; min-height: 44px; padding: 6px 12px; font: inherit; font-size: 0.8rem; font-weight: 800; white-space: nowrap;
   color: var(--gold); background: rgba(250, 204, 21, 0.1); border: 1px solid rgba(250, 204, 21, 0.45); border-radius: 12px; cursor: pointer; }
-.sb-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin-bottom: 4px; }
-.sb-back { min-height: 44px; padding: 6px 12px; }
+.sb-head { display: flex; align-items: center; gap: 0 10px; margin-bottom: 6px; }
+.sb-head .collection-week-title { min-width: 0; }
+.sb-back { flex: 0 0 auto; min-height: 44px; padding: 6px 10px; }
 .sb-sub { font-size: 0.76rem; font-weight: 700; margin: 0 0 2px; }
 .souvenir-bonus-list ul { list-style: none; padding-left: 0; }
 .sb-row { display: flex; flex-direction: column; align-items: flex-start; width: 100%; gap: 1px; padding: 5px 2px; min-height: 40px;
