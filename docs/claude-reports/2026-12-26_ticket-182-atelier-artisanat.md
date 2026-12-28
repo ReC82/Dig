@@ -44,7 +44,7 @@ Recharger le jeu → Village → Atelier d'artisanat → lancer des planches ou 
 - **Parcours Chromium** `test/e2e/countdown-reopen-182.e2e.js`, 24/24 : défaut reproduit avec l'ancien fichier, puis corrigé, pour la clé **et** les planches ;
   trois allers-retours, F5, second appareil, retour après la fin (« prêt » tout de suite), double clic (un débit), deux appareils (une récupération).
 - **GitHub Actions** : branche `23119d8` success (https://github.com/ReC82/Dig/actions/runs/52306316417) ; develop `7844f1e` success
-  (https://github.com/ReC82/Dig/actions/runs/52307317339).
+  (https://github.com/ReC82/Dig/actions/runs/52307317339) ; main `7844f1e` success (https://github.com/ReC82/Dig/actions/runs/52307690690).
 - **Non fait** : essai sur téléphone réel ; attente réelle de 5 min (fin simulée en avançant l'heure dans la base de test). L'essai accéléré #219 n'existe pas encore.
 
 ### 5. Déploiement et données des joueurs
@@ -65,6 +65,11 @@ Recharger le jeu → Village → Atelier d'artisanat → lancer des planches ou 
 
 Aucun appel IA. Captures 320 / 390 / PC sans débordement ; aucun élément ajouté à l'écran (U13 et U14 sans objet). Non parfait, déjà connu : le titre
 « Atelier d'artisanat » reste tronqué à 320 et 390 px.
+
+### 8. Nettoyage
+
+`storage-hygiene.js end-ticket 182 --apply` : dossier de session (1,3 Mo) et worktree du ticket (309,8 Mo) supprimés, 0 conservé, 0 échec. Worktree de release
+et copie de la base supprimés avant.
 
 ## Ouverture publique du 26/12/2026 — clés par niveau d'atelier, fonte et clés pour tous (#181 + #182)
 
