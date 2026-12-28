@@ -7,6 +7,7 @@
  *   - `camp_trial` (#214) : construire le camp, une séance, le niveau qui apporte du bois, puis une expédition qui le montre.
  *   - `crops_trial` (#171/#172) : planter, tirer un seau du puits, arroser, récolter.
  *   - `hunt_trial` (#224) : couver l'œuf de Glace, éclosion, puis expéditions en Lisière d'un carnivore généraliste (viande sauvage, cuir).
+ *   - `hidden_trial` (#225) : miner des blocs ordinaires jusqu'à l'œuf caché (vrai barème, garantie comprise), l'éclosion, puis la chasse d'un carnivore peu commun.
  *   - `adventure_trial` (#188) : partir à l'aventure, découvrir un lieu, y faire une expédition, puis fabriquer un catalyseur avec ses ressources.
  * Moteurs partagés : creatureExplore.trialTrip (tirage d'une sortie), leather.sourceOf, training.preview / sourceOf, crops.yieldOf / watered,
  * villageGrid.cropState / wellState. Digling prêté : Mousselin, jamais une créature du joueur (#224 : le Digling de Glace, en silhouette tant que
@@ -19,6 +20,7 @@ const leather   = require('./leather');
 const training  = require('./training');
 const crops     = require('./crops');
 const forage    = require('./creatureForage');
+const hiddenEggs = require('./hiddenEggs225');
 const explore   = require('./creatureExplore');
 const creatures = require('./creatures');
 const alchemy   = require('./alchemy');
@@ -153,28 +155,44 @@ function cropsView(userId) {
 // ── Carnivore généraliste (#224) : l'œuf de Glace, puis la chasse en Lisière ──
 const HUNTER = 'sleeto', HUNT_ZONE = 'lisiere';
 /** Incubation réelle de l'espèce : durée et charbon de la fiche. */
-function brood() {
-  const p = creatures.speciesIncubation(HUNTER), item = creatures.settings().incubation.fuelItem;
+function brood(id = HUNTER) {
+  const p = creatures.speciesIncubation(id), item = creatures.settings().incubation.fuelItem;
   return { sec: p.durationHours * 3600, recipe: { materials: { [item]: Math.ceil(p.durationHours * p.fuelPerHour) } } };
 }
-const hunt = Quick.create({
-  key: 'hunt_trial',
-  fresh: () => ({ stock: kit(brood().recipe), job: null, hatched: false, trip: null, trips: 0, bag: {} }),
+/** Œuf → éclosion → chasse, pour l'espèce `id`. `found` : l'essai commence avant l'œuf (#225). */
+const nest = (key, id, { found = true, actions = {} } = {}) => Quick.create({
+  key,
+  fresh: () => ({ stock: kit(brood(id).recipe), job: null, ...(found ? {} : { found: false, blocks: 0, pity: {} }), hatched: false, trip: null, trips: 0, bag: {} }),
   actions: {
-    incubate(s, now) { free(s); must(!s.hatched); const b = brood(); pay(s, b.recipe); begin(s, 'egg', b.sec, now); },
+    ...actions,
+    incubate(s, now) { free(s); must(!s.hatched && s.found !== false); const b = brood(id); pay(s, b.recipe); begin(s, 'egg', b.sec, now); },
     hatch(s, now) { finish(s, 'egg', now); s.hatched = true; },
     // Vrai tirage à chaque sortie, jamais forcé : on repart autant de fois qu'on veut
-    depart(s, now) { free(s); must(s.hatched); leave(s, now, [], {}, HUNTER, HUNT_ZONE); },
+    depart(s, now) { free(s); must(s.hatched); leave(s, now, [], {}, id, HUNT_ZONE); },
     claim(s, now) { const j = comeBack(s, now); s.trips++; for (const [k, q] of Object.entries(j.loot)) s.bag[k] = (s.bag[k] ?? 0) + q; },
   },
 });
-function huntView(userId) {
-  const s = hunt.read(userId), b = brood(), sp = creatures.speciesView(HUNTER, false), prey = explore.trialFinds(HUNTER, HUNT_ZONE), type = creatures.types().find(t => t.id === sp.typeId);
-  return { ...base(hunt, userId, s), step: s.job ? s.job.kind : s.trip ? 'done' : s.hatched ? 'hatched' : 'start',
+function nestView(trial, id, userId) {
+  const s = trial.read(userId), b = brood(id), sp = creatures.speciesView(id, false), prey = explore.trialFinds(id, HUNT_ZONE), type = creatures.types().find(t => t.id === sp.typeId);
+  return { ...base(trial, userId, s), step: s.job ? s.job.kind : s.trip ? 'done' : s.hatched ? 'hatched' : s.found === false ? 'mine' : 'start',
     hatched: s.hatched, trip: s.trip, trips: s.trips, bag: s.bag, prey, eggImage: sp.eggImage, silhouette: creatures.silhouetteUrl(sp.image), type: type && { icon: type.icon, names: type.names }, diet: sp.diet,
     steps: { start: stepView(b.recipe, b.sec), hatched: stepView({}, tripSec()) },
     items: itemsOf(explore.WOOD.id, prey, Object.keys(s.bag)) };
 }
+const hunt = nest('hunt_trial', HUNTER);
+const huntView = userId => nestView(hunt, HUNTER, userId);
+
+// ── Œufs cachés (#225) : miner par lots de blocs, avec la vraie chance et la vraie garantie ──
+const SEEKER = 'delvo', DIG = 50;
+const hiddenCfg = () => creatures.settings().hidden, seekTier = () => creatures.speciesView(SEEKER, false).rarity;
+const seek = nest('hidden_trial', SEEKER, { found: false, actions: {
+  search(s) {
+    free(s); must(!s.found);
+    const r = hiddenEggs.roll(hiddenCfg(), { [seekTier()]: [SEEKER] }, s.pity, DIG);
+    s.pity = r.pity; s.blocks += r.at ?? DIG; s.found = !!r.edition;
+  },
+} });
+const hiddenView = userId => { const s = seek.read(userId), c = hiddenCfg()[seekTier()]; return { ...nestView(seek, SEEKER, userId), found: s.found, blocks: s.blocks, dig: DIG, chancePct: c.chancePerMillion / 10_000, guarantee: c.guaranteeBlocks }; };
 
 // ── Aventure, lieu découvert, alchimie (#188) ──
 /** Un seul lieu mystère est montré par l'essai : celui dont la récolte suffit à la première recette naturelle. */
@@ -201,7 +219,8 @@ function adventureView(userId) {
 
 // ── Accès, ouverture, routes ──
 const TRIALS = { satchel: { trial: satchel, view: satchelView }, camp: { trial: camp, view: campView }, crops: { trial: field, view: cropsView }, hunt: { trial: hunt, view: huntView, opening: {
-  id: 'issue224-hunt-free-test-2026-12-28', note: 'GO écrit du propriétaire du 28/12/2026 (#224) : recette accélérée publique isolée du carnivore de Glace (incubation, éclosion, chasse en Lisière), TEST gratuit pour tous les inscrits' } }, adventure: { trial: adventure, view: adventureView, opening: {
+  id: 'issue224-hunt-free-test-2026-12-28', note: 'GO écrit du propriétaire du 28/12/2026 (#224) : recette accélérée publique isolée du carnivore de Glace (incubation, éclosion, chasse en Lisière), TEST gratuit pour tous les inscrits' } }, hidden: { trial: seek, view: hiddenView, opening: {
+  id: 'issue225-hidden-free-test-2026-12-28', note: 'Ticket #225 du propriétaire (28/12/2026) : acquisition, incubation et chasse testables en 1 à 3 minutes dans le bac à sable public isolé, TEST gratuit pour tous les inscrits' } }, adventure: { trial: adventure, view: adventureView, opening: {
   id: 'issue188-adventure-quick-trial-2026-12-28', note: 'Règle permanente du propriétaire du 28/12/2026 (#219) et GO du 27/12/2026 (#188) : essai rapide isolé des aventures, TEST gratuit pour tous les inscrits' } } };
 /** Essais ouverts à ce compte, pour les entrées du village ; null = aucun. */
 function summary(userId) {

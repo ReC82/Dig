@@ -13,6 +13,11 @@ const DigCreatures = (() => {
   const TXT = {
     fr: {
       // #206 — œufs de progression
+      hd_title: '🥚 Œufs cachés', hd_line: 'Un bloc ordinaire cassé à la main peut en cacher un, dès {d} m.', hd_done: 'Tu as trouvé tous les œufs cachés. Bravo !', hd_from: 'dès {d} m', hd_got: 'trouvé',
+      hd_help: 'Un seul tirage par bloc. {odds} Chaque œuf se trouve une fois par compte, et d\'autres viendront. Les blocs légendaires et le diamant ont leur propre tirage : la collection fossile. Ni l\'Auto-Dig, ni les bombes, ni les runes, ni la Rage ne comptent.',
+      hd_odds: '{r} : 1 chance sur {k}, au plus tard après {g} blocs.', o_hidden: 'Cachés', src_hidden: '⛏️ Caché sous un bloc ordinaire cassé à la main dès {d} m · 1 par compte',
+      found_toast_hidden: 'Tu as trouvé un œuf caché ! 🥚', disc_title_hidden: 'Œuf caché découvert !', disc_story_hidden: 'Il dormait sous un bloc tout à fait ordinaire. Fais-le éclore pour découvrir le {DIGLING} qui s\'y cache.',
+      bf_btn: 'Rechercher et filtrer', bf_search: 'Nom du {DIGLING}', bf_type: 'Type', bf_rar: 'Rareté', bf_diet: 'Régime', bf_all: 'Tous', bf_none: 'Aucun {DIGLING} ne correspond.', bf_secret: 'Le nom et le régime n\'apparaissent qu\'après l\'éclosion.', bf_reset: 'Tout afficher',
       egg_progress: 'Œuf de progression', disc_title_progress: 'Œuf de progression découvert !', disc_title_group: '{n} œufs de progression découverts !',
       disc_story_progress: 'Tu as atteint {d} m : cet œuf est pour toi.', disc_story_progress_first: 'Tu as atteint {d} m : cet œuf est pour toi. Fais-le éclore et ton {DIGLING} explorera pour rapporter des ressources à ton village.',
       disc_story_group: 'Tu as atteint ces profondeurs : ces œufs sont pour toi. Fais-les éclore et tes {DIGLINGS} exploreront pour ton village.', found_toast_progress: 'Œuf de progression découvert à {d} m ! 🥚', found_toast_group: '{n} œufs de progression t\'attendent ! 🥚',
@@ -112,6 +117,11 @@ const DigCreatures = (() => {
       e_daily_limit: 'Plus d\'expédition aujourd\'hui : reviens demain.', e_givre_off: 'Les expéditions hivernales sont en pause.',
     },
     en: {
+      hd_title: '🥚 Hidden eggs', hd_line: 'An ordinary block broken by hand may hide one, from {d} m.', hd_done: 'You found every hidden egg. Well done!', hd_from: 'from {d} m', hd_got: 'found',
+      hd_help: 'One draw per block. {odds} Each egg can be found once per account, and more will come. Legendary blocks and diamond have their own draw: the fossil collection. Auto-Dig, bombs, runes and Rage never count.',
+      hd_odds: '{r}: 1 chance in {k}, after {g} blocks at the latest.', o_hidden: 'Hidden', src_hidden: '⛏️ Hidden under an ordinary block broken by hand from {d} m · 1 per account',
+      found_toast_hidden: 'You found a hidden egg! 🥚', disc_title_hidden: 'Hidden egg discovered!', disc_story_hidden: 'It was sleeping under a perfectly ordinary block. Hatch it to discover the {DIGLING} inside.',
+      bf_btn: 'Search and filter', bf_search: '{DIGLING} name', bf_type: 'Type', bf_rar: 'Rarity', bf_diet: 'Diet', bf_all: 'All', bf_none: 'No {DIGLING} matches.', bf_secret: 'Name and diet only appear after hatching.', bf_reset: 'Show all',
       egg_progress: 'Progress egg', disc_title_progress: 'Progress egg discovered!', disc_title_group: '{n} progress eggs discovered!',
       disc_story_progress: 'You reached {d} m: this egg is yours.', disc_story_progress_first: 'You reached {d} m: this egg is yours. Hatch it and your {DIGLING} will explore and bring back resources for your village.',
       disc_story_group: 'You reached these depths: these eggs are yours. Hatch them and your {DIGLINGS} will explore for your village.', found_toast_progress: 'Progress egg discovered at {d} m! 🥚', found_toast_group: '{n} progress eggs are waiting for you! 🥚',
@@ -208,6 +218,11 @@ const DigCreatures = (() => {
       e_daily_limit: 'No more expeditions today: come back tomorrow.', e_givre_off: 'Winter expeditions are paused.',
     },
     nl: {
+      hd_title: '🥚 Verborgen eieren', hd_line: 'Een gewoon blok dat je met de hand breekt, kan er een verbergen, vanaf {d} m.', hd_done: 'Je hebt alle verborgen eieren gevonden. Bravo!', hd_from: 'vanaf {d} m', hd_got: 'gevonden',
+      hd_help: 'Eén trekking per blok. {odds} Elk ei is één keer per account te vinden, en er komen er meer. Legendarische blokken en diamant hebben hun eigen trekking: de fossielencollectie. Auto-Dig, bommen, runen en Woede tellen nooit mee.',
+      hd_odds: '{r}: 1 kans op {k}, uiterlijk na {g} blokken.', o_hidden: 'Verborgen', src_hidden: '⛏️ Verborgen onder een gewoon blok dat je met de hand breekt vanaf {d} m · 1 per account',
+      found_toast_hidden: 'Je hebt een verborgen ei gevonden! 🥚', disc_title_hidden: 'Verborgen ei ontdekt!', disc_story_hidden: 'Het sliep onder een doodgewoon blok. Broed het uit en ontdek welke {DIGLING} erin zit.',
+      bf_btn: 'Zoeken en filteren', bf_search: 'Naam van de {DIGLING}', bf_type: 'Type', bf_rar: 'Zeldzaamheid', bf_diet: 'Dieet', bf_all: 'Alle', bf_none: 'Geen enkele {DIGLING} past hierbij.', bf_secret: 'Naam en dieet verschijnen pas na het uitkomen.', bf_reset: 'Alles tonen',
       egg_progress: 'Voortgangsei', disc_title_progress: 'Voortgangsei ontdekt!', disc_title_group: '{n} voortgangseieren ontdekt!',
       disc_story_progress: 'Je hebt {d} m bereikt: dit ei is voor jou.', disc_story_progress_first: 'Je hebt {d} m bereikt: dit ei is voor jou. Broed het uit en je {DIGLING} gaat op verkenning en brengt grondstoffen mee voor je dorp.',
       disc_story_group: 'Je hebt deze dieptes bereikt: deze eieren zijn voor jou. Broed ze uit en je {DIGLINGS} gaan op verkenning voor je dorp.', found_toast_progress: 'Voortgangsei ontdekt op {d} m! 🥚', found_toast_group: 'Er wachten {n} voortgangseieren op je! 🥚',
@@ -304,6 +319,11 @@ const DigCreatures = (() => {
       e_daily_limit: 'Vandaag geen expeditie meer: kom morgen terug.', e_givre_off: 'De winterexpedities zijn gepauzeerd.',
     },
     es: {
+      hd_title: '🥚 Huevos ocultos', hd_line: 'Un bloque normal roto a mano puede esconder uno, desde {d} m.', hd_done: 'Has encontrado todos los huevos ocultos. ¡Bravo!', hd_from: 'desde {d} m', hd_got: 'encontrado',
+      hd_help: 'Un solo sorteo por bloque. {odds} Cada huevo se encuentra una vez por cuenta, y llegarán más. Los bloques legendarios y el diamante tienen su propio sorteo: la colección fósil. Ni el Auto-Dig, ni las bombas, ni las runas, ni la Furia cuentan.',
+      hd_odds: '{r}: 1 posibilidad entre {k}, como muy tarde tras {g} bloques.', o_hidden: 'Ocultos', src_hidden: '⛏️ Oculto bajo un bloque normal roto a mano desde {d} m · 1 por cuenta',
+      found_toast_hidden: '¡Has encontrado un huevo oculto! 🥚', disc_title_hidden: '¡Huevo oculto descubierto!', disc_story_hidden: 'Dormía bajo un bloque de lo más normal. Haz que nazca para descubrir el {DIGLING} que esconde.',
+      bf_btn: 'Buscar y filtrar', bf_search: 'Nombre del {DIGLING}', bf_type: 'Tipo', bf_rar: 'Rareza', bf_diet: 'Dieta', bf_all: 'Todos', bf_none: 'Ningún {DIGLING} coincide.', bf_secret: 'El nombre y la dieta solo aparecen tras la eclosión.', bf_reset: 'Mostrar todo',
       egg_progress: 'Huevo de progresión', disc_title_progress: '¡Huevo de progresión descubierto!', disc_title_group: '¡{n} huevos de progresión descubiertos!',
       disc_story_progress: 'Has llegado a {d} m: este huevo es para ti.', disc_story_progress_first: 'Has llegado a {d} m: este huevo es para ti. Hazlo eclosionar y tu {DIGLING} explorará y traerá recursos para tu aldea.',
       disc_story_group: 'Has alcanzado estas profundidades: estos huevos son para ti. Hazlos eclosionar y tus {DIGLINGS} explorarán para tu aldea.', found_toast_progress: '¡Huevo de progresión descubierto a {d} m! 🥚', found_toast_group: '¡Te esperan {n} huevos de progresión! 🥚',
@@ -549,7 +569,7 @@ const DigCreatures = (() => {
     t.appendChild(el('strong', null, _eggName(e)));
     t.appendChild(el('span', 'cr-serial', e.test ? tr('i_test') : e.synthetic ? tr('serial_test', { n: e.serial }) : _serial(e.serial, e.edition)));
     t.appendChild(el('span', 'cr-sub muted', `${loc(e.edition.names)} · ${tr('found', { d: day(e.foundAt) })}`));
-    if (e.channel === 'progress' && e.edition.type) t.appendChild(_typeChip(e.edition.type, e.edition.rarity));   // #206 : famille, type et rareté
+    if ((e.channel === 'progress' || e.channel === 'hidden') && e.edition.type) t.appendChild(_typeChip(e.edition.type, e.edition.rarity));   // #206 : famille, type et rareté
     head.appendChild(t);
     card.appendChild(head);
     if (e.holiday) { card.classList.add('is-xmas'); if (data.holiday) card.appendChild(el('p', 'cr-line cr-xmas-gift', tr('xmas_gift', { a: _hd(data.holiday.startsAt), b: _hd(data.holiday.endsAt, true) }))); }
@@ -625,6 +645,7 @@ const DigCreatures = (() => {
     const st = data.starter;
     const pg = _progressCard(); if (pg) box.appendChild(pg);   // #206
     if (stLive) box.appendChild(_starterCard(st));
+    const hd = _hiddenCard(); if (hd) box.appendChild(hd);   // #225
     const dsc = data.discovery;
     if (dsc && dsc.live && Array.isArray(dsc.pool) && dsc.pool.length > 1) box.appendChild(_fossilCard(dsc));   // #177 : collection multi-types
     else if (dsc && dsc.live && dsc.materialId && dsc.edition) {   // règle de la chasse (#153) : palier, matériau(x), œufs restants
@@ -698,8 +719,37 @@ const DigCreatures = (() => {
     return card;
   }
 
+  /**
+   * #225 — carte compacte des œufs cachés : une puce par œuf (type, rareté par la couleur du contour, trouvé ou profondeur), règle derrière ⓘ, essai
+   * rapide. Jamais le nom ni l'image du {DIGLING}.
+   */
+  function _hiddenCard() {
+    const h = data && data.hidden;
+    if (!h) return null;
+    const card = el('article', 'cr-fossil-card cr-hidden-card'), head = el('div', 'cr-pg-head');
+    head.append(el('strong', 'cr-fossil-title', tr('hd_title')), el('span', 'cr-pg-count', tr('pg_count', { o: num(h.owned), t: num(h.list.length) })));
+    card.append(head, el('p', 'cr-fossil-line', h.owned >= h.list.length ? tr('hd_done') : tr('hd_line', { d: num(h.minDepth) })));
+    for (const o of h.odds) {
+      const row = el('div', 'cr-hd-row'), chips = el('div', 'cr-fossil-types');
+      for (const x of h.list.filter(x => x.rarity === o.rarity)) {
+        const c = el('span', `cr-fossil-chip is-${x.owned ? 'owned' : 'open'}`, `${x.type ? x.type.icon || '' : '🥚'} ${x.type ? loc(x.type.names) : ''} · ${x.owned ? `✓ ${tr('hd_got')}` : tr('hd_from', { d: num(x.minDepth) })}`);
+        if (x.type && x.type.color) c.style.setProperty('--cr-type', x.type.color);
+        chips.appendChild(c);
+      }
+      row.append(el('span', `cr-hd-rar rar-${o.rarity}`, _rar(o.rarity)), chips);
+      card.appendChild(row);
+    }
+    if (h.trial && typeof DigActivityTrials !== 'undefined') {
+      const b = el('button', 'cr-pg-link cr-hd-trial', DigActivityTrials.tr('try_hidden')); b.type = 'button'; b.addEventListener('click', () => DigActivityTrials.open('hidden'));
+      card.appendChild(b);
+    }
+    const odds = h.odds.filter(o => o.chancePct > 0).map(o => tr('hd_odds', { r: _rar(o.rarity), k: num(Math.max(1, Math.round(100 / o.chancePct))), g: num(o.guarantee) })).join(' ');
+    card.appendChild(_fold(tr('pg_help_btn'), tr('hd_help', { odds }), 'cr-fossil-help'));
+    return card;
+  }
+
   /** #206 — filtre par provenance (Mes Diglings et Bestiaire) ; rien si une seule famille est présente. */
-  const ORIGINS = ['progress', 'fossil', 'cave', 'event', 'other'];
+  const ORIGINS = ['progress', 'hidden', 'fossil', 'cave', 'event', 'other'];
   let _origin = null;   // null = tous
   function _originNav(list, of) {
     const present = ORIGINS.filter(o => list.some(x => of(x) === o));
@@ -1376,6 +1426,7 @@ const DigCreatures = (() => {
     if (x.kind === 'referral') return tr('src_referral', { n: num(x.referees), d: num(x.depth) });
     if (x.kind === 'starter') return tr('src_starter');
     if (x.kind === 'progress') return tr('src_progress', { d: num(x.depth) });   // #206
+    if (x.kind === 'hidden') return tr('src_hidden', { d: num(x.minDepth) });   // #225
     if (x.kind === 'cave') return tr('src_cave', { n: num(x.level) });   // #184
     if (x.kind === 'holiday') return tr(x.live ? 'src_holiday' : 'src_holiday_past', { a: _hd(x.startsAt), b: _hd(x.endsAt, true) });   // #168
     return '';
@@ -1389,6 +1440,51 @@ const DigCreatures = (() => {
     else a.textContent = sp.discovered ? (sp.icon || '🦎') : '❔';
     return a;
   }
+  /**
+   * #225 — recherche et filtres du bestiaire (type, rareté, régime), repliés par défaut. Ils masquent les tuiles sur place : le champ garde le focus.
+   * Une espèce non découverte n'a ni nom ni régime : ces deux critères ne la montrent jamais.
+   */
+  const _bf = { open: false, q: '', type: '', rarity: '', diet: '' };
+  const _norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  function _bestiaryFilter(list, tiles, none) {
+    const box = el('details', 'cr-fold cr-bfilter'), body = el('div', 'cr-bf-body'), RANK = ['commun', 'peu-commun', 'rare', 'epique', 'legendaire'];
+    box.open = _bf.open || !!(_bf.q || _bf.type || _bf.rarity || _bf.diet);
+    box.addEventListener('toggle', () => { _bf.open = box.open; });
+    box.append(el('summary', null, `🔎 ${tr('bf_btn')}`), body);
+    const uniq = pick => [...new Map(list.map(pick).filter(Boolean).map(x => [x[0], x])).values()];
+    const opts = {
+      type: uniq(x => x.type && [x.type.id, `${x.type.icon || ''} ${loc(x.type.names)}`.trim()]),
+      rarity: uniq(x => x.rarity && [x.rarity, _rar(x.rarity)]).sort((a, b) => RANK.indexOf(a[0]) - RANK.indexOf(b[0])),
+      diet: uniq(x => x.diet && [x.diet.detail || x.diet.id, `${x.diet.icon || ''} ${loc(x.diet.names)}`.trim()]),
+    };
+    const q = el('input', 'cr-bf-q'); q.type = 'search'; q.value = _bf.q; q.placeholder = tr('bf_search'); q.setAttribute('aria-label', tr('bf_search')); q.maxLength = 30; q.autocomplete = 'off';
+    q.addEventListener('input', () => { _bf.q = q.value; apply(); });
+    body.appendChild(q);
+    const row = el('div', 'cr-bf-row'), sels = {};
+    for (const [k, label] of [['type', 'bf_type'], ['rarity', 'bf_rar'], ['diet', 'bf_diet']]) {
+      const l = el('label', 'cr-bf-l', tr(label)), sel = sels[k] = el('select');
+      if (!opts[k].some(o => o[0] === _bf[k])) _bf[k] = '';
+      for (const [v, t] of [['', tr('bf_all')], ...opts[k]]) { const o = el('option', null, t); o.value = v; sel.appendChild(o); }
+      sel.value = _bf[k]; sel.disabled = !opts[k].length;
+      sel.addEventListener('change', () => { _bf[k] = sel.value; apply(); });
+      l.appendChild(sel); row.appendChild(l);
+    }
+    const reset = el('button', 'cr-pg-link', tr('bf_reset')); reset.type = 'button';
+    reset.addEventListener('click', () => { Object.assign(_bf, { q: '', type: '', rarity: '', diet: '' }); q.value = ''; for (const x of Object.values(sels)) x.value = ''; apply(); });
+    const secret = el('p', 'mon-note muted', tr('bf_secret'));
+    body.append(row, secret, reset);
+    function apply() {
+      const want = _norm(_bf.q).trim(); let n = 0;
+      list.forEach((x, i) => {
+        const ok = (!want || (x.discovered && _norm(loc(x.names)).includes(want))) && (!_bf.type || (x.type && x.type.id === _bf.type)) && (!_bf.rarity || x.rarity === _bf.rarity)
+          && (!_bf.diet || (x.diet && (x.diet.detail || x.diet.id) === _bf.diet));
+        tiles[i].hidden = !ok; if (ok) n++;
+      });
+      none.hidden = n > 0; secret.hidden = !(want || _bf.diet); reset.hidden = !(want || _bf.type || _bf.rarity || _bf.diet);
+    }
+    apply();
+    return box;
+  }
   function _bestiaryGrid(b) {
     const wrap = el('div', 'cr-bwrap');
     // #163 (recette du 24/12) : espèces publiques découvertes ≠ créatures possédées (une créature de recette n'y entre pas)
@@ -1396,13 +1492,15 @@ const DigCreatures = (() => {
     if ((data.creatures || []).some(c => c.test || c.synthetic)) wrap.appendChild(el('p', 'cr-bnote', tr('b_test_note')));
     const nav = _originNav(b.species, x => x.origin); if (nav) wrap.appendChild(nav);
     if (_origin === 'progress') { const pg = _progressCard({ link: true }); if (pg) wrap.appendChild(pg); }
+    if (_origin === 'hidden') { const hd = _hiddenCard(); if (hd) wrap.appendChild(hd); }   // #225
     const box = el('div', 'cr-bgrid');
     wrap.appendChild(box);
     if (!b.species.length) { box.appendChild(el('p', 'mon-note muted', tr('b_empty'))); return wrap; }
     // #206 : la famille Progression suit l'ordre des paliers
     const depthOf = sp => ((sp.sources || []).find(x => x.kind === 'progress') || {}).depth || 0;
     const shown = _origin ? b.species.filter(x => x.origin === _origin) : b.species;
-    for (const sp of _origin === 'progress' ? [...shown].sort((x, y) => depthOf(x) - depthOf(y)) : shown) {
+    const ordered = _origin === 'progress' ? [...shown].sort((x, y) => depthOf(x) - depthOf(y)) : shown, tiles = [];
+    for (const sp of ordered) {
       const tile = el('button', `cr-btile rar-${sp.rarity || 'commun'}${sp.discovered ? ' is-found' : ''}`);
       tile.type = 'button';
       tile.appendChild(_bArt(sp));
@@ -1411,8 +1509,10 @@ const DigCreatures = (() => {
       if (sp.eggsHeld) tile.appendChild(el('span', 'cr-bbadge', '🥚'));
       tile.setAttribute('aria-label', `${sp.discovered ? loc(sp.names) : tr('b_unknown')} · ${sp.type ? loc(sp.type.names) : ''} · ${_rar(sp.rarity)}`);
       tile.addEventListener('click', () => { bDetail = sp.key; _redraw(); });
-      box.appendChild(tile);
+      box.appendChild(tile); tiles.push(tile);
     }
+    const none = el('p', 'mon-note muted', tr('bf_none')); none.setAttribute('role', 'status'); none.hidden = true;
+    wrap.insertBefore(_bestiaryFilter(ordered, tiles, none), box); wrap.appendChild(none);   // #225
     return wrap;
   }
   function _bestiaryDetail(sp) {
@@ -1955,10 +2055,10 @@ const DigCreatures = (() => {
   /** Fiche de la fenêtre de découverte (main.js → _openItemSheet) : l'espèce reste secrète jusqu'à l'éclosion. */
   function discoverySheet(e) {
     // #157 : cadeau de parrainage et œuf expérimental ont leur propre texte (pas « détaché de la roche »)
-    const ch = e.channel === 'cave' ? 'cave' : e.test ? 'test' : e.holiday ? 'xmas' : e.channel === 'referral' ? 'ref' : e.channel === 'starter' ? 'starter' : e.channel === 'progress' ? 'progress' : null;
+    const ch = e.channel === 'cave' ? 'cave' : e.test ? 'test' : e.holiday ? 'xmas' : e.channel === 'referral' ? 'ref' : e.channel === 'starter' ? 'starter' : e.channel === 'progress' ? 'progress' : e.channel === 'hidden' ? 'hidden' : null;
     if (ch === 'progress') return _progressSheet([e]);
     return { festive: !!e.holiday, kicker: e.holiday ? tr('disc_kicker_xmas') : null, found: true, image: e.eggImage || null, icon: '🥚', title: tr(ch ? `disc_title_${ch}` : 'disc_title'), rarity: null,
-      context: e.test ? tr('i_test') : `${loc(e.edition && e.edition.names)} · ${_serial(e.serial, e.edition)}`,
+      context: e.test ? tr('i_test') : ch === 'hidden' && e.edition.type ? `${e.edition.type.icon || ''} ${loc(e.edition.type.names)} · ${_rar(e.edition.rarity)}` : `${loc(e.edition && e.edition.names)} · ${_serial(e.serial, e.edition)}`,
       foundText: tr('found', { d: day(e.foundAt) }),
       // #177 : œuf d'une édition fossile d'un autre type que l'ambre de Lithor → récit générique avec le TYPE (jamais l'espèce)
       story: !ch && e.edition && e.edition.type && e.edition.id !== 'fondatrice' ? tr('disc_story_fossil', { t: loc(e.edition.type.names) }) : tr(ch ? `disc_story_${ch}` : 'disc_story'), extra: [{ note: true, text: tr('disc_note') }] };

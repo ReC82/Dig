@@ -35,7 +35,7 @@ const SIZES = { mini: { px: 256, quality: 76 }, grande: { px: 768, quality: 84 }
 /** Au-delà, le plafond d'une édition est une simple sécurité technique (œuf de départ, Noël) : pas une « édition limitée ». */
 const LIMITED_CAP = 100_000;
 const RARITY_FR = { commun: 'Commun', 'peu-commun': 'Peu commun', rare: 'Rare', epique: 'Épique', legendaire: 'Légendaire' };
-const SOURCE_FR = { fossil: 'Fossile', event: 'Événement', referral: 'Parrainage', starter: 'Premier œuf', progress: 'Progression', test: 'Recette', other: 'Autre', none: 'Sans édition' };
+const SOURCE_FR = { fossil: 'Fossile', event: 'Événement', referral: 'Parrainage', starter: 'Premier œuf', progress: 'Progression', hidden: 'Œuf caché', test: 'Recette', other: 'Autre', none: 'Sans édition' };
 
 // ── Accès ───────────────────────────────────────────────────────────────────────
 
@@ -140,6 +140,7 @@ function _sourceOf(e, pool) {
   if (e.channels.referral.quota > 0) return 'referral';
   if (e.channels.starter.quota > 0) return 'starter';
   if (e.channels.progress.quota > 0) return 'progress';
+  if (e.channels.hidden.quota > 0) return 'hidden';
   return 'other';
 }
 

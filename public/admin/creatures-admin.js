@@ -160,6 +160,7 @@ function _creStarter(d) {
     for (const v of [`${x.depth} m`, x.species, `${x.hours} h`, x.status, x.eggs, x.hatched]) row.appendChild(Object.assign(document.createElement('td'), { textContent: v }));
     pg.appendChild(row);
   }
+  _creHidden(d); _creCoverage();   // #225
   _creResonance(d);
   _creNaming(d.settings.naming);
   const tb = _creEl('cre-types'); tb.textContent = '';
@@ -238,6 +239,48 @@ function creaturesAdminStarterSave() {
 }
 function creaturesAdminProgressSave() {   // #206
   return _creSend('PUT', '/api/admin/creatures/settings', { progress: { enabled: _creEl('cre-pg-on').checked } }, 'Œufs de progression enregistrés.');
+}
+/** #225 — œufs cachés : interrupteur, chance et garantie par rareté. */
+const _CRE_RAR = { commun: 'Commun', 'peu-commun': 'Peu commun', rare: 'Rare', epique: 'Épique', legendaire: 'Légendaire' };
+const _CRE_HD = ['peu-commun', 'rare', 'epique'];
+function _creHidden(d) {
+  const h = d.settings.hidden, tb = _creEl('cre-hd-tiers');
+  _creEl('cre-hd-on').checked = !!h.enabled; tb.textContent = '';
+  for (const t of _CRE_HD) {
+    const row = document.createElement('tr'), cell = (k, max, label) => { const td = document.createElement('td'), i = Object.assign(document.createElement('input'), { type: 'number', min: k === 'g' ? 1 : 0, max, value: k === 'g' ? h[t].guaranteeBlocks : h[t].chancePerMillion, id: `cre-hd-${k}-${t}` }); i.style.width = '8em'; i.setAttribute('aria-label', `${label} — ${_CRE_RAR[t]}`); td.appendChild(i); return td; };
+    row.append(Object.assign(document.createElement('td'), { textContent: _CRE_RAR[t] }), cell('c', 1000000, 'Chance par million'), cell('g', 1000000, 'Garantie')); tb.appendChild(row);
+  }
+  const x = d.hiddenStats || { editions: [] };
+  _creEl('cre-hd-state').textContent = `${h.enabled ? 'ACTIF' : 'OFF'} · joueurs comptés : ${x.players ?? 0} · blocs tirés : ${x.blocks ?? 0} · œufs trouvés : ${x.editions.map(e => `${e.speciesId} ${e.eggs} (${e.depth} m${e.status === 'active' ? '' : `, ${e.status}`})`).join(' · ') || '—'}`;
+}
+function creaturesAdminHiddenSave() {
+  const v = (k, t) => Number(_creEl(`cre-hd-${k}-${t}`).value);
+  return _creSend('PUT', '/api/admin/creatures/settings', { hidden: { enabled: _creEl('cre-hd-on').checked, ...Object.fromEntries(_CRE_HD.map(t => [t, { chancePerMillion: v('c', t), guaranteeBlocks: v('g', t) }])) } }, 'Œufs cachés enregistrés.');
+}
+/** #225 — les 45 cases : espèces, régime, source et disponibilité réelle (lecture seule). */
+const _CRE_COV = { live: '✅ obtenable', event: '🎁 événement ou parrainage', event_past: '⏳ événement terminé', sold_out: '⛔ épuisé', published: '⚪ sans source ouverte', draft: '✏️ en préparation' };
+const _CRE_SRC = { mining: 'fossile', hidden: 'œuf caché', progress: 'palier', cave: 'grotte', starter: 'premier œuf', referral: 'parrainage', holiday: 'événement' };
+function _creCoverage() {
+  const c = _cre?.coverage; if (!c) return;
+  const sel = _creEl('cre-cov-diet'), f = _creEl('cre-cov-filter').value, diets = [...new Set(c.cells.flatMap(x => x.species.map(s => s.diet)).filter(Boolean))].sort();
+  _creOpts(sel, [['', 'Tous'], ...diets.map(x => [x, x])], sel.value);
+  const diet = sel.value, box = _creEl('cre-cov-grid'); box.textContent = '';
+  _creEl('cre-cov-state').textContent = `${c.covered} / ${c.total} combinaisons couvertes par une espèce publiée. ` + c.rarities.map(r => { const l = c.cells.filter(x => x.rarity === r); return `${_CRE_RAR[r]} ${l.filter(x => x.covered).length}/${l.length}`; }).join(' · ');
+  for (const t of c.types) {
+    const cells = c.cells.filter(x => x.typeId === t.id).map(x => ({ ...x, species: x.species.filter(s => !diet || s.diet === diet) }))
+      .filter(x => (f === 'missing' ? !x.covered : f === 'unavailable' ? !x.species.some(s => s.state === 'live') : true) && (!diet || x.species.length));
+    if (!cells.length) continue;
+    const row = document.createElement('section'); row.className = 'cre-cov-type';
+    row.appendChild(Object.assign(document.createElement('h5'), { textContent: `${t.icon || ''} ${t.name}` }));
+    for (const x of cells) {
+      const cell = document.createElement('div'); cell.className = `cre-cov-cell${x.covered ? '' : ' is-missing'}`;
+      cell.appendChild(Object.assign(document.createElement('b'), { textContent: _CRE_RAR[x.rarity] }));
+      if (!x.species.length) cell.appendChild(Object.assign(document.createElement('span'), { textContent: '— à créer' }));
+      for (const s of x.species) cell.appendChild(Object.assign(document.createElement('span'), { textContent: `${s.name} · ${s.diet || 'sans régime'} · ${s.kinds.map(k => _CRE_SRC[k] || k).join(', ') || 'aucune source'}${s.minDepth ? ` ${s.minDepth} m` : ''} · ${_CRE_COV[s.state] || s.state}` }));
+      row.appendChild(cell);
+    }
+    box.appendChild(row);
+  }
 }
 function creaturesAdminCompatSave() {
   const compat = {};
@@ -544,6 +587,8 @@ if (_creEl('cre-card')) {
   // #163 — premier œuf, types, compatibilité, type et bestiaire de l'espèce
   _creEl('cre-st-save').addEventListener('click', creaturesAdminStarterSave);
   _creEl('cre-pg-save').addEventListener('click', creaturesAdminProgressSave);   // #206
+  _creEl('cre-hd-save').addEventListener('click', creaturesAdminHiddenSave);   // #225
+  for (const id of ['cre-cov-filter', 'cre-cov-diet']) _creEl(id).addEventListener('change', _creCoverage);
   _creEl('cre-rz-save').addEventListener('click', creaturesAdminResonanceSave);   // #215
   _creEl('cre-rz-sp').addEventListener('change', _creResonancePreview);
   _creEl('cre-nm-save')?.addEventListener('click', creaturesAdminNamingSave);

@@ -464,3 +464,18 @@ h4.cr-bh { margin: 8px 0 2px; font-size: 0.8rem; text-transform: uppercase; lett
 .cri-slots ~ .cri-scene .cri-dome { width: 132px; height: 124px; }
 .cri-gauges.is-single { grid-template-columns: 1fr; }
 .cri-pet-all { width: 100%; }
+
+/* #225 — œufs cachés (carte) et filtres du bestiaire */
+.cr-hidden-card { border-color: rgba(143, 211, 160, 0.5); }
+.cr-hd-row { display: flex; flex-direction: column; gap: 4px; }
+.cr-hd-rar { font-size: 0.74rem; font-weight: 800; color: #e9e4d6; }
+.cr-hd-rar.rar-peu-commun { color: #9be28a; } .cr-hd-rar.rar-rare { color: #8cc4ff; } .cr-hd-rar.rar-epique { color: #d3a6ff; }
+.cr-hidden-card .cr-pg-link { margin-top: 2px; }
+.cr-bfilter > summary { min-height: 44px; display: flex; align-items: center; }
+.cr-bf-body { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
+.cr-bf-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 6px; }
+.cr-bf-l { display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 0.74rem; font-weight: 700; }
+.cr-bf-l select, .cr-bf-q { width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 6px 8px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.25); background: #1c2230; color: #f3e6cc; font: inherit; font-size: 1rem; }
+.cr-bf-l select { padding: 6px 2px; }
+.cr-bf-l select:focus-visible, .cr-bf-q:focus-visible { outline: 2px solid #ffcf7a; outline-offset: 2px; }
+.cr-btile[hidden], .cr-bf-body [hidden] { display: none; }

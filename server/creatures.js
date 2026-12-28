@@ -38,6 +38,7 @@ const conn = () => db.getDb();
 const KEY = 'creatures';
 const FOSSIL = require('./fossilCollection177');
 const COMMON224 = require('./commonTypes224');   // #224 : trois paliers de plus (Glace, Air, Foudre)
+const HIDDEN = require('./hiddenEggs225');   // #225 : œufs cachés (peu commun, rare, épique)
 const PROGRESS = require('./progressEggs206');   // #206 : œufs garantis par paliers de profondeur
 const CAVES_184 = require('./wildCaveData');   // #184 : espèces et éditions des grottes
 const HOUR = 3_600_000;
@@ -46,7 +47,7 @@ const ID_RE = /^[a-z][a-z0-9_]{1,31}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const LANGS = ['fr', 'en', 'nl', 'es'];
 const N = (fr, en, nl, es) => ({ fr, en, nl, es });
-const CHANNELS = ['mining', 'ranking', 'event', 'vip', 'admin', 'referral', 'starter', 'cave', 'progress'];   // referral : #157 (5 filleuls à 100 m) ; starter : #163 (premier œuf) ; cave : #184 (nid d'une grotte sauvage) ; progress : #206 (palier de profondeur)
+const CHANNELS = ['mining', 'ranking', 'event', 'vip', 'admin', 'referral', 'starter', 'cave', 'progress', 'hidden'];   // referral : #157 (5 filleuls à 100 m) ; starter : #163 (premier œuf) ; cave : #184 (nid d'une grotte sauvage) ; progress : #206 (palier de profondeur)
 const EDITION_STATUSES = ['draft', 'active', 'closed'];
 const EDITION_CATEGORIES = ['ordinary', 'event'];   // #168 : 'event' = édition événementielle (incubateur événementiel obligatoire)
 const RARITIES = ['commun', 'peu-commun', 'rare', 'epique', 'legendaire'];
@@ -128,6 +129,8 @@ const DEFAULT_SETTINGS = {
   // #206 — œufs de progression garantis (6 paliers de profondeur) : interrupteur d'urgence. Palier = `minDepth` de chaque édition,
   // durée = fiche de l'espèce. OFF n'attribue plus rien, ne retire rien ; rouvert, les paliers déjà atteints sont rattrapés.
   progress: { enabled: false },
+  // #225 — œufs cachés (peu commun, rare, épique) : chance par bloc et garantie par rareté
+  hidden: HIDDEN.DEFAULT_HIDDEN,
   // #215 — Résonances (cosmétiques) tirées à l'éclosion : parts par million, somme exacte 1 000 000 (95 / 4 / 0,9 / 0,1 %). Activé une fois
   // par la décision #215 ; OFF = toutes les éclosions suivantes sont Normales, les Résonances obtenues restent.
   resonance: { enabled: false, odds: { ...resonance.DEFAULT_ODDS } },
@@ -341,6 +344,8 @@ const DEFAULT_SPECIES = [
   // #206 — 6 espèces communes des paliers de profondeur : fiches en brouillon jusqu'à la décision #206
   ...PROGRESS.PROGRESS_SPECIES_206,
   ...COMMON224.COMMON_SPECIES_224,
+  // #225 — espèces peu communes, rares et épiques des « Œufs cachés », par lots : brouillon jusqu'à la décision du lot
+  ...HIDDEN.SPECIES_225,
 ];
 
 /**
@@ -379,6 +384,7 @@ const DEFAULT_EDITIONS = [
   ...CAVES_184.EDITIONS,
   ...PROGRESS.PROGRESS_EDITIONS_206,
   ...COMMON224.COMMON_EDITIONS_224,
+  ...HIDDEN.EDITIONS_225,   // #225 : œufs cachés
 ];
 
 const OWNER_DECISIONS = [
@@ -406,6 +412,8 @@ const OWNER_DECISIONS = [
     note: 'Demande du propriétaire du 27/12/2026 (#206) : six œufs communs garantis à 50, 100, 200, 400, 750 et 1 000 m, une fois par compte, rattrapage des paliers déjà atteints ; bêta réelle pour tous' },
   { id: 'issue224-common-types-2026-12-28', kind: 'progress224',
     note: 'GO du propriétaire du 28/12/2026 (#224) : trois derniers types communs garantis à 150 m (Glace, carnivore généraliste), 300 m (Air) et 600 m (Foudre), une fois par compte, rattrapage des paliers déjà atteints ; bêta réelle pour tous' },
+  { id: 'issue225-hidden-eggs-lot1-2026-12-28', kind: 'hidden225', lot: 1,
+    note: 'Demande du propriétaire du 28/12/2026 (#225 et complément du 28/12 17:13) : œufs cachés sous les blocs ordinaires, lot 1 — six espèces peu communes et vraie source d\'Opalisse (Cristal, rare) ; une fois par compte et par espèce, tirage fossile inchangé ; bêta réelle pour tous' },
   { id: 'issue157-public-incubation-2026-12-24', kind: 'publicIncubation157',
     note: 'GO du propriétaire du 24/12/2026 (#157, commentaire 8035051389) : éclosion de recette validée, verrou levé — incubation publique des œufs pour tous les inscrits (paramètres normaux par espèce) ; exploration publique non ouverte' },
   { id: 'issue170-species-diets-2026-12-26', kind: 'diets170',
@@ -713,6 +721,19 @@ function init() {
     );
     CREATE TRIGGER IF NOT EXISTS trg_creature_depth_records_up BEFORE UPDATE ON creature_depth_records WHEN new.depth < old.depth
       BEGIN SELECT RAISE(ABORT, 'Record de profondeur jamais abaissé (#206)'); END;
+    -- #225 : curseur du tirage des œufs cachés (pity = blocs éligibles depuis le dernier œuf de chaque rareté)
+    CREATE TABLE IF NOT EXISTS creature_hidden_cursors (
+      user_id       INTEGER PRIMARY KEY,
+      epoch         INTEGER NOT NULL,
+      last_manual   INTEGER NOT NULL,
+      last_ordinary INTEGER,
+      last_fossil   INTEGER,
+      last_depth    INTEGER NOT NULL DEFAULT 0,
+      season_id     INTEGER,
+      pity          TEXT NOT NULL DEFAULT '{}',
+      blocks        INTEGER NOT NULL DEFAULT 0,
+      updated_at    TEXT NOT NULL DEFAULT (datetime('now'))
+    );
     CREATE TABLE IF NOT EXISTS creature_starter_cursors (
       user_id     INTEGER PRIMARY KEY,
       epoch       INTEGER NOT NULL,
@@ -851,6 +872,11 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
     }
     if (d.kind === 'progress206' || d.kind === 'progress224') {
       try { const r = applyProgress206(d, d.kind === 'progress224' ? { species: COMMON224.COMMON_SPECIES_224, editions: COMMON224.COMMON_EDITIONS_224 } : {}); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
+      catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
+      continue;
+    }
+    if (d.kind === 'hidden225') {
+      try { const r = applyHidden225(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
       catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
       continue;
     }
@@ -1077,6 +1103,44 @@ function publishCaves184({ id, note }) {
     out[cave.editionId] = _edition(cave.editionId).status;
   }
   return out;
+}
+
+/**
+ * #225 — ouvre UN lot d'œufs cachés, une fois : fiche publiée (deux visuels versionnés exigés) puis édition active ; un lot incomplet n'ouvre pas
+ * (retenté au prochain démarrage). Opalisse garde son identité : seuls son texte « créature de recette » et sa visibilité au bestiaire changent, et
+ * seulement s'ils n'ont pas été modifiés au panel. Son édition de recette et ses exemplaires d'essai ne sont pas touchés.
+ */
+function applyHidden225(d) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return null; }
+  return db.runTransaction(() => {
+    if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+    const actor = `décision ${d.id}`, before = settings().hidden, done = { lot: d.lot, editions: {} };
+    for (const eid of HIDDEN.LOTS_225[d.lot]) {
+      const ed = HIDDEN.EDITIONS_225.find(e => e.id === eid);
+      const vis = _fossilVisuals(ed.speciesId);
+      if (vis) _importFoundingVisuals({ id: d.id, speciesId: ed.speciesId, visuals: vis });
+      let sp = _species(ed.speciesId);
+      let republish = false;
+      if (sp.id === 'opalisse') {
+        const def = DEFAULT_SPECIES.find(x => x.id === 'opalisse'), patch = {};
+        if (sp.bestiary === 'hidden') patch.bestiary = 'auto';
+        if (sp.descriptions?.fr === def.descriptions.fr) patch.descriptions = HIDDEN.OPALISSE_TEXT;
+        if (Object.keys(patch).length) { sp = saveSpecies(sp.id, patch, { actor }) ?? _species(sp.id); republish = true; }
+      }
+      sp = _species(ed.speciesId);
+      if (sp.catalogStatus !== 'published' || republish) publishSpecies(sp.id, { go: 'GO', note: d.note }, { actor });
+      if (_edition(eid).status === 'draft') saveEdition(eid, { status: 'active', go: 'GO', note: d.note }, { actor });
+      done.editions[eid] = _edition(eid).status;
+    }
+    const touched = c.prepare("SELECT 1 FROM creature_audit WHERE action = 'settings' AND details LIKE '%\"hidden.%' LIMIT 1").get();
+    if (!touched && !before.enabled) updateSettings({ hidden: { enabled: true }, note: d.note }, { actor });
+    done.enabled = settings().hidden.enabled;
+    _audit('owner_decision', { id: d.id, note: d.note, done }, actor);
+    c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+      .run(d.id, 'creatures_hidden225', JSON.stringify({ hidden: before }), JSON.stringify(done), 'applied');
+    return { id: d.id, done };
+  });
 }
 
 /** #215 — ouvre les Résonances, UNE fois ; un réglage déjà fait au panel est respecté. */
@@ -1491,6 +1555,7 @@ function settings() {
     holiday: { ...DEFAULT_SETTINGS.holiday, ...(d.holiday && typeof d.holiday === 'object' ? d.holiday : {}) },
     anim: { mode: diglingAnim.MODES.includes(d.anim?.mode) ? d.anim.mode : DEFAULT_SETTINGS.anim.mode },
     progress: { enabled: d.progress?.enabled === true },
+    hidden: HIDDEN.normalize(d.hidden),
     resonance: resonance.normalize(d.resonance),
     updatedAt: r?.updated_at ?? null, updatedBy: r?.updated_by ?? null,
   };
@@ -1503,7 +1568,7 @@ function settings() {
 function updateSettings(input = {}, { actor = 'admin' } = {}) {
   const before = settings();
   const next = { drop: { ...before.drop }, incubation: { ...before.incubation }, building: { ...before.building }, test: { ...before.test }, referral: { ...before.referral },
-    starter: { ...before.starter }, compat: { ...before.compat }, naming: _naming(before.naming), holiday: { ...before.holiday }, anim: { ...before.anim }, progress: { ...before.progress }, resonance: { ...before.resonance } };
+    starter: { ...before.starter }, compat: { ...before.compat }, naming: _naming(before.naming), holiday: { ...before.holiday }, anim: { ...before.anim }, progress: { ...before.progress }, hidden: HIDDEN.normalize(before.hidden), resonance: { ...before.resonance } };
   const num = (obj, k, src, min, max, { int = true } = {}) => {
     if (src?.[k] === undefined) return;
     const v = Number(src[k]);
@@ -1577,6 +1642,17 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
   }
   const prg = grp(input.progress, 'Œufs de progression');   // #206
   if (prg?.enabled !== undefined) next.progress.enabled = prg.enabled === true;
+  const hid = grp(input.hidden, 'Œufs cachés');   // #225
+  if (hid) {
+    for (const t of HIDDEN.TIERS) if (hid[t] !== undefined) {
+      const g = grp(hid[t], `Œufs cachés (${t})`);
+      num(next.hidden[t], 'chancePerMillion', g, 0, 1_000_000);
+      num(next.hidden[t], 'guaranteeBlocks', g, 1, 1_000_000);
+    }
+    if (HIDDEN.TIERS.reduce((a, t) => a + next.hidden[t].chancePerMillion, 0) > 1_000_000) throw new CreatureError(400, 'Œufs cachés : 100 % au plus pour les trois raretés réunies.', 'bad_setting');
+    if (hid.enabled !== undefined) next.hidden.enabled = hid.enabled === true;
+    if (next.hidden.enabled && !before.hidden.enabled) next.hidden.epoch = before.hidden.epoch + 1;   // nouveau point de départ : aucun rétro-tirage
+  }
   const rez = grp(input.resonance, 'Résonances');   // #215 : `odds` en pourcentages, les quatre niveaux ensemble
   if (rez?.enabled !== undefined) next.resonance.enabled = rez.enabled === true;
   if (rez?.odds !== undefined) {
@@ -1692,7 +1768,7 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     next.drop.epoch = (Number(before.drop.epoch) || 0) + 1;   // nouvelle activation : curseurs repartent de zéro (aucun rétro-drop)
   }
   const changes = {};
-  for (const g of ['drop', 'incubation', 'building', 'test', 'referral', 'starter', 'compat', 'naming', 'holiday', 'anim', 'progress', 'resonance']) for (const k of Object.keys(next[g])) {
+  for (const g of ['drop', 'incubation', 'building', 'test', 'referral', 'starter', 'compat', 'naming', 'holiday', 'anim', 'progress', 'hidden', 'resonance']) for (const k of Object.keys(next[g])) {
     if (JSON.stringify(next[g][k]) !== JSON.stringify(before[g][k])) changes[`${g}.${k}`] = { from: before[g][k], to: next[g][k] };
   }
   if (Object.keys(changes).length) {
@@ -2275,7 +2351,7 @@ function viewAccess(userId) {
   if (a) return { scope: a.scope, incubation: true };
   const s = settings().drop;
   if ((s.enabled && dropAudience(userId, s)) || _ownsReal(userId)) return { scope: 'real', incubation: false };
-  if ((settings().starter.enabled || settings().progress.enabled) && _registered(userId)) return { scope: 'real', incubation: false };   // #163 : premier œuf + bestiaire
+  if ((settings().starter.enabled || settings().progress.enabled || settings().hidden.enabled) && _registered(userId)) return { scope: 'real', incubation: false };   // #163 : premier œuf + bestiaire
   return null;
 }
 
@@ -2636,10 +2712,111 @@ function progressView(userId) {
   return steps.length ? { steps, owned: steps.filter(x => x.owned).length } : null;
 }
 
+// ── #225 : œufs cachés (peu commun, rare, épique) ────────────────────────────────
+
+const HIDDEN_IDS = HIDDEN.EDITIONS_225.map(e => e.id);
+const _hiddenKey = (editionId, userId) => `hidden:${editionId}:${userId}`;
+/** Éditions ouvertes, espèce publiée et rareté du tirage : [{ ...édition, rarity }]. */
+function _hiddenEditions() {
+  return HIDDEN_IDS.map(_edition).filter(e => e?.status === 'active' && e.channels.hidden.quota > 0)
+    .map(e => ({ ...e, sp: _species(e.speciesId) })).filter(e => e.sp?.catalogStatus === 'published' && e.sp.status === 'active' && HIDDEN.TIERS.includes(e.sp.rarity))
+    .map(({ sp, ...e }) => ({ ...e, rarity: sp.rarity, typeId: sp.typeId ?? null }));
+}
+function _hiddenOwned(userId) {
+  return new Set(conn().prepare("SELECT edition_id FROM creature_eggs WHERE scope = 'real' AND channel = 'hidden' AND original_owner_id = ?").all(userId).map(r => r.edition_id));
+}
+/** Compteurs client (blocs NATURELS finis à la main) : { ordinary, fossil } ; null si la table manque (ancien client). */
+function _handSplit(seasonStats, fossilIds) {
+  const m = seasonStats?.handFinalByType;
+  if (!m || typeof m !== 'object' || Array.isArray(m)) return null;
+  const skip = new Set(fossilIds);
+  let ordinary = 0, fossil = 0;
+  for (const [id, v] of Object.entries(m)) { const n = _count(v) ?? 0; if (skip.has(id)) fossil += n; else ordinary += n; }
+  return { ordinary, fossil };
+}
+
+/**
+ * Après une sauvegarde acceptée : tirage des œufs cachés sur les NOUVEAUX blocs ordinaires finis à la main. Bornes (la plus petite gagne) :
+ * blocs manuels VALIDÉS par le serveur moins les blocs fossiles déclarés (un bloc ne sert jamais aux deux tirages), blocs naturels ordinaires finis à
+ * la main, profondeurs validées au-delà du premier palier. Curseur propre : premier passage = point de départ, aucun rétro-tirage. Si le bloc manuel
+ * n'est pas encore validé, le curseur attend la sauvegarde suivante. Vérification anti-bot en cours : blocs ignorés.
+ * L'appelant ne l'appelle pas quand un autre œuf vient d'être trouvé : ces blocs seront tirés à la sauvegarde suivante.
+ */
+function processHidden(userId, { seasonStats = null, nowMs = Date.now(), rand = Math.random } = {}) {
+  const s = settings().hidden;
+  if (!s.enabled || !_registered(userId)) return null;
+  const all = _hiddenEditions();
+  if (!all.length) return null;
+  return db.runTransaction(() => {
+    const owned = _hiddenOwned(userId), todo = all.filter(e => !owned.has(e.id));
+    if (!todo.length) return null;
+    if (settings().drop.enabled && !dropMaterials()) return null;            // tirage fossile réglé sur TOUS les blocs : jamais deux jets sur le même bloc
+    const fossilIds = dropMaterials({ materialId: settings().drop.materialId || 'diamant', materialRarity: settings().drop.materialRarity || 'legendaire' });
+    const season = _activeSeason(), manual = _manualValidated(userId), depth = _validatedDepth(userId, season), hand = _handSplit(seasonStats, fossilIds);
+    const cur = conn().prepare('SELECT * FROM creature_hidden_cursors WHERE user_id = ?').get(userId);
+    const fresh = !cur || cur.epoch !== s.epoch;
+    const pity = fresh && !cur ? {} : _json(cur.pity, {});
+    const write = (p, blocks) => conn().prepare(`INSERT INTO creature_hidden_cursors (user_id, epoch, last_manual, last_ordinary, last_fossil, last_depth, season_id, pity, blocks) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(user_id) DO UPDATE SET epoch = excluded.epoch, last_manual = excluded.last_manual, last_ordinary = excluded.last_ordinary, last_fossil = excluded.last_fossil,
+        last_depth = excluded.last_depth, season_id = excluded.season_id, pity = excluded.pity, blocks = creature_hidden_cursors.blocks + excluded.blocks, updated_at = datetime('now')`)
+      .run(userId, s.epoch, manual, hand?.ordinary ?? null, hand?.fossil ?? null, depth, season, JSON.stringify(p), blocks);
+    if (fresh) { write(pity, 0); return null; }
+    const same = cur.season_id === season, manualDelta = manual - cur.last_manual;
+    if (same && manualDelta === 0) return null;                              // bloc manuel pas encore validé : reporté
+    const delta = (now, last) => now == null ? 0 : same ? (last != null && now >= last ? now - last : 0) : now;
+    const fossil = delta(hand?.fossil, cur.last_fossil);
+    const minDepth = Math.min(...todo.map(e => e.minDepth)), depthBefore = same ? cur.last_depth : 0;
+    const n = manualDelta > 0 && manualDelta <= MAX_BLOCKS_PER_SAVE
+      ? eligibleBlocks({ manualDelta: manualDelta - fossil, handDelta: delta(hand?.ordinary, cur.last_ordinary), depthBefore, depthNow: depth, minDepth }) : 0;
+    if (n <= 0 || _antibotHold(userId, nowMs)) { write(pity, 0); return null; }
+    const blockDepth = Math.max(minDepth, depth - 1);
+    const pools = Object.fromEntries(HIDDEN.TIERS.map(t => [t, todo.filter(e => e.rarity === t && e.minDepth <= blockDepth)]));
+    const r = HIDDEN.roll(s, pools, pity, n, rand);
+    write(r.pity, r.at ?? n);
+    if (!r.edition) return null;
+    const egg = mintEgg({ scope: 'real', userId, editionId: r.edition.id, channel: 'hidden', mintKey: _hiddenKey(r.edition.id, userId),
+      provenance: { source: 'hidden', rarity: r.tier, depth, minDepth: r.edition.minDepth, blocks: n, pool: pools[r.tier].map(e => e.id), seasonId: season, at: new Date(nowMs).toISOString() } });
+    return egg && !egg.duplicate ? { uuid: egg.uuid, editionId: egg.editionId, serial: egg.serial, cap: null, hidden: true, rarity: r.tier, typeId: r.edition.typeId } : null;
+  });
+}
+
+/** Vue du joueur : œufs à trouver par rareté et type, règles publiques ; jamais le nom du Digling. */
+function hiddenView(userId) {
+  const s = settings().hidden, all = s.enabled ? _hiddenEditions() : [];
+  if (!all.length) return null;
+  const owned = _hiddenOwned(userId), tmap = new Map(types().map(t => [t.id, t]));
+  const list = all.map(e => { const t = tmap.get(e.typeId); return { editionId: e.id, rarity: e.rarity, minDepth: e.minDepth, owned: owned.has(e.id), type: t ? { id: t.id, icon: t.icon, color: t.color, names: t.names } : null }; })
+    .sort((a, b) => HIDDEN.TIERS.indexOf(a.rarity) - HIDDEN.TIERS.indexOf(b.rarity) || a.minDepth - b.minDepth);
+  let trial = false;
+  try { trial = !!require('./activityTrials').summary(userId)?.includes('hidden'); } catch (_) { trial = false; }
+  return { list, trial, owned: list.filter(x => x.owned).length, minDepth: Math.min(...list.map(x => x.minDepth)),
+    odds: HIDDEN.TIERS.filter(t => list.some(x => x.rarity === t)).map(t => ({ rarity: t, chancePct: s[t].chancePerMillion / 10_000, guarantee: s[t].guaranteeBlocks })) };
+}
+
+/**
+ * #225 — couverture type × rareté du catalogue réel, pour le panel : une case par combinaison, espèces avec régime, source et disponibilité.
+ * `state` : live (obtenable) · event (événement ou parrainage) · sold_out · published (sans source ouverte) · draft (en préparation).
+ * Une case n'est couverte que par une espèce publiée ; un exemplaire d'essai ne compte jamais.
+ */
+function coverage() {
+  const st = settings(), eds = editions(), tps = types().filter(t => t.status === 'active');
+  const rows = species().filter(sp => sp.status === 'active').map(sp => {
+    const src = _publicSources(sp.id, st), kinds = [...new Set(src.map(x => x.kind))];
+    const open = src.filter(x => !(x.kind === 'mining' && x.remaining <= 0) && !(x.kind === 'holiday' && !x.live));
+    const special = kinds.length > 0 && kinds.every(k => ['holiday', 'referral'].includes(k));
+    const state = sp.catalogStatus !== 'published' ? 'draft' : !src.length ? 'published' : !open.length ? (special ? 'event_past' : 'sold_out') : special ? 'event' : 'live';
+    return { id: sp.id, name: sp.names?.fr ?? sp.id, typeId: sp.typeId ?? null, rarity: sp.rarity, diet: forage.dietKey(sp), kinds, state,
+      minDepth: Math.min(...eds.filter(e => e.speciesId === sp.id && e.status === 'active').map(e => e.minDepth), Infinity) };
+  }).map(x => ({ ...x, minDepth: Number.isFinite(x.minDepth) ? x.minDepth : null }));
+  const cells = tps.flatMap(t => RARITIES.map(rarity => { const list = rows.filter(x => x.typeId === t.id && x.rarity === rarity); return { typeId: t.id, rarity, species: list, covered: list.some(x => x.state !== 'draft') }; }));
+  return { types: tps.map(t => ({ id: t.id, icon: t.icon, name: t.names?.fr ?? t.id })), rarities: RARITIES, cells, covered: cells.filter(x => x.covered).length, total: cells.length };
+}
+
 /** Famille de provenance d'une édition (filtre de la page Diglings) : 'progress' | 'fossil' | 'cave' | 'event' | 'other'. */
 function originOf(e) {
   if (!e) return 'other';
   if (PROGRESS_IDS.includes(e.id)) return 'progress';
+  if (e.channels.hidden.quota > 0) return 'hidden';   // #225
   if (e.category === 'event') return 'event';
   if (e.channels.cave.quota > 0) return 'cave';   // #184
   return e.channels.mining.quota > 0 ? 'fossil' : 'other';
@@ -3254,6 +3431,7 @@ function _publicSources(spId, st = settings()) {
       out.push({ kind: 'starter', guarantee: st.starter.guaranteeBlocks, editionNames: e.names });
     }
     if (st.progress.enabled && PROGRESS_IDS.includes(e.id)) out.push({ kind: 'progress', depth: e.minDepth, editionNames: e.names });   // #206
+    if (st.hidden.enabled && HIDDEN_IDS.includes(e.id) && e.channels.hidden.quota > 0) out.push({ kind: 'hidden', minDepth: e.minDepth, editionNames: e.names });   // #225
     // #184 : nid d'une grotte (niveau seulement : le nom de la grotte dirait celui de l'espèce)
     const cave = e.channels.cave.quota > 0 && CAVES_184.CAVES.find(x => x.editionId === e.id);
     if (cave && previews.settings('wild_caves').mode === 'public') out.push({ kind: 'cave', level: cave.level, editionNames: e.names });
@@ -3281,7 +3459,7 @@ function bestiary(userId) {
   const everC = new Set(conn().prepare("SELECT DISTINCT species_id FROM creatures WHERE scope = 'real' AND synthetic = 0 AND test = 0 AND (owner_id = ? OR original_owner_id = ?)").all(userId, userId).map(r => r.species_id));
   const eggsHeld = new Map(conn().prepare("SELECT species_id, COUNT(*) n FROM creature_eggs WHERE scope = 'real' AND owner_id = ? AND test = 0 AND status != 'hatched' AND retired_at IS NULL GROUP BY species_id").all(userId).map(r => [r.species_id, r.n]));
   const RANK = Object.fromEntries(RARITIES.map((r, i) => [r, i]));
-  const origin = new Map(editions().map(e => [e.speciesId, originOf(e)]));   // #206 : filtre par provenance
+  const origin = new Map(editions().sort((a, b) => (a.status === 'active') - (b.status === 'active')).map(e => [e.speciesId, originOf(e)]));   // #206 : filtre par provenance ; l'édition ouverte prime (#225 : Opalisse)
   const list = [];
   for (const sp of species()) {
     if (sp.status !== 'active' || sp.catalogStatus !== 'published' || sp.bestiary === 'hidden') continue;
@@ -3348,8 +3526,8 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
   // #177 : éditions du pool fossile → type de l'œuf (jamais l'espèce avant l'éclosion) pour le texte de découverte
   const poolIds = new Set(dropPool(drop));
   const typeOf = new Map(types().map(t => [t.id, { id: t.id, icon: t.icon, color: t.color, names: t.names }]));
-  const ed = id => { if (!eds.has(id)) { const e = _edition(id); const isProg = !!e && PROGRESS_IDS.includes(e.id); const t = e && (isProg || poolIds.has(e.id)) ? typeOf.get(spMap.get(e.speciesId)?.typeId) ?? null : null;
-    eds.set(id, e ? { id: e.id, names: e.names, cap: _openEdition(e.id) ? null : e.cap, origin: originOf(e), ...(t ? { ...(isProg ? { rarity: spMap.get(e.speciesId).rarity, depth: e.minDepth } : { fossil: true }), type: t } : {}) } : { id, names: {}, cap: null }); } return eds.get(id); };
+  const ed = id => { if (!eds.has(id)) { const e = _edition(id); const isProg = !!e && PROGRESS_IDS.includes(e.id), isHid = !!e && HIDDEN_IDS.includes(e.id); const t = e && (isProg || isHid || poolIds.has(e.id)) ? typeOf.get(spMap.get(e.speciesId)?.typeId) ?? null : null;
+    eds.set(id, e ? { id: e.id, names: e.names, cap: _openEdition(e.id) ? null : e.cap, origin: originOf(e), ...(t ? { ...(isProg || isHid ? { rarity: spMap.get(e.speciesId).rarity, depth: e.minDepth } : { fossil: true }), type: t } : {}) } : { id, names: {}, cap: null }); } return eds.get(id); };
   // #184 : œuf ou créature de recette d'une espèce encore en brouillon → visuels du brouillon
   const spView = (id, sc = scope, test = false) => _speciesPublic(spMap.get(id), test && !spMap.get(id)?.published ? 'sandbox' : sc) ?? { id, names: {}, rarity: null, icon: '❔' };
   const animMode = settings().anim.mode;   // #185
@@ -3440,6 +3618,7 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
     // #163 — premier œuf (progression publique, garantie) et bestiaire
     starter: starterProgress(userId),
     progress: progressView(userId),   // #206 : paliers de profondeur
+    hidden: hiddenView(userId),   // #225 : œufs cachés ; null = fermés
     huntTrial: (() => { try { return !!require('./activityTrials').summary(userId)?.includes('hunt'); } catch (_) { return false; } })(),   // #224 : essai rapide du carnivore
     resonance: _resonanceRule(userId),   // #215 : règle publique ; null = tirage fermé
     holiday: holidayView(userId, { nowMs }),   // #168 : cadeau de Noël (fenêtre, reçu)
@@ -3680,7 +3859,9 @@ function adminView() {
   const progressStats = PROGRESS_IDS.map(_edition).filter(Boolean).map(e => ({ id: e.id, depth: e.minDepth, status: e.status, species: _species(e.speciesId)?.names?.fr ?? e.speciesId,
     hours: speciesIncubation(e.speciesId).durationHours, eggs: e.channels.progress.issued,
     hatched: conn().prepare("SELECT COUNT(*) n FROM creature_eggs WHERE scope = 'real' AND edition_id = ? AND status = 'hatched'").get(e.id).n }));
-  return { feature: pv.mode, progressStats, privateIds: pv.privateIds, pilotIds: pv.pilotIds, settings: settings(), editions: editions(), species: species(),
+  const hs = settings().hidden, hiddenStats = { editions: HIDDEN_IDS.map(_edition).filter(Boolean).map(e => ({ id: e.id, depth: e.minDepth, status: e.status, speciesId: e.speciesId, eggs: e.channels.hidden.issued })),
+    ...conn().prepare('SELECT COUNT(*) players, COALESCE(SUM(blocks), 0) blocks FROM creature_hidden_cursors WHERE epoch = ?').get(hs.epoch) };
+  return { feature: pv.mode, progressStats, hiddenStats, coverage: coverage(), privateIds: pv.privateIds, pilotIds: pv.pilotIds, settings: settings(), editions: editions(), species: species(),
     types: types(), incubatorKinds: _incubatorKinds(), starterStats, resonanceStats: _resonanceStats(), bestiaryModes: BESTIARY_MODES,
     ownerTest: ownerTestView(), referralEggs, exploration, holiday: holidayStats(),
     channels: CHANNELS, rarities: RARITIES, audiences: AUDIENCES, dropMaterials: dropMaterials(), stats: stats(), recent, audit, studio, visuals,
@@ -3718,6 +3899,8 @@ module.exports = {
   advanceTogether, applyDurations216, MAX_HOURS, incubatorSlots,   // #216
   // #206 — œufs de progression
   applyProgress206, processProgress, progressGoal, progressView, depthRecord, originOf,
+  // #225 — œufs cachés et couverture du bestiaire
+  applyHidden225, processHidden, hiddenView, coverage,
   // #178 — galerie du propriétaire (lecture seule)
   publicSources: _publicSources,
 };

@@ -61,3 +61,7 @@
 @media (prefers-reduced-motion: reduce) { .fyd-pic.is-new, .fyd-per.fx-gain, .fyd-done, .fyd-block.is-hit .fyd-ico, .fyd-block.is-new .fyd-ico, .fyd-stock b.fx-gain { animation: none; } }
 .fyd-prey { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 4px; }
 .fyd-prey > .fyd-note { width: 100%; }
+
+/* #225 — bloc à miner de l'essai des œufs cachés */
+.fyd-pic .fyd-rock { width: 100%; height: 100%; display: grid; place-items: center; font-size: 2.6rem; }
+.fyd-pic .fyd-rock img { width: 100%; height: 100%; object-fit: contain; }

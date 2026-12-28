@@ -156,6 +156,11 @@ function inventory(conn, { features = require(path.join(ROOT, 'server', 'preview
     let steps = '?';   // paliers ouverts (#206, #224) ; base partielle : inconnu
     try { steps = conn.prepare("SELECT COUNT(*) n FROM creature_edition_channels c JOIN creature_editions e ON e.id = c.edition_id WHERE c.channel = 'progress' AND c.quota > 0 AND e.status = 'active'").get().n; } catch (_) { /* tables absentes */ }
     rows.push(_row('creatures:progress', 'Œufs de progression (#206)', pg.enabled ? 'public' : 'off', [], `${steps} paliers garantis ${pg.enabled ? 'ON' : 'OFF'}, tous les inscrits`));
+    // #225 — œufs cachés : tous les inscrits (blocs ordinaires finis à la main)
+    const hd = _json(conn.prepare('SELECT data FROM creature_settings WHERE id = 1').get()?.data, {}).hidden ?? {};
+    let hidden = '?';
+    try { hidden = conn.prepare("SELECT COUNT(*) n FROM creature_edition_channels c JOIN creature_editions e ON e.id = c.edition_id WHERE c.channel = 'hidden' AND c.quota > 0 AND e.status = 'active'").get().n; } catch (_) { /* tables absentes */ }
+    rows.push(_row('creatures:hidden', 'Œufs cachés (#225)', hd.enabled ? 'public' : 'off', [], `${hidden} éditions, tirage ${hd.enabled ? 'ON' : 'OFF'}, tous les inscrits`));
     // #215 — Résonances : cosmétiques, tirées à l'éclosion pour tous les inscrits
     const rz = _json(conn.prepare('SELECT data FROM creature_settings WHERE id = 1').get()?.data, {}).resonance ?? {};
     rows.push(_row('creatures:resonance', 'Résonances des Diglings (#215)', rz.enabled ? 'public' : 'off', [], `tirage à l'éclosion ${rz.enabled ? 'ON' : 'OFF'}, cosmétique seulement`));

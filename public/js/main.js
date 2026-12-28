@@ -5258,7 +5258,7 @@ async function _pushSave(retry) {
     // Œuf fossilisé (#135) : trouvé par le serveur sur les blocs validés → annonce + inventaire à jour
     if (res.data.creatureFind && typeof DigCreatures !== 'undefined') {
       const cf = res.data.creatureFind;   // #163 : premier œuf (source starter) → message dédié
-      showAchievement(cf.holiday ? '🎄' : '🥚', cf.starter ? DigCreatures.tr('found_toast_starter') : cf.holiday ? DigCreatures.tr('found_toast_xmas') : DigCreatures.tr('found_toast', { n: cf.serial }), 'success', { cat: 'mine', ev: 'egg', key: `creature-find:${cf.uuid}` });
+      showAchievement(cf.holiday ? '🎄' : '🥚', cf.starter ? DigCreatures.tr('found_toast_starter') : cf.holiday ? DigCreatures.tr('found_toast_xmas') : cf.hidden ? DigCreatures.tr('found_toast_hidden') : DigCreatures.tr('found_toast', { n: cf.serial }), 'success', { cat: 'mine', ev: 'egg', key: `creature-find:${cf.uuid}` });
       _creatureDiscoveries();
       setNavBadge('collection');
     }
