@@ -4,6 +4,7 @@
  *
  * Joueur (session ; 404 identique pour « fonctionnalité fermée » et « compte non listé », 401 invité) :
  *   GET  /api/creatures                 œufs (objets spéciaux), incubations calculées à l'instant, créatures, règles
+ *   GET  /api/creatures/:uuid/xp        ?before=&source=  historique d'XP d'un Digling du joueur (#222 ; 404 si pas à lui)
  *   POST /api/creatures/incubate        { eggUuid, incubatorId?, requestId }
  *   POST /api/creatures/fuel            { eggUuid, qty, requestId }        charbon de l'inventaire → réserve
  *   POST /api/creatures/care            { eggUuid, requestId }             caresse (soin horodaté)
@@ -58,6 +59,14 @@ function register(app, { limit, requireAdmin, actorOf }) {
     try { creatures.processHoliday(uid, { trigger: 'view' }); } catch (err) { console.error('[holiday168] view', err.message); }   // #168
     try { creatures.processProgress(uid, { trigger: 'view' }); } catch (err) { console.error('[progress206] view', err.message); }   // #206 : rattrapage
     try { res.json(creatures.playerView(uid)); } catch (err) { fail(res, err, 'GET /api/creatures'); }
+  });
+  app.get('/api/creatures/:uuid/xp', limit.profile, (req, res) => {   // #222 : lecture seule, propriétaire de la créature uniquement
+    const uid = player(req, res); if (!uid) return;
+    try {
+      const h = creatures.viewAccess(uid) ? require('./training').history(uid, req.params.uuid, { before: req.query.before, source: req.query.source }) : null;
+      if (!h) return res.status(404).json({ error: 'Digling introuvable.', code: 'not_found' });
+      res.json(h);
+    } catch (err) { fail(res, err, 'GET /api/creatures/:uuid/xp'); }
   });
   const action = (path, fn) => app.post(path, limit.creatures || limit.shop, (req, res) => {
     const uid = player(req, res); if (!uid) return;
