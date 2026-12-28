@@ -2,6 +2,8 @@
 
 Lien : https://github.com/ReC82/Dig/issues/180 — session DIGORCH du 26/12/2026.
 
+> **Mise à jour du 28/12, 17:20** : essai rapide du +1 dégât, ouvert à tous, déployé `d1634db`. Voir « Essai rapide du +1 dégât Pierre » en fin de rapport.
+>
 > **Mise à jour du 26/12, 13:55** : Sanctuaire, Forge v3 et paliers **ouverts à tous**, déployé `bbb9364`. Voir « Ouverture publique du 26/12/2026 » en fin de rapport.
 >
 > **Mise à jour du 26/12, 13:30** : amélioration de la Forge confirmée dans une fenêtre, déployée `e0ce865`. Voir « Fenêtre d'amélioration de la Forge » en fin de rapport.
@@ -536,3 +538,74 @@ La nouvelle fenêtre de confirmation ne sert qu'à l'amélioration de la Forge. 
 ## P10. Nettoyage
 
 Supprimés sans échec : dossier de session (captures, copies de la base), base de test, worktree de release. Le worktree du ticket est retiré après intégration de ce rapport ; bilan dans le commentaire du ticket.
+---
+
+# Essai rapide du +1 dégât Pierre (28/12/2026)
+
+**Statut : EN LIGNE — TEST GRATUIT (tous) — `d1634db`.** La vraie Forge reste EN LIGNE — BÊTA RÉELLE (tous), coûts et durées inchangés.
+Déjà livré : Forge en pierres d'affinité et 5 paliers ouverts à tous, lancement d'un vrai chantier validé → Cette session : voir la fin du
+chantier et le +1 dégât en moins d'une minute, sans attendre 4 h (commentaires du 28/12, 15:05 et 15:15 ; premier lot de #219).
+
+## Ce que le joueur voit
+
+Mon village → Forge → Pierre → « Essayer le +1 dégât (1 min) », même pendant un vrai chantier. Aussi depuis l'achat du terrain et le catalogue
+Artisanat pour qui n'a pas de Forge.
+
+| Étape | En vrai | Dans l'essai |
+|---|---|---|
+| Frapper le bloc de Pierre | — | 2 dégâts par coup, cassé en 6 coups |
+| 1. Pierre d'affinité : 5 pierre, 2 charbon | 30 min | 3 s, puis récupération à la main |
+| 2. Forger le niveau 1 : 100 000 🪙, 1 🔮, 1 pierre d'affinité, 8 charbon, 4 fer | 4 h | 20 s |
+| Frapper à nouveau | +1 dégât | 3 dégâts par coup, cassé en 4 coups |
+
+Fermer ne perd rien : le travail continue. « Recommencer l'essai » rend la dotation.
+
+## Ce qui est vrai, ce qui est isolé
+
+- **Même moteur** : recette de la pierre et barème du niveau 1 relus dans les réglages en vigueur, même contrôle des coûts, bonus fabriqué par
+  `village.trackBonus` (désormais la seule fabrique, pour le vrai bonus comme pour l'essai), dégâts par `MicroBonus.clickDamage` comme dans la mine.
+- **Isolé** : dotation, travail, niveau et bloc tiennent dans `preview_sandbox_state`. Aucun débit, gain, statistique, classement ni notification.
+- **Différences assumées** : durées ÷ 720 (3 s au moins, 30 s au plus), pioche d'essai à 2 dégâts et bloc de 12 PV pour que l'écart se voie quelle que
+  soit la vraie pioche ; niveau 1 de la Pierre seulement. L'enregistrement du vrai chantier n'est pas rejoué par l'essai : il est prouvé à part, ci-dessous.
+
+Fichiers : `server/quickTrial.js` et `public/js/quickTrial.js` (socle réutilisable par #219), `server/forgePower.js`, `public/js/forgePower.js`,
+`server/village.js` (`trackLevel`, `trackBonus`), `server/previews.js`, `server/index.js`, `public/js/village.js`.
+
+## Vérifications
+
+- **Fin du vrai chantier, sur une copie de la base de production** : horloge avancée à l'échéance du chantier de `lody` (28/12, 18:42) → rien une
+  milliseconde avant, puis niveau 1 et +1 dégât sur la Pierre, identique au bonus de l'essai. L'essai joué avant n'avait rien changé au chantier.
+- **Isolation** : base entière comparée avant / après un parcours complet pour `lody`, un compte standard et un joueur sans village : identique.
+- **Navigateur** : 22/22 à 320, 390 et PC, en FR/EN/NL/ES ; cycle complet joué en 25 s ; double toucher, Retour du téléphone, reprise et clavier compris.
+- **Tests locaux** : profil CRITIQUE, 326/326 fichiers, 2553/2553 en 16 min 08 s (arbre `82155d9a29ea`) ; preuve réutilisée pour develop et la release (arbre identique).
+- **GitHub Actions** (suite complète) : [branche](https://github.com/ReC82/Dig/actions/runs/52331893370), [develop](https://github.com/ReC82/Dig/actions/runs/52335080019) et
+  [main](https://github.com/ReC82/Dig/actions/runs/52335464863) réussis.
+- **Version servie** : `1.0.0+d1634db` sur les deux domaines.
+- **Non testé** : vrai téléphone ; fin naturelle du vrai chantier en production, pas encore échue pendant la session.
+
+## Recette UX
+
+U2, U13, U14, U15 et U16 tenus : phrase d'essai unique à l'entrée, action principale visible sans défiler à 320 px, aucun défilement horizontal, boutons
+de 44 px, animations courtes coupées par `prefers-reduced-motion`. Images existantes réutilisées (Pierre, pierre d'affinité). Écart : la carte Pierre
+porte maintenant deux boutons d'essai (dégâts et Rendement #204).
+
+**API IA** : aucun appel. **Bientôt** : rien, la nouveauté est active dès la livraison. **Changelog** : `2026-12-28-essai-rapide-forge`.
+**Drapeaux** : `forge_power` absent → TEST gratuit pour tous, ouvert une fois par `issue180-forge-power-free-test-2026-12-28` ; jamais convertible en réel. Aucun
+autre drapeau changé.
+
+## Déploiement
+
+Déployé le 28/12/2026 à 17:20, SHA `d1634db` (develop et main). Sauvegarde vérifiée `dig-20261228-172008-pre-deploy-d1634db.sqlite`. Démarrage essayé d'abord sur une
+copie de la base : 10 tables joueurs identiques. Après déploiement : les mêmes 10 tables identiques à la sauvegarde, `quick_check` ok, journal sans erreur, chantier réel
+toujours prévu à 18:42. Audit des drapeaux : 0 restriction, 0 à examiner. Retour arrière : couper l'essai dans 🧪 Avant-premières (`forge_power` → OFF), ou
+revenir au code `2b4f285` ; aucune table ni colonne ajoutée.
+
+**Nettoyage #138** : dossier de session (2,0 Mo), fichiers temporaires, copies de base, worktree de release et worktree du ticket supprimés ; aucun échec.
+
+## Test à faire (1 min)
+
+Recharger → Mon village → Forge → Pierre → « Essayer le +1 dégât (1 min) » → frapper 6 fois → lancer l'incantation → récupérer → forger → après 20 s, « +1 dégât sur
+la Pierre ! » → frapper : 4 coups. Ton vrai chantier garde son compte à rebours ; sa fin naturelle n'est pas demandée pour valider.
+
+**Décisions demandées** : aucune. **Classement** : après lancement.
+**Reste, dans #219** : règle permanente dans `CLAUDE.md` et `docs/UX-MOBILE.md`, essais rapides des autres activités longues.
