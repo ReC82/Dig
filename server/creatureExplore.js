@@ -469,9 +469,9 @@ function _rollBuild(build, rand) {
  * #205 — contrat de rendement (niveau du Digling #214, sacoches #213). Une source = { id, pct, items? } : `pct` % de quantité en plus, sur `items`
  * seulement s'il est donné. Les sources s'ADDITIONNENT avant un seul arrondi, dont le reste est tiré au sort (+10 % sur 2 bois = 20 % de chance
  * d'en avoir un de plus). `flat` = quantités garanties en plus ({ item: n }), ajoutées APRÈS les pourcentages, donc jamais multipliées.
- * Calculé au départ, figé dans `params.yield`. Sources : sacoche portée (server/leather.js, #213), expéditions ordinaires de récolte seulement.
+ * Calculé au départ, figé dans `params.yield`. Sources : sacoche portée (server/leather.js, #213) et niveau (server/training.js, #214), expéditions ordinaires de récolte seulement.
  */
-const yieldSources = (row, mode, s) => (mode === 'normal' && s.harvest.activeAt ? require('./leather').yieldFor(row) : []);
+const yieldSources = (row, mode, s) => (mode === 'normal' && s.harvest.activeAt ? [...require('./leather').yieldFor(row), ...require('./training').yieldFor(row.uuid)] : []);   // #214 : niveau
 function applyYield(loot, sources, rand = _rand) {
   if (!sources.length) return loot;
   if (new Set(sources.map(x => x.id)).size !== sources.length || sources.some(x => !x.id || !Number.isSafeInteger(x.pct) || x.pct < 0 || Object.values(x.flat ?? {}).some(q => !Number.isSafeInteger(q) || q < 1))) throw new RangeError('rendement : source invalide ou en double');
@@ -524,19 +524,22 @@ function rollLoot(zone, rand = _rand) {
 
 // ── Grottes sauvages (#184) : même stamina, jamais les deux à la fois ───────────
 
+/** #214 — temps restant d'une séance au camp d'entraînement (0 = libre). */
+function _campMs(uuid, nowMs) { try { return require('./training').busyMs(uuid, nowMs); } catch (_) { return 0; } }
 function _inCave(uuid) { try { return require('./wildCave').isFighting(uuid); } catch (_) { return false; } }
 const _regenOf = (row, s = settings()) => (row.test ? s.test : row.species_id === s.givre.speciesId ? s.givre : s.normal).staminaRegenPerHour;
 /** Repos d'une créature pour un effort de `cost` : { stamina, staminaMax, state: ready | tired | away, readyInMs }. */
 function restOf(uuid, cost, nowMs = Date.now()) {
   const row = _creatureRow(uuid), regen = _regenOf(row);
   const st = staminaAt({ stamina: row.stamina, staminaMax: row.stamina_max, staminaMs: row.stamina_ms }, regen, nowMs);
-  const away = conn().prepare("SELECT ends_ms FROM creature_explorations WHERE creature_uuid = ? AND status = 'away'").get(uuid);
+  const camp = _campMs(uuid, nowMs), away = conn().prepare("SELECT ends_ms FROM creature_explorations WHERE creature_uuid = ? AND status = 'away'").get(uuid) ?? (camp ? { ends_ms: nowMs + camp } : null);   // #214
   return { stamina: st.value, staminaMax: row.stamina_max, state: away ? 'away' : st.value < cost ? 'tired' : 'ready',
     readyInMs: away ? Math.max(0, away.ends_ms - nowMs) : st.value < cost ? Math.max(0, Math.ceil((cost - st.value) * HOUR / regen) - (nowMs - st.anchorMs)) : 0 };
 }
 /** Débite la stamina d'un combat, DANS la transaction de l'appelant. */
 function spendForCave(uuid, cost, nowMs) {
   const r = restOf(uuid, cost, nowMs), row = _creatureRow(uuid);
+  if (_campMs(uuid, nowMs)) throw new ExploreError(409, 'Cette créature s\'entraîne au camp.', 'in_training');   // #214
   if (r.state === 'away') throw new ExploreError(409, 'Cette créature est en exploration.', 'already_away');
   if (r.state === 'tired') throw new ExploreError(409, 'Ta créature est trop fatiguée : laisse-la se reposer.', 'tired', { stamina: r.stamina, need: cost, readyInMs: r.readyInMs });
   const st = staminaAt({ stamina: row.stamina, staminaMax: row.stamina_max, staminaMs: row.stamina_ms }, _regenOf(row), nowMs);
@@ -578,6 +581,8 @@ function depart(userId, body = {}, { rand = _rand } = {}) {
     if (!zone) throw new ExploreError(404, 'Zone inconnue.', 'bad_zone');
     if (conn().prepare("SELECT 1 FROM creature_explorations WHERE creature_uuid = ? AND status = 'away'").get(row.uuid)) throw new ExploreError(409, 'Cette créature est déjà en exploration.', 'already_away');
     if (_inCave(row.uuid)) throw new ExploreError(409, 'Cette créature combat dans une grotte.', 'in_cave');   // #184
+    const camp = _campMs(row.uuid, nowMs);
+    if (camp) throw new ExploreError(409, 'Cette créature s\'entraîne au camp.', 'in_training', { readyInMs: camp });   // #214
     const p = m.params;
     if (m.mode === 'givre') {   // #168 : une seule expédition en cours par compte, et quota journalier (Bruxelles), dans la transaction
       if (conn().prepare("SELECT 1 FROM creature_explorations WHERE user_id = ? AND status = 'away' AND test = 0 AND params LIKE '%\"mode\":\"givre\"%'").get(userId)) throw new ExploreError(409, 'Une expédition hivernale est déjà en cours.', 'already_away');
@@ -599,9 +604,10 @@ function depart(userId, body = {}, { rand = _rand } = {}) {
     }
     const bonus = yieldSources(row, m.mode, s);
     loot = applyYield(loot, bonus, rand);
+    const xp = m.mode === 'normal' && s.harvest.activeAt ? require('./training').expeditionXp(row.uuid) : 0;   // #214 : figée, comptée à la récupération
     const uuid = crypto.randomUUID();
     const params = { mode: m.mode, durationMinutes: p.durationMinutes, staminaCost: p.staminaCost, staminaRegenPerHour: p.staminaRegenPerHour, rewards,
-      ...(s.harvest.activeAt && m.mode !== 'test' ? { rev: HARVEST_REV, ...(build ? { build } : {}), yield: bonus } : {}),
+      ...(s.harvest.activeAt && m.mode !== 'test' ? { rev: HARVEST_REV, ...(build ? { build } : {}), yield: bonus, ...(xp ? { xp } : {}) } : {}),
       ...(m.mode === 'givre' ? { dailyMax: p.dailyMax } : {}), ...(natural ? { forage: natural } : {}) };
     const id = Number(conn().prepare(`INSERT INTO creature_explorations (uuid, user_id, creature_uuid, test, zone_id, started_ms, ends_ms, stamina_cost, loot, params)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(uuid, userId, row.uuid, row.test ? 1 : 0, zone.id, nowMs, endsMs, p.staminaCost, JSON.stringify(loot), JSON.stringify(params)).lastInsertRowid);
@@ -641,17 +647,20 @@ function claim(userId, body = {}) {
     }
     // #171 : les graines de recette alimentent aussi le stock de TEST des cultures (compte en recette seulement)
     if (test) try { require('./crops').onTestLoot(userId, loot, e.uuid); } catch (err) { console.warn(`[crops] graines de recette non reportées : ${err.message}`); }
-    return { payload: { exploration: e.uuid, zone: e.zone_id, loot, test }, result: { exploration: e.uuid, zone: e.zone_id, loot, test, credited: !test, ..._gearOf(params) } };
+    const gain = !test && params.xp > 0 ? require('./training').grant(row.uuid, 'expedition', e.uuid, params.xp) : null;   // #214
+    return { payload: { exploration: e.uuid, zone: e.zone_id, loot, test, ...(gain ? { gain } : {}) },
+      result: { exploration: e.uuid, zone: e.zone_id, loot, test, credited: !test, ..._gearOf(params), ...(gain ? { gain } : {}) } };
   });
 }
 
 /** #205 — matériaux de construction qu'une sortie avait le droit de rapporter (liste fermée, table figée au départ). */
 const _buildIds = params => new Set((params?.build?.items ?? []).map(x => x.item).filter(i => BUILD_ITEMS.has(i)));
 
-/** #213 — équipement qui a compté dans une sortie, figé au départ : { gear: [{ item, bonus }] }, ou rien. Compris dans le butin, jamais en plus. */
+/** #213/#214 — équipement et niveau qui ont compté dans une sortie, figés au départ : { gear: [{ item, bonus }], levelBonus: { level, bonus } }, ou rien. Compris dans le butin, jamais en plus. */
 function _gearOf(params) {
-  const g = (Array.isArray(params?.yield) ? params.yield : []).filter(x => x.gear && x.flat).map(x => ({ item: x.id, bonus: x.flat }));
-  return g.length ? { gear: g } : {};
+  const all = (Array.isArray(params?.yield) ? params.yield : []).filter(x => x.flat), lv = all.find(x => x.level);
+  const g = all.filter(x => x.gear).map(x => ({ item: x.id, bonus: x.flat }));
+  return { ...(g.length ? { gear: g } : {}), ...(lv ? { levelBonus: { level: lv.level, bonus: lv.flat } } : {}) };
 }
 /** Expéditions ordinaires de récolte ouvertes à tous (#205) : condition pour vendre un effet de récolte. */
 const harvestOpen = (s = settings()) => s.normal.enabled && !!s.harvest.activeAt;
@@ -673,7 +682,7 @@ function _expView(e, nowMs) {
   return { uuid: e.uuid, zoneId: e.zone_id, status: e.status, phase, test: !!e.test, startedAt: new Date(e.started_ms).toISOString(), endsAt: new Date(e.ends_ms).toISOString(),
     trip: { out: PHASE_DEPART, back: PHASE_RETURN },
     durationMs: e.ends_ms - e.started_ms, leftMs: Math.max(0, e.ends_ms - nowMs), progress: Math.max(0, Math.min(1, (nowMs - e.started_ms) / Math.max(1, e.ends_ms - e.started_ms))),
-    ..._gearOf(_json(e.params, {})),
+    ..._gearOf(_json(e.params, {})), ...(e.status === 'away' && _json(e.params, {}).xp ? { xp: _json(e.params, {}).xp } : {}),   // #214
     // Le butin reste secret jusqu'à la récupération
     ...(e.status === 'claimed' ? { loot: _json(e.loot, {}) } : {}) };
 }
@@ -765,6 +774,7 @@ function resetTest({ confirm } = {}, { actor = 'admin' } = {}) {
 /** Retire les explorations en cours d'une créature retirée (remise à zéro de la recette #157) : annulées, sans butin. */
 function retireForCreature(creatureUuid, actor = 'admin') {
   try { require('./leather').release(creatureUuid); } catch (_) { /* maroquinerie absente (bases de test partielles) */ }   // #213 : la sacoche revient à l'inventaire
+  try { require('./training').cancelFor(creatureUuid); } catch (_) { /* camp absent (bases de test partielles) */ }   // #214
   try { require('./wildCave').cancelFor(creatureUuid); } catch (_) { /* grottes absentes (bases de test partielles) */ }   // #184
   return conn().prepare("UPDATE creature_explorations SET status = 'cancelled', cancelled_by = ? WHERE creature_uuid = ? AND status = 'away'").run(actor, creatureUuid).changes;
 }
@@ -946,6 +956,6 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
 
 module.exports = {
   openPublicForage, ExploreError, DEFAULT_SETTINGS, DEFAULT_ZONES, WOOD, init, settings, updateSettings, staminaAt, rollLoot,
-  creatureOp: _op, harvestOpen, isOrdinary, isAway, depart, claim, creatureState, itemInfo, lootTotals, splitLegacy, LISIERE_PUBLIC_REWARDS, resetTest, retireForCreature, adminView, OWNER_DECISIONS, applyOwnerDecisions,
+  creatureOp: _op, harvestOpen, isOrdinary, isAway, inCave: _inCave, depart, claim, creatureState, itemInfo, lootTotals, splitLegacy, LISIERE_PUBLIC_REWARDS, resetTest, retireForCreature, adminView, OWNER_DECISIONS, applyOwnerDecisions,
   BUILD_ITEMS, DEFAULT_HARVEST, applyYield, HOLIDAY_RESOURCES, GIVRE_ZONES, brusselsDay, givreUsedToday, restOf, spendForCave,
 };

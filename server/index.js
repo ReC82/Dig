@@ -3868,6 +3868,8 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') village.applyParcelWorks();   // #199 : barème des extensions par rang et travaux, une fois, après fonte et artisanat
 require('./leather').init();     // Maroquinerie et sacoches des Diglings (#213) : tables en ajout seul ; ouverte à tous (GO du 27/12), une fois
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./leather').applyOwnerDecisions();
+require('./training').init();     // Niveaux des Diglings et camp d'entraînement (#214) : tables en ajout seul ; ouvert à tous (GO du 27/12), une fois
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./training').applyOwnerDecisions();
 creatures.init();                // Œufs fossilisés, incubateur, éclosion (#135) : ajout seul ; drop réel OFF (verrou GO)
 require('./creatureExplore').init();   // #158 : exploration des créatures (ajout seul) ; recette OFF jusqu'au GO éclosion
 // GO conjoint du propriétaire du 26/12/2026 (#170, #171, #172) : cultures + puits + butins naturels, une fois, après les réglages d'exploration

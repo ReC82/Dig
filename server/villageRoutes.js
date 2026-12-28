@@ -24,6 +24,7 @@
  *   POST /api/village/well/{lower,raise}  { buildingId, requestId, controllerId, expectRev } puits manuel (#172, recette)
  * Admin :
  *   GET/PUT /api/admin/crops, POST /api/admin/crops/kit { userId }   réglages et kit de recette des cultures (#171) et du puits (#172)
+ *   GET/PUT /api/admin/training                                             niveaux, XP et camp d'entraînement (#214)
  *   GET/PUT /api/admin/leather                                              réglages de la maroquinerie (#213)
  *   GET/PUT /api/admin/smelting, POST /api/admin/smelting/kit { userId }   réglages et kit de recette de la fonte (#181)
  *   GET/PUT /api/admin/lithomancy, POST /api/admin/lithomancy/kit { userId }   réglages et kit de recette du sanctuaire (#183)
@@ -43,6 +44,7 @@ const well      = require('./well');
 const smelting  = require('./smelting');
 const chestKeys = require('./chestKeys');
 const leather   = require('./leather');
+const training  = require('./training');
 const lithomancy = require('./lithomancy');
 const forgeTrial = require('./forgeTrial');
 const monumentParts = require('./monumentParts');
@@ -78,7 +80,7 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
       try { view = village.playerView(uid); } catch (_) { view = null; }
       res.json({ ok: true, ...r, village: view });
     } catch (err) {
-      if (err instanceof village.VillageError && ['stale', 'missing', 'parcel_busy', 'max_parcels', 'crop', 'crop_gone', 'crop_here', 'crop_changed', 'crop_paused', 'crop_full', 'crop_ripe', 'not_ripe', 'no_seed', 'no_water', 'parcel_built', 'well_gone', 'well_busy', 'well_paused', 'well_empty', 'well_wait', 'smelt_busy', 'smelt_empty', 'smelt_wait', 'key_busy', 'key_empty', 'key_wait', 'key_full', 'leather_busy', 'leather_empty', 'leather_wait', 'leather_required', 'craft_required', 'incant_busy', 'incant_empty', 'incant_wait', 'stone_locked', 'sanctuary_required', 'recipe_changed', 'recipe_off', 'alchemy_required', 'collision', 'not_owned', 'house_first_parcel', 'out_of_world', 'already_owned', 'house_exists', 'max_count', 'unavailable', 'not_adjacent', 'house_required', 'house_level', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required', 'forge_tier', 'trial_empty', 'trial_wait'].includes(err.code)) {
+      if (err instanceof village.VillageError && ['stale', 'missing', 'parcel_busy', 'max_parcels', 'crop', 'crop_gone', 'crop_here', 'crop_changed', 'crop_paused', 'crop_full', 'crop_ripe', 'not_ripe', 'no_seed', 'no_water', 'parcel_built', 'well_gone', 'well_busy', 'well_paused', 'well_empty', 'well_wait', 'smelt_busy', 'smelt_empty', 'smelt_wait', 'key_busy', 'key_empty', 'key_wait', 'key_full', 'leather_busy', 'leather_empty', 'leather_wait', 'leather_required', 'train_required', 'train_site', 'train_busy', 'train_max', 'train_away', 'train_empty', 'train_wait', 'train_ready', 'craft_required', 'incant_busy', 'incant_empty', 'incant_wait', 'stone_locked', 'sanctuary_required', 'recipe_changed', 'recipe_off', 'alchemy_required', 'collision', 'not_owned', 'house_first_parcel', 'out_of_world', 'already_owned', 'house_exists', 'max_count', 'unavailable', 'not_adjacent', 'house_required', 'house_level', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required', 'forge_tier', 'trial_empty', 'trial_wait'].includes(err.code)) {
         let view = null;
         try { view = village.playerView(uid); } catch (_) { view = null; }
         return res.status(err.status).json({ error: err.message, code: err.code, ...(err.extra ?? {}), village: view });
@@ -109,6 +111,9 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
   action('/api/village/keys/collect', chestKeys.collect);
   action('/api/village/leather/start', leather.start);   // #213 : sacoches (404 si fermées pour ce compte)
   action('/api/village/leather/collect', leather.collect);
+  action('/api/village/training/start', training.start);   // #214 : séances du camp (404 si fermé pour ce compte)
+  action('/api/village/training/collect', training.collect);
+  action('/api/village/training/stop', training.stop);
   action('/api/village/incant/start', lithomancy.start);   // #183 : pierres d'affinité (404 si fermé pour ce compte)
   action('/api/village/incant/collect', lithomancy.collect);
   action('/api/village/forge-trial/start', forgeTrial.start);   // #180 : Forge v3 de recette (404 si fermée pour ce compte)
@@ -129,6 +134,16 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
     res.setHeader('Cache-Control', 'no-store');
     try { const r = crops.giveKit(req.body?.userId, { actor: actorOf(req) }); res.json({ given: r, ...crops.adminView() }); }
     catch (err) { fail(res, err, 'POST /api/admin/crops/kit'); }
+  });
+  // #214 : niveaux des Diglings et camp d'entraînement
+  app.get('/api/admin/training', requireAdmin, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try { res.json(training.adminView()); } catch (err) { fail(res, err, 'GET /api/admin/training'); }
+  });
+  app.put('/api/admin/training', requireAdmin, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try { const r = training.updateSettings(req.body ?? {}, { actor: actorOf(req) }); res.json({ ...r, ...training.adminView() }); }
+    catch (err) { fail(res, err, 'PUT /api/admin/training'); }
   });
   // #213 : maroquinerie
   app.get('/api/admin/leather', requireAdmin, (req, res) => {

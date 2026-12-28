@@ -266,7 +266,8 @@ function turn(userId, body = {}) {
     const now = _now(), r = Combat.play(st, body.action, p.me, p.foe, p.rules), out = r.state.outcome;
     conn().prepare('UPDATE wild_cave_battles SET state = ?, status = ?, ended_ms = ? WHERE id = ?').run(JSON.stringify(r.state), out ?? 'active', out ? now : null, b.id);
     if (out) _log(userId, `creature_cave_${out}`, b);
-    return { events: r.events, outcome: out, stage: b.stage_id };
+    const gain = out === 'won' ? require('./training').caveWon(userId, b) : null;   // #214 : vraies grottes seulement
+    return { events: r.events, outcome: out, stage: b.stage_id, ...(gain ? { gain } : {}) };
   });
 }
 
