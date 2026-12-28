@@ -1,7 +1,82 @@
-# Ticket #82 — Compagnies : écran simplifié (19/12), pilote duos de mineurs (18/12) et cadrage équipes/monuments (07/12)
+# Ticket #82 — Compagnies : invitations avec pseudos proposés (28/12), écran simplifié (19/12), pilote duos de mineurs (18/12) et cadrage équipes/monuments (07/12)
 
-Ticket : #82 — [P1] Compagnies — pilote duos de mineurs et classement coopératif
+Ticket : #82 — [P1][Compagnies] Invitations — suggestions de pseudos et erreur visible
 Lien : https://github.com/ReC82/Dig/issues/82
+
+## Session du 28/12/2026 (DIGORCH) — pseudos proposés et erreur visible dans la fenêtre
+
+### État réel
+**EN LIGNE — BÊTA RÉELLE (tous), SHA servi `148a968`.** Déjà livré : création du duo, invitation par pseudo ou lien,
+classement (création et envoi validés par le propriétaire le 28/12, à ne pas redemander) → Cette session : pseudos proposés
+pendant la saisie et résultat affiché dans la fenêtre. Branche `feature/82-compagnies-duos`. Classement : **après lancement**.
+
+### Cause du défaut
+Les messages du jeu s'affichent dans `#event-toasts` (`z-index` 999), la fenêtre Compagnies est à 1200 : toutes les erreurs
+**et tous les succès** passaient derrière. Reproduit dans Chromium avec l'ancien script avant la correction.
+Second défaut trouvé : l'actualisation toutes les 30 s redessinait la fenêtre et faisait perdre le champ en cours de saisie.
+
+### Changements visibles
+- Dès **2 lettres**, jusqu'à **6 pseudos** qui commencent par la saisie, sous le champ. Toucher un pseudo, ou ↓ puis Entrée, remplit
+  le champ ; **rien n'est envoyé sans « Inviter »**. Échap ferme la liste, pas la fenêtre. « Recherche… » et « Aucun pseudo ne
+  commence par… » s'affichent. La saisie exacte et le lien d'invitation restent disponibles.
+- « déjà invité » : signalé et non sélectionnable. « déjà dans une compagnie » : signalé mais sélectionnable, car le serveur
+  accepte cette invitation aujourd'hui (règle inchangée, le joueur ne peut rejoindre qu'après son départ).
+- Erreur en rouge **sous le champ**, saisie gardée : pseudo inconnu, soi-même, déjà invité, trop d'invitations, compagnie complète,
+  réseau coupé, erreur du serveur, trop d'essais. Succès en vert au même endroit. Traduit en FR/EN/NL/ES.
+- Les autres actions de la fenêtre (créer, rejoindre, refuser, lien, annuler, exclure, quitter) affichent aussi leur résultat dedans.
+- Clics répétés : une seule invitation. L'actualisation garde le champ, le curseur et la liste.
+
+### Serveur et vie privée
+`GET /api/companies/invitees?q=` : réservé au **fondateur d'une compagnie qui a une place libre** (pas d'annuaire public), début du
+pseudo seulement, réponse limitée au pseudo et à son état d'invitation (ni ID, ni e-mail, ni délai, ni sanction). Comptes suspendus non
+proposés. 30 recherches par minute et par compte (`RATE_COMPANY_SEARCH_MAX`), compteur séparé de l'invitation. L'invitation
+est toujours revérifiée par le serveur. Score, éligibilité, règles du duo, saison : inchangés. Aucune migration.
+
+Fichiers : `public/js/companies.js`, `public/css/companies.css`, `server/companies.js`, `server/companyRoutes.js`,
+`server/rateLimits.js`, `test/companies-82.test.js`, `test/companies-http-82.test.js`, `test/e2e/companies-invite-82.e2e.js`.
+
+### Vérifications
+- Tests locaux : profil CRITIQUE (à cause de `server/rateLimits.js`), 322/322 fichiers, **2517/2517**, 15 min 54 s, arbre `36e0d1b0418d` ; preuve réutilisée pour `develop` et la release (arbre identique). Base : 81c6db9.
+- GitHub Actions : success sur la branche (https://github.com/ReC82/Dig/actions/runs/52301497006), `develop` (https://github.com/ReC82/Dig/actions/runs/52304236153) et `main` (https://github.com/ReC82/Dig/actions/runs/52304613406).
+- Chromium réel (`test/e2e/companies-invite-82.e2e.js`) : 320 FR/NL, 390 FR/ES, PC EN, tout réussi, défaut d'origine reproduit d'abord.
+- Non testé sur un téléphone réel (clavier tactile compris).
+
+### Recette UX
+U1–U16 : tenus pour ce qui est touché. Pas d'écran ajouté, aucun défilement horizontal, actions visibles à 320, captures relues à
+320, 390 et PC, liste dans le flux donc jamais coupée, accessible au clavier et au lecteur d'écran (liste de choix, alerte). U13/U14 : sans objet
+(aucun nouvel élément de jeu).
+
+### API IA
+Aucun appel IA.
+
+### Changelog et Bientôt
+Entrée `2026-12-28-compagnies-invitation` (correction, mineure, inscrits). Bientôt : aucune annonce, fonction déjà active.
+
+### Déploiement
+`develop` et production : **`148a968`**, le 28/12 à 14:26. Sauvegarde vérifiée `~/backups/dig/dig-20261228-142627-pre-deploy-148a968.sqlite`.
+Copie de la base de production démarrée avant : empreintes identiques. Après : 200 et `1.0.0+148a968` sur les deux domaines, `quick_check` ok,
+journal sans erreur, données des joueurs et des compagnies identiques à la sauvegarde. Drapeaux : aucun changement.
+Retour arrière : `git -C /home/ubuntu/Dig reset --keep 81c6db9` puis redémarrage (aucune migration).
+
+### Test à faire en jeu (1 min)
+Saison → 👥 Duo, avec une compagnie sans partenaire :
+1. Taper deux lettres d'un pseudo connu → le pseudo apparaît sous le champ ; le toucher → il remplit le champ.
+2. Taper `nexistepas` → Inviter → « Aucun joueur ne s'appelle « nexistepas » » en rouge sous le champ.
+
+### Choix faits seul
+- 2 lettres au minimum, comme la recherche des échanges, et 6 réponses au plus : les pseudos actuels font 4 à 9 caractères.
+- Comptes suspendus absents sans explication, pour ne pas révéler une sanction.
+
+### Décisions demandées
+Aucune nouvelle. Les trois questions facultatives du 18/12 (début réel à 01:00, délai de 24 h après une exclusion, part d'un seul membre
+éligible) restent sans effet sur cette livraison.
+
+### Reste à faire
+Rien dans ce périmètre. Repéré, non traité : les messages du serveur sans traduction (nom de compagnie refusé, délai de 24 h) restent en
+français dans les autres langues ; ils sont maintenant visibles dans la fenêtre.
+
+### Nettoyage
+`end-ticket 82 --apply` : 1 élément supprimé (dossier de session, 15,1 Mo), 0 échec. Worktree de release retiré ; worktree du ticket retiré après intégration.
 
 ## Session du 19/12/2026 (DIGORCH) — écran Compagnies simplifié (recette mobile du propriétaire du 19/12)
 
