@@ -34,7 +34,7 @@ Un bloc festif apparaît au hasard : au plus 2 par jour, jusqu'au 31/12. Deux fa
 
 ## 3. Vérifications
 
-- **Tests locaux** : profil CRITIQUE (démarrage du serveur modifié), 333/333 fichiers, **2595/2595 verts** en 16 min 20 s (arbre `d5ae205806c7`). Preuve réutilisée pour `develop` et la release, même arbre.
+- **Tests locaux** : profil CRITIQUE (démarrage du serveur modifié), 332/332 fichiers, **2595/2595 verts** en 16 min 20 s (arbre `d5ae205806c7`). Preuve réutilisée pour `develop` et la release, même arbre.
 - **Échec corrigé avant livraison** : un premier passage avait un test rouge, en local comme sur GitHub. `block-catalog.test.js` attendait la version 3 du catalogue sur une base neuve ; elle passe à 4 avec ces images. Attentes mises à jour, puis suite complète relancée.
 - **Nouveaux tests** : 5 (`test/festive-images-223.test.js`) : fichiers et coûts, fichier altéré refusé, seule l'image change, jamais rejoué après un retour, choix du panel respecté.
 - **GitHub Actions** : branche `5dea762` success (https://github.com/ReC82/Dig/actions/runs/52384602395) ; `develop` `48bf71c` success (https://github.com/ReC82/Dig/actions/runs/52387450805) ; `main` `48bf71c` success (https://github.com/ReC82/Dig/actions/runs/52387794423).
