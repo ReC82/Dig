@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-28T00:31:35.548Z",
+  "material": "sacoche_recolte",
+  "candidate": "sacoche_recolte-20261228-003104-a",
+  "ok": true,
+  "model": "gpt-image-2.5-sunburst",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "prompt": "A small handmade harvest satchel for a little creature, premium stylized 3D low-poly game resource icon. One compact rounded shoulder bag woven from thick reed strands on a sturdy pale wooden frame, a broad folded flap closed by a single wooden toggle, a short curved strap standing up above the bag, two small sticks of firewood peeking out of the side; clearly a bag, chunky simple shapes, no buckle text, no face, no animal, no egg. Warm tan and russet browns for the woven body and flap, honey-gold reed highlights, pale cream wooden frame and toggle, a small moss-green accent on the strap. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+    "size": "1024x1024",
+    "quality": "high",
+    "n": 1,
+    "background": "transparent",
+    "output_format": "png",
+    "reference": "pierre.png"
+  },
+  "prompt_sha256": "60eff06bd355d0e75eae4433b65dcb02feafe6c776b44c2699e38cdd6cea4d56",
+  "usage": {
+    "input_tokens": 1336,
+    "input_tokens_details": {
+      "image_tokens": 1024,
+      "text_tokens": 312
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+      "image_tokens": 1756,
+      "text_tokens": 0
+    },
+    "total_tokens": 3092
+  },
+  "cost_usd": 0.082,
+  "cost_basis": "usage API × tarifs configurés (estimation)",
+  "duration_ms": 30867,
+  "raw_sha256": "66cce1cba2e240e1dfd892c80c1886871e4a01473d940d2d9ae51584de4e1314",
+  "prompt": "A small handmade harvest satchel for a little creature, premium stylized 3D low-poly game resource icon. One compact rounded shoulder bag woven from thick reed strands on a sturdy pale wooden frame, a broad folded flap closed by a single wooden toggle, a short curved strap standing up above the bag, two small sticks of firewood peeking out of the side; clearly a bag, chunky simple shapes, no buckle text, no face, no animal, no egg. Warm tan and russet browns for the woven body and flap, honey-gold reed highlights, pale cream wooden frame and toggle, a small moss-green accent on the strap. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+  "prompt_source": "prompt-master.md",
+  "prompt_master_version": "v1.0",
+  "revised_prompt": null,
+  "reference": "art/icons/v1/reference/pierre.png",
+  "processing": {
+    "source": {
+      "file": "sacoche_recolte-brut.png",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "stats": {
+        "transparentRatio": 0.5651359558105469,
+        "partialRatio": 0.4348640441894531,
+        "cornersTransparent": true,
+        "bbox": {
+          "left": 145,
+          "top": 55,
+          "right": 915,
+          "bottom": 951,
+          "width": 771,
+          "height": 897
+        }
+      },
+      "ok": true,
+      "problems": []
+    },
+    "margins": {
+      "left": 0.173828125,
+      "top": 0.1201171875,
+      "right": 0.1728515625,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+    },
+    "legibility": {
+      "objectMeanRgb": [
+        143,
+        102,
+        61
+      ],
+      "highlightRatio": 0.292,
+      "contrast": {
+        "bloc pierre (#4b5563)": 1.5,
+        "bloc pierre (#374151)": 2.04,
+        "page (#111827)": 3.51
+      }
+    },
+    "verify": {
+      "png": {
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 1051058,
+        "sha256": "212bf3c60fd154a8c89a43453de7754103ffed40b8204b9e71d05c2b7432cdb7"
+      },
+      "webp256": {
+        "width": 256,
+        "height": 256,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 15444,
+        "sha256": "929d5113112e1908b9549d869c5dcd7de8118acacbeddfc96482dbc341eb7a70"
+      },
+      "webp128": {
+        "width": 128,
+        "height": 128,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 6126,
+        "sha256": "8ab1b565c9b39db6b7b47f1490962e203280210a05bcc5f7424d57cf113b92f4"
+      }
+    }
+  },
+  "processing_error": null,
+  "tool": "tools/icons/generate.js",
+  "library": "v1"
+}

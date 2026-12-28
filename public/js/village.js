@@ -90,6 +90,7 @@ const DigVillage = (() => {
       up_ttl: 'Améliorer la Forge au niveau {n}', up_gain_2: 'Débloque les matériaux peu communs', up_gain_3: 'Débloque les matériaux rares', up_gain_4: 'Débloque les matériaux épiques', up_gain_5: 'Débloque les matériaux légendaires', up_free: '🧪 Essai gratuit : rien n\'est débité. Coûts prévus en réel, comparés à ton vrai stock.', up_t_test: 'Durée de test : {t}', up_t_real: 'Prévue en réel : {t}', lv_test: '🧪 Test : niv. {n}', lv_real: 'Réel : niv. {n}',
       // #183 — sanctuaire de lithomancie
       li_tier_eff: 'ouvre les pierres {r}', li_pick: 'Choisis une pierre', li_stock: 'En stock : {n}', li_go: '✨ Lancer l\'incantation ×{n}', li_confirm: 'Lancer l\'incantation pour {n} × {item} ? Coût : {cost}. Durée : {t}.', li_works: 'Incantation : {t}', li_ready: 'Pierres prêtes !', li_collect: 'Récupérer ×{n}', li_paused: 'Cette pierre est en pause.', li_more: '🔒 À débloquer ({n})', li_need: 'Niveau {n}', li_help_txt: 'Le maître des pierres change quelques matériaux et un ingrédient en pierre d\'affinité. Chaque matériau a la sienne : aucune ne remplace une autre. On ne les trouve ni dans la mine ni en boutique, seulement ici. Une incantation à la fois ; elle continue quand tu ne joues pas et les pierres t\'attendent sans limite de temps.', li_test: 'Essai gratuit : matériaux et pierres de test', li_off: 'Le sanctuaire ouvrira bientôt.', li_free: 'Essai gratuit : niveau gratuit et accéléré (prévu : {cost})', e_incant_busy: 'Une incantation est déjà en cours. Rien n\'a été débité.', e_incant_empty: 'Ces pierres ont déjà été récupérées.', e_incant_wait: 'L\'incantation n\'est pas terminée.', e_stone_locked: 'Améliore ton sanctuaire pour cette pierre. Rien n\'a été débité.', e_sanctuary_required: 'Construis d\'abord ton Sanctuaire.',
+      mq_off: 'La Maroquinerie ouvrira bientôt.', mq_pick: 'Choisis un objet à fabriquer', mq_effect: '{b} par expédition', mq_ready: 'Ta sacoche est terminée !', mq_go: 'Fabriquer', mq_collect: 'Récupérer la sacoche', mq_paused: 'Cette fabrication est en pause.', mq_wear: '🎒 Équiper un Digling', mq_find: '🌲 Envoyer un Digling en chercher', mq_help: 'Mets la sacoche sur la fiche d\'un Digling avant son départ : il rapporte ce bonus à chaque expédition de récolte, en plus de son butin habituel. Elle ne s\'use pas, tu peux la retirer et la donner à un autre quand il est rentré. Une sacoche par Digling. Le bois et les roseaux viennent des expéditions (roseaux : Rives du lac).', e_leather_busy: 'L\'atelier est déjà occupé. Rien n\'a été débité.', e_leather_empty: 'Cette sacoche a déjà été récupérée.', e_leather_wait: 'La sacoche n\'est pas encore terminée.', e_leather_required: 'Construis d\'abord ta Maroquinerie.',
       ky_need: '🔒 Atelier niveau {n}', ky_tier_eff: 'ouvre : {k}', ky_smelt: '🔥 Fondre des lingots', e_key_locked: 'Améliore ton atelier pour cette clé. Rien n\'a été débité.', ky_opens: 'Ouvre : {chest}', ky_owned: 'Tu en as {n}', ky_go: '🗝️ Fabriquer ×{n}', ky_confirm: 'Fabriquer {n} × {item} pour {cost} ? Durée : {t}.', ky_works: 'Fabrication : {t}', ky_ready: 'Clés prêtes !', ky_collect: 'Récupérer ×{n}', ky_paused: 'Cette clé est en pause.', ky_pick: 'Choisis quoi fabriquer', ky_help_txt: 'Quand un coffre apparaît dans la mine, touche le bouton clé à côté du bloc : sa clé l\'ouvre d\'un coup. Le contenu est celui que tu aurais eu en le cassant. Un coffre ouvert avec une clé ne compte pas pour le classement et ne donne pas d\'œuf. Améliore l\'atelier pour débloquer les autres clés. Un lot à la fois, {m} clés de chaque type au plus. Tes clés restent à toi d\'une saison à l\'autre.', ky_test: 'Essai gratuit : ingrédients et clés de test, coffre non ouvert pour de vrai', ky_off: 'L\'atelier ouvrira bientôt.', e_key_busy: 'L\'atelier travaille déjà. Rien n\'a été débité.', e_key_empty: 'Ce lot a déjà été récupéré.', e_key_wait: 'Les clés ne sont pas encore prêtes.', e_key_full: 'Tu as déjà le maximum de clés de ce type. Rien n\'a été débité.', e_craft_required: 'Construis d\'abord ton Atelier d\'artisanat.',
     },
     en: {
@@ -164,6 +165,7 @@ const DigVillage = (() => {
       up_ttl: 'Upgrade the Forge to level {n}', up_gain_2: 'Unlocks uncommon materials', up_gain_3: 'Unlocks rare materials', up_gain_4: 'Unlocks epic materials', up_gain_5: 'Unlocks legendary materials', up_free: '🧪 Free trial: nothing is charged. Costs planned for real, compared with your real stock.', up_t_test: 'Test time: {t}', up_t_real: 'Planned for real: {t}', lv_test: 'Gratis proef: lv. {n}', lv_real: 'Real: lv. {n}',
       // #183 — sanctuaire de lithomancie
       li_tier_eff: 'opens {r} stones', li_pick: 'Choose a stone', li_stock: 'In stock: {n}', li_go: '✨ Cast the incantation ×{n}', li_confirm: 'Cast the incantation for {n} × {item}? Cost: {cost}. Time: {t}.', li_works: 'Incantation: {t}', li_ready: 'Stones ready!', li_collect: 'Collect ×{n}', li_paused: 'This stone is paused.', li_more: '🔒 To unlock ({n})', li_need: 'Level {n}', li_help_txt: 'The stone master turns a few materials and one ingredient into an affinity stone. Each material has its own: none can replace another. You won\'t find them in the mine or the shop, only here. One incantation at a time; it keeps going while you\'re away and the stones wait for you with no time limit.', li_test: 'Free trial: test materials and stones', li_off: 'The sanctuary will open soon.', li_free: 'Free trial: free, faster level (planned: {cost})', e_incant_busy: 'An incantation is already in progress. Nothing was charged.', e_incant_empty: 'These stones have already been collected.', e_incant_wait: 'The incantation isn\'t finished yet.', e_stone_locked: 'Upgrade your sanctuary for this stone. Nothing was charged.', e_sanctuary_required: 'Build your Sanctuary first.',
+      mq_off: 'The Leather workshop will open soon.', mq_pick: 'Pick an item to craft', mq_effect: '{b} per expedition', mq_ready: 'Your satchel is finished!', mq_go: 'Craft', mq_collect: 'Collect the satchel', mq_paused: 'This recipe is paused.', mq_wear: '🎒 Equip a Digling', mq_find: '🌲 Send a Digling to find some', mq_help: 'Put the satchel on a Digling before it leaves: it brings back this bonus from every harvest expedition, on top of its usual loot. It never wears out, and you can take it off and give it to another one once it is back. One satchel per Digling. Wood and reeds come from expeditions (reeds: Lake shore).', e_leather_busy: 'The workshop is already busy. Nothing was charged.', e_leather_empty: 'This satchel has already been collected.', e_leather_wait: 'The satchel isn\'t finished yet.', e_leather_required: 'Build your Leather workshop first.',
       ky_need: '🔒 Workshop level {n}', ky_tier_eff: 'unlocks: {k}', ky_smelt: '🔥 Smelt ingots', e_key_locked: 'Upgrade your workshop for this key. Nothing was charged.', ky_opens: 'Opens: {chest}', ky_owned: 'You have {n}', ky_go: '🗝️ Craft ×{n}', ky_confirm: 'Craft {n} × {item} for {cost}? Time: {t}.', ky_works: 'Crafting: {t}', ky_ready: 'Keys ready!', ky_collect: 'Collect ×{n}', ky_paused: 'This key is paused.', ky_pick: 'Choose what to craft', ky_help_txt: 'When a chest appears in the mine, tap the key button next to the block: its key opens it in one go. You get exactly what breaking it would have given you. A chest opened with a key doesn\'t count for the ranking and gives no egg. Upgrade the workshop to unlock the other keys. One batch at a time, up to {m} keys of each type. Your keys stay yours from season to season.', ky_test: 'Free trial: test ingredients and keys, chest not really opened', ky_off: 'The workshop will open soon.', e_key_busy: 'The workshop is already busy. Nothing was charged.', e_key_empty: 'This batch has already been collected.', e_key_wait: 'The keys aren\'t ready yet.', e_key_full: 'You already have the maximum number of these keys. Nothing was charged.', e_craft_required: 'Build your Craft workshop first.',
     },
     nl: {
@@ -238,6 +240,7 @@ const DigVillage = (() => {
       up_ttl: 'Smederij verbeteren naar niveau {n}', up_gain_2: 'Ontgrendelt ongewone materialen', up_gain_3: 'Ontgrendelt zeldzame materialen', up_gain_4: 'Ontgrendelt epische materialen', up_gain_5: 'Ontgrendelt legendarische materialen', up_free: '🧪 Gratis proef: er wordt niets afgeschreven. Kosten gepland in het echt, vergeleken met je echte voorraad.', up_t_test: 'Testduur: {t}', up_t_real: 'Gepland in het echt: {t}', lv_test: 'Gratis proef: niv. {n}', lv_real: 'Echt: niv. {n}',
       // #183 — sanctuaire de lithomancie
       li_tier_eff: 'opent de {r} stenen', li_pick: 'Kies een steen', li_stock: 'Op voorraad: {n}', li_go: '✨ Start de bezwering ×{n}', li_confirm: 'De bezwering starten voor {n} × {item}? Kosten: {cost}. Duur: {t}.', li_works: 'Bezwering: {t}', li_ready: 'Stenen klaar!', li_collect: 'Ophalen ×{n}', li_paused: 'Deze steen is gepauzeerd.', li_more: '🔒 Te ontgrendelen ({n})', li_need: 'Niveau {n}', li_help_txt: 'De steenmeester maakt van enkele materialen en één ingrediënt een affiniteitssteen. Elk materiaal heeft zijn eigen steen: de ene vervangt nooit de andere. Je vindt ze niet in de mijn of de winkel, alleen hier. Eén bezwering tegelijk; ze loopt door terwijl je weg bent en de stenen blijven zonder tijdslimiet op je wachten.', li_test: 'Gratis proef: testmaterialen en -stenen', li_off: 'Het heiligdom opent binnenkort.', li_free: 'Gratis proef: gratis, sneller niveau (gepland: {cost})', e_incant_busy: 'Er loopt al een bezwering. Er is niets aangerekend.', e_incant_empty: 'Deze stenen zijn al opgehaald.', e_incant_wait: 'De bezwering is nog niet klaar.', e_stone_locked: 'Verbeter je heiligdom voor deze steen. Er is niets aangerekend.', e_sanctuary_required: 'Bouw eerst je Heiligdom.',
+      mq_off: 'De Leerbewerkerij opent binnenkort.', mq_pick: 'Kies wat je wilt maken', mq_effect: '{b} per expeditie', mq_ready: 'Je tas is klaar!', mq_go: 'Maken', mq_collect: 'Tas ophalen', mq_paused: 'Dit recept is gepauzeerd.', mq_wear: '🎒 Een Digling uitrusten', mq_find: '🌲 Een Digling erop uitsturen', mq_help: 'Geef de tas aan een Digling voor hij vertrekt: hij brengt deze bonus mee van elke oogstexpeditie, bovenop zijn gewone buit. De tas slijt niet en je kunt ze aan een ander geven zodra hij terug is. Eén tas per Digling. Hout en riet komen van expedities (riet: Meeroever).', e_leather_busy: 'De werkplaats is al bezig. Er is niets aangerekend.', e_leather_empty: 'Deze tas is al opgehaald.', e_leather_wait: 'De tas is nog niet klaar.', e_leather_required: 'Bouw eerst je Leerbewerkerij.',
       ky_need: '🔒 Werkplaats niveau {n}', ky_tier_eff: 'ontgrendelt: {k}', ky_smelt: '🔥 Staven smelten', e_key_locked: 'Verbeter je werkplaats voor deze sleutel. Er is niets aangerekend.', ky_opens: 'Opent: {chest}', ky_owned: 'Je hebt er {n}', ky_go: '🗝️ Maak ×{n}', ky_confirm: '{n} × {item} maken voor {cost}? Duur: {t}.', ky_works: 'Aan het maken: {t}', ky_ready: 'Sleutels klaar!', ky_collect: 'Ophalen ×{n}', ky_paused: 'Deze sleutel is gepauzeerd.', ky_pick: 'Kies wat je maakt', ky_help_txt: 'Verschijnt er een kist in de mijn, tik dan op de sleutelknop naast het blok: haar sleutel opent ze in één keer. Je krijgt precies wat je ook door breken had gekregen. Een kist die je met een sleutel opent, telt niet mee voor de ranglijst en geeft geen ei. Verbeter de werkplaats om de andere sleutels te ontgrendelen. Eén lading tegelijk, hoogstens {m} sleutels van elk type. Je sleutels blijven van jou, seizoen na seizoen.', ky_test: 'Gratis proef: testingrediënten en -sleutels, kist gaat niet echt open', ky_off: 'De werkplaats opent binnenkort.', e_key_busy: 'De werkplaats is al bezig. Er is niets aangerekend.', e_key_empty: 'Deze partij is al opgehaald.', e_key_wait: 'De sleutels zijn nog niet klaar.', e_key_full: 'Je hebt al het maximum van deze sleutels. Er is niets aangerekend.', e_craft_required: 'Bouw eerst je Ambachtswerkplaats.',
     },
     es: {
@@ -312,6 +315,7 @@ const DigVillage = (() => {
       up_ttl: 'Mejorar la Forja al nivel {n}', up_gain_2: 'Desbloquea materiales poco comunes', up_gain_3: 'Desbloquea materiales raros', up_gain_4: 'Desbloquea materiales épicos', up_gain_5: 'Desbloquea materiales legendarios', up_free: '🧪 Prueba gratis: no se cobra nada. Costes previstos de verdad, comparados con tu reserva real.', up_t_test: 'Duración de prueba: {t}', up_t_real: 'Prevista de verdad: {t}', lv_test: 'Prueba gratuita: niv. {n}', lv_real: 'Real: niv. {n}',
       // #183 — sanctuaire de lithomancie
       li_tier_eff: 'abre las piedras {r}', li_pick: 'Elige una piedra', li_stock: 'En reserva: {n}', li_go: '✨ Lanzar el conjuro ×{n}', li_confirm: '¿Lanzar el conjuro para {n} × {item}? Coste: {cost}. Duración: {t}.', li_works: 'Conjuro: {t}', li_ready: '¡Piedras listas!', li_collect: 'Recoger ×{n}', li_paused: 'Esta piedra está en pausa.', li_more: '🔒 Por desbloquear ({n})', li_need: 'Nivel {n}', li_help_txt: 'El maestro de las piedras convierte unos materiales y un ingrediente en una piedra de afinidad. Cada material tiene la suya: ninguna sustituye a otra. No están en la mina ni en la tienda, solo aquí. Un conjuro a la vez; continúa cuando no juegas y las piedras te esperan sin límite de tiempo.', li_test: 'Prueba gratuita: materiales y piedras de prueba', li_off: 'El santuario abrirá pronto.', li_free: 'Prueba gratuita: nivel gratis y más rápido (previsto: {cost})', e_incant_busy: 'Ya hay un conjuro en curso. No se ha cobrado nada.', e_incant_empty: 'Estas piedras ya se han recogido.', e_incant_wait: 'El conjuro aún no ha terminado.', e_stone_locked: 'Mejora tu santuario para esta piedra. No se ha cobrado nada.', e_sanctuary_required: 'Construye primero tu Santuario.',
+      mq_off: 'La Marroquinería abrirá pronto.', mq_pick: 'Elige qué fabricar', mq_effect: '{b} por expedición', mq_ready: '¡Tu zurrón está terminado!', mq_go: 'Fabricar', mq_collect: 'Recoger el zurrón', mq_paused: 'Esta receta está en pausa.', mq_wear: '🎒 Equipar a un Digling', mq_find: '🌲 Enviar a un Digling a buscarlos', mq_help: 'Pon el zurrón a un Digling antes de que salga: trae este bonus en cada expedición de cosecha, además de su botín habitual. No se desgasta, y puedes quitárselo y dárselo a otro cuando vuelva. Un zurrón por Digling. La madera y los juncos vienen de las expediciones (juncos: Orillas del lago).', e_leather_busy: 'El taller ya está ocupado. No se ha cobrado nada.', e_leather_empty: 'Este zurrón ya se ha recogido.', e_leather_wait: 'El zurrón aún no está terminado.', e_leather_required: 'Construye primero tu Marroquinería.',
       ky_need: '🔒 Taller nivel {n}', ky_tier_eff: 'desbloquea: {k}', ky_smelt: '🔥 Fundir lingotes', e_key_locked: 'Mejora tu taller para esta llave. No se ha cobrado nada.', ky_opens: 'Abre: {chest}', ky_owned: 'Tienes {n}', ky_go: '🗝️ Fabricar ×{n}', ky_confirm: '¿Fabricar {n} × {item} por {cost}? Duración: {t}.', ky_works: 'Fabricando: {t}', ky_ready: '¡Llaves listas!', ky_collect: 'Recoger ×{n}', ky_paused: 'Esta llave está en pausa.', ky_pick: 'Elige qué fabricar', ky_help_txt: 'Cuando aparezca un cofre en la mina, toca el botón de llave junto al bloque: su llave lo abre de golpe. Recibes lo mismo que si lo hubieras roto. Un cofre abierto con llave no cuenta para la clasificación ni da huevos. Mejora el taller para desbloquear las demás llaves. Un lote a la vez, {m} llaves de cada tipo como máximo. Tus llaves siguen siendo tuyas de una temporada a otra.', ky_test: 'Prueba gratuita: ingredientes y llaves de prueba, el cofre no se abre de verdad', ky_off: 'El taller abrirá pronto.', e_key_busy: 'El taller ya está ocupado. No se ha cobrado nada.', e_key_empty: 'Este lote ya se ha recogido.', e_key_wait: 'Las llaves aún no están listas.', e_key_full: 'Ya tienes el máximo de estas llaves. No se ha cobrado nada.', e_craft_required: 'Construye primero tu Taller de artesanía.',
     },
     // Italien (préversion) : seulement la page « Bâtiments » (#212) ; le reste du village retombe sur l'anglais
@@ -895,7 +899,7 @@ const DigVillage = (() => {
   // ── Catalogue de construction (#200) : une page par-dessus la carte (caméra conservée), un onglet par catégorie non vide ──
   const CAT_TABS = ['village', 'eggs', 'craft', 'crops', 'deco'];
   /** Catégorie par type de bâtiment ; `farm` = champ purement décoratif (les vraies cultures se plantent sur une parcelle). Reste → Village. */
-  const CAT_OF = { incubator: 'eggs', forge: 'craft', alchemy: 'craft', crafting: 'craft', sanctuary: 'craft', well: 'crops', farm: 'deco', decoration: 'deco' };
+  const CAT_OF = { incubator: 'eggs', forge: 'craft', alchemy: 'craft', crafting: 'craft', leather: 'craft', sanctuary: 'craft', well: 'crops', farm: 'deco', decoration: 'deco' };
   const _catTab = c => CAT_OF[c.kind] || 'village';
   /** Ce qui empêche de construire `c` : soon | max, sinon la place ET les ressources, chacune dite séparément. La place est calculée par le serveur. */
   function _blockers(c) {
@@ -2077,6 +2081,65 @@ const DigVillage = (() => {
     const house = plank && !ok && (_data.buildings || []).find(b => b.kind === 'house');
     if (house) { const f = btn(tr('pw_wood'), 'vil-btn vil-btn-wide vil-to-wood', () => { _openScreen(house.id); _crOpen('list'); }); f.disabled = lock; box.appendChild(f); }
   }
+  // ── Maroquinerie (#213) : une pièce à la fois, tout vient du serveur ; la sacoche se met sur la fiche d'un Digling ──
+  const _satchelReady = () => { const j = _data && _data.leather && _data.leather.job; return !!j && j.endsAt <= _srvNow(); };
+  const _bonusText = bonus => Object.entries(bonus || {}).filter(([, q]) => q > 0).map(([id, q]) => `+${num(q)}\u00a0${_matName(id).toLowerCase()}`).join(' · ');
+  let _mqItem = null, _mqNew = null;   // objet choisi ; objet qui vient d'être récupéré (animation, une fois)
+  _screens.leather = (box) => {
+    const mq = _data.leather;
+    if (!mq) { box.appendChild(el('p', 'vil-soon-note', tr('mq_off'))); return; }
+    const job = mq.job, ready = _satchelReady(), fresh = _mqNew, lock = _busy || !!_confirm; _mqNew = null;
+    if (job) _mqItem = job.item;
+    const it = mq.items.find(i => i.id === _mqItem) || mq.items[0], name = loc(it.names);
+    const row = el('div', `vil-keys${mq.items.length === 1 ? ' is-one' : ''}`); row.setAttribute('role', 'group'); row.setAttribute('aria-label', tr('mq_pick'));
+    for (const k of mq.items) {
+      const on = k.id === it.id;
+      const b = btn('', `vil-key${on ? ' is-on' : ''}${fresh === k.id ? ' is-new' : ''}`, () => { _mqItem = k.id; _msg = null; render(); }, `${loc(k.names)} — ${tr('ky_owned', { n: num(k.owned) })}`);
+      b.setAttribute('aria-pressed', String(on)); b.disabled = lock || !!job;
+      const im = el('img'); im.src = k.image; im.alt = ''; im.decoding = 'async';
+      b.append(im, el('b', 'vil-key-n', num(k.owned)));
+      row.appendChild(b);
+    }
+    box.appendChild(row);
+    const info = el('div', 'vil-smelt-info'), eff = _bonusText(it.bonus);
+    info.append(el('b', null, name), el('span', 'vil-muted', eff ? tr('mq_effect', { b: eff }) : ''));
+    box.appendChild(info);
+    if (ready) {
+      const p = el('p', 'vil-smelt-gives vil-smelt-ready', tr('mq_ready')); p.setAttribute('role', 'status'); box.appendChild(p);
+      const go = btn(tr('mq_collect'), 'vil-btn vil-btn-primary vil-btn-wide vil-mq-act', () => {
+        _msg = null;
+        _pending = { path: '/api/village/leather/collect', body: { craftId: job.id, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true,
+          ok: () => '', done: d => { _mqNew = d.result.item; } };
+        _send();
+      });
+      go.disabled = _busy; box.appendChild(go);
+    } else if (job) box.appendChild(_countdown(job, t => tr('ky_works', { t })));
+    else if (!it.enabled) box.appendChild(el('p', 'vil-muted', tr('mq_paused')));
+    else {
+      const cost = { coins: 0, gems: 0, fragments: 0, materials: it.materials }, time = _dur(it.minutes * 60).replace(/ 00 s$/, '');
+      const { box: rb, ok } = _recipeBox(cost, _data.have.materials);
+      rb.classList.add('vil-recipe-compact'); box.appendChild(rb);
+      const go = btn(`${tr('mq_go')} · ⏱\u00a0${time.replace(/ /g, '\u00a0')}`, 'vil-btn vil-btn-primary vil-btn-wide vil-mq-act', () => {
+        _msg = null;
+        _pending = { path: '/api/village/leather/start', body: { item: it.id, version: mq.version, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true, ok: () => '' };
+        _confirm = { text: tr('ky_confirm', { n: 1, item: name, cost: _costText(cost), t: time }), run: () => _send() };
+        render();
+      });
+      go.disabled = !ok || lock; box.appendChild(go);
+      if (!ok) _toDiglings(box, 'mq_find', lock);
+    }
+    if (it.owned && !ready) _toDiglings(box, 'mq_wear', lock);
+    const h = el('details', 'vil-alch-help');
+    h.append(el('summary', null, `ⓘ ${tr('al_help')}`), el('p', 'vil-muted', tr('mq_help')));
+    box.appendChild(h);
+  };
+  /** Raccourci vers « Mes Diglings » de la maison (matériaux à aller chercher, sacoche à mettre). */
+  function _toDiglings(box, key, off) {
+    const house = (_data.buildings || []).find(b => b.kind === 'house');
+    if (!house) return;
+    const f = btn(tr(key), `vil-btn vil-btn-wide vil-to-${key.slice(3)}`, () => { _openScreen(house.id); _crOpen('list'); });
+    f.disabled = off; box.appendChild(f);
+  }
   // ── Sanctuaire de lithomancie (#183) : une pierre d'affinité par matériau, une incantation à la fois, tout vient du serveur ──
   const _lithoReady = () => { const j = _data && _data.lithomancy && _data.lithomancy.job; return !!j && j.endsAt <= _srvNow(); };
   let _liItem = null, _liQty = 1, _liFx = null, _liTimer = 0;   // pierre choisie, quantité ; { cast } ou { item, qty } : animation jouée une fois
@@ -2311,7 +2374,7 @@ const DigVillage = (() => {
     if (_crSub) _crReset();
     // ① Visuel + niveau actuel + description
     // Incubateur (#157) : sa chambre illustrée est l'écran principal → visuel réduit, règles dans son ⓘ (pas de description)
-    const hero = el('div', b.kind === 'incubator' || (b.kind === 'crafting' && _data.chestKeys) || (b.kind === 'well' && _cr()) || b.kind === 'forge' ? 'vil-hero vil-hero-compact' : 'vil-hero');
+    const hero = el('div', b.kind === 'incubator' || (b.kind === 'crafting' && _data.chestKeys) || (b.kind === 'leather' && _data.leather) || (b.kind === 'well' && _cr()) || b.kind === 'forge' ? 'vil-hero vil-hero-compact' : 'vil-hero');
     const art = _heroArt(b, c);
     if (b.kind === 'house' && b.maxLevel > 1) { const lv = art.querySelector('.vil-hero-lv'); if (lv) lv.remove(); }   // #193 : niveau écrit une seule fois, dessous
     hero.appendChild(art);
@@ -2324,7 +2387,7 @@ const DigVillage = (() => {
     if (!(b.kind === 'forge' && !_onTrial()) && !(b.kind === 'sanctuary' && _data.lithomancy)) scr.appendChild(hero);   // #181/#202 : Forge et Fonte ont leur propre en-tête
     const m = _confirm && _confirm.modal ? null : _msgEl(); if (m) scr.appendChild(m);
     if (_confirm && !_confirm.modal) scr.appendChild(_confirmBox());
-    _modeBadge(scr, { sanctuary: 'lithomancy', alchemy: 'alchemy', crafting: 'chest_keys', well: 'crops', forge: _onSmelt() ? 'smelting' : null }[b.kind]);
+    _modeBadge(scr, { sanctuary: 'lithomancy', alchemy: 'alchemy', crafting: 'chest_keys', leather: 'leather', well: 'crops', forge: _onSmelt() ? 'smelting' : null }[b.kind]);
     // ② Contenu métier du type (maison, forge… : chacun le sien)
     const body = el('div', 'vil-scr-body');
     const fn = _screens[b.kind];
@@ -2742,6 +2805,7 @@ const DigVillage = (() => {
       else if (b.kind === 'forge' && _trialReady()) _mark(ctx, '🧪', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #180 : niveau de recette prêt
       else if (b.kind === 'forge' && _data.smelting && typeof DigDiscover !== 'undefined' && DigDiscover.pending().includes('smelting')) _mark(ctx, '🔥', (b.x + b.w) * T, b.y * T, b.w * T, '#ff5252', lw);   // #164 : fonte jamais ouverte
       if (b.kind === 'crafting' && _keysReady()) _mark(ctx, (_data.chestKeys.planks || []).some(i => i.id === _data.chestKeys.job.item) ? '🪵' : '🗝️', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #182 : clés prêtes
+      if (b.kind === 'leather' && _satchelReady()) _mark(ctx, '👜', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #213 : sacoche terminée
       if (b.kind === 'sanctuary' && _lithoReady()) _mark(ctx, '💠', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #183 : pierres prêtes
       ctx.globalAlpha = 1;
     }

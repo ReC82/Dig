@@ -208,6 +208,8 @@ async function main() {
     for (const id of ['furnace-off', 'furnace-on']) out[id] = await processCrop(id);
     console.log(JSON.stringify(out, null, 2)); return;
   }
+  // --leather : maroquinerie (#213)
+  if (process.argv.includes('--leather')) { console.log(JSON.stringify({ 'leather-1': await processBuilding('leather-1') }, null, 2)); return; }
   // --keys : atelier d'artisanat et clés de coffre (#182)
   if (process.argv.includes('--keys')) {
     const out = {};

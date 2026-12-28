@@ -4073,6 +4073,16 @@
       <details class="mb-fold"><summary>Derniers lots</summary><div style="overflow-x:auto"><table><thead><tr><th>Lancé (UTC)</th><th>Portée</th><th>Joueur</th><th>Lot</th><th>Débité</th><th>Barème</th><th>État</th></tr></thead><tbody id="cky-recent"></tbody></table></div></details>
       <details class="mb-fold"><summary>Dernières ouvertures</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Portée</th><th>Joueur</th><th>Clé</th><th>Bloc</th></tr></thead><tbody id="cky-uses"></tbody></table></div></details>
     </div>
+    <div class="overview-card" id="mqr-card" data-sub="levels">
+      <!-- #213 : maroquinerie et sacoches des Diglings -->
+      <h4 style="margin-top:10px">👜 Maroquinerie — sacoches des Diglings</h4>
+      <p id="mqr-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Une pièce à la fois, débitée au lancement ; coût et durée figés pour une fabrication en cours. Le bonus s'ajoute au butin de chaque expédition ordinaire d'un Digling équipé au départ (jamais Niviko) et reste figé pour les sorties déjà parties. Bonus à 0 : fabrication suspendue. Arrêt complet : 🧪 Avant-premières → leather. Coût du bâtiment : onglet Bâtiments.</p></div></details>
+      <div style="overflow-x:auto"><table><thead><tr><th>Objet</th><th>Ingrédients</th><th>Durée (min)</th><th>Bonus par expédition</th><th>Ouverte</th></tr></thead><tbody id="mqr-rows"></tbody></table></div>
+      <button type="button" class="btn btn-primary" id="mqr-save">Enregistrer la maroquinerie</button>
+      <p id="mqr-msg" class="hidden"></p>
+      <details class="mb-fold"><summary>Derniers mouvements</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Joueur</th><th>Objet</th><th>Mouvement</th></tr></thead><tbody id="mqr-recent"></tbody></table></div></details>
+    </div>
     <div class="overview-card" id="lit-card" data-sub="levels">
       <!-- #183 : pierres d'affinité — recette privée tant que le barème n'est pas validé avec la Forge (#180) -->
       <h4 style="margin-top:10px">💠 Sanctuaire de lithomancie — pierres d'affinité</h4>
@@ -5041,6 +5051,7 @@
 <script src="crops-admin.js"></script>
 <script src="smelting-admin.js"></script>
 <script src="chest-keys-admin.js"></script>
+<script src="leather-admin.js"></script>
 <script src="lithomancy-admin.js"></script>
 <script src="creatures-admin.js"></script>
 <script src="wild-cave-admin.js"></script>

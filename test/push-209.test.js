@@ -376,7 +376,7 @@ test('renouvellement par le navigateur, appareil oublié, vue admin sans donnée
 });
 
 test('textes : 5 langues complètes, courts, nom collectif réglable', () => {
-  const kinds = [{ kind: 'stop', heat: true, care: true, building: 1 }, { kind: 'ready', building: 1 }, { kind: 'building', names: { fr: 'Maison' }, level: 2, building: 1 }, { kind: 'forge' }, { kind: 'parcel' }, { kind: 'smelt' }, { kind: 'key' }, { kind: 'expedition' }, { kind: 'crop' }];
+  const kinds = [{ kind: 'stop', heat: true, care: true, building: 1 }, { kind: 'ready', building: 1 }, { kind: 'building', names: { fr: 'Maison' }, level: 2, building: 1 }, { kind: 'forge' }, { kind: 'parcel' }, { kind: 'smelt' }, { kind: 'leather' }, { kind: 'key' }, { kind: 'expedition' }, { kind: 'crop' }];
   for (const l of X.LANGS) {
     assert.deepStrictEqual(Object.keys(X.TXT[l]), Object.keys(X.TXT.fr), l);
     for (const set of [...kinds.map(k => [k]), ...kinds.map(k => [k, k]), kinds]) { const r = X.render({ id: 1, kind: 'activity' }, set, l); assert.ok(r.t && r.b && r.t.length < 70 && !/undefined|\{|\[object/.test(r.t + r.b), `${l} ${JSON.stringify(r)}`); assert.match(r.u, /^\/\?go=[a-z]+(-\d+)?$/); }

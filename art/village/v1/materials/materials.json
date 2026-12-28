@@ -6,6 +6,11 @@
       "subject": "A small neat stack of three freshly sawn wooden planks",
       "details": "Three thick straight rectangular boards stacked and slightly fanned, flat smooth sawn faces with visible wood grain lines, crisp squared edges, pale end grain, no bark at all, no leaf, no nails, no rope; a crafted building material of a mining game, clearly sawn planks and not round logs.",
       "palette": "Warm honey and golden-oak browns, pale cream end grain, slightly darker chestnut grain lines and lower faces."
+    },
+    "sacoche_recolte": {
+      "subject": "A small handmade harvest satchel for a little creature",
+      "details": "One compact rounded shoulder bag woven from thick reed strands on a sturdy pale wooden frame, a broad folded flap closed by a single wooden toggle, a short curved strap standing up above the bag, two small sticks of firewood peeking out of the side; clearly a bag, chunky simple shapes, no buckle text, no face, no animal, no egg.",
+      "palette": "Warm tan and russet browns for the woven body and flap, honey-gold reed highlights, pale cream wooden frame and toggle, a small moss-green accent on the strap."
     }
   }
 }

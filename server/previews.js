@@ -208,6 +208,15 @@ const FEATURES = {
     ownEntry: true,
     description: 'Mon village → Atelier d\'artisanat : lingots + matériaux → une clé par coffre de la mine, bois → planches (extensions du village, #199), un lot à la fois ; le niveau de l\'atelier ouvre les clés ; écran Dig : bouton clé quand le bloc est un coffre. Ouvert à tous le 26/12/2026 avec la fonte (GO conjoint #181/#182) : tout est réel. Privé/pilote : bâtiment et niveaux non débités, stock de TEST ci-dessous (lingots : bac à sable « smelting »), ouverture SIMULÉE. OFF : fermé, clés, lots et ateliers conservés. Réglages 🏡 Mon village → Niveaux & forge.',
   },
+  // #213 : Maroquinerie et sacoches (GO du propriétaire du 27/12/2026). Comme `alchemy` : en privé/pilote, RÉEL pour les comptes listés.
+  leather: {
+    label: 'Maroquinerie et sacoches des Diglings',
+    ticket: 213,
+    beta: true,
+    items: 'none',
+    ownEntry: true,
+    description: 'Mon village → Maroquinerie : bois + roseaux → sacoche de récolte, à mettre sur la fiche d\'un Digling (bois garanti en plus à chaque expédition ordinaire, figé au départ ; jamais Niviko). Réglages 🏡 Mon village → Niveaux & forge. OFF : construction, fabrication, port et bonus des NOUVEAUX départs suspendus ; sacoches, pièces en cours et sorties déjà parties conservées, retrait possible. Privé/pilote : RÉEL pour les comptes listés.',
+  },
   // #183 : Sanctuaire de lithomancie (demande du propriétaire du 25/12/2026). Privé/pilote = stock de TEST, bâtiment et niveaux non débités.
   lithomancy: {
     label: 'Sanctuaire de lithomancie (pierres d\'affinité)',

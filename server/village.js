@@ -37,7 +37,7 @@ const KEY = 'village';
 const INV_KEY = monuments.INV_KEY;
 const REQ_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const ID_RE = /^[a-z][a-z0-9_]{1,31}$/;
-const KINDS = ['house', 'storage', 'workshop', 'forge', 'incubator', 'farm', 'shelter', 'expedition', 'alchemy', 'well', 'crafting', 'sanctuary', 'decoration', 'other'];
+const KINDS = ['house', 'storage', 'workshop', 'forge', 'incubator', 'farm', 'shelter', 'expedition', 'alchemy', 'well', 'crafting', 'sanctuary', 'leather', 'decoration', 'other'];
 const STATUSES = ['active', 'soon', 'hidden'];
 const LANGS = ['fr', 'en', 'nl', 'es'];
 const MAX_COINS = 1_000_000_000, MAX_SMALL = 1_000_000, MAX_MAT_QTY = 10_000_000, MAX_MATS = 12, MAX_FOOT = 8;
@@ -177,6 +177,12 @@ const DEFAULT_CATALOG = [
     descriptions: N('Fabrique des clés qui ouvrent d\'un coup les coffres de la mine.', 'Craft keys that open the mine\'s chests in one go.',
       'Maak sleutels die de kisten in de mijn in één keer openen.', 'Fabrica llaves que abren de golpe los cofres de la mina.'),
     recipe: { coins: 8000, gems: 0, fragments: 0, materials: { pierre: 30, granite: 20, minerai_fer: 10 } } },
+  // #213 (GO du propriétaire du 27/12/2026) : sacoches des Diglings (server/leather.js). Ni planche ni lingot : aucun autre atelier exigé.
+  { id: 'maroquinerie', kind: 'leather', w: 2, h: 2, maxCount: 1, status: 'active', sort: 81, icon: '👜', color: '#a5602f',
+    names: N('Maroquinerie', 'Leather workshop', 'Leerbewerkerij', 'Marroquinería'),
+    descriptions: N('Fabrique des sacoches pour rapporter plus de bois d\'expédition.', 'Craft satchels that bring back more wood from expeditions.',
+      'Maak tassen die meer hout van expeditie meebrengen.', 'Fabrica zurrones para traer más madera de las expediciones.'),
+    recipe: { coins: 4000, gems: 0, fragments: 0, materials: { pierre: 20, bois: 6 } } },
   // #183 (demande du propriétaire du 25/12/2026) : pierres d'affinité (server/lithomancy.js) — invisible hors des comptes en recette.
   { id: 'sanctuaire', kind: 'sanctuary', w: 2, h: 2, maxCount: 1, status: 'active', sort: 80, icon: '💠', color: '#3f6fa8',
     names: N('Sanctuaire de lithomancie', 'Lithomancy sanctuary', 'Heiligdom van lithomantie', 'Santuario de litomancia'),
@@ -1217,7 +1223,7 @@ function _cmp(recipe, have) {
 /** Noms et visuels des ressources fabriquées en circulation (lingot, planche, bois) : hors catalogue des blocs, donc inconnues du client. */
 function _craftedInfo() {
   const all = monuments.resources();
-  return Object.fromEntries([...Parcels.CRAFTED, 'bois'].filter(id => all.has(id)).map(id => { const r = all.get(id); return [id, { names: r.names, image: r.image }]; }));
+  return Object.fromEntries([...Parcels.CRAFTED, 'bois', 'roseau'].filter(id => all.has(id)).map(id => { const r = all.get(id); return [id, { names: r.names, image: r.image }]; }));
 }
 
 function nextParcelRecipe(st, count) {
@@ -1342,12 +1348,13 @@ function playerView(userId) {
     lockedParcels: s.stage === 'developing' && next && house ? house.locked : [],
     forge: _forgeView(a.scope, userId, s, have, st, now),
     // #139 : pastille BÊTA / TEST de chaque atelier (null = aucune), identique pour tous les comptes
-    modes: Object.fromEntries(['alchemy', 'crops', 'smelting', 'chest_keys', 'lithomancy'].map(k => [k, previews.playerMode(k, userId)])),
+    modes: Object.fromEntries(['alchemy', 'crops', 'smelting', 'chest_keys', 'lithomancy', 'leather'].map(k => [k, previews.playerMode(k, userId)])),
     alchemy: (() => { try { return require('./alchemy').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #169
     crops: (() => { try { return require('./crops').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #171 : null hors recette
     smelting: (() => { try { return require('./smelting').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #181 : null = fonte fermée
     chestKeys: (() => { try { return require('./chestKeys').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #182 : null = clés fermées
     lithomancy: (() => { try { return require('./lithomancy').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #183 : null = sanctuaire fermé
+    leather: (() => { try { return require('./leather').villageView(userId); } catch (_) { return null; } })(),   // #213 : null = maroquinerie fermée
     foundry: (() => { try { return require('./foundry').summary(userId); } catch (_) { return null; } })(),   // #203 : essai gratuit de la Fonderie, null = fermé
     forgeYield: (() => { try { return require('./forgeYield').summary(userId); } catch (_) { return null; } })(),   // #204 : essai gratuit du Rendement, null = fermé
     forgeTrial: (() => { try { return require('./forgeTrial').villageView(userId, a.scope, now); } catch (_) { return null; } })(),   // #180 : null hors recette de la Forge v3

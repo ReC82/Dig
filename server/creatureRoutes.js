@@ -12,6 +12,7 @@
  *   POST /api/creatures/seen            { eggUuid } ou { eggUuids }        fenêtre de découverte d'un ou plusieurs œufs réels vue
  *   POST /api/creatures/explore         { creatureUuid, zoneId, requestId } départ en exploration (#158)
  *   POST /api/creatures/explore/claim   { creatureUuid, requestId }        butin d'une exploration rentrée (#158)
+ *   POST /api/creatures/gear            { creatureUuid, item, requestId }  sacoche d'un Digling (#213 ; item null = retirer)
  * Admin :
  *   GET  /api/admin/creatures           réglages, éditions + canaux, espèces, statistiques, journal
  *   PUT  /api/admin/creatures/settings  { incubation?, drop?, go?, note? }  (drop réel : « GO » + note)
@@ -76,6 +77,7 @@ function register(app, { limit, requireAdmin, actorOf }) {
   // #158 — exploration (recette d'abord) : départ et récupération du butin, idempotents (clé de requête)
   action('/api/creatures/explore', (uid, b) => explore.depart(uid, b));
   action('/api/creatures/explore/claim', (uid, b) => explore.claim(uid, b));
+  action('/api/creatures/gear', (uid, b) => require('./leather').equip(uid, b));   // #213 : sacoche mise (`item`) ou retirée (`item: null`)
   app.post('/api/creatures/seen', limit.profile, (req, res) => {
     const uid = player(req, res); if (!uid) return;
     try { res.json({ ok: true, ...creatures.markSeen(uid, req.body ?? {}) }); } catch (err) { fail(res, err, 'POST /api/creatures/seen'); }

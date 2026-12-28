@@ -51,6 +51,10 @@ const FEATURES = [
   { key: 'sanctuary', since: '2026-12-26', minBlocks: 300, label: 'Village › Sanctuaire de lithomancie',
     gate: uid => { try { return require('./lithomancy').isPublic() && _villageReal(uid) && _building('sanctuaire', uid); } catch (_) { return false; } },
     evidence: "SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'sanctuaire' AND state IS NULL LIMIT 1" },
+  // #213 (28/12) : maroquinerie (sacoches des Diglings)
+  { key: 'leather_workshop', since: '2026-12-28', minBlocks: 300, label: 'Village › Maroquinerie',
+    gate: uid => { try { return require('./leather').isPublic() && _villageReal(uid) && _building('maroquinerie', uid); } catch (_) { return false; } },
+    evidence: "SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'maroquinerie' AND state IS NULL LIMIT 1" },
   // #181/#182 (26/12) : atelier d'artisanat (clés de coffre) et onglet Fonte de la Forge, seulement si leurs drapeaux sont PUBLICS
   { key: 'craft_workshop', since: '2026-12-26', minBlocks: 300, label: 'Village › Atelier d\'artisanat',
     gate: uid => { try { return require('./chestKeys').isPublic() && _villageReal(uid) && _building('artisanat', uid); } catch (_) { return false; } },

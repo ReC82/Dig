@@ -87,7 +87,7 @@ test('initialisation idempotente : barème provisoire, catalogue (maison obligat
   assert.ok(cat.some(c => c.kind === 'farm'), 'agriculture anticipée');
   for (const c of cat) {
     for (const l of ['fr', 'en', 'nl', 'es']) assert.ok(c.names[l], `${c.id}.${l}`);
-    for (const m of Object.keys(c.recipe.materials)) assert.ok(monuments.materials().has(m), `${c.id} : ${m}`);
+    for (const m of Object.keys(c.recipe.materials)) assert.ok(monuments.materials().has(m) || m === 'bois', `${c.id} : ${m}`);   // bois : expéditions (#213)
   }
   for (const m of [...Object.keys(s.landRecipe.materials), ...Object.keys(s.parcelRecipe.materials)]) assert.ok(monuments.materials().has(m), m);
 });
