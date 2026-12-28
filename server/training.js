@@ -340,7 +340,7 @@ const CONTEXTS = {
   expedition(ref) {
     const e = conn().prepare('SELECT zone_id, params FROM creature_explorations WHERE uuid = ?').get(ref);
     if (!e) return {};
-    const x = _explore(), z = [...x.settings().zones, ...require('./adventureData').PLACES, ...x.DEFAULT_ZONES, ...x.GIVRE_ZONES].find(o => o.id === e.zone_id);
+    const x = _explore(), z = x.zoneById(e.zone_id);
     return { names: z?.names, icon: z?.icon, image: z?.thumb, planned: _json(e.params, {}).xp };
   },
   training(ref) {

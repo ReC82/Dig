@@ -453,6 +453,8 @@ const _zonesOf = (mode, s = settings(), userId = null) => (mode === 'givre' ? s.
   : _forageOf(mode, s) ? [...s.zones, ...forage.TEST_ZONES.filter(z => !s.zones.some(x => x.id === z.id)), ...(mode === 'normal' ? _discovered(userId) : [])] : s.zones);
 /** #188 — lieux découverts en aventure et ouverts, pour ce compte seulement. */
 function _discovered(userId) { try { return userId == null ? [] : require('./adventures').openPlaces(userId); } catch (_) { return []; } }
+/** Tout lieu connu, même fermé ou masqué depuis : nommer une sortie passée (#222). */
+const zoneById = (id, s = settings()) => [...s.zones, ...forage.TEST_ZONES, ...PLACES, ...s.givre.zones, ...DEFAULT_ZONES].find(z => z.id === id) ?? null;
 /** #188 — lieux connus de tous dès le départ (sans découverte). */
 const startZones = (s = settings()) => _zonesOf('normal', s).filter(z => z.status === 'active');
 /** #213 — lieux d'expédition ordinaire ouverts à ce joueur où une ressource naturelle se trouve, avec les régimes principaux qui la rapportent. */
@@ -1005,5 +1007,5 @@ module.exports = {
   openPublicForage, ExploreError, DEFAULT_SETTINGS, DEFAULT_ZONES, WOOD, init, settings, updateSettings, staminaAt, rollLoot,
   creatureOp: _op, harvestOpen, sourcesOf, isOrdinary, isAway, inCave: _inCave, trialTrip, trialFinds, depart, claim, creatureState, itemInfo, lootTotals, splitLegacy, LISIERE_PUBLIC_REWARDS, resetTest, retireForCreature, adminView, OWNER_DECISIONS, applyOwnerDecisions,
   BUILD_ITEMS, DEFAULT_HARVEST, applyYield, HOLIDAY_RESOURCES, GIVRE_ZONES, brusselsDay, givreUsedToday, restOf, spendForCave,
-  startZones, assertFree, spendForTrip, modeOf: _mode, creatureRow: _creatureRow,
+  startZones, zoneById, assertFree, spendForTrip, modeOf: _mode, creatureRow: _creatureRow,
 };
