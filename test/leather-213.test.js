@@ -110,11 +110,12 @@ test('construction : coût affiché débité une fois ; sans place ou sans resso
 
 test('fabrication : débit unique, attente du serveur, récupération unique, un seul ouvrage, rejeu et deux appareils', () => {
   const none = player({ workshop: false }); refused(none, () => start(none), 'leather_required');
-  const poor = player({ mats: { bois: 6, roseau: 1 } }); refused(poor, () => start(poor), 'missing');
+  const poor = player({ mats: { bois: 6, roseau: 2 } }); refused(poor, () => start(poor), 'missing');
   const u = player(), id = rid(), before = stock(u);
-  refused(u, () => start(u, { version: 99 }), 'recipe_changed'); refused(u, () => start(u, { item: 'sac_magique' }), 'bad_item'); refused(u, () => collect(u), 'leather_empty');
+  refused(u, () => start(u, { version: 0 }), 'recipe_changed');   // écran resté ouvert sur l'ancien coût (2 roseaux)
+  refused(u, () => start(u, { item: 'sac_magique' }), 'bad_item'); refused(u, () => collect(u), 'leather_empty');
   start(u, { requestId: id }); assert.strictEqual(start(u, { requestId: id }).duplicate, true);
-  assert.deepStrictEqual([before.bois - stock(u).bois, before.roseau - stock(u).roseau], [6, 2]);
+  assert.deepStrictEqual([before.bois - stock(u).bois, before.roseau - stock(u).roseau], [6, 3]);
   refused(u, () => start(u), 'leather_busy');
   travel(19 * MIN); refused(u, () => collect(u), 'leather_wait'); assert.strictEqual(counts(u).owned, 0);
   // Barème changé pendant la fabrication : l'ouvrage en cours garde sa durée
@@ -123,6 +124,25 @@ test('fabrication : débit unique, attente du serveur, récupération unique, un
   refused(u, () => collect(u), 'leather_empty');
   assert.deepStrictEqual(counts(u), { owned: 1, free: 1 });
   leather.updateSettings({ recipes: { [ITEM]: { minutes: 20 } } });
+});
+
+test('ancien ouvrage à 2 roseaux : récupéré tel quel, sans complément ; le réglage du panel garde une version croissante', () => {
+  const u = player({ mats: { bois: 1 } }), now = Date.now();
+  c().prepare('INSERT INTO leather_crafts (user_id, item, cost, version, started_ms, ready_ms) VALUES (?, ?, ?, 0, ?, ?)').run(u, ITEM, '{"bois":6,"roseau":2}', now - 20 * MIN, now - 1);
+  const before = stock(u); collect(u);
+  assert.deepStrictEqual([stock(u), counts(u)], [before, { owned: 1, free: 1 }]);
+  c().prepare('DELETE FROM leather_settings').run();
+  assert.deepStrictEqual([leather.settings().version, leather.settings().recipes[ITEM].materials], [1, { bois: 6, roseau: 3 }]);
+  leather.updateSettings({ recipes: { [ITEM]: { materials: { roseau: 4 } } } }); assert.strictEqual(leather.settings().version, 2);
+  leather.updateSettings({ recipes: { [ITEM]: { materials: { roseau: 3 } } } }); assert.strictEqual(leather.settings().version, 3);
+});
+
+test('source des roseaux : Rives du lac, herbivore ou omnivore, jamais carnivore ; rien si les expéditions sont fermées', () => {
+  const u = player(), src = () => village.playerView(u).leather.sources;
+  assert.deepStrictEqual(Object.entries(src()).map(([k, l]) => [k, l.map(z => [z.id, z.diets.map(d => d.id)])]), [['roseau', [['rives_lac', ['herbivore', 'omnivore']]]]]);
+  for (const l of ['fr', 'en', 'nl', 'es']) assert.ok(src().roseau[0].names[l] && src().roseau[0].diets.every(d => d.names[l]), l);
+  explore.updateSettings({ normal: { enabled: false } }); assert.deepStrictEqual(src(), {});
+  explore.updateSettings({ normal: { enabled: true }, go: 'GO', note: 'test #213' });
 });
 
 test('port : une sacoche = un seul Digling ; retrait, remise, deux appareils, sans dédoublement ni perte', () => {

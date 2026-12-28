@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-28-sacoche-trois-roseaux",
+  "ticket": 213,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "👜",
+  "link": "village",
+  "audience": "registered",
+  "image": "/assets/village/v1/leather-1-256.webp",
+  "titles": {
+    "fr": "👜 Sacoche de récolte : 3 roseaux",
+    "en": "👜 Harvest satchel: 3 reeds",
+    "nl": "👜 Oogsttas: 3 riet",
+    "es": "👜 Zurrón de cosecha: 3 juncos"
+  },
+  "summaries": {
+    "fr": "Une nouvelle sacoche demande maintenant 6 bois et 3 roseaux au lieu de 2. S'il t'en manque, la Maroquinerie t'indique où les trouver et quels Diglings en rapportent. Tes sacoches déjà fabriquées ne changent pas.",
+    "en": "A new satchel now takes 6 wood and 3 reeds instead of 2. If you are short, the Leather workshop tells you where to find them and which Diglings bring them back. Satchels you already made stay the same.",
+    "nl": "Een nieuwe tas kost nu 6 hout en 3 riet in plaats van 2. Kom je tekort, dan toont de Leerbewerkerij waar je het vindt en welke Diglings het meebrengen. Tassen die je al hebt, veranderen niet.",
+    "es": "Un zurrón nuevo pide ahora 6 maderas y 3 juncos en lugar de 2. Si te faltan, la Marroquinería te indica dónde encontrarlos y qué Diglings los traen. Los zurrones que ya tienes no cambian."
+  }
+}

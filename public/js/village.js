@@ -2266,7 +2266,12 @@ const DigVillage = (() => {
         render();
       });
       go.disabled = !ok || lock; box.appendChild(go);
-      if (!ok) _toDiglings(box, 'mq_find', lock);
+      if (!ok) {
+        // Où trouver ce qui manque : lieux ouverts à ce joueur et régimes qui en rapportent, d'après le serveur
+        for (const [id, q] of Object.entries(it.materials)) for (const z of (_data.have.materials[id] || 0) < q ? (mq.sources || {})[id] || [] : [])
+          box.appendChild(el('p', 'vil-muted vil-mq-src', `${_matName(id)} : ${loc(z.names)} · ${z.diets.map(d => `${d.icon} ${loc(d.names)}`).join(', ')}`));
+        _toDiglings(box, 'mq_find', lock);
+      }
     }
     if (it.owned && !ready) _toDiglings(box, 'mq_wear', lock);
     const h = el('details', 'vil-alch-help');
