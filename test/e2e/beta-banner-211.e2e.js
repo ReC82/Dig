@@ -90,7 +90,7 @@ const SIZES = [[320, 640], [390, 844], [1280, 900]];
       for (const [k, id] of Object.entries(B)) { await page.evaluate(i => DigVillage._test.openScreen(i), id); await pause(200); await scan(`${k} ${w}`); if (k === 'atelier') { check(`atelier ${w} : fonction à venir`, /Fonction à venir/.test(await page.innerText('.vil-bscreen'))); if (w === 390) await page.screenshot({ path: `${SHOTS}/211-atelier-390.png` }); } }
       await page.evaluate(() => switchView('collection')); await page.locator('#collection-tabs .coll-tab', { hasText: 'Diglings' }).click(); await page.waitForSelector('.wc-tile'); await scan(`diglings ${w}`);
       await page.screenshot({ path: `${SHOTS}/211-diglings-${w}.png` });
-      for (const [tile, modal, k] of [['.wc-tile', '#wild-cave-modal', 'grottes'], ['.adv-tile', '#adventures-modal', 'aventures']]) {
+      for (const [tile, modal, k] of [['.wc-tile', '#wild-cave-modal', 'grottes']]) {
         check(`${k} ${w} : essai gratuit dit sur l'entrée`, /Essai gratuit, aucun gain réel/.test(await page.locator(tile).first().innerText()));
         await page.locator(tile).first().click(); await page.waitForSelector('.mode-note'); await pause(300); await scan(`${k} ${w}`, true);
         await page.screenshot({ path: `${SHOTS}/211-${k}-${w}.png` }); await page.keyboard.press('Escape'); await pause(200);

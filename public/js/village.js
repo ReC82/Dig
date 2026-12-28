@@ -360,7 +360,7 @@ const DigVillage = (() => {
     return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
   }
   /** Ressource fabriquée (lingot #181/#182, pierre d'affinité #183) : hors catalogue des blocs, décrit par le serveur. */
-  const _refined = id => _data?.resources?.[id] || _data?.chestKeys?.refined?.[id] || _data?.lithomancy?.items.find(i => i.id === id) || null;
+  const _refined = id => _data?.resources?.[id] || _data?.alchemy?.resources?.[id] || _data?.chestKeys?.refined?.[id] || _data?.lithomancy?.items.find(i => i.id === id) || null;
   function _matName(id) {
     try { const t = typeof Blocks !== 'undefined' ? Blocks.byId(id) : null; if (t) return Blocks.displayName(t); } catch (_) {}
     const r = _refined(id);

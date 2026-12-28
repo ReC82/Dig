@@ -216,7 +216,11 @@ function item(id, s = settings()) {
 function villageView(userId, scope) {
   if (!open(userId)) return null;
   const s = settings(), own = stockOf(scope, userId);
-  return { version: s.version, maxCraft: s.maxCraft, items: ITEMS.map(it => ({ ...it, ...s.recipes[it.id], natural: _knows(userId, scope, s.recipes[it.id].natural), owned: own[it.id] ?? 0 })) };
+  const items = ITEMS.map(it => ({ ...it, ...s.recipes[it.id], natural: _knows(userId, scope, s.recipes[it.id].natural), owned: own[it.id] ?? 0 }));
+  // Noms et images des ingrédients naturels affichés : hors catalogue des blocs, inconnus du client
+  const forage = require('./creatureForage'), resources = {};
+  for (const it of items) for (const k of Object.keys(it.natural?.materials ?? {})) { const r = forage.resource(k); if (r) resources[k] = { names: r.names, image: r.image }; }
+  return { version: s.version, maxCraft: s.maxCraft, items, resources };
 }
 /** Recette naturelle si le joueur peut réunir chaque ingrédient (possédé, ou trouvé dans un lieu qu'il connaît) ; sinon null, sans rien révéler. */
 function _knows(userId, scope, recipe) {
