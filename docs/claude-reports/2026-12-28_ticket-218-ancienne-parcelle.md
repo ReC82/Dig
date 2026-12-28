@@ -78,3 +78,7 @@ Aucune décision utilisateur nécessaire.
 ## Reste à réaliser
 
 Rien dans ce ticket, hors recette.
+
+## Nettoyage (#138)
+
+Supprimés : dossier de session (4,7 Mo), base de test (7,6 Mo), worktrees du ticket (338 Mo) et de la release, copies de la base. Conservé : la branche. Aucun échec.
