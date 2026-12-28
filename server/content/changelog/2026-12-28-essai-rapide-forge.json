@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-28-essai-rapide-forge",
+  "ticket": 180,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "⛏️",
+  "link": "village",
+  "audience": "registered",
+  "image": "/assets/village/v1/forge-1-256.webp",
+  "titles": {
+    "fr": "Forge : essaie le +1 dégât en une minute",
+    "en": "Forge: try the +1 damage in one minute",
+    "nl": "Smederij: probeer +1 schade in één minuut",
+    "es": "Forja: prueba el +1 de daño en un minuto"
+  },
+  "summaries": {
+    "fr": "Village → Forge → Pierre : fabrique une pierre d'affinité, forge le niveau 1 et frappe un bloc pour voir la différence. C'est un essai gratuit : ton vrai chantier, ton stock et tes durées réelles ne changent pas.",
+    "en": "Village → Forge → Stone: make an affinity stone, forge level 1 and hit a block to see the difference. It's a free trial: your real works, your stock and the real durations don't change.",
+    "nl": "Dorp → Smederij → Steen: maak een affiniteitssteen, smeed niveau 1 en sla op een blok om het verschil te zien. Het is gratis uitproberen: je echte werken, je voorraad en de echte duur veranderen niet.",
+    "es": "Aldea → Forja → Piedra: fabrica una piedra de afinidad, forja el nivel 1 y golpea un bloque para ver la diferencia. Es una prueba gratuita: tus obras, tu reserva y las duraciones reales no cambian."
+  }
+}
