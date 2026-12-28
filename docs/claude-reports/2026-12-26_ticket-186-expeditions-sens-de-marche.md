@@ -1,6 +1,95 @@
 # Ticket #186 — [P2][Diglings] Expéditions : progression visuelle et sens de marche
 
-https://github.com/ReC82/Dig/issues/186 · Session DIGORCH du 26/12/2026
+https://github.com/ReC82/Dig/issues/186 · Sessions DIGORCH du 26/12/2026 et du 28/12/2026
+
+# Reprise du 28/12/2026 — aller-retour continu
+
+## État réel
+**EN LIGNE — BÊTA RÉELLE (tous) — déployé en production (`a52b210`, 28/12/2026 12:24), en attente de ta recette.**
+Classement : **Après lancement** (visuel, non bloquant pour le MVP).
+
+Déjà livré : Diglings orientés tête vers leur destination → Cette session : trajet continu, au bout du décor à la moitié du temps.
+
+## Résultat
+Le Digling avance maintenant à vitesse constante : il atteint la droite du décor **à la moitié du temps**, fait demi-tour, puis revient à son
+point de départ **pile à la fin**.
+
+| Expédition de 30 min | Temps écoulé (barre) | Avant | Maintenant |
+|---|---|---|---|
+| Retour dans 24 min | 20 % | 60 % du chemin | **40 %** |
+| Retour dans 22 min 30 | 25 % | 75 % | **50 %** |
+| Retour dans 15 min | 50 % | au bout, à l'arrêt | **au bout, demi-tour** |
+| Retour dans 7 min 30 | 75 % | 75 % | **50 %, sur le retour** |
+| Retour dans 3 min | 90 % | 30 % | **20 %, sur le retour** |
+| Fin | 100 % | point de départ | point de départ |
+
+- **Texte** : « En chemin… », puis « Explore … » autour de la moitié (45 à 55 % du temps), puis « Sur le retour… ». Le Digling ne s'arrête pas
+  pendant « Explore ».
+- **Même règle partout** : expéditions réelles et d'essai, sorties hivernales de Niviko, aventures d'essai, démonstration animée.
+- **Rien ne change** dans les durées, les butins, la stamina, l'XP ni les accès.
+
+![Du départ à l'arrivée, cinq Diglings](img/2026-12-28_ticket-186-aller-retour.webp)
+
+(Colonnes : Opalisse d'essai 30 min, Niviko 2 h, Nacrelle 2 h, Pebbo réel 30 min, Mousselin réel 4 h. Lignes : départ, 20 %, 25 %, 50 %, 75 %, 90 %, arrivée.)
+
+## Cause
+Le trajet était découpé en trois tiers (aller, sur place, retour). Le Digling parcourait donc tout l'aller en un tiers du temps, ce qui le
+montrait trop loin par rapport à la barre. Pebbo et Opalisse utilisent le même affichage : aucune différence entre réel et essai n'a été trouvée, et
+les 21 illustrations de Diglings, œufs de progression compris, ont été relues : leur sens est correct.
+
+## Fichiers
+- `public/js/creatures.js` : place calculée sur le seul temps écoulé, sans pause ; marche animée tant que le Digling avance.
+- `public/css/creatures.css` : mouvement « renifle sur place » retiré, il n'y a plus d'arrêt.
+- `server/creatureExplore.js` : bornes des textes à 45 % et 55 % (affichage seul).
+- Tests : `test/expedition-walk-186.test.js`, `test/creatures-explore-158.test.js`, parcours navigateur #186, #185 et #158.
+
+## Vérifications
+- **Tests locaux** : profil CRITIQUE, 320/320 fichiers, 2496/2496 verts en 16 min 06 s (arbre `0d5610ad136e`). Preuve réutilisée pour `develop` et la release, au contenu identique.
+- **GitHub Actions** : branche `5e5b78e` success (https://github.com/ReC82/Dig/actions/runs/52281548421) ; develop `a52b210` success (https://github.com/ReC82/Dig/actions/runs/52284446743) ; main `a52b210` success (https://github.com/ReC82/Dig/actions/runs/52284809787).
+- **Parcours Chromium #186 : 83/83.** Cinq Diglings, réels et d'essai, à neuf moments du trajet ; réouverture de l'onglet, rechargement,
+  échéance atteinte page ouverte, 320 / 390 / PC, mouvement réduit.
+- **Trajet complet en temps réel** (40 s, horloge non simulée, base de test) : 39 relevés par Digling, un par seconde. Vitesse constante, aucun saut,
+  écart maximal de 1,2 % du chemin (glissement d'une seconde de l'affichage compris).
+- **Écrans qui partagent la scène** : démonstration animée 23/23, aventures 48/48.
+- Tests unitaires : 15 min, 30 min, 2 h et 4 h contrôlés seconde par seconde.
+- **Non vérifié** : téléphone réel ; vidéo (captures et relevés successifs à la place). Le parcours `explore-158.e2e.js` a été mis à jour
+  mais pas relancé : il attend encore une ancienne présentation des lieux.
+
+## Déploiement
+- Branche `fix/186-expedition-progression` ; SHA `develop` et déployé : **`a52b210`**.
+- Version servie : `1.0.0+a52b210` sur dig.lodygames.com et dig.lodylands.com.
+- Copie de la base de production démarrée sur la release : santé correcte, données joueurs identiques. Aucune migration.
+- Après déploiement : contrôle de la base correct, aucune erreur au journal, données joueurs identiques à la sauvegarde.
+- Sauvegarde vérifiée : `~/backups/dig/dig-20261228-122404-pre-deploy-a52b210.sqlite`.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep 44b48e4` puis `sudo systemctl restart dig`.
+
+## Test à faire dans le jeu (1 min)
+1. Recharger la page, puis Collection → Diglings.
+2. Lancer une expédition de 30 min, ou en ouvrir une en cours.
+3. Attendu : à « Retour dans 24 min », le Digling n'est pas encore au milieu du décor. À « Retour dans 15 min », il est tout à droite et se
+   retourne. À « Retour dans 3 min », il est près de son point de départ, tête à gauche.
+
+Pour voir un trajet complet sans attendre : même onglet, ouvrir la démonstration animée d'Opalisse (18 s en boucle).
+
+## Choix faits seul
+- **« Explore » entre 45 et 55 % du temps** : assez pour être lu, sans pause du Digling. Deux valeurs à changer ensemble (`PHASE_DEPART` et
+  `PHASE_RETURN` côté serveur, `TRIP` côté écran), sans effet sur le jeu.
+- **Aventures et démonstration alignées** : elles utilisent la même scène ; deux trajets différents auraient été incohérents.
+
+## Décisions demandées
+Aucune décision utilisateur nécessaire.
+
+## Suivi
+- **Changelog joueur** : `2026-12-28-diglings-aller-retour` (correction, mineure). **Onglet Bientôt** : rien, c'est une correction. **Drapeaux** : aucun touché.
+- **API IA** : aucun appel IA.
+- **Recette UX** : captures 320 / 390 / PC relues ; aucun débordement, mouvement réduit respecté (U13, U14, U15 tenus). À 320 px, le texte et le temps
+  restant passent sur deux lignes, comme avant.
+- **Nettoyage** : dossier de session (37 Mo) et dossier de release supprimés, dossier de travail du ticket retiré ; branche conservée.
+- **Reste à faire** : rien dans ce ticket.
+
+---
+
+# Session du 26/12/2026 (historique : trajet en trois tiers, remplacé le 28/12)
 
 ## État réel
 **EN LIGNE — BÊTA RÉELLE (tous) — déployé en production (`407ddac`, 26/12/2026 19:47), en attente de ta recette.**
