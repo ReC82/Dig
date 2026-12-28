@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1726/1726 textes. Absents → français. */
+/* Italian (preview) : 1727/1727 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -536,7 +536,6 @@ I18n.registerLocale("it", {
   "bonus_cond": "Con condizioni (altri giorni)",
   "bonus_count": "{n} ricordo/i con un bonus.",
   "bonus_families": "Totale dei tuoi ricordi, per effetto:",
-  "bonus_hide": "Nascondi i dettagli",
   "bonus_label": "✨ Bonus",
   "bonus_list": "Vedi il bonus di ogni ricordo",
   "bonus_more_cond": "+{n} con condizioni",
@@ -544,10 +543,10 @@ I18n.registerLocale("it", {
   "bonus_none_today": "Nessun bonus attivo oggi.",
   "bonus_now": "Adesso, su tutti i blocchi: +{dmg} danno per colpo e +{coins}% di monete.",
   "bonus_now_save": "Piccone parsimonioso: il {save}% dei colpi a piena potenza non consuma carica.",
+  "bonus_open": "Bonus",
   "bonus_part_sched": "(di cui +{v} solo in certi giorni)",
   "bonus_rule": "Un solo bonus per tipo di ricordo: 2 o 3 esemplari dello stesso danno lo stesso bonus di uno. I bonus di ricordi diversi si sommano, senza tetto, mese dopo mese, e restano tuoi dopo l'evento.",
   "bonus_saved": "{n} carica/cariche già risparmiate",
-  "bonus_see_all": "Vedi tutti i miei bonus",
   "bonus_title": "✨ Bonus dei tuoi ricordi",
   "bonus_today": "Attivi oggi",
   "bonus_totals": "Totale di {n} ricordo/i, per effetto:",
@@ -581,7 +580,9 @@ I18n.registerLocale("it", {
   "flt_all_days": "tutti i giorni",
   "flt_always": "Sempre",
   "flt_block": "Scegli un blocco o una categoria",
+  "flt_blocks": "Blocchi",
   "flt_cat": "{cat} (tutta la categoria)",
+  "flt_cats": "Categorie",
   "flt_day": "Scegli un giorno della settimana",
   "flt_effect": "Effetto",
   "flt_empty": "Nessuno dei tuoi souvenir dà un bonus per questa scelta.",

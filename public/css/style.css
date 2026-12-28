@@ -5121,10 +5121,14 @@ button.collection-week-season { font: inherit; font-size: 0.66rem; background: n
 .sb-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 6px; }
 .sb-chips li { font-size: 0.76rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: rgba(0, 0, 0, 0.25);
   border: 1px solid rgba(250, 204, 21, 0.25); border-radius: 10px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.sb-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin-top: 4px; font-size: 0.74rem; }
-.sb-cond { color: #c9c9d8; }
-.sb-toggle { margin-left: auto; min-height: 36px; }
-.sb-detail { margin-top: 6px; border-top: 1px solid rgba(250, 204, 21, 0.2); padding-top: 6px; }
+.sb-cond { margin: 4px 0 8px; font-size: 0.74rem; color: #c9c9d8; }
+.sb-detail { border-top: 1px solid rgba(250, 204, 21, 0.2); padding-top: 8px; }
+/* #176 : accès « ✨ Bonus » dans l'en-tête du mois, à droite du titre (jamais sous la grille) */
+.collection-week-bar:has(> .sb-open) { flex-wrap: nowrap; }
+.sb-open { flex: 0 0 auto; margin-left: auto; min-height: 44px; padding: 6px 12px; font: inherit; font-size: 0.8rem; font-weight: 800; white-space: nowrap;
+  color: var(--gold); background: rgba(250, 204, 21, 0.1); border: 1px solid rgba(250, 204, 21, 0.45); border-radius: 12px; cursor: pointer; }
+.sb-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin-bottom: 4px; }
+.sb-back { min-height: 44px; padding: 6px 12px; }
 .sb-sub { font-size: 0.76rem; font-weight: 700; margin: 0 0 2px; }
 .souvenir-bonus-list ul { list-style: none; padding-left: 0; }
 .sb-row { display: flex; flex-direction: column; align-items: flex-start; width: 100%; gap: 1px; padding: 5px 2px; min-height: 40px;
@@ -5135,13 +5139,39 @@ button.collection-week-season { font: inherit; font-size: 0.66rem; background: n
 /* #176 : filtres bloc / jour du détail des bonus */
 .sb-filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 2px 0 8px; }
 .sb-filter-top { display: flex; gap: 6px; }
-.sb-select { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 6px 8px; font: inherit; font-size: 1rem; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.sb-select { flex: 1 1 auto; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 4px 10px; font: inherit; font-size: 0.86rem; font-weight: 700; text-align: left;
+  color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
+.sb-select.is-cat { border-color: rgba(250, 204, 21, 0.6); border-radius: 999px; }
+.sb-caret { margin-left: auto; color: var(--gold); }
+.sb-pick-name { min-width: 0; overflow-wrap: anywhere; line-height: 1.15; }
+.sb-ico { flex: 0 0 auto; display: inline-flex; font-size: 1.2rem; line-height: 1; }
+.sb-ico > span { width: 30px; height: 30px; display: grid; place-items: center; }
+.sb-ico img { width: 100%; height: 100%; object-fit: contain; }
+.sb-tile .sb-ico > span { width: 38px; height: 38px; }
+.sb-ico-duo > span + span { margin-left: -14px; }
+/* Sélecteur de bloc : feuille en bas sur téléphone, fenêtre centrée sur PC */
+#sb-picker { position: fixed; inset: 0; z-index: 514; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, 0.7); }
+.sb-picker-sheet { width: 100%; max-width: 520px; max-height: 88vh; max-height: 88dvh; display: flex; flex-direction: column;
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 18px 18px 0 0; }
+.sb-picker-head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 6px 0 14px; }
+.sb-picker-head h2 { margin: 0; font-size: 0.95rem; }
+.sb-picker-x { flex: 0 0 auto; width: 44px; height: 44px; font: inherit; font-size: 1rem; color: var(--text); background: none; border: 0; border-radius: 10px; cursor: pointer; }
+.sb-picker-body { overflow-y: auto; overscroll-behavior: contain; padding: 4px 14px calc(14px + env(safe-area-inset-bottom)); }
+.sb-picker-body h3 { margin: 10px 0 6px; font-size: 0.74rem; color: #c9c9d8; }
+.sb-cats { display: flex; flex-wrap: wrap; gap: 6px; }
+.sb-cat, .sb-tile { min-width: 0; font: inherit; font-weight: 700; color: var(--text); border: 1px solid var(--border); cursor: pointer; }
+.sb-cat { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 14px 4px 8px; font-size: 0.82rem; border-radius: 999px; border-color: rgba(250, 204, 21, 0.45); background: rgba(250, 204, 21, 0.08); }
+.sb-cat-all { padding-left: 14px; }
+.sb-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.sb-tile { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; min-height: 66px; padding: 6px 3px; font-size: 0.7rem; text-align: center; border-radius: 10px; background: var(--surface); }
+.sb-cat[aria-pressed="true"], .sb-tile[aria-pressed="true"] { color: #1a1206; background: var(--gold); border-color: var(--gold); }
+@media (min-width: 700px) { #sb-picker { align-items: center; } .sb-picker-sheet { border-radius: 18px; } }
 .sb-reset { flex: 0 0 auto; min-height: 44px; padding: 6px 10px; font: inherit; font-size: 0.76rem; font-weight: 700; color: var(--gold); background: none; border: 1px solid rgba(250, 204, 21, 0.45); border-radius: 10px; cursor: pointer; }
 .sb-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .sb-day { min-width: 0; min-height: 44px; padding: 0; font: inherit; font-size: 0.78rem; font-weight: 700; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
 .sb-day.today { border-color: var(--gold); }
 .sb-day[aria-pressed="true"] { color: #1a1206; background: var(--gold); border-color: var(--gold); }
-.sb-select:focus-visible, .sb-reset:focus-visible, .sb-day:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.sb-select:focus-visible, .sb-reset:focus-visible, .sb-day:focus-visible, .sb-open:focus-visible, .sb-cat:focus-visible, .sb-tile:focus-visible, .sb-picker-x:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
 .sb-choice::first-letter { text-transform: uppercase; }
 .sb-note { margin: 0 0 4px; font-size: 0.74rem; color: #c9c9d8; }
 .sb-table { width: 100%; margin: 4px 0 6px; border-collapse: collapse; font-size: 0.78rem; font-variant-numeric: tabular-nums; }

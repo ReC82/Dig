@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-28-page-bonus-souvenirs",
+  "ticket": 176,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "✨",
+  "link": "collection",
+  "audience": "registered",
+  "titles": {
+    "fr": "Bonus de tes souvenirs : accès direct en haut de l’écran",
+    "en": "Souvenir bonuses: direct access at the top of the screen",
+    "nl": "Bonussen van je souvenirs: meteen bovenaan het scherm",
+    "es": "Bonus de tus recuerdos: acceso directo arriba de la pantalla"
+  },
+  "summaries": {
+    "fr": "Dans Collection, onglet Événements, touche « Bonus » à côté du titre du mois. Le choix du bloc se fait maintenant avec des images, par catégorie ou par bloc, et se combine toujours avec un jour.",
+    "en": "In Collection, Events tab, tap “Bonuses” next to the month’s title. You now pick a block using pictures, by category or by block, and you can still combine it with a day.",
+    "nl": "Tik in Collectie, tabblad Evenementen, op „Bonussen” naast de titel van de maand. Je kiest een blok nu met afbeeldingen, per categorie of per blok, en je kunt het nog steeds combineren met een dag.",
+    "es": "En Colección, pestaña Eventos, toca «Bonus» junto al título del mes. Ahora eliges el bloque con imágenes, por categoría o por bloque, y puedes seguir combinándolo con un día."
+  }
+}
