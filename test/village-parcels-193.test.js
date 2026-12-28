@@ -130,3 +130,19 @@ test('carte : deux bulles nommées sans texte, zone tactile ≥ 44 px, marge de 
   assert.ok(Number(/width: (\d+)px/.exec(bub)[1]) >= 44 && Number(/height: (\d+)px/.exec(bub)[1]) >= 44);
   assert.match(css.slice(css.indexOf('.vil-sheet.is-dock {')).split('}')[0], /safe-area-inset-bottom/);
 });
+
+test('raccourcis Diglings et Inventaire : ordre, écrans existants réutilisés, accès du serveur, cinq bulles à 320 px', () => {
+  const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
+  const js = read('public/js/village.js'), css = read('public/css/village.css'), main = read('public/js/main.js');
+  assert.match(js, /_midBubbles = \(\) => \[_pgBubble\('diglings'\), _monBubble\(\), _pgBubble\('stock'\)\]/);
+  assert.match(js, /DigMonuments\.render\(host, hooks\.api, \{ tab: 'inv' \}\)/);
+  assert.match(js, /DigCreatures\.mountMine\(host,/);
+  assert.match(main, /access: \(\) => _invAccess/);
+  assert.match(main, /DigVillage\.onAccess\(\)/);
+  const icon = /DIGLING_ICON = '([^']+)'/.exec(js)[1];
+  assert.ok(fs.existsSync(path.join(root, 'public', icon)), icon);
+  assert.ok(require('../server/uiIcons').UI_TARGETS.some(u => u.id === 'upgrade_bag' && u.deployable));
+  const w = Number(/max-width: 359px\) \{ \.vil-bub \{ width: (\d+)px/.exec(css)[1]), gap = Number(/\.vil-dock \{ gap: (\d+)px/.exec(css)[1]);
+  assert.ok(w >= 44 && 5 * w + 4 * gap <= 320 - 24, `${w} px`);
+  assert.ok(5 * 56 + 4 * gap <= 360 - 24, 'taille normale dès 360 px');
+});

@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-28-village-raccourcis",
+  "ticket": 193,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🎒",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "Tes Diglings et ton inventaire à portée de main au village",
+    "en": "Your Diglings and inventory, one tap away in the village",
+    "nl": "Je Diglings en je inventaris binnen handbereik in het dorp",
+    "es": "Tus Diglings y tu inventario, a un toque en la aldea"
+  },
+  "summaries": {
+    "fr": "Deux nouvelles bulles en bas de ton village ouvrent directement la liste de tes Diglings et tes matériaux. Le bouton Retour te ramène à la carte, exactement là où tu étais.",
+    "en": "Two new bubbles at the bottom of your village open your list of Diglings and your materials directly. The Back button returns you to the map, exactly where you were.",
+    "nl": "Twee nieuwe bubbels onderaan je dorp openen meteen de lijst van je Diglings en je materialen. Met de knop Terug kom je weer op de kaart, precies waar je was.",
+    "es": "Dos nuevas burbujas en la parte inferior de tu aldea abren directamente la lista de tus Diglings y tus materiales. El botón Atrás te devuelve al mapa, justo donde estabas."
+  }
+}

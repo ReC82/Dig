@@ -370,7 +370,7 @@ const DigVillage = (() => {
   const RES_ICON = { coins: '🪙', gems: '💎', fragments: '🔮' };
 
   // ── État ─────────────────────────────────────────────────────────────────────
-  let hooks = { api: null, pay: null, wallet: () => ({ coins: 0, gems: 0, fragments: 0 }), toast: null, back: null };
+  let hooks = { api: null, pay: null, wallet: () => ({ coins: 0, gems: 0, fragments: 0 }), toast: null, back: null, access: null };
   let _allowed = false, _account = null, _data = null, _root = null, _opened = false, _busy = false;
   let _confirm = null;                 // { text, run } confirmation en attente dans la feuille ; `modal: true` (#180) : en fenêtre, voir _syncModal
   let _sel = null;                     // { kind: 'building', id } | { kind: 'parcel', px, py }
@@ -448,6 +448,59 @@ const DigVillage = (() => {
     b.dataset.discNode = 'vil:mon';
     return b;
   }
+  // ── Raccourcis « Mes Diglings » et « Inventaire » (#193) : composants existants, montés dans une page par-dessus la carte ──
+  // _sel = { kind: 'diglings', uuid? } | { kind: 'stock' } ; caméra et zoom conservés, un seul montage par page affichée.
+  let _pg = null;   // { key, kind, host }
+  const _noIcon = s => String(s || '').replace(/^[^\p{L}]+/u, '');
+  const _access = () => (hooks.access && hooks.access()) || {};
+  const _pgTitle = kind => (kind === 'diglings' ? _noIcon(DigCreatures.tr('vm_title')) : _noIcon(t('collection.tab_inventory')));
+  const _pgCan = kind => (kind === 'diglings' ? !!_access().creatures && !!_C() : !!_access().inventory && typeof DigMonuments !== 'undefined');
+  const _pgOpen = () => _mode === 'view' && !_confirm && _screen == null && !!_sel && (_sel.kind === 'diglings' || _sel.kind === 'stock') && _pgCan(_sel.kind);
+  const _pgKey = () => (_pgOpen() ? `${_sel.kind}:${_sel.uuid || ''}` : '');
+  function _pgPage() {
+    if (_pg) return _pg.host;
+    const { kind, uuid } = _sel, host = el('div', `vil-mon-page vil-pg-${kind}`);
+    _pg = { key: _pgKey(), kind, host };
+    if (kind === 'stock') DigMonuments.render(host, hooks.api, { tab: 'inv' });
+    else DigCreatures.mountMine(host, { uuid: uuid || null, reload: !uuid, onPick: id => { _sel = { kind, uuid: id }; render(); _pgFocus(); } })
+      .then(() => { if (_pg && _pg.host === host && typeof DigDiscover !== 'undefined') DigDiscover.visit('coll:creatures'); }).catch(() => {});
+    return host;
+  }
+  /** Page quittée ou remplacée ; `refresh` : ventes, achats et butins faits dans la page → stocks du village relus. */
+  function _pgLeave(refresh) {
+    if (!_pg) return;
+    const { kind } = _pg; _pg = null;
+    if (kind === 'stock') DigMonuments.detach(); else DigCreatures.stopMine();
+    if (refresh) _pgRefresh();
+  }
+  async function _pgRefresh() {
+    const before = _data;
+    let r = null;
+    try { r = await hooks.api('GET', '/api/village'); } catch (_) { r = null; }
+    if (!r || !r.ok || !_opened || _busy || _data !== before) return;   // une action partie entre-temps apporte sa propre vue
+    _setData(r.data);
+    if (_mode !== 'view' || _confirm || _pg) return;
+    const k = /vil-bub-\w+/.exec((document.activeElement && document.activeElement.className) || '');   // clavier : la bulle garde le focus
+    render();
+    try { const b = k && _root.querySelector(`.${k[0]}`); if (b) b.focus({ preventScroll: true }); } catch (_) {}
+  }
+  const _pgFocus = () => { try { const b = _root.querySelector('.vil-top .vil-scr-back'); if (b) b.focus({ preventScroll: true }); } catch (_) {} };
+  function _pgBubble(kind) {
+    if (!_pgCan(kind)) return null;
+    const dig = kind === 'diglings', name = _pgTitle(kind);
+    const b = btn('', `vil-bub vil-bub-${kind}`, () => { _sel = { kind }; _msg = null; render(); _pgFocus(); }, name);
+    const i = el('span', 'vil-bub-i', dig ? null : '🎒'); i.setAttribute('aria-hidden', 'true');
+    if (dig) { const im = el('img', 'ui-ico'); im.alt = ''; im.draggable = false; im.src = DIGLING_ICON; im.addEventListener('error', () => { i.textContent = '🦎'; }, { once: true }); i.appendChild(im); }
+    else i.dataset.uiIcon = 'upgrade_bag';   // sac à dos existant de l'atelier d'icônes
+    b.appendChild(i);
+    return b;
+  }
+  const DIGLING_ICON = '/assets/creatures/v1/portrait-diglings-128.webp';   // Mousselin (premier Digling de tous), image existante recadrée
+  /** Bulles du milieu, dans l'ordre : Diglings, Monuments (#210), Inventaire. */
+  const _midBubbles = () => [_pgBubble('diglings'), _monBubble(), _pgBubble('stock')].filter(Boolean);
+  const _decorate = box => { if (typeof UiIcons !== 'undefined' && UiIcons.decorate) UiIcons.decorate(box); return box; };
+  /** Accès lus après l'ouverture du village (main.js) : les bulles apparaissent sans attendre une autre action. */
+  function onAccess() { if (_opened && _data && _mode === 'view' && !_confirm && !_sel && _screen == null && !_busy) render(); }
   _screens.monument = (box, b) => {
     const r = _monOf(b.type); if (!r) return;
     box.appendChild(el('p', 'vil-p vil-mon-bonus', tr('mon_bonus', { b: `+${(r.cents / 100).toLocaleString(_lang(), { minimumFractionDigits: 2 })}`, m: _matName(r.item) })));
@@ -546,7 +599,7 @@ const DigVillage = (() => {
     if (target) _openScreen(target.id);
   }
   function close() {
-    _monLeave(); _opened = false; _screen = null; _stopTick(); if (_cropTimer) { clearInterval(_cropTimer); _cropTimer = 0; } if (_pwTimer) { clearInterval(_pwTimer); _pwTimer = 0; } _pwFx = null; _incStop(); _cropGain = null; _cropFx = null;
+    _monLeave(); _pgLeave(false); _opened = false; _screen = null; _stopTick(); if (_cropTimer) { clearInterval(_cropTimer); _cropTimer = 0; } if (_pwTimer) { clearInterval(_pwTimer); _pwTimer = 0; } _pwFx = null; _incStop(); _cropGain = null; _cropFx = null;
     document.documentElement.classList.remove('vil-open');
     if (_ro) { try { _ro.disconnect(); } catch (_) {} _ro = null; }
     if (_raf) cancelAnimationFrame(_raf);
@@ -580,6 +633,11 @@ const DigVillage = (() => {
       bar.classList.add('is-build');
       bar.appendChild(btn('←', 'vil-back vil-scr-back', goUp, c ? `← ${tr('bp_title')}` : tr('scr_back')));
       bar.appendChild(el('h2', 'vil-title vil-title-scr', c ? loc(c.names) : tr('bp_title')));
+    } else if (_pgOpen()) {   // #193
+      const bl = _sel.uuid ? DigCreatures.tr('vm_back_list') : tr('scr_back');
+      bar.classList.add('is-build');
+      bar.appendChild(btn('←', 'vil-back vil-scr-back', goUp, bl));
+      bar.appendChild(el('h2', 'vil-title vil-title-scr', (_sel.uuid && DigCreatures.creatureName(_sel.uuid)) || _pgTitle(_sel.kind)));
     } else if (_monOpen()) {   // #210
       bar.classList.add('is-build');
       bar.appendChild(btn('←', 'vil-back vil-scr-back', goUp, tr('scr_back')));
@@ -605,7 +663,7 @@ const DigVillage = (() => {
     const top = (_confirm && !_confirm.modal) || _mode !== 'view' ? 1 : 0;   // fenêtre modale : comptée d'office par main.js (role="dialog")
     if (_screen != null) return top + 1 + (_scrRet ? 1 : 0) + (_crSub ? (_crSub === 'list' ? 1 : 2) : _inSmelt() ? 1 : 0);
     if (top) return top + (_mode === 'place' && _ghost && _ghost.ret ? 2 : 0);   // #212 : le placement s'annule vers le détail (page + détail dessous)
-    return _sel ? 1 + (_monOpen() ? DigMonuments.depth() : _sel.kind === 'catalog' && _sel.item ? 1 : 0) : 0;
+    return _sel ? 1 + (_monOpen() ? DigMonuments.depth() : (_sel.kind === 'catalog' && _sel.item) || (_sel.kind === 'diglings' && _sel.uuid) ? 1 : 0) : 0;
   }
   /** Annule la confirmation ou le placement, sinon remonte d'un écran. Envoi en cours : on attend la réponse. */
   function goUp() {
@@ -614,6 +672,8 @@ const DigVillage = (() => {
     else if (_mode !== 'view') _cancelPlace();
     else if (_screen != null) { if (_crSub) _crBack(); else if (_inSmelt()) _forgeGo('pick'); else _closeScreen(); }
     else if (_sel && _sel.kind === 'catalog' && _sel.item) { const id = _sel.item; _sel.item = null; _msg = null; render(); _catFocus(id); }
+    else if (_sel && _sel.kind === 'diglings' && _sel.uuid) { _sel = { kind: 'diglings' }; render(); _pgFocus(); }
+    else if (_pgOpen()) { const k = _sel.kind; _sel = null; _msg = null; render(); try { const b = _root.querySelector(`.vil-bub-${k}`); if (b) b.focus({ preventScroll: true }); } catch (_) {} }
     else if (_sel) { if (_monOpen() && DigMonuments.up()) return; _sel = null; _msg = null; render(); }
   }
 
@@ -625,6 +685,7 @@ const DigVillage = (() => {
     if (_screen == null) _stopTick();   // compte à rebours de la page « Améliorer » : relancé par son propre rendu
     _catNorm();
     if (!_monOpen()) _monLeave();
+    if (_pg && _pg.key !== _pgKey()) _pgLeave(!_pgOpen());   // liste ↔ fiche : même page, rien à relire
     if (_data.stage === 'none') { _screen = null; _stopTick(); _renderAcq(); return; }
     const fresh = !_stage || !_root.contains(_stage);
     if (_screen != null && !fresh && (_data.buildings || []).some(b => b.id === _screen)) { _renderScreen(); return; }
@@ -756,7 +817,7 @@ const DigVillage = (() => {
     _stage = null; _canvas = null; _sheet = null;
     _root.textContent = '';
     _root.appendChild(_top());
-    if (_monOpen()) { const pg = el('div', 'vil-acq vil-acq-mon'); pg.appendChild(_monPage()); _root.appendChild(pg); return; }   // #210 : contribuer ne demande pas de village
+    if (_monOpen() || _pgOpen()) { const pg = el('div', 'vil-acq vil-acq-mon'); pg.appendChild(_monOpen() ? _monPage() : _pgPage()); _root.appendChild(pg); return; }   // #210, #193 : ne demande pas de village
     const box = el('div', 'vil-acq');
     if (_data.sandbox) box.appendChild(el('p', 'vil-sandbox', tr('sandbox')));
     box.appendChild(el('div', 'vil-acq-art', '🏞️'));
@@ -784,7 +845,7 @@ const DigVillage = (() => {
     if (_foundry() && !_confirm) box.appendChild(_foundryBtn('vil-btn-wide', 'try_it'));   // #203 : essai possible sans village
     if (_yield() && !_confirm) box.appendChild(_yieldBtn('vil-btn-wide'));   // #204
     _root.appendChild(box);
-    const mb = _monBubble(); if (mb && !_confirm) { const d = el('div', 'vil-dock-acq'); d.appendChild(mb); _root.appendChild(d); if (typeof DigDiscover !== 'undefined') DigDiscover.render(); }
+    const mid = _midBubbles(); if (mid.length && !_confirm) { const d = el('div', 'vil-dock-acq'); d.append(...mid); _root.appendChild(_decorate(d)); if (typeof DigDiscover !== 'undefined') DigDiscover.render(); }
   }
 
   function _buildMap() {
@@ -835,6 +896,7 @@ const DigVillage = (() => {
 
   function _renderSheet() {
     if (!_sheet) return;
+    if (_pg && _sheet.contains(_pg.host)) return;   // page déjà affichée : défilement et saisie conservés
     _sheet.textContent = '';
     _sheet.classList.remove('is-dock', 'is-catalog');
     const m = _msgEl();
@@ -842,6 +904,7 @@ const DigVillage = (() => {
     if (m) _sheet.appendChild(m);
     if (_confirm) { _sheet.appendChild(_confirmBox()); return; }
     if (_monOpen()) { _sheet.classList.add('is-catalog'); const pg = el('div', 'vil-cat-page'); pg.appendChild(_monPage()); _sheet.appendChild(pg); return; }
+    if (_pgOpen()) { _sheet.classList.add('is-catalog'); const pg = el('div', 'vil-cat-page'); pg.appendChild(_pgPage()); _sheet.appendChild(pg); return; }
     if (_sel && _sel.kind === 'catalog') { _sheetCatalog(); return; }
     if (_sel && _sel.kind === 'building') { _sheetBuilding(); return; }
     if (_sel && _sel.kind === 'parcel') { _sheetParcel(); return; }
@@ -850,13 +913,13 @@ const DigVillage = (() => {
       _sheet.appendChild(el('p', 'vil-p', tr('house_banner')));
       const house = (_data.catalog || []).find(c => c.kind === 'house' && c.status === 'active');
       if (house) _sheet.appendChild(btn(tr('build_house'), 'vil-btn vil-btn-primary vil-btn-wide', () => _startPlace(house)));
-      const mb = _monBubble(); if (mb) { const d = el('div', 'vil-dock-mid'); d.appendChild(mb); _sheet.appendChild(d); }
+      const mid = _midBubbles(); if (mid.length) { const d = el('div', 'vil-dock-mid'); d.append(...mid); _sheet.appendChild(_decorate(d)); }
       return;
     }
     _renderDock();
     if (typeof DigDiscover !== 'undefined') DigDiscover.render();
   }
-  /** #193 — raccourcis de la carte en bulles sans texte : pioche à gauche (mine), marteau à droite (Construire), cultures au-dessus du marteau. */
+  /** #193 — raccourcis de la carte en bulles sans texte : pioche à gauche (mine), Diglings, Monuments, Inventaire, marteau à droite (Construire), cultures au-dessus du marteau. */
   function _renderDock() {
     _sheet.classList.add('is-dock');
     const dock = el('div', 'vil-dock'), right = el('div', 'vil-dock-r');
@@ -869,7 +932,7 @@ const DigVillage = (() => {
     };
     const pick = kind => () => { _sel = { kind }; _msg = null; render(); };
     dock.appendChild(bubble('creuser', '⛏', tr('go_mine'), 'vil-bub-mine', () => { if (hooks.mine) hooks.mine(); }));
-    const mb = _monBubble(); if (mb) dock.appendChild(mb);   // #210 : au centre
+    dock.append(..._midBubbles());   // Diglings, Monuments (#210, au centre), Inventaire
     if (_data.crops && _data.stage === 'developing') {
       const cb = bubble(null, '🌱', tr('cr_title'), 'vil-crops-open', pick('crops'));
       if (A) {   // visuel de culture existant ; repli : pictogramme
@@ -885,7 +948,7 @@ const DigVillage = (() => {
     right.appendChild(bb);
     dock.appendChild(right);
     _sheet.appendChild(dock);
-    if (typeof UiIcons !== 'undefined' && UiIcons.decorate) UiIcons.decorate(dock);
+    _decorate(dock);
   }
 
   function _sheetHead(title, onClose) {
@@ -3057,7 +3120,7 @@ const DigVillage = (() => {
   /** Après une sauvegarde ou un achat ailleurs : rafraîchir les compteurs affichés si le village est ouvert. */
   function refreshWallet() { if (_opened && !_busy) { const t = _root && _root.querySelector('.vil-top'); if (t) t.replaceWith(_top()); } }
 
-  return { init, onAccount, open, openCatalog, openMonuments, goTo, goToBuilding, openDigling, close, isAllowed, backDepth, goUp, refreshWallet, _test: { TXT, tr, catTab: _catTab, blockers: (d, id) => { const k = _data; _data = d; try { return _blockers(_cat(id)); } finally { _data = k; } }, listed: d => { const k = _data; _data = d; try { return { build: d.catalog.filter(_buildable).map(c => c.id), up: _upgradable().map(b => b.type) }; } finally { _data = k; } }, lock: (d, px, py) => { const k = _data; _data = d; try { return _parcelLock(px, py); } finally { _data = k; } }, cam: () => ({ ...cam }), mode: () => _mode, screen: () => _screen, openScreen: id => _openScreen(id), ghost: () => (_ghost ? { ..._ghost } : null), paintMs: () => _paintMs, incs: () => (_data ? _data.buildings.map(b => ({ id: b.id, type: b.type, ..._incOf(b) })).filter(s => s.state !== 'empty') : []), sel: () => (_sel ? { ..._sel } : null) } };
+  return { init, onAccount, onAccess, open, openCatalog, openMonuments, goTo, goToBuilding, openDigling, close, isAllowed, backDepth, goUp, refreshWallet, _test: { TXT, tr, catTab: _catTab, blockers: (d, id) => { const k = _data; _data = d; try { return _blockers(_cat(id)); } finally { _data = k; } }, listed: d => { const k = _data; _data = d; try { return { build: d.catalog.filter(_buildable).map(c => c.id), up: _upgradable().map(b => b.type) }; } finally { _data = k; } }, lock: (d, px, py) => { const k = _data; _data = d; try { return _parcelLock(px, py); } finally { _data = k; } }, cam: () => ({ ...cam }), mode: () => _mode, screen: () => _screen, openScreen: id => _openScreen(id), ghost: () => (_ghost ? { ..._ghost } : null), paintMs: () => _paintMs, incs: () => (_data ? _data.buildings.map(b => ({ id: b.id, type: b.type, ..._incOf(b) })).filter(s => s.state !== 'empty') : []), sel: () => (_sel ? { ..._sel } : null) } };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = DigVillage;
