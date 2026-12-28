@@ -338,7 +338,7 @@ test('routes : connexion exigée, achat puis coffre crédités dans la sauvegard
   h.prepare('INSERT OR IGNORE INTO season_rankings (season_id, user_id, max_depth) VALUES (?, ?, 0)').run(sid, uid);
   h.prepare('UPDATE season_rankings SET max_depth = 60 WHERE season_id = ? AND user_id = ?').run(sid, uid);
   const c = findChest({ from: 300, depth: 40 });
-  const data = { ...save({ depth: 40, blockSeq: c.seq }), seasonStats: { seasonId: sid } };
+  const data = { ...save({ depth: 40, blockSeq: c.seq, lastSaveTime: 1_798_000_000_000 }), seasonStats: { seasonId: sid } };
   h.prepare('INSERT INTO user_saves (user_id, data, version) VALUES (?, ?, 1) ON CONFLICT(user_id) DO UPDATE SET data = excluded.data').run(uid, JSON.stringify(data));
 
   const b = await call('POST', '/api/me/treasure/buy', { level: 1, coins: 200, controllerId: pc });
@@ -353,6 +353,7 @@ test('routes : connexion exigée, achat puis coffre crédités dans la sauvegard
   assert.deepStrictEqual(two.map(r => r.status), [200, 200], JSON.stringify(two));
   assert.strictEqual(two[0].body.bonus + two[1].body.bonus, c.base, 'crédité une fois malgré deux envois (×2 → + base)');
   assert.strictEqual(read().coins, 1e6 - 200 + c.base);
+  assert.strictEqual(read().lastSaveTime, 1_798_000_000_002, 'réponse perdue : la page reprend la sauvegarde créditée au lieu de l\'écraser');
   // L'autre appareil prend la main : l'ancienne page ne peut plus rien écrire
   assert.strictEqual((await call('POST', '/api/me/play/claim', { controllerId: phone })).status, 200);
   const lost = await call('POST', '/api/me/treasure/buy', { level: 2, coins: 1200, controllerId: pc });

@@ -295,6 +295,9 @@ function register(app, { limit, playSession, notControllerBody }) {
         if (!row) throw new TreasureError(404, 'Sauvegarde introuvable : joue quelques blocs puis réessaie.', 'no_save');
         const data = JSON.parse(row.data);
         const r = fn(userId, data, req.body ?? {});
+        // Réponse perdue en route : la page doit reprendre cette sauvegarde, pas la prendre pour son propre envoi et l'écraser
+        // (main.js _handleSaveConflict compare lastSaveTime)
+        if (r.changed !== false && Number.isSafeInteger(data.lastSaveTime)) data.lastSaveTime += 1;
         const revision = r.changed === false ? row.version : db.upsertUserSave(userId, JSON.stringify(data)).version;
         return { ok: true, ...r, revision };
       });
