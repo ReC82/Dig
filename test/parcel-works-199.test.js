@@ -142,13 +142,13 @@ test('débutant sans Forge ni Atelier : deux premières extensions, travaux serv
   assert.deepStrictEqual([v.parcels.length, v.parcelWork.px, v.parcelWork.endsAt - v.now, v.nextParcel.index, v.nextParcel.blocked.reason], [1, 4, 15 * MIN, 2, 'parcel_busy']);
   assert.ok(!v.buyable.some(p => p.px === 4 && p.py === 3) && v.buyable.length === 3);
   err(() => go(village.buyParcel, u, { px: 2, py: 3 }), 'parcel_busy');            // autre appareil, autre clé
-  err(() => go(village.build, u, { type: 'champ', x: 16, y: 12 }), 'not_owned');
+  err(() => go(village.build, u, { type: 'fontaine', x: 16, y: 12 }), 'not_owned');
   assert.throws(() => go(crops.plant, u, { px: 4, py: 3, plant: 'ble' }));
   clock += 15 * MIN - 1; assert.strictEqual(view(u).parcels.length, 1);
   clock += 1; v = view(u);                                                          // compteur à zéro, puis relectures
   assert.deepStrictEqual([v.parcels.length, v.parcelWork, view(u).parcels.length], [2, null, 2]);
   assert.ok(c().prepare("SELECT seed FROM village_parcels WHERE user_id = ? AND ordinal = 1").get(u).seed);
-  assert.ok(go(village.build, u, { type: 'champ', x: 16, y: 12 }).result.building);
+  assert.ok(go(village.build, u, { type: 'fontaine', x: 16, y: 12, ...(give(u, { pierre: 20, quartz: 2 }), {}) }).result.building);
   assert.deepStrictEqual(view(u).nextParcel.recipe.materials, { pierre: 25, gres: 10 });
   // Fin conclue par une action, longtemps après, sans relecture préalable
   go(village.buyParcel, u, { px: 2, py: 3 }); clock += 30 * 24 * HOUR;

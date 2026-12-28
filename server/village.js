@@ -94,6 +94,12 @@ function forgeTracks() {
   return FR.tracksFromCatalog(types).map(t => ({ ...t, icon: TRACK_ICONS[t.id] || null }));
 }
 
+/**
+ * Bâtiments RETIRÉS du jeu (#218, demande du propriétaire du 28/12/2026) : jamais proposés ni constructibles, quel que soit le statut au panel.
+ * La ligne du catalogue reste (nom et coût des journaux). `champ` = ancienne décoration « Parcelle cultivable », remplacée par les cultures (#171).
+ */
+const RETIRED = new Set(['champ']);
+
 class VillageError extends Error {
   constructor(status, message, code, extra = null) { super(message); this.status = status; this.code = code; this.extra = extra; }
 }
@@ -132,7 +138,8 @@ const DEFAULT_CATALOG = [
     names: N('Atelier', 'Workshop', 'Werkplaats', 'Taller'),
     descriptions: N(...NO_USE_YET),
     recipe: { coins: 5000, gems: 0, fragments: 0, materials: { granite: 25, charbon: 10, minerai_fer: 5 } } },
-  { id: 'champ', kind: 'farm', w: 2, h: 2, maxCount: 4, status: 'active', sort: 40, icon: '🌱', color: '#6b8e23',
+  { id: 'champ', kind: 'farm', w: 2, h: 2, maxCount: 4, status: 'hidden',   // #218 : retiré du jeu (RETIRED)
+    sort: 40, icon: '🌱', color: '#6b8e23',
     names: N('Parcelle cultivable', 'Farm plot', 'Akker', 'Parcela de cultivo'),
     descriptions: N('Les cultures arriveront plus tard : pour l\'instant, elle décore ton village.', 'Crops will come later: for now it decorates your village.',
       'Gewassen komen later: voorlopig siert ze je dorp.', 'Los cultivos llegarán más tarde: por ahora decora tu aldea.'),
@@ -586,6 +593,12 @@ const OWNER_DECISIONS = [
       conn().prepare("UPDATE village_catalog SET descriptions = ?, updated_at = datetime('now'), updated_by = ? WHERE id = ?").run(JSON.stringify(N(...NO_USE_YET)), `décision ${d.id}`, id);
       return [id, 'description'];
     })) },
+  { id: 'issue218-retire-old-plot-2026-12-28', configKey: 'village_catalog_champ',
+    note: 'Demande du propriétaire du 28/12/2026 (#218) : ancienne décoration « Parcelle cultivable » retirée de la construction ; exemplaires posés retirés et remboursés à l\'ouverture du village',
+    apply: d => {
+      const n = conn().prepare("UPDATE village_catalog SET status = 'hidden', updated_at = datetime('now'), updated_by = ? WHERE id = 'champ' AND status <> 'hidden'").run(`décision ${d.id}`).changes;
+      return { champ: n ? 'hidden' : 'inchangé (déjà masqué)', placed: conn().prepare("SELECT COUNT(*) n FROM village_buildings WHERE type = 'champ'").get().n };
+    } },
 ];
 
 /**
@@ -866,7 +879,7 @@ function saveCatalogItem(id, input = {}, { actor = 'admin' } = {}) {
       v[k] = n;
     }
     if (input.maxCount !== undefined) { const n = Number(input.maxCount); if (!Number.isSafeInteger(n) || n < 0 || n > 99) throw new VillageError(400, 'Nombre maximum : 0 (illimité) à 99.', 'bad_max'); v.maxCount = n; }
-    if (input.status !== undefined) { if (!STATUSES.includes(input.status)) throw new VillageError(400, 'Statut inconnu.', 'bad_status'); v.status = input.status; }
+    if (input.status !== undefined) { if (!STATUSES.includes(input.status)) throw new VillageError(400, 'Statut inconnu.', 'bad_status'); if (RETIRED.has(key) && input.status !== 'hidden') throw new VillageError(409, 'Bâtiment retiré du jeu : il reste masqué.', 'retired'); v.status = input.status; }
     if (input.sort !== undefined) { const n = Number(input.sort); if (!Number.isSafeInteger(n) || n < 0 || n > 9999) throw new VillageError(400, 'Ordre invalide.', 'bad_sort'); v.sort = n; }
     if (input.icon !== undefined) { const s = String(input.icon ?? '').trim(); if (!s || [...s].length > 4) throw new VillageError(400, 'Pictogramme : 1 à 4 caractères.', 'bad_icon'); v.icon = s; }
     if (input.color !== undefined) { if (!/^#[0-9a-fA-F]{6}$/.test(String(input.color))) throw new VillageError(400, 'Couleur : #rrggbb.', 'bad_color'); v.color = String(input.color); }
@@ -1168,6 +1181,7 @@ const _workSec = (b, sec) => (_freeUpgrade(b) && sec > 0 ? Math.max(1, Math.ceil
 /** Chantiers qui occupent une place pour ce bâtiment : un chantier de test ne bloque jamais un chantier réel, et inversement. */
 const _working = (buildings, b) => buildings.filter(v => v.work && !!v.test === !!b.test).length;
 function _effectiveStatus(t, userId) {
+  if (RETIRED.has(t.id)) return 'hidden';
   if (_testKinds.has(t.kind)) {
     let open = false;
     try { open = !!_testKinds.get(t.kind).open(userId); } catch (_) { open = false; }
@@ -1382,6 +1396,7 @@ function playerView(userId) {
     now, workSlots: st.workSlots, working,
     parcels: s.parcels, buildings: s.buildings.map(bView), house,
     parcelWork: s.parcelWork,
+    retired: _retirable(a.scope, userId, s, st)?.items.length ?? 0,   // #218 : anciennes décorations à retirer (et rembourser) à l'ouverture
     buyable: s.stage === 'developing' && next ? (house ? house.open.map(p => ({ px: p.px, py: p.py, ring: p.ring })) : Grid.adjacentParcels(s.parcels, st.gridParcels)).filter(p => !inWork(p)) : [],
     lockedParcels: s.stage === 'developing' && next && house ? house.locked : [],
     forge: _forgeView(a.scope, userId, s, have, st, now),
@@ -1619,6 +1634,56 @@ function move(userId, body = {}, opts = {}) {
     if (!chk.ok) throw new VillageError(409, 'Emplacement impossible.', chk.reason);
     conn().prepare("UPDATE village_buildings SET x = ?, y = ?, moved_at = datetime('now') WHERE id = ? AND scope = ? AND user_id = ?").run(x, y, bid, scope, userId);
     return { payload: { buildingId: bid, from: { x: b.x, y: b.y }, x, y }, cost: null, result: { building: { ...b, x, y } } };
+  });
+}
+
+// ── Bâtiments retirés du jeu (#218) ──────────────────────────────────────────────
+
+/**
+ * Exemplaires retirables et ce qu'ils ont coûté : montant du journal de construction ; journal absent → tarif d'origine ; journal sans coût (offert ou
+ * essai) → rien. Un exemplaire qui n'est pas une simple décoration (chantier, niveau, état) ou qui touche une culture est laissé en place.
+ */
+function _retirable(scope, userId, state, st) {
+  if (!state.buildings.some(b => RETIRED.has(b.type))) return null;
+  const crops = _occupied(scope, userId, st);
+  const plain = new Set(conn().prepare('SELECT id FROM village_buildings WHERE scope = ? AND user_id = ? AND level = 1 AND state IS NULL AND work_ends_ms IS NULL').all(scope, userId).map(r => r.id));
+  const list = state.buildings.filter(b => RETIRED.has(b.type) && plain.has(b.id) && !crops.some(c => Grid.overlaps(b, c)));
+  if (!list.length) return null;
+  const paid = new Map(conn().prepare("SELECT result, cost FROM village_ops WHERE scope = ? AND user_id = ? AND kind = 'build'").all(scope, userId)
+    .map(r => [_json(r.result, null)?.building?.id, _json(r.cost, null)]));
+  const refund = { coins: 0, gems: 0, fragments: 0, materials: {} };
+  const items = list.map(b => {
+    const traced = paid.has(b.id), cost = _normRecipe(traced ? paid.get(b.id) ?? {} : DEFAULT_CATALOG.find(c => c.id === b.type).recipe);
+    for (const k of ['coins', 'gems', 'fragments']) refund[k] += cost[k];
+    for (const [it, q] of Object.entries(cost.materials)) refund.materials[it] = (refund.materials[it] ?? 0) + q;
+    return { id: b.id, type: b.type, x: b.x, y: b.y, traced };
+  });
+  return { items, refund };
+}
+
+/**
+ * Retire les exemplaires posés et rend leur coût, dans UNE transaction. Demandé par le jeu à l'ouverture du village (sauvegarde envoyée d'abord, main de
+ * jeu) et non au démarrage du serveur : créditer la sauvegarde d'une partie ouverte lui ferait perdre ses derniers gains. Le journal porte un coût négatif.
+ */
+function retireOld(userId, body = {}, opts = {}) {
+  return _op(userId, 'retire', body, opts, ({ scope, stockKey, req, state, st }) => {
+    const r = _retirable(scope, userId, state, st);
+    if (!r) throw new VillageError(409, 'Rien à retirer.', 'nothing');
+    const { refund, items } = r;
+    for (const b of items) conn().prepare('DELETE FROM village_buildings WHERE id = ? AND scope = ? AND user_id = ?').run(b.id, scope, userId);
+    for (const [it, q] of Object.entries(refund.materials)) monuments.adjustStock(scope, userId, it, q, { kind: 'village_refund', ref: `${req}:${it}`, key: stockKey });
+    let paid = null;
+    if (scope === 'real' && (refund.coins || refund.gems || refund.fragments)) {
+      const save = db.getUserSave(userId), data = _json(save?.data, null);
+      if (!data || typeof data !== 'object' || Array.isArray(data)) throw new VillageError(409, 'Sauvegarde introuvable.', 'no_save');
+      const coinsCents = Wallet.credit(data, refund.coins);
+      data.gems = _int(data.gems) + refund.gems; data.relicFragments = _int(data.relicFragments) + refund.fragments;
+      if (refund.gems && require('./gemLedger').getMode() !== 'off') require('./gemLedger').credit(userId, refund.gems, `village-refund:${userId}:${req}`, { reason: 'village_refund', details: { req } });
+      paid = { coinsCents, gems: data.gems, fragments: data.relicFragments, revision: db.upsertUserSave(userId, JSON.stringify(data)).version };
+    }
+    const neg = n => (n ? -n : 0);
+    const cost = { coins: neg(refund.coins), gems: neg(refund.gems), fragments: neg(refund.fragments), materials: Object.fromEntries(Object.entries(refund.materials).map(([k, q]) => [k, -q])) };
+    return { payload: { items }, cost, result: { removed: items.length, refund }, paid };
   });
 }
 
@@ -1874,6 +1939,6 @@ module.exports = {
   effectsAt, KEY, KINDS, STATUSES, LEVEL_MODES, LEVEL_EFFECTS, DEFAULT_SETTINGS, DEFAULT_CATALOG, DEFAULT_LEVELS, OWNER_DECISIONS, VillageError,
   FORGE_TRACKS, FORGE_SLOTS, PROPOSED_PARCEL_FRAGMENTS, PROPOSED_PARCEL_COINS, nextParcelRecipe, forgeTracks, forgeRecipeSets, applyForgeRecipeSet,
   init, applyOwnerDecisions, applyParcelWorks, PARCEL_WORKS_DECISION, PARCEL_COSTS_DECISION, registerKindGate, registerBuildOffer, registerBeforeSettle, registerTestKind, registerOccupancy, settings, catalog, updateSettings, saveCatalogItem, access, playerView, landCopy,
-  availability, buildingActive, buyLand, buyParcel, build, move, upgrade, forgeUpgrade, trackLevel, trackBonus, forgeBonuses, forgeOwnedMax, levels, saveLevels, stats, adminView, parcelSeed, _setNow,
+  availability, buildingActive, buyLand, buyParcel, build, move, retireOld, RETIRED, upgrade, forgeUpgrade, trackLevel, trackBonus, forgeBonuses, forgeOwnedMax, levels, saveLevels, stats, adminView, parcelSeed, _setNow,
   operate: _op, checkSpot, pay: _pay, checkRecipe: _checkRecipe,   // #169 : opérations des ateliers (même transaction, même journal)
 };
