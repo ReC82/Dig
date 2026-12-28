@@ -1,6 +1,92 @@
-# Ticket #225 — [P2][Diglings] Bestiaire complet, une espèce par type et par rareté (lots 1 et 2)
+# Ticket #225 — [P2][Diglings] Bestiaire complet, une espèce par type et par rareté (lots 1 à 3)
 
-https://github.com/ReC82/Dig/issues/225 · Session DIGORCH du 28/12/2026
+https://github.com/ReC82/Dig/issues/225 · Sessions DIGORCH des 28 et 29/12/2026
+
+## Lot 3 — session du 29/12/2026 (nuit)
+
+### État réel
+**EN LIGNE — BÊTA RÉELLE (tous)**, SHA servi `b348fc7`. L'essai rapide reste en **TEST GRATUIT (tous)**. Classement : après lancement.
+
+Déjà livré : 34 cases du bestiaire sur 45 → Cette session : **39 sur 45**, avec cinq nouvelles espèces rares trouvables. Il reste **6 cases**, toutes épiques, en un dernier lot.
+
+### Test à faire en jeu (1 min)
+1. Recharge le jeu → **Collection → Inventaire → Objets spéciaux → « Œufs cachés »** : 18 œufs, neuf peu communs et neuf rares.
+2. **Collection → Diglings → Bestiaire → « Rechercher et filtrer »** → rareté « Rare » : neuf silhouettes, une par type, nom secret avant l'éclosion.
+
+L'essai « Essayer un œuf caché (1 min) » n'a pas changé : inutile de le refaire s'il a déjà été validé.
+
+### Les cinq espèces
+| Digling | Type | Rareté | Régime | Dès |
+|---|---|---|---|---|
+| **Dustik**, oryctérope | Terre | Rare | Insectivore | 250 m |
+| **Kindlo**, dromadaire à bosse de braise | Feu | Rare | Herbivore | 300 m |
+| **Swirlo**, grue à huppe en spirale | Air | Rare | Omnivore | 300 m |
+| **Berglo**, ourson polaire | Glace | Rare | **Carnivore généraliste** | 350 m |
+| **Boltaro**, guépard d'orage | Foudre | Rare | **Carnivore généraliste** | 400 m |
+
+- **Chances inchangées** : rare 0,3 % par bloc, garanti au 600e. Mêmes blocs, mêmes exclusions, un œuf par espèce et par compte.
+- **Incubation** : 18 h et 18 charbons, comme les autres rares (réglable dans la fiche de l'espèce).
+- **Rythme** (simulation de 400 joueurs, 150 blocs à la main par semaine, profondeur supposée atteinte) : environ 2 rares sur 9 en quatre semaines, 6 en douze semaines, tous en six mois.
+- **Noms** : inventés, identiques dans toutes les langues. Une recherche web par nom, sans collision trouvée ; ce n'est pas une recherche de marque déposée.
+
+![Les cinq Diglings et leurs œufs](img/2026-12-29_ticket-225-lot3.jpg)
+
+### Couverture : 39 cases sur 45
+| Type | Commun | Peu commun | Rare | Épique | Légendaire |
+|---|---|---|---|---|---|
+| Roche | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Feu | ✅ | ✅ | ✅ **Kindlo** | ✅ | ✅ |
+| Nature | ✅ | ✅ | ✅ | à créer | ✅ |
+| Eau | ✅ | ✅ | ✅ | à créer | ✅ |
+| Cristal | ✅ | ✅ | ✅ | ✅ (événements) | ✅ |
+| Terre | ✅ | ✅ | ✅ **Dustik** | à créer | ✅ |
+| Glace | ✅ | ✅ | ✅ **Berglo** | à créer | ✅ |
+| Foudre | ✅ | ✅ | ✅ **Boltaro** | à créer | ✅ |
+| Air | ✅ | ✅ | ✅ **Swirlo** | à créer | ✅ |
+
+Suite : **lot 4**, épique Nature, Eau, Terre, Glace, Foudre, Air. Aucune décision nécessaire.
+
+### Un test cassé par le calendrier, corrigé
+Le premier passage GitHub Actions était rouge (https://github.com/ReC82/Dig/actions/runs/52405375299). La cause ne venait pas du lot : dans `test/monthly-events-proposals.test.js`, un événement fictif de trois jours débordait sur janvier dès le 29/12 à minuit. `develop` échouait de la même façon. L'événement fictif est maintenant retiré avant le contrôle ; aucune vérification n'est supprimée. **Le jeu et l'événement de janvier n'étaient pas touchés.**
+
+**À prévoir avant le 1er janvier** : en simulant cette date sur les tests de calendrier, trois fichiers échouent encore : `test/monthly-events-proposals.test.js`, `test/monthly-events.test.js` et `test/festive-103.test.js`. Ces échecs bloqueraient les mises en ligne et ouvriraient l'alerte de nuit. Ils ne sont pas corrigés ici ; je propose un ticket court dédié. Seuls les tests de calendrier ont été simulés, pas toute la suite.
+
+### Validation
+- **Tests locaux** : profil CRITIQUE, 333/333 fichiers, **2 605/2 605 verts**, 16 min 49 s (arbre `00279118487c`). Preuve réutilisée pour `develop` et la mise en ligne, arbre identique.
+- **GitHub Actions** : branche, success après la correction ci-dessus (https://github.com/ReC82/Dig/actions/runs/52407048245) ; `develop` au SHA livré, success (https://github.com/ReC82/Dig/actions/runs/52409653591) ; `main`, success (https://github.com/ReC82/Dig/actions/runs/52410032998).
+- **Version servie** : `1.0.0+b348fc7` sur les deux adresses.
+- **Parcours navigateur** : 79 contrôles sur 79, en 320 (FR, ES), 390 (NL), PC (EN), et panel en 390 et PC.
+- **Test du lot suivant** généralisé : il vérifie toujours le dernier lot ajouté.
+- **Recette rapide** : l'essai de l'œuf caché, rejoué dans ce parcours. Il fait trouver Delvo (lot 1) ; le mécanisme est le même pour les nouvelles espèces.
+- **À observer à l'usage, sans bloquer** : un premier vrai œuf rare et son éclosion de 18 h.
+- **Non testé** : téléphone réel.
+
+### Déploiement
+- Mise en ligne le 29/12 à 00:38. Sauvegarde vérifiée : `dig-20261229-003851-pre-deploy-b348fc7.sqlite`.
+- La première poussée vers `main` a échoué sur une erreur interne de GitHub ; la même avance rapide, relancée sans rien forcer, est passée.
+- **Données** : comptes, sauvegardes, classements, saisons, œufs, Diglings, incubations, expéditions, inventaires et anciennes espèces identiques avant et après, sur la copie puis sur la base réelle. Seules les cinq espèces et leurs éditions s'ajoutent.
+- **Retour arrière** : `7641be3`, démarré sur la copie déjà migrée, données inchangées. En cas de souci, l'interrupteur du panel suffit.
+- Branche : `feature/225-bestiaire-complet`.
+
+### Recette UX (captures relues : 320, 390, PC)
+- **Tenus** : quatre langues, aucun défilement horizontal, boutons d'au moins 44 px, illustrations définitives (U13), découverte volontaire (U14), essai court (U17). Aucun visuel provisoire.
+- La carte passe de 366 à **435 px** de haut avec 18 œufs, sur deux colonnes.
+- **Réserve inchangée** : à 320 px il faut défiler pour atteindre « Œufs cachés ».
+
+### API IA
+10 appels `gpt-image-2.5-sunburst`, 10 images gardées (5 Diglings, 5 œufs), aucune refaite : **0,78 USD** estimés. Provenance dans `art/creatures/<espèce>/provenance.json`.
+
+### Changelog, Bientôt, drapeaux
+- Changelog : `2026-12-29-oeufs-caches-lot-3` (nouveauté, majeure, inscrits), publié après 10 min de service.
+- Bientôt : rien, le lot est livré dans la même session. Pas de point « nouveau » : aucun nouvel écran.
+- Drapeaux : aucun changement.
+
+### Stockage
+**Nettoyage fin de ticket #225** : 1 élément supprimé (25,9 Mo) · libre 20,67 Go → 20,69 Go · conservés 1 · échecs 0
+- supprimé : dossier de session ; copie de la base et worktree de mise en ligne supprimés aussi
+- conservé : worktree `ticket-225`, réutilisé pour le lot 4
+
+---
 
 ## Lot 2 — session du 28/12/2026 au soir
 
