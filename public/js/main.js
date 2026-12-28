@@ -3255,6 +3255,7 @@ function _setCollectionTab(tab, { eventId = null, focus = false, creature = null
   if (tab === 'inventory' && _invTabNext === 'cre') { tab = 'creatures'; _invTabNext = null; }   // #192 : ancien chemin Inventaire → Diglings
   if (!_collTabs().includes(tab)) tab = 'week';
   if (tab !== _collTab) _leaveCollectionTab();
+  _archSeries = null;   // #221 : « Semaine » montre toujours d'abord la collection en cours
   _collTab = tab;
   for (const k of COLLECTION_TABS_ALL) {
     const btn = document.getElementById(`coll-tab-${k}`);
@@ -3333,6 +3334,7 @@ function _setUpgradesTab(tab, { focus = false } = {}) {
 
 /** On quitte la vue Événements (autre onglet ou autre écran) : mois refermé. */
 function _leaveCollectionTab() {
+  if (_collTab === 'week') { _archSeries = null; _collectionArchivesOpen = false; _archFilter = { state: 'all', year: '', query: '' }; }   // #221
   if (_collTab !== 'events') return;
   _eventsReq++;   // réponse en vol ignorée
   _eventsBonusOpen = false;
@@ -3372,15 +3374,19 @@ function _initCollectionTabs() {
 
 // ── Rendu collection ──────────────────────────────────────────────────────────
 
-// Séries rangées d'office dans les archives repliées (#39-N, décision du propriétaire du 10/11) :
-// remplacées par les collections de saison. Objets, quantités, dates et drops inchangés.
+// Série d'avant les collections de saison (#39-N) : ni dans la semaine ni, depuis le 28/12 (#221, décision du
+// propriétaire), dans les archives affichées. Objets possédés, dates, drops, coffres et compteurs inchangés.
 const COLLECTION_ARCHIVED_SERIES = new Set(['origines']);
 let _collectionArchivesOpen = false;   // état du repli conservé entre deux rendus
+let _archFilter = { state: 'all', year: '', query: '' };   // #221 : remis à zéro en quittant l'onglet
+let _archSeries = null;                // saison passée ouverte (id de série) ou null : liste
+let _archScroll = 0;
+let _archEntries = [];                 // dernières archives rendues, la plus récente d'abord
 
 /**
  * Collection (#39-N) : la série de la saison en cours (titre « Collection de la semaine » + ? d'aide),
  * les souvenirs d'événements (#events-panel, titre « Souvenirs du mois » + ?) et, repliées, les archives
- * (Collection des origines et saisons passées) — seulement si le joueur y possède un objet.
+ * des saisons passées (#221 : une ligne par saison) — seulement si le joueur y possède un objet ou le trophée.
  * Décision du 05/12 : plus de liens d'ancrage en tête d'onglet ; collection de la semaine = 7 objets
  * distincts, un exemplaire de chacun, et une grande case « Récompense secrète » (hors compteur) au-dessus.
  */
@@ -3398,8 +3404,10 @@ function renderCollection() {
     items: Collection.FINDS.filter(f => (f.seriesId || 'origines') === series.id && (f.active !== false || owned(f.id))),
   })).filter(g => g.items.length && (g.series.active !== false || g.items.some(f => owned(f.id))));
   const current = groups.filter(g => !g.archived);
-  // Archives : seulement les séries dont le joueur possède au moins un objet (les origines d'abord)
-  const archives = groups.filter(g => g.archived && g.items.some(f => owned(f.id)));
+  // Archives (#221) : saisons passées où le joueur possède au moins un objet ou le trophée, la plus récente d'abord
+  const archives = groups.filter(g => g.archived && !COLLECTION_ARCHIVED_SERIES.has(g.series.id)
+    && (g.items.some(f => owned(f.id)) || _weeklyTrophy(g.series)))
+    .sort((a, b) => Collection.compareArchives(a.series, b.series));
   const curSeason = Collection.currentSeasonId();
   const week = current.filter(g => g.series.seasonId != null && g.series.seasonId === curSeason);
 
@@ -3521,28 +3529,136 @@ function renderCollection() {
   }
   for (const g of [...week, ...current.filter(g => !week.includes(g))]) grid.appendChild(seriesSection(g));
 
-  // 2. Archives repliées (non encombrantes) : rien n'est affiché si le joueur n'y possède aucun objet
+  // 2. Archives (#221) : rien n'est affiché si le joueur n'y possède aucun objet
+  _archEntries = archives.map(g => {
+    const found = g.items.filter(f => owned(f.id));
+    const trophy = !!_weeklyTrophy(g.series);   // le trophée du serveur fait foi (#100)
+    const complete = trophy || found.length === g.items.length;
+    return { series: g.series, found, trophy, complete, total: g.items.length, n: complete ? g.items.length : found.length, section: () => seriesSection(g) };
+  });
+  _renderArchives();
+}
+
+/** Archives des saisons (#221) : liste compacte (repliée par défaut) OU grille de la saison ouverte, jamais les deux. */
+function _renderArchives() {
   const arch = document.getElementById('collection-archives');
-  if (arch) {
-    arch.innerHTML = '';
-    if (archives.length) {
-      const det = document.createElement('details');
-      det.className = 'collection-archives';
-      det.open = _collectionArchivesOpen;
-      det.addEventListener('toggle', () => { _collectionArchivesOpen = det.open; });
-      const sum = document.createElement('summary');
-      sum.className = 'collection-archives-title';
-      const nOwned = archives.reduce((n, g) => n + g.items.filter(f => owned(f.id)).length, 0);
-      sum.textContent = `${t('collection.archives')} · ${t('collection.archives_count', { n: nOwned })}`;
-      det.appendChild(sum);
-      const hint = document.createElement('p');
-      hint.className = 'badges-note';
-      hint.textContent = t('collection.archives_hint');
-      det.appendChild(hint);
-      for (const g of archives) det.appendChild(seriesSection(g));
-      arch.appendChild(det);
-    }
+  if (!arch) return;
+  // Rendu de fond (catalogue relu, objet trouvé) : saisie, curseur et focus conservés
+  const act = arch.contains(document.activeElement) ? document.activeElement : null;
+  const keep = act && (act.id ? `#${act.id}` : act.dataset.arch ? `.arch-row[data-arch="${CSS.escape(act.dataset.arch)}"]`
+    : act.dataset.archState ? `[data-arch-state="${act.dataset.archState}"]` : act.dataset.item ? `.find-card[data-item="${CSS.escape(act.dataset.item)}"]`
+      : act.matches('summary') ? 'summary' : act.matches('[data-arch-back]') ? '[data-arch-back]' : null);
+  const caret = act && act.id === 'arch-search' ? [act.selectionStart, act.selectionEnd] : null;
+  arch.innerHTML = '';
+  const open = _archSeries && _archEntries.find(e => e.series.id === _archSeries);
+  if (!open) _archSeries = null;
+  document.getElementById('coll-panel-week')?.classList.toggle('arch-open', !!open);   // saison ouverte : seule à l'écran, comme une page
+  if (open) _drawArchiveDetail(arch, open);
+  else if (_archEntries.length) _drawArchiveList(arch);
+  if (keep) {
+    const el = arch.querySelector(keep);
+    el?.focus({ preventScroll: true });
+    if (el && caret) { try { el.setSelectionRange(caret[0], caret[1]); } catch (_) { /* champ sans curseur */ } }
   }
+}
+
+function _drawArchiveList(arch) {
+  const det = document.createElement('details');
+  det.className = 'collection-archives';
+  det.open = _collectionArchivesOpen;
+  det.addEventListener('toggle', () => { _collectionArchivesOpen = det.open; });
+  const years = [...new Set(_archEntries.map(e => Collection.seasonYear(e.series)).filter(Boolean))];
+  if (_archFilter.year && !years.includes(Number(_archFilter.year))) _archFilter.year = '';
+  let html = `<summary class="collection-archives-title">${escapeHtml(t('collection.archives'))} · ${_archEntries.length}</summary>`;
+  if (_archEntries.length > 1) {   // une seule saison : rien à chercher ni à filtrer
+    html += `<div class="arch-tools"><input type="search" class="account-input arch-search" id="arch-search" maxlength="40" value="${escapeHtml(_archFilter.query)}"`
+      + ` placeholder="${escapeHtml(t('collection.arch_search'))}" aria-label="${escapeHtml(t('collection.arch_search'))}" autocomplete="off" enterkeyhint="search">`
+      + (years.length > 1 ? `<select class="account-input arch-year" id="arch-year" aria-label="${escapeHtml(t('collection.arch_year'))}"><option value="">${escapeHtml(t('collection.arch_year'))}</option>`
+        + years.map(y => `<option value="${y}"${String(y) === _archFilter.year ? ' selected' : ''}>${y}</option>`).join('') + '</select>' : '')
+      + `<div class="arch-states" role="group" aria-label="${escapeHtml(t('collection.arch_filter'))}">`
+      + ['all', 'complete', 'incomplete'].map(k => `<button type="button" data-arch-state="${k}" aria-pressed="${_archFilter.state === k}">${escapeHtml(t(`collection.arch_${k}`))}</button>`).join('')
+      + '</div></div>';
+  }
+  html += '<div class="arch-list" id="arch-list"></div><p class="sr-only" role="status" id="arch-status"></p>';
+  det.innerHTML = html;
+  arch.appendChild(det);
+  _drawArchiveRows();
+  det.querySelector('#arch-search')?.addEventListener('input', e => { _archFilter.query = e.target.value; _drawArchiveRows(true); });
+  det.querySelector('#arch-year')?.addEventListener('change', e => { _archFilter.year = e.target.value; _drawArchiveRows(true); });
+  det.addEventListener('click', e => {
+    const st = e.target.closest('[data-arch-state]');
+    if (st) {
+      _archFilter.state = st.dataset.archState;
+      det.querySelectorAll('[data-arch-state]').forEach(b => b.setAttribute('aria-pressed', String(b === st)));
+      _drawArchiveRows(true);
+      return;
+    }
+    if (e.target.closest('[data-arch-reset]')) {
+      _archFilter = { state: 'all', year: '', query: '' };
+      _renderArchives();
+      document.getElementById('arch-search')?.focus({ preventScroll: true });
+      return;
+    }
+    const row = e.target.closest('.arch-row');
+    if (row) _openArchive(row.dataset.arch);
+  });
+}
+
+/** Lignes seules : le champ de recherche n'est jamais recréé pendant la saisie. `say` : nombre annoncé aux lecteurs d'écran. */
+function _drawArchiveRows(say = false) {
+  const list = document.getElementById('arch-list');
+  if (!list) return;
+  const hits = Collection.filterArchives(_archEntries, _archFilter);
+  list.innerHTML = hits.map(({ entry: e, items }) => {
+    const name = Collection.seriesName(e.series), season = (Collection.SEASONS[e.series.seasonId] || {}).name || '';
+    const img = e.found.find(f => f.image);
+    const names = items.slice(0, 3).map(f => Collection.displayName(f)).join(', ') + (items.length > 3 ? '…' : '');
+    const label = [name, season, t('collection.reward_progress', { n: e.n, total: e.total }), e.trophy ? t('collection.arch_trophy') : '', names].filter(Boolean).join(' — ');
+    return `<button type="button" class="month-tile arch-row" data-arch="${escapeHtml(e.series.id)}" aria-label="${escapeHtml(label)}">`
+      + `<span class="month-tile-icon arch-thumb" aria-hidden="true">${img ? `<img src="${escapeHtml(img.image)}" alt="" loading="lazy">` : escapeHtml(e.series.icon || '📦')}</span>`
+      + `<span class="arch-text"><span class="month-tile-name">${escapeHtml(name)}</span>${season ? `<span class="arch-season">${escapeHtml(season)}</span>` : ''}`
+      + `${names ? `<span class="arch-hit">🔍 ${escapeHtml(names)}</span>` : ''}</span>`
+      + `<span class="month-tile-count" aria-hidden="true">${e.trophy ? '🏆 ' : ''}${e.n}/${e.total}</span></button>`;
+  }).join('') || `<p class="badges-note arch-none">${escapeHtml(t('collection.arch_none'))} <button type="button" class="profile-link" data-arch-reset="1">${escapeHtml(t('collection.arch_reset'))}</button></p>`;
+  const status = document.getElementById('arch-status');
+  if (say && status) status.textContent = t('collection.arch_results', { n: hits.length });
+}
+
+function _drawArchiveDetail(arch, entry) {
+  const back = document.createElement('button');
+  back.type = 'button';
+  back.className = 'profile-link month-back';
+  back.dataset.archBack = '1';
+  back.dataset.navBack = '1';   // #196 : bouton Retour du téléphone
+  back.textContent = `‹ ${t('collection.arch_back')}`;
+  back.addEventListener('click', _closeArchive);
+  const section = entry.section();
+  const title = section.querySelector('.collection-series-title');
+  if (title) { title.id = 'arch-detail-title'; title.tabIndex = -1; section.setAttribute('aria-labelledby', title.id); }
+  // Venu d'une recherche d'objet : les cartes trouvées sont entourées
+  const hit = Collection.matchArchive(entry, _archFilter.query);
+  for (const f of (hit && hit.items) || []) section.querySelector(`.find-card[data-item="${CSS.escape(f.id)}"]`)?.classList.add('arch-match');
+  arch.append(back, section);
+}
+
+function _openArchive(id) {
+  const sc = _viewScroller();
+  _archScroll = sc ? sc.scrollTop : 0;
+  _archSeries = id;
+  _renderArchives();
+  if (sc) sc.scrollTop = 0;
+  document.getElementById('arch-detail-title')?.focus({ preventScroll: true });
+}
+
+/** Retour à la liste : recherche, filtres, défilement et ligne d'origine retrouvés. */
+function _closeArchive() {
+  const id = _archSeries;
+  _archSeries = null;
+  _collectionArchivesOpen = true;
+  _renderArchives();
+  const sc = _viewScroller();
+  if (sc) sc.scrollTop = _archScroll;
+  if (id) document.querySelector(`#collection-archives .arch-row[data-arch="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
 }
 
 /**
@@ -8869,12 +8985,14 @@ function handleFindDrop(find) {
   if (find) _discSignal(find.icon);
   if (_queueCollectionDiscovery(find)) _logMineEvent('🔍', t('notif.find_drop', { name: Collection.displayName(find) }), 'success', 'find', `find:${find.id}`);
   else showAchievement('🔍', t('notif.find_drop', { name: Collection.displayName(find) }), 'success', { cat: 'mine', ev: 'find' });
-  // #39-N : objet d'une série rangée aux archives (origines…) → archives dépliées pour le retrouver
+  // Objet d'une saison passée → archives dépliées pour le retrouver. Origines (#221) : pas affichées dans Collection,
+  // donc ni archives dépliées ni pastille ; la fenêtre de découverte et le Journal gardent la trouvaille.
   const known = find && Collection.getById(find.id);
   const sid = known ? (known.seriesId || 'origines') : null;
-  if (sid && (COLLECTION_ARCHIVED_SERIES.has(sid) || Collection.isArchived(Collection.SERIES.find(x => x.id === sid)))) _collectionArchivesOpen = true;
+  const hidden = COLLECTION_ARCHIVED_SERIES.has(sid);
+  if (sid && !hidden && Collection.isArchived(Collection.SERIES.find(x => x.id === sid))) _collectionArchivesOpen = true;
   if (isViewActive('collection')) renderCollection();
-  else setNavBadge('collection');
+  else if (!hidden) setNavBadge('collection');
 }
 
 // ── Particules ────────────────────────────────────────────────────────────────

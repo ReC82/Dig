@@ -1,6 +1,6 @@
 /**
  * #39-N (décision du propriétaire du 10/11, signalement bêta du 04/12) : la Collection des origines
- * quitte la partie principale de l'onglet Collection (archives repliées, objets conservés), repères
+ * quitte la partie principale de l'onglet Collection (puis les archives, #221 ; objets conservés), repères
  * « Collection de la semaine » / « Souvenirs du mois » traduits, aide à jour. Drops, coffres, chances
  * et catalogue inchangés. Parcours Chromium : test/e2e/collection-origins-archive-39n.e2e.js.
  */
@@ -33,20 +33,20 @@ test('onglet Collection : onglets, puis semaine + archives, souvenirs, Diglings,
   assert.deepStrictEqual([...pos].sort((a, b) => a - b), pos);
 });
 
-test('les origines sont rangées aux archives, sans toucher drops, coffres ni catalogue', () => {
+test('les origines ne sont plus affichées dans Collection (#221), sans toucher drops, coffres ni catalogue', () => {
   const main = read('public/js/main.js');
   assert.match(main, /const COLLECTION_ARCHIVED_SERIES = new Set\(\['origines'\]\)/);
   assert.match(main, /archived: Collection\.isArchived\(series\) \|\| COLLECTION_ARCHIVED_SERIES\.has\(series\.id\)/);
-  // Archives visibles seulement si le joueur y possède un objet, repliées par défaut
-  assert.match(main, /const archives = groups\.filter\(g => g\.archived && g\.items\.some\(f => owned\(f\.id\)\)\)/);
+  // Archives visibles seulement si le joueur y possède un objet ou le trophée, repliées par défaut
+  assert.match(main, /const archives = groups\.filter\(g => g\.archived && !COLLECTION_ARCHIVED_SERIES\.has\(g\.series\.id\)/);
   assert.match(main, /let _collectionArchivesOpen = false;/);
-  // La logique de drop (canDrop) n'est pas modifiée par l'archivage d'affichage
+  // La logique de drop (canDrop) n'est pas modifiée par ce choix d'affichage
   assert.doesNotMatch(read('public/js/collection.js'), /COLLECTION_ARCHIVED_SERIES/);
 });
 
 test('textes traduits (FR/EN/NL/ES + pilote IT) et aide sans « Collection des origines permanente »', () => {
   const I = i18n();
-  const keys = ['archives', 'archives_count', 'archives_hint', 'week_title', 'week_none', 'month_title', 'month_hint', 'month_none'];
+  const keys = ['archives', 'week_title', 'week_none', 'month_title', 'month_hint', 'month_none'];
   for (const lang of ['fr', 'en', 'nl', 'es', 'it']) {
     for (const k of keys) {
       const v = I.get(`collection.${k}`, lang);
@@ -58,6 +58,6 @@ test('textes traduits (FR/EN/NL/ES + pilote IT) et aide sans « Collection des o
   assert.strictEqual(I.get('collection.month_title', 'fr'), '🎉 Souvenirs du mois');
   const help = I.get('help.topics.collection.short', 'fr');
   assert.doesNotMatch(help, /origines est permanente/);
-  assert.match(help, /archives repliées/);
+  assert.match(help, /Saisons passées/);
   assert.doesNotMatch(I.get('help.topics.events.short', 'fr'), /en haut de l'onglet/);
 });

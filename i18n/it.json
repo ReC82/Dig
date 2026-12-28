@@ -2781,26 +2781,89 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "collection.arch_all": {
+   "text": "Tutte",
+   "src": "93449cd76e88",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #221, relu)",
+   "at": "2026-12-28T19:38:22.387Z"
+  },
+  "collection.arch_back": {
+   "text": "Stagioni passate",
+   "src": "9c2a23b09325",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #221, relu)",
+   "at": "2026-12-28T19:38:22.387Z"
+  },
+  "collection.arch_complete": {
+   "text": "Complete",
+   "src": "372bec01dc65",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #221, relu)",
+   "at": "2026-12-28T19:38:22.387Z"
+  },
+  "collection.arch_filter": {
+   "text": "Filtra le collezioni",
+   "src": "dbd7724495cd",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #221, relu)",
+   "at": "2026-12-28T19:38:22.387Z"
+  },
+  "collection.arch_incomplete": {
+   "text": "Incomplete",
+   "src": "efa8d216c7ef",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #221, relu)",
+   "at": "2026-12-28T19:38:22.387Z"
+  },
+  "collection.arch_none": {
+   "text": "Nessuna collezione corrisponde.",
+   "src": "b5252eedcabd",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #221, relu)",
+   "at": "2026-12-28T19:38:22.387Z"
+  },
+  "collection.arch_reset": {
+   "text": "Mostra tutto",
+   "src": "e5fe33c6408f",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #221, relu)",
+   "at": "2026-12-28T19:38:22.387Z"
+  },
+  "collection.arch_results": {
+   "text": "{n} collezione/i mostrata/e",
+   "src": "f037bab46eda",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #221, relu)",
+   "at": "2026-12-28T19:38:22.387Z"
+  },
+  "collection.arch_search": {
+   "text": "Collezione, stagione o oggetto",
+   "src": "ee083aa15353",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #221, relu)",
+   "at": "2026-12-28T19:38:22.387Z"
+  },
+  "collection.arch_trophy": {
+   "text": "trofeo ottenuto",
+   "src": "e9ac4a4924b2",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #221, relu)",
+   "at": "2026-12-28T19:38:22.387Z"
+  },
+  "collection.arch_year": {
+   "text": "Anno",
+   "src": "3657c2574018",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #221, relu)",
+   "at": "2026-12-28T19:38:22.387Z"
+  },
   "collection.archives": {
-   "text": "🗄 Archivio — collezioni precedenti",
-   "src": "1c014b4796cd",
+   "text": "🗄 Stagioni passate",
+   "src": "301c3e3c4314",
    "origin": "ai",
-   "by": "claude-opus-5-5",
-   "at": "2026-12-04T12:19:56.924Z"
-  },
-  "collection.archives_count": {
-   "text": "{n} oggetto/i tuoi",
-   "src": "ba56f7c1c76c",
-   "origin": "ai",
-   "by": "claude-opus-5-5",
-   "at": "2026-12-04T12:19:56.924Z"
-  },
-  "collection.archives_hint": {
-   "text": "La Collezione delle origini e le collezioni delle stagioni passate. Gli oggetti trovati restano tuoi.",
-   "src": "f77743830bbb",
-   "origin": "ai",
-   "by": "claude-opus-5-5",
-   "at": "2026-12-04T12:19:56.924Z"
+   "by": "claude-opus-5-6 (session #221, relu)",
+   "at": "2026-12-28T19:38:22.387Z"
   },
   "collection.close": {
    "text": "Chiudi",
@@ -5232,11 +5295,11 @@
    "at": "2026-11-05T17:00:00.000Z"
   },
   "help.topics.collection.short": {
-   "text": "Rompendo i blocchi, a volte trovi un oggetto da collezione. Ogni settimana (una stagione) può avere la sua collezione: si completa solo durante quella settimana, poi resta visibile nell'archivio chiuso, insieme alla Collezione delle origini. Tocca un oggetto per leggerne la scheda.",
-   "src": "5bbb0b609f55",
+   "text": "Rompendo i blocchi, a volte trovi un oggetto da collezione. Ogni settimana (una stagione) può avere la sua collezione: si completa solo durante quella settimana, poi resta visibile in «Stagioni passate», la più recente per prima. Tocca un oggetto per leggerne la scheda.",
+   "src": "860b7085567e",
    "origin": "ai",
-   "by": "claude-opus-5-5",
-   "at": "2026-12-04T12:19:56.924Z"
+   "by": "claude-opus-5-6 (session #221, relu)",
+   "at": "2026-12-28T19:38:22.387Z"
   },
   "help.topics.collection.title": {
    "text": "Collezione",
