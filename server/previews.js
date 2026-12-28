@@ -285,6 +285,16 @@ const FEATURES = {
     description: 'Mon village → Forge (et achat du terrain, catalogue Artisanat) : une mini-mine d\'essai où chaque bloc cassé à la main donne de 1,1 à 1,5 unité de pierre, grès ou granite selon le niveau de Rendement. TEST : stock, pièces, niveaux et travaux d\'essai, aucun débit ni gain réel ; la récolte et la Forge réelles ne changent pas. Réinitialiser le bac à sable : tout l\'essai du compte est effacé.',
     testReady: 'test/forge-yield-204.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
   },
+  // #180 : essai rapide de la Puissance. La vraie Forge est déjà ouverte à tous : `publicLocked`, l'essai ne devient jamais réel.
+  forge_power: {
+    label: 'Puissance de la Forge (essai rapide du +1 dégât)',
+    ticket: 180,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Essai rapide de la Forge (#180) : TEST gratuit seulement. La vraie Forge est déjà ouverte à tous.',
+    description: 'Mon village → Forge → Pierre (et achat du terrain, catalogue Artisanat) : pierre d\'affinité, chantier du niveau 1 puis bloc à casser avec +1 dégât, en moins d\'une minute. Coûts et bonus du vrai barème, durées ÷ 720 (30 s au plus). TEST : aucun débit, gain ni chantier réel. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    testReady: 'test/forge-power-180.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
+  },
   vip_pass: {
     label: 'Pass VIP facultatif (architecture, aucun avantage branché)',
     ticket: 130,

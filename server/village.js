@@ -1396,6 +1396,7 @@ function playerView(userId) {
     training: (() => { try { return a.scope === 'real' ? require('./training').villageView(userId, s.buildings, now) : null; } catch (err) { console.error('[village] camp', err.message); return null; } })(),   // #214 : null = camp fermé
     foundry: (() => { try { return require('./foundry').summary(userId); } catch (_) { return null; } })(),   // #203 : essai gratuit de la Fonderie, null = fermé
     forgeYield: (() => { try { return require('./forgeYield').summary(userId); } catch (_) { return null; } })(),   // #204 : essai gratuit du Rendement, null = fermé
+    forgePower: (() => { try { return require('./forgePower').summary(userId); } catch (_) { return null; } })(),   // #180 : essai rapide du +1 dégât, null = fermé
     forgeTrial: (() => { try { return require('./forgeTrial').villageView(userId, a.scope, now); } catch (_) { return null; } })(),   // #180 : null hors recette de la Forge v3
     incubations: a.scope !== 'real' ? [] : (() => { try { return require('./creatures').mapIncubations(userId, now); } catch (_) { return []; } })(),   // #191 : jauges de la carte
     land: s.stage === 'none' ? { recipe: st.landRecipe, check: _cmp(st.landRecipe, have) } : null,
@@ -1728,6 +1729,18 @@ function _realTrackLevels(userId) {
   return conn().prepare("SELECT track, level FROM village_tracks WHERE scope = 'real' AND user_id = ? AND level > 0").all(userId);
 }
 
+/** Ligne du barème EN VIGUEUR d'une branche ; null si ce niveau n'existe pas. */
+function trackLevel(trackId, level) {
+  const f = _forgeType();
+  return (f && levels(`${f.id}.${trackId}`).find(r => r.level === level)) || null;
+}
+/** Bonus produit par une branche à ce niveau ; null si aucun. Seule fabrique : vrais bonus et essai rapide (#180, forgePower.js). */
+function trackBonus(trackId, level, tracks = forgeTracks()) {
+  const f = _forgeType(), tk = tracks.find(t => t.id === trackId);
+  const eff = f && tk && level > 0 ? _effectsAt(levels(`${f.id}.${tk.id}`), level) : null;
+  return eff && eff.damage > 0 ? { kind: 'damage_flat', value: eff.damage, target: { type: 'block', id: tk.material }, schedule: {}, source: { forge: tk.id, level } } : null;
+}
+
 /**
  * Bonus de Forge appliqués par le jeu (format MicroBonus `damage_flat`, cible = bloc du matériau, source { forge }) :
  * seulement le village RÉEL (jamais le bac à sable), et seulement si la Forge est ouverte à ce compte (un OFF du panel
@@ -1738,14 +1751,8 @@ function forgeBonuses(userId) {
   try {
     const f = _forgeType();
     if (!f || !_levelsOn(f, userId)) return [];
-    const out = [];
     const all = forgeTracks();
-    for (const r of _realTrackLevels(userId)) {
-      const tk = all.find(t => t.id === r.track);
-      const eff = tk ? _effectsAt(levels(`${f.id}.${tk.id}`), r.level) : null;
-      if (eff && eff.damage > 0) out.push({ kind: 'damage_flat', value: eff.damage, target: { type: 'block', id: tk.material }, schedule: {}, source: { forge: tk.id, level: r.level } });
-    }
-    return out;
+    return _realTrackLevels(userId).map(r => trackBonus(r.track, r.level, all)).filter(Boolean);
   } catch (_) { return []; }
 }
 
@@ -1866,6 +1873,6 @@ module.exports = {
   effectsAt, KEY, KINDS, STATUSES, LEVEL_MODES, LEVEL_EFFECTS, DEFAULT_SETTINGS, DEFAULT_CATALOG, DEFAULT_LEVELS, OWNER_DECISIONS, VillageError,
   FORGE_TRACKS, FORGE_SLOTS, PROPOSED_PARCEL_FRAGMENTS, PROPOSED_PARCEL_COINS, nextParcelRecipe, forgeTracks, forgeRecipeSets, applyForgeRecipeSet,
   init, applyOwnerDecisions, applyParcelWorks, PARCEL_WORKS_DECISION, PARCEL_COSTS_DECISION, registerKindGate, registerBuildOffer, registerBeforeSettle, registerTestKind, registerOccupancy, settings, catalog, updateSettings, saveCatalogItem, access, playerView, landCopy,
-  availability, buildingActive, buyLand, buyParcel, build, move, upgrade, forgeUpgrade, forgeBonuses, forgeOwnedMax, levels, saveLevels, stats, adminView, parcelSeed, _setNow,
+  availability, buildingActive, buyLand, buyParcel, build, move, upgrade, forgeUpgrade, trackLevel, trackBonus, forgeBonuses, forgeOwnedMax, levels, saveLevels, stats, adminView, parcelSeed, _setNow,
   operate: _op, checkSpot, pay: _pay, checkRecipe: _checkRecipe,   // #169 : opérations des ateliers (même transaction, même journal)
 };

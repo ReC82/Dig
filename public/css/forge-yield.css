@@ -46,3 +46,4 @@
 .fyd-stock b.fx-gain { animation: fyd-pop 0.4s ease-out; }
 @keyframes fyd-hit { 0% { transform: none; } 50% { transform: scale(0.92) rotate(-3deg); } 100% { transform: none; } }
 @keyframes fyd-pop { 0% { transform: scale(0.7); opacity: 0.3; } 65% { transform: scale(1.08); opacity: 1; } 100% { transform: none; } }
+.fyd-row-ico { display: flex; align-items: center; gap: 8px; }

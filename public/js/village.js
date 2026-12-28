@@ -855,6 +855,7 @@ const DigVillage = (() => {
     }
     box.appendChild(el('p', 'vil-muted', tr('coins_note')));
     if (_foundry() && !_confirm) box.appendChild(_foundryBtn('vil-btn-wide', 'try_it'));   // #203 : essai possible sans village
+    if (_power() && !_confirm) box.appendChild(_powerBtn());   // #180
     if (_yield() && !_confirm) box.appendChild(_yieldBtn('vil-btn-wide'));   // #204
     _root.appendChild(box);
     const mid = _midBubbles(); if (mid.length && !_confirm) { const d = el('div', 'vil-dock-acq'); d.append(...mid); _root.appendChild(_decorate(d)); if (typeof DigDiscover !== 'undefined') DigDiscover.render(); }
@@ -1073,6 +1074,9 @@ const DigVillage = (() => {
   const _foundryOpen = () => DigFoundry.open(async () => { if (_opened && await _load()) render(); });
   const _foundryBtn = (cls, label) => btn(DigFoundry.tr(label || (_foundry().started ? 'resume' : 'try')), `vil-btn ${cls} vil-foundry-go`, _foundryOpen);
   // ── Essai gratuit du Rendement (#204) : la vraie Forge et le vrai stock ne changent pas ──
+  // #180 : essai rapide du +1 dégât, null = fermé
+  const _power = () => (typeof DigForgePower !== 'undefined' && _data && _data.forgePower) || null;
+  const _powerBtn = (k = 'try_out') => btn(DigForgePower.tr(k, { n: num(_power().gain) }), 'vil-btn vil-btn-wide vil-power-go', () => DigForgePower.open());
   const _yield = () => (typeof DigYield !== 'undefined' && _data && _data.forgeYield) || null;
   const _yieldBtn = (cls, material) => btn(DigYield.tr(_yield().started ? 'resume' : 'try'), `vil-btn ${cls} vil-yield-go`, () => DigYield.open(async () => { if (_opened && await _load()) render(); }, material));
   function _foundryCard() {
@@ -1111,7 +1115,7 @@ const DigVillage = (() => {
     if (up) for (const b of _upgradable()) list.appendChild(_upItem(b));
     else {
       const forge = (_data.buildings || []).some(b => b.kind === 'forge');
-      const more = { craft: _foundry() || (_yield() && !forge), crops: _data.crops }, tabs = CAT_TABS.filter(k => inTab(k).length || more[k]);
+      const more = { craft: _foundry() || ((_yield() || _power()) && !forge), crops: _data.crops }, tabs = CAT_TABS.filter(k => inTab(k).length || more[k]);
       if (!tabs.includes(_sel.tab)) _sel.tab = tabs.includes(_catScroll.tab) ? _catScroll.tab : tabs[0];
       const tab = _sel.tab, show = k => { _sel = { kind: 'catalog', mode: 'build', tab: k }; _msg = null; render(); const b = _sheet.querySelector('.vil-cat-tab.is-on'); if (b) b.focus(); };
       key = _catScroll.tab = tab;
@@ -1132,6 +1136,7 @@ const DigVillage = (() => {
       for (const c of inTab(tab)) list.appendChild(_catItem(c));
       if (tab === 'crops' && _data.crops) list.prepend(_catRow('crops', _catTabBtn('crops', false).firstChild, tr('cr_title'), '', [], () => { _sel = { kind: 'crops' }; _msg = null; render(); }, 'vil-cat-crops'));
       if (tab === 'craft') { const li = _foundryCard(); if (li) list.appendChild(li); }   // #203 : après les vrais bâtiments
+      if (tab === 'craft' && _power() && !forge) { const li = el('li', 'vil-cat-item'); li.dataset.type = 'power-trial'; li.appendChild(_powerBtn()); list.appendChild(li); }   // #180 : sans Forge
       if (tab === 'craft' && _yield() && !forge) { const li = el('li', 'vil-cat-item'); li.dataset.type = 'yield-trial'; li.appendChild(_yieldBtn('vil-btn-wide')); list.appendChild(li); }   // #204 : sans Forge
     }
     page.appendChild(list.childElementCount ? list : el('p', 'vil-muted vil-cat-empty', tr(up ? 'bp_none_up' : 'bp_none')));
@@ -1932,6 +1937,7 @@ const DigVillage = (() => {
       card.appendChild(el('p', 'vil-key-lock', tk.locked.needLevel ? tr('f_locked', { n: tk.locked.needLevel }) : tr('f_locked_none')));
       if (tk.locked.needLevel && b.levelsOn && b.next && !b.work) { const up = _fgUpBtn(b, 'vil-fg-unlock'); up.classList.add('vil-btn-wide', 'vil-btn-primary'); card.appendChild(up); }
     } else _fgPower(card, f, tk);
+    if (_power() && _power().material === tk.material) card.appendChild(_powerBtn('try'));   // #180 : même pendant un vrai chantier
     if (_yield() && _yield().materials.includes(tk.material)) card.appendChild(_yieldBtn('vil-btn-wide', tk.material));   // #204
     box.appendChild(card);
   }
