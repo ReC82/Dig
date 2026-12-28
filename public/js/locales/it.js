@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1737/1737 textes. Absents → français. */
+/* Italian (preview) : 1743/1743 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -393,6 +393,11 @@ I18n.registerLocale("it", {
   "jackpot": "jackpot",
   "limit": "Massimo {max} aperture per stagione ({n}/{max} in questa stagione).",
   "loading": "Caricamento…",
+  "mined_meta": "Gratis: rompilo mentre scavi.",
+  "mined_rule_coins": "Importo casuale nell’intervallo indicato. Solo il miglioramento Tesori lo moltiplica.",
+  "mined_summary": "Un forziere = una sola ricompensa, estratta secondo queste probabilità. Né la Sacca né i boost cambiano le sue monete, solo Tesori.",
+  "mined_title": "Forzieri della miniera",
+  "mined_you": "con Tesori ×{mult}: {min} – {max}",
   "price": "Prezzo: 💰 {cost} monete",
   "relics": {
    "$n": "n",
@@ -824,7 +829,7 @@ I18n.registerLocale("it", {
     "more1": "Il pulsante «{btn_odds}» di un forziere di stagione mostra il contenuto esatto e la probabilità di ogni ricompensa.",
     "more2": "Alcuni forzieri di stagione si possono aprire solo un numero limitato di volte per stagione.",
     "more3": "Il miglioramento Tesori moltiplica le monete dei forzieri trovati scavando, mai quelle dei forzieri del Negozio. Riparte da zero ogni settimana.",
-    "short": "Scavando, a volte trovi un forziere al posto di un blocco: rompilo per ricevere una ricompensa a caso (monete, frammenti o un boost). I forzieri di stagione si comprano anche con le monete nel {tab_shop}, reparto 📦 Forzieri.",
+    "short": "Scavando, a volte trovi un forziere al posto di un blocco: rompilo per ricevere una ricompensa a caso (monete, frammenti, un boost o, raramente, una bomba o una runa). I forzieri di stagione si comprano anche con le monete nel {tab_shop}, reparto 📦 Forzieri.",
     "title": "Forzieri"
    },
    "coins": {
@@ -1888,6 +1893,7 @@ I18n.registerLocale("it", {
   "chest_reward_boost": "⚡ Boost monete ×{mult} — {minutes} min",
   "chest_reward_coins": "💰 {amount} monete",
   "chest_reward_coins_mult": "💰 {base} × {mult} = {amount} monete",
+  "chest_reward_pending": "🎁 Bomba o runa rara! Sta arrivando nella tua scorta…",
   "chest_reward_relics": {
    "$n": "amount",
    "one": "🔮 {amount} frammento di reliquia",

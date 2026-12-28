@@ -17,7 +17,7 @@
  *
  * Contenu : { shop: { simple|rare|antique: { cost?, maxPerSeason, table } }, mined: { commun|rare|epique: table } }
  * Ligne : { weight, type: coins{min,max,jackpot?} | relics{amount} | boost{mult,minutes} | collection{amount:1}
- *           | bomb{item,qty} | rune{tier,qty} (boutique seulement, #147 : versés par server/chestLoot.js) }
+ *           | bomb{item,qty} | rune{tier,qty} (#147 : versés par server/chestLoot.js, coffres minés par server/mineLoot.js) }
  */
 
 'use strict';
@@ -36,7 +36,7 @@ const _bombIds = () => require('./bombs').BOMBS.map(b => b.id);
 const SHOP_IDS  = ['simple', 'rare', 'antique'];
 const MINED_IDS = ['commun', 'rare', 'epique'];
 const SHOP_TYPES  = ['coins', 'relics', 'boost', 'collection', 'bomb', 'rune'];
-const MINED_TYPES = ['coins', 'relics', 'boost'];
+const MINED_TYPES = ['coins', 'relics', 'boost', 'bomb', 'rune'];
 const MAX_ROWS = 20;
 const LIMITS = {
   weight: [0.0001, 1_000_000], coins: [1, 1_000_000_000], relics: [1, 10_000],
@@ -475,6 +475,8 @@ function validateTables(raw, { costs = getEconomy({}).chestCosts } = {}) {
   }
   for (const id of MINED_IDS) {
     tables.mined[id] = _normTable(raw.mined[id], `Coffre miné ${id}`, MINED_TYPES, errors);
+    const t = tables.mined[id];
+    if (t.some(r => r.type === 'bomb' || r.type === 'rune') && !t.some(r => r.type === 'coins')) errors.push(`Coffre miné ${id} : une bombe ou une rune demande au moins une ligne de pièces (rendue à la place si elle ne peut pas être versée).`);
   }
   const extra = [...Object.keys(raw.shop).filter(k => !SHOP_IDS.includes(k)), ...Object.keys(raw.mined).filter(k => !MINED_IDS.includes(k))];
   if (extra.length) errors.push(`Coffres inconnus : ${extra.join(', ')} (ajout de coffre non pris en charge).`);
@@ -703,18 +705,48 @@ const V3_SHOP = (() => {
   return t;
 })();
 
+/** Coffres de la mine en vigueur depuis la v2 (10/11/2026) : seule base sur laquelle la phase 2 de #147 s'applique. */
+const V3_MINED = {
+  commun: [{ weight: 50, type: 'coins', min: 80, max: 180 }, { weight: 30, type: 'coins', min: 200, max: 400 }, { weight: 1, type: 'relics', amount: 1 }],
+  rare:   [{ weight: 40, type: 'coins', min: 300, max: 600 }, { weight: 20, type: 'boost', mult: 2, minutes: 3 }, { weight: 2, type: 'relics', amount: 1 }],
+  epique: [{ weight: 30, type: 'coins', min: 600, max: 1200 }, { weight: 25, type: 'boost', mult: 3, minutes: 5 }, { weight: 4, type: 'relics', amount: 2 }],
+};
+/**
+ * Phase 2 (#147, GO des 19/12 et 28/12/2026) : probabilités du § 7.1, poids pris sur la première ligne « pièces » et lignes placées
+ * JUSTE APRÈS elle. Le tirage parcourt les lignes dans l'ordre : tout coffre qui ne tombe pas sur une bombe ou une rune donne donc
+ * exactement la même chose qu'avant (et qu'une page restée ouverte).
+ */
+const V4_MINED = (() => {
+  const t = structuredClone(V3_MINED);
+  const add = (id, rows) => {
+    const total = t[id].reduce((s, r) => s + r.weight, 0), main = t[id][0];
+    const loot = rows.map(({ pct, ...r }) => ({ weight: Math.round(pct / 100 * total * 10_000) / 10_000, ...r, qty: 1 }));
+    main.weight = Math.round((main.weight - loot.reduce((s, r) => s + r.weight, 0)) * 10_000) / 10_000;
+    t[id].splice(1, 0, ...loot);
+  };
+  add('commun', [{ pct: 0.5, type: 'bomb', item: 'petard_terre' }]);
+  add('rare', [{ pct: 1, type: 'bomb', item: 'petard_terre' }, { pct: 0.3, type: 'bomb', item: 'bombe_roche' }, { pct: 0.2, type: 'rune', tier: 'commun' }]);
+  add('epique', [{ pct: 1, type: 'bomb', item: 'bombe_roche' }, { pct: 0.3, type: 'bomb', item: 'charge_minerai' },
+    { pct: 0.2, type: 'rune', tier: 'peu-commun' }, { pct: 0.05, type: 'bomb', item: 'charge_gemmes' }]);
+  return t;
+})();
+
 const OWNER_DECISIONS = [
   { id: 'issue147-shop-chest-loot-2026-12-20', from: V2_SHOP, to: V3_SHOP,
     note: 'GO du propriétaire du 19/12/2026 (#147) : coffre simple < 80 % (300–400), runes et bombes rares dans les coffres de la boutique (§ 7.1 actualisé après ×10 #146), plafond 10 consommables/saison' },
+  { id: 'issue147-mine-chest-loot-2026-12-28', family: 'mined', from: V3_MINED, to: V4_MINED,
+    note: 'GO du propriétaire des 19/12 et 28/12/2026 (#147, phase 2) : bombes et runes rares dans les coffres de la mine (§ 7.1), plafond commun de 10 par saison' },
 ];
 
 const _shopKey = shop => JSON.stringify(SHOP_IDS.map(id => [shop?.[id]?.maxPerSeason ?? null,
   (shop?.[id]?.table ?? []).map(r => _normRow(r, '', [...SHOP_TYPES], []))]));
 
+const _minedKey = mined => JSON.stringify(MINED_IDS.map(id => (mined?.[id] ?? []).map(r => _normRow(r, '', [...MINED_TYPES], []))));
+
 /**
  * Publie UNE fois une nouvelle version (journal + admin_config_decisions) si la version en vigueur porte encore
- * exactement les coffres de boutique `from` ; sinon (choix fait depuis le panel) rien n'est écrasé : décision
- * notée « skipped » et signalée. Coffres de la mine et prix inchangés. Brouillon éventuel conservé.
+ * exactement les coffres `from` de la famille visée (boutique, ou mine avec `family: 'mined'`) ; sinon (choix fait depuis le panel) rien n'est écrasé : décision
+ * notée « skipped » et signalée. Autre famille et prix inchangés. Brouillon éventuel conservé.
  */
 function applyOwnerDecisions(list = OWNER_DECISIONS, { costs = getEconomy({}).chestCosts } = {}) {
   const c = conn();
@@ -727,13 +759,15 @@ function applyOwnerDecisions(list = OWNER_DECISIONS, { costs = getEconomy({}).ch
         const current = getPublished();
         const mark = (outcome, nv) => c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
           .run(d.id, 'reward_tables', `v${current.version}`, nv, outcome);
-        if (_shopKey(current.tables.shop) !== _shopKey(d.from)) {
+        const mined = d.family === 'mined';
+        if (mined ? _minedKey(current.tables.mined) !== _minedKey(d.from) : _shopKey(current.tables.shop) !== _shopKey(d.from)) {
           mark('skipped', 'tables modifiées depuis le panel : rien écrasé');
           _audit('owner_decision', current.version, { id: d.id, outcome: 'skipped' });
           return { id: d.id, skipped: true };
         }
         const next = structuredClone(current.tables);
-        for (const id of SHOP_IDS) next.shop[id] = { ...next.shop[id], maxPerSeason: d.to[id].maxPerSeason, table: structuredClone(d.to[id].table) };
+        if (mined) next.mined = structuredClone(d.to);
+        else for (const id of SHOP_IDS) next.shop[id] = { ...next.shop[id], maxPerSeason: d.to[id].maxPerSeason, table: structuredClone(d.to[id].table) };
         const v = validateTables(next, { costs });
         if (v.errors.length) throw new Error(v.errors.join(' | '));
         const tables = withCosts(v.tables, costs, { override: true });
@@ -769,7 +803,7 @@ function buildAdminView({ costs = getEconomy({}).chestCosts } = {}) {
   const withStats = t => ({
     shop: Object.fromEntries(SHOP_IDS.map(id => [id, { ...t.shop[id],
       stats: tableStats(t.shop[id].table, _vals()), balance: balanceAdvice(t.shop[id].table, t.shop[id].cost) }])),
-    mined: Object.fromEntries(MINED_IDS.map(id => [id, { table: t.mined[id], stats: tableStats(t.mined[id]) }])),
+    mined: Object.fromEntries(MINED_IDS.map(id => [id, { table: t.mined[id], stats: tableStats(t.mined[id], _vals()) }])),
   });
   const pubTables = withCosts(published.tables, costs, { override: true });
   const pubCheck = validateTables(pubTables, { costs });
@@ -800,5 +834,5 @@ module.exports = {
   init, originTables, getPublished, getVersion, getDraft, listVersions, publicMined,
   validateTables, tableStats, balanceAdvice, withCosts, diff, simulate,
   saveDraft, discardDraft, publishDraft, rollbackTo, listAudit, buildAdminView,
-  V2_SHOP, V3_SHOP, OWNER_DECISIONS, applyOwnerDecisions,
+  V2_SHOP, V3_SHOP, V3_MINED, V4_MINED, OWNER_DECISIONS, applyOwnerDecisions,
 };

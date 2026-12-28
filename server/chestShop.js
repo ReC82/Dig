@@ -222,7 +222,7 @@ function describeChests(config = {}) {
   return {
     chests,
     // Coffres trouvés en minant (tirés par le jeu, public/js/chests.js) : tables publiées dans l'admin
-    ...(tables.mined ? { mined: tables.mined } : {}),
+    ...(tables.mined ? { mined: Object.fromEntries(Object.entries(tables.mined).map(([k, rows]) => [k, rows.map(r => ({ ...r, ..._lootInfo(r) }))])) } : {}),
     fragments: {
       shardMagnetBonus: shardMagnetBonusValues(),
       multiplier:       economy.fragmentDropMultiplier,

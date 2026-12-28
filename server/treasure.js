@@ -165,14 +165,16 @@ function natureId(types, seed, seq, depth, luckMult) {
   for (const e of pool) { r -= e.w; if (r <= 0) return e.id; }
   return pool[pool.length - 1].id;
 }
-/** Ligne et montant du coffre : Chests.roll. */
-function rollBase(table, seed, seq) {
+/** Ligne du coffre et montant en pièces (null hors ligne « pièces ») : Chests.roll. `main` = ligne rendue à la place d'une bombe ou d'une rune. */
+function rollRow(table, seed, seq, main = null) {
   const random = rng(seed, seq, 'reward:chest');
   let r = random() * table.reduce((s, e) => s + e.weight, 0);
   let row = table[table.length - 1];
   for (const e of table) { r -= e.weight; if (r <= 0) { row = e; break; } }
-  return row.type === 'coins' ? row.min + Math.floor(random() * (row.max - row.min + 1)) : null;
+  const coins = row.type === 'coins' ? row : row.type === 'bomb' || row.type === 'rune' ? main : null;
+  return { row, coins: coins ? coins.min + Math.floor(random() * (coins.max - coins.min + 1)) : null };
 }
+const rollBase = (table, seed, seq) => rollRow(table, seed, seq).coins;
 
 /** Catalogues que la page a pu utiliser : version en vigueur, précédente, et catalogue intégré (premier bloc de la visite). */
 function _catalogs() {
@@ -208,6 +210,23 @@ function chestRarity(data, seq, depth, hint = null, catalogs = _catalogs(), mult
   return found.has(hint) ? hint : [...found][0] ?? null;
 }
 
+/**
+ * Bloc réellement dépassé : chaque destruction avance d'un numéro et d'un mètre, un reroll d'un numéro seulement
+ * (+ 1 : sauvegarde écrite coffre ouvert, avant l'apparition du bloc suivant).
+ */
+const wasBroken = (data, seq, depth) => {
+  const seqNow = _nat(data.blockSeq), depthNow = _nat(data.depth);
+  return seq <= seqNow && depth < depthNow && seqNow + 1 - seq >= depthNow - depth;
+};
+/** Multiplicateur d'un coffre payé par mineLoot.js (ligne « pièces » rendue à la place d'une bombe ou d'une rune) : 1 sans niveau. */
+function multAt(userId, data, season, seq) {
+  const u = scale();
+  if (u.effectsOff || !_sameSeason(data, season)) return 1;
+  const buys = _buys(userId, season.id), owned = buys.filter(b => b.at_seq <= seq).pop();
+  const lvl = owned ? Math.min(levelOf(data, buys), owned.level) : 0;
+  return lvl ? u.mults[lvl - 1] : 1;
+}
+
 // ── Bonus des coffres ouverts ────────────────────────────────────────────────────
 
 /**
@@ -226,7 +245,7 @@ function claimInto(userId, data) {
 
   const u = scale(), tables = require('./rewardTables').publicMined();
   const accepted = season ? _acceptedDepth(userId, season) : 0;
-  const seed = data.blockSeed, seqNow = _nat(data.blockSeq), depthNow = _nat(data.depth);
+  const seed = data.blockSeed, depthNow = _nat(data.depth);
   const last = Number.isSafeInteger(seed) && season
     ? conn().prepare('SELECT seq, depth, season_id FROM treasure_bonuses WHERE user_id = ? AND seed = ? ORDER BY seq DESC LIMIT 1').get(userId, seed) : null;
   let prev = last ?? null, sameRun = !!last && last.season_id === season.id && last.depth < depthNow, catalogs = null, mults = null;
@@ -238,9 +257,7 @@ function claimInto(userId, data) {
     if (!same || !level) return { code: 'no_level' };
     if (u.effectsOff) return { code: 'suspended' };
     if (!Number.isSafeInteger(seed) || seed <= 0 || seq <= 0 || depth < 1) return { code: 'bad_block' };
-    // Bloc réellement dépassé : chaque destruction avance d'un numéro et d'un mètre, un reroll d'un numéro seulement
-    // (+ 1 : sauvegarde écrite coffre ouvert, avant l'apparition du bloc suivant)
-    if (seq > seqNow || depth >= depthNow || seqNow + 1 - seq < depthNow - depth) return { code: 'not_broken' };
+    if (!wasBroken(data, seq, depth)) return { code: 'not_broken' };
     if (prev && seq <= prev.seq) return { code: 'already' };
     // Même descente que le dernier coffre payé : profondeur croissante, au plus un mètre par numéro (sauf saison ou partie repartie de 1 m)
     if (sameRun && (depth <= prev.depth || seq - prev.seq < depth - prev.depth)) return { code: 'already' };
@@ -278,12 +295,9 @@ function claimInto(userId, data) {
 
 // ── Routes ───────────────────────────────────────────────────────────────────────
 
-/**
- * POST /api/me/treasure/buy   { level, coins, controllerId }  niveau visé et prix affiché
- * POST /api/me/treasure/claim { controllerId }                coffres notés dans la sauvegarde qui vient d'être envoyée
- */
-function register(app, { limit, playSession, notControllerBody }) {
-  const route = (path, guard, label, fn) => app.post(path, guard, (req, res) => {
+/** Action du joueur sur SA sauvegarde, en une transaction : appareil actif, écriture seulement si `fn` change quelque chose. */
+function saveRoute(app, { playSession, notControllerBody }, path, guard, label, fn) {
+  app.post(path, guard, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     try {
       const userId = req.session.userId, { controllerId } = req.body ?? {};
@@ -309,8 +323,15 @@ function register(app, { limit, playSession, notControllerBody }) {
       res.status(500).json({ error: 'Erreur serveur.' });
     }
   });
-  route('/api/me/treasure/buy', limit.shop, 'achat', buyInto);
-  route('/api/me/treasure/claim', limit.chest, 'coffres', claimInto);
 }
 
-module.exports = { TreasureError, init, register, scale, costOf, levelOf, mergeInto, buyInto, importGuest, claimInto, chestRarity, natureId, rollBase, rng };
+/**
+ * POST /api/me/treasure/buy   { level, coins, controllerId }  niveau visé et prix affiché
+ * POST /api/me/treasure/claim { controllerId }                coffres notés dans la sauvegarde qui vient d'être envoyée
+ */
+function register(app, deps) {
+  saveRoute(app, deps, '/api/me/treasure/buy', deps.limit.shop, 'achat', buyInto);
+  saveRoute(app, deps, '/api/me/treasure/claim', deps.limit.chest, 'coffres', claimInto);
+}
+
+module.exports = { TreasureError, init, register, saveRoute, scale, costOf, levelOf, mergeInto, buyInto, importGuest, claimInto, chestRarity, natureId, rollBase, rollRow, rng, wasBroken, multAt };
