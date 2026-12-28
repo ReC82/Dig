@@ -562,6 +562,7 @@ const DigVillage = (() => {
         bar.appendChild(btn(tr('fg_back'), 'vil-btn vil-scr-back', goUp, tr('fg_back')));
         bar.appendChild(el('h2', 'vil-title vil-title-scr', tr('fg_smelt')));
       } else {
+        if (_scrRet) bar.classList.add('is-build');
         if (_scrRet) bar.appendChild(btn('←', 'vil-back vil-scr-back', () => _closeScreen(), `← ${tr('bp_up')}`));   // #212 : flèche seule, le nom du bâtiment garde la place
         else bar.appendChild(btn(tr('scr_back'), 'vil-btn vil-scr-back', () => _closeScreen(), tr('scr_back')));
         bar.appendChild(el('h2', 'vil-title vil-title-scr', c ? loc(c.names) : sb.type));
@@ -582,7 +583,7 @@ const DigVillage = (() => {
     const res = el('div', 'vil-res');
     const w = _have();
     for (const k of ['coins', 'gems', 'fragments']) {
-      const c = el('span', 'vil-chip', `${RES_ICON[k]} ${k === 'coins' ? (bar.classList.contains('is-build') || (sb && (_scrRet || sb.kind === 'forge')) ? _short(w[k]) : num(Math.floor(w[k]))) : num(w[k])}`);
+      const c = el('span', 'vil-chip', `${RES_ICON[k]} ${k === 'coins' ? (bar.classList.contains('is-build') || (sb && sb.kind === 'forge') ? _short(w[k]) : num(Math.floor(w[k]))) : num(w[k])}`);
       c.title = tr(`r_${k}`);
       res.appendChild(c);
     }

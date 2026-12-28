@@ -139,7 +139,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
       await s.page.focus('.vil-cat-tab.is-on'); await s.page.keyboard.press('ArrowRight'); await pause(200); check('flèches du clavier : onglet suivant, focus gardé', await s.page.evaluate(() => document.activeElement.dataset.tab) === 'crops'); await s.shot('cultures-pc');
       await s.page.click('.vil-cat-crops'); check('Cultures → mes cultures', (await s.page.evaluate(() => DigVillage._test.sel()))?.kind === 'crops');
       await s.page.click('.vil-x'); await s.cat(); await s.page.click('.vil-scr-back'); check('bouton Village → carte', await s.page.locator('.vil-dock').count() === 1);
-      await s.page.evaluate(() => DigVillage.goTo('sanctuaire')); await pause(400); check('lien vers un bâtiment : son détail', (await s.det())?.type === 'sanctuaire'); await s.back(); check('puis sa catégorie', await s.page.innerText('.vil-cat-name') === 'Artisanat'); await s.ctx.close();
+      await s.page.evaluate(() => DigVillage.goTo('sanctuaire')); await pause(400); check('lien vers un bâtiment : son détail', (await s.det())?.type === 'sanctuaire'); await s.page.setViewportSize({ width: 320, height: 640 }); await pause(300); await fits(s, '320 nom long'); await s.shot('nom-long-320'); await s.page.setViewportSize({ width: 1280, height: 900 }); await s.back(); check('puis sa catégorie', await s.page.innerText('.vil-cat-name') === 'Artisanat'); await s.ctx.close();
     },
     d: async () => {
       const s = await open(A.d.USER, 320, 640, true), seen = new Set();
@@ -159,6 +159,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
       await s.cat(); check('1 sur 2 construit : encore dans Construire', /1\/2/.test(await s.row('entrepot') || '')); await s.mode('up'); await fits(s, '390 améliorer'); await s.shot('ameliorer-390');
       check('Améliorer : maison et ateliers à niveaux, ni décoration ni entrepôt', /^maison/.test(await up()) && !/entrepot|fontaine/.test(await up()), await up());
       await s.page.click('.vil-cat-item[data-type="maison"] .vil-cat-row'); await pause(500); await s.shot('fiche-maison-390');
+      check('fiche : nom du bâtiment entier', await s.page.evaluate(() => { const t = document.querySelector('.vil-title'); return t.scrollWidth <= t.clientWidth + 1 && t.scrollHeight <= t.clientHeight + 2; }));
       check('fiche existante ouverte, amélioration à l\'écran', await s.page.evaluate(() => { const b = document.querySelector('.vil-up-go'); return !!b && b.getBoundingClientRect().top < innerHeight; }));
       const before = [qty(A.e.uid, 'granite'), built(A.e.uid)].join();
       if (await s.page.locator('.vil-up-go:not([disabled])').count()) { await s.page.click('.vil-up-go'); await pause(300); await s.page.goBack(); await pause(400); }

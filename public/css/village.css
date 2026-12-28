@@ -165,6 +165,7 @@ html.vil-open, html.vil-open body { overscroll-behavior: none; }
 .vil-cat-tip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 10px 0 0; box-sizing: border-box; padding: 8px 12px; border-radius: 12px; background: rgba(255, 213, 74, 0.1); border: 1px solid rgba(255, 213, 74, 0.35); }
 .vil-cat-tip p { flex: 1 1 200px; margin: 0; font-size: 0.84rem; line-height: 1.35; }
 .vil-cat-cost .vil-line.is-missing .vil-line-qty { color: #ff9b9b; }
+.vil-top.is-build .vil-title { white-space: normal; overflow: visible; overflow-wrap: anywhere; font-size: 1rem; line-height: 1.15; }   /* nom long d'un bâtiment : deux lignes plutôt que coupé */
 /* Pose : « Construire ici » reste visible même quand la fiche défile */
 .vil-place-go { position: sticky; bottom: calc(-10px - env(safe-area-inset-bottom, 0px)); z-index: 1; margin: 8px 0 -4px; padding: 6px 0 10px; background: #0e1610; flex-wrap: nowrap; }
 @media (max-width: 899px) { .vil-sheet:has(.vil-place-go) { max-height: 56%; } }
@@ -174,7 +175,7 @@ html.vil-open, html.vil-open body { overscroll-behavior: none; }
   .vil-cat-cost .vil-line-name { white-space: normal; overflow: visible; line-height: 1.2; }
   .vil-cat-info strong { font-size: 0.94rem; }
   .vil-top.is-build { gap: 6px; }
-  .is-build .vil-title { font-size: 0.96rem; }
+  .vil-top.is-build .vil-title { font-size: 0.92rem; }
   .is-build .vil-chip { font-size: 0.7rem; padding: 3px 5px; }
   .vil-cat-cost .matshop-shortcut { padding: 4px 7px; font-size: 0.74rem; }
 }
