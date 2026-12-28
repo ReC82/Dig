@@ -8,6 +8,7 @@
  *   POST /api/village/parcel          { px, py, version, requestId, controllerId, expectRev } extension adjacente (travaux #199)
  *   POST /api/village/build           { type, x, y, requestId, controllerId, expectRev } construction
  *   POST /api/village/move            { buildingId, x, y, requestId, expectRev }       déplacement gratuit
+ *   POST /api/village/retire          { requestId, controllerId, expectRev }           anciennes décorations retirées et remboursées (#218)
  *   POST /api/village/monument/place  { monumentId, x, y, requestId, expectRev } · /remove { buildingId, … } monument personnel (#210)
  *   POST /api/village/alchemy         { item, qty, version, requestId, controllerId, expectRev } fabrication de catalyseurs (#169)
  *   POST /api/village/upgrade         { buildingId, requestId, controllerId, expectRev } amélioration (travaux)
@@ -92,6 +93,7 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
   action('/api/village/parcel', village.buyParcel);
   action('/api/village/build', village.build);
   action('/api/village/move', village.move);
+  action('/api/village/retire', village.retireOld);     // #218 : ancienne décoration retirée et remboursée
   action('/api/village/upgrade', village.upgrade);
   action('/api/village/monument/place', monumentParts.place);     // #210 : monument mérité, posé gratuitement
   action('/api/village/monument/remove', monumentParts.remove);

@@ -118,7 +118,7 @@ test('ouverture : recette archivée et retirée (anciennes lignes « real » com
   assert.deepStrictEqual([crops.stockOf('sandbox', lody), view(lody).crops.stock, view(lody).buildings.length], [{}, {}, 1]);
   const a = JSON.parse(c().prepare("SELECT details FROM village_audit WHERE action = 'sandbox_archive'").get().details);
   assert.deepStrictEqual([a.crops.length, a.wells.length, a.buildings.length, a.stock.find(x => x.item === 'graine_ble').qty], [1, 1, 1, 2]);
-  assert.match(view(player).catalog.find(x => x.id === 'champ').descriptions.fr, /^Décoration/, 'plus d\'annonce trompeuse');
+  assert.match(village.catalog().find(x => x.id === 'champ').descriptions.fr, /^Décoration/, 'plus d\'annonce trompeuse');
   assert.strictEqual(crops.applyOpening(), null);
   previews.updateSettings('crops', { mode: 'off' });
   assert.strictEqual(crops.applyOpening(), null);

@@ -84,7 +84,7 @@ test('initialisation idempotente : barème provisoire, catalogue (maison obligat
   assert.strictEqual(cat.find(c => c.id === 'maison').maxCount, 1);
   assert.strictEqual(cat.find(c => c.id === 'incubateur').status, 'soon');
   assert.strictEqual(cat.find(c => c.id === 'forge').status, 'soon');
-  assert.ok(cat.some(c => c.kind === 'farm'), 'agriculture anticipée');
+  assert.strictEqual(cat.find(c => c.id === 'champ').status, 'hidden', 'ancienne décoration retirée (#218)');
   for (const c of cat) {
     for (const l of ['fr', 'en', 'nl', 'es']) assert.ok(c.names[l], `${c.id}.${l}`);
     for (const m of Object.keys(c.recipe.materials)) assert.ok(monuments.materials().has(m) || m === 'bois', `${c.id} : ${m}`);   // bois : expéditions (#213)

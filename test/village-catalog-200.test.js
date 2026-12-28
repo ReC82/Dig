@@ -63,10 +63,10 @@ test.before(() => {
   village.saveCatalogItem('forge', { status: 'active' }, { actor: 'test' });   // « bientôt » dans une base neuve
 });
 
-test('catégories : chaque type du catalogue est rangé une fois, le champ décoratif n\'est pas une culture', () => {
+test('catégories : chaque type du catalogue est rangé une fois', () => {
   const tab = kind => client.catTab({ kind });
-  assert.deepStrictEqual(Object.fromEntries(village.catalog().map(c => [c.id, client.catTab(c)])), {
-    maison: 'village', entrepot: 'village', atelier: 'village', champ: 'deco', fontaine: 'deco', puits: 'crops',
+  assert.deepStrictEqual(Object.fromEntries(village.catalog({ includeHidden: false }).map(c => [c.id, client.catTab(c)])), {
+    maison: 'village', entrepot: 'village', atelier: 'village', fontaine: 'deco', puits: 'crops',
     forge: 'craft', fonderie: 'craft', alchimie: 'craft', artisanat: 'craft', sanctuaire: 'craft', maroquinerie: 'craft', camp_entrainement: 'eggs', incubateur: 'eggs', incubateur_evenement: 'eggs' });
   assert.strictEqual(tab('other'), 'village', 'type inconnu du client : jamais perdu');
 });

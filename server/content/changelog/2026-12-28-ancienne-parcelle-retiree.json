@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-28-ancienne-parcelle-retiree",
+  "ticket": 218,
+  "kind": "fix",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🌱",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "🌱 Ancienne Parcelle cultivable retirée",
+    "en": "🌱 Old Farm plot removed",
+    "nl": "🌱 Oude Akker verwijderd",
+    "es": "🌱 Antigua Parcela de cultivo retirada"
+  },
+  "summaries": {
+    "fr": "Le problème de la fausse parcelle à construire est corrigé : cette décoration ne servait pas à cultiver. Si tu en avais une, elle disparaît et son coût t'est rendu quand tu ouvres ton village. Tes vraies cultures ne changent pas.",
+    "en": "The confusing buildable plot is fixed: this decoration was never used for growing crops. If you had one, it disappears and its cost is returned when you open your village. Your real crops stay the same.",
+    "nl": "Het probleem met de verwarrende bouwbare akker is opgelost: op deze decoratie kon je niet telen. Had je er een, dan verdwijnt ze en krijg je de kosten terug als je je dorp opent. Je echte gewassen veranderen niet.",
+    "es": "El problema de la falsa parcela construible está corregido: esta decoración no servía para cultivar. Si tenías una, desaparece y recuperas su coste al abrir tu aldea. Tus cultivos de verdad no cambian."
+  }
+}

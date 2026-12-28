@@ -93,7 +93,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
       check('maison construite absente, bâtiments sans rôle annoncés', !await s.row('maison') && /Fonction à venir/.test(await s.row('entrepot')) && /0\/2/.test(await s.row('entrepot')), await s.row('entrepot'));
       for (const [i, k] of ['eggs', 'craft', 'crops', 'deco'].entries()) { await s.tab(k); await fits(s, `390 ${k}`); await s.shot(`${k}-390`); check(`${k} : libellé visible`, await on() === LABELS[i + 1]); }
       check('lignes courtes : aucun coût ni description dans la liste', await s.page.locator('.vil-cat .vil-line, .vil-cat .vil-desc').count() === 0 && (await s.page.locator('.vil-cat-row').evaluateAll(l => Math.max(...l.map(b => b.offsetHeight)))) <= 90);
-      check('champ : décoration, pas une culture', !!await s.row('champ') && await s.page.locator('.vil-cat-item').count() === 2);
+      check('Décorations : la fontaine seule, ancienne parcelle retirée (#218)', !await s.row('champ') && await s.page.locator('.vil-cat-item').count() === 1);
       await s.page.goBack(); await pause(400);
       check('Retour du téléphone → carte, cadrage conservé', await s.page.locator('.vil-dock').count() === 1 && JSON.stringify(await s.page.evaluate(() => DigVillage._test.cam())) === JSON.stringify(cam));
       await s.cat(); check('catégorie retrouvée à la réouverture', await on() === 'Décorations');

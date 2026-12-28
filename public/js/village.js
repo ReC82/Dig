@@ -49,6 +49,7 @@ const DigVillage = (() => {
       bld_move: '↔️ Déplacer', bld_built: 'Construit le {d}',
       ok_land: 'Terrain acheté ! Construis maintenant ta maison.', ok_house: 'Maison construite ! Ton village peut grandir.', ok_build: '{name} construit !',
       ok_move: 'Bâtiment déplacé.', ok_parcel: 'Nouvelle parcelle achetée !', ok_test: '(TEST : aucune monnaie débitée)',
+      old_plot: 'Ancienne parcelle décorative retirée{list}. Pour cultiver, sème sur un terrain libre.', old_plot_back: ' ({l} rendus)',
       e_missing: 'Il te manque des ressources.', e_stale: 'Ton village a changé sur un autre appareil : vue actualisée.',
       e_rate: 'Trop d\'actions d\'affilée : réessaie dans {s} s.', e_net: 'Réseau indisponible : réessaie, rien ne sera débité deux fois.', e_generic: 'Action impossible : {msg}', e_no_save: 'Joue d\'abord quelques blocs pour avoir une sauvegarde.',
       summary: '{p} parcelle(s) · {b} bâtiment(s)', map_aria: 'Carte de ton village. Flèches : se déplacer ; + et − : zoom ; Entrée : choisir.',
@@ -127,6 +128,7 @@ const DigVillage = (() => {
       bld_move: '↔️ Move', bld_built: 'Built on {d}',
       ok_land: 'Land bought! Now build your house.', ok_house: 'House built! Your village can grow.', ok_build: '{name} built!',
       ok_move: 'Building moved.', ok_parcel: 'New plot bought!', ok_test: '(TEST: no currency spent)',
+      old_plot: 'Old decorative plot removed{list}. To grow crops, sow on free land.', old_plot_back: ' ({l} returned)',
       e_missing: 'You\'re missing some resources.', e_stale: 'Your village changed on another device: view refreshed.',
       e_rate: 'Too many actions in a row: try again in {s} s.', e_net: 'Network unavailable: try again, nothing will be charged twice.', e_generic: 'Action not possible: {msg}', e_no_save: 'Play a few blocks first so you have a save.',
       summary: '{p} plot(s) · {b} building(s)', map_aria: 'Map of your village. Arrows: move; + and −: zoom; Enter: select.',
@@ -205,6 +207,7 @@ const DigVillage = (() => {
       bld_move: '↔️ Verplaatsen', bld_built: 'Gebouwd op {d}',
       ok_land: 'Grond gekocht! Bouw nu je huis.', ok_house: 'Huis gebouwd! Je dorp kan groeien.', ok_build: '{name} gebouwd!',
       ok_move: 'Gebouw verplaatst.', ok_parcel: 'Nieuw perceel gekocht!', ok_test: '(TEST: niets uitgegeven)',
+      old_plot: 'Oude sierakker verwijderd{list}. Wil je telen, zaai dan op vrije grond.', old_plot_back: ' ({l} teruggekregen)',
       e_missing: 'Je mist grondstoffen.', e_stale: 'Je dorp is op een ander toestel gewijzigd: weergave vernieuwd.',
       e_rate: 'Te veel acties na elkaar: probeer het over {s} s opnieuw.', e_net: 'Netwerk niet beschikbaar: probeer opnieuw, er wordt niets dubbel aangerekend.', e_generic: 'Actie niet mogelijk: {msg}', e_no_save: 'Speel eerst een paar blokken zodat je een opslag hebt.',
       summary: '{p} perceel/percelen · {b} gebouw(en)', map_aria: 'Kaart van je dorp. Pijlen: verplaatsen; + en −: zoomen; Enter: kiezen.',
@@ -283,6 +286,7 @@ const DigVillage = (() => {
       bld_move: '↔️ Mover', bld_built: 'Construido el {d}',
       ok_land: '¡Terreno comprado! Ahora construye tu casa.', ok_house: '¡Casa construida! Tu aldea puede crecer.', ok_build: '¡{name} construido!',
       ok_move: 'Edificio movido.', ok_parcel: '¡Nueva parcela comprada!', ok_test: '(PRUEBA: no se gasta nada)',
+      old_plot: 'Antigua parcela decorativa retirada{list}. Para cultivar, siembra en un terreno libre.', old_plot_back: ' ({l} devueltos)',
       e_missing: 'Te faltan recursos.', e_stale: 'Tu aldea cambió en otro dispositivo: vista actualizada.',
       e_rate: 'Demasiadas acciones seguidas: vuelve a intentarlo en {s} s.', e_net: 'Red no disponible: vuelve a intentarlo, nada se cobrará dos veces.', e_generic: 'Acción imposible: {msg}', e_no_save: 'Juega antes algunos bloques para tener una partida guardada.',
       summary: '{p} parcela(s) · {b} edificio(s)', map_aria: 'Mapa de tu aldea. Flechas: moverse; + y −: zoom; Intro: elegir.',
@@ -585,6 +589,15 @@ const DigVillage = (() => {
     _wantBuilding = id;
     if (typeof switchView === 'function') switchView('village');
   }
+  /** #218 : ancienne « Parcelle cultivable » décorative retirée et remboursée une fois, avant le premier affichage. Échec → la carte s'ouvre, nouvel essai à la prochaine visite. */
+  async function _retireOld() {
+    let r = null;
+    try { r = await (hooks.pay || ((p, b) => hooks.api('POST', p, b)))('/api/village/retire', { requestId: _reqId(), expectRev: _data.rev }); } catch (_) { r = null; }
+    if (!r || !r.ok || !r.data) return;
+    if (r.data.village) _setData(r.data.village);
+    const f = r.data.result.refund, l = [...(f.coins && !r.data.sandbox ? [`${num(f.coins)} 🪙`] : []), ...Object.entries(f.materials).map(([id, q]) => `${num(q)} ${_matName(id)}`)];
+    _msg = { text: tr('old_plot', { list: l.length ? tr('old_plot_back', { l: l.join(', ') }) : '' }), kind: 'ok' };
+  }
   async function open() {
     _root = document.getElementById('view-village');
     if (!_root) return;
@@ -595,6 +608,7 @@ const DigVillage = (() => {
     const ok = await _load();
     if (!_opened) return;
     if (ok === false) { _setAllowed(false); return; }
+    if (ok && _data.retired) { await _retireOld(); if (!_opened) return; }
     if (ok === null && !_data) {
       _root.textContent = '';
       _root.appendChild(_top());
@@ -983,8 +997,8 @@ const DigVillage = (() => {
   }
   // ── Catalogue de construction (#200) : une page par-dessus la carte (caméra conservée), un onglet par catégorie non vide ──
   const CAT_TABS = ['village', 'eggs', 'craft', 'crops', 'deco'];
-  /** Catégorie par type de bâtiment ; `farm` = champ purement décoratif (les vraies cultures se plantent sur une parcelle). Reste → Village. */
-  const CAT_OF = { incubator: 'eggs', forge: 'craft', foundry: 'craft', alchemy: 'craft', crafting: 'craft', leather: 'craft', training: 'eggs', sanctuary: 'craft', well: 'crops', farm: 'deco', decoration: 'deco' };
+  /** Catégorie par type de bâtiment (les cultures se plantent sur une parcelle libre). Reste → Village. */
+  const CAT_OF = { incubator: 'eggs', forge: 'craft', foundry: 'craft', alchemy: 'craft', crafting: 'craft', leather: 'craft', training: 'eggs', sanctuary: 'craft', well: 'crops', decoration: 'deco' };
   const _catTab = c => CAT_OF[c.kind] || 'village';
   /** Ce qui empêche de construire `c` : soon | max, sinon la place ET les ressources, chacune dite séparément. La place est calculée par le serveur. */
   function _blockers(c) {
