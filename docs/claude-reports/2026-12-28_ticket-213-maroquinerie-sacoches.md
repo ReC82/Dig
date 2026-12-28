@@ -1,5 +1,7 @@
 # Ticket #213 — Maroquinerie : sacoche de récolte et premier équipement des Diglings
 
+> **Dernière mise à jour : 28/12/2026 au soir, `a4aa678`.** La sacoche demande maintenant 3 roseaux ; voir la section datée en fin de rapport. Le texte ci-dessous décrit la première livraison (2 roseaux).
+
 **EN LIGNE — BÊTA RÉELLE (tous)** · SHA servi `7b9c426`
 
 - Ticket : [#213](https://github.com/ReC82/Dig/issues/213) — [P2][Village/Diglings] · classement : **Après lancement**
@@ -90,5 +92,66 @@ Il n'y a pas de limite au nombre de sacoches : au-delà d'une par Digling, elles
 - supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-213/server/data/test-213.sqlite (7.1 Mo)
 - supprimé : worktree de release /home/ubuntu/dig-worktrees/release-374f2bf (297.7 Mo)
 - supprimé : worktree de release /home/ubuntu/dig-worktrees/release-7b9c426 (299.6 Mo)
+- conservé : /home/ubuntu/dig-worktrees/ticket-213 — worktree du ticket conservé (ajouter --remove-worktree une fois tout intégré)
+- le worktree du ticket est retiré après l'intégration de ce rapport
+
+---
+
+# Mise à jour du 28/12/2026 (soir) — sacoche à 3 roseaux, source affichée
+
+**EN LIGNE — BÊTA RÉELLE (tous)** · SHA servi `a4aa678` · classement : **Après lancement**
+
+Déjà livré : la Maroquinerie, la sacoche et son essai rapide d'une minute (#219) → Cette session : la sacoche demande **3 roseaux** au lieu de 2, et l'atelier dit où les trouver.
+
+## Résultat
+
+- **Décision appliquée** ([commentaire du 28/12](https://github.com/ReC82/Dig/issues/213#issuecomment-8158118897)) : 6 bois et **3 roseaux**. Durée (20 min), effet (+1 bois) et bâtiment inchangés. Aucun cuir demandé, aucun autre équipement ajouté.
+- **Source affichée** quand il manque des roseaux : « Roseaux : Rives du lac · 🌿 Herbivore, 🍽️ Omnivore ». Le serveur la calcule depuis le vrai barème des expéditions. Un lieu découvert en aventure qui donne des roseaux s'y ajoute pour le joueur qui l'a trouvé.
+- **Rien de rétroactif** : une fabrication lancée à 2 roseaux se récupère telle quelle, les sacoches existantes ne changent pas. Un écran resté ouvert sur l'ancien coût est refusé sans débit.
+
+![Roseaux manquants, 320 px](img/ticket-213/roseaux-manquants-320.png)
+
+## Disponibilité des roseaux (`node tools/balance/leather-213-sim.js`)
+
+| Digling | Roseaux par sortie au lac | Sorties pour une sacoche (médiane) | Dans 9 cas sur 10 | Médiane avec 2 roseaux |
+|---|---|---|---|---|
+| Herbivore (Mousselin, offert à chaque compte) | 0,44 | 6 | 11 | 4 |
+| Omnivore | 0,19 | 15 | 29 | 9 |
+| Carnivore | aucun | — | — | — |
+
+Le bois n'est pas le frein : 3 par sortie en moyenne. Avec 30 min de sortie et 30 min de repos, 6 sorties prennent environ 6 h à un seul Mousselin. Réglage : Admin → Mon village → Niveaux & forge → 👜 Maroquinerie.
+
+## Recette
+
+- **Vérifié automatiquement** : débit exact, écran périmé refusé, ancien ouvrage récupéré, source par régime et expéditions fermées (`test/leather-213.test.js`, 2 tests ajoutés).
+- **Recette accélérée (1 min)** : Village → Maroquinerie → « Essayer la sacoche (1 min) ». Stock isolé, aucun gain réel (#219).
+- **À voir en jeu (10 s)** : Village → Maroquinerie → coût « 6 bois, 3 roseaux » et, s'il t'en manque, la ligne « Roseaux : Rives du lac ».
+- **À l'usage, sans bloquer le ticket** : vraie fabrication, port et +1 bois au retour.
+
+## Vérifications
+
+- **Tests locaux** : profil CRITIQUE, 328/328 fichiers, **2567/2567 verts** en 16 min 25 s (arbre `e233633b92ae`) ; preuve réutilisée pour `develop` et la release, même arbre.
+- **Navigateur (Chromium)** : 83 contrôles verts à 320, 390 et PC, en FR, EN, NL et ES. Au premier passage, 2 contrôles ont échoué : le parcours de test touchait le bouton du Camp (#214), placé avant celui de la sacoche. Sélecteur corrigé ; le jeu n'était pas en cause.
+- **GitHub Actions** : branche `8e09105` success (https://github.com/ReC82/Dig/actions/runs/52360778816) ; `develop` `a4aa678` success (https://github.com/ReC82/Dig/actions/runs/52363687372) ; `main` `a4aa678` success (https://github.com/ReC82/Dig/actions/runs/52364094487).
+- **Version servie** : `1.0.0+a4aa678` sur dig.lodygames.com et dig.lodylands.com, réponse 200, journal sans erreur.
+- **Données** : 14 tables (comptes, sauvegardes, classements, inventaire, Diglings, village, sacoches) identiques avant et après, sur une copie de la base puis en production ; `quick_check` ok.
+- **Non vérifié** : un vrai téléphone.
+
+## Déploiement et retour arrière
+
+`develop` et `main` : `a4aa678`, déployé le 28/12/2026 à 20:01. Sauvegarde vérifiée : `dig-20261228-200149-pre-deploy-a4aa678.sqlite`. Aucune table ni réglage ajouté : revenir à `35dc147` suffit, le coût repasse à 2 roseaux et rien n'est perdu.
+
+## Divers
+
+- **Choix techniques** : le nouveau coût est le barème par défaut du code, avec un numéro de version augmenté. Un barème enregistré au panel resterait prioritaire ; il n'y en avait aucun en production.
+- **Recette UX** : U1, U2, U13, U15 et U16 tenus ; la ligne de source n'apparaît que s'il manque des roseaux. Non tenu, déjà connu : à 320 px, le titre de l'écran reste coupé (« M… »), comme pour tous les bâtiments.
+- **Changelog** : `2026-12-28-sacoche-trois-roseaux`. **Bientôt** : aucune annonce, fonctionnalité déjà active. **Drapeaux** : aucun changement.
+- **API IA** : aucun appel.
+- **Décisions** : aucune décision utilisateur nécessaire.
+- **Suites, hors de cette livraison** : le cuir pour des sacoches plus avancées, à relier à #228.
+
+**Nettoyage fin de ticket #213** : 2 élément(s) supprimé(s) (354.1 Mo) · libre 20.57 Go → 20.91 Go · conservés 1 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-213-etNBi1 (23.9 Mo)
+- supprimé : worktree de release /home/ubuntu/dig-worktrees/release-a4aa678 (330.2 Mo)
 - conservé : /home/ubuntu/dig-worktrees/ticket-213 — worktree du ticket conservé (ajouter --remove-worktree une fois tout intégré)
 - le worktree du ticket est retiré après l'intégration de ce rapport
