@@ -11,7 +11,7 @@ const TXT = {
     stop: n => (n > 1 ? `${n} œufs n'avancent plus` : 'Ton œuf n\'avance plus'), heat: 'Il manque de la chaleur : ajoute du charbon.', care: 'Il attend une caresse.', both: 'Il manque du charbon et une caresse.',
     ready: n => (n > 1 ? `${n} œufs sont prêts à éclore` : 'Un œuf est prêt à éclore'), readyBody: 'Fais-le éclore quand tu veux.',
     building: (name, l) => `${name} : niveau ${l} atteint`, forge: 'La Forge a fini son amélioration', parcel: 'Ton nouveau terrain est prêt', works: n => `${n} chantiers terminés`, worksTitle: 'Travaux terminés',
-    smelt: 'Tes lingots sont prêts', key: 'Ta clé de coffre est prête', craftTitle: 'Fabrication terminée',
+    smelt: 'Tes lingots sont prêts', key: 'Ta clé de coffre est prête', leather: 'Ta sacoche est prête', craftTitle: 'Fabrication terminée',
     expedition: n => (n > 1 ? `${n} {DIGLINGS} sont rentrés d'expédition` : 'Un {DIGLING} est rentré d\'expédition'), expBody: 'Va voir ce qu\'il rapporte.',
     crop: n => (n > 1 ? `${n} cultures sont mûres` : 'Une culture est mûre'), cropBody: 'Tu peux la récolter.',
     mixed: 'Du nouveau dans ton village', news: 'Les nouveautés de DIG!', more: n => (n > 1 ? `… et ${n} autres` : '… et 1 autre'),
@@ -21,7 +21,7 @@ const TXT = {
     stop: n => (n > 1 ? `${n} eggs have stopped` : 'Your egg has stopped'), heat: 'It needs heat: add some coal.', care: 'It is waiting for a pat.', both: 'It needs coal and a pat.',
     ready: n => (n > 1 ? `${n} eggs are ready to hatch` : 'An egg is ready to hatch'), readyBody: 'Hatch it whenever you like.',
     building: (name, l) => `${name}: level ${l} reached`, forge: 'The Forge finished its upgrade', parcel: 'Your new land is ready', works: n => `${n} works finished`, worksTitle: 'Works finished',
-    smelt: 'Your ingots are ready', key: 'Your chest key is ready', craftTitle: 'Crafting finished',
+    smelt: 'Your ingots are ready', key: 'Your chest key is ready', leather: 'Your satchel is ready', craftTitle: 'Crafting finished',
     expedition: n => (n > 1 ? `${n} {DIGLINGS} are back from their expeditions` : 'A {DIGLING} is back from its expedition'), expBody: 'See what it brought back.',
     crop: n => (n > 1 ? `${n} crops are ripe` : 'A crop is ripe'), cropBody: 'You can harvest it.',
     mixed: 'News from your village', news: 'What\'s new in DIG!', more: n => `… and ${n} more`,
@@ -31,7 +31,7 @@ const TXT = {
     stop: n => (n > 1 ? `${n} eieren staan stil` : 'Je ei staat stil'), heat: 'Het mist warmte: voeg steenkool toe.', care: 'Het wacht op een aai.', both: 'Het mist steenkool en een aai.',
     ready: n => (n > 1 ? `${n} eieren kunnen uitkomen` : 'Een ei kan uitkomen'), readyBody: 'Laat het uitkomen wanneer je wilt.',
     building: (name, l) => `${name}: niveau ${l} bereikt`, forge: 'De Smederij is klaar met haar verbetering', parcel: 'Je nieuwe terrein is klaar', works: n => `${n} werken klaar`, worksTitle: 'Werken klaar',
-    smelt: 'Je staven zijn klaar', key: 'Je kistsleutel is klaar', craftTitle: 'Productie klaar',
+    smelt: 'Je staven zijn klaar', key: 'Je kistsleutel is klaar', leather: 'Je tas is klaar', craftTitle: 'Productie klaar',
     expedition: n => (n > 1 ? `${n} {DIGLINGS} zijn terug van expeditie` : 'Een {DIGLING} is terug van expeditie'), expBody: 'Kijk wat hij meebrengt.',
     crop: n => (n > 1 ? `${n} gewassen zijn rijp` : 'Een gewas is rijp'), cropBody: 'Je kunt het oogsten.',
     mixed: 'Nieuws uit je dorp', news: 'Nieuw in DIG!', more: n => `… en nog ${n}`,
@@ -41,7 +41,7 @@ const TXT = {
     stop: n => (n > 1 ? `${n} huevos ya no avanzan` : 'Tu huevo ya no avanza'), heat: 'Le falta calor: añade carbón.', care: 'Espera una caricia.', both: 'Le faltan carbón y una caricia.',
     ready: n => (n > 1 ? `${n} huevos están listos para eclosionar` : 'Un huevo está listo para eclosionar'), readyBody: 'Hazlo eclosionar cuando quieras.',
     building: (name, l) => `${name}: nivel ${l} alcanzado`, forge: 'La Forja ha terminado su mejora', parcel: 'Tu nuevo terreno está listo', works: n => `${n} obras terminadas`, worksTitle: 'Obras terminadas',
-    smelt: 'Tus lingotes están listos', key: 'Tu llave de cofre está lista', craftTitle: 'Fabricación terminada',
+    smelt: 'Tus lingotes están listos', key: 'Tu llave de cofre está lista', leather: 'Tu zurrón está listo', craftTitle: 'Fabricación terminada',
     expedition: n => (n > 1 ? `${n} {DIGLINGS} han vuelto de su expedición` : 'Un {DIGLING} ha vuelto de su expedición'), expBody: 'Mira lo que trae.',
     crop: n => (n > 1 ? `${n} cultivos están maduros` : 'Un cultivo está maduro'), cropBody: 'Ya puedes cosecharlo.',
     mixed: 'Novedades en tu aldea', news: 'Las novedades de DIG!', more: n => `… y ${n} más`,
@@ -51,7 +51,7 @@ const TXT = {
     stop: n => (n > 1 ? `${n} uova sono ferme` : 'Il tuo uovo è fermo'), heat: 'Manca calore: aggiungi carbone.', care: 'Aspetta una carezza.', both: 'Mancano carbone e una carezza.',
     ready: n => (n > 1 ? `${n} uova sono pronte a schiudersi` : 'Un uovo è pronto a schiudersi'), readyBody: 'Fallo schiudere quando vuoi.',
     building: (name, l) => `${name}: livello ${l} raggiunto`, forge: 'La Forgia ha finito il miglioramento', parcel: 'Il tuo nuovo terreno è pronto', works: n => `${n} lavori terminati`, worksTitle: 'Lavori terminati',
-    smelt: 'I tuoi lingotti sono pronti', key: 'La tua chiave del forziere è pronta', craftTitle: 'Produzione terminata',
+    smelt: 'I tuoi lingotti sono pronti', key: 'La tua chiave del forziere è pronta', leather: 'La tua borsa è pronta', craftTitle: 'Produzione terminata',
     expedition: n => (n > 1 ? `${n} {DIGLINGS} sono tornati dalla spedizione` : 'Un {DIGLING} è tornato dalla spedizione'), expBody: 'Guarda cosa ha portato.',
     crop: n => (n > 1 ? `${n} colture sono mature` : 'Una coltura è matura'), cropBody: 'Puoi raccoglierla.',
     mixed: 'Novità nel tuo villaggio', news: 'Le novità di DIG!', more: n => (n > 1 ? `… e altre ${n}` : '… e un\'altra'),
@@ -67,7 +67,7 @@ const _loc = (names, l) => names?.[l] || names?.fr || '';
 function _lines(facts, l) {
   const t = TXT[l], of = (...k) => facts.filter(f => k.includes(f.kind)), out = [];
   const inc = list => (new Set(list.map(f => f.building)).size === 1 ? `building-${list[0].building}` : 'village');
-  const stop = of('stop'), ready = of('ready'), works = of('building', 'forge', 'parcel'), craft = of('smelt', 'key'), exp = of('expedition'), crop = of('crop');
+  const stop = of('stop'), ready = of('ready'), works = of('building', 'forge', 'parcel'), craft = of('smelt', 'key', 'leather'), exp = of('expedition'), crop = of('crop');
   if (ready.length) out.push({ title: t.ready(ready.length), body: t.readyBody, go: inc(ready) });
   if (stop.length) {
     const heat = stop.some(f => f.heat), care = stop.some(f => f.care);

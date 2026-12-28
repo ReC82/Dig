@@ -232,6 +232,20 @@ const PROMPTS = {
       'orange light falls on the stones around the opening. No smoke. Fully transparent background: no ground, no shadow, no text, no border, no frame.',
   },
   // #182 (demande du propriétaire du 25/12/2026 + politique #154) : atelier d'artisanat niveau 1 (emprise 2×2) et une clé par coffre de la mine.
+  'leather-1': {   // #213 : Maroquinerie
+    kind: 'building', ref: 'incubator-1',
+    prompt: 'Original game asset in the exact same style as the reference image (same stylized low-poly rendering, same high ' +
+      'top-down camera at about 65 degrees, orthographic, same soft daylight from the top-left, same materials and scale logic). ' +
+      'Do NOT copy the incubator: create a different building, a small level-1 bag maker and leather craft workshop for a cozy ' +
+      'village-builder game, compact, whose footprint reads as a square that fits a square grid of 2 by 2 tiles. Exactly the same ' +
+      'viewing direction as the reference: perfectly frontal, front side parallel to the bottom edge, left-right symmetric framing, no ' +
+      'three-quarter or isometric rotation. Warm timber walls on a low stone base, a wide russet-brown wooden shingle roof with one big ' +
+      'decorative satchel sign mounted on its front gable, an open front (bottom) side under the roof showing a sturdy workbench with ' +
+      'a half-finished small shoulder bag, a spool of thick thread, bundles of dried reeds, and two finished bags hanging on pegs. No ' +
+      'key, no forge fire, no anvil, no cauldron, no egg, no animal, no skin with a head. Centered, the building fills about 90% of the ' +
+      'square. Fully transparent background: no ground, no grass, no terrain, no cast shadow on the ground, no smoke, no text, no ' +
+      'icon, no emoji, no border, no frame.',
+  },
   'crafting-1': {
     kind: 'building', ref: 'incubator-1',
     prompt: 'Original game asset in the exact same style as the reference image (same stylized low-poly rendering, same high ' +

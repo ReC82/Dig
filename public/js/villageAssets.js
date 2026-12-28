@@ -17,7 +17,7 @@
 const VillageAssets = (() => {
   'use strict';
 
-  const ASSET_VERSION = '173-terrain-1';
+  const ASSET_VERSION = '213-leather-1';
   const BASE = 'assets/village/v1/';
   const CHUNK = 2;                       // cases couvertes par une tuile de texture (2 × 2)
   const TERRAIN_SIZES = [512, 128];      // zoom fort / vue d'ensemble
@@ -44,6 +44,7 @@ const VillageAssets = (() => {
     sanctuary: { 1: { file: 'sanctuary-1', fit: 'bottom' } },   // #183 : emprise 2×2
     foundry: { 1: { file: 'furnace-off', fit: 'bottom' } },   // #203 : essai, fourneau de la Fonte réutilisé (emprise 2×2)
     crafting: { 1: { file: 'crafting-1', fit: 'bottom' } },   // #182 : emprise 2×2
+    leather: { 1: { file: 'leather-1', fit: 'bottom' } },   // #213 : emprise 2×2
   };
   /** Écran du puits (#172) : fond du conduit et seau suspendu (vide / plein, même cadre). */
   const WELL_FILES = ['well-shaft', 'well-bucket-empty', 'well-bucket-full'];

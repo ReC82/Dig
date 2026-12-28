@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-28-maroquinerie-sacoches",
+  "ticket": 213,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "👜",
+  "link": "village",
+  "audience": "registered",
+  "image": "/assets/village/v1/leather-1-256.webp",
+  "titles": {
+    "fr": "👜 La Maroquinerie : une sacoche pour tes Diglings",
+    "en": "👜 The Leather workshop: a satchel for your Diglings",
+    "nl": "👜 De Leerbewerkerij: een tas voor je Diglings",
+    "es": "👜 La Marroquinería: un zurrón para tus Diglings"
+  },
+  "summaries": {
+    "fr": "Construis la Maroquinerie dans ton village et fabrique une sacoche de récolte avec du bois et des roseaux. Mets-la sur la fiche d'un Digling : il rapporte 1 bois de plus à chaque expédition de récolte. Elle ne s'use pas et tu peux la passer à un autre.",
+    "en": "Build the Leather workshop in your village and craft a harvest satchel from wood and reeds. Put it on a Digling: it brings back 1 extra wood from every harvest expedition. It never wears out, and you can pass it on to another one.",
+    "nl": "Bouw de Leerbewerkerij in je dorp en maak een oogsttas van hout en riet. Geef ze aan een Digling: hij brengt van elke oogstexpeditie 1 hout extra mee. De tas slijt niet en je kunt ze aan een ander doorgeven.",
+    "es": "Construye la Marroquinería en tu aldea y fabrica un zurrón de cosecha con madera y juncos. Pónselo a un Digling: trae 1 madera más en cada expedición de cosecha. No se desgasta y puedes pasárselo a otro."
+  }
+}

@@ -313,6 +313,7 @@ function _timers(uid, want) {
   if (want.has('craft')) {
     for (const x of all("SELECT id, ready_ms e FROM village_smelts WHERE scope = 'real' AND user_id = ? AND collected_ms IS NULL", uid)) out.push({ subject: `s:${x.id}`, cat: 'craft', due: x.e });
     for (const x of all("SELECT id, ready_ms e FROM chest_key_crafts WHERE scope = 'real' AND user_id = ? AND collected_ms IS NULL", uid)) out.push({ subject: `k:${x.id}`, cat: 'craft', due: x.e });
+    for (const x of all('SELECT id, ready_ms e FROM leather_crafts WHERE user_id = ? AND collected_ms IS NULL', uid)) out.push({ subject: `l:${x.id}`, cat: 'craft', due: x.e });
   }
   if (want.has('return')) for (const x of all("SELECT id, ends_ms e FROM creature_explorations WHERE user_id = ? AND test = 0 AND status = 'away'", uid)) out.push({ subject: `x:${x.id}`, cat: 'return', due: x.e });
   return out;
@@ -420,6 +421,7 @@ function _fact(uid, e, ref, now, cache) {
   }
   if (k === 's') return one('SELECT 1 FROM village_smelts WHERE id = ? AND user_id = ? AND collected_ms IS NULL AND ready_ms <= ?', Number(a), uid, now) ? { kind: 'smelt' } : null;
   if (k === 'k') return one('SELECT 1 FROM chest_key_crafts WHERE id = ? AND user_id = ? AND collected_ms IS NULL AND ready_ms <= ?', Number(a), uid, now) ? { kind: 'key' } : null;
+  if (k === 'l') return one('SELECT 1 FROM leather_crafts WHERE id = ? AND user_id = ? AND collected_ms IS NULL AND ready_ms <= ?', Number(a), uid, now) ? { kind: 'leather' } : null;
   if (k === 'x') return one("SELECT 1 FROM creature_explorations WHERE id = ? AND user_id = ? AND status = 'away' AND ends_ms <= ?", Number(a), uid, now) ? { kind: 'expedition' } : null;
   return null;
 }

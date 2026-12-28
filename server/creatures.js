@@ -3351,7 +3351,9 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
         passive: c.skills.passive.map(id => ({ id, ...(skillNames[`${c.speciesId}:${id}`] ?? { names: { fr: id } }) })) },
       variantNames: variantNames[`${c.speciesId}:${c.variant}`] ?? { fr: c.variant },
       // #158 — exploration (null tant qu'elle ne concerne pas cette créature : recette fermée, ou créature publique)
-      exploration: _exploreState(c, userId, nowMs) })),
+      exploration: _exploreState(c, userId, nowMs),
+      gear: _gear(l => l.slotOf(c.uuid)) })),   // #213 : null = pas d'emplacement (Niviko, recette, bac à sable)
+    gear: crs.length ? _gear(l => l.creaturesView(userId)) : null,   // #213 : sacoches du joueur ; null = maroquinerie fermée et rien de possédé
     animDemo: _animDemo(spMap, animMode),   // #185 : null = démonstration fermée
     badge: previews.playerMode(KEY, userId),   // #139 : pastille BÊTA / TEST
     caves: (() => { try { return require('./wildCave').summary(userId); } catch (_) { return null; } })(),   // #184 : null = grottes fermées pour ce compte
@@ -3385,6 +3387,7 @@ function _exploreState(c, userId, nowMs) {
   if (c.scope !== 'real') return null;
   try { return require('./creatureExplore').creatureState(c, userId, { nowMs }); } catch (_) { return null; }
 }
+function _gear(fn) { try { return fn(require('./leather')); } catch (_) { return null; } }
 function _exploreItems(o) { try { return require('./creatureExplore').itemInfo(o); } catch (_) { return null; } }
 
 /** Fenêtre de découverte d'un œuf réel vue par le joueur (présentée au chargement suivant tant qu'elle ne l'est pas). */
