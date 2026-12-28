@@ -16,7 +16,7 @@ async function wildCaveAdminLoad() {
 }
 
 function renderWildCaveAdmin(d, form = true) {
-  document.getElementById('wca-status').textContent = `Drapeau « wild_caves » : ${String(d.feature).toUpperCase()} — essai isolé : copies des Diglings, œuf d'essai, rien de réel. Barème v${d.settings.version}.`;
+  document.getElementById('wca-status').textContent = `Drapeau « wild_caves » : ${String(d.feature).toUpperCase()} — ${d.feature === 'public' ? 'progression réelle : vrais Diglings, vraie énergie, un œuf par compte et par grotte' : d.feature === 'off' ? 'fermé' : 'essai isolé : copies des Diglings, œuf d\'essai, rien de réel'}. Barème v${d.settings.version}.`;
   if (form) {
     const w = document.getElementById('wca-waits'); w.textContent = '';
     for (const l of d.levels) {
@@ -30,7 +30,7 @@ function renderWildCaveAdmin(d, form = true) {
     for (const c of d.caves) for (const s of c.stages) {
       const v = d.settings.stages[c.id][s.id], tr = document.createElement('tr');
       tr.dataset.cave = c.id; tr.dataset.stage = s.id;
-      mbCell(tr, `${s.level}. ${s.name}`);
+      mbCell(tr, `${c.name} · ${s.level}. ${s.name}`);
       for (const k of [..._WCA_STATS, 'pattern']) {
         const i = document.createElement('input'), td = document.createElement('td'); i.dataset.k = k; i.setAttribute('aria-label', `${s.name} : ${k}`);
         if (k === 'pattern') { i.type = 'text'; i.value = v.pattern.join(', '); i.style.width = '20em'; }
@@ -45,8 +45,8 @@ function renderWildCaveAdmin(d, form = true) {
   box.textContent = d.accounts.length ? '' : 'Personne n\'est encore entré dans une grotte.';
   for (const a of d.accounts) {
     const p = document.createElement('p'), b = document.createElement('button');
-    p.textContent = `${a.username} : ${a.caves.map(c => `${c.won}/${c.total} étapes, ${c.hatched ? 'œuf d\'essai éclos' : c.claimed ? 'œuf d\'essai recueilli' : c.waitMs ? `prochaine étape dans ${Math.ceil(c.waitMs / 60000)} min` : 'étape ouverte'}`).join(' ; ') || 'fermé'}, ${a.fighters} créature(s) d'essai `;
-    b.type = 'button'; b.className = 'btn btn-secondary'; b.textContent = '⏭ Lever l\'attente'; b.disabled = !a.sandbox || !a.caves.some(c => c.waitMs);
+    p.textContent = `${a.username} : ${a.caves.map(c => `${c.won}/${c.total} étapes, ${c.hatched ? 'œuf d\'essai éclos' : c.claimed ? (a.sandbox ? 'œuf d\'essai recueilli' : 'œuf recueilli') : c.waitMs ? `prochaine étape dans ${Math.ceil(c.waitMs / 60000)} min` : 'étape ouverte'}`).join(' ; ') || 'fermé'}, ${a.fighters} créature(s)${a.sandbox ? ' d\'essai' : ''} `;
+    b.type = 'button'; b.className = 'btn btn-secondary'; b.textContent = '⏭ Lever l\'attente'; b.hidden = !a.sandbox; b.disabled = !a.caves.some(c => c.waitMs);
     b.addEventListener('click', async () => {
       b.disabled = true;
       const r = await api('POST', '/api/admin/caves/skip-wait', { userId: a.id });

@@ -236,16 +236,14 @@ const FEATURES = {
     ownEntry: true,
     description: 'Mon village → Sanctuaire de lithomancie : quelques unités d\'un matériau + un catalyseur → une pierre d\'affinité, une incantation à la fois ; le niveau du bâtiment ouvre les raretés. Ouvert à tous le 26/12/2026 avec la Forge v3 et ses paliers (GO conjoint #180/#183) : tout est réel. La Forge demande ces pierres : avant un OFF durable, appliquer le barème v1 à la Forge et couper ses paliers. Privé/pilote : bâtiment et niveaux non débités, stock de TEST ci-dessous. Réglages 🏡 Mon village → Niveaux & forge.',
   },
-  // #184 : grottes sauvages PvE. TEST gratuit pour tous (GO du propriétaire du 26/12/2026). `publicLocked` : barème et œuf réels, quota et
-  // répétabilité restent à décider avant une livraison d'ouverture.
+  // #184 : grottes sauvages PvE. BÊTA réelle pour tous (GO du propriétaire du 27/12/2026), après l'essai gratuit du 26/12 (toujours disponible en mode test).
   wild_caves: {
     label: 'Grottes sauvages (combats PvE des Diglings)',
     ticket: 184,
     beta: true,
     items: 'none',
     ownEntry: true,
-    publicLocked: 'Grottes sauvages (#184) : TEST gratuit seulement. L\'ouverture réelle demande une décision du propriétaire (barème, œufs), puis une livraison.',
-    description: 'Collection → Diglings : cinq combats au tour par tour, une attente réglable entre deux étapes, puis un œuf d\'essai. TEST, privé et pilote : copie des Diglings du joueur (ou Digling prêté), énergie, parcours et œuf d\'essai, aucun débit ni gain réel. Réinitialiser le bac à sable : parcours et énergie d\'essai effacés. Réglages 🥚 Diglings → 🕳️ Grottes.',
+    description: 'Collection → Diglings : cinq combats au tour par tour, une attente réglable entre deux étapes, puis un œuf exclusif par compte et par grotte ; le recueillir ouvre le niveau suivant. PUBLIC : vrais Diglings, vraie stamina, vrai œuf. TEST, privé et pilote : copie des Diglings du joueur (ou Digling prêté), énergie, parcours et œuf d\'essai, aucun débit ni gain réel. Réinitialiser le bac à sable : parcours et énergie d\'essai effacés. Réglages 🥚 Diglings → 🕳️ Grottes.',
     testReady: 'test/wild-caves-184.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
   },
   // #188 : aventures de découverte. TEST gratuit pour tous (#139). `publicLocked` : liaison avec les vrais Diglings, coût et butins réels à décider.

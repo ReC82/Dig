@@ -38,7 +38,7 @@ const conn = () => db.getDb();
 const KEY = 'creatures';
 const FOSSIL = require('./fossilCollection177');
 const PROGRESS = require('./progressEggs206');   // #206 : œufs garantis par paliers de profondeur
-const CAVES_184 = require('./wildCaveData');   // #184 : Karsto et l'édition cavernicole (brouillons)
+const CAVES_184 = require('./wildCaveData');   // #184 : espèces et éditions des grottes
 const HOUR = 3_600_000;
 const REQ_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const ID_RE = /^[a-z][a-z0-9_]{1,31}$/;
@@ -336,7 +336,7 @@ const DEFAULT_SPECIES = [
   // #177 — 8 espèces fossiles originales (une par type hors Roche) : fiches en BROUILLON jusqu'à la décision #177
   ...FOSSIL.FOSSIL_SPECIES_177,
   // #184 — espèce exclusive de la grotte de recette : fiche en brouillon, aucune autre source
-  CAVES_184.KARSTO,
+  ...CAVES_184.SPECIES,
   // #206 — 6 espèces communes des paliers de profondeur : fiches en brouillon jusqu'à la décision #206
   ...PROGRESS.PROGRESS_SPECIES_206,
 ];
@@ -374,7 +374,7 @@ const DEFAULT_EDITIONS = [
     channels: { event: 1_000_000 } },
   // #177 — 8 éditions fossiles limitées (20 œufs, canal minage, 250 m), brouillon jusqu'à la décision #177
   ...FOSSIL.FOSSIL_EDITIONS_177,
-  CAVES_184.EDITION,
+  ...CAVES_184.EDITIONS,
   ...PROGRESS.PROGRESS_EDITIONS_206,
 ];
 
@@ -1047,6 +1047,31 @@ function applyProgress206(d, { species: list = PROGRESS.PROGRESS_SPECIES_206, ed
       .run(d.id, 'creatures_progress206', JSON.stringify({ progress: before }), JSON.stringify(done), 'applied');
     return { id: d.id, done };
   });
+}
+
+/**
+ * #184 — publie les espèces des grottes et active leurs éditions (canal « cave »), dans la transaction de l'appelant. Visuels versionnés rangés dans
+ * l'atelier (le bestiaire en tire la silhouette) ; une image choisie au panel est gardée. Renvoie l'état de chaque édition : rien n'ouvre si l'une manque.
+ */
+function publishCaves184({ id, note }) {
+  const actor = `décision ${id}`, V = CAVES_184, out = {};
+  for (const cave of V.CAVES) {
+    const vis = _fossilVisuals(cave.speciesId);
+    let sp = _species(cave.speciesId);
+    if (sp.catalogStatus !== 'published') {
+      if (vis) {
+        const local = [V.VISUALS, V.PROVISIONAL];
+        for (const [col, k] of [['image', 'creature'], ['egg_image', 'egg']]) conn().prepare(`UPDATE creature_species SET ${col} = NULL WHERE id = ? AND ${col} IN (?, ?)`).run(sp.id, ...local.map(v => v[k]));
+        _importFoundingVisuals({ id, speciesId: sp.id, visuals: vis });
+      }
+      sp = _species(sp.id);
+      if (!sp.image || !sp.eggImage) throw new CreatureError(409, `${sp.id} : visuels manquants.`, 'visuals_missing');
+      publishSpecies(sp.id, { go: 'GO', note }, { actor });
+    }
+    if (_edition(cave.editionId).status === 'draft') saveEdition(cave.editionId, { status: 'active', go: 'GO', note }, { actor });
+    out[cave.editionId] = _edition(cave.editionId).status;
+  }
+  return out;
 }
 
 /** #215 — ouvre les Résonances, UNE fois ; un réglage déjà fait au panel est respecté. */
@@ -2606,11 +2631,12 @@ function progressView(userId) {
   return steps.length ? { steps, owned: steps.filter(x => x.owned).length } : null;
 }
 
-/** Famille de provenance d'une édition (filtre de la page Diglings) : 'progress' | 'fossil' | 'event' | 'other'. */
+/** Famille de provenance d'une édition (filtre de la page Diglings) : 'progress' | 'fossil' | 'cave' | 'event' | 'other'. */
 function originOf(e) {
   if (!e) return 'other';
   if (PROGRESS_IDS.includes(e.id)) return 'progress';
   if (e.category === 'event') return 'event';
+  if (e.channels.cave.quota > 0) return 'cave';   // #184
   return e.channels.mining.quota > 0 ? 'fossil' : 'other';
 }
 
@@ -3223,6 +3249,9 @@ function _publicSources(spId, st = settings()) {
       out.push({ kind: 'starter', guarantee: st.starter.guaranteeBlocks, editionNames: e.names });
     }
     if (st.progress.enabled && PROGRESS_IDS.includes(e.id)) out.push({ kind: 'progress', depth: e.minDepth, editionNames: e.names });   // #206
+    // #184 : nid d'une grotte (niveau seulement : le nom de la grotte dirait celui de l'espèce)
+    const cave = e.channels.cave.quota > 0 && CAVES_184.CAVES.find(x => x.editionId === e.id);
+    if (cave && previews.settings('wild_caves').mode === 'public') out.push({ kind: 'cave', level: cave.level, editionNames: e.names });
     // #168 — source DATÉE : affichée pendant la fenêtre (live) et après (période passée), jamais une probabilité
     if (st.holiday.editionId === e.id && e.channels.event.quota > 0 && (st.holiday.enabled || e.channels.event.issued > 0)) {
       const now = Date.now();
@@ -3671,7 +3700,7 @@ module.exports = {
   HOLIDAY_168, GIVRELUTIN_TALENTS, applyHoliday168, NIVIKO_168, applyNiviko168, processHoliday, reconcileHoliday, holidayInWindow, holidayView, holidayStats,
   _resetHolidayCache: () => _holidayDone.clear(),
   // #177 — collection fossile multi-types (pool à jet unique)
-  FOSSIL_177, applyFossil177, dropPool, DIETS,
+  FOSSIL_177, applyFossil177, publishCaves184, dropPool, DIETS,
   // #170 — régimes par espèce
   speciesDiet, applyDiets170,
   // #184 — grottes sauvages

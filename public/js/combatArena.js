@@ -22,7 +22,7 @@ const DigCombatArena = (() => {
     shell:  { kind: 'stance', ms: 300 },
   };
   /** Compétences au contact, d'après leur nom ; toutes les autres partent en projectile. */
-  const MELEE = { roulade_mousse: 'roll', roulade_carapace: 'roll', charge_argile: 'charge', morsure_givre: 'charge' };
+  const MELEE = { roulade_mousse: 'roll', roulade_carapace: 'roll', roulade_basalte: 'roll', charge_argile: 'charge', morsure_givre: 'charge' };
   /** Projectile par compétence : cœur, corps, halo. Compétence absente : couleur de l'espèce. */
   const ORBS = { boule_opale: ['#ffffff', 'conic-gradient(#bff6ff, #e6c9ff, #fff3c4, #bdf5d8, #bff6ff)', '#d9c8ff'] };
   const FEET = { foot: 0.875, cx: 0.5, width: 0.56, top: 0.12 };   // cadrage habituel des illustrations, avant lecture de l'image

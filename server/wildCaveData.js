@@ -1,13 +1,13 @@
 'use strict';
 /**
- * wildCaveData.js — Grotte de recette, espèce et édition proposées (#184). Données seulement, aucune logique.
+ * wildCaveData.js — Grottes sauvages, une par niveau, avec leur espèce exclusive et son édition (#184). Données seulement, aucune logique.
  *
  * Une grotte = des étapes reliées par `requires` (étapes à gagner d'abord). La première est linéaire ; un embranchement s'écrit avec
  * deux étapes qui exigent la même, sans changer le code. Le nid s'ouvre quand toutes ses étapes requises sont gagnées.
  */
 const N = (fr, en, nl, es) => ({ fr, en, nl, es });
 
-/** Espèce exclusive proposée : fiche en BROUILLON (ni bestiaire public, ni drop, ni achat). Nom identique partout. */
+/** Espèces exclusives : fiches livrées en BROUILLON, publiées une fois par wildCave.applyRealOpening. Nom identique partout. */
 const KARSTO = {
   id: 'karsto', rarity: 'epique', icon: '🦔', color: '#c9b48a', status: 'active', typeId: 'roche', diet: 'carnivore', dietDetail: 'insectivore',
   names: N('Karsto', 'Karsto', 'Karsto', 'Karsto'),
@@ -30,9 +30,35 @@ const KARSTO = {
   incubation: { durationHours: 24, fuelPerHour: 1, reserveMax: 24, careIntervalHours: 24, careExpired: 'pause', slowPct: 0 },
 };
 
-/** Édition cavernicole : canal « cave » seulement, brouillon. Les œufs de recette sont synthétiques (aucun quota consommé). */
+/** Niveau 2 : cloporte de basalte (GO du propriétaire du 27/12/2026). Nom inventé, sans collision trouvée le 28/12. */
+const HEXLO = {
+  id: 'hexlo', rarity: 'epique', icon: '🐞', color: '#e08a3c', status: 'active', typeId: 'feu', diet: 'herbivore',
+  names: N('Hexlo', 'Hexlo', 'Hexlo', 'Hexlo'),
+  descriptions: N('Petit cloporte cuirassé de plaques de basalte à six côtés. Il dort contre les roches encore tièdes et se roule en boule dès qu\'on approche du nid.',
+    'A small woodlouse armoured with six-sided basalt plates. It sleeps against rocks that are still warm and rolls into a ball when anyone nears the nest.',
+    'Een kleine pissebed met een pantser van zeshoekige basaltplaten. Hij slaapt tegen nog lauwe rotsen en rolt zich op zodra iemand het nest nadert.',
+    'Una pequeña cochinilla acorazada con placas de basalto de seis lados. Duerme contra las rocas aún tibias y se hace una bola en cuanto alguien se acerca al nido.'),
+  briefs: {
+    creature: { subject: 'A small original armoured roly-poly woodlouse creature named Hexlo, standing low on several short stubby legs, its head turned to the left',
+      details: 'Plump domed body covered with overlapping rows of smooth dark basalt plates, each plate a clear hexagon, thin warm amber light glowing in the seams between the plates, a soft round cream-tan face with big friendly amber-brown eyes, two short curved antennae with small glowing amber tips, tiny rounded tan legs, brave and gentle look; an original creature, not resembling any existing franchise character.',
+      palette: 'Palette: charcoal and slate grey basalt plates, warm amber glowing seams, cream-tan face and legs.' },
+    egg: { subject: 'A basalt cave egg of the same armoured hexagon-plated creature, standing upright',
+      details: 'Oval egg whose shell is made of fitted dark basalt hexagons, thin warm amber light glowing in the seams, a low ring of tiny hexagonal basalt columns around its base; same basalt and amber materials as the reference creature, but only the egg is visible.',
+      palette: 'Palette: charcoal and slate grey basalt, warm amber glowing seams.' },
+  },
+  stats: { hp: 115, atk: 14, def: 16, shield: 14, speed: 8 }, variancePct: 10, staminaMax: 100,
+  skills: { active: [{ id: 'roulade_basalte', names: N('Roulade de basalte', 'Basalt roll', 'Basaltrol', 'Rodada de basalto'), cost: 15, cooldownS: 20 }],
+    passive: [{ id: 'plaques_tiedes', names: N('Plaques tièdes', 'Warm plates', 'Lauwe platen', 'Placas tibias') }] },
+  variants: [{ id: 'normal', weight: 95, names: N('Normal', 'Normal', 'Normaal', 'Normal') }, { id: 'cuivree', weight: 5, names: N('Cuivrée', 'Coppery', 'Koperkleurig', 'Cobriza') }],
+  incubation: { durationHours: 24, fuelPerHour: 1, reserveMax: 24, careIntervalHours: 24, careExpired: 'pause', slowPct: 0 },
+};
+
+/** Éditions des grottes : canal « cave » seulement, sans limite de population (un œuf par compte et par grotte). */
 const EDITION = { id: 'cavernicole', speciesId: 'karsto', cap: 1_000_000, status: 'draft', minDepth: 0, open: true,
   names: N('Édition cavernicole', 'Cave edition', 'Grotteneditie', 'Edición cavernícola'), channels: { cave: 1_000_000 } };
+const EDITION_2 = { id: 'basaltique', speciesId: 'hexlo', cap: 1_000_000, status: 'draft', minDepth: 0, open: true,
+  names: N('Édition basaltique', 'Basalt edition', 'Basalteditie', 'Edición basáltica'), channels: { cave: 1_000_000 } };
+const SPECIES = [KARSTO, HEXLO], EDITIONS = [EDITION, EDITION_2];
 
 const stage = (id, requires, level, names, foe) => ({ id, requires, level, names, ...foe });
 const CAVES = [{
@@ -45,6 +71,17 @@ const CAVES = [{
     stage('salle', ['galerie'], 3, N('Salle des piliers', 'Hall of pillars', 'Zuilenzaal', 'Sala de los pilares'), { hp: 66, atk: 10, def: 10, shield: 6, speed: 9, pattern: ['strike', 'shell', 'gather', 'smash'] }),
     stage('veilleur', ['salle'], 4, N('Pont des veilleurs', 'Watchers\' bridge', 'Brug der wachters', 'Puente de los vigías'), { hp: 70, atk: 11, def: 11, shield: 8, speed: 10, pattern: ['gather', 'smash', 'strike', 'shell'] }),
     stage('gardienne', ['veilleur'], 5, N('Gardienne du nid', 'Nest guardian', 'Nestwachter', 'Guardiana del nido'), { guardian: true, hp: 80, atk: 11, def: 12, shield: 10, speed: 10, pattern: ['strike', 'gather', 'smash', 'shell', 'strike'] }),
+  ],
+}, {
+  id: 'basalte', editionId: 'basaltique', speciesId: 'hexlo', level: 2,
+  names: N('Grotte des Hexlos', 'Hexlo cave', 'Hexlogrot', 'Cueva de los Hexlos'),
+  images: { scene: '/assets/creatures/caves/v3/basalte.webp', arena: '/assets/creatures/caves/v3/basalte-arene.webp', nest: '/assets/creatures/caves/v3/basalte-nid.webp' },
+  stages: [
+    stage('faille', [], 1, N('Faille tiède', 'Warm rift', 'Lauwe kloof', 'Grieta tibia'), { hp: 62, atk: 10, def: 10, shield: 6, speed: 8, pattern: ['shell', 'strike', 'gather', 'smash'] }),
+    stage('colonnes', ['faille'], 2, N('Forêt de colonnes', 'Forest of columns', 'Zuilenwoud', 'Bosque de columnas'), { hp: 68, atk: 10, def: 11, shield: 8, speed: 9, pattern: ['strike', 'gather', 'smash', 'shell'] }),
+    stage('escalier', ['colonnes'], 3, N('Escalier des géants', 'Giants\' stairs', 'Reuzentrap', 'Escalera de los gigantes'), { hp: 72, atk: 11, def: 11, shield: 8, speed: 10, pattern: ['gather', 'smash', 'shell', 'strike'] }),
+    stage('fournaise', ['escalier'], 4, N('Vieille fournaise', 'Old furnace', 'Oude oven', 'Viejo horno'), { hp: 76, atk: 11, def: 12, shield: 10, speed: 10, pattern: ['strike', 'gather', 'smash', 'gather', 'smash'] }),
+    stage('doyenne', ['fournaise'], 5, N('Doyenne du nid', 'Nest elder', 'Nestoudste', 'Decana del nido'), { guardian: true, hp: 86, atk: 12, def: 12, shield: 12, speed: 11, pattern: ['shell', 'gather', 'smash', 'strike', 'gather', 'smash'] }),
   ],
 }];
 
@@ -64,7 +101,8 @@ const PROVISIONAL = { creature: '/assets/creatures/caves/v1/karsto.webp', egg: '
 
 /** Poses de combat (#198), liées à l'illustration dont elles sont tirées (nom du fichier) : autre image appliquée dans l'atelier = pas de pose. */
 const KARSTO_POSES = { shell: '/assets/creatures/caves/v2/karsto-boule.webp' };
-const POSES = { karsto: KARSTO_POSES, b686e74ab6f91349: KARSTO_POSES };
+const HEXLO_POSES = { shell: '/assets/creatures/caves/v3/hexlo-boule.webp' };
+const POSES = { karsto: KARSTO_POSES, b686e74ab6f91349: KARSTO_POSES, f9885e7d30144dfd: HEXLO_POSES };
 const posesOf = image => { const m = /([^/]+)\.webp$/.exec(String(image ?? '')); return (m && Object.hasOwn(POSES, m[1]) && POSES[m[1]]) || null; };
 
-module.exports = { posesOf, LEVELS, TRIAL, VISUALS, PROVISIONAL, KARSTO, EDITION, CAVES };
+module.exports = { SPECIES, EDITIONS, HEXLO, posesOf, LEVELS, TRIAL, VISUALS, PROVISIONAL, KARSTO, EDITION, CAVES };

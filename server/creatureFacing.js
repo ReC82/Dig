@@ -16,6 +16,7 @@ const FACING = Object.freeze({
   'edba2ebba5479b83': 'left',   // givrelutin (Niviko)
   '0c4f5f6604d17581': 'left',   // glaisor
   'b686e74ab6f91349': 'left',   // karsto
+  'f9885e7d30144dfd': 'left',   // hexlo (#184)
   'karsto': 'left',             // karsto (public/assets/creatures/caves)
   'f7b646c48b54d846': 'left',   // lithor
   '8bdab4a562d29c63': 'left',   // mousselin

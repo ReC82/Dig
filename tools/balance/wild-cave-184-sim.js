@@ -45,7 +45,7 @@ module.exports = { POLICIES, run, best, table };
 
 if (require.main === module) {
   const { DEFAULT_SPECIES } = require('../../server/creatures');
-  const list = DEFAULT_SPECIES.filter(s => s.id !== 'ambrelin' && s.id !== 'karsto');
+  const list = DEFAULT_SPECIES.filter(s => s.id !== 'ambrelin');
   const cell = r => (r.won ? `${r.turns}t ${r.hpPct}%` : `✗ ${r.turns}t`).padEnd(9);
-  for (const r of table(list)) console.log(`${r.id.padEnd(11)} ×${r.k}`.padEnd(17), r.stages.map(s => `${s.best < 0 ? 'IMPOSSIBLE ' : ''}${cell(s.lire)}/ ${cell(s.marteler)}`).join(' | '));
+  for (const c of D.CAVES) for (const r of table(list, c.stages)) console.log(`N${c.level} `,`${r.id.padEnd(11)} ×${r.k}`.padEnd(17), r.stages.map(s => `${s.best < 0 ? 'IMPOSSIBLE ' : ''}${cell(s.lire)}/ ${cell(s.marteler)}`).join(' | '));
 }
