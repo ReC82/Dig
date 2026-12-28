@@ -1504,7 +1504,9 @@ function _onEventFinds(list) {
     if (Number.isSafeInteger(f && f.discoveryId)) return;
     setTimeout(() => showAchievement(f.icon || '🎁', t('events.toast', { name: _badgeText(f.names) }), 'success', { cat: 'mine', ev: 'souvenir' }), i * 600);
   });
-  _queueDiscoveries(list.filter(f => Number.isSafeInteger(f && f.discoveryId)));
+  const shown = list.filter(f => Number.isSafeInteger(f && f.discoveryId));
+  shown.forEach(f => _discSignal(f.icon));
+  _queueDiscoveries(shown);
   _loadSouvenirBonuses();   // nouveau type possédé → son bonus s'applique aussitôt (#81)
   if (isViewActive('collection')) renderEvents({ force: true });
   else setNavBadge('collection');
@@ -1525,6 +1527,59 @@ let _discOpener = null;
 
 function discoveryOpen() { return !!_discCur; }
 
+// ── Découvertes différées pendant la Rage (#120, GO du propriétaire du 28/12/2026) ──
+// La découverte est acquise tout de suite ; seule sa FENÊTRE attend, dans la même file, la fin réelle de la Rage (naturelle ou
+// potion), puis un écran libre (ni CAPTCHA, ni duel, ni autre fenêtre). Jamais concernés : CAPTCHA, éviction, confirmations.
+const DISC_WAIT_MS = 400;
+const RAGE_UNKNOWN_MAX_MS = 8000;   // après un F5, attente maximale de l'état de la Rage (serveur muet : on n'attend plus)
+let _rageUnknownUntil = 0;
+// CAPTCHA ; mine d'essai des potions (sa propre Rage) ; grotte sauvage : retirées du DOM à leur fermeture
+const DISC_BLOCKERS = '#antibot-modal:not([hidden]), .rt-modal, .wc-modal';
+let _discWaitTimer = 0;
+let _discDeferred = false;          // la prochaine fenêtre a attendu : elle s'ouvre seule, sur un écran libre, armée (#163)
+
+/** Rage en cours, en train de démarrer, ou pas encore connue juste après un chargement. */
+function _rageBusy() {
+  if (typeof DigRage === 'undefined') return false;
+  return DigRage.isActive() || DigRage.isStarting() || (!!_account && !DigRage.isKnown() && Date.now() < _rageUnknownUntil);
+}
+function _otherDialogOpen() {
+  return [...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].some(d => !d.hidden && d.getClientRects().length > 0);
+}
+function _discHeld() {
+  return _rageBusy() || document.querySelectorAll(DISC_BLOCKERS).length > 0
+    || (typeof DigPvp !== 'undefined' && !!DigPvp.busy) || (_discDeferred && _otherDialogOpen());
+}
+/** Signal bref pendant la Rage : message de la zone d'événements, sans interaction, jamais sur le bloc ni dans l'historique. */
+function _discSignal(icon) {
+  if (typeof DigRage === 'undefined' || !DigRage.isActive()) return;
+  DigToasts.show({ icon: String(icon || '✨').slice(0, 16), text: t('events.disc_signal'), type: 'success' });
+}
+/** Autre fenêtre d'information (coffre, trophée) : même file ; `open` l'affiche, la suivante attend sa fermeture. */
+function _queueWindow(open) {
+  _discQueue.push({ kind: 'window', open });
+  _showNextDiscovery();
+}
+
+// Objets de collection pas encore vus : le serveur ne les représente pas (contrairement aux souvenirs et aux œufs), leur
+// identifiant est donc gardé sur l'appareil, par compte, jusqu'à la fermeture de la fenêtre (F5, coupure pendant une Rage).
+const _colPendingKey = () => `dig_disc_pending:${_account.id}`;
+function _colPending() {
+  try { const l = JSON.parse(localStorage.getItem(_colPendingKey())); return Array.isArray(l) ? l.filter(x => typeof x === 'string').slice(0, 50) : []; } catch (_) { return []; }
+}
+function _setColPending(ids) {
+  try { if (ids.length) localStorage.setItem(_colPendingKey(), JSON.stringify(ids)); else localStorage.removeItem(_colPendingKey()); } catch (_) { /* stockage indisponible */ }
+}
+/** Au chargement du compte : fenêtres jamais fermées, seulement pour des objets réellement possédés. */
+function _restoreCollectionDiscoveries() {
+  if (!_account) return;
+  const ids = _colPending();
+  if (!ids.length) return;
+  const owned = ids.filter(id => GameState.collection.includes(id));
+  if (owned.length !== ids.length) _setColPending(owned);   // sauvegarde pas partie avant le F5 : l'objet retombera
+  for (const id of owned) { const find = Collection.getById(id); if (find) _queueCollectionDiscovery(find); }
+}
+
 function _queueDiscoveries(list) {
   for (const d of list || []) {
     if (!d || typeof d !== 'object') continue;
@@ -1543,6 +1598,7 @@ function _queueDiscoveries(list) {
       const key = `col:${d.itemId}`;
       if (typeof d.itemId !== 'string' || _discSeen.has(key)) continue;
       _discSeen.add(key);
+      if (_account) _setColPending([...new Set([..._colPending(), d.itemId])]);
       _discQueue.push(d);
       continue;
     }
@@ -1651,7 +1707,18 @@ function _showNextDiscovery() {
   if (_discCur || !_discQueue.length) return;
   const modal = document.getElementById('discovery-modal');
   if (!modal) return;
+  if (_discHeld()) {   // #120 : Rage, CAPTCHA, duel… → la file attend, l'ordre est gardé
+    _discDeferred = true;
+    if (!_discWaitTimer) _discWaitTimer = setTimeout(() => { _discWaitTimer = 0; _showNextDiscovery(); }, DISC_WAIT_MS);
+    return;
+  }
+  const late = _discDeferred;
+  _discDeferred = false;
   const d = _discQueue.shift();
+  if (d.kind === 'window') {
+    try { d.open(); } finally { if (_discQueue.length) { _discDeferred = true; _showNextDiscovery(); } }
+    return;
+  }
   _discCur = d;
   const $ = id => document.getElementById(id);
   if (d.kind === 'egg') { _discArm(modal); _showEggDiscovery(modal, d); return; }
@@ -1723,14 +1790,15 @@ function _showNextDiscovery() {
   _discMoreText();
   const close = $('btn-discovery-close');
   close.textContent = t('events.disc_continue');
-  close.onclick = _closeDiscovery;
+  close.onclick = () => { if (_discArmed()) _closeDiscovery(); };
   // Fermeture manuelle seulement (bouton, Entrée/Espace dessus, Échap) : un clic à côté ne ferme pas
   modal.onclick = null;
   modal.onpointerdown = null;
   modal.onkeydown = e => {
-    if (e.key === 'Escape') { e.preventDefault(); _closeDiscovery(); }
+    if (e.key === 'Escape') { e.preventDefault(); if (_discArmed()) _closeDiscovery(); }
     else if (e.key === 'Tab') { e.preventDefault(); close.focus(); }
   };
+  if (late) _discArm(modal);   // #120 : ouverte seule à la fin d'une Rage → les derniers coups ne la ferment pas
   if (!_discOpener) _discOpener = document.activeElement;
   modal.hidden = false;
   close.focus();
@@ -1829,6 +1897,7 @@ function _closeDiscovery() {
   const modal = document.getElementById('discovery-modal');
   modal.hidden = true;
   _discCur = null;
+  if (d.kind === 'collection' && _account) _setColPending(_colPending().filter(id => id !== d.itemId));   // vue : plus jamais représentée
   // Œuf (#163) : vu seulement après une fermeture volontaire ; échec réseau → représenté au prochain chargement
   if (d.kind === 'egg') _apiFetch('POST', '/api/creatures/seen', { eggUuids: d.uuids || [d.uuid] }).catch(() => {});
   else if (!d.preview && d.kind !== 'collection') _apiFetch('POST', '/api/me/event-discoveries/ack', { ids: [d.discoveryId] }).catch(() => {});   // échec : représentée au prochain chargement
@@ -3588,7 +3657,7 @@ async function _collectPvpFragments() {
 // Points « nouveau » (#164) : fonctionnalités publiques jamais consultées, état serveur par compte
 if (typeof DigDiscover !== 'undefined') DigDiscover.init({ api: _apiFetch, blocks: () => GameState.stats.blocksDestroyed });
 if (typeof DigPvp !== 'undefined') {
-  DigPvp.init({ api: _apiFetch, collect: _collectPvpFragments, toast: (icon, text, type) => showAchievement(icon, text, type) });
+  DigPvp.init({ api: _apiFetch, quiet: _rageBusy, collect: _collectPvpFragments, toast: (icon, text, type) => showAchievement(icon, text, type) });
 }
 // Compagnies, pilote duos de mineurs (#82) : invisible si le serveur ne l'ouvre pas (404)
 if (typeof DigCompanies !== 'undefined') DigCompanies.init({ api: _apiFetch, toast: (icon, text, type) => showAchievement(icon, text, type),
@@ -3650,6 +3719,7 @@ function _celebrateWeeklyTrophy(tr) {
   const show = () => {
     const modal = document.getElementById('find-modal');
     if (modal && !modal.hidden) { setTimeout(show, 1500); return; }   // une autre fiche est ouverte : après
+    if (_rageBusy()) { _queueWindow(show); return; }   // #120 : après la Rage, à son tour dans la file (acquittée seulement une fois montrée)
     _openItemSheet({
       found: true,
       icon: tr.icon || '🏆',
@@ -5049,7 +5119,7 @@ const _PAGE_LOADED_AT = Date.now();
 let _installTimer = null;
 
 function _installPromptCanShow() {
-  if (Save.disabled || blockAnimating || !isViewActive('dig') || DigGuest.isOpen()) return false;
+  if (Save.disabled || blockAnimating || !isViewActive('dig') || DigGuest.isOpen() || _rageBusy()) return false;   // #120 : jamais pendant une Rage
   if (typeof DigTutorial !== 'undefined' && DigTutorial.isActive()) return false;
   if ([...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].some(d => !d.hidden && d.getClientRects().length > 0)) return false;
   return !!_account || DigGuest.settled(GameState.stats.blocksDestroyed, _PAGE_LOADED_AT);
@@ -5064,6 +5134,7 @@ document.addEventListener('pointerdown', () => { _lastUserClickAt = Date.now(); 
 function _whatsNewCanShow() {
   if (!_account || Save.disabled || blockAnimating || document.visibilityState !== 'visible') return false;
   if (Date.now() - _lastUserClickAt < 3000) return false;   // minage actif : jamais interrompu
+  if (_rageBusy() || _discQueue.length) return false;       // #120 : un maintien de Rage dure plus de 3 s ; découvertes en attente d'abord
   if (typeof DigTutorial !== 'undefined' && DigTutorial.isActive()) return false;
   if (typeof DigInstall !== 'undefined' && DigInstall.isOpen()) return false;
   if (typeof DigGuest !== 'undefined' && DigGuest.isOpen()) return false;
@@ -5271,6 +5342,8 @@ async function _syncAfterLogin(forceCloud = false) {
     }
     DigWeekly.onAccount();   // missions de la semaine (#217)
     _loadLiveMissions(true);   // missions du serveur (#68) si le drapeau est actif pour ce compte
+    _rageUnknownUntil = Date.now() + RAGE_UNKNOWN_MAX_MS;   // #120 : F5 pendant une Rage → les fenêtres attendent son état
+    _restoreCollectionDiscoveries();
     if (typeof AntibotGate !== 'undefined') AntibotGate.refresh();     // vérification anti-bot en attente (#25 lot C : F5, autre appareil)
     _loadPendingDiscoveries();   // souvenirs d'événement découverts mais pas encore vus (#56 : F5, coupure, autre appareil)
     _loadSouvenirBonuses();      // bonus des souvenirs possédés (#81)
@@ -8625,6 +8698,7 @@ function handleQuestsCompleted(completed) {
 
 function handleFindDrop(find) {
   // #120 : fenêtre de découverte (comme les souvenirs d'événement) + ligne du Journal ; repli toast sans fenêtre
+  if (find) _discSignal(find.icon);
   if (_queueCollectionDiscovery(find)) _logMineEvent('🔍', t('notif.find_drop', { name: Collection.displayName(find) }), 'success', 'find', `find:${find.id}`);
   else showAchievement('🔍', t('notif.find_drop', { name: Collection.displayName(find) }), 'success', { cat: 'mine', ev: 'find' });
   // #39-N : objet d'une série rangée aux archives (origines…) → archives dépliées pour le retrouver
@@ -8780,8 +8854,11 @@ function _showOfflineMaterials(rep) {
 
 // ── Popup coffre ──────────────────────────────────────────────────────────────
 
-/** `test` (#182, clé de recette) : contenu montré seulement — rien n'est crédité, le coffre reste en place. */
-function showChestPopup(chestType, reward, { test = false } = {}) {
+/**
+ * `test` (#182, clé de recette) : contenu montré seulement — rien n'est crédité, le coffre reste en place.
+ * `late` (#120) : fenêtre d'un coffre ouvert pendant une Rage — la partie a déjà continué, fermer ne touche plus au bloc.
+ */
+function showChestPopup(chestType, reward, { test = false, late = false } = {}) {
   const modal      = document.getElementById('chest-modal');
   const inner      = document.getElementById('chest-modal-inner');
   const iconEl     = document.getElementById('chest-modal-icon');
@@ -8794,6 +8871,25 @@ function showChestPopup(chestType, reward, { test = false } = {}) {
     // Pas de modal dans le DOM : continuer normalement
     blockAnimating = false;
     spawnBlock();
+    return;
+  }
+
+  // Journal (#106) : contenu consultable après la fermeture de la fenêtre, seulement s'il est rare (#189)
+  if (!test && !late && Chests.isRemarkable(reward)) _logMineEvent('📦', t('notif.chest_log', { name: t(chestType.name), reward: Chests.rewardLabel(reward) }), 'success', 'chest_rare');
+  const resume = () => {
+    nextBlock();
+    renderStats();
+    if (reward.type === 'boost') renderBoostBanner();
+    // Si des fragments ont été gagnés, signaler si une relique devient abordable/améliorable
+    if (reward.type === 'relics') _relicBadge();
+    Save.save();
+  };
+  // #120 : pendant une Rage, contenu (déjà crédité) annoncé en bref, bloc suivant tout de suite, fenêtre après la Rage
+  if (!test && !late && _rageBusy()) {
+    DigToasts.show({ icon: '📦', text: t('notif.chest_log', { name: t(chestType.name), reward: Chests.rewardLabel(reward) }), type: 'success' });
+    blockAnimating = false;
+    resume();
+    _queueWindow(() => showChestPopup(chestType, reward, { late: true }));
     return;
   }
 
@@ -8810,19 +8906,19 @@ function showChestPopup(chestType, reward, { test = false } = {}) {
   rewardEl.textContent = test ? `${Chests.rewardLabel(reward)} — ${DigKeys.tr('test_result')}` : Chests.rewardLabel(reward);
 
   modal.hidden = false;
-  // Journal (#106) : contenu consultable après la fermeture de la fenêtre, seulement s'il est rare (#189)
-  if (!test && Chests.isRemarkable(reward)) _logMineEvent('📦', t('notif.chest_log', { name: t(chestType.name), reward: Chests.rewardLabel(reward) }), 'success', 'chest_rare');
+  const openedAt = Date.now();
+  if (late) collectBtn.focus();
 
   collectBtn.onclick = () => {
+    if (late) {
+      if (Date.now() - openedAt < DISC_ARM_MS) return;   // les derniers coups de la Rage ne la ferment pas
+      modal.hidden = true;
+      return;
+    }
     modal.hidden = true;
     blockAnimating = false;
     if (test) { renderBlock(); return; }   // recette : même coffre, partie inchangée
-    nextBlock();
-    renderStats();
-    if (reward.type === 'boost') renderBoostBanner();
-    // Si des fragments ont été gagnés, signaler si une relique devient abordable/améliorable
-    if (reward.type === 'relics') _relicBadge();
-    Save.save();
+    resume();
   };
   // Recette autoclicker (#25, 08/11) : le serveur signale l'essai sur ce compte → même récompense,
   // récupérée seule après 1,5 s, pour que l'autoclicker à position fixe continue de miner

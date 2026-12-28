@@ -107,6 +107,10 @@ const DigRage = (() => {
   }
 
   function isActive() { return !!(data && data.active && data.active.endsMs > now()); }
+  /** Activation en cours d'envoi (#120) : la sauvegarde qui la précède peut rapporter une découverte. */
+  const isStarting = () => busy;
+  /** État de la Rage connu (accès refusé compris) ; inconnu entre le chargement de la page et la première réponse. */
+  const isKnown = () => allowed !== null;
   function remainingSecs() { return isActive() ? Math.ceil((data.active.endsMs - now()) / 1000) : 0; }
   /** Jauge affichée : valeur serveur + frappes locales pas encore envoyées (le serveur recale à chaque sauvegarde). */
   function gaugePct() {
@@ -364,6 +368,6 @@ const DigRage = (() => {
     if (focusK) host.querySelector(`[data-rk="${focusK}"]`)?.focus({ preventScroll: true });
   }
 
-  return { tr, setDeps, swallowClick, load, reset, isActive, noteHit, snapshot, onSaveState, wireBlock, onBlock, render, isPopOpen, closePop, remainingSecs, gaugePct, access: () => allowed === true };
+  return { tr, setDeps, swallowClick, load, reset, isActive, isStarting, isKnown, noteHit, snapshot, onSaveState, wireBlock, onBlock, render, isPopOpen, closePop, remainingSecs, gaugePct, access: () => allowed === true };
 })();
 if (typeof module !== 'undefined') module.exports = DigRage;

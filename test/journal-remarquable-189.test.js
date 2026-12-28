@@ -41,6 +41,7 @@ function world(store = new Map()) {
     document: { getElementById: id => { if (!els.has(id)) els.set(id, el()); return els.get(id); } },
     DigToasts: { show: x => toasts.push(x) },
     t: (k, v = {}) => (k.startsWith('ui.') || k.startsWith('notif.') ? text('fr', k, v) : k),
+    _rageBusy: () => false,   // #120 : hors Rage, fenêtre de coffre immédiate
     isViewActive: () => false, _minelogOpen: () => false, _updateMinelogDot: () => {},
     IconLibrary: { render() {} }, UiIcons: { html: () => '' }, elBlock: el(), blockAnimating: false,
     GameState: { stats: { minedByType: {} }, nextDepth() {}, collection: [], relicBonuses: {} },
