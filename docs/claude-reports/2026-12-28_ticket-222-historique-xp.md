@@ -30,7 +30,7 @@ Fichiers : `server/training.js` (lecture), `server/creatureRoutes.js` (`GET /api
 - **Tests locaux** : profil CRITIQUE (fichiers serveur communs), 331/331 fichiers, **2590/2590 verts** en 16 min 15 s (arbre `c051d9cb04d0`), preuve réutilisée pour `develop` et la release. Une première suite complète (2589/2589) avait validé la version d'avant correction, jamais déployée.
 - **Nouveaux tests** : 9 (`test/xp-history-222.test.js`) : contexte de chaque source et de chaque lieu, réessai et second appareil, pages, filtre, plafond, journal incomplet, Niviko, grotte d'essai, accès, quatre langues.
 - **Navigateur (Chromium)** : 27 contrôles verts à 320, 390 et PC, dont second appareil, autre joueur refusé et réseau coupé. Les données y sont préparées dans une base de test.
-- **GitHub Actions** : branche `f5ad74e` success (https://github.com/ReC82/Dig/actions/runs/52378333496) ; `develop` `e004de6` success (https://github.com/ReC82/Dig/actions/runs/52381139271) ; `main` `e004de6` in_progress (https://github.com/ReC82/Dig/actions/runs/52381544212).
+- **GitHub Actions** : branche `f5ad74e` success (https://github.com/ReC82/Dig/actions/runs/52378333496) ; `develop` `e004de6` success (https://github.com/ReC82/Dig/actions/runs/52381139271) ; `main` `e004de6` success (https://github.com/ReC82/Dig/actions/runs/52381544212).
 - **Version servie** : `1.0.0+e004de6` sur dig.lodygames.com et dig.lodylands.com, réponse 200 ; historique refusé sans connexion (401).
 - **Copie de la base de production** : démarrage essayé sur une copie, supprimée ensuite. Comparaison de toutes les tables, sur la copie puis en production : seules s'ajoutent l'annonce préparée et deux lignes de journaux techniques. Comptes, sauvegardes, classements et Diglings identiques. `quick_check` ok.
 - **Défaut trouvé avant livraison** : la première version oubliait le nom des Rives du lac, soit 14 des 24 lignes réelles. Corrigé, avec un test couvrant tous les lieux ; les 24 lignes ont maintenant leur contexte.
@@ -64,4 +64,4 @@ U2, U15, U16 tenus : pas de mention bêta, aucun débordement horizontal, libell
 
 ## 8. Nettoyage
 
-Dossier de session et worktree du ticket supprimés en fin de session ; worktrees de release déjà supprimés ; serveurs de test arrêtés. Bilan exact dans le commentaire du ticket.
+Supprimés : dossier de session (9,4 Mo) et worktree du ticket (330,9 Mo). Conservés : 0. Échecs : 0. Worktrees de release supprimés, serveurs de test arrêtés.
