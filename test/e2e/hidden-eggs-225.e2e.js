@@ -14,8 +14,9 @@ const PW = `${process.env.HOME}/.cache/ms-playwright`;
 const EXE = fs.readdirSync(PW).sort().reverse().flatMap(d => [`${PW}/${d}/chrome-linux64/chrome`, `${PW}/${d}/chrome-headless-shell-linux64/chrome-headless-shell`]).find(f => fs.existsSync(f));
 const SHOTS = process.env.DIG_E2E_SHOTS || '/tmp', RUN = Date.now() % 1e6, out = [], errors = [];
 const check = (n, ok, x = '') => out.push(`${ok ? 'OK  ' : 'FAIL'} ${n}${x ? ' — ' + x : ''}`);
+const H = require('../../server/hiddenEggs225'), CARDS = H.EDITIONS_225.length, UNCOMMON = H.SPECIES_225.filter(x => x.rarity === 'peu-commun').length;
 const pause = ms => new Promise(r => setTimeout(r, ms));
-const SECRET = /Kraggo|Thornik|Marsho|Delvo|Sootik|Hushlo|Opal/, REAL = ['inventory_stock', 'creature_eggs', 'creatures', 'creature_incubations', 'creature_explorations', 'creature_hidden_cursors'];
+const SECRET = /Kraggo|Thornik|Marsho|Delvo|Sootik|Hushlo|Opal|Flurro|Zinglo|Beryllo|Ruggo|Maplo|Plungo/, REAL = ['inventory_stock', 'creature_eggs', 'creatures', 'creature_incubations', 'creature_explorations', 'creature_hidden_cursors'];
 
 (async () => {
   const db = new Database(DBF); db.pragma('busy_timeout = 5000');
@@ -44,7 +45,7 @@ const SECRET = /Kraggo|Thornik|Marsho|Delvo|Sootik|Hushlo|Opal/, REAL = ['invent
     await shot('1-fenetre'); await flat('fenêtre'); await p.click('#btn-discovery-close'); await pause(500);
     await p.evaluate(() => _openEggInventory()); await p.waitForSelector('.cr-hidden-card'); await pause(500); await p.locator('.cr-hidden-card').first().scrollIntoViewIfNeeded();
     const card = await p.evaluate(() => { const k = document.querySelector('.cr-hidden-card'), c = [...k.querySelectorAll('.cr-fossil-chip')]; return { n: c.length, got: c.filter(x => x.classList.contains('is-owned')).length, wide: k.scrollWidth > k.clientWidth + 1, h: Math.round(k.offsetHeight), low: [...k.querySelectorAll('button')].some(b => b.offsetHeight < 44), t: k.innerText }; });
-    check(`${id} carte : 7 œufs, 1 trouvé, rien de coupé`, card.n === 7 && card.got === 1 && !card.wide && !card.low && !SECRET.test(card.t), `hauteur ${card.h}`);
+    check(`${id} carte : ${CARDS} œufs, 1 trouvé, rien de coupé`, card.n === CARDS && card.got === 1 && !card.wide && !card.low && !SECRET.test(card.t), `hauteur ${card.h}`);
     await shot('2-carte'); await flat('carte');
     // Essai rapide
     const real = () => JSON.stringify(REAL.map(t => db.prepare(`SELECT COUNT(*) n FROM ${t} WHERE ${t === 'creature_eggs' || t === 'creatures' ? 'owner_id' : 'user_id'} = ?`).get(uid).n)), before = real(), t0 = Date.now();
@@ -64,7 +65,7 @@ const SECRET = /Kraggo|Thornik|Marsho|Delvo|Sootik|Hushlo|Opal/, REAL = ['invent
     const vis = () => p.locator('.cr-btile:visible').count(), total = await vis();
     await shot('6-bestiaire'); await flat('bestiaire');
     await p.locator('.cr-bfilter > summary').click(); await pause(200);
-    await p.locator('.cr-bf-row select').nth(1).selectOption('peu-commun'); check(`${id} filtre rareté : 6 peu communs`, await vis() === 6, `${await vis()} / ${total}`);
+    await p.locator('.cr-bf-row select').nth(1).selectOption('peu-commun'); check(`${id} filtre rareté : ${UNCOMMON} peu communs`, await vis() === UNCOMMON, `${await vis()} / ${total}`);
     await p.locator('.cr-bf-row select').nth(0).selectOption('air'); check(`${id} filtre type : 1`, await vis() === 1); await p.locator('.cr-bfilter').scrollIntoViewIfNeeded(); await shot('7-filtres'); await flat('filtres');
     const low = await p.evaluate(() => [...document.querySelectorAll('.cr-bfilter select, .cr-bfilter input, .cr-bfilter button')].filter(x => x.offsetHeight && x.offsetHeight < 44).length); check(`${id} filtres : cibles de 44 px`, !low);
     await p.fill('.cr-bf-q', 'zzz'); check(`${id} recherche : rien, champ toujours actif`, await vis() === 0 && await p.evaluate(() => document.activeElement.classList.contains('cr-bf-q')));

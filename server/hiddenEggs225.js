@@ -7,7 +7,7 @@
  *     JAMAIS partie : aucun second jet sur le même bloc, collection fossile inchangée. Auto-Dig, bombes, runes, potions et Rage exclus.
  *   - UN jet par bloc pour toutes les raretés ; au plus un œuf par sauvegarde ; une garantie par rareté évite les longues séries sans rien.
  *   - Éditions permanentes et OUVERTES, une fois par compte et par espèce.
- * Lots de 3 à 6 espèces (ticket) : ajouter les fiches à SPECIES_225, les éditions à EDITIONS_225 et un lot à LOTS_225 (décision propre au lot).
+ * Lots de 3 à 6 espèces (ticket) : ajouter un tableau LOTn à SPECIES_225, ses profondeurs à DEPTHS et une décision `hidden225` (server/creatures.js).
  */
 const { sp, VARIANT_NORMAL, ORIGINAL, EGG_ONLY, N } = require('./progressEggs206');
 
@@ -19,6 +19,7 @@ const DEFAULT_HIDDEN = Object.freeze({ enabled: false, epoch: 0,
   epique: Object.freeze({ chancePerMillion: 1_000, guaranteeBlocks: 2_000 }) });
 
 const uncommon = o => sp({ rarity: 'peu-commun', hours: 12, ...o });
+const rare = o => sp({ rarity: 'rare', hours: 18, ...o });
 
 const LOT1 = [
   uncommon({ id: 'kraggo', name: 'Kraggo', typeId: 'roche', icon: '🐐', color: '#8d9099', diet: 'herbivore',
@@ -130,7 +131,117 @@ const LOT1 = [
     variants: [VARIANT_NORMAL, { id: 'lunaire', weight: 5, names: N('Lunaire', 'Moonlit', 'Maanlicht', 'Lunar') }] }),
 ];
 
-const SPECIES_225 = [...LOT1];
+const LOT2 = [
+  uncommon({ id: 'flurro', name: 'Flurro', typeId: 'glace', icon: '🐂', color: '#9cc3dc', diet: 'herbivore',
+    descriptions: N('Jeune bœuf musqué à la laine si longue qu\'elle balaie la neige. Quand le froid mord, les autres Diglings viennent se serrer contre lui.',
+      'A young musk ox with wool so long it sweeps the snow. When the cold bites, the other Diglings huddle up against it.',
+      'Een jonge muskusos met wol zo lang dat ze de sneeuw veegt. Als de kou bijt, kruipen de andere Diglings dicht tegen hem aan.',
+      'Un joven buey almizclero de lana tan larga que barre la nieve. Cuando el frío aprieta, los demás Diglings se acurrucan contra él.'),
+    briefs: {
+      creature: { subject: 'A small original arctic musk ox calf creature named Flurro, standing on four short sturdy legs',
+        details: `Bulky low body covered in very long shaggy pale ice-blue and white wool hanging almost to its hooves, two smooth downward-curving horns of clear blue ice, a few snowflakes caught in its wool, soft dark blue-grey muzzle, gentle dark eyes under a fluffy fringe, nothing around it, fully empty transparent background; ${ORIGINAL}`,
+        palette: 'Palette: pale ice blue and white wool, clear blue ice horns, dark blue-grey muzzle.' },
+      egg: { subject: 'A small egg of the same arctic musk ox creature, standing upright',
+        details: `Single oval egg wrapped in shaggy pale ice-blue and white wool on its lower half, smooth frosted white shell above with two small curved clear ice ridges, nothing around it, fully empty transparent background; ${EGG_ONLY}`,
+        palette: 'Palette: pale ice blue, frosted white, clear blue ice.' },
+    },
+    stats: { hp: 120, atk: 10, def: 14, shield: 10, speed: 7 },
+    skills: { active: [{ id: 'charge_poudreuse', names: N('Charge poudreuse', 'Powder charge', 'Poedersneeuwstoot', 'Carga de nieve'), cost: 12, cooldownS: 18 }],
+      passive: [{ id: 'laine_epaisse', names: N('Laine épaisse', 'Thick wool', 'Dikke wol', 'Lana espesa') }] },
+    variants: [VARIANT_NORMAL, { id: 'argentee', weight: 5, names: N('Argentée', 'Silvery', 'Zilverkleurig', 'Plateada') }] }),
+
+  uncommon({ id: 'zinglo', name: 'Zinglo', typeId: 'foudre', icon: '🐒', color: '#e0b43a', diet: 'carnivore', dietDetail: 'insectivore',
+    descriptions: N('Petit tarsier aux yeux immenses. Il enroule sa queue de cuivre autour des câbles et bondit sur les insectes dans un crépitement.',
+      'A little tarsier with enormous eyes. It coils its copper tail around cables and leaps at insects with a crackle.',
+      'Een klein spookdiertje met reusachtige ogen. Het krult zijn koperen staart om kabels en springt knetterend op insecten af.',
+      'Un pequeño tarsero de ojos inmensos. Enrolla su cola de cobre en los cables y salta sobre los insectos con un chisporroteo.'),
+    briefs: {
+      creature: { subject: 'A small original lightning tarsier creature named Zinglo, crouching upright on its strong hind legs',
+        details: `Tiny round-headed tarsier-like body with fluffy dark slate-violet fur standing slightly on end from static, enormous round glowing amber-yellow eyes, large thin rounded ears, long slender fingers with round pads, a long thin tail made of shiny coiled copper wire ending in a small yellow tuft, thin bright yellow zigzag markings on its flanks, no floating sparks, nothing around it, fully empty transparent background; ${ORIGINAL}`,
+        palette: 'Palette: dark slate violet fur, bright yellow zigzag markings, amber eyes, shiny copper tail.' },
+      egg: { subject: 'A small egg of the same lightning tarsier creature, standing upright',
+        details: `Single oval egg with a dark slate-violet shell crossed by bright yellow zigzag lines, its base wrapped by several turns of shiny coiled copper wire, nothing around it, fully empty transparent background; ${EGG_ONLY}`,
+        palette: 'Palette: dark slate violet, bright yellow, shiny copper.' },
+    },
+    stats: { hp: 95, atk: 15, def: 9, shield: 9, speed: 19 },
+    skills: { active: [{ id: 'bond_crepitant', names: N('Bond crépitant', 'Crackling leap', 'Knettersprong', 'Salto chispeante'), cost: 12, cooldownS: 18 }],
+      passive: [{ id: 'queue_bobine', names: N('Queue bobine', 'Coil tail', 'Spoelstaart', 'Cola de bobina') }] },
+    variants: [VARIANT_NORMAL, { id: 'survoltee', weight: 5, names: N('Survoltée', 'Supercharged', 'Overladen', 'Sobrecargada') }] }),
+
+  uncommon({ id: 'beryllo', name: 'Beryllo', typeId: 'cristal', icon: '🦀', color: '#59b8a0', diet: 'omnivore',
+    descriptions: N('Bernard-l\'ermite installé dans une géode creuse. Il en change quand il grandit et laisse l\'ancienne, bien rangée, à un plus petit.',
+      'A hermit crab living in a hollow geode. When it grows it finds a new one and leaves the old one, neatly tidied, for someone smaller.',
+      'Een heremietkreeft die in een holle geode woont. Als hij groeit, zoekt hij een nieuwe en laat hij de oude netjes achter voor een kleinere.',
+      'Un cangrejo ermitaño que vive en una geoda hueca. Cuando crece, busca otra y deja la vieja, bien ordenada, para uno más pequeño.'),
+    briefs: {
+      creature: { subject: 'A small original crystal hermit crab creature named Beryllo, standing on its small jointed legs',
+        details: `Friendly hermit-crab-like creature with a smooth warm coral-cream body, two rounded claws of different sizes, short stalks with big friendly dark eyes, carrying on its back a large round broken-open geode with a rough grey outer crust and an inside full of sparkling sea-green beryl crystals, no beach, nothing around it, fully empty transparent background; ${ORIGINAL}`,
+        palette: 'Palette: sea-green beryl crystals, rough warm grey crust, coral-cream body.' },
+      egg: { subject: 'A small egg of the same crystal hermit crab creature, standing upright',
+        details: `Single oval egg with a rough warm grey geode crust split by one curved opening on its front showing sparkling sea-green beryl crystals inside, a thin coral-cream band at its base, nothing around it, fully empty transparent background; ${EGG_ONLY}`,
+        palette: 'Palette: sea green, warm grey, coral cream.' },
+    },
+    stats: { hp: 100, atk: 10, def: 17, shield: 15, speed: 7 },
+    skills: { active: [{ id: 'pince_beryl', names: N('Pince de béryl', 'Beryl pinch', 'Berilknijp', 'Pinza de berilo'), cost: 12, cooldownS: 18 }],
+      passive: [{ id: 'abri_geode', names: N('Abri géode', 'Geode shelter', 'Geodeschuilplaats', 'Refugio de geoda') }] },
+    variants: [VARIANT_NORMAL, { id: 'rosee', weight: 5, names: N('Rosée', 'Rosy', 'Rozig', 'Rosada') }] }),
+
+  rare({ id: 'ruggo', name: 'Ruggo', typeId: 'roche', icon: '🦁', color: '#a08468', diet: 'carnivore',
+    descriptions: N('Lionceau des cavernes à la crinière de grès. Il s\'entraîne à rugir dans les galeries, et l\'écho lui donne toujours raison.',
+      'A cave lion cub with a sandstone mane. It practises roaring in the tunnels, and the echo always agrees.',
+      'Een holenleeuwtje met manen van zandsteen. Hij oefent zijn gebrul in de gangen, en de echo geeft hem altijd gelijk.',
+      'Un cachorro de león de las cavernas con melena de arenisca. Practica su rugido en las galerías, y el eco siempre le da la razón.'),
+    briefs: {
+      creature: { subject: 'A small original cave lion cub creature named Ruggo, standing proudly on four strong paws',
+        details: `Sturdy lion-cub-like body with short warm sand-coloured fur, a mane made of layered angular sandstone slabs in ochre and grey-brown arranged like petals around its face, small stone plates on its shoulders, a tail ending in a rounded stone, cream muzzle, proud golden eyes, mouth closed, no weapons, no blood, nothing around it, fully empty transparent background; ${ORIGINAL}`,
+        palette: 'Palette: warm sand fur, ochre and grey-brown sandstone, cream muzzle, golden eyes.' },
+      egg: { subject: 'A small egg of the same cave lion creature, standing upright',
+        details: `Single oval egg with a warm sand-coloured shell, a collar of layered angular ochre and grey-brown sandstone slabs around its middle like a mane, nothing around it, fully empty transparent background; ${EGG_ONLY}`,
+        palette: 'Palette: warm sand, ochre, grey-brown.' },
+    },
+    stats: { hp: 120, atk: 16, def: 14, shield: 8, speed: 12 },
+    skills: { active: [{ id: 'rugissement_gres', names: N('Rugissement de grès', 'Sandstone roar', 'Zandsteenbrul', 'Rugido de arenisca'), cost: 13, cooldownS: 19 }],
+      passive: [{ id: 'criniere_pierre', names: N('Crinière de pierre', 'Stone mane', 'Stenen manen', 'Melena de piedra') }] },
+    variants: [VARIANT_NORMAL, { id: 'doree', weight: 5, names: N('Dorée', 'Golden', 'Goudkleurig', 'Dorada') }] }),
+
+  rare({ id: 'maplo', name: 'Maplo', typeId: 'nature', icon: '🍁', color: '#c65a34', diet: 'herbivore',
+    descriptions: N('Petit panda roux dont la queue est un bouquet de feuilles d\'érable. Elles rougissent quand on lui fait un compliment.',
+      'A little red panda whose tail is a bouquet of maple leaves. They turn red whenever someone pays it a compliment.',
+      'Een kleine rode panda met een staart als een boeket esdoornbladeren. Ze kleuren rood zodra iemand hem een compliment geeft.',
+      'Un pequeño panda rojo cuya cola es un ramo de hojas de arce. Se ponen rojas cuando alguien le hace un cumplido.'),
+    briefs: {
+      creature: { subject: 'A small original maple red panda creature named Maplo, standing on four short legs',
+        details: `Plump red-panda-like body with soft russet fur and dark brown legs, cream face markings, pointed ears each edged with a small green leaf, a very large bushy tail made entirely of overlapping maple leaves going from fresh green at the base to orange and deep red at the tip, shy friendly dark eyes, no loose leaves, nothing around it, fully empty transparent background; ${ORIGINAL}`,
+        palette: 'Palette: russet fur, dark brown legs, cream face, green, orange and red maple leaves.' },
+      egg: { subject: 'A small egg of the same maple red panda creature, standing upright',
+        details: `Single oval egg with a soft russet shell covered on its lower half by overlapping maple leaves going from fresh green to orange and deep red, a cream marking near the top, nothing around it, fully empty transparent background; ${EGG_ONLY}`,
+        palette: 'Palette: russet, cream, fresh green, orange, deep red.' },
+    },
+    stats: { hp: 115, atk: 12, def: 13, shield: 15, speed: 13 },
+    skills: { active: [{ id: 'tourbillon_erable', names: N('Tourbillon d\'érable', 'Maple whirl', 'Esdoornwervel', 'Torbellino de arce'), cost: 13, cooldownS: 19 }],
+      passive: [{ id: 'quatre_saisons', names: N('Quatre saisons', 'Four seasons', 'Vier seizoenen', 'Cuatro estaciones') }] },
+    variants: [VARIANT_NORMAL, { id: 'automnale', weight: 5, names: N('Automnale', 'Autumnal', 'Herfstig', 'Otoñal') }] }),
+
+  rare({ id: 'plungo', name: 'Plungo', typeId: 'eau', icon: '🐟', color: '#2f86c4', diet: 'carnivore', dietDetail: 'piscivore',
+    descriptions: N('Martin-pêcheur des lacs souterrains. Il plonge sans une éclaboussure et ressort toujours avec un poisson, parfois deux.',
+      'A kingfisher from the underground lakes. It dives without a splash and always comes back up with a fish, sometimes two.',
+      'Een ijsvogel van de ondergrondse meren. Hij duikt zonder een spat en komt altijd boven met een vis, soms twee.',
+      'Un martín pescador de los lagos subterráneos. Se zambulle sin salpicar y siempre sale con un pez, a veces con dos.'),
+    briefs: {
+      creature: { subject: 'A small original water kingfisher creature named Plungo, standing upright on two short feet',
+        details: `Compact kingfisher-like bird with a big head, a long straight pointed slate-blue beak, glossy sapphire and turquoise feathers, warm orange belly, a crest shaped like three smooth translucent water drops, short wings folded with wave-shaped feather tips, small orange feet, bright focused dark eyes, no fish, no water splash, nothing around it, fully empty transparent background; ${ORIGINAL}`,
+        palette: 'Palette: sapphire blue, turquoise, warm orange belly, slate-blue beak, translucent aqua crest.' },
+      egg: { subject: 'A small egg of the same water kingfisher creature, standing upright',
+        details: `Single oval egg with a glossy sapphire shell with turquoise wave-shaped feather patterns, a warm orange patch on its lower front and three small smooth aqua water-drop shapes at its top, nothing around it, fully empty transparent background; ${EGG_ONLY}`,
+        palette: 'Palette: sapphire blue, turquoise, warm orange, aqua.' },
+    },
+    stats: { hp: 100, atk: 17, def: 10, shield: 12, speed: 21 },
+    skills: { active: [{ id: 'plongeon_eclair', names: N('Plongeon éclair', 'Lightning dive', 'Bliksemduik', 'Zambullida relámpago'), cost: 13, cooldownS: 19 }],
+      passive: [{ id: 'plumes_etanches', names: N('Plumes étanches', 'Waterproof feathers', 'Waterdichte veren', 'Plumas impermeables') }] },
+    variants: [VARIANT_NORMAL, { id: 'azuree', weight: 5, names: N('Azurée', 'Azure', 'Azuurblauw', 'Azulada') }] }),
+];
+
+const SPECIES_225 = [...LOT1, ...LOT2];
 
 const OPEN_CAP = 1_000_000;
 const RANK = { 'peu-commun': 2, rare: 3, epique: 4 };
@@ -140,8 +251,12 @@ const CELL = id => SPECIES_225.find(s => s.id === id) ?? { typeId: 'cristal', ra
 const edition = (speciesId, minDepth, names) => ({ id: editionId(CELL(speciesId).typeId, CELL(speciesId).rarity), speciesId, cap: OPEN_CAP, status: 'draft', minDepth, open: true, hidden: true, names, channels: { hidden: OPEN_CAP } });
 const HIDDEN_NAMES = N('Œufs cachés', 'Hidden eggs', 'Verborgen eieren', 'Huevos ocultos');
 /** Profondeur VALIDÉE de la saison à partir de laquelle chaque œuf peut apparaître (accès progressif). */
-const EDITIONS_225 = [['thornik', 100], ['kraggo', 100], ['marsho', 150], ['delvo', 150], ['sootik', 200], ['hushlo', 200], ['opalisse', 250]]
-  .map(([id, depth]) => edition(id, depth, HIDDEN_NAMES));
+const DEPTHS = {
+  1: [['thornik', 100], ['kraggo', 100], ['marsho', 150], ['delvo', 150], ['sootik', 200], ['hushlo', 200], ['opalisse', 250]],
+  2: [['flurro', 150], ['zinglo', 200], ['beryllo', 250], ['ruggo', 250], ['maplo', 300], ['plungo', 300]],
+};
+const lotEditions = lot => DEPTHS[lot].map(([id, depth]) => edition(id, depth, HIDDEN_NAMES));
+const EDITIONS_225 = Object.keys(DEPTHS).flatMap(lotEditions);
 
 /** Opalisse (complément du propriétaire du 28/12/2026 17:13) : même espèce, même identité, vraie source ; seule la phrase « créature de recette » change. */
 const OPALISSE_TEXT = N('Petit pangolin d\'opale aux écailles irisées, qui se roule en boule au moindre bruit.',
@@ -149,7 +264,7 @@ const OPALISSE_TEXT = N('Petit pangolin d\'opale aux écailles irisées, qui se 
   'Een klein opaalschubdier met iriserende schubben dat zich bij het minste geluid oprolt.',
   'Un pequeño pangolín de ópalo de escamas irisadas que se enrolla como una bola al menor ruido.');
 
-const LOTS_225 = { 1: EDITIONS_225.map(e => e.id) };
+const LOTS_225 = Object.fromEntries(Object.keys(DEPTHS).map(lot => [lot, lotEditions(lot).map(e => e.id)]));
 
 /**
  * Tirage de `blocks` blocs : `pools` = { rareté: [éditions accessibles] }, `pity` = blocs éligibles depuis le dernier œuf de chaque rareté.

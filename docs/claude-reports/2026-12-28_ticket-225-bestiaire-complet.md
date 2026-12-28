@@ -1,6 +1,76 @@
-# Ticket #225 — [P2][Diglings] Bestiaire complet, une espèce par type et par rareté (lot 1)
+# Ticket #225 — [P2][Diglings] Bestiaire complet, une espèce par type et par rareté (lots 1 et 2)
 
 https://github.com/ReC82/Dig/issues/225 · Session DIGORCH du 28/12/2026
+
+## Lot 2 — session du 28/12/2026 au soir
+
+### État réel
+**EN LIGNE — BÊTA RÉELLE (tous)**, SHA servi `@SHA@`. L'essai rapide reste en **TEST GRATUIT (tous)**. Classement : après lancement.
+
+Déjà livré : 28 cases du bestiaire sur 45 → Cette session : **34 sur 45**, avec six nouvelles espèces trouvables. Il reste **11 cases**, en deux lots.
+
+### Test à faire en jeu (1 min)
+1. Recharge le jeu → **Collection → Inventaire → Objets spéciaux → « Œufs cachés »** : 13 œufs, neuf peu communs et quatre rares.
+2. **Collection → Diglings → Bestiaire → « Rechercher et filtrer »** → rareté « Rare » : quatre silhouettes cachées (Roche, Nature, Eau, Cristal), nom secret avant l'éclosion.
+
+L'essai « Essayer un œuf caché (1 min) » n'a pas changé : inutile de le refaire s'il a déjà été validé.
+
+### Les six espèces
+| Digling | Type | Rareté | Régime | Dès |
+|---|---|---|---|---|
+| **Flurro**, bœuf musqué des neiges | Glace | Peu commun | Herbivore | 150 m |
+| **Zinglo**, tarsier à queue de cuivre | Foudre | Peu commun | Insectivore | 200 m |
+| **Beryllo**, bernard-l'ermite en géode | Cristal | Peu commun | Omnivore | 250 m |
+| **Ruggo**, lionceau des cavernes | Roche | Rare | **Carnivore généraliste** | 250 m |
+| **Maplo**, panda roux d'érable | Nature | Rare | Herbivore | 300 m |
+| **Plungo**, martin-pêcheur | Eau | Rare | Piscivore | 300 m |
+
+- **Peu communs** : les neuf types sont maintenant couverts. Beryllo donne aussi au Cristal une espèce peu commune disponible toute l'année.
+- **Chances inchangées** : peu commun 1 % par bloc, garanti au 200e ; rare 0,3 %, garanti au 600e. Mêmes blocs, mêmes exclusions, un œuf par espèce et par compte.
+- **Incubation** : 12 h pour un peu commun, 18 h et 18 charbons pour un rare, avec un soin toutes les 12 h (réglable dans la fiche de l'espèce). Opalisse garde ses 24 h.
+- **Rythme** (simulation de 400 joueurs, 150 blocs à la main par semaine) : environ 6 peu communs sur 9 et 2 rares sur 4 en quatre semaines ; tout le lot en douze semaines environ. La simulation suppose que la profondeur requise est atteinte.
+- **Noms** : inventés, identiques dans toutes les langues. Une recherche web par nom, sans collision trouvée ; ce n'est pas une recherche de marque déposée.
+
+![Les six Diglings et leurs œufs](img/2026-12-28_ticket-225-lot2.jpg)
+
+### Couverture : 34 cases sur 45
+| Type | Commun | Peu commun | Rare | Épique | Légendaire |
+|---|---|---|---|---|---|
+| Roche | ✅ | ✅ | ✅ **Ruggo** | ✅ | ✅ |
+| Feu | ✅ | ✅ | à créer | ✅ | ✅ |
+| Nature | ✅ | ✅ | ✅ **Maplo** | à créer | ✅ |
+| Eau | ✅ | ✅ | ✅ **Plungo** | à créer | ✅ |
+| Cristal | ✅ | ✅ **Beryllo** | ✅ | ✅ (événements) | ✅ |
+| Terre | ✅ | ✅ | à créer | à créer | ✅ |
+| Glace | ✅ | ✅ **Flurro** | à créer | à créer | ✅ |
+| Foudre | ✅ | ✅ **Zinglo** | à créer | à créer | ✅ |
+| Air | ✅ | ✅ | à créer | à créer | ✅ |
+
+Suite : **lot 3**, rare Feu, Terre, Glace, Foudre, Air ; **lot 4**, épique Nature, Eau, Terre, Glace, Foudre, Air. Aucune décision nécessaire.
+
+### Validation
+@VALID@
+
+### Déploiement
+@DEPLOY@
+
+### Recette UX (captures relues : 320, 390, PC)
+@UX@
+
+### API IA
+@IA@
+
+### Changelog, Bientôt, drapeaux
+- Changelog : `2026-12-28-oeufs-caches-lot-2` (nouveauté, majeure, inscrits), publié après 10 min de service.
+- Bientôt : rien, le lot est livré dans la même session. Pas de point « nouveau » : aucun nouvel écran.
+- Drapeaux : aucun changement. Un lot n'allume jamais les œufs cachés si le panel les a coupés (test ajouté).
+
+### Stockage
+@STOCK@
+
+---
+
+# Lot 1 (historique)
 
 ## État réel
 **EN LIGNE — BÊTA RÉELLE (tous)**, SHA servi `dc071f3`. L'essai rapide qui l'accompagne est en **TEST GRATUIT (tous)**. Classement : après lancement.
