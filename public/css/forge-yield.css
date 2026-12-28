@@ -59,3 +59,5 @@
 .fyd-card > .fyd-got { min-height: 0; text-align: center; }
 .vil-quick-all > .vil-btn { margin-top: 6px; }
 @media (prefers-reduced-motion: reduce) { .fyd-pic.is-new, .fyd-per.fx-gain, .fyd-done, .fyd-block.is-hit .fyd-ico, .fyd-block.is-new .fyd-ico, .fyd-stock b.fx-gain { animation: none; } }
+.fyd-prey { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 4px; }
+.fyd-prey > .fyd-note { width: 100%; }

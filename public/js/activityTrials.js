@@ -1,5 +1,6 @@
 /**
- * activityTrials.js — essais rapides de la sacoche (#213), du camp d'entraînement (#214) et des cultures (#171/#172), en moins d'une minute (#219).
+ * activityTrials.js — essais rapides de la sacoche (#213), du camp d'entraînement (#214) et des cultures (#171/#172), en moins d'une minute (#219),
+ * et du carnivore de Glace (#224).
  * Une scène (Digling prêté ou parcelle) et une seule action à la fois ; tout l'état vient du serveur (/api/quick-trial/<essai>), sur un stock
  * d'essai. Fenêtre, réseau, compte à rebours : quickTrial.js. Styles : forge-yield.css (.fyd-*).
  */
@@ -7,22 +8,26 @@ const DigActivityTrials = (() => {
   'use strict';
   const Q = typeof DigQuickTrial !== 'undefined' ? DigQuickTrial : require('./quickTrial');
   const TXT = {
-    fr: { more: 'Essais rapides (1 min)', satchel: 'Sacoche : essai rapide', camp: 'Camp : essai rapide', crops: 'Cultures : essai rapide', try_satchel: 'Essayer la sacoche (1 min)', try_camp: 'Essayer le camp (1 min)', try_crops: 'Essayer les cultures (1 min)',
+    fr: { hunt: 'Carnivore de Glace : essai rapide', try_hunt: 'Essayer le carnivore (1 min)', s_egg: '1. L\'œuf', s_hunt: '2. La chasse', egg: 'Œuf · {t}', mystery: 'Digling mystère', prey: 'Peut rapporter', brood: 'Couver l\'œuf', brooding: 'Au chaud : {t}', hatch: 'Faire éclore l\'œuf', again: 'Repartir en expédition', back: 'Retour d\'expédition !', bag: 'Rapporté en {n} sorties',
+      more: 'Essais rapides (1 min)', satchel: 'Sacoche : essai rapide', camp: 'Camp : essai rapide', crops: 'Cultures : essai rapide', try_satchel: 'Essayer la sacoche (1 min)', try_camp: 'Essayer le camp (1 min)', try_crops: 'Essayer les cultures (1 min)',
       lent: '{name}, Digling prêté', lvl: 'Niveau {l}', xp: '{a} / {b} XP', worn: 'Sacoche mise', bare: 'Sans sacoche', water: 'Eau {a} / {b}', empty: 'Parcelle libre', sown: 'Graine semée', growing: 'En pleine pousse', ripe: 'Mûr !',
       s_craft: '1. La sacoche', s_equip: '2. Le Digling', s_trip: '3. L\'expédition', s_site: '1. Le chantier', s_train: '2. La séance', s_seed: '1. La graine', s_well: '2. Le puits', s_water: '3. L\'arrosage', s_ripe: '4. La récolte',
       craft: 'Fabriquer', crafting: 'Fabrication : {t}', take: 'Récupérer la sacoche', equip: 'Mettre la sacoche', go: 'Partir en expédition', away: 'En expédition : {t}', loot: 'Récupérer le butin', build: 'Construire le camp', building: 'Chantier : {t}', train: 'Entraîner (+{n} XP)', training: 'Entraînement : {t}', gain: 'Récupérer +{n} XP', up: 'Niveau {l} atteint !',
       plant: 'Planter', lower: 'Descendre le seau', filling: 'Le seau se remplit : {t}', raise: 'Remonter le seau', pour: 'Arroser', grow: 'Pousse : {t}', harvest: 'Récolter', got: '+{n} {item} !', by_satchel: 'Dont +{n} {item} grâce à la sacoche', by_level: 'Dont +{n} {item} grâce au niveau {l}' },
-    en: { more: 'Quick trials (1 min)', satchel: 'Satchel: quick trial', camp: 'Camp: quick trial', crops: 'Crops: quick trial', try_satchel: 'Try the satchel (1 min)', try_camp: 'Try the camp (1 min)', try_crops: 'Try the crops (1 min)',
+    en: { hunt: 'Ice carnivore: quick trial', try_hunt: 'Try the carnivore (1 min)', s_egg: '1. The egg', s_hunt: '2. The hunt', egg: '{t} egg', mystery: 'Mystery Digling', prey: 'Can bring back', brood: 'Incubate the egg', brooding: 'Keeping warm: {t}', hatch: 'Hatch the egg', again: 'Go on another expedition', back: 'Back from the expedition!', bag: 'Brought back in {n} trips',
+      more: 'Quick trials (1 min)', satchel: 'Satchel: quick trial', camp: 'Camp: quick trial', crops: 'Crops: quick trial', try_satchel: 'Try the satchel (1 min)', try_camp: 'Try the camp (1 min)', try_crops: 'Try the crops (1 min)',
       lent: '{name}, Digling on loan', lvl: 'Level {l}', xp: '{a} / {b} XP', worn: 'Satchel on', bare: 'No satchel', water: 'Water {a} / {b}', empty: 'Free plot', sown: 'Seed planted', growing: 'Growing', ripe: 'Ripe!',
       s_craft: '1. The satchel', s_equip: '2. The Digling', s_trip: '3. The expedition', s_site: '1. The building site', s_train: '2. The session', s_seed: '1. The seed', s_well: '2. The well', s_water: '3. Watering', s_ripe: '4. The harvest',
       craft: 'Craft', crafting: 'Crafting: {t}', take: 'Collect the satchel', equip: 'Put on the satchel', go: 'Go on an expedition', away: 'On expedition: {t}', loot: 'Collect the loot', build: 'Build the camp', building: 'Building: {t}', train: 'Train (+{n} XP)', training: 'Training: {t}', gain: 'Collect +{n} XP', up: 'Level {l} reached!',
       plant: 'Plant', lower: 'Lower the bucket', filling: 'The bucket is filling: {t}', raise: 'Raise the bucket', pour: 'Water', grow: 'Growing: {t}', harvest: 'Harvest', got: '+{n} {item}!', by_satchel: 'Including +{n} {item} from the satchel', by_level: 'Including +{n} {item} from level {l}' },
-    nl: { more: 'Snel uitproberen (1 min)', satchel: 'Tas: snel uitproberen', camp: 'Kamp: snel uitproberen', crops: 'Gewassen: snel uitproberen', try_satchel: 'Probeer de tas (1 min)', try_camp: 'Probeer het kamp (1 min)', try_crops: 'Probeer de gewassen (1 min)',
+    nl: { hunt: 'IJscarnivoor: snel uitproberen', try_hunt: 'Probeer de carnivoor (1 min)', s_egg: '1. Het ei', s_hunt: '2. De jacht', egg: 'Ei: {t}', mystery: 'Mysterieuze Digling', prey: 'Kan meebrengen', brood: 'Ei uitbroeden', brooding: 'Blijft warm: {t}', hatch: 'Ei laten uitkomen', again: 'Nog een expeditie', back: 'Terug van de expeditie!', bag: 'Meegebracht in {n} tochten',
+      more: 'Snel uitproberen (1 min)', satchel: 'Tas: snel uitproberen', camp: 'Kamp: snel uitproberen', crops: 'Gewassen: snel uitproberen', try_satchel: 'Probeer de tas (1 min)', try_camp: 'Probeer het kamp (1 min)', try_crops: 'Probeer de gewassen (1 min)',
       lent: '{name}, geleende Digling', lvl: 'Niveau {l}', xp: '{a} / {b} XP', worn: 'Tas om', bare: 'Zonder tas', water: 'Water {a} / {b}', empty: 'Vrij perceel', sown: 'Zaad geplant', growing: 'Aan het groeien', ripe: 'Rijp!',
       s_craft: '1. De tas', s_equip: '2. De Digling', s_trip: '3. De expeditie', s_site: '1. De bouw', s_train: '2. De sessie', s_seed: '1. Het zaad', s_well: '2. De waterput', s_water: '3. Water geven', s_ripe: '4. De oogst',
       craft: 'Maken', crafting: 'Wordt gemaakt: {t}', take: 'Tas ophalen', equip: 'Tas omdoen', go: 'Op expeditie gaan', away: 'Op expeditie: {t}', loot: 'Buit ophalen', build: 'Kamp bouwen', building: 'In aanbouw: {t}', train: 'Trainen (+{n} XP)', training: 'Training: {t}', gain: '+{n} XP ophalen', up: 'Niveau {l} bereikt!',
       plant: 'Planten', lower: 'Emmer laten zakken', filling: 'De emmer vult zich: {t}', raise: 'Emmer ophalen', pour: 'Water geven', grow: 'Groei: {t}', harvest: 'Oogsten', got: '+{n} {item}!', by_satchel: 'Waarvan +{n} {item} dankzij de tas', by_level: 'Waarvan +{n} {item} dankzij niveau {l}' },
-    es: { more: 'Pruebas rápidas (1 min)', satchel: 'Zurrón: prueba rápida', camp: 'Campo: prueba rápida', crops: 'Cultivos: prueba rápida', try_satchel: 'Probar el zurrón (1 min)', try_camp: 'Probar el campo (1 min)', try_crops: 'Probar los cultivos (1 min)',
+    es: { hunt: 'Carnívoro de Hielo: prueba rápida', try_hunt: 'Probar el carnívoro (1 min)', s_egg: '1. El huevo', s_hunt: '2. La caza', egg: 'Huevo de {t}', mystery: 'Digling misterioso', prey: 'Puede traer', brood: 'Incubar el huevo', brooding: 'Al calor: {t}', hatch: 'Hacer nacer el huevo', again: 'Salir otra vez', back: '¡De vuelta de la expedición!', bag: 'Traído en {n} salidas',
+      more: 'Pruebas rápidas (1 min)', satchel: 'Zurrón: prueba rápida', camp: 'Campo: prueba rápida', crops: 'Cultivos: prueba rápida', try_satchel: 'Probar el zurrón (1 min)', try_camp: 'Probar el campo (1 min)', try_crops: 'Probar los cultivos (1 min)',
       lent: '{name}, Digling prestado', lvl: 'Nivel {l}', xp: '{a} / {b} XP', worn: 'Zurrón puesto', bare: 'Sin zurrón', water: 'Agua {a} / {b}', empty: 'Parcela libre', sown: 'Semilla plantada', growing: 'Creciendo', ripe: '¡Maduro!',
       s_craft: '1. El zurrón', s_equip: '2. El Digling', s_trip: '3. La expedición', s_site: '1. La obra', s_train: '2. La sesión', s_seed: '1. La semilla', s_well: '2. El pozo', s_water: '3. El riego', s_ripe: '4. La cosecha',
       craft: 'Fabricar', crafting: 'Fabricando: {t}', take: 'Recoger el zurrón', equip: 'Poner el zurrón', go: 'Salir de expedición', away: 'De expedición: {t}', loot: 'Recoger el botín', build: 'Construir el campo', building: 'En obras: {t}', train: 'Entrenar (+{n} XP)', training: 'Entrenando: {t}', gain: 'Recoger +{n} XP', up: '¡Nivel {l} alcanzado!',
@@ -88,6 +93,24 @@ const DigActivityTrials = (() => {
       step(ui, { start: { title: 's_seed', label: tr('plant'), act: 'plant', view: 'start' }, well: { title: 's_well', label: tr('lower'), act: 'lower', view: 'well' }, fill: { title: 's_well', wait: 'filling' }, bucket: { title: 's_well', label: tr('raise'), act: 'raise' },
         water: { title: 's_water', label: tr('pour'), act: 'water', view: 'water' }, grow: { title: 's_ripe', wait: 'grow' }, ripe: { title: 's_ripe', label: tr('harvest'), act: 'harvest' } }[d.step]);
     },
+  };
+  /** #224 : le Digling de Glace reste en silhouette ; les prises possibles viennent du vrai lieu et du vrai régime. */
+  DRAW.hunt = ui => {
+    const { el, btn } = ui, d = ui.data, prey = el('div', 'fyd-prey');
+    prey.appendChild(el('span', 'fyd-note', tr('prey')));
+    for (const k of d.prey) { const i = ui.icon(k); i.removeAttribute('aria-hidden'); i.setAttribute('role', 'img'); i.setAttribute('aria-label', ui.name(k)); i.title = ui.name(k); prey.appendChild(i); }
+    scene(ui, d.hatched ? d.silhouette : d.eggImage, [['fyd-per', d.hatched ? tr('mystery') : tr('egg', { t: d.type ? ui.pick(d.type.names) : '' })], ['fyd-note', d.diet ? `${d.diet.icon} ${ui.pick(d.diet.names)}` : ''], ['', prey]]);
+    if (d.step === 'start') step(ui, { title: 's_egg', label: tr('brood'), act: 'incubate', view: 'start' });
+    else if (d.step === 'egg') step(ui, { title: 's_egg', wait: 'brooding', label: tr('hatch'), act: 'hatch' });
+    else if (d.step !== 'done') step(ui, { title: 's_hunt', wait: 'away', view: d.job ? null : 'hatched', ...(d.job ? { label: tr('loot'), act: 'claim' } : { label: tr('go'), act: 'depart' }) });
+    else {
+      const card = el('section', 'fyd-card'), p = el('p', 'fyd-done', tr('back')); p.setAttribute('role', 'status'); card.appendChild(p);
+      const list = loot => { const u = el('ul', 'fyd-cost fyd-loot'); for (const [k, q] of Object.entries(loot)) { const li = el('li'); li.append(ui.icon(k), el('span', null, ui.name(k)), el('b', null, `+${ui.num(q)}`)); u.appendChild(li); } return u; };
+      card.appendChild(list(d.trip.loot)); ui.body.appendChild(card);
+      card.appendChild(btn('btn btn-primary wc-go', tr('again'), () => ui.act('depart'), 'main'));
+      if (d.trips > 1) { const sum = el('section', 'fyd-card'); sum.append(el('b', null, tr('bag', { n: ui.num(d.trips) })), list(d.bag)); ui.body.appendChild(sum); }
+      ui.body.appendChild(btn('btn btn-secondary fyd-wide', ui.tr('reset'), () => ui.act('reset'), 'reset'));
+    }
   };
   const KINDS = Object.keys(DRAW), WIN = {};
   for (const k of KINDS) WIN[k] = Q.create({ id: `trial-${k}-modal`, api: `/api/quick-trial/${k}`, title: () => tr(k), taken: (d, was) => { moved = !!was && was.step !== d.step; }, draw: ui => { DRAW[k](ui); moved = false; } });

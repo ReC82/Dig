@@ -37,6 +37,7 @@ const monuments = require('./monuments');
 const conn = () => db.getDb();
 const KEY = 'creatures';
 const FOSSIL = require('./fossilCollection177');
+const COMMON224 = require('./commonTypes224');   // #224 : trois paliers de plus (Glace, Air, Foudre)
 const PROGRESS = require('./progressEggs206');   // #206 : œufs garantis par paliers de profondeur
 const CAVES_184 = require('./wildCaveData');   // #184 : espèces et éditions des grottes
 const HOUR = 3_600_000;
@@ -339,6 +340,7 @@ const DEFAULT_SPECIES = [
   ...CAVES_184.SPECIES,
   // #206 — 6 espèces communes des paliers de profondeur : fiches en brouillon jusqu'à la décision #206
   ...PROGRESS.PROGRESS_SPECIES_206,
+  ...COMMON224.COMMON_SPECIES_224,
 ];
 
 /**
@@ -376,6 +378,7 @@ const DEFAULT_EDITIONS = [
   ...FOSSIL.FOSSIL_EDITIONS_177,
   ...CAVES_184.EDITIONS,
   ...PROGRESS.PROGRESS_EDITIONS_206,
+  ...COMMON224.COMMON_EDITIONS_224,
 ];
 
 const OWNER_DECISIONS = [
@@ -401,6 +404,8 @@ const OWNER_DECISIONS = [
   { id: 'issue177-fossil-pool-2026-12-25', kind: 'fossil177' },
   { id: 'issue206-progress-eggs-2026-12-27', kind: 'progress206',
     note: 'Demande du propriétaire du 27/12/2026 (#206) : six œufs communs garantis à 50, 100, 200, 400, 750 et 1 000 m, une fois par compte, rattrapage des paliers déjà atteints ; bêta réelle pour tous' },
+  { id: 'issue224-common-types-2026-12-28', kind: 'progress224',
+    note: 'GO du propriétaire du 28/12/2026 (#224) : trois derniers types communs garantis à 150 m (Glace, carnivore généraliste), 300 m (Air) et 600 m (Foudre), une fois par compte, rattrapage des paliers déjà atteints ; bêta réelle pour tous' },
   { id: 'issue157-public-incubation-2026-12-24', kind: 'publicIncubation157',
     note: 'GO du propriétaire du 24/12/2026 (#157, commentaire 8035051389) : éclosion de recette validée, verrou levé — incubation publique des œufs pour tous les inscrits (paramètres normaux par espèce) ; exploration publique non ouverte' },
   { id: 'issue170-species-diets-2026-12-26', kind: 'diets170',
@@ -844,8 +849,8 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
       catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
       continue;
     }
-    if (d.kind === 'progress206') {
-      try { const r = applyProgress206(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
+    if (d.kind === 'progress206' || d.kind === 'progress224') {
+      try { const r = applyProgress206(d, d.kind === 'progress224' ? { species: COMMON224.COMMON_SPECIES_224, editions: COMMON224.COMMON_EDITIONS_224 } : {}); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
       catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
       continue;
     }
@@ -1044,7 +1049,7 @@ function applyProgress206(d, { species: list = PROGRESS.PROGRESS_SPECIES_206, ed
     done.enabled = settings().progress.enabled;
     _audit('owner_decision', { id: d.id, note, done }, actor);
     c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
-      .run(d.id, 'creatures_progress206', JSON.stringify({ progress: before }), JSON.stringify(done), 'applied');
+      .run(d.id, `creatures_${d.kind}`, JSON.stringify({ progress: before }), JSON.stringify(done), 'applied');
     return { id: d.id, done };
   });
 }
@@ -2569,7 +2574,7 @@ function starterProgress(userId) {
 
 // ── #206 : œufs de progression (garantis par palier de profondeur) ─────────────────
 
-const PROGRESS_IDS = PROGRESS.PROGRESS_EDITIONS_206.map(e => e.id);
+const PROGRESS_IDS = [...PROGRESS.PROGRESS_EDITIONS_206, ...COMMON224.COMMON_EDITIONS_224].sort((a, b) => a.minDepth - b.minDepth).map(e => e.id);
 const _progressKey = (editionId, userId) => `progress:${editionId}:${userId}`;
 /** Éditions OUVERTES, du palier le moins profond au plus profond. */
 function _progressEditions() { return PROGRESS_IDS.map(_edition).filter(e => e?.status === 'active').sort((a, b) => a.minDepth - b.minDepth); }
@@ -3292,7 +3297,7 @@ function bestiary(userId) {
       list.push({ ...base, id: sp.id, names: pub.names, descriptions: pub.descriptions, icon: pub.icon, image: pub.image, eggImage: pub.eggImage, diet: pub.diet, anim: diglingAnim.forCreature(pub, { mode: st.anim.mode }),
         mine: mineC.filter(c => c.speciesId === sp.id).map(c => ({ uuid: c.uuid, publicId: c.publicId, sex: c.sex, variant: c.variant, level: c.level })) });
     } else {
-      list.push({ ...base, silhouette: pub.image ? `/media/creatures/silhouette/${_silKey(pub.image)}.webp` : null });
+      list.push({ ...base, silhouette: silhouetteUrl(pub.image) });
     }
   }
   list.sort((a, b) => ((a.type ? tmap.get(a.type.id)?.sort : 9999) - (b.type ? tmap.get(b.type.id)?.sort : 9999)) || (RANK[a.rarity] ?? 0) - (RANK[b.rarity] ?? 0) || String(a.key).localeCompare(String(b.key)));
@@ -3300,6 +3305,7 @@ function bestiary(userId) {
     discovered: list.filter(x => x.discovered).length, total: list.length, creatures: mineC.length };
 }
 
+const silhouetteUrl = image => (image ? `/media/creatures/silhouette/${_silKey(image)}.webp` : null);
 const _silCache = new Map();
 /** Silhouette mystère (image de l'espèce publiée, noircie, alpha conservé) : clé opaque, jamais l'image d'origine. */
 async function silhouette(key) {
@@ -3433,6 +3439,7 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
     // #163 — premier œuf (progression publique, garantie) et bestiaire
     starter: starterProgress(userId),
     progress: progressView(userId),   // #206 : paliers de profondeur
+    huntTrial: (() => { try { return !!require('./activityTrials').summary(userId)?.includes('hunt'); } catch (_) { return false; } })(),   // #224 : essai rapide du carnivore
     resonance: _resonanceRule(userId),   // #215 : règle publique ; null = tirage fermé
     holiday: holidayView(userId, { nowMs }),   // #168 : cadeau de Noël (fenêtre, reçu)
     bestiary: bestiary(userId),
@@ -3691,7 +3698,7 @@ module.exports = {
   INCUBATOR_157, TEST_ACCOUNT, TEST_EDITION, applyIncubator157, grantOwnerTestEgg, resetOwnerTest, ownerTestView,
   // #163
   STARTER_163, DEFAULT_TYPES, applyStarter163, processStarter, starterChance, starterWindowChance, starterProgress, types, saveType, incubatorAccepts,
-  bestiary, silhouette, publicId,
+  bestiary, silhouette, silhouetteUrl, publicId,
   // #157 — ouverture publique (24/12)
   speciesIncubation,
   // #168 — incubateur événementiel + 2 h (recette du 25/12)

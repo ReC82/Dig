@@ -1,0 +1,175 @@
+{
+ "ticket": 224,
+ "authorization": "Demande du propriétaire (#224) + politique #154 (autorisation générale images du 21/12/2026) : API images dans les crédits disponibles, une image par appel, créature puis œuf",
+ "pipeline": "server/iconStudio.js (_generateOne) sur base de travail, contrôles tools/icons/process.js, WebP 256 ; œuf avec la créature validée comme référence",
+ "assets": {
+  "creature": {
+   "target": "creature:wafto",
+   "sha": "b7cfa8c83e09e665",
+   "file": "creature-b7cfa8c83e09e665.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small original jerboa creature named Wafto, standing upright on two long hind legs, premium stylized 3D low-poly game collectible item icon. Tiny round body with very soft cream-white and pale sky-blue fur, huge thin rounded ears shaped like little sails, long slender hind legs, tiny front paws, a long thin tail ending in a big round dandelion seed puff, big soft brown eyes, light and dreamy look, no wings, no feathers; cute rounded proportions, an original creature, not resembling any existing franchise character. Palette: cream white, pale sky blue, soft beige ears, white dandelion fluff. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small original jerboa creature named Wafto, standing upright on two long hind legs",
+     "details": "Tiny round body with very soft cream-white and pale sky-blue fur, huge thin rounded ears shaped like little sails, long slender hind legs, tiny front paws, a long thin tail ending in a big round dandelion seed puff, big soft brown eyes, light and dreamy look, no wings, no feathers; cute rounded proportions, an original creature, not resembling any existing franchise character.",
+     "palette": "Palette: cream white, pale sky blue, soft beige ears, white dandelion fluff.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small original jerboa creature named Wafto, standing upright on two long hind legs, premium stylized 3D low-poly game collectible item icon. Tiny round body with very soft cream-white and pale sky-blue fur, huge thin rounded ears shaped like little sails, long slender hind legs, tiny front paws, a long thin tail ending in a big round dandelion seed puff, big soft brown eyes, light and dreamy look, no wings, no feathers; cute rounded proportions, an original creature, not resembling any existing franchise character. Palette: cream white, pale sky blue, soft beige ears, white dandelion fluff. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0823,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 37868,
+    "checks": {
+     "margins": {
+      "left": 0.162109375,
+      "top": 0.1201171875,
+      "right": 0.1611328125,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       200,
+       181,
+       161
+      ],
+      "highlightRatio": 0.893,
+      "contrast": {
+       "bloc pierre (#4b5563)": 3.82,
+       "bloc pierre (#374151)": 5.21,
+       "page (#111827)": 8.97
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.665,
+      "partialRatio": 0.3346
+     }
+    },
+    "masterSha256": "75d34718f10dc788d03832979f473dbe7f2a775f7186c9546765ae269f4854cc"
+   }
+  },
+  "egg": {
+   "target": "creature:wafto/oeuf",
+   "sha": "b208042cb12c4c51",
+   "file": "oeuf-b208042cb12c4c51.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small egg of the same jerboa creature, standing upright, premium stylized 3D low-poly game collectible item icon. Oval egg with a smooth matte cream-white shell with pale sky-blue swirls, nestled at its base in a soft ring of white dandelion seed fluff; same materials as the reference creature, but only the egg is visible. Palette: cream white, pale sky blue swirls, white fluff. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small egg of the same jerboa creature, standing upright",
+     "details": "Oval egg with a smooth matte cream-white shell with pale sky-blue swirls, nestled at its base in a soft ring of white dandelion seed fluff; same materials as the reference creature, but only the egg is visible.",
+     "palette": "Palette: cream white, pale sky blue swirls, white fluff.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small egg of the same jerboa creature, standing upright, premium stylized 3D low-poly game collectible item icon. Oval egg with a smooth matte cream-white shell with pale sky-blue swirls, nestled at its base in a soft ring of white dandelion seed fluff; same materials as the reference creature, but only the egg is visible. Palette: cream white, pale sky blue swirls, white fluff. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "wafto.png"
+    },
+    "reference": "creature:wafto@b7cfa8c83e09e665",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0744,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 34139,
+    "checks": {
+     "margins": {
+      "left": 0.1337890625,
+      "top": 0.1201171875,
+      "right": 0.1328125,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       201,
+       196,
+       188
+      ],
+      "highlightRatio": 0.96,
+      "contrast": {
+       "bloc pierre (#4b5563)": 4.36,
+       "bloc pierre (#374151)": 5.94,
+       "page (#111827)": 10.23
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.625,
+      "partialRatio": 0.3751
+     }
+    },
+    "masterSha256": "d1969b44a1bfe8c7711bd18d7b219767bf7e33e45a127bf8e083ddb491258546"
+   }
+  }
+ },
+ "calls": [
+  {
+   "target": "creature:wafto",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0823,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 33117,
+   "usage": {
+    "input_tokens": 1395,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 371
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3151
+   }
+  },
+  {
+   "target": "creature:wafto/oeuf",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0744,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 29152,
+   "usage": {
+    "input_tokens": 584,
+    "input_tokens_details": {
+     "image_tokens": 256,
+     "text_tokens": 328
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 2340
+   }
+  }
+ ]
+}

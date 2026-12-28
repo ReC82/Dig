@@ -1,0 +1,175 @@
+{
+ "ticket": 224,
+ "authorization": "Demande du propriétaire (#224) + politique #154 (autorisation générale images du 21/12/2026) : API images dans les crédits disponibles, une image par appel, créature puis œuf",
+ "pipeline": "server/iconStudio.js (_generateOne) sur base de travail, contrôles tools/icons/process.js, WebP 256 ; œuf avec la créature validée comme référence",
+ "assets": {
+  "creature": {
+   "target": "creature:rumblo",
+   "sha": "559c3300fc95df98",
+   "file": "creature-559c3300fc95df98.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small original storm boar piglet creature named Rumblo, standing on four short legs, premium stylized 3D low-poly game collectible item icon. Stocky young wild boar body with dark blue-grey fur, pale yellow stripes along its flanks shaped like soft zigzags, a crest of stiff bristles standing up along its back with a few tiny golden sparks at the tips, a round pinkish-grey snout, small floppy ears, short curled tail, cheerful amber eyes, no tusks; cute rounded proportions, an original creature, not resembling any existing franchise character. Palette: dark blue-grey fur, pale yellow stripes, small golden sparks, pinkish-grey snout. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small original storm boar piglet creature named Rumblo, standing on four short legs",
+     "details": "Stocky young wild boar body with dark blue-grey fur, pale yellow stripes along its flanks shaped like soft zigzags, a crest of stiff bristles standing up along its back with a few tiny golden sparks at the tips, a round pinkish-grey snout, small floppy ears, short curled tail, cheerful amber eyes, no tusks; cute rounded proportions, an original creature, not resembling any existing franchise character.",
+     "palette": "Palette: dark blue-grey fur, pale yellow stripes, small golden sparks, pinkish-grey snout.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small original storm boar piglet creature named Rumblo, standing on four short legs, premium stylized 3D low-poly game collectible item icon. Stocky young wild boar body with dark blue-grey fur, pale yellow stripes along its flanks shaped like soft zigzags, a crest of stiff bristles standing up along its back with a few tiny golden sparks at the tips, a round pinkish-grey snout, small floppy ears, short curled tail, cheerful amber eyes, no tusks; cute rounded proportions, an original creature, not resembling any existing franchise character. Palette: dark blue-grey fur, pale yellow stripes, small golden sparks, pinkish-grey snout. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0824,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 37539,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.1572265625,
+      "right": 0.1201171875,
+      "bottom": 0.1572265625,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       106,
+       98,
+       92
+      ],
+      "highlightRatio": 0.206,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.26,
+       "bloc pierre (#374151)": 1.72,
+       "page (#111827)": 2.96
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.566,
+      "partialRatio": 0.4342
+     }
+    },
+    "masterSha256": "30cb42ded4f4a3681a77e124d3b3e43a510eabf9c17a737240a258b49e183023"
+   }
+  },
+  "egg": {
+   "target": "creature:rumblo/oeuf",
+   "sha": "f175374c4f41995e",
+   "file": "oeuf-f175374c4f41995e.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small egg of the same storm boar piglet creature, standing upright, premium stylized 3D low-poly game collectible item icon. Oval egg with a dark blue-grey shell crossed by pale yellow soft zigzag stripes, a few stiff bristles at the top with tiny golden sparks; same materials as the reference creature, but only the egg is visible. Palette: dark blue-grey, pale yellow stripes, small golden sparks. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small egg of the same storm boar piglet creature, standing upright",
+     "details": "Oval egg with a dark blue-grey shell crossed by pale yellow soft zigzag stripes, a few stiff bristles at the top with tiny golden sparks; same materials as the reference creature, but only the egg is visible.",
+     "palette": "Palette: dark blue-grey, pale yellow stripes, small golden sparks.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small egg of the same storm boar piglet creature, standing upright, premium stylized 3D low-poly game collectible item icon. Oval egg with a dark blue-grey shell crossed by pale yellow soft zigzag stripes, a few stiff bristles at the top with tiny golden sparks; same materials as the reference creature, but only the egg is visible. Palette: dark blue-grey, pale yellow stripes, small golden sparks. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "rumblo.png"
+    },
+    "reference": "creature:rumblo@559c3300fc95df98",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0744,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 30439,
+    "checks": {
+     "margins": {
+      "left": 0.234375,
+      "top": 0.1201171875,
+      "right": 0.234375,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       112,
+       104,
+       94
+      ],
+      "highlightRatio": 0.28,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.38,
+       "bloc pierre (#374151)": 1.89,
+       "page (#111827)": 3.25
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.668,
+      "partialRatio": 0.3322
+     }
+    },
+    "masterSha256": "74cf91170da50441d359022869334452d17f8bcc5e20f9d7853bd732ccebd996"
+   }
+  }
+ },
+ "calls": [
+  {
+   "target": "creature:rumblo",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0824,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 32721,
+   "usage": {
+    "input_tokens": 1407,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 383
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3163
+   }
+  },
+  {
+   "target": "creature:rumblo/oeuf",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0744,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 25977,
+   "usage": {
+    "input_tokens": 585,
+    "input_tokens_details": {
+     "image_tokens": 256,
+     "text_tokens": 329
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 2341
+   }
+  }
+ ]
+}

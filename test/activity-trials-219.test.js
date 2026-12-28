@@ -27,7 +27,7 @@ const PUB = path.join(__dirname, '..', 'public');
 const c = () => db.getDb(), rid = () => crypto.randomBytes(8).toString('hex');
 const err = (fn, code) => assert.throws(fn, e => e.code === code, code);
 const view = (k, u) => T.TRIALS[k].view(u), run = (k, a, u, requestId = rid()) => T.TRIALS[k].trial.run(a, u, { requestId });
-const FLAGS = ['satchel_trial', 'camp_trial', 'crops_trial'], KINDS = Object.keys(T.TRIALS);
+const FLAGS = ['satchel_trial', 'camp_trial', 'crops_trial', 'hunt_trial'], KINDS = Object.keys(T.TRIALS);
 let clock = Date.parse('2026-12-28T17:00:00Z'), lody, other, novice;
 
 function newUser(name, full) {
@@ -61,13 +61,14 @@ const CYCLE = {
   satchel(u) { run('satchel', 'craft', u); until('satchel', u, 'collect'); run('satchel', 'equip', u); run('satchel', 'depart', u); until('satchel', u, 'claim'); },
   camp(u) { run('camp', 'build', u); until('camp', u); run('camp', 'train', u); until('camp', u, 'collect'); run('camp', 'depart', u); until('camp', u, 'claim'); },
   crops(u) { run('crops', 'plant', u); run('crops', 'lower', u); until('crops', u, 'raise'); run('crops', 'water', u); until('crops', u, 'harvest'); },
+  hunt(u) { run('hunt', 'incubate', u); until('hunt', u, 'hatch'); run('hunt', 'depart', u); until('hunt', u, 'claim'); },
 };
 
 test.before(() => {
-  db.initDb(); require('../server/blockCatalog').init(); require('../server/badges').init(); previews.init(); monuments.init(); require('../server/gemLedger').init(); village.init(); leather.init(); training.init(); creatures.init(); explore.init(); crops.init();
+  db.initDb(); require('../server/blockCatalog').init(); require('../server/badges').init(); previews.init(); monuments.init(); require('../server/gemLedger').init(); village.init(); leather.init(); training.init(); require('../server/iconStudio').init(); creatures.init(); explore.init(); crops.init();
   c().exec('CREATE TABLE IF NOT EXISTS admin_config_decisions (id TEXT PRIMARY KEY, config_key TEXT, old_value TEXT, new_value TEXT, outcome TEXT)');
   for (const k of ['inventory', 'village', 'creatures', 'leather', 'training', 'crops']) previews.updateSettings(k, { mode: 'public', go: 'GO', note: 'test 219' });
-  creatures.applyOwnerDecisions(creatures.OWNER_DECISIONS.filter(d => d.kind === 'diets170'));
+  creatures.applyOwnerDecisions(creatures.OWNER_DECISIONS.filter(d => ['diets170', 'progress224'].includes(d.kind)));
   explore.updateSettings({ normal: { enabled: true }, go: 'GO', note: 'test 219' });
   const d = JSON.parse(c().prepare('SELECT data FROM creature_explore_settings').get().data);
   d.forage.public.enabled = true; d.forage.public.openedAt = '2026-12-26T14:40:31.667Z'; c().prepare('UPDATE creature_explore_settings SET data = ?').run(JSON.stringify(d));
@@ -80,10 +81,10 @@ test.after(() => T._setNow(null));
 test('ouverture : fermé, puis TEST pour tous une seule fois ; OFF du panel respecté ; jamais réel ; invité refusé', () => {
   for (const k of KINDS) err(() => view(k, lody), 'preview_off');
   assert.strictEqual(village.playerView(lody).quickTrials, null);
-  assert.deepStrictEqual(T.applyTrialOpenings().map(r => Object.values(r.done)[0]), ['test', 'test', 'test']); assert.deepStrictEqual(T.applyTrialOpenings(), []);
+  assert.deepStrictEqual(T.applyTrialOpenings().map(r => Object.values(r.done)[0]), KINDS.map(() => 'test')); assert.deepStrictEqual(T.applyTrialOpenings(), []);
   for (const u of [lody, other, novice]) assert.deepStrictEqual(village.playerView(u).quickTrials, KINDS);
   previews.updateSettings('camp_trial', { mode: 'off' });
-  assert.deepStrictEqual(T.applyTrialOpenings(), []); assert.deepStrictEqual(village.playerView(other).quickTrials, ['satchel', 'crops']); err(() => run('camp', 'build', other), 'preview_off');
+  assert.deepStrictEqual(T.applyTrialOpenings(), []); assert.deepStrictEqual(village.playerView(other).quickTrials, ['satchel', 'crops', 'hunt']); err(() => run('camp', 'build', other), 'preview_off');
   previews.updateSettings('camp_trial', { mode: 'test', note: 'test 219' });
   for (const f of FLAGS) {
     err(() => previews.updateSettings(f, { mode: 'public', go: 'GO', note: 'essai' }), 'public_locked');
@@ -140,6 +141,18 @@ test('cultures : une graine, un seau, pousse à l\'arrêt sans eau, récolte uni
   crops.updateSettings({ plants: { ble: { water: 3 } } }); run('crops', 'reset', novice); run('crops', 'plant', novice);
   for (let i = 0; i < 3; i++) { run('crops', 'lower', novice); until('crops', novice, 'raise'); run('crops', 'water', novice); clock = view('crops', novice).job.endsAt; }
   assert.strictEqual(view('crops', novice).step, 'ripe');
+});
+
+test('carnivore de Glace (#224) : durée et charbon de la fiche, vrai lieu et vrai régime, sorties répétées, Digling gardé secret', () => {
+  run('hunt', 'reset', other); let v = view('hunt', other);
+  assert.deepStrictEqual([v.steps.start.durationSec, v.steps.start.trialMs, v.steps.start.recipe.materials, v.steps.hatched.durationSec], [3 * 3600, 15_000, { charbon: 3 }, 1800]);
+  assert.deepStrictEqual([v.prey, v.diet.id, v.diet.detail], [['insectes', 'soie', 'viande', 'cuir'], 'carnivore', null]);
+  err(() => run('hunt', 'hatch', other), 'stale'); err(() => run('hunt', 'depart', other), 'stale'); CYCLE.hunt(other); err(() => run('hunt', 'incubate', other), 'stale');
+  for (let i = 1; i < 80; i++) { run('hunt', 'depart', other); until('hunt', other, 'claim'); }
+  v = view('hunt', other); assert.strictEqual(v.trips, 80); assert.ok(v.bag.viande && v.bag.cuir && v.bag.bois >= 160, JSON.stringify(v.bag));
+  assert.ok(!/sleeto/i.test(JSON.stringify(v)), 'ni nom ni identifiant'); assert.ok(!JSON.stringify(v).includes(creatures.speciesView('sleeto').image), 'silhouette seulement');
+  // Même tirage que le vrai moteur, au même lieu
+  const zero = () => 0; assert.deepStrictEqual(explore.trialTrip('sleeto', [], zero, 'lisiere').zone.id, 'lisiere');
 });
 
 test('vrais travaux en cours : ni avancés, ni conclus, ni dupliqués par les essais', () => {

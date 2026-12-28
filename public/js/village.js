@@ -1079,12 +1079,12 @@ const DigVillage = (() => {
   // #180 : essai rapide du +1 dégât, null = fermé
   const _power = () => (typeof DigForgePower !== 'undefined' && _data && _data.forgePower) || null;
   const _powerBtn = (k = 'try_out') => btn(DigForgePower.tr(k, { n: num(_power().gain) }), 'vil-btn vil-btn-wide vil-power-go', () => DigForgePower.open());
-  // #219 : essais rapides de la sacoche, du camp et des cultures ; rien si l'essai est fermé
-  const QUICK_OF = { leather: 'satchel', training: 'camp', well: 'crops' };
+  // #219 : essais rapides de la sacoche, du camp, des cultures et du carnivore (#224) ; rien si l'essai est fermé
+  const QUICK_OF = { leather: 'satchel', training: 'camp', well: 'crops', incubator: 'hunt' };
   const _quickOn = k => !!k && typeof DigActivityTrials !== 'undefined' && !!_data && (_data.quickTrials || []).includes(k);
   const _quickBtn = (k, cls = 'vil-btn-wide') => { const b = btn(DigActivityTrials.tr(`try_${k}`), `vil-btn ${cls} vil-quick-go`, () => DigActivityTrials.open(k)); b.dataset.trial = k; return b; };
   function _quickAll() {   // sans village : une ligne repliée
-    const on = ['satchel', 'camp', 'crops'].filter(_quickOn);
+    const on = ['satchel', 'camp', 'crops', 'hunt'].filter(_quickOn);
     if (!on.length) return null;
     const d = el('details', 'vil-alch-help vil-quick-all'); d.appendChild(el('summary', null, DigActivityTrials.tr('more')));
     for (const k of on) d.appendChild(_quickBtn(k));

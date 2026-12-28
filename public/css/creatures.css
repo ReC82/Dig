@@ -414,7 +414,7 @@ h4.cr-bh { margin: 8px 0 2px; font-size: 0.8rem; text-transform: uppercase; lett
 .cr-progress-card { padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(255, 207, 122, 0.4); background: linear-gradient(180deg, rgba(255, 207, 122, 0.1), rgba(255, 255, 255, 0.03)); }
 .cr-pg-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .cr-pg-count { font-size: 0.8rem; font-weight: 700; color: #ffe3a3; white-space: nowrap; }
-.cr-pg-steps { list-style: none; margin: 8px 0 4px; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.cr-pg-steps { list-style: none; margin: 8px 0 4px; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }   /* #224 : 9 paliers = 5 + 4 */
 .cr-pg-step { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 4px 0; border-radius: 10px; background: rgba(255, 255, 255, 0.04); }
 .cr-pg-step.is-got { background: rgba(134, 214, 110, 0.14); }
 .cr-pg-art { width: 40px; height: 40px; max-width: 100%; display: grid; place-items: center; font-size: 1.5rem; }

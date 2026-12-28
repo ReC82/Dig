@@ -585,8 +585,14 @@ function _rollTrip(mode, zone, s, dietOf, bonus, rand) {
   return { loot: applyYield(loot, bonus, rand), rewards, build, natural };
 }
 /** Essais rapides (#219) : la même sortie ordinaire que `depart`, pour une espèce prêtée. Lecture seule : aucune créature, stamina ni ligne touchées. */
-function trialTrip(speciesId, bonus, rand = _rand) {
-  const s = settings(), zone = _zonesOf('normal', s).find(z => z.status === 'active');
+const _trialZone = (s, zoneId) => { const l = _zonesOf('normal', s).filter(z => z.status === 'active'); return (zoneId && l.find(z => z.id === zoneId)) || l[0]; };
+/** Trouvailles possibles d'une espèce dans un lieu, selon son régime (#224 : essai du carnivore) ; [] si le lieu ou les butins naturels sont fermés. */
+function trialFinds(speciesId, zoneId) {
+  const s = settings(), zone = _trialZone(s, zoneId), fc = zone && _forageOf('normal', s);
+  return fc ? forage.preview(fc, zone.id, _dietKey({ species_id: speciesId }, s)).items.map(x => x.item) : [];
+}
+function trialTrip(speciesId, bonus, rand = _rand, zoneId = null) {
+  const s = settings(), zone = _trialZone(s, zoneId);
   if (!zone) throw new ExploreError(409, 'Les explorations sont en pause.', 'explore_closed');
   return { zone: _zonePublic(zone), durationSec: s.normal.durationMinutes * 60, loot: _rollTrip('normal', zone, s, () => _dietKey({ species_id: speciesId }, s), bonus, rand).loot };
 }
@@ -965,6 +971,6 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
 
 module.exports = {
   openPublicForage, ExploreError, DEFAULT_SETTINGS, DEFAULT_ZONES, WOOD, init, settings, updateSettings, staminaAt, rollLoot,
-  creatureOp: _op, harvestOpen, isOrdinary, isAway, inCave: _inCave, trialTrip, depart, claim, creatureState, itemInfo, lootTotals, splitLegacy, LISIERE_PUBLIC_REWARDS, resetTest, retireForCreature, adminView, OWNER_DECISIONS, applyOwnerDecisions,
+  creatureOp: _op, harvestOpen, isOrdinary, isAway, inCave: _inCave, trialTrip, trialFinds, depart, claim, creatureState, itemInfo, lootTotals, splitLegacy, LISIERE_PUBLIC_REWARDS, resetTest, retireForCreature, adminView, OWNER_DECISIONS, applyOwnerDecisions,
   BUILD_ITEMS, DEFAULT_HARVEST, applyYield, HOLIDAY_RESOURCES, GIVRE_ZONES, brusselsDay, givreUsedToday, restOf, spendForCave,
 };
