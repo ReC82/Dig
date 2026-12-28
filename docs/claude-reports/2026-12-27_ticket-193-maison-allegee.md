@@ -1,6 +1,71 @@
-# Ticket #193 — Maison allégée, parcelles verrouillées expliquées, bulles pioche et marteau
+# Ticket #193 — Raccourcis Mes Diglings et Inventaire sur la carte du village
 
-Ticket : [#193 — [P3][UX Village] Maison allégée, parcelles verrouillées et raccourcis pioche/marteau](https://github.com/ReC82/Dig/issues/193)
+Ticket : [#193 — [P3][UX Village] Accès direct aux Diglings et à l'inventaire depuis la carte](https://github.com/ReC82/Dig/issues/193)
+Classement : **Après lancement**.
+
+## Session du 28/12/2026 — état réel
+
+**EN LIGNE — BÊTA RÉELLE (tous) — `cd491c9`, en attente de recette**
+
+Déjà livré : fiche Maison allégée, cadenas expliqués, bulles pioche, marteau et cultures (`4612a8c`), bulle Monuments (#210).
+Cette session : deux bulles de plus, **Mes Diglings** et **Inventaire**.
+
+### Ce qui change
+
+- En bas de la carte, cinq bulles alignées : mine, **Mes Diglings**, Monuments, **Inventaire**, Construire. Cultures reste au-dessus du marteau.
+- **Mes Diglings** ouvre directement la liste, puis la fiche et ses activités. Sans Digling, le message existant oriente vers l'œuf.
+- **Inventaire** ouvre directement les matériaux, avec les stocks réels et la vente habituelle. L'onglet « Objets spéciaux » (œufs) reste à côté, comme dans Collection.
+- Le retour (flèche ou bouton Android) ramène à la carte, au même endroit et au même zoom. Depuis une fiche, il passe d'abord par la liste.
+- Les bulles disparaissent pendant le placement d'un bâtiment, comme les autres.
+- Un joueur sans terrain ou sans maison voit aussi ces deux raccourcis.
+
+![Carte, liste des Diglings, inventaire à 390 px et carte à 320 px](img/ticket-193-raccourcis.webp)
+
+Sur ces captures de test, le sac et la pioche sont des emojis de secours. En production, ce sont les icônes illustrées existantes.
+
+### Test à faire (1 min, téléphone)
+
+1. Recharger le jeu → Village, zoomer un peu.
+2. Toucher la petite créature verte → la liste des Diglings s'ouvre → toucher un Digling → Retour (liste) → Retour (carte, même zoom).
+3. Toucher le sac à dos → les matériaux s'affichent → Retour (carte).
+
+### Vérifications
+
+- **Tests locaux** : profil STANDARD, 161/318 fichiers, 1416/1416 verts en 5 min 32 s, arbre `ead90f224af0`. Preuve réutilisée pour `develop` et la release (contenu identique).
+- **GitHub Actions** : [branche](https://github.com/ReC82/Dig/actions/runs/52210675273) success, [develop `cd491c9`](https://github.com/ReC82/Dig/actions/runs/52210684517) success, main : [run](https://github.com/ReC82/Dig/actions/runs/52211304143) success.
+- **Navigateur** : nouveau parcours `test/e2e/village-shortcuts-193.e2e.js`, 31 contrôles verts : 320, 390, PC, avec et sans Digling, sans terrain, quatre langues, retours, caméra, déplacement d'un bâtiment, clavier.
+- **Anciens parcours** : `village-house-193` et `monuments-v2-210` ont chacun un contrôle en échec (« achetable mais trop cher », « minage réel »). Les deux échouent aussi sur `develop` sans cette modification. Non corrigés ici.
+- **Non testé sur un téléphone réel.** La zone de sécurité Android est réservée dans le style, mais pas vérifiée sur appareil.
+
+### Déploiement
+
+- `a6a3007` → `cd491c9` le 28/12/2026 à 03:41. Sauvegarde vérifiée `dig-20261228-034112-pre-deploy-cd491c9.sqlite`.
+- Copie de la base : empreintes identiques après démarrage. Production : neuf tables comparées à la sauvegarde, identiques ; `quick_check` ok ; les deux domaines répondent 200 avec `1.0.0+cd491c9` ; aucune erreur au journal.
+- Retour arrière : code de `a6a3007`. Aucune migration, aucune donnée touchée, aucun drapeau changé.
+
+### Choix techniques
+
+- Les deux pages montent les composants existants (`DigCreatures.mountMine`, `DigMonuments.render`) par-dessus la carte : aucun écran dupliqué, caméra intacte.
+- Icônes : portrait de Mousselin, recadré depuis l'image existante, et sac à dos déjà utilisé dans Amélios.
+- Sous 360 px de large, les bulles passent de 56 à 50 px pour tenir à cinq (minimum tactile : 44 px).
+- En quittant une des pages, le village relit les stocks : les coûts de construction tiennent compte d'une vente ou d'un butin.
+- Si l'inventaire ou les Diglings sont coupés dans le panel, la bulle correspondante disparaît.
+
+### Recette UX, API IA, annonces
+
+- **Recette UX** : U2 (sans débordement ni défilement horizontal), U13 (visuels existants), U15 et U16 tenus à 320, 390 et PC. U14 : aucune animation ajoutée, sans objet pour un raccourci. L'inventaire garde ses deux paragraphes d'aide au-dessus de la liste, déjà présents dans Collection : à alléger dans un autre ticket.
+- **API IA** : aucun appel.
+- **Changelog joueur** : `2026-12-28-village-raccourcis`. **Bientôt** : aucune annonce, livré directement.
+
+### Décisions et suite
+
+Aucune décision utilisateur nécessaire. Rien ne reste à réaliser dans ce ticket.
+
+---
+
+# Session du 27/12/2026 — Maison allégée, parcelles expliquées, bulles pioche et marteau
+
+
 Session du 27/12/2026. Classement : **Après lancement**.
 
 ## État réel
