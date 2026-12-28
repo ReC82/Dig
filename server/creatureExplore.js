@@ -455,6 +455,14 @@ const _zonesOf = (mode, s = settings(), userId = null) => (mode === 'givre' ? s.
 function _discovered(userId) { try { return userId == null ? [] : require('./adventures').openPlaces(userId); } catch (_) { return []; } }
 /** #188 — lieux connus de tous dès le départ (sans découverte). */
 const startZones = (s = settings()) => _zonesOf('normal', s).filter(z => z.status === 'active');
+/** #213 — lieux d'expédition ordinaire ouverts à ce joueur où une ressource naturelle se trouve, avec les régimes principaux qui la rapportent. */
+function sourcesOf(item, userId, s = settings()) {
+  const cfg = s.normal.enabled ? _forageOf('normal', s) : null;
+  if (!cfg) return [];
+  return _zonesOf('normal', s, userId).filter(z => z.status === 'active')
+    .map(z => ({ id: z.id, names: z.names, diets: Object.entries(forage.DIETS).filter(([k]) => forage.compatible(cfg, z.id, k).finds.some(x => x.item === item)).map(([id, d]) => ({ id, icon: d.icon, names: d.names })) }))
+    .filter(z => z.diets.length);
+}
 /** #170 — régime de l'espèce (ou régime simulé par le panel, créature de recette seulement). */
 function _dietKey(row, s) {
   if (row.test && s.forage.simulateDiet) return s.forage.simulateDiet;
@@ -995,7 +1003,7 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
 
 module.exports = {
   openPublicForage, ExploreError, DEFAULT_SETTINGS, DEFAULT_ZONES, WOOD, init, settings, updateSettings, staminaAt, rollLoot,
-  creatureOp: _op, harvestOpen, isOrdinary, isAway, inCave: _inCave, trialTrip, trialFinds, depart, claim, creatureState, itemInfo, lootTotals, splitLegacy, LISIERE_PUBLIC_REWARDS, resetTest, retireForCreature, adminView, OWNER_DECISIONS, applyOwnerDecisions,
+  creatureOp: _op, harvestOpen, sourcesOf, isOrdinary, isAway, inCave: _inCave, trialTrip, trialFinds, depart, claim, creatureState, itemInfo, lootTotals, splitLegacy, LISIERE_PUBLIC_REWARDS, resetTest, retireForCreature, adminView, OWNER_DECISIONS, applyOwnerDecisions,
   BUILD_ITEMS, DEFAULT_HARVEST, applyYield, HOLIDAY_RESOURCES, GIVRE_ZONES, brusselsDay, givreUsedToday, restOf, spendForCave,
   startZones, assertFree, spendForTrip, modeOf: _mode, creatureRow: _creatureRow,
 };

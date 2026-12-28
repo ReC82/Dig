@@ -68,11 +68,15 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
   // ── Fabrication ──
   await shop();
   check('manque affiché, bouton inactif, chemin vers les Diglings', await page.locator('.vil-mq-act').isDisabled() && await page.locator('.vil-to-find').isVisible() && /\+1\sbois par expédition/.test(await text()), await text());
+  const src = () => page.evaluate(() => [...document.querySelectorAll('.vil-mq-src')].map(e => e.textContent));
+  check('source des roseaux : lieu et régimes', (await src()).join() === 'Roseaux : Rives du lac · 🌿 Herbivore, 🍽️ Omnivore', await src());
   await shots('manque', '.vil-bscreen', '.vil-mq-act');
-  give('bois', 10); give('roseau', 3); await shop();
+  for (const l of ['en', 'nl', 'es']) { await page.evaluate(x => localStorage.setItem('dig_lang', x), l); await shop(); check(`source ${l}`, (await src()).length === 1 && !/Roseaux|Rives/.test((await src())[0]), await src()); await shots(`manque-${l}`, '.vil-bscreen', '.vil-mq-act', SIZES.slice(0, 1)); }
+  await page.evaluate(() => localStorage.setItem('dig_lang', 'fr'));
+  give('bois', 10); give('roseau', 4); await shop(); check('assez de matériaux : plus de ligne de source', (await src()).length === 0, await src());
   await shots('atelier', '.vil-bscreen', '.vil-mq-act');
   await page.locator('.vil-mq-act').click(); await pause(200);
-  check('confirmation : coût et durée', /Fabriquer 1 × Sacoche de récolte pour 6 Bois · 2 Roseaux.*20 min/.test(await text()), (await text()).slice(0, 300));
+  check('confirmation : coût et durée', /Fabriquer 1 × Sacoche de récolte pour 6 Bois · 3 Roseaux.*20 min/.test(await text()), (await text()).slice(0, 300));
   await shots('confirmation', '.vil-bscreen');
   await page.locator('.vil-confirm .vil-btn-primary').dblclick().catch(() => {}); await pause(800);
   check('double toucher : un seul débit', db.prepare('SELECT COUNT(*) n FROM leather_crafts WHERE user_id = ?').get(uid).n === 1 && own('bois') === 6 && own('roseau') === 2, [own('bois'), own('roseau')]);
@@ -94,7 +98,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
   await card(); let cs = await cards();
   check('emplacement sur les Diglings ordinaires, pas sur Niviko', cs.length === 3 && cs.filter(x => x.gear).length === 2 && cs.find(x => /Niviko/.test(x.t)).gear === null && cs.every(x => !x.line.length), cs);
   await shots('fiche-vide', '.cr-gear');
-  await page.evaluate(() => { const b = document.querySelector('.cr-gear-btn'); b.click(); b.click(); }); await pause(900); cs = await cards();
+  await page.evaluate(() => { const b = document.querySelector('.cr-gear-btn:not(.cr-train-btn)'); b.click(); b.click(); }); await pause(900); cs = await cards();
   const worn = db.prepare('SELECT creature_uuid u FROM leather_gear WHERE user_id = ?').get(uid).u;
   check('mise sur un seul ; ligne unique dans le prévisionnel ; l\'autre : toutes portées', [moss, lith].includes(worn) && cs.filter(x => x.line.length === 1 && x.line[0].replace(/\u00a0/g, ' ') === 'Sacoche équipée · +1 bois').length === 1 && cs.some(x => /Toutes tes sacoches/.test(x.gear || '')), cs);
   await shots('fiche-equipee', '.cr-gear');

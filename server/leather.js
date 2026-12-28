@@ -31,9 +31,14 @@ const ITEMS = [
     names: N('Sacoche de récolte', 'Harvest satchel', 'Oogsttas', 'Zurrón de cosecha') },
 ];
 const BY_ID = new Map(ITEMS.map(i => [i.id, i]));
-/** Barème de départ (tools/balance/leather-213-sim.js), réglable au panel. `bonus` = objets garantis en plus par expédition ordinaire. */
+/**
+ * Barème de départ (tools/balance/leather-213-sim.js), réglable au panel. `bonus` = objets garantis en plus par expédition ordinaire.
+ * Décision du propriétaire du 28/12/2026 : 3 roseaux (2 avant). DEFAULTS_VERSION augmente à chaque changement de ce barème : un écran
+ * resté ouvert sur l'ancien coût est refusé sans débit. Un barème enregistré au panel prime toujours.
+ */
+const DEFAULTS_VERSION = 1;
 const DEFAULTS = {
-  recipes: { sacoche_recolte: { enabled: true, minutes: 20, materials: { bois: 6, roseau: 2 }, bonus: { bois: 1 } } },
+  recipes: { sacoche_recolte: { enabled: true, minutes: 20, materials: { bois: 6, roseau: 3 }, bonus: { bois: 1 } } },
 };
 const LIMITS = { minutes: [1, 1440], material: [1, 1000], bonus: [0, 5] };
 
@@ -109,7 +114,7 @@ function settings() {
   try { r = conn().prepare('SELECT * FROM leather_settings WHERE id = 1').get(); } catch (_) { r = null; }
   const d = _json(r?.data, {}) || {};
   const recipes = Object.fromEntries(ITEMS.map(({ id }) => [id, structuredClone({ ...DEFAULTS.recipes[id], ...(d.recipes?.[id] ?? {}) })]));
-  return { recipes, version: r?.version ?? 0, updatedAt: r?.updated_at ?? null, updatedBy: r?.updated_by ?? null };
+  return { recipes, version: r?.version ?? DEFAULTS_VERSION, updatedAt: r?.updated_at ?? null, updatedBy: r?.updated_by ?? null };
 }
 
 function _audit(action, details, actor) {
@@ -143,9 +148,9 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
   for (const { id } of ITEMS) if (JSON.stringify(recipes[id]) !== JSON.stringify(before.recipes[id])) changes[id] = { from: before.recipes[id], to: recipes[id] };
   if (Object.keys(changes).length) {
     db.runTransaction(() => {
-      conn().prepare(`INSERT INTO leather_settings (id, data, version, updated_by) VALUES (1, ?, 1, ?)
+      conn().prepare(`INSERT INTO leather_settings (id, data, version, updated_by) VALUES (1, ?, ?, ?)
         ON CONFLICT(id) DO UPDATE SET data = excluded.data, version = version + 1, updated_by = excluded.updated_by, updated_at = datetime('now')`)
-        .run(JSON.stringify({ recipes }), actor);
+        .run(JSON.stringify({ recipes }), before.version + 1, actor);
       _audit('leather_settings', changes, actor);
     });
   }
@@ -266,12 +271,19 @@ function sourceOf(item, gearId) {
 
 // ── Vues joueur ─────────────────────────────────────────────────────────────────
 
+/** Où trouver les ingrédients naturels des recettes : lieux ouverts à CE joueur et régimes qui les rapportent (barème réel des expéditions). */
+function _sources(userId, s) {
+  const explore = require('./creatureExplore'), ids = new Set(ITEMS.flatMap(i => Object.keys(s.recipes[i.id].materials)));
+  return Object.fromEntries([...ids].map(id => [id, explore.sourcesOf(id, userId)]).filter(([, l]) => l.length));
+}
+
 /** Bloc `leather` de la vue du village ; null = drapeau fermé pour ce compte. */
 function villageView(userId) {
   if (!open(userId)) return null;
   const s = settings(), own = counts(userId), j = active(userId);
   return { version: s.version, buildType: TYPE,
     items: ITEMS.map(it => ({ ...it, ...s.recipes[it.id], enabled: _available(s.recipes[it.id]), ...own[it.id] })),
+    sources: _sources(userId, s),
     job: j ? { id: j.id, item: j.item, startedAt: j.started_ms, endsAt: j.ready_ms } : null };
 }
 
