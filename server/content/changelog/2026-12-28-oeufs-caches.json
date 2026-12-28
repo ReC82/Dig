@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-28-oeufs-caches",
+  "ticket": 225,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🥚",
+  "image": "/assets/news/v1/oeuf-hushlo-256.webp",
+  "link": "creatures",
+  "audience": "registered",
+  "titles": {
+    "fr": "Des œufs cachés sous les blocs ordinaires",
+    "en": "Hidden eggs under ordinary blocks",
+    "nl": "Verborgen eieren onder gewone blokken",
+    "es": "Huevos ocultos bajo los bloques normales"
+  },
+  "summaries": {
+    "fr": "Dès 100 m, un bloc ordinaire cassé à la main peut cacher un œuf. Sept Diglings t'y attendent : six peu communs, dont deux carnivores, et Opalisse, un Digling rare. Le bestiaire se filtre aussi par type, rareté et régime.",
+    "en": "From 100 m, an ordinary block broken by hand may hide an egg. Seven Diglings are waiting: six uncommon ones, two of them carnivores, and Opaline, a rare one. You can also filter the bestiary by type, rarity and diet.",
+    "nl": "Vanaf 100 m kan een gewoon blok dat je met de hand breekt een ei verbergen. Er wachten zeven Diglings: zes ongewone, waaronder twee carnivoren, en Opalijn, een zeldzame. Het bestiarium kun je nu ook filteren op type, zeldzaamheid en dieet.",
+    "es": "Desde 100 m, un bloque normal roto a mano puede esconder un huevo. Te esperan siete Diglings: seis poco comunes, dos de ellos carnívoros, y Opalina, uno raro. Además, puedes filtrar el bestiario por tipo, rareza y dieta."
+  }
+}

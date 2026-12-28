@@ -735,6 +735,9 @@ app.post('/api/me/save', limit.save, (req, res) => {
     let progressEggs = [];
     try { progressEggs = creatures.processProgress(req.session.userId); }
     catch (err) { console.error('[POST /api/me/save] progression', err.message); }
+    // Œufs cachés (#225) : blocs ordinaires seulement, jamais en même temps qu'un autre œuf (blocs reportés à la sauvegarde suivante)
+    try { if (!creatureFind && !progressEggs.length) creatureFind = creatures.processHidden(req.session.userId, { seasonStats: data.seasonStats }); }
+    catch (err) { console.error('[POST /api/me/save] œufs cachés', err.message); }
     // Registre de gemmes (#49) : observation après validation des blocs (badges) ; sauvegarde jamais modifiée.
     // `gems` n'est renvoyé qu'en mode `enforce` (activation réservée au propriétaire).
     // Pioche à charges (#71) : contrôle anti-fraude en observation (temps serveur), sauvegarde jamais modifiée

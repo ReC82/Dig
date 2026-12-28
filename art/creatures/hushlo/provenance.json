@@ -1,0 +1,175 @@
+{
+ "ticket": 225,
+ "authorization": "Demande du propriétaire (#225) + politique #154 (autorisation générale images du 21/12/2026) : API images dans les crédits disponibles, une image par appel, créature puis œuf",
+ "pipeline": "server/iconStudio.js (_generateOne) sur base de travail, contrôles tools/icons/process.js, WebP 256 ; œuf avec la créature validée comme référence",
+ "assets": {
+  "creature": {
+   "target": "creature:hushlo",
+   "sha": "fd53aa0250574307",
+   "file": "creature-fd53aa0250574307.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small original wind owl creature named Hushlo, standing upright on two feathered feet, premium stylized 3D low-poly game collectible item icon. Round fluffy owl-like body with pale silver-grey and soft lavender feathers, wide heart-shaped white face, large calm deep-blue eyes, small folded wings whose feather tips curl like wisps of wind, tiny beak, feathered feet with small blunt talons, quiet and attentive look, no weapons, no blood; cute rounded proportions, an original creature, not resembling any existing franchise character. Palette: pale silver grey, soft lavender, white face, deep blue eyes. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small original wind owl creature named Hushlo, standing upright on two feathered feet",
+     "details": "Round fluffy owl-like body with pale silver-grey and soft lavender feathers, wide heart-shaped white face, large calm deep-blue eyes, small folded wings whose feather tips curl like wisps of wind, tiny beak, feathered feet with small blunt talons, quiet and attentive look, no weapons, no blood; cute rounded proportions, an original creature, not resembling any existing franchise character.",
+     "palette": "Palette: pale silver grey, soft lavender, white face, deep blue eyes.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small original wind owl creature named Hushlo, standing upright on two feathered feet, premium stylized 3D low-poly game collectible item icon. Round fluffy owl-like body with pale silver-grey and soft lavender feathers, wide heart-shaped white face, large calm deep-blue eyes, small folded wings whose feather tips curl like wisps of wind, tiny beak, feathered feet with small blunt talons, quiet and attentive look, no weapons, no blood; cute rounded proportions, an original creature, not resembling any existing franchise character. Palette: pale silver grey, soft lavender, white face, deep blue eyes. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0823,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 48029,
+    "checks": {
+     "margins": {
+      "left": 0.171875,
+      "top": 0.1201171875,
+      "right": 0.171875,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       161,
+       152,
+       156
+      ],
+      "highlightRatio": 0.616,
+      "contrast": {
+       "bloc pierre (#4b5563)": 2.7,
+       "bloc pierre (#374151)": 3.68,
+       "page (#111827)": 6.34
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.521,
+      "partialRatio": 0.4792
+     }
+    },
+    "masterSha256": "a939bd54b4d26451fdc830e14fd07216fb81c42984980ad6752fc3b67a5861bc"
+   }
+  },
+  "egg": {
+   "target": "creature:hushlo/oeuf",
+   "sha": "671d58032826b9aa",
+   "file": "oeuf-671d58032826b9aa.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small egg of the same wind owl creature, standing upright, premium stylized 3D low-poly game collectible item icon. Oval egg with a pale silver-grey shell decorated with soft lavender curling wind patterns, resting in a small ring of fluffy white and lavender feathers at its base; same materials as the reference creature, but only the egg is visible. Palette: pale silver grey, soft lavender, white. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small egg of the same wind owl creature, standing upright",
+     "details": "Oval egg with a pale silver-grey shell decorated with soft lavender curling wind patterns, resting in a small ring of fluffy white and lavender feathers at its base; same materials as the reference creature, but only the egg is visible.",
+     "palette": "Palette: pale silver grey, soft lavender, white.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small egg of the same wind owl creature, standing upright, premium stylized 3D low-poly game collectible item icon. Oval egg with a pale silver-grey shell decorated with soft lavender curling wind patterns, resting in a small ring of fluffy white and lavender feathers at its base; same materials as the reference creature, but only the egg is visible. Palette: pale silver grey, soft lavender, white. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "hushlo.png"
+    },
+    "reference": "creature:hushlo@fd53aa0250574307",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0744,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 46276,
+    "checks": {
+     "margins": {
+      "left": 0.162109375,
+      "top": 0.1201171875,
+      "right": 0.162109375,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       177,
+       166,
+       175
+      ],
+      "highlightRatio": 0.735,
+      "contrast": {
+       "bloc pierre (#4b5563)": 3.22,
+       "bloc pierre (#374151)": 4.39,
+       "page (#111827)": 7.55
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.646,
+      "partialRatio": 0.3543
+     }
+    },
+    "masterSha256": "6f54eb7bcefb5f91de51956db043b6c3c5d4b2475ec562bd8ee071e3a2f706e6"
+   }
+  }
+ },
+ "calls": [
+  {
+   "target": "creature:hushlo",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0823,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 34160,
+   "usage": {
+    "input_tokens": 1392,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 368
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3148
+   }
+  },
+  {
+   "target": "creature:hushlo/oeuf",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0744,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 31273,
+   "usage": {
+    "input_tokens": 580,
+    "input_tokens_details": {
+     "image_tokens": 256,
+     "text_tokens": 324
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 2336
+   }
+  }
+ ]
+}

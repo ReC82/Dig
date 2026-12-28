@@ -1,0 +1,175 @@
+{
+ "ticket": 225,
+ "authorization": "Demande du propriétaire (#225) + politique #154 (autorisation générale images du 21/12/2026) : API images dans les crédits disponibles, une image par appel, créature puis œuf",
+ "pipeline": "server/iconStudio.js (_generateOne) sur base de travail, contrôles tools/icons/process.js, WebP 256 ; œuf avec la créature validée comme référence",
+ "assets": {
+  "creature": {
+   "target": "creature:delvo",
+   "sha": "b71026d19de95812",
+   "file": "creature-b71026d19de95812.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small original earth badger creature named Delvo, standing on four strong short legs, premium stylized 3D low-poly game collectible item icon. Stocky low badger-like body with thick dark brown earthy fur, a broad ochre stripe running from its nose along its back, fur texture suggesting dry cracked earth on its shoulders, big front paws with blunt polished copper-coloured digging claws, small ears, determined hazel eyes, no weapons, no blood, no ground, no dust, nothing around it, fully empty transparent background; cute rounded proportions, an original creature, not resembling any existing franchise character. Palette: dark earthy brown fur, ochre stripe, cream cheeks, copper claws. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small original earth badger creature named Delvo, standing on four strong short legs",
+     "details": "Stocky low badger-like body with thick dark brown earthy fur, a broad ochre stripe running from its nose along its back, fur texture suggesting dry cracked earth on its shoulders, big front paws with blunt polished copper-coloured digging claws, small ears, determined hazel eyes, no weapons, no blood, no ground, no dust, nothing around it, fully empty transparent background; cute rounded proportions, an original creature, not resembling any existing franchise character.",
+     "palette": "Palette: dark earthy brown fur, ochre stripe, cream cheeks, copper claws.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small original earth badger creature named Delvo, standing on four strong short legs, premium stylized 3D low-poly game collectible item icon. Stocky low badger-like body with thick dark brown earthy fur, a broad ochre stripe running from its nose along its back, fur texture suggesting dry cracked earth on its shoulders, big front paws with blunt polished copper-coloured digging claws, small ears, determined hazel eyes, no weapons, no blood, no ground, no dust, nothing around it, fully empty transparent background; cute rounded proportions, an original creature, not resembling any existing franchise character. Palette: dark earthy brown fur, ochre stripe, cream cheeks, copper claws. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0824,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 40140,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.1572265625,
+      "right": 0.1201171875,
+      "bottom": 0.15625,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       122,
+       86,
+       57
+      ],
+      "highlightRatio": 0.237,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.16,
+       "bloc pierre (#374151)": 1.58,
+       "page (#111827)": 2.73
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.543,
+      "partialRatio": 0.4571
+     }
+    },
+    "masterSha256": "368d2a89c61c6757fb52ff0b906ca377e1d2576680f940d58e3645ed5826394a"
+   }
+  },
+  "egg": {
+   "target": "creature:delvo/oeuf",
+   "sha": "b0f26aee975064f3",
+   "file": "oeuf-b0f26aee975064f3.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small egg of the same earth badger creature, standing upright, premium stylized 3D low-poly game collectible item icon. Oval egg with a dark earthy brown shell crossed by one broad vertical ochre stripe, its base with a dry cracked earth texture and a few copper-coloured specks, nothing around it, fully empty transparent background; same materials as the reference creature, but only the egg is visible. Palette: dark earthy brown, ochre, copper specks. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small egg of the same earth badger creature, standing upright",
+     "details": "Oval egg with a dark earthy brown shell crossed by one broad vertical ochre stripe, its base with a dry cracked earth texture and a few copper-coloured specks, nothing around it, fully empty transparent background; same materials as the reference creature, but only the egg is visible.",
+     "palette": "Palette: dark earthy brown, ochre, copper specks.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small egg of the same earth badger creature, standing upright, premium stylized 3D low-poly game collectible item icon. Oval egg with a dark earthy brown shell crossed by one broad vertical ochre stripe, its base with a dry cracked earth texture and a few copper-coloured specks, nothing around it, fully empty transparent background; same materials as the reference creature, but only the egg is visible. Palette: dark earthy brown, ochre, copper specks. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "delvo.png"
+    },
+    "reference": "creature:delvo@b71026d19de95812",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0745,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 34145,
+    "checks": {
+     "margins": {
+      "left": 0.2001953125,
+      "top": 0.1201171875,
+      "right": 0.19921875,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       114,
+       77,
+       46
+      ],
+      "highlightRatio": 0.184,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.01,
+       "bloc pierre (#374151)": 1.38,
+       "page (#111827)": 2.38
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.619,
+      "partialRatio": 0.3809
+     }
+    },
+    "masterSha256": "f338d436d1a4ced6c719bd1838013b4e4b5bb66b95ceb0b26b3c50a6aa827ab7"
+   }
+  }
+ },
+ "calls": [
+  {
+   "target": "creature:delvo",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0824,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 35140,
+   "usage": {
+    "input_tokens": 1407,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 383
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3163
+   }
+  },
+  {
+   "target": "creature:delvo/oeuf",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0745,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 29626,
+   "usage": {
+    "input_tokens": 595,
+    "input_tokens_details": {
+     "image_tokens": 256,
+     "text_tokens": 339
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 2351
+   }
+  }
+ ]
+}

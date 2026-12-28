@@ -4367,6 +4367,24 @@
         <button type="button" class="btn btn-primary" id="cre-pg-save">Enregistrer</button>
         <div style="overflow-x:auto"><table><thead><tr><th>Palier</th><th>Digling</th><th>Incubation</th><th>Statut</th><th>Œufs remis</th><th>Éclos</th></tr></thead><tbody id="cre-pg-rows"></tbody></table></div>
       </div>
+      <!-- #225 : œufs cachés (peu commun, rare, épique) et couverture type × rareté -->
+      <div class="cre-box" style="border:1px solid #3f7a52;border-radius:10px;padding:10px;margin:8px 0">
+        <h4 style="margin-top:0">🥚 Œufs cachés (#225)</h4>
+        <details class="mb-fold adm-help"><summary>ⓘ Règle</summary><div class="adm-help-body"><p class="muted" style="font-size:0.85rem">Un seul tirage par bloc <strong>ordinaire</strong> fini à la main et validé par le serveur, à partir de la profondeur de chaque édition. Les blocs de la collection fossile (légendaires, diamant) n'y participent jamais. Un œuf par compte et par espèce ; la garantie compte les blocs depuis le dernier œuf de la même rareté. OFF = plus aucun nouvel œuf, les œufs trouvés restent ; retour sur ON = nouveau point de départ, sans rattrapage. Profondeurs : 🥚 Éditions.</p></div></details>
+        <label><input type="checkbox" id="cre-hd-on"> Œufs cachés actifs</label>
+        <div style="overflow-x:auto"><table><thead><tr><th>Rareté</th><th>Chance par bloc (par million)</th><th>Garantie (blocs)</th></tr></thead><tbody id="cre-hd-tiers"></tbody></table></div>
+        <button type="button" class="btn btn-primary" id="cre-hd-save">Enregistrer</button>
+        <p id="cre-hd-state" class="muted" style="font-size:0.85rem"></p>
+      </div>
+      <div class="cre-box" style="border:1px solid #3f7a52;border-radius:10px;padding:10px;margin:8px 0">
+        <h4 style="margin-top:0">🗺️ Couverture du bestiaire (type × rareté)</h4>
+        <p id="cre-cov-state" style="font-size:0.9rem"></p>
+        <div class="form-row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end" data-adm-noguard>
+          <label>Afficher<br><select id="cre-cov-filter"><option value="">Toutes les cases</option><option value="missing">Cases à remplir</option><option value="unavailable">Non obtenables maintenant</option></select></label>
+          <label>Régime<br><select id="cre-cov-diet"></select></label>
+        </div>
+        <div id="cre-cov-grid" class="cre-cov"></div>
+      </div>
       <!-- #215 : Résonances (cosmétiques) — chances et aperçu sans œuf, sans tirage ni écriture -->
       <div class="cre-box" style="border:1px solid #3a7a75;border-radius:10px;padding:10px;margin:8px 0">
         <h4 style="margin-top:0">💎 Résonances (#215)</h4>

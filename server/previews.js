@@ -341,6 +341,15 @@ const FEATURES = {
     description: 'Collection → Diglings (carte des œufs de progression) et Mon village → Incubateur : couver un œuf de Glace prêté, le faire éclore, puis l\'envoyer chasser en Lisière des bois. Barèmes et tirage du vrai jeu, durées ÷ 720 (3 à 30 s) ; le Digling reste en silhouette. TEST : aucun débit, gain, œuf, créature ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
   },
+  hidden_trial: {
+    label: 'Œufs cachés (essai rapide)',
+    ticket: 225,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Essai rapide (#225) : TEST gratuit seulement. Les vrais œufs cachés se trouvent en minant (réglage dans 🥚 Diglings → 🌱 Premier œuf & types).',
+    description: 'Collection → Objets spéciaux ou Bestiaire → Cachés : miner des blocs prêtés par lots de 50 (vraie chance, vraie garantie), couver l\'œuf caché, puis envoyer le Digling chasser en Lisière des bois. Durées ÷ 720 (3 à 30 s) ; le Digling reste en silhouette. TEST : aucun débit, gain, œuf, créature ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
+  },
   vip_pass: {
     label: 'Pass VIP facultatif (architecture, aucun avantage branché)',
     ticket: 130,
