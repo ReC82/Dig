@@ -2943,6 +2943,7 @@ async function _loadInventoryAccess() {
   const cre = document.getElementById('coll-tab-creatures');
   if (cre) { cre.hidden = !a.creatures; const s = cre.querySelector('[data-i18n]'); if (s) s.textContent = t('collection.tab_creatures'); }
   _layoutCollTabs();
+  if (typeof DigVillage !== 'undefined') DigVillage.onAccess();
   if ((!a.inventory && _collTab === 'inventory') || (!a.creatures && _collTab === 'creatures')) _setCollectionTab('week');
   // #134 : boutique communautaire chargée tôt (raccourcis « 🛒 Acheter » du village et des monuments)
   if (_account && a.inventory && typeof DigMatShop !== 'undefined') DigMatShop.access(_apiFetch).catch(() => {});
@@ -3626,6 +3627,7 @@ if (typeof DigVillage !== 'undefined') {
     toast: (icon, text, type, ev) => showAchievement(icon, text, type, ev ? { ev } : undefined),
     back: () => _viewBack('village'),
     mine: () => switchView('dig'),   // #193 : bulle pioche de la carte
+    access: () => _invAccess,        // #193 : bulles Mes Diglings et Inventaire (décision serveur)
   });
 }
 

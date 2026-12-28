@@ -208,7 +208,7 @@ test('client : textes en 4 langues, liens, bulle au centre, anciens chemins et r
   const main = fs.readFileSync(path.join(root, 'public/js/main.js'), 'utf8'), disc = fs.readFileSync(path.join(root, 'public/js/discover.js'), 'utf8'), v = fs.readFileSync(path.join(root, 'public/js/village.js'), 'utf8');
   assert.match(main, /link === 'monuments' && typeof DigVillage !== 'undefined' && DigVillage\.openMonuments\('mon'\)/); assert.match(main, /monuments: 'mon'/);
   assert.match(disc, /monuments: \{ path: \['nav:village', 'vil:mon'\]/);
-  assert.ok(v.indexOf("'vil-bub-mine'") < v.indexOf('dock.appendChild(mb)') && v.indexOf('dock.appendChild(mb)') < v.indexOf("'vil-crops-open'"));
+  assert.ok(v.indexOf("'vil-bub-mine'") < v.indexOf('dock.append(..._midBubbles())') && v.indexOf('dock.append(..._midBubbles())') < v.indexOf("'vil-crops-open'"));
 });
 
 test('client : compteur par matériau dans la destruction à la main, jamais dans la bombe', () => {
