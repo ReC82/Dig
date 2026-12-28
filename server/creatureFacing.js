@@ -45,6 +45,11 @@ const FACING = Object.freeze({
   '20d5fd6e5a227c27': 'left',   // ruggo
   'e97d46422a7a475f': 'left',   // maplo
   '8bea717645da961a': 'right',  // plungo
+  'abeb9224278e9f46': 'left',   // kindlo (#225, lot 3)
+  '69cb8d8efc4b6af4': 'left',   // dustik
+  '4ae65c90011e31d7': 'left',   // berglo
+  'b07b1fa2677fafaf': 'right',  // boltaro
+  '977f7ec2940f1124': 'left',   // swirlo
 });
 const DEFAULT = 'left';
 

@@ -416,6 +416,8 @@ const OWNER_DECISIONS = [
     note: 'Demande du propriétaire du 28/12/2026 (#225 et complément du 28/12 17:13) : œufs cachés sous les blocs ordinaires, lot 1 — six espèces peu communes et vraie source d\'Opalisse (Cristal, rare) ; une fois par compte et par espèce, tirage fossile inchangé ; bêta réelle pour tous' },
   { id: 'issue225-hidden-eggs-lot2-2026-12-28', kind: 'hidden225', lot: 2,
     note: 'Demande du propriétaire du 28/12/2026 (#225) : œufs cachés, lot 2 — trois espèces peu communes (Glace, Foudre, Cristal) et trois rares (Roche, Nature, Eau) ; mêmes chances et garanties, une fois par compte et par espèce, tirage fossile inchangé ; bêta réelle pour tous' },
+  { id: 'issue225-hidden-eggs-lot3-2026-12-29', kind: 'hidden225', lot: 3,
+    note: 'Demande du propriétaire du 28/12/2026 (#225) : œufs cachés, lot 3 — cinq espèces rares (Feu, Terre, Glace, Foudre, Air) ; mêmes chances et garanties, une fois par compte et par espèce, tirage fossile inchangé ; bêta réelle pour tous' },
   { id: 'issue157-public-incubation-2026-12-24', kind: 'publicIncubation157',
     note: 'GO du propriétaire du 24/12/2026 (#157, commentaire 8035051389) : éclosion de recette validée, verrou levé — incubation publique des œufs pour tous les inscrits (paramètres normaux par espèce) ; exploration publique non ouverte' },
   { id: 'issue170-species-diets-2026-12-26', kind: 'diets170',

@@ -85,15 +85,15 @@ test('décision unique : lot ouvert, espèces, éditions, quotas et œufs exista
   assert.ok(!new RegExp([...NEW, 'opalisse'].join('|'), 'i').test(JSON.stringify([b, creatures.hiddenView(lody)])), 'noms secrets');
 });
 
-test('lot suivant : ouvert seul sur une base où le lot 1 est déjà en ligne, réglages et OFF du panel respectés, œufs trouvés conservés', () => {
-  // État « lot 1 seul » reconstitué : éditions du lot 2 en brouillon, décision retirée, tirage coupé au panel.
-  const lot2 = H.LOTS_225[2], q = lot2.map(() => '?').join(), DEC2 = DEC.filter(d => d.lot === 2); assert.strictEqual(DEC2.length, 1);
-  c().prepare(`UPDATE creature_editions SET status = 'draft' WHERE id IN (${q})`).run(...lot2); c().prepare('DELETE FROM admin_config_decisions WHERE id = ?').run(DEC2[0].id);
-  assert.strictEqual(creatures.hiddenView(1).list.length, H.LOTS_225[1].length);
+test('lot suivant : ouvert seul sur une base où les lots précédents sont déjà en ligne, réglages et OFF du panel respectés, œufs trouvés conservés', () => {
+  // État « lots précédents seuls » reconstitué : éditions du DERNIER lot en brouillon, décision retirée, tirage coupé au panel.
+  const LAST = Math.max(...Object.keys(H.LOTS_225)), last = H.LOTS_225[LAST], q = last.map(() => '?').join(), own = DEC.filter(d => d.lot === LAST); assert.strictEqual(own.length, 1);
+  c().prepare(`UPDATE creature_editions SET status = 'draft' WHERE id IN (${q})`).run(...last); c().prepare('DELETE FROM admin_config_decisions WHERE id = ?').run(own[0].id);
+  assert.strictEqual(creatures.hiddenView(1).list.length, H.EDITIONS_225.length - last.length);
   creatures.updateSettings({ hidden: { enabled: false, rare: { chancePerMillion: 4000 } } }, { actor: 'admin' });
-  const lot1 = () => JSON.stringify([creatures.editions().filter(e => !lot2.includes(e.id)), c().prepare('SELECT * FROM creature_eggs ORDER BY uuid').all(), creatures.settings().hidden]), b = lot1();
+  const others = () => JSON.stringify([creatures.editions().filter(e => !last.includes(e.id)), c().prepare('SELECT * FROM creature_eggs ORDER BY uuid').all(), creatures.settings().hidden]), b = others();
   const r = creatures.applyOwnerDecisions(DEC); assert.deepStrictEqual([r.length, r[0].error, r[0].done.enabled], [1, undefined, false], 'OFF du panel jamais rouvert');
-  assert.strictEqual(lot1(), b); assert.ok(lot2.every(id => creatures.editions().find(e => e.id === id).status === 'active'));
+  assert.strictEqual(others(), b); assert.ok(last.every(id => creatures.editions().find(e => e.id === id).status === 'active'));
   creatures.updateSettings({ hidden: { enabled: true, rare: { chancePerMillion: H.DEFAULT_HIDDEN.rare.chancePerMillion } } }, { actor: 'admin' });
   assert.strictEqual(creatures.hiddenView(1).list.length, H.EDITIONS_225.length);
 });
