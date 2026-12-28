@@ -1965,7 +1965,7 @@ function _drawEvents(el = document.getElementById('events-panel')) {
     _sbIcons(el);
     return;
   }
-  const bonusBtn = bonusOn ? `<button type="button" class="sb-open" data-sb-open="1" aria-label="${escapeHtml(t('events.bonus_title'))}">✨ ${escapeHtml(t('events.bonus_open'))} <span aria-hidden="true">›</span></button>` : '';
+  const bonusBtn = bonusOn ? `<button type="button" class="sb-open" data-sb-open="1" aria-label="${escapeHtml(t('events.bonus_title'))}">✨ ${escapeHtml(t('blk.bonus'))} <span aria-hidden="true">›</span></button>` : '';
   let html = '';
   // 1. Mois en cours (normalement un seul événement ; le ? n'est donné qu'une fois)
   d.active.forEach((ev, i) => {

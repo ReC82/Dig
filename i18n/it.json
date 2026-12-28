@@ -3551,13 +3551,6 @@
    "by": "claude-opus-5-5 (session #81)",
    "at": "2026-12-05T15:09:48.148Z"
   },
-  "events.bonus_open": {
-   "text": "Bonus",
-   "src": "eeb9866a47e7",
-   "origin": "ai",
-   "by": "claude-opus-5-6 (session #176, relu)",
-   "at": "2026-12-28T01:59:11.489Z"
-  },
   "events.bonus_part_sched": {
    "text": "(di cui +{v} solo in certi giorni)",
    "src": "2df132050677",
