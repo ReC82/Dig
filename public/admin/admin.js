@@ -587,7 +587,7 @@ const ADM_NAV = [
   { id: 'upgrades',        group: 'game',        order: 30, icon: '⬆', label: 'Améliorations',            keywords: 'niveaux barème suspension urgence',             load: () => loadUpgrades() },
   { id: 'pickaxe',         group: 'game',        order: 35, icon: '🔋', label: 'Pioche à charges',         keywords: 'réserve coups charges recharge usure durabilité drapeau testeurs', load: () => loadPickaxe() },
   { id: 'relics',          group: 'game',        order: 40, icon: '🔮', label: 'Reliques',                 keywords: 'effets coûts',                                  load: () => loadRelics() },
-  { id: 'missions',        group: 'game',        order: 50, icon: '🎯', label: 'Missions quotidiennes',    keywords: 'quêtes journalières',                           load: () => loadMissions() },
+  { id: 'missions',        group: 'game',        order: 50, icon: '🎯', label: 'Missions quotidiennes',    keywords: 'quêtes journalières semaine hebdomadaires',                           load: () => loadMissions() },
   { id: 'pvp',             group: 'competition', order: 80, icon: '⚔', label: 'Duels PvP',                keywords: 'pvp duel combat arène fragments quotidien pilote go', load: () => loadPvpAdmin() },
   { id: 'companies',       group: 'competition', order: 90, icon: '👥', label: 'Compagnies (duos)',        keywords: 'compagnie équipe duo guilde coopératif classement concours collègues palmarès éligibilité anomalies', load: () => loadCompaniesAdmin() },
   { id: 'previews',        group: 'ops',         order: 20, icon: '🧪', label: 'Avant-premières',          keywords: 'aperçu privé preview sandbox bac à sable pilote lody test reset injection', load: () => loadPreviewsAdmin() },
@@ -15584,6 +15584,7 @@ async function loadMissions() {
   mqRenderRotation();
   mqRenderDayBoost();
   mqRenderBonus();
+  if (typeof mwRender === 'function') mwRender();   // missions de la semaine (#217)
   mqRenderVersions();
   loadMissionAudit();
   loadMissionActivation();
@@ -15709,6 +15710,7 @@ async function mqInspectPlayer() {
     }
   }
   if (data.boost && !(data.dayBonus?.earned)) out.appendChild(aiEl('p', { class: 'muted' }, `Boost du jour en cours (journée du ${data.boost.day}) : +${data.boost.pct} % jusqu'au ${admBrussels(mqMsUtc(data.boost.endsAt))}.`));
+  if (data.week !== undefined && typeof mwInspect === 'function') out.appendChild(mwInspect(data.week));
   // Métadonnées techniques repliées : identifiants, heures, compte, historique brut
   const det = aiEl('details', { class: 'mq-insp-details' });
   det.appendChild(aiEl('summary', {}, 'Détails'));
@@ -15777,7 +15779,7 @@ function mqRenderDraft() {
   body.textContent = '';
   for (const c of d.changes) {
     const m = d.missions.find(x => x.id === c.id) ?? {};
-    const name = c.kind === 'rotation' ? '🔁 Rotation' : c.kind === 'setBonus' ? '🎁 Bonus trois missions' : c.kind === 'dayBoost' ? '🎁 Bonus du jour' : `${m.icon ?? ''} ${m.names?.fr ?? c.id}`;
+    const name = c.kind === 'rotation' ? '🔁 Rotation' : c.kind === 'setBonus' ? '🎁 Bonus trois missions' : c.kind === 'dayBoost' ? '🎁 Bonus du jour' : c.kind === 'weekly' ? '📅 Semaine' : `${m.icon ?? ''} ${m.names?.fr ?? c.id}`;
     if (c.kind === 'added') {
       const tr = body.insertRow();
       addCell(tr, name); addCell(tr, 'nouvelle mission'); addCell(tr, '—'); addCell(tr, `${mqType(m.type)?.label ?? m.type} · ${mqBandsText(m.bands)}`);
@@ -15785,6 +15787,11 @@ function mqRenderDraft() {
     }
     for (const f of c.fields) {
       const tr = body.insertRow();
+      if (c.kind === 'weekly') {
+        addCell(tr, name); addCell(tr, MW_FIELDS[f.field] ?? f.field);
+        addCell(tr, mwFieldText(f.field, f.before)); addCell(tr, mwFieldText(f.field, f.after));
+        continue;
+      }
       if (c.kind === 'dayBoost') {
         const lbl = { enabled: 'Activé', coinsPct: 'Pièces en plus (%)', hours: 'Durée (h)' }[f.field] ?? f.field;
         addCell(tr, name); addCell(tr, lbl);

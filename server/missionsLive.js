@@ -55,6 +55,7 @@
 const db = require('./db');
 const Wallet = require('./wallet');
 const missionCatalog = require('./missionCatalog');
+const { parseUtc } = require('./seasonCalendar');
 
 const MODES = ['off', 'pilot', 'on'];
 const TZ = 'Europe/Brussels';
@@ -282,6 +283,21 @@ function _readCounters(userId, data) {
   return out;
 }
 
+/**
+ * Profondeur de calcul des missions (#217). La profondeur repart à 1 m à chaque saison : une sauvegarde pas encore remise à zéro
+ * (première connexion du lundi), ou un jour où la saison se termine avant le prochain minuit de Bruxelles, donnait des objectifs
+ * de fin de saison précédente (28/12 : « Gagner 1 500 000 pièces » tiré à 880 m pour un joueur qui repartait de 1 m).
+ */
+function effectiveDepth(data, nowMs = Date.now()) {
+  const depth = Math.max(1, _nat(Number(data?.depth)) || 1);
+  const season = db.getActiveSeason();
+  if (!season) return depth;
+  const saved = Number(data?.seasonStats?.seasonId);
+  if (Number.isInteger(saved) && saved > 0 && saved !== season.id) return 1;
+  const end = parseUtc(season.end_at)?.getTime();
+  return end >= nowMs && end < _nextDayMs(nowMs) ? 1 : depth;
+}
+
 /** Profil de la rotation adaptative tiré de la sauvegarde serveur et de l'ancienneté du compte. */
 function _profile(userId, data, nowMs) {
   const u = data?.upgrades ?? {};
@@ -292,7 +308,7 @@ function _profile(userId, data, nowMs) {
     autodig: _nat(Number(u.autodig)), fragment_shop: _nat(Number(u.fragment_shop)) };
   const room = upgradeRoom(upgrades, _nat(Number(data?.gems)));
   return {
-    depth: Math.max(1, _nat(Number(data?.depth)) || 1),
+    depth: effectiveDepth(data, nowMs),
     accountDays: Math.min(accountDays, 3650),
     upgrades,
     ...(room != null ? { upgradeRoom: room } : {}),
@@ -376,10 +392,9 @@ function ensureDay(userId, { nowMs = Date.now() } = {}) {
   return _dayRow(userId, day);
 }
 
-/** Cumule la progression du jour depuis la sauvegarde serveur (hausse ajoutée, baisse ignorée). */
-function _accumulate(userId, dayRow, data) {
-  const raw = _readCounters(userId, data);
-  const counters = { ...dayRow.counters };
+/** Cumul commun aux missions du jour et de la semaine (#217) : une hausse s'ajoute, une baisse ne retire rien. */
+function bump(before, raw) {
+  const counters = { ...before };
   let changed = false;
   for (const [k, v] of Object.entries(raw)) {
     const c = counters[k] ?? { last: v, gained: 0 };
@@ -387,6 +402,12 @@ function _accumulate(userId, dayRow, data) {
     if (next.last !== c.last || next.gained !== c.gained || !counters[k]) changed = true;
     counters[k] = next;
   }
+  return { counters, changed };
+}
+
+/** Cumule la progression du jour depuis la sauvegarde serveur (hausse ajoutée, baisse ignorée). */
+function _accumulate(userId, dayRow, data) {
+  const { counters, changed } = bump(dayRow.counters, _readCounters(userId, data));
   if (changed) {
     conn().prepare("UPDATE daily_mission_days SET counters = ?, updated_at = datetime('now') WHERE user_id = ? AND day = ?")
       .run(JSON.stringify(counters), userId, dayRow.day);
@@ -683,7 +704,10 @@ function inspectPlayer(query, { nowMs = Date.now() } = {}) {
       return { ...r, missions: list.map(m => `${m.id}:${m.target}`), items: list.map(m => ({ id: m.id, target: m.target, name: nameIn(r.catalogVersion, m.id) })) };
     });
   const src = sourceFor(u.id);
+  let week = null;
+  try { week = require('./weeklyMissions').inspect(u.id, { nowMs }); } catch (_) { week = null; }   // semaine (#217), lecture seule
   return {
+    week,
     id: u.id, username: u.username, live: src.source === 'server', ...src, day, timezone: TZ,
     today: row ? {
       catalogVersion: row.catalog_version, profile: row.profile,
@@ -768,4 +792,5 @@ function applyOwnerDecisions(list = OWNER_DECISIONS, { nowMs = Date.now() } = {}
 }
 
 module.exports = { MissionError, MODES, TZ, OWNER_DECISIONS, applyOwnerDecisions, nextDay, onForAll, init, getSettings, getMode, isLiveFor, setSettings, adminSettings, listAudit,
-  today, ensureDay, observeSave, playerView, upgradeRoom, claim, sourceFor, inspectPlayer, paidByServer, browserClaimed, mergeInto, guardSave, activeBoost };
+  today, ensureDay, observeSave, playerView, upgradeRoom, claim, sourceFor, inspectPlayer, paidByServer, browserClaimed, mergeInto, guardSave, activeBoost,
+  effectiveDepth, bump, readCounters: _readCounters, readSave: _saveData, profileOf: _profile };

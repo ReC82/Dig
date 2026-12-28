@@ -19,7 +19,7 @@ const DailyMissions = {
       id: 'break_blocks',
       icon: '⛏',
       name: 'mission.break_blocks.name',
-      descFn:   (n) => t('mission.break_blocks.desc', { t: n }),
+      descFn:   (n) => t('mission.break_blocks.desc', { t: DailyMissions.fmt(n) }),
       targets:  [20, 40, 75, 100, 150],
       statKey:  'blocksDestroyed',
       rewardFn: (n) => ({ coins: n * 4, gems: 0 }),
@@ -28,7 +28,7 @@ const DailyMissions = {
       id: 'earn_coins',
       icon: '💰',
       name: 'mission.earn_coins.name',
-      descFn:   (n) => t('mission.earn_coins.desc', { t: n }),
+      descFn:   (n) => t('mission.earn_coins.desc', { t: DailyMissions.fmt(n) }),
       targets:  [200, 500, 800, 1200, 2000],
       statKey:  'totalCoinsEarned',
       rewardFn: (n) => ({ coins: Math.round(n * 0.25), gems: 0 }),
@@ -135,11 +135,17 @@ const DailyMissions = {
     return k === 'depth' ? GameState.depth : (GameState.stats[k] ?? 0);
   },
 
+  /** Nombre avec les séparateurs de la langue (« 1 500 000 », #217). */
+  fmt(n) {
+    const intl = typeof I18n !== 'undefined' && (typeof I18n.intl === 'function' ? I18n.intl() : I18n.getCurrent?.());
+    return Number(n).toLocaleString(intl || 'fr');
+  },
+
   /** Texte du catalogue dans la langue courante (repli : français), {t} = objectif, {s} = pluriel. */
   _text(map, n) {
     const lang = (typeof I18n !== 'undefined' && I18n.getCurrent) ? I18n.getCurrent() : 'fr';
     const str = (map && (map[lang] || map.fr)) || '';
-    return str.replace(/\{t\}/g, n).replace(/\{s\}/g, n > 1 ? 's' : '');
+    return str.replace(/\{t\}/g, this.fmt(n)).replace(/\{s\}/g, n > 1 ? 's' : '');
   },
 
   /** Missions à afficher (serveur ou navigateur), même forme pour le rendu. */

@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-28-missions-lundi",
+  "ticket": 217,
+  "kind": "fix",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🛠️",
+  "link": "daily",
+  "audience": "registered",
+  "titles": {
+    "fr": "Missions du jour plus justes en début de saison",
+    "en": "Fairer daily missions at the start of a season",
+    "nl": "Eerlijkere dagmissies aan het begin van een seizoen",
+    "es": "Misiones diarias más justas al inicio de temporada"
+  },
+  "summaries": {
+    "fr": "Le problème des missions du jour beaucoup trop difficiles le premier jour d'une saison est corrigé. Elles tiennent maintenant compte de ton nouveau départ à 1 m.",
+    "en": "The problem with daily missions being far too hard on the first day of a season is fixed. They now take your fresh start at 1 m into account.",
+    "nl": "Het probleem met veel te moeilijke dagmissies op de eerste dag van een seizoen is opgelost. Ze houden nu rekening met je nieuwe start op 1 m.",
+    "es": "El problema de las misiones diarias demasiado difíciles el primer día de una temporada está corregido. Ahora tienen en cuenta tu nuevo comienzo a 1 m."
+  }
+}

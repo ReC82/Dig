@@ -1071,29 +1071,37 @@ function renderQuests() {
   const container = document.getElementById('quests-list');
   if (!container) return;
   container.innerHTML = '';
-  // #155 : compteur compact dans le titre replié ; objectifs à faire d'abord, accomplis ensuite (ordre du catalogue gardé)
-  const done = Quests.DEFS.filter(d => Quests.isCompleted(d.id)).length;
-  const count = document.getElementById('daily-obj-count');
-  if (count) count.textContent = `${done}/${Quests.DEFS.length}`;   // chiffres seuls : rien à traduire
-  const defs = [...Quests.DEFS.filter(d => !Quests.isCompleted(d.id)), ...Quests.DEFS.filter(d => Quests.isCompleted(d.id))];
+  // #155, #217 : compteur compact dans l'onglet ; objectifs à faire visibles, accomplis repliés (ordre du catalogue gardé)
+  const done = Quests.DEFS.filter(d => Quests.isCompleted(d.id));
+  Quests.DEFS.filter(d => !Quests.isCompleted(d.id)).forEach(def => container.appendChild(_questCard(def)));
+  if (done.length) {
+    const box = document.createElement('details');
+    box.className = 'mission-history';
+    box.open = _questsDoneOpen;
+    box.addEventListener('toggle', () => { _questsDoneOpen = box.open; });
+    box.innerHTML = `<summary>${escapeHtml(DigWeekly.tx('goalsDone', { n: done.length }))}</summary><div class="quests-done"></div>`;
+    done.forEach(def => box.lastElementChild.appendChild(_questCard(def)));
+    container.appendChild(box);
+  }
+  _renderDailyTabCounts();
+}
+let _questsDoneOpen = false;
 
-  for (const def of defs) {
-    const done = Quests.isCompleted(def.id);
-    const parts = [];
-    if (def.reward.coins > 0) parts.push(`${UiIcons.html('pieces', '💰')} ${def.reward.coins}`);
-    if (def.reward.gems  > 0) parts.push(`${UiIcons.html('gemmes', '💎')} ${def.reward.gems}`);
-
-    const card = document.createElement('div');
-    card.className = `quest-card${done ? ' completed' : ''}`;
-    card.innerHTML = `
+function _questCard(def) {
+  const done = Quests.isCompleted(def.id);
+  const parts = [];
+  if (def.reward.coins > 0) parts.push(`${UiIcons.html('pieces', '💰')} ${DailyMissions.fmt(def.reward.coins)}`);
+  if (def.reward.gems  > 0) parts.push(`${UiIcons.html('gemmes', '💎')} ${def.reward.gems}`);
+  const card = document.createElement('div');
+  card.className = `quest-card${done ? ' completed' : ''}`;
+  card.innerHTML = `
       <div class="quest-icon">${UiIcons.html(`quete_${def.id}`, def.icon)}</div>
       <div class="quest-info">
         <div class="quest-name">${t(def.name)}</div>
         <div class="quest-desc">${t(def.desc)}</div>
       </div>
       <div class="quest-reward">${done ? t('ui.quest_claimed') : parts.join(' + ')}</div>`;
-    container.appendChild(card);
-  }
+  return card;
 }
 
 // ── Boutique de saison (coffres achetables) ───────────────────────────────────
@@ -3833,7 +3841,14 @@ function _openItemSheet(o, opener) {
 /** Récompenses de connexion (daily.js) : emoji → pictogramme d'interface (#67). */
 const DAILY_ICON_IDS = { '💰': 'pieces', '💎': 'gemmes', '⚡': 'boost', '🎁': 'cadeau' };
 
-let _objectivesOpen = false;   // #155 : section Objectifs repliée par défaut, état gardé pendant la visite
+let _dailyTab = 'day';   // #217 : Jour | Semaine | Objectifs, gardé pendant la visite
+
+const DAILY_TAB_ICONS = { day: () => UiIcons.html('missions_jour', '🎯'), week: () => UiIcons.html('quotidien', '📅'), goals: () => UiIcons.html('objectifs', '🏁') };
+
+/** Onglets visibles : « Semaine » disparaît seulement si le serveur la ferme à ce compte. */
+function _dailyTabs() {
+  return ['day', 'week', 'goals'].filter(id => id !== 'week' || (typeof DigWeekly !== 'undefined' && DigWeekly.visible()));
+}
 
 function renderDaily() {
   const container = document.getElementById('view-daily');
@@ -3844,28 +3859,25 @@ function renderDaily() {
   const cells     = Daily.cells();
   const historyWasOpen = !!container.querySelector('details.daily-history[open]');
 
-  // Les 7 cases : boutons ouvrant la fiche du jour (montant exact, statut, date) — #116
-  let html = `<div class="view-title-bar">${UiIcons.lead('quotidien', t('ui.view_daily'))}</div><div class="daily-title">${t('ui.daily_title')}${DigHelp.tipHtml('daily')}</div><div class="streak-row">`;
+  // Connexion (#116, #217) : une carte ; 7 cases ouvrant la fiche du jour (montant exact, statut, date)
+  let html = `<div class="view-title-bar">${UiIcons.lead('quotidien', t('ui.view_daily'))}${DigHelp.tipHtml('daily')}</div>
+    <section class="daily-login" aria-label="${escapeHtml(t('ui.daily_title'))}"><div class="streak-row">`;
   for (const c of cells) {
     const state = c.state === 'received' ? (c.date === Daily.getToday() ? 'claimed-today' : 'done') : c.state;
     const r = c.reward;
     html += `
       <button type="button" class="streak-day ${state}" data-day="${c.day}" aria-haspopup="dialog"
-        aria-label="${escapeHtml(_dailyCellAria(c))}">
+        title="${escapeHtml(t('ui.daily_tap_hint'))}" aria-label="${escapeHtml(_dailyCellAria(c))}">
         <span class="streak-circle" aria-hidden="true">${c.state === 'received' ? '✓' : c.day}</span>
         <span class="streak-icon" aria-hidden="true">${UiIcons.html(DAILY_ICON_IDS[r.icon] ?? '', r.icon)}</span>
       </button>`;
   }
-  html += `</div><div class="daily-tap-hint">${escapeHtml(t('ui.daily_tap_hint'))}</div>`;
+  html += '</div><div class="daily-login-foot">';
 
   if (available) {
     const r = Daily.REWARDS[nextDay - 1];
-    html += `
-      <div class="daily-reward-box">
-        <div class="daily-reward-day">${t('ui.daily_streak_day', { n: nextDay })}</div>
-        <div class="daily-reward-items">${_dailyRewardParts(r).join(' + ')}</div>
-      </div>
-      <button class="claim-btn" id="btn-claim">${t('ui.daily_btn_claim')}</button>`;
+    html += `<button class="claim-btn" id="btn-claim" aria-label="${escapeHtml(`${t('ui.daily_btn_claim')} — ${_dailyPlainParts(r).join(', ')}`)}">
+        <span>${t('ui.btn_mission_claim')}</span><span class="claim-btn-gain">${_dailyRewardParts(r).join(' + ')}</span></button>`;
   } else {
     // Réclamé : une seule ligne « Aujourd'hui : +X · +Y » (montant du reçu, sinon montant prévu du barème)
     const today = cells.find(c => c.state === 'received' && c.date === Daily.getToday());
@@ -3874,31 +3886,28 @@ function renderDaily() {
       ? t('ui.daily_today_line', { parts: _dailyPlainParts(rec, '+').join(' · ') })
       : t('ui.daily_today_nominal', { n: today?.day ?? GameState.daily.streakDay, parts: _dailyPlainParts(today?.reward ?? Daily.REWARDS[0], '').join(' · ') });
     html += `
-      <button type="button" class="daily-today-line" id="btn-daily-today" aria-haspopup="dialog">
+      <button type="button" class="daily-today-line" id="btn-daily-today" aria-haspopup="dialog" title="${escapeHtml(t('ui.daily_next_msg'))}">
         <span class="claimed-check" aria-hidden="true">✓</span><span>${escapeHtml(txt)}</span>
-      </button>
-      <div class="daily-next-msg">${t('ui.daily_next_msg')}</div>`;
+      </button>`;
   }
 
   // Historique replié (#116) : journal du serveur pour un compte, reçus de ce navigateur pour un invité
   html += `
-    <details class="daily-history"${historyWasOpen ? ' open' : ''}>
-      <summary>${escapeHtml(t('ui.daily_history_title'))}</summary>
-      <div class="daily-history-body" id="daily-history-body"></div>
-    </details>`;
+      <details class="daily-history"${historyWasOpen ? ' open' : ''}>
+        <summary aria-label="${escapeHtml(t('ui.daily_history_title'))}">${escapeHtml(DigWeekly.tx('hist'))}</summary>
+        <div class="daily-history-body" id="daily-history-body"></div>
+      </details>
+    </div></section>`;
 
-  // ── Section missions du jour ────────────────────────────────────────────
-  html += `
-    <div class="section-divider" style="margin-top:24px"><span>${UiIcons.lead('missions_jour', t('ui.section_missions'))}</span>${DigHelp.tipHtml('missions')}</div>
-    <div id="daily-missions-list"></div>`;
-
-  // ── Objectifs personnels (#155) : une seule fois par partie, distincts des missions du jour ; repliés par défaut ──
-  html += `
-    <details class="daily-objectives" id="daily-objectives"${_objectivesOpen ? ' open' : ''}>
-      <summary><span class="daily-obj-title">${UiIcons.lead('objectifs', t('ui.section_objectives'))}</span>
-        <span class="daily-obj-count" id="daily-obj-count"></span></summary>
-      <div id="quests-list"></div>
-    </details>`;
+  // Onglets Jour | Semaine | Objectifs (#217) : grille, jamais de défilement horizontal
+  const tabs = _dailyTabs();
+  if (!tabs.includes(_dailyTab)) _dailyTab = 'day';
+  html += `<div class="daily-tabs" role="tablist" aria-label="${escapeHtml(t('ui.view_daily'))}">${tabs.map(id => `
+      <button type="button" class="daily-tab" role="tab" id="daily-tab-${id}" data-tab="${id}" aria-controls="daily-panel-${id}"${id === 'week' ? ' data-disc-node="daily:week"' : ''}>
+        <span class="daily-tab-ico" aria-hidden="true">${DAILY_TAB_ICONS[id]()}</span><span class="daily-tab-name">${escapeHtml(DigWeekly.tx(id))}</span><span class="daily-tab-n" id="daily-tab-n-${id}"></span></button>`).join('')}</div>
+    <div class="daily-panel" id="daily-panel-day" role="tabpanel" aria-labelledby="daily-tab-day"><div id="daily-missions-list"></div></div>
+    <div class="daily-panel" id="daily-panel-week" role="tabpanel" aria-labelledby="daily-tab-week"><div id="weekly-missions-list"></div></div>
+    <div class="daily-panel" id="daily-panel-goals" role="tabpanel" aria-labelledby="daily-tab-goals"><div id="quests-list"></div></div>`;
 
   container.innerHTML = html;
 
@@ -3932,10 +3941,86 @@ function renderDaily() {
     });
   }
 
+  const list = container.querySelector('.daily-tabs');
+  list.addEventListener('click', e => { const b = e.target.closest('.daily-tab'); if (b) _setDailyTab(b.dataset.tab); });
+  list.addEventListener('keydown', e => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const next = tabs[(tabs.indexOf(_dailyTab) + step + tabs.length) % tabs.length];
+    _setDailyTab(next);
+    document.getElementById(`daily-tab-${next}`)?.focus();
+  });
+
   renderDailyMissions();   // injecte les cards dans #daily-missions-list
-  const obj = container.querySelector('#daily-objectives');
-  obj.addEventListener('toggle', () => { _objectivesOpen = obj.open; });
+  renderWeeklyMissions();
   renderQuests();          // objectifs (#155)
+  _setDailyTab(_dailyTab);
+}
+
+/** Affiche un onglet du Quotidien. */
+function _setDailyTab(id) {
+  _dailyTab = _dailyTabs().includes(id) ? id : 'day';
+  for (const b of document.querySelectorAll('.daily-tab')) {
+    const on = b.dataset.tab === _dailyTab;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', String(on));
+    b.tabIndex = on ? 0 : -1;
+  }
+  for (const p of document.querySelectorAll('.daily-panel')) p.hidden = p.id !== `daily-panel-${_dailyTab}`;
+  _renderDailyTabCounts();
+  DigWeekly.load(false, true);   // compteur de l'onglet compris ; au plus toutes les 30 s
+  if (typeof DigDiscover !== 'undefined') {
+    if (_dailyTab === 'week' && isViewActive('daily') && _account) DigDiscover.visit('daily:week');   // #164 : destination consultée
+    DigDiscover.render();
+  }
+}
+
+/** Compteurs x/N des onglets et repère « à réclamer ». */
+function _renderDailyTabCounts() {
+  const day = DailyMissions.counts();
+  const n = { day: `${day.claimed}/${day.total}`, week: DigWeekly.count(), goals: `${Quests.DEFS.filter(d => Quests.isCompleted(d.id)).length}/${Quests.DEFS.length}` };
+  const ready = { day: DailyMissions.hasUnclaimedCompleted(), week: DigWeekly.claimable(), goals: false };
+  for (const [id, txt] of Object.entries(n)) {
+    const el = document.getElementById(`daily-tab-n-${id}`);
+    if (!el) continue;
+    el.textContent = txt;
+    el.parentElement.classList.toggle('has-claim', ready[id]);
+  }
+}
+
+/** Missions de la semaine (#217) : module DigWeekly, serveur seul. */
+function renderWeeklyMissions() {
+  const host = document.getElementById('weekly-missions-list');
+  if (host) DigWeekly.render(host);
+}
+
+/** Vue de la semaine reçue : écran, onglets et pastille du menu. */
+function _weeklyChanged() {
+  updateDailyBadge();
+  if (!isViewActive('daily')) return;
+  const shown = !!document.getElementById('daily-tab-week');
+  if (shown !== DigWeekly.visible()) { renderDaily(); return; }
+  renderWeeklyMissions();
+  _renderDailyTabCounts();
+}
+
+/** Crédit d'une mission de la semaine : montants payés par le serveur, gains locaux faits entre-temps conservés. */
+function _creditWeekly(data) {
+  if (data.replayed) {
+    _applyServerCoins(data);
+    GameState.gems = data.newGems;
+    GameState.relicFragments = data.newRelicFragments;
+  } else {
+    for (const r of [...data.reward, ...data.bonus]) {
+      if (r.kind === 'coins') GameState.addCoins(r.qty);
+      else if (r.kind === 'gems') GameState.gems += r.qty;
+      else if (r.kind === 'fragments') GameState.relicFragments += r.qty;
+    }
+  }
+  if (data.revision) _setCloudMeta(data.revision);
+  renderStats();
+  Save.save();
 }
 
 /** Montants d'une récompense de connexion, avec pictogrammes (HTML sûr : nombres et textes traduits). */
@@ -4210,7 +4295,7 @@ function showRelicSheet(def, opener) {
 
 /** Met à jour le badge "Quotidien" : visible si streak dispo OU mission réclamable. */
 function updateDailyBadge() {
-  if (Daily.isAvailable() || DailyMissions.hasUnclaimedCompleted()) {
+  if (Daily.isAvailable() || DailyMissions.hasUnclaimedCompleted() || (typeof DigWeekly !== 'undefined' && DigWeekly.claimable())) {
     setNavBadge('daily');
   } else {
     clearNavBadge('daily');
@@ -4218,6 +4303,35 @@ function updateDailyBadge() {
 }
 
 // ── Rendu missions quotidiennes ───────────────────────────────────────────────
+
+/**
+ * Carte d'une mission (jour et semaine, #217) : objectif + palier, barre fine avec x/N, récompense à droite ;
+ * bouton « Réclamer » SEULEMENT quand la mission est terminée (sinon la récompense, sans bouton grisé).
+ */
+function _missionCard({ icon, name, desc, tier = '', progress, target, rewardHtml, rewardLabel, onClaim }) {
+  const isDone = progress >= target, shown = Math.min(progress, target);
+  const card = document.createElement('div');
+  card.className = `mission-card${isDone ? ' mission-done' : ''}`;
+  card.innerHTML = `
+      <span class="mission-icon">${icon}</span>
+      <div class="mission-info">
+        <div class="mission-name" title="${escapeHtml(name)}">${escapeHtml(desc)} ${tier}</div>
+        <div class="mission-bar-row">
+          <div class="mission-progress-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="${target}" aria-valuenow="${shown}"
+            aria-label="${escapeHtml(name)}"><div class="mission-progress-bar" style="width:${target > 0 ? Math.round(shown / target * 100) : 100}%"></div></div>
+          <span class="mission-count">${t('ui.mission_progress', { done: DailyMissions.fmt(shown), target: DailyMissions.fmt(target) })}</span>
+        </div>
+      </div>
+      <div class="mission-side">
+        ${isDone
+          ? `<button type="button" class="mission-claim-btn" aria-label="${escapeHtml(t('ui.btn_mission_claim_aria', { reward: rewardLabel }))}">`
+            + `<span class="mission-claim-label">${t('ui.btn_mission_claim')}</span><span class="mission-reward-text"><span>${rewardHtml}</span></span></button>`
+          : `<span class="mission-reward-text"><span>${rewardHtml}</span></span>`}
+      </div>`;
+  const btn = card.querySelector('.mission-claim-btn');
+  btn?.addEventListener('click', () => onClaim(btn));
+  return card;
+}
 
 let _missionHistoryOpen = false;   // historique des missions réclamées : replié par défaut, état gardé pendant la visite
 
@@ -4239,7 +4353,7 @@ function renderDailyMissions() {
   const next = live && live.nextDayAt ? t('ui.missions_next', { t: _fmtDuration(live.nextDayAt - Date.now()) }) : '';
   head.innerHTML = `<span class="missions-head-count">${escapeHtml(t('ui.missions_progress', { n: nClaimed, total }))}</span>`
     + `<span class="missions-head-bar" aria-hidden="true"><span style="width:${total ? Math.round(nClaimed / total * 100) : 0}%"></span></span>`
-    + (next ? `<span class="missions-head-next">${escapeHtml(next)}</span>` : '');
+    + (next ? `<span class="missions-head-next">${escapeHtml(next)}</span>` : '') + DigHelp.tipHtml('missions');
   list.appendChild(head);
 
   // 🎁 Bonus du jour : juste sous le compteur x/N, sur une ligne (recette du propriétaire du 19/12)
@@ -4249,15 +4363,13 @@ function renderDailyMissions() {
   items.forEach(m => {
     const idx      = m.idx;
     const progress = DailyMissions.getProgress(idx);
-    const pct      = Math.min(100, m.target > 0 ? Math.round((progress / m.target) * 100) : 100);
-    const isDone   = DailyMissions.isDone(idx);
     const claimed  = m.claimed;
 
     const rewardParts = [];
     if (m.reward.coins > 0) rewardParts.push(`${UiIcons.html('pieces', '💰')}\u202f${m.reward.coins.toLocaleString(I18n.getCurrent())}`);
     if (m.reward.gems  > 0) rewardParts.push(`${UiIcons.html('gemmes', '💎')}\u202f${m.reward.gems}`);
     // Libellé accessible en texte seul : le HTML des pictogrammes (<img … alt="">) dans un attribut le coupait (« 500"> Réclamer », #68-G)
-    const rewardLabel = [m.reward.coins > 0 ? `💰 ${m.reward.coins}` : '', m.reward.gems > 0 ? `💎 ${m.reward.gems}` : ''].filter(Boolean).join(' + ');
+    const rewardLabel = [m.reward.coins > 0 ? `💰 ${DailyMissions.fmt(m.reward.coins)}` : '', m.reward.gems > 0 ? `💎 ${m.reward.gems}` : ''].filter(Boolean).join(' + ');
     // Image du catalogue (#68, chemin validé par le serveur) sinon pictogramme appliqué ou emoji
     const icon = m.image
       ? `<img class="ui-ico" src="${escapeHtml(m.image)}" alt="" aria-hidden="true" draggable="false">`
@@ -4277,37 +4389,11 @@ function renderDailyMissions() {
       return;
     }
 
-    // Carte compacte mobile-first (19/12) : objectif + palier, barre fine avec x/N, récompense à droite ;
-    // bouton « Réclamer » SEULEMENT quand la mission est terminée (sinon la récompense, sans bouton grisé)
-    const card = document.createElement('div');
-    card.className = `mission-card${isDone ? ' mission-done' : ''}`;
-    card.innerHTML = `
-      <span class="mission-icon">${icon}</span>
-      <div class="mission-info">
-        <div class="mission-name" title="${escapeHtml(m.name)}">${escapeHtml(m.desc)} ${tier}</div>
-        <div class="mission-bar-row">
-          <div class="mission-progress-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="${m.target}" aria-valuenow="${Math.min(progress, m.target)}"
-            aria-label="${escapeHtml(m.name)}"><div class="mission-progress-bar" style="width:${pct}%"></div></div>
-          <span class="mission-count">${t('ui.mission_progress', { done: Math.min(progress, m.target), target: m.target })}</span>
-        </div>
-      </div>
-      <div class="mission-side">
-        ${isDone
-          ? `<button class="mission-claim-btn" aria-label="${escapeHtml(t('ui.btn_mission_claim_aria', { reward: rewardLabel }))}">`
-            + `<span class="mission-claim-label">${t('ui.btn_mission_claim')}</span><span class="mission-reward-text"><span>${rewardParts.join(' + ')}</span></span></button>`
-          : `<span class="mission-reward-text"><span>${rewardParts.join(' + ')}</span></span>`}
-      </div>`;
-
-    if (isDone) {
-      const btn = card.querySelector('.mission-claim-btn');
-      btn.addEventListener('click', () => {
-        if (DailyMissions.isLive()) { _claimLiveMission(idx, btn); return; }
-        _claimBrowserMission(idx, btn);
-      });
-    }
-
-    list.appendChild(card);
+    list.appendChild(_missionCard({ icon, name: m.name, desc: m.desc, tier, progress, target: m.target, rewardHtml: rewardParts.join(' + '), rewardLabel,
+      onClaim: btn => (DailyMissions.isLive() ? _claimLiveMission(idx, btn) : _claimBrowserMission(idx, btn)) }));
   });
+
+  _renderDailyTabCounts();
 
   // Missions déjà réclamées : historique du jour replié (une ligne « Réclamées (n) » qui s'ouvre)
   if (done.length) {
@@ -4508,7 +4594,7 @@ async function _apiFetch(method, url, body) {
 }
 
 /** Requêtes qui modifient la partie : refusées par le serveur à une page qui n'a pas la main (#35, #150). */
-const _PLAY_WRITE_RE = /^\/api\/(me\/(save|guest-transfer|missions\/claim|shop\/chest\/open|weekly-trophies\/collect|festive\/claim|discord\/collect|referral\/collect)|pvp\/collect|inventory\/sell|shop\/materials\/buy|runes\/(buy|activate)|bombs\/(buy|use)|chest-keys\/use|rage\/(activate|hold|hold-cancel|break)|village\/)/;
+const _PLAY_WRITE_RE = /^\/api\/(me\/(save|guest-transfer|missions\/(week\/)?claim|shop\/chest\/open|weekly-trophies\/collect|festive\/claim|discord\/collect|referral\/collect)|pvp\/collect|inventory\/sell|shop\/materials\/buy|runes\/(buy|activate)|bombs\/(buy|use)|chest-keys\/use|rage\/(activate|hold|hold-cancel|break)|village\/)/;
 function _isPlayWrite(url) { return typeof url === 'string' && _PLAY_WRITE_RE.test(url); }
 
 /**
@@ -4696,6 +4782,7 @@ async function _doLogout() {
   _updateMinelogDot();
   DigTutorial.onLogout();   // appareil partagé : l'état du tutoriel reste dans le compte (#79)
   if (typeof DigPvp !== 'undefined') DigPvp.onAccount(null);   // duels PvP (#126)
+  if (typeof DigWeekly !== 'undefined') DigWeekly.onAccount();   // #217
   if (typeof DigDiscover !== 'undefined') DigDiscover.onAccount(null);   // points « nouveau » (#164) : aucun pour l'invité
   if (typeof DigCompanies !== 'undefined') DigCompanies.onAccount(null);   // Compagnies (#82)
   if (typeof DigVillage !== 'undefined') DigVillage.onAccount(null);   // Mon village (#136)
@@ -5182,6 +5269,7 @@ async function _syncAfterLogin(forceCloud = false) {
       if (!localStorage.getItem(Save.KEY)) Save.writeLocal();
       await _syncToCloud();
     }
+    DigWeekly.onAccount();   // missions de la semaine (#217)
     _loadLiveMissions(true);   // missions du serveur (#68) si le drapeau est actif pour ce compte
     if (typeof AntibotGate !== 'undefined') AntibotGate.refresh();     // vérification anti-bot en attente (#25 lot C : F5, autre appareil)
     _loadPendingDiscoveries();   // souvenirs d'événement découverts mais pas encore vus (#56 : F5, coupure, autre appareil)
@@ -9536,6 +9624,8 @@ function init() {
   DigNews.hooks({ canShow: _whatsNewCanShow, go: _whatsNewGo, toast: msg => showAchievement('📰', msg) });
   _updateMinelogDot();   // pastille du Journal (#106) : événements notés depuis la dernière lecture
   // Notifications du téléphone (#209) : aucun appel ni demande tant que le joueur n'a rien activé
+  DigWeekly.init({ api: _apiFetch, account: () => _account, card: _missionCard, changed: _weeklyChanged, credit: _creditWeekly, toast: showAchievement, register: _openRegisterForm, duration: _fmtDuration,
+    sync: async () => { Save.save(); return (await _syncToCloud()) !== 'adopted'; } });
   if (typeof DigPush !== 'undefined') DigPush.init({ api: _apiFetch, account: () => _account, go: _whatsNewGo, changed: () => { if (isViewActive('settings')) renderSettings(); } });
   // Aide du joueur (#78) : bouton ? en haut à gauche et ? contextuels (fiche par-dessus le jeu).
   DigHelp.init();

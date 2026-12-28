@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-28-missions-semaine",
+  "ticket": 217,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🎯",
+  "link": "daily",
+  "audience": "registered",
+  "titles": {
+    "fr": "Missions de la semaine",
+    "en": "Weekly missions",
+    "nl": "Missies van de week",
+    "es": "Misiones de la semana"
+  },
+  "summaries": {
+    "fr": "L'écran Quotidien est plus court et a trois onglets : Jour, Semaine et Objectifs. Chaque semaine, réussis de nouvelles missions pour gagner du bois, de la pierre, une bombe ou une gemme. Réclame-les toutes pour recevoir aussi un fragment de relique.",
+    "en": "The Daily screen is shorter and has three tabs: Day, Week and Goals. Every week, complete new missions to earn wood, stone, a bomb or a gem. Claim them all to also receive a relic fragment.",
+    "nl": "Het scherm Dagelijks is korter en heeft drie tabbladen: Dag, Week en Doelen. Voltooi elke week nieuwe missies en verdien hout, steen, een bom of een edelsteen. Haal ze allemaal op en je krijgt ook een relikwiefragment.",
+    "es": "La pantalla Diario es más corta y tiene tres pestañas: Día, Semana y Metas. Cada semana, completa nuevas misiones para ganar madera, piedra, una bomba o una gema. Reclámalas todas para recibir también un fragmento de reliquia."
+  }
+}

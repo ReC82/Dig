@@ -2364,16 +2364,6 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 .disc-egg-one small + small { font-weight: 500; color: #c9cee0; }
 
 /* ── Daily ───────────────────────────────────── */
-.daily-title {
-  font-size: 0.66rem;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  color: var(--muted);
-  text-align: center;
-  margin-bottom: 18px;
-  font-weight: 600;
-}
-
 .streak-row {
   display: flex;
   justify-content: space-between;
@@ -2429,25 +2419,6 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
   50%       { box-shadow: 0 0 18px rgba(245,197,24,0.42); }
 }
 
-.daily-reward-box {
-  background: rgba(245,197,24,0.06);
-  border: 1px solid rgba(245,197,24,0.2);
-  border-radius: 14px;
-  padding: 16px;
-  text-align: center;
-  margin-bottom: 12px;
-}
-
-.daily-reward-day {
-  font-size: 0.62rem;
-  text-transform: uppercase;
-  letter-spacing: 1.5px;
-  color: var(--muted);
-  margin-bottom: 7px;
-}
-
-.daily-reward-items { font-size: 1.05rem; font-weight: 700; color: var(--gold); }
-
 .claim-btn {
   width: 100%;
   padding: 16px;
@@ -2467,15 +2438,7 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 .claim-btn:hover  { filter: brightness(1.1); transform: scale(1.02); }
 .claim-btn:active { transform: scale(0.96); }
 
-.daily-claimed-msg {
-  text-align: center;
-  padding: 20px 14px 6px;
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--green);
-}
 .claimed-check { margin-right: 5px; }
-.daily-next-msg { text-align: center; font-size: 0.7rem; color: var(--muted); margin-top: 6px; }
 
 /* Connexion quotidienne (#116) : cases touchables, ligne « Aujourd'hui », historique replié */
 button.streak-day {
@@ -2485,7 +2448,6 @@ button.streak-day {
 button.streak-day:hover .streak-circle { filter: brightness(1.2); }
 button.streak-day:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .streak-row { margin-bottom: 6px; }
-.daily-tap-hint { text-align: center; font-size: 0.66rem; color: var(--muted); margin-bottom: 14px; }
 .daily-today-line {
   display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%;
   padding: 10px 12px; margin: 0; border-radius: 12px; cursor: pointer; font: inherit;
@@ -2493,19 +2455,60 @@ button.streak-day:focus-visible { outline: 2px solid var(--gold); outline-offset
   background: rgba(74,222,128,0.08); border: 1px solid rgba(74,222,128,0.3); overflow-wrap: anywhere;
 }
 .daily-today-line:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-/* #155 : objectifs personnels dans Quotidien, repliés par défaut, compteur compact dans le titre */
-.daily-objectives { margin-top: 18px; border: 1px solid var(--border); border-radius: 12px; padding: 0 12px; }
-.daily-objectives > summary { cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 44px;
-  font-size: 0.82rem; font-weight: 700; color: var(--text); list-style: none; }
-.daily-objectives > summary::-webkit-details-marker { display: none; }
-.daily-objectives > summary::after { content: '▾'; color: var(--muted); }
-.daily-objectives[open] > summary::after { content: '▴'; }
-.daily-obj-title { flex: 1; min-width: 0; }
-.daily-obj-count { font-size: 0.75rem; color: var(--gold); font-variant-numeric: tabular-nums; }
-.daily-objectives #quests-list { padding-bottom: 12px; }
-.daily-history { margin-top: 14px; border: 1px solid var(--border); border-radius: 12px; padding: 0 12px; }
-.daily-history > summary { cursor: pointer; padding: 10px 0; font-size: 0.78rem; font-weight: 700; color: var(--muted); min-height: 24px; }
-.daily-history[open] > summary { color: var(--text); }
+/* #217 : connexion en une carte, puis onglets Jour | Semaine | Objectifs */
+.daily-login { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 6px 8px 8px; margin-bottom: 10px; }
+.daily-login .streak-row { margin-bottom: 4px; }
+.daily-login button.streak-day { gap: 3px; padding: 3px 0; }
+.daily-login .streak-circle { width: 28px; height: 28px; }
+.daily-login-foot { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; }
+.daily-login-foot > .claim-btn, .daily-login-foot > .daily-today-line { flex: 1 1 0; width: auto; min-width: 0; min-height: 44px; padding: 6px 10px; border-radius: 11px; }
+.daily-login-foot > .claim-btn { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 8px; text-transform: none; letter-spacing: 0; }
+.claim-btn-gain { font-size: 0.8rem; font-weight: 700; }
+.claim-btn-gain .ui-ico { width: 16px; height: 16px; vertical-align: -3px; }
+.daily-login-foot > .daily-today-line { font-size: 0.8rem; }
+.daily-history { flex: 0 0 auto; border: 1px solid var(--border); border-radius: 11px; padding: 0 10px; }
+.daily-history[open] { flex-basis: 100%; }
+.daily-history > summary { cursor: pointer; display: flex; align-items: center; min-height: 42px; font-size: 0.74rem; font-weight: 700; color: #c7ccd6; list-style: none; }
+.daily-history > summary::-webkit-details-marker { display: none; }
+.daily-history > summary::after { content: '▾'; margin-left: 5px; }
+.daily-history[open] > summary::after { content: '▴'; }
+.daily-history > summary:focus-visible, .daily-tab:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.daily-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; margin-bottom: 10px; }
+.daily-tab {
+  position: relative; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0 6px; min-height: 44px; min-width: 0; padding: 4px;
+  font: inherit; font-size: 0.8rem; font-weight: 700; color: #c7ccd6; background: var(--surface); border: 1px solid var(--border); border-radius: 11px;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.daily-tab.active { color: var(--gold); border-color: var(--gold); background: rgba(245,197,24,0.1); }
+.daily-tab-ico .ui-ico { width: 18px; height: 18px; vertical-align: -4px; }
+@media (max-width: 359px) { .daily-tab-ico { display: none; } }
+.daily-tab-n { font-size: 0.7rem; font-variant-numeric: tabular-nums; }
+.daily-tab.has-claim::after { content: ''; position: absolute; top: 5px; right: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--gold); }
+.daily-panel[hidden] { display: none; }
+#weekly-missions-list, .quests-done { display: flex; flex-direction: column; gap: 8px; }
+.quests-done { padding: 0 6px 6px; }
+/* Récompenses d'une mission de la semaine : image × quantité, nom dessous */
+.wk-gain { display: inline-flex; flex-direction: column; align-items: center; max-width: 92px; line-height: 1.15; }
+.wk-gain + .wk-gain { margin-left: 8px; }
+.wk-gain-q { font-size: 0.82rem; white-space: nowrap; }
+.wk-gain .wk-gain-q .ui-ico { width: 24px; height: 24px; vertical-align: -6px; margin-right: 2px; object-fit: contain; }
+.wk-pic { display: inline-flex; position: relative; align-items: center; justify-content: center; width: 24px; height: 24px; vertical-align: -7px; margin-right: 3px; font-size: 1.1rem; }
+.wk-pic img { width: 100%; height: 100%; object-fit: contain; }
+.wk-pic-rune::after { content: '🔮'; position: absolute; right: -4px; bottom: -4px; font-size: 0.7rem; }
+.mission-side .wk-gain small, .wk-gain small { font-size: 0.66rem; font-weight: 600; color: #c7ccd6; white-space: normal; text-align: center; overflow-wrap: anywhere; }
+.mission-claim-btn .wk-gain small { color: #111; }
+.mission-line-reward .wk-gain { flex-direction: row; gap: 4px; }
+.mission-line-reward .wk-gain small { display: none; }
+.wk-final { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 10px; border: 1px dashed rgba(250,204,21,0.45); border-radius: 10px; background: var(--surface); font-size: 0.78rem; font-weight: 800; }
+.wk-final-t { flex: 1; min-width: 0; }
+.wk-final .wk-gain { color: var(--gold); }
+.wk-final-done { border-style: solid; border-color: rgba(74,222,128,0.4); }
+.wk-final-ok { color: var(--green); }
+.wk-sub { font-size: 0.78rem; font-weight: 800; color: var(--text); }
+.wk-past > summary::before { content: '🕘'; }
+.wk-note { text-align: center; padding: 14px 10px; font-size: 0.84rem; color: #c7ccd6; }
+.wk-note p { margin: 0 0 10px; }
+.wk-btn { min-height: 44px; padding: 8px 18px; border: 0; border-radius: 11px; background: linear-gradient(135deg, var(--gold), var(--gold-dim)); color: #111; font: inherit; font-weight: 800; cursor: pointer; }
 .daily-history-body { padding-bottom: 10px; }
 .daily-history-list { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow-y: auto; }
 .daily-history-list li {

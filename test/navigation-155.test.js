@@ -48,13 +48,13 @@ test('coffres : rayon 📦 Coffres de la Boutique, mêmes achats, accessible aux
   assert.match(body('openShopChest'), /\/api\/me\/shop\/chest\/open/);
 });
 
-test('objectifs : section repliée dans Quotidien, après les missions, compteur compact', () => {
+test('objectifs : onglet du Quotidien après Jour et Semaine (#217), compteur compact', () => {
   const d = body('renderDaily');
-  const iMissions = d.indexOf('daily-missions-list'), iObj = d.indexOf('daily-objectives');
+  const iMissions = d.indexOf('daily-missions-list'), iObj = d.indexOf('daily-panel-goals');
   assert.ok(iMissions > 0 && iObj > iMissions, 'objectifs sous les missions, section distincte');
-  assert.match(d, /<details class="daily-objectives" id="daily-objectives"\$\{_objectivesOpen \? ' open' : ''\}>/);
+  assert.match(body('_dailyTabs'), /\['day', 'week', 'goals'\]/);
   assert.match(d, /renderQuests\(\);/);
-  assert.match(body('renderQuests'), /count\.textContent = `\$\{done\}\/\$\{Quests\.DEFS\.length\}`/);
+  assert.match(body('_renderDailyTabCounts'), /\/\$\{Quests\.DEFS\.length\}`/);
   assert.match(body('handleQuestsCompleted'), /isViewActive\('daily'\)\) renderQuests\(\)/);
 });
 

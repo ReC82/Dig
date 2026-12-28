@@ -94,23 +94,18 @@ const dismiss = page => page.evaluate(() => {
     await page.click('.nav-btn[data-view="daily"]');
     await pause(600);
     await dismiss(page);
-    const d0 = await page.evaluate(() => {
-      const det = document.getElementById('daily-objectives'), mis = document.getElementById('daily-missions-list');
-      return { exists: !!det, open: det?.open, after: !!(det && mis && (mis.compareDocumentPosition(det) & Node.DOCUMENT_POSITION_FOLLOWING)),
-        count: document.getElementById('daily-obj-count')?.textContent, items: document.querySelectorAll('#quests-list .quest-card').length };
-    });
-    check(d0.exists && !d0.open && d0.after && /^\d+\/\d+$/.test(d0.count || '') && d0.items > 0,
-      `[${id}] Quotidien : Objectifs repliés sous les missions (${d0.count}, ${d0.items} cartes)`);
+    const d0 = await page.evaluate(() => ({ tab: !!document.getElementById('daily-tab-goals'), shown: !document.getElementById('daily-panel-goals')?.hidden,
+      count: document.getElementById('daily-tab-n-goals')?.textContent, items: document.querySelectorAll('#quests-list .quest-card').length }));
+    check(d0.tab && !d0.shown && /^\d+\/\d+$/.test(d0.count || '') && d0.items > 0, `[${id}] Quotidien : onglet Objectifs (#217 : ${d0.count}, ${d0.items} cartes)`);
     if (kind === 'old') check((d0.count || '').startsWith('3/'), `[${id}] ancien joueur : 3 objectifs accomplis comptés`);
-    await page.click('#daily-objectives > summary');
+    await page.click('#daily-tab-goals');
     await pause(300);
-    await page.evaluate(() => document.getElementById('daily-objectives').scrollIntoView());
     await page.screenshot({ path: `${SHOTS}/nav155-${id}-quotidien-objectifs.png`, fullPage: true });
     await page.click('.nav-btn[data-view="dig"]');
     await pause(300);
     await page.click('.nav-btn[data-view="daily"]');
     await pause(400);
-    check(await page.evaluate(() => document.getElementById('daily-objectives').open), `[${id}] Objectifs : état déplié gardé pendant la visite`);
+    check(await page.evaluate(() => !document.getElementById('daily-panel-goals').hidden), `[${id}] Objectifs : onglet gardé pendant la visite`);
 
     // 4. Saison → Compagnies
     await page.click('.nav-btn[data-view="season"]');

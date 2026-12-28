@@ -91,6 +91,8 @@ const relicCatalog = require('./relicCatalog');
 const upgradeCatalog = require('./upgradeCatalog');
 const missionCatalog = require('./missionCatalog');
 const missionsLive = require('./missionsLive');
+const weeklyCatalog = require('./weeklyCatalog');
+const weeklyMissions = require('./weeklyMissions');
 const blockAi      = require('./blockAi');
 const iconStudio   = require('./iconStudio');
 const collectionCatalog = require('./collectionCatalog');
@@ -738,6 +740,9 @@ app.post('/api/me/save', limit.save, (req, res) => {
     // Missions quotidiennes du serveur (#68, étape B) : progression du jour cumulée ; sans effet si le drapeau est OFF
     try { missionsLive.observeSave(req.session.userId, data); }
     catch (err) { console.error('[POST /api/me/save] missions', err.message); }
+    // Missions de la semaine (#217) : mêmes compteurs, période de la saison
+    try { weeklyMissions.observeSave(req.session.userId, data); }
+    catch (err) { console.error('[POST /api/me/save] semaine', err.message); }
     // Recette autoclicker (#25, 08/11) : coffres récupérés seuls pour le seul compte en essai
     let antibotRecipe = false;
     try { antibotRecipe = antibotResponses.recipeActive(req.session.userId, getAdminConfig()); }
@@ -1831,6 +1836,13 @@ app.put('/api/admin/missions/draft/set-bonus', requireAdmin, catalogRoute('PUT /
 app.put('/api/admin/missions/draft/day-boost', requireAdmin, catalogRoute('PUT /api/admin/missions/draft/day-boost',
   req => missionCatalog.setDraftDayBoost(req.body?.dayBoost)));
 
+// Missions de la semaine (#217) : section du même brouillon ; essai sans écriture ; bilan par semaine
+app.put('/api/admin/missions/draft/weekly', requireAdmin, catalogRoute('PUT /api/admin/missions/draft/weekly',
+  req => missionCatalog.setDraftWeekly(req.body?.weekly)));
+app.post('/api/admin/missions/weekly/simulate', requireAdmin, catalogRoute('POST /api/admin/missions/weekly/simulate',
+  req => weeklyCatalog.simulate(req.body?.weekly, { weeks: req.body?.weeks ?? 4 })));
+app.get('/api/admin/missions/weekly/stats', requireAdmin, catalogRoute('GET /api/admin/missions/weekly/stats', () => ({ weeks: weeklyMissions.stats() })));
+
 app.post('/api/admin/missions/draft/proposal', requireAdmin, catalogRoute('POST /api/admin/missions/draft/proposal',
   () => missionCatalog.loadProposalIntoDraft()));
 
@@ -2607,6 +2619,34 @@ app.post('/api/me/missions/claim', limit.chest, requireUser, (req, res) => {
     console.error('[POST /api/me/missions/claim]', err);
     res.status(500).json({ error: 'Erreur serveur.' });
   }
+});
+
+/** GET /api/me/missions/week → { live:false } ou missions de la semaine, semaine précédente encore réclamable, historique (#217). */
+app.get('/api/me/missions/week', requireUser, (req, res) => {
+  try { res.set('Cache-Control', 'no-store'); res.json(weeklyMissions.playerView(req.session.userId)); }
+  catch (err) { console.error('[GET /api/me/missions/week]', err); res.status(500).json({ error: 'Erreur serveur.' }); }
+});
+
+/** POST /api/me/missions/week/claim — Body : { slot, seasonId, controllerId }. Réclamation unique (rejeu = même résultat). */
+app.post('/api/me/missions/week/claim', limit.chest, requireUser, (req, res) => {
+  try {
+    const { slot, seasonId, controllerId } = req.body ?? {};
+    if (controllerId !== undefined && !playSession.isValidControllerId(controllerId)) return res.status(400).json({ error: 'Champ "controllerId" invalide.' });
+    const userId = req.session.userId;
+    let r;
+    try { r = weeklyMissions.claim(userId, { slot, seasonId, mayWrite: () => playSession.mayWrite(userId, controllerId) }); }
+    catch (err) {
+      if (!(err instanceof missionsLive.MissionError)) throw err;
+      if (err.code === 'not_controller') return res.status(409).json(notControllerBody(userId));
+      return res.status(err.status).json({ error: err.message, code: err.code });
+    }
+    if (!r.replayed && r.gemsGained > 0 && gemLedger.getMode() !== 'off') {
+      try { gemLedger.credit(userId, r.gemsGained, `week:${r.seasonId}:${r.slot}`, { reason: 'weekly_mission' }); }
+      catch (err) { if (err.code !== 'no_account') console.error('[POST /api/me/missions/week/claim] gemmes', err.message); }
+    }
+    res.json({ ok: true, replayed: r.replayed, reward: weeklyMissions.describe(r.reward), bonus: weeklyMissions.describe(r.bonus), newCoins: r.coins, newCoinsCents: r.coinsCents,
+      newGems: r.gems, newRelicFragments: r.fragments, revision: r.revision });
+  } catch (err) { console.error('[POST /api/me/missions/week/claim]', err); res.status(500).json({ error: 'Erreur serveur.' }); }
 });
 
 // ── Coffres achetables ────────────────────────────────────────────────────────
@@ -3805,7 +3845,8 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_UPGRADE_DECISIONS !== '0'
 missionCatalog.init();           // missions quotidiennes v1 = 6 missions d'origine ; jeu inchangé, drapeau OFF (#68)
 missionsLive.init();             // missions attribuées par le serveur (#68, étape B) : tables ajoutées, drapeau OFF
 // Décision écrite du propriétaire (#68, 07/12) : catalogue gradué publié + « Tous » dès le prochain reset, une seule fois
-if (process.env.NODE_ENV !== 'test' && process.env.DIG_MISSION_DECISIONS !== '0') missionsLive.applyOwnerDecisions();
+weeklyMissions.init();           // missions de la semaine (#217) : tables ajoutées
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MISSION_DECISIONS !== '0') { missionsLive.applyOwnerDecisions(); weeklyMissions.applyOwnerDecisions(); }
 rewardTables.init();             // tables de récompenses des coffres v1 = tables d'origine (#37)
 blockAi.init();                  // création de blocs assistée par IA : propositions, images, journal d'appels (#37)
 iconStudio.init();               // atelier d'icônes : images, historique, appels, briefs, plafond (#40)
