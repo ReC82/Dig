@@ -93,3 +93,9 @@ Drapeau `creatures:resonance` : absent → **ouvert à tous**, par la décision 
 ## 12. Reste à faire
 
 Rien dans ce ticket.
+
+## 13. Nettoyage
+
+**Nettoyage fin de ticket #215** : 2 élément(s) supprimé(s) (307.6 Mo) · libre 21.47 Go → 21.77 Go · conservés 0 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-215-t0gn7i (4.5 Mo)
+- supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-215 (303.1 Mo)
