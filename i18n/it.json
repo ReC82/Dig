@@ -3747,6 +3747,13 @@
    "by": "claude-opus-5-5 (session #56, 10/11, relu)",
    "at": "2026-11-10T13:18:19.887Z"
   },
+  "events.disc_signal": {
+   "text": "Scoperta!",
+   "src": "ebb19cf26e83",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #120, 28/12)",
+   "at": "2026-12-28T11:32:21.642Z"
+  },
   "events.dup_label": {
    "text": "🔁 Doppioni",
    "src": "ee5e09b140b2",

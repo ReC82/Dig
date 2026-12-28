@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1726/1726 textes. Absents → français. */
+/* Italian (preview) : 1727/1727 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -571,6 +571,7 @@ I18n.registerLocale("it", {
   "disc_peu_commun": "Bel ricordo!",
   "disc_preview": "Anteprima admin: non viene aggiunto nulla al tuo account.",
   "disc_rare": "Scoperta rara!",
+  "disc_signal": "Scoperta!",
   "dup_label": "🔁 Doppioni",
   "dup_note": "I doppioni saranno scambiabili all’apertura degli scambi; il tuo ultimo esemplare resta sempre tuo. Il bonus non si somma per esemplare.",
   "dup_note_open": "Scambia i tuoi doppioni nella scheda 🔄 Scambi; il tuo ultimo esemplare resta sempre tuo. Il bonus non si somma per esemplare.",

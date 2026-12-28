@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-28-decouvertes-apres-rage",
+  "ticket": 120,
+  "kind": "fix",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🔥",
+  "link": "dig",
+  "audience": "registered",
+  "titles": {
+    "fr": "Le problème des fenêtres qui coupaient ta Rage est corrigé",
+    "en": "The issue of pop-ups interrupting your Rage is fixed",
+    "nl": "Het probleem van vensters die je Woede onderbraken is opgelost",
+    "es": "Corregido el problema de las ventanas que cortaban tu Furia"
+  },
+  "summaries": {
+    "fr": "Pendant une Rage, une découverte ou un coffre ne bloque plus le minage : un court message t'avertit et l'objet est à toi tout de suite. Les fenêtres s'ouvrent ensuite une par une, une fois la Rage terminée.",
+    "en": "During a Rage, a find or a chest no longer blocks your digging: a short message tells you and the item is yours right away. The windows then open one by one once the Rage is over.",
+    "nl": "Tijdens een Woede blokkeert een vondst of een kist het graven niet meer: een kort bericht verwittigt je en het voorwerp is meteen van jou. De vensters openen daarna één voor één, zodra de Woede voorbij is.",
+    "es": "Durante una Furia, un hallazgo o un cofre ya no bloquea la excavación: un mensaje breve te avisa y el objeto es tuyo al momento. Las ventanas se abren después una a una, cuando termina la Furia."
+  }
+}

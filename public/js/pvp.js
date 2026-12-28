@@ -166,7 +166,7 @@ const DigPvp = (() => {
   }
 
   // ── Dépendances fournies par main.js ────────────────────────────────────────
-  let deps = { api: null, toast: () => {}, collect: null };
+  let deps = { api: null, toast: () => {}, collect: null, quiet: () => false };
   let account = null;       // { id, username } ou null
   let state = null;         // dernier GET /api/pvp/state
   let enabled = false;      // le serveur ouvre le PvP à ce compte
@@ -285,7 +285,7 @@ const DigPvp = (() => {
     _renderEntry();
     if (_modal && !_modal.hidden && !arena) render();
     if (state.pendingFragments > 0 && !arena) collect();
-    if (!state.introSeen && !introShown && !arena) _showIntro();
+    if (!state.introSeen && !introShown && !arena && !deps.quiet()) _showIntro();   // #120 : pas pendant une Rage (prochaine lecture)
     _schedule();
     return state;
   }
