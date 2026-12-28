@@ -23,7 +23,7 @@ function page({ storage = new Map(), owned = [] } = {}) {
   const dialogs = ['discovery-modal', 'chest-modal', 'find-modal', 'antibot-modal'];
   dialogs.forEach($);
   const doc = { activeElement: null, getElementById: $, createElement: tag => ({ tag }), contains: () => true, hidden: false,
-    querySelectorAll: sel => (sel.startsWith('#antibot-modal') ? [$('antibot-modal')].filter(d => !d.hidden) : dialogs.map($)) };
+    querySelectorAll: sel => (sel.startsWith('#antibot-modal') ? [...[$('antibot-modal')].filter(d => !d.hidden), ...(rage.trial && sel.includes('.rt-modal') ? [{}] : [])] : dialogs.map($)) };
   const rage = { active: false, starting: false, known: true };
   const finds = ['a', 'b', 'c'].map(id => ({ id, seriesId: 's', icon: '🎁', rarity: 'commun' }));
   const D = class extends Date { static now() { return now; } };
@@ -108,6 +108,17 @@ test('fin de Rage sous CAPTCHA, duel ou autre fenêtre : la découverte attend, 
   assert.strictEqual(g.title(), null);
   g.$('find-modal').hidden = true; g.tick(400);
   assert.strictEqual(g.title(), 'a');
+});
+
+test('mine d\'essai des potions ouverte (sa Rage est à part) : la découverte attend sa fermeture', () => {
+  const g = page();
+  g.rage.trial = true; g.find('a'); g.tick(60_000);
+  assert.strictEqual(g.title(), null);
+  g.rage.trial = false; g.tick(400);
+  assert.strictEqual(g.title(), 'a');
+  const wild = fs.readFileSync(path.join(ROOT, 'public/js/wildCave.js'), 'utf8'), trial = fs.readFileSync(path.join(ROOT, 'public/js/rageTest.js'), 'utf8');
+  assert.match(trial, /el\('div', 'rt-modal'\)/); assert.match(wild, /'wc-modal'/);
+  for (const js of [wild, trial]) assert.match(js, /root\.remove\(\)/, 'retirée du DOM : jamais bloquée');
 });
 
 test('F5 pendant la Rage : objet de collection retrouvé une fois, jamais s\'il est déjà vu ou pas possédé', () => {

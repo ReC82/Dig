@@ -1533,6 +1533,8 @@ function discoveryOpen() { return !!_discCur; }
 const DISC_WAIT_MS = 400;
 const RAGE_UNKNOWN_MAX_MS = 8000;   // après un F5, attente maximale de l'état de la Rage (serveur muet : on n'attend plus)
 let _rageUnknownUntil = 0;
+// CAPTCHA ; mine d'essai des potions (sa propre Rage) ; grotte sauvage : retirées du DOM à leur fermeture
+const DISC_BLOCKERS = '#antibot-modal:not([hidden]), .rt-modal, .wc-modal';
 let _discWaitTimer = 0;
 let _discDeferred = false;          // la prochaine fenêtre a attendu : elle s'ouvre seule, sur un écran libre, armée (#163)
 
@@ -1545,7 +1547,7 @@ function _otherDialogOpen(exceptId) {
   return [...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].some(d => d.id !== exceptId && !d.hidden && d.getClientRects().length > 0);
 }
 function _discHeld() {
-  return _rageBusy() || document.querySelectorAll('#antibot-modal:not([hidden])').length > 0
+  return _rageBusy() || document.querySelectorAll(DISC_BLOCKERS).length > 0
     || (typeof DigPvp !== 'undefined' && !!DigPvp.busy) || (_discDeferred && _otherDialogOpen());
 }
 /** Signal bref pendant la Rage : message de la zone d'événements, sans interaction, jamais sur le bloc ni dans l'historique. */
