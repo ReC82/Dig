@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-28-diglings-aller-retour",
+  "ticket": 186,
+  "kind": "fix",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🧭",
+  "link": "creatures",
+  "audience": "registered",
+  "titles": {
+    "fr": "🧭 Ton Digling avance au bon rythme",
+    "en": "🧭 Your Digling walks at the right pace",
+    "nl": "🧭 Je Digling loopt in het juiste tempo",
+    "es": "🧭 Tu Digling avanza al ritmo correcto"
+  },
+  "summaries": {
+    "fr": "Le problème du Digling qui semblait arriver trop tôt pendant une expédition est corrigé. Il atteint le lieu à la moitié du temps, puis revient sans s'arrêter jusqu'à son point de départ. Durées et butins ne changent pas.",
+    "en": "The issue where your Digling seemed to arrive too early during an expedition is fixed. It reaches the place at the halfway point, then walks straight back to where it started. Durations and loot are unchanged.",
+    "nl": "Het probleem waarbij je Digling tijdens een expeditie te vroeg leek aan te komen, is opgelost. Hij bereikt de plek halverwege de tijd en loopt daarna zonder pauze terug naar zijn vertrekpunt. Duur en buit blijven gelijk.",
+    "es": "Se ha corregido el problema del Digling que parecía llegar demasiado pronto durante una expedición. Llega al lugar a la mitad del tiempo y luego vuelve sin parar a su punto de partida. Las duraciones y el botín no cambian."
+  }
+}

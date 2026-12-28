@@ -65,10 +65,10 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
   await page.locator('.dga-demo > summary').click();
   await page.waitForFunction(() => document.querySelectorAll('.dga-demo .dga.is-on').length === 4, null, { timeout: 8000 });
   check('portrait, trajet, repos et marche animés', true);
-  const want = ['depart:marche:droite', 'explore:repos:droite', 'return:marche:gauche'];
+  const want = ['depart:marche:droite', 'explore:marche:droite', 'explore:marche:gauche', 'return:marche:gauche'];
   const seen = new Set();
   for (let i = 0; i < 40 && !want.every(w => seen.has(w)); i++) { seen.add(await page.evaluate(() => { const s = document.querySelector('.dga-demo .crx-scene'); return `${s.className.match(/is-(depart|explore|return)/)?.[1]}:${/walk/.test(s.querySelector('.dga-strip')?.style.backgroundImage) ? 'marche' : 'repos'}:${s.classList.contains('is-flip') ? 'droite' : 'gauche'}`; })); await pause(500); }
-  check('trajet : aller tête à droite, repos, retour tête à gauche', want.every(w => seen.has(w)), [...seen].join(' '));
+  check('trajet : aller tête à droite, demi-tour à mi-parcours, retour tête à gauche', want.every(w => seen.has(w)), [...seen].join(' '));
   check('démonstration : aucun appel aux Diglings ni écriture', gets.length === 0 && !writes.some(w => /creature|explore|village|monument/.test(w)), [...gets, ...writes].join(' | '));
   check('rien de possédé', db.prepare('SELECT (SELECT COUNT(*) FROM creatures WHERE owner_id = ?) + (SELECT COUNT(*) FROM creature_eggs WHERE owner_id = ?) n').get(uid, uid).n === 0);
 
@@ -113,7 +113,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
   await page.locator('.crx-live .crx-scene').screenshot({ path: `${SHOTS}/anim185-aller.png` });
   const shift = f => page.evaluate(k => { const n = document.querySelector('.crx-live'), len = Date.parse(n.dataset.end) - Date.parse(n.dataset.start); n.dataset.start = new Date(Date.now() - len * k).toISOString(); n.dataset.end = new Date(Date.now() + len * (1 - k)).toISOString(); }, f);
   await shift(0.5); await pause(1500); st = await scene();
-  check('exploration : repos', st.phase === 'explore' && !st.walk, JSON.stringify(st));
+  check('exploration : marche toujours, demi-tour fait', st.phase === 'explore' && st.walk && !st.flip, JSON.stringify(st));
   await shift(0.95); await pause(1800); st = await scene();
   check('retour : marche, tête vers la gauche', st.phase === 'return' && st.walk && !st.flip, JSON.stringify(st));
   await freeze('.crx-live .dga-strip', 410);

@@ -106,12 +106,12 @@ const admin = (method, url, body) => fetch(BASE + url, { method, headers: { 'Con
   check('départ : scène illustrée, créature animée, retour dans ~30 min, stamina 70', /En chemin/.test(st.state) && /is-depart/.test(st.sc) && st.bg && st.walker && /Retour dans (29|30) min/.test(st.left) && /70 \/ 100/.test(st.sta), JSON.stringify(st));
   await shots('depart');
   const shift = ms => { db.exec('DROP TRIGGER IF EXISTS trg_creature_expl_frozen'); db.prepare("UPDATE creature_explorations SET started_ms = started_ms - ?, ends_ms = ends_ms - ? WHERE status = 'away'").run(ms, ms); };
-  shift(12 * 60_000);
+  shift(15 * 60_000);
   await openCreatures(); await page.waitForSelector('.crx-live'); await pause(1300);
   st = await page.evaluate(() => ({ state: document.querySelector('.crx-state').textContent, sc: document.querySelector('.crx-scene').className }));
   check('exploration : « Explore Lisière des bois »', /Explore Lisière des bois/.test(st.state) && /is-explore/.test(st.sc), JSON.stringify(st));
   await shots('explore');
-  shift(16 * 60_000);
+  shift(13 * 60_000);
   await openCreatures(); await page.waitForSelector('.crx-live'); await pause(1300);
   st = await page.evaluate(() => ({ state: document.querySelector('.crx-state').textContent, sc: document.querySelector('.crx-scene').className }));
   check('retour : « Sur le retour… »', /retour/.test(st.state) && /is-return/.test(st.sc), JSON.stringify(st));

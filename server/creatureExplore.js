@@ -41,10 +41,10 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const ZONE_RE = /^[a-z][a-z0-9_]{1,31}$/;
 const LANGS = ['fr', 'en', 'nl', 'es'];
 const N = (fr, en, nl, es) => ({ fr, en, nl, es });
-// Phases visibles (fraction du trajet écoulée) : départ 0–10 %, exploration 10–90 %, retour 90–100 %, puis « rentrée ».
-// Étapes AFFICHÉES du trajet (#186) : un tiers aller, un tiers sur place, un tiers retour — aucune incidence sur la durée,
-// le butin ou la stamina. Envoyées au client (`trip`) pour que la scène et l'étiquette suivent les mêmes bornes.
-const PHASE_DEPART = 1 / 3, PHASE_RETURN = 2 / 3;
+// ÉTIQUETTES du trajet (#186) : « en chemin », « explore » autour de la mi-parcours (45–55 %), « sur le retour », puis
+// « rentrée ». Aucune incidence sur la durée, le butin ou la stamina, ni sur la place du Digling : la scène montre un
+// aller-retour continu, demi-tour à 50 % du temps. Envoyées au client (`trip`) pour partager les mêmes bornes.
+const PHASE_DEPART = 0.45, PHASE_RETURN = 0.55;
 
 class ExploreError extends Error {
   constructor(status, message, code, extra = null) { super(message); this.status = status; this.code = code; this.extra = extra; }
