@@ -1,0 +1,274 @@
+{
+ "ticket": 223,
+ "authorization": "Ticket #223 (demande du propriétaire du 28/12/2026) + politique #154 : API images dans les crédits disponibles, une image par appel, au plus 2 essais par cible",
+ "pipeline": "tools/icons/generate.js --materials art/festive-blocks/blocks.json (gabarit objet), contrôles tools/icons/process.js, WebP 256",
+ "assets": {
+  "festif_bonhomme_neige": {
+   "target": "block:festif_bonhomme_neige",
+   "sha": "38d4ffa1a162e629",
+   "file": "festif_bonhomme_neige-38d4ffa1a162e629.webp",
+   "replaces": [
+    null
+   ],
+   "meta": {
+    "kind": "block",
+    "prompt": "A single cheerful chubby snowman, premium stylized 3D low-poly game collectible item icon. Two stacked round snow balls, a large body and a smaller head, compact and squat so it fills a square; short orange carrot nose, two black coal eyes, three coal buttons, a small black top hat, a thick red knitted scarf and two very short twig arms close to the body. Packed snow with soft facets. Bright cool white and pale blue snow, warm red scarf, orange nose, charcoal hat. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "brief": {
+     "subject": "A single cheerful chubby snowman",
+     "details": "Two stacked round snow balls, a large body and a smaller head, compact and squat so it fills a square; short orange carrot nose, two black coal eyes, three coal buttons, a small black top hat, a thick red knitted scarf and two very short twig arms close to the body. Packed snow with soft facets.",
+     "palette": "Bright cool white and pale blue snow, warm red scarf, orange nose, charcoal hat.",
+     "custom": true
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A single cheerful chubby snowman, premium stylized 3D low-poly game collectible item icon. Two stacked round snow balls, a large body and a smaller head, compact and squat so it fills a square; short orange carrot nose, two black coal eyes, three coal buttons, a small black top hat, a thick red knitted scarf and two very short twig arms close to the body. Packed snow with soft facets. Bright cool white and pale blue snow, warm red scarf, orange nose, charcoal hat. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 30124,
+    "checks": {
+     "margins": {
+      "left": 0.20703125,
+      "top": 0.1201171875,
+      "right": 0.2060546875,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       146,
+       123,
+       127
+      ],
+      "highlightRatio": 0.441,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.92,
+       "bloc pierre (#374151)": 2.62,
+       "page (#111827)": 4.51
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.586,
+      "partialRatio": 0.4138
+     }
+    },
+    "masterSha256": "497491ec68091be958172925533677d4502ece96090484ba903abd4db51278b2",
+    "rawSha256": "ff3b3cd601c886e0b7d4ed6d609f26d58337e523688b971a37d50457fb018d84"
+   }
+  },
+  "festif_boule_neige": {
+   "target": "block:festif_boule_neige",
+   "sha": "f0de73807dfc71ee",
+   "file": "festif_boule_neige-f0de73807dfc71ee.webp",
+   "replaces": [
+    null,
+    "03892c480176c3d5"
+   ],
+   "meta": {
+    "kind": "block",
+    "prompt": "A single perfectly round hand-packed snowball, premium stylized 3D low-poly game collectible item icon. Clearly spherical ball of soft fluffy powder snow, not a rock: rounded powdery surface with small loose snow clumps stuck on it, a few crumbs of snow around its lower edge, two or three tiny sparkling ice crystals; no hard angular facets, no stone edges. Bright pure white with soft pale sky-blue shadows. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "brief": {
+     "subject": "A single perfectly round hand-packed snowball",
+     "details": "Clearly spherical ball of soft fluffy powder snow, not a rock: rounded powdery surface with small loose snow clumps stuck on it, a few crumbs of snow around its lower edge, two or three tiny sparkling ice crystals; no hard angular facets, no stone edges.",
+     "palette": "Bright pure white with soft pale sky-blue shadows.",
+     "custom": true
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A single perfectly round hand-packed snowball, premium stylized 3D low-poly game collectible item icon. Clearly spherical ball of soft fluffy powder snow, not a rock: rounded powdery surface with small loose snow clumps stuck on it, a few crumbs of snow around its lower edge, two or three tiny sparkling ice crystals; no hard angular facets, no stone edges. Bright pure white with soft pale sky-blue shadows. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0821,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 30928,
+    "checks": {
+     "margins": {
+      "left": 0.12109375,
+      "top": 0.1201171875,
+      "right": 0.1201171875,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       184,
+       193,
+       209
+      ],
+      "highlightRatio": 0.882,
+      "contrast": {
+       "bloc pierre (#4b5563)": 4.15,
+       "bloc pierre (#374151)": 5.66,
+       "page (#111827)": 9.75
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.547,
+      "partialRatio": 0.4526
+     }
+    },
+    "masterSha256": "2b7d29f4fc9cb6bf7443c55bd1e7f503dced44037a7c4321a3ca1bef83ec1df0",
+    "rawSha256": "cf8f5857ad9408ebdbf06775016c60da2c8bdcd13436733148fdad60dcd75b29"
+   }
+  },
+  "festif_pain_epices": {
+   "target": "block:festif_pain_epices",
+   "sha": "8bf10daaaa67258a",
+   "file": "festif_pain_epices-8bf10daaaa67258a.webp",
+   "replaces": [
+    null
+   ],
+   "meta": {
+    "kind": "block",
+    "prompt": "A single gingerbread man cookie, premium stylized 3D low-poly game collectible item icon. Classic thick gingerbread man biscuit seen almost from the front: round head, two stubby arms and two stubby legs, wide and chunky; white royal icing outline along the edges, a simple smiling icing face, three round candy buttons. Baked spiced biscuit texture. Warm golden brown biscuit, creamy white icing, red and green candy buttons. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "brief": {
+     "subject": "A single gingerbread man cookie",
+     "details": "Classic thick gingerbread man biscuit seen almost from the front: round head, two stubby arms and two stubby legs, wide and chunky; white royal icing outline along the edges, a simple smiling icing face, three round candy buttons. Baked spiced biscuit texture.",
+     "palette": "Warm golden brown biscuit, creamy white icing, red and green candy buttons.",
+     "custom": true
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A single gingerbread man cookie, premium stylized 3D low-poly game collectible item icon. Classic thick gingerbread man biscuit seen almost from the front: round head, two stubby arms and two stubby legs, wide and chunky; white royal icing outline along the edges, a simple smiling icing face, three round candy buttons. Baked spiced biscuit texture. Warm golden brown biscuit, creamy white icing, red and green candy buttons. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0821,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 29529,
+    "checks": {
+     "margins": {
+      "left": 0.1962890625,
+      "top": 0.1201171875,
+      "right": 0.1962890625,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       175,
+       120,
+       74
+      ],
+      "highlightRatio": 0.449,
+      "contrast": {
+       "bloc pierre (#4b5563)": 2.01,
+       "bloc pierre (#374151)": 2.75,
+       "page (#111827)": 4.73
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.601,
+      "partialRatio": 0.3988
+     }
+    },
+    "masterSha256": "016ef55b8853049454b3760636351bd3b0ffae66f32591230e6376e6c491acba",
+    "rawSha256": "fdd6f048163f32539c3a4d4ca77ff72992eae1d9a1f4ecbbc27c78818f6b298d"
+   }
+  }
+ },
+ "calls": [
+  {
+   "target": "block:festif_bonhomme_neige",
+   "sha": "38d4ffa1a162e629",
+   "at": "2026-12-28T20:49:27.995Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 30124,
+   "usage": {
+    "input_tokens": 1370,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 346
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3126
+   }
+  },
+  {
+   "target": "block:festif_boule_neige",
+   "sha": "f0de73807dfc71ee",
+   "at": "2026-12-28T20:50:37.788Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0821,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 30928,
+   "usage": {
+    "input_tokens": 1352,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 328
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3108
+   }
+  },
+  {
+   "target": "block:festif_pain_epices",
+   "sha": "8bf10daaaa67258a",
+   "at": "2026-12-28T20:50:01.518Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0821,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 29529,
+   "usage": {
+    "input_tokens": 1356,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 332
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3112
+   }
+  }
+ ]
+}

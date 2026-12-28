@@ -41,7 +41,17 @@ Légende : ✅ IA en jeu · 🟡 proposition IA existante non appliquée · ⬜ 
 | Bombes (pétard, bombe de roche) | ⬜ | ⬜ **refusées par OpenAI** (`moderation_blocked`, 0 USD) | arrêt : pas de reformulation pour contourner le filtre ; charges à minerai et à gemmes non demandées. Emoji conservé ; seule voie : image fournie par le propriétaire |
 
 **À retenir** : pour un BLOC, « Appliquer » dans l'atelier n'écrit que le brouillon ; il faut ensuite publier le catalogue de blocs.
-Images existantes mais jamais choisies, donc laissées en emoji : `festif_bonhomme_neige`, `festif_pain_epices` (rendu « caillou »).
+
+### Six blocs festifs : couverts par #223 (28/12/2026), ne pas refaire
+
+| Bloc | Image en jeu | Remarque |
+|---|---|---|
+| `festif_bonhomme_neige`, `festif_pain_epices` | ✅ #223 | emoji avant ; propositions « caillou » du 17/12 écartées |
+| `festif_boule_neige` | ✅ #223 | remplace l'image du 17/12, qui se lisait comme une pierre |
+| `festif_paquet_cadeau`, `festif_bonnet_noel`, `festif_bouchon_champagne` | ✅ atelier 17/12 | images IA appropriées, gardées |
+
+Sources et provenance : `art/festive-blocks/`. Un bloc dont la forme n'est PAS une pierre se génère avec `"template": "object"`
+(`tools/icons/generate.js --materials`) : le gabarit des blocs ne change que la matière de la pierre de référence.
 
 ### Cibles ajoutées par d'autres tickets
 
@@ -67,7 +77,7 @@ Réutilisation possible avant tout appel : `coffres` ← coffre simple (`chest:s
 |---|---|---|
 | Coffres de la boutique (`chest:`) | ✅ simple, rare, antique | — |
 | Missions du jour (`mission:`) | ✅ 6 emblèmes publiés | — |
-| Blocs / minerais (bibliothèque v1, #22) | ✅ tous les blocs ordinaires, 4 festifs sur 6 | bonhomme de neige et pain d'épices |
+| Blocs / minerais (bibliothèque v1, #22) | ✅ tous les blocs ordinaires, 6 festifs sur 6 (#223) | — |
 | Potions Rage (#166) | ✅ 3 potions + emblème | — |
 | Atelier d'alchimie + catalyseurs (#169) | ✅ bâtiment `alchemy-1` + 3 catalyseurs (`public/assets/alchemy/`) | — |
 | Butins naturels d'expédition (#170) | ✅ 8 ressources + 2 graines (`public/assets/creatures/resources/v1/`), destination `rives_lac` | — |

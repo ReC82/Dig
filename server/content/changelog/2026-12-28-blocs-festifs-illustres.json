@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-28-blocs-festifs-illustres",
+  "ticket": 223,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "⛄",
+  "link": "dig",
+  "audience": "all",
+  "titles": {
+    "fr": "Les six blocs festifs ont leur illustration",
+    "en": "All six festive blocks now have their own artwork",
+    "nl": "Alle zes feestblokken hebben nu hun eigen tekening",
+    "es": "Los seis bloques festivos ya tienen su ilustración"
+  },
+  "summaries": {
+    "fr": "Le bonhomme de neige et le pain d'épices ont maintenant leur propre dessin, et la boule de neige ressemble enfin à de la neige. Seule l'image change : leur récompense et leurs chances d'apparaître restent les mêmes.",
+    "en": "The snowman and the gingerbread now have their own drawing, and the snowball finally looks like snow. Only the picture changes: their reward and their chances of showing up stay the same.",
+    "nl": "De sneeuwpop en de peperkoek hebben nu hun eigen tekening, en de sneeuwbal lijkt eindelijk op sneeuw. Alleen het plaatje verandert: hun beloning en hun kans om te verschijnen blijven gelijk.",
+    "es": "El muñeco de nieve y el pan de jengibre tienen ahora su propio dibujo, y la bola de nieve por fin parece nieve. Solo cambia la imagen: su recompensa y sus probabilidades de aparecer siguen igual."
+  }
+}

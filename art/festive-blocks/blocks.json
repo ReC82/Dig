@@ -1,0 +1,30 @@
+{
+  "version": "v1",
+  "note": "Blocs festifs minables (#223). Même format que tools/icons/materials.json ; template « object » : la forme réelle de l'objet est gardée (le gabarit des blocs « only the material changes » les transformait en cailloux). node tools/icons/generate.js <id> --materials art/festive-blocks/blocks.json",
+  "materials": {
+    "festif_bonhomme_neige": {
+      "block": "festif_bonhomme_neige",
+      "legacyIcon": "⛄",
+      "template": "object",
+      "subject": "A single cheerful chubby snowman",
+      "details": "Two stacked round snow balls, a large body and a smaller head, compact and squat so it fills a square; short orange carrot nose, two black coal eyes, three coal buttons, a small black top hat, a thick red knitted scarf and two very short twig arms close to the body. Packed snow with soft facets.",
+      "palette": "Bright cool white and pale blue snow, warm red scarf, orange nose, charcoal hat."
+    },
+    "festif_pain_epices": {
+      "block": "festif_pain_epices",
+      "legacyIcon": "🍪",
+      "template": "object",
+      "subject": "A single gingerbread man cookie",
+      "details": "Classic thick gingerbread man biscuit seen almost from the front: round head, two stubby arms and two stubby legs, wide and chunky; white royal icing outline along the edges, a simple smiling icing face, three round candy buttons. Baked spiced biscuit texture.",
+      "palette": "Warm golden brown biscuit, creamy white icing, red and green candy buttons."
+    },
+    "festif_boule_neige": {
+      "block": "festif_boule_neige",
+      "legacyIcon": "❄️",
+      "template": "object",
+      "subject": "A single perfectly round hand-packed snowball",
+      "details": "Clearly spherical ball of soft fluffy powder snow, not a rock: rounded powdery surface with small loose snow clumps stuck on it, a few crumbs of snow around its lower edge, two or three tiny sparkling ice crystals; no hard angular facets, no stone edges.",
+      "palette": "Bright pure white with soft pale sky-blue shadows."
+    }
+  }
+}
