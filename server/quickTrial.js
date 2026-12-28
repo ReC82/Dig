@@ -8,6 +8,7 @@
  */
 const db       = require('./db');
 const previews = require('./previews');
+const Grid     = require('../public/js/villageGrid');
 const { VillageError } = require('./village');
 
 const REQ_RE = /^[A-Za-z0-9_-]{8,64}$/;
@@ -15,6 +16,34 @@ const MAX_REQS = 20;
 /** Un jour réel = 2 minutes ; jamais moins de 3 s (l'étape reste visible) ni plus de 30 s (l'essai reste court même si un barème change). */
 const SPEED = 720;
 const trialMs = sec => Math.min(30_000, Math.max(3_000, Math.round(sec * 1000 / SPEED)));
+
+// ── Gestes communs sur l'état d'un essai ({ stock: { coins, gems, fragments, materials }, job }) ──
+const stale = () => new VillageError(409, 'Étape déjà faite : vue actualisée.', 'stale');
+/** Paie avec le stock d'essai, même contrôle des coûts que le village. */
+function pay(s, recipe) {
+  const cost = { coins: 0, gems: 0, fragments: 0, materials: {}, ...recipe }, cmp = Grid.compare(cost, s.stock);
+  if (!cmp.ok) throw new VillageError(409, 'Ressources insuffisantes.', 'missing');
+  for (const k of ['coins', 'gems', 'fragments']) s.stock[k] -= cost[k];
+  for (const [k, q] of Object.entries(cost.materials)) s.stock.materials[k] -= q;
+}
+const add = (s, loot) => { for (const [k, q] of Object.entries(loot)) s.stock.materials[k] = (s.stock.materials[k] ?? 0) + q; };
+/** Stock de départ : exactement ces recettes. */
+function kit(...recipes) {
+  const stock = { coins: 0, gems: 0, fragments: 0, materials: {} };
+  for (const r of recipes) { for (const k of ['coins', 'gems', 'fragments']) stock[k] += r[k] ?? 0; add({ stock }, r.materials ?? {}); }
+  return stock;
+}
+/** Une attente à la fois : `sec` = durée réelle ; `extra` = ce qui est figé au lancement. */
+function begin(s, kind, sec, now, extra = {}) { s.job = { kind, startedAt: now, endsAt: now + trialMs(sec), ...extra }; }
+const free = s => { if (s.job) throw new VillageError(409, 'Un travail est déjà en cours.', 'busy'); };
+/** Fin volontaire d'une attente : ce travail précis, et seulement à l'échéance. Rend le travail conclu. */
+function finish(s, kind, now) {
+  if (s.job?.kind !== kind) throw stale();
+  if (now < s.job.endsAt) throw new VillageError(409, 'Pas encore terminé.', 'wait');
+  const j = s.job; s.job = null; return j;
+}
+/** Coût et durée d'une étape pour l'écran. */
+const stepView = (recipe, sec) => ({ recipe: { coins: 0, gems: 0, fragments: 0, materials: {}, ...recipe }, durationSec: sec, trialMs: trialMs(sec) });
 
 /** @param {{ key: string, fresh: () => object, settle?: (state: object, now: number) => void, actions: Object<string, (state: object, now: number, body: object) => object|void> }} def */
 function create({ key, fresh, settle = () => {}, actions }) {
@@ -85,4 +114,4 @@ function register(app, base, trial, view, { read, write }) {
   for (const k of trial.kinds) route('post', `${base}/${k}`, write, (uid, b) => ({ ok: true, ...trial.run(k, uid, b), trial: view(uid) }));
 }
 
-module.exports = { create, register, trialMs, SPEED };
+module.exports = { create, register, trialMs, SPEED, pay, add, kit, begin, free, finish, stale, stepView };

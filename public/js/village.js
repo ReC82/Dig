@@ -857,6 +857,7 @@ const DigVillage = (() => {
     if (_foundry() && !_confirm) box.appendChild(_foundryBtn('vil-btn-wide', 'try_it'));   // #203 : essai possible sans village
     if (_power() && !_confirm) box.appendChild(_powerBtn());   // #180
     if (_yield() && !_confirm) box.appendChild(_yieldBtn('vil-btn-wide'));   // #204
+    if (!_confirm) { const q = _quickAll(); if (q) box.appendChild(q); }   // #219
     _root.appendChild(box);
     const mid = _midBubbles(); if (mid.length && !_confirm) { const d = el('div', 'vil-dock-acq'); d.append(...mid); _root.appendChild(_decorate(d)); if (typeof DigDiscover !== 'undefined') DigDiscover.render(); }
   }
@@ -1055,6 +1056,7 @@ const DigVillage = (() => {
     go.disabled = why.length > 0; go.setAttribute('aria-describedby', st.id);
     foot.append(st, go); box.appendChild(foot);
     if (c.kind === 'foundry' && _foundry()) box.appendChild(_foundryBtn('vil-btn-wide', 'try_it'));   // #203 : essai accéléré
+    if (_quickOn(QUICK_OF[c.kind])) box.appendChild(_quickBtn(QUICK_OF[c.kind]));   // #219
     return box;
   }
   /** Bâtiment posé à améliorer : niveau actuel → suivant et état ; la fiche du bâtiment garde coût, durée et confirmation. */
@@ -1077,6 +1079,17 @@ const DigVillage = (() => {
   // #180 : essai rapide du +1 dégât, null = fermé
   const _power = () => (typeof DigForgePower !== 'undefined' && _data && _data.forgePower) || null;
   const _powerBtn = (k = 'try_out') => btn(DigForgePower.tr(k, { n: num(_power().gain) }), 'vil-btn vil-btn-wide vil-power-go', () => DigForgePower.open());
+  // #219 : essais rapides de la sacoche, du camp et des cultures ; rien si l'essai est fermé
+  const QUICK_OF = { leather: 'satchel', training: 'camp', well: 'crops' };
+  const _quickOn = k => !!k && typeof DigActivityTrials !== 'undefined' && !!_data && (_data.quickTrials || []).includes(k);
+  const _quickBtn = (k, cls = 'vil-btn-wide') => { const b = btn(DigActivityTrials.tr(`try_${k}`), `vil-btn ${cls} vil-quick-go`, () => DigActivityTrials.open(k)); b.dataset.trial = k; return b; };
+  function _quickAll() {   // sans village : une ligne repliée
+    const on = ['satchel', 'camp', 'crops'].filter(_quickOn);
+    if (!on.length) return null;
+    const d = el('details', 'vil-alch-help vil-quick-all'); d.appendChild(el('summary', null, DigActivityTrials.tr('more')));
+    for (const k of on) d.appendChild(_quickBtn(k));
+    return d;
+  }
   const _yield = () => (typeof DigYield !== 'undefined' && _data && _data.forgeYield) || null;
   const _yieldBtn = (cls, material) => btn(DigYield.tr(_yield().started ? 'resume' : 'try'), `vil-btn ${cls} vil-yield-go`, () => DigYield.open(async () => { if (_opened && await _load()) render(); }, material));
   function _foundryCard() {
@@ -1574,6 +1587,7 @@ const DigVillage = (() => {
     if (!C.plots.length && free.length) _sheet.appendChild(el('p', 'vil-p', tr('cr_none')));
     if (free.length) _sheet.appendChild(btn(`${tr('cr_plant')} · ${tr('cr_free', { n: num(free.length) })}`, 'vil-btn vil-btn-primary vil-btn-wide', () => { _sel = { kind: 'parcel', px: free[0].px, py: free[0].py }; _msg = null; render(); }));
     else _sheet.appendChild(el('p', 'vil-muted', tr('cr_full')));
+    if (_quickOn('crops')) _sheet.appendChild(_quickBtn('crops'));   // #219
     _sheet.appendChild(_crHelp());
   }
   // ── Puits (#172) : un seul seau, descendu puis remonté à la main ; le serveur décide, l'état vient de VillageGrid.wellState ──
@@ -2592,6 +2606,7 @@ const DigVillage = (() => {
       scr.appendChild(foot); scr.scrollTop = keepScroll; return;
     }
     if (b.kind === 'foundry' && _foundry()) foot.appendChild(_foundryBtn('', 'try_it'));   // #203
+    if (_quickOn(QUICK_OF[b.kind])) foot.appendChild(_quickBtn(QUICK_OF[b.kind], ''));   // #219
     foot.appendChild(btn(tr('scr_move'), 'vil-btn', () => { _closeScreen(false); _startMove(b); }));
     scr.appendChild(foot);
     let d = b.builtAt;

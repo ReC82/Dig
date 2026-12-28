@@ -1,0 +1,162 @@
+'use strict';
+/**
+ * activityTrials.js — essais rapides des activités à longue attente (#219, demande du propriétaire du 28/12/2026) : chacun se joue en moins
+ * d'une minute, sur un état isolé (quickTrial.js), avec les règles et barèmes du vrai jeu relus à chaque appel. Aucune table, aucun débit ni
+ * gain réels ; la seule différence est la durée (quickTrial.trialMs). Un drapeau par essai, TEST pour tous, jamais réel.
+ *   - `satchel_trial` (#213) : fabriquer la sacoche, la mettre, partir en expédition, revenir avec le bois en plus.
+ *   - `camp_trial` (#214) : construire le camp, une séance, le niveau qui apporte du bois, puis une expédition qui le montre.
+ *   - `crops_trial` (#171/#172) : planter, tirer un seau du puits, arroser, récolter.
+ * Moteurs partagés : creatureExplore.trialTrip (tirage d'une sortie), leather.sourceOf, training.preview / sourceOf, crops.yieldOf / watered,
+ * villageGrid.cropState / wellState. Digling prêté : Mousselin, jamais une créature du joueur.
+ */
+const crypto    = require('crypto');
+const Quick     = require('./quickTrial');
+const village   = require('./village');
+const leather   = require('./leather');
+const training  = require('./training');
+const crops     = require('./crops');
+const forage    = require('./creatureForage');
+const explore   = require('./creatureExplore');
+const creatures = require('./creatures');
+const Grid      = require('../public/js/villageGrid');
+
+const { stale, pay, add, kit, begin, free, finish, stepView } = Quick;
+const SPECIES = 'mousselin';
+const must = ok => { if (!ok) throw stale(); };
+const base = (trial, userId, s) => ({ mode: trial.mode(userId), now: trial.now(), stock: s.stock, job: s.job && { kind: s.job.kind, startedAt: s.job.startedAt, endsAt: s.job.endsAt } });   // butin tiré : montré au retour seulement
+
+/** Noms et images des objets qui ne sont pas des blocs (les blocs : catalogue du navigateur). */
+function itemsOf(...ids) {
+  const own = { [explore.WOOD.id]: { ...explore.WOOD, names: { fr: 'Bois', en: 'Wood', nl: 'Hout', es: 'Madera' } }, [crops.WATER]: crops.WATER_ITEM, ...Object.fromEntries(leather.ITEMS.map(i => [i.id, i])) };
+  const out = {};
+  for (const id of ids.flat()) { const r = own[id] ?? forage.resource(id); if (r) out[id] = { names: r.names, image: r.image, icon: r.icon }; }
+  return out;
+}
+const digling = () => { const sp = creatures.speciesView(SPECIES, false); return { names: sp.names, image: sp.image, icon: sp.icon }; };
+
+// ── Expédition commune : tirée au départ par le vrai moteur, montrée au retour ──
+const tripSec = () => explore.settings().normal.durationMinutes * 60;
+function leave(s, now, sources, extra = {}) {
+  const t = explore.trialTrip(SPECIES, sources, n => crypto.randomInt(n));
+  begin(s, 'trip', t.durationSec, now, { loot: t.loot, bonus: sources[0]?.flat ?? {}, ...extra });
+}
+function comeBack(s, now) {
+  const j = finish(s, 'trip', now);
+  add(s, j.loot); s.trip = { loot: j.loot, bonus: j.bonus };
+  return j;
+}
+
+// ── Sacoche (#213) ──
+const SATCHEL = leather.ITEMS[0].id;
+const recipe = () => leather.settings().recipes[SATCHEL];
+const satchel = Quick.create({
+  key: 'satchel_trial',
+  fresh: () => ({ stock: kit(recipe()), job: null, owned: false, worn: false, trip: null }),
+  actions: {
+    craft(s, now) { free(s); must(!s.owned && !s.worn); const r = recipe(); pay(s, { materials: r.materials }); begin(s, 'craft', r.minutes * 60, now); },
+    collect(s, now) { finish(s, 'craft', now); s.owned = true; },
+    equip(s) { free(s); must(s.owned && !s.worn); s.worn = true; },
+    depart(s, now) { free(s); must(s.worn && !s.trip); leave(s, now, leather.sourceOf(SATCHEL, 0)); },
+    claim(s, now) { comeBack(s, now); },
+  },
+});
+function satchelView(userId) {
+  const s = satchel.read(userId), r = recipe();
+  return { ...base(satchel, userId, s), step: s.job ? s.job.kind : s.trip ? 'done' : s.worn ? 'worn' : s.owned ? 'owned' : 'start',
+    item: SATCHEL, bonus: r.bonus, owned: s.owned, worn: s.worn, trip: s.trip, digling: digling(),
+    steps: { start: stepView({ materials: r.materials }, r.minutes * 60), worn: stepView({}, tripSec()) },
+    items: itemsOf(SATCHEL, Object.keys(r.materials), Object.keys(s.trip?.loot ?? {})) };
+}
+
+// ── Camp d'entraînement (#214) ──
+const site = () => village.catalog().find(c => c.id === training.TYPE)?.recipe ?? { materials: {} };
+/** Première séance ouverte au panel, et Digling prêté juste avant le premier niveau qui rapporte du bois : une séance suffit à le voir. */
+function plan() {
+  const cfg = training.settings(), id = (training.PROGRAMS.find(p => cfg.programs[p.id].enabled) ?? training.PROGRAMS[0]).id, program = cfg.programs[id];
+  const target = training.progress({ level: 1, xp: 0 }, cfg).nextBonus?.level ?? 2, xp = Math.max(0, training.xpFor(target, cfg.curve) - program.xp);
+  return { cfg, program, pet: { level: training.levelAt(xp, cfg.curve), xp } };
+}
+const gain = (pet, xp) => { const { gain: n, after } = training.preview(pet, xp); return { xp: n, from: pet.level, level: after.level, pet: { level: after.level, xp: after.xp } }; };
+const camp = Quick.create({
+  key: 'camp_trial',
+  fresh: () => { const p = plan(); return { stock: kit(site(), { coins: p.program.coins }), job: null, built: false, pet: p.pet, up: null, trip: null }; },
+  // Comme en vrai : le chantier se termine seul, la séance et l'expédition se récupèrent à la main
+  settle: (s, now) => { if (s.job?.kind === 'site' && now >= s.job.endsAt) { s.built = true; s.job = null; } },
+  actions: {
+    build(s, now) { free(s); must(!s.built); pay(s, site()); begin(s, 'site', training.buildSec(), now); },
+    train(s, now) { free(s); must(s.built && !s.up); const { program } = plan(); pay(s, { coins: program.coins }); begin(s, 'train', program.minutes * 60, now, { xp: program.xp }); },
+    collect(s, now) { const g = gain(s.pet, finish(s, 'train', now).xp); s.pet = g.pet; s.up = { xp: g.xp, from: g.from, level: g.level }; },
+    depart(s, now) { free(s); must(s.up && !s.trip); leave(s, now, training.sourceOf(s.pet), { xp: gain(s.pet, training.settings().xp.expedition).xp }); },
+    claim(s, now) { const j = comeBack(s, now); s.pet = gain(s.pet, j.xp).pet; s.trip.xp = j.xp; },
+  },
+});
+function campView(userId) {
+  const s = camp.read(userId), { cfg, program } = plan(), r = site();
+  return { ...base(camp, userId, s), step: s.job ? s.job.kind : s.trip ? 'done' : s.up ? 'up' : s.built ? 'built' : 'start',
+    built: s.built, digling: { ...digling(), progress: training.progress(s.pet, cfg) }, up: s.up, trip: s.trip, sessionXp: program.xp,
+    steps: { start: stepView(r, training.buildSec()), built: stepView({ coins: program.coins }, program.minutes * 60), up: stepView({}, tripSec()) },
+    items: itemsOf(explore.WOOD.id, Object.keys(r.materials), Object.keys(s.trip?.loot ?? {})) };
+}
+
+// ── Puits et cultures (#171/#172) ──
+const plantOf = id => crops.PLANTS.find(p => p.id === id);
+const field = Quick.create({
+  key: 'crops_trial',
+  fresh: () => {
+    const cfg = crops.settings(), p = crops.PLANTS.find(x => cfg.plants[x.id].enabled) ?? crops.PLANTS[0];
+    return { stock: kit({ materials: { [p.seed]: 1, [crops.WATER]: 0 } }), job: null, plant: p.id, crop: null, bucket: null, got: 0 };
+  },
+  actions: {
+    plant(s, now) {
+      must(!s.crop && !s.got);
+      const c = crops.settings().plants[s.plant];
+      pay(s, { materials: { [plantOf(s.plant).seed]: 1 } });
+      s.crop = { durationMs: Quick.trialMs(c.minutes * 60), waterNeeded: c.water, waterGiven: 0, grownMs: 0, sinceMs: now, qty: crops.yieldOf(c) };
+    },
+    lower(s, now) { must(thirsty(s, now) && !s.bucket && !water(s)); const w = crops.settings().well; s.bucket = { qty: w.qty, startedMs: now, readyMs: now + Quick.trialMs(w.minutes * 60) }; },
+    raise(s, now) {
+      must(s.bucket);
+      if (Grid.wellState(s.bucket, now).state !== 'ready') throw new village.VillageError(409, 'Le seau se remplit encore.', 'wait');
+      add(s, { [crops.WATER]: s.bucket.qty }); s.bucket = null;
+    },
+    water(s, now) { must(thirsty(s, now)); pay(s, { materials: { [crops.WATER]: 1 } }); Object.assign(s.crop, crops.watered(s.crop, now)); },
+    harvest(s, now) {
+      must(s.crop);
+      if (Grid.cropState(s.crop, now).state !== 'ripe') throw new village.VillageError(409, 'Ce n\'est pas encore mûr.', 'wait');
+      s.got = s.crop.qty; add(s, { [forage.resource(plantOf(s.plant).seed).seed.harvest]: s.got }); s.crop = null;
+    },
+  },
+});
+const water = s => s.stock.materials[crops.WATER] ?? 0;
+/** La pousse attend de l'eau : semée ou en pause, jamais pendant qu'elle avance. */
+const thirsty = (s, now) => !!s.crop && ['sown', 'thirsty'].includes(Grid.cropState(s.crop, now).state);
+function cropsView(userId) {
+  const s = field.read(userId), now = field.now(), p = plantOf(s.plant), cfg = crops.settings(), c = cfg.plants[s.plant], harvest = forage.resource(p.seed).seed.harvest;
+  const st = s.crop && Grid.cropState(s.crop, now), w = Grid.wellState(s.bucket, now);
+  let step = 'start', job = null;
+  if (s.got) step = 'done';
+  else if (st?.state === 'ripe') step = 'ripe';
+  else if (st?.state === 'growing') { step = 'grow'; job = { kind: 'grow', startedAt: now - st.grownMs, endsAt: now + st.nextMs }; }
+  else if (st) { step = water(s) ? 'water' : w.state === 'empty' ? 'well' : w.state === 'ready' ? 'bucket' : 'fill'; if (step === 'fill') job = { kind: 'fill', startedAt: s.bucket.startedMs, endsAt: s.bucket.readyMs }; }
+  return { ...base(field, userId, s), job, step, plant: p.id, seed: p.seed, harvest, water: crops.WATER, qty: s.got, stage: st?.stage ?? null,
+    waterGiven: s.crop?.waterGiven ?? 0, waterNeeded: s.crop?.waterNeeded ?? c.water,
+    steps: { start: stepView({ materials: { [p.seed]: 1 } }, 0), well: stepView({}, cfg.well.minutes * 60), water: stepView({ materials: { [crops.WATER]: 1 } }, c.minutes * 60) },
+    items: itemsOf(p.seed, harvest, crops.WATER) };
+}
+
+// ── Accès, ouverture, routes ──
+const TRIALS = { satchel: { trial: satchel, view: satchelView }, camp: { trial: camp, view: campView }, crops: { trial: field, view: cropsView } };
+/** Essais ouverts à ce compte, pour les entrées du village ; null = aucun. */
+function summary(userId) {
+  const on = Object.keys(TRIALS).filter(k => TRIALS[k].trial.allowed(userId));
+  return on.length ? on : null;
+}
+const NOTE = 'Demande écrite du propriétaire du 28/12/2026 (#219, issuecomment-8153144589 et description) : essais courts isolés des activités à longue attente, ouverts à tous les inscrits en TEST gratuit';
+const openingOf = k => ({ id: `issue219-${k}-free-test-2026-12-28`, note: NOTE });
+const applyTrialOpenings = () => Object.entries(TRIALS).map(([k, t]) => t.trial.applyOpening(openingOf(k))).filter(Boolean);
+function register(app, { limit }) {
+  for (const [k, t] of Object.entries(TRIALS)) Quick.register(app, `/api/quick-trial/${k}`, t.trial, t.view, { read: limit.profile, write: limit.yieldTest });
+}
+const _setNow = fn => { for (const t of Object.values(TRIALS)) t.trial._setNow(fn); };
+
+module.exports = { TRIALS, SPECIES, openingOf, summary, applyTrialOpenings, register, _setNow };

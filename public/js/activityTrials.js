@@ -1,0 +1,96 @@
+/**
+ * activityTrials.js — essais rapides de la sacoche (#213), du camp d'entraînement (#214) et des cultures (#171/#172), en moins d'une minute (#219).
+ * Une scène (Digling prêté ou parcelle) et une seule action à la fois ; tout l'état vient du serveur (/api/quick-trial/<essai>), sur un stock
+ * d'essai. Fenêtre, réseau, compte à rebours : quickTrial.js. Styles : forge-yield.css (.fyd-*).
+ */
+const DigActivityTrials = (() => {
+  'use strict';
+  const Q = typeof DigQuickTrial !== 'undefined' ? DigQuickTrial : require('./quickTrial');
+  const TXT = {
+    fr: { more: 'Essais rapides (1 min)', satchel: 'Sacoche : essai rapide', camp: 'Camp : essai rapide', crops: 'Cultures : essai rapide', try_satchel: 'Essayer la sacoche (1 min)', try_camp: 'Essayer le camp (1 min)', try_crops: 'Essayer les cultures (1 min)',
+      lent: '{name}, Digling prêté', lvl: 'Niveau {l}', xp: '{a} / {b} XP', worn: 'Sacoche mise', bare: 'Sans sacoche', water: 'Eau {a} / {b}', empty: 'Parcelle libre', sown: 'Graine semée', growing: 'En pleine pousse', ripe: 'Mûr !',
+      s_craft: '1. La sacoche', s_equip: '2. Le Digling', s_trip: '3. L\'expédition', s_site: '1. Le chantier', s_train: '2. La séance', s_seed: '1. La graine', s_well: '2. Le puits', s_water: '3. L\'arrosage', s_ripe: '4. La récolte',
+      craft: 'Fabriquer', crafting: 'Fabrication : {t}', take: 'Récupérer la sacoche', equip: 'Mettre la sacoche', go: 'Partir en expédition', away: 'En expédition : {t}', loot: 'Récupérer le butin', build: 'Construire le camp', building: 'Chantier : {t}', train: 'Entraîner (+{n} XP)', training: 'Entraînement : {t}', gain: 'Récupérer +{n} XP', up: 'Niveau {l} atteint !',
+      plant: 'Planter', lower: 'Descendre le seau', filling: 'Le seau se remplit : {t}', raise: 'Remonter le seau', pour: 'Arroser', grow: 'Pousse : {t}', harvest: 'Récolter', got: '+{n} {item} !', by_satchel: 'Dont +{n} {item} grâce à la sacoche', by_level: 'Dont +{n} {item} grâce au niveau {l}' },
+    en: { more: 'Quick trials (1 min)', satchel: 'Satchel: quick trial', camp: 'Camp: quick trial', crops: 'Crops: quick trial', try_satchel: 'Try the satchel (1 min)', try_camp: 'Try the camp (1 min)', try_crops: 'Try the crops (1 min)',
+      lent: '{name}, Digling on loan', lvl: 'Level {l}', xp: '{a} / {b} XP', worn: 'Satchel on', bare: 'No satchel', water: 'Water {a} / {b}', empty: 'Free plot', sown: 'Seed planted', growing: 'Growing', ripe: 'Ripe!',
+      s_craft: '1. The satchel', s_equip: '2. The Digling', s_trip: '3. The expedition', s_site: '1. The building site', s_train: '2. The session', s_seed: '1. The seed', s_well: '2. The well', s_water: '3. Watering', s_ripe: '4. The harvest',
+      craft: 'Craft', crafting: 'Crafting: {t}', take: 'Collect the satchel', equip: 'Put on the satchel', go: 'Go on an expedition', away: 'On expedition: {t}', loot: 'Collect the loot', build: 'Build the camp', building: 'Building: {t}', train: 'Train (+{n} XP)', training: 'Training: {t}', gain: 'Collect +{n} XP', up: 'Level {l} reached!',
+      plant: 'Plant', lower: 'Lower the bucket', filling: 'The bucket is filling: {t}', raise: 'Raise the bucket', pour: 'Water', grow: 'Growing: {t}', harvest: 'Harvest', got: '+{n} {item}!', by_satchel: 'Including +{n} {item} from the satchel', by_level: 'Including +{n} {item} from level {l}' },
+    nl: { more: 'Snel uitproberen (1 min)', satchel: 'Tas: snel uitproberen', camp: 'Kamp: snel uitproberen', crops: 'Gewassen: snel uitproberen', try_satchel: 'Probeer de tas (1 min)', try_camp: 'Probeer het kamp (1 min)', try_crops: 'Probeer de gewassen (1 min)',
+      lent: '{name}, geleende Digling', lvl: 'Niveau {l}', xp: '{a} / {b} XP', worn: 'Tas om', bare: 'Zonder tas', water: 'Water {a} / {b}', empty: 'Vrij perceel', sown: 'Zaad geplant', growing: 'Aan het groeien', ripe: 'Rijp!',
+      s_craft: '1. De tas', s_equip: '2. De Digling', s_trip: '3. De expeditie', s_site: '1. De bouw', s_train: '2. De sessie', s_seed: '1. Het zaad', s_well: '2. De waterput', s_water: '3. Water geven', s_ripe: '4. De oogst',
+      craft: 'Maken', crafting: 'Wordt gemaakt: {t}', take: 'Tas ophalen', equip: 'Tas omdoen', go: 'Op expeditie gaan', away: 'Op expeditie: {t}', loot: 'Buit ophalen', build: 'Kamp bouwen', building: 'In aanbouw: {t}', train: 'Trainen (+{n} XP)', training: 'Training: {t}', gain: '+{n} XP ophalen', up: 'Niveau {l} bereikt!',
+      plant: 'Planten', lower: 'Emmer laten zakken', filling: 'De emmer vult zich: {t}', raise: 'Emmer ophalen', pour: 'Water geven', grow: 'Groei: {t}', harvest: 'Oogsten', got: '+{n} {item}!', by_satchel: 'Waarvan +{n} {item} dankzij de tas', by_level: 'Waarvan +{n} {item} dankzij niveau {l}' },
+    es: { more: 'Pruebas rápidas (1 min)', satchel: 'Zurrón: prueba rápida', camp: 'Campo: prueba rápida', crops: 'Cultivos: prueba rápida', try_satchel: 'Probar el zurrón (1 min)', try_camp: 'Probar el campo (1 min)', try_crops: 'Probar los cultivos (1 min)',
+      lent: '{name}, Digling prestado', lvl: 'Nivel {l}', xp: '{a} / {b} XP', worn: 'Zurrón puesto', bare: 'Sin zurrón', water: 'Agua {a} / {b}', empty: 'Parcela libre', sown: 'Semilla plantada', growing: 'Creciendo', ripe: '¡Maduro!',
+      s_craft: '1. El zurrón', s_equip: '2. El Digling', s_trip: '3. La expedición', s_site: '1. La obra', s_train: '2. La sesión', s_seed: '1. La semilla', s_well: '2. El pozo', s_water: '3. El riego', s_ripe: '4. La cosecha',
+      craft: 'Fabricar', crafting: 'Fabricando: {t}', take: 'Recoger el zurrón', equip: 'Poner el zurrón', go: 'Salir de expedición', away: 'De expedición: {t}', loot: 'Recoger el botín', build: 'Construir el campo', building: 'En obras: {t}', train: 'Entrenar (+{n} XP)', training: 'Entrenando: {t}', gain: 'Recoger +{n} XP', up: '¡Nivel {l} alcanzado!',
+      plant: 'Plantar', lower: 'Bajar el cubo', filling: 'El cubo se llena: {t}', raise: 'Subir el cubo', pour: 'Regar', grow: 'Crecimiento: {t}', harvest: 'Cosechar', got: '¡+{n} {item}!', by_satchel: 'Incluye +{n} {item} gracias al zurrón', by_level: 'Incluye +{n} {item} gracias al nivel {l}' },
+  };
+  const tr = Q.translator(TXT);
+  let moved = false;   // l'étape vient de changer : animation jouée une fois
+
+  /** Image et deux lignes d'état ; `over` = petit objet posé dessus. */
+  function scene(ui, src, lines, over) {
+    const { el } = ui, row = el('div', 'fyd-mine'), pic = el('div', `fyd-pic${moved ? ' is-new' : ''}`), im = el('img'), info = el('div', 'fyd-info');
+    im.alt = ''; im.src = src; pic.appendChild(im);
+    if (over) { const o = ui.icon(over); o.classList.add('fyd-over'); pic.appendChild(o); }
+    for (const [cls, t] of lines) info.appendChild(typeof t === 'string' ? el('p', cls, t) : t);
+    row.append(pic, info); ui.body.appendChild(row);
+  }
+  /** Carte d'étape : titre, coût, durées, puis UN bouton ou l'attente. `s` = { title, label, act, wait, view } */
+  function step(ui, s) {
+    const { el, btn } = ui, d = ui.data, card = el('section', 'fyd-card'); ui.body.appendChild(card);
+    card.appendChild(el('b', null, tr(s.title)));
+    if (d.job && ui.left() > 0) { card.appendChild(ui.progress(t => tr(s.wait, { t }))); return; }
+    const v = s.view && d.steps[s.view];
+    if (v && (v.recipe.coins || v.recipe.gems || v.recipe.fragments || Object.keys(v.recipe.materials).length)) card.appendChild(ui.cost(v.recipe));
+    if (v && v.durationSec) card.appendChild(el('p', 'fyd-note', `⏱ ${ui.tr('times', { real: ui.dur(v.durationSec * 1000), here: ui.dur(v.trialMs) })}`));
+    card.appendChild(btn('btn btn-primary wc-go', s.label, () => ui.act(s.act), 'main'));
+  }
+  function done(ui, title, loot, why) {
+    const { el, btn } = ui, card = el('section', 'fyd-card'), p = el('p', 'fyd-done', title); p.setAttribute('role', 'status'); card.appendChild(p);
+    if (loot) { const list = el('ul', 'fyd-cost fyd-loot'); for (const [k, q] of Object.entries(loot)) { const li = el('li'); li.append(ui.icon(k), el('span', null, ui.name(k)), el('b', null, `+${ui.num(q)}`)); list.appendChild(li); } card.appendChild(list); }
+    for (const w of why || []) card.appendChild(el('p', 'fyd-got', w));
+    card.appendChild(btn('btn btn-secondary fyd-wide', ui.tr('reset'), () => ui.act('reset'), 'main')); ui.body.appendChild(card);
+  }
+  const petLine = ui => ['fyd-note', tr('lent', { name: ui.pick(ui.data.digling.names) })];
+  const trip = (ui, view) => step(ui, { title: 's_trip', wait: 'away', view: ui.data.job ? null : view, ...(ui.data.job ? { label: tr('loot'), act: 'claim' } : { label: tr('go'), act: 'depart' }) });
+  const bonusOf = (ui, k, v = {}) => Object.entries(ui.data.trip.bonus).map(([item, n]) => tr(k, { n: ui.num(n), item: ui.name(item).toLowerCase(), ...v }));
+
+  const DRAW = {
+    satchel(ui) {
+      const d = ui.data;
+      scene(ui, d.digling.image, [petLine(ui), ['fyd-per', tr(d.worn ? 'worn' : 'bare')]], d.worn ? d.item : null);
+      if (d.step === 'done') { done(ui, tr('got', { n: ui.num(d.trip.loot.bois || 0), item: ui.name('bois').toLowerCase() }), d.trip.loot, bonusOf(ui, 'by_satchel')); return; }
+      if (d.step === 'start') step(ui, { title: 's_craft', label: tr('craft'), act: 'craft', view: 'start' });
+      else if (d.step === 'craft') step(ui, { title: 's_craft', wait: 'crafting', label: tr('take'), act: 'collect' });
+      else if (d.step === 'owned') step(ui, { title: 's_equip', label: tr('equip'), act: 'equip' });
+      else trip(ui, 'worn');
+    },
+    camp(ui) {
+      const d = ui.data, p = d.digling.progress, bar = ui.el('span', 'fyd-bar'), fill = ui.el('span'); fill.style.width = `${p.max ? 100 : p.into / p.need * 100}%`; bar.appendChild(fill);
+      scene(ui, d.built ? d.digling.image : VillageAssets.buildingUrl('training-1', 256), [petLine(ui), [`fyd-per${moved && d.step === 'up' ? ' fx-gain' : ''}`, tr('lvl', { l: p.level })], ['', bar], ['fyd-note', p.max ? '' : tr('xp', { a: ui.num(p.into), b: ui.num(p.need) })]]);
+      if (d.step === 'done') { done(ui, tr('got', { n: ui.num(d.trip.loot.bois || 0), item: ui.name('bois').toLowerCase() }), d.trip.loot, [...bonusOf(ui, 'by_level', { l: d.up.level }), ...(d.trip.xp ? [`+${ui.num(d.trip.xp)} XP`] : [])]); return; }
+      if (d.step === 'start' || d.step === 'site') step(ui, { title: 's_site', wait: 'building', label: tr('build'), act: 'build', view: 'start' });
+      else if (d.step === 'built') step(ui, { title: 's_train', label: tr('train', { n: ui.num(d.sessionXp) }), act: 'train', view: 'built' });
+      else if (d.step === 'train') step(ui, { title: 's_train', wait: 'training', label: tr('gain', { n: ui.num(d.sessionXp) }), act: 'collect' });
+      else {
+        if (d.step === 'up' && d.up.level > d.up.from) { const n = ui.el('p', 'fyd-done', tr('up', { l: d.up.level })); n.setAttribute('role', 'status'); ui.body.appendChild(n); }
+        trip(ui, 'up');
+      }
+    },
+    crops(ui) {
+      const d = ui.data, ripe = d.step === 'ripe', art = d.step === 'fill' || d.step === 'well' ? 'well-bucket-empty' : d.step === 'bucket' ? 'well-bucket-full' : d.step === 'start' || d.step === 'done' ? null : d.stage === 'sown' ? 'crop-sown' : `crop-${d.plant}-${d.stage}`;
+      scene(ui, art ? VillageAssets.buildingUrl(art, 256) : (d.items[d.step === 'done' ? d.harvest : d.seed] || {}).image, [['fyd-per', tr(d.step === 'start' || d.step === 'done' ? 'empty' : ripe ? 'ripe' : d.step === 'grow' ? 'growing' : 'sown')], ['fyd-note', d.step === 'done' ? '' : tr('water', { a: d.waterGiven, b: d.waterNeeded })]]);
+      if (d.step === 'done') { done(ui, tr('got', { n: ui.num(d.qty), item: ui.name(d.harvest).toLowerCase() })); return; }
+      step(ui, { start: { title: 's_seed', label: tr('plant'), act: 'plant', view: 'start' }, well: { title: 's_well', label: tr('lower'), act: 'lower', view: 'well' }, fill: { title: 's_well', wait: 'filling' }, bucket: { title: 's_well', label: tr('raise'), act: 'raise' },
+        water: { title: 's_water', label: tr('pour'), act: 'water', view: 'water' }, grow: { title: 's_ripe', wait: 'grow' }, ripe: { title: 's_ripe', label: tr('harvest'), act: 'harvest' } }[d.step]);
+    },
+  };
+  const KINDS = Object.keys(DRAW), WIN = {};
+  for (const k of KINDS) WIN[k] = Q.create({ id: `trial-${k}-modal`, api: `/api/quick-trial/${k}`, title: () => tr(k), taken: (d, was) => { moved = !!was && was.step !== d.step; }, draw: ui => { DRAW[k](ui); moved = false; } });
+  return { open: k => WIN[k].open(), isOpen: () => KINDS.some(k => WIN[k].isOpen()), close: () => { for (const k of KINDS) WIN[k].close(); }, tr, KINDS, _test: { TXT } };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = DigActivityTrials;

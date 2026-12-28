@@ -1,0 +1,171 @@
+/**
+ * #219 — essais rapides de la sacoche, du camp et des cultures : barèmes et moteurs du vrai jeu, cycle < 1 min, base entière inchangée,
+ * échéances et refus serveur, double envoi, ouverture unique ; mêmes effets que les vraies fonctions (sacoche, niveau, pousse).
+ */
+'use strict';
+const test   = require('node:test');
+const assert = require('node:assert');
+const crypto = require('crypto');
+const fs     = require('fs');
+const path   = require('path');
+const { makeTmpDir } = require('./helpers/tmp-dir');
+process.env.DB_FILE = path.join(makeTmpDir('dig-activity-219-'), 'unit.sqlite');
+
+const db        = require('../server/db');
+const previews  = require('../server/previews');
+const monuments = require('../server/monuments');
+const village   = require('../server/village');
+const creatures = require('../server/creatures');
+const explore   = require('../server/creatureExplore');
+const leather   = require('../server/leather');
+const training  = require('../server/training');
+const crops     = require('../server/crops');
+const T         = require('../server/activityTrials');
+const audit     = require('../scripts/beta-flags-audit');
+const UI        = require('../public/js/activityTrials');
+const PUB = path.join(__dirname, '..', 'public');
+const c = () => db.getDb(), rid = () => crypto.randomBytes(8).toString('hex');
+const err = (fn, code) => assert.throws(fn, e => e.code === code, code);
+const view = (k, u) => T.TRIALS[k].view(u), run = (k, a, u, requestId = rid()) => T.TRIALS[k].trial.run(a, u, { requestId });
+const FLAGS = ['satchel_trial', 'camp_trial', 'crops_trial'], KINDS = Object.keys(T.TRIALS);
+let clock = Date.parse('2026-12-28T17:00:00Z'), lody, other, novice;
+
+function newUser(name, full) {
+  const id = Number(c().prepare('INSERT INTO users (username, password_hash) VALUES (?, ?)').run(name, 'x').lastInsertRowid);
+  db.upsertUserSave(id, JSON.stringify({ coins: 1e6, coinsCents: 1e8, coinSub: 0, walletV: 2, gems: 5, relicFragments: 9, stats: {} }));
+  if (!full) return id;
+  c().prepare("INSERT INTO village_plots (scope, user_id, rev) VALUES ('real', ?, 1)").run(id);
+  [[3, 3], [4, 3], [3, 4]].forEach(([x, y], i) => c().prepare("INSERT INTO village_parcels (scope, user_id, px, py, ordinal) VALUES ('real', ?, ?, ?, ?)").run(id, x, y, i));
+  for (const [t, x, y, w] of [['maison', 12, 12, 4], [leather.TYPE, 16, 12, 2], [training.TYPE, 18, 12, 2], ['puits', 16, 14, 1]]) c().prepare("INSERT INTO village_buildings (scope, user_id, type, x, y, w, h, built_at) VALUES ('real', ?, ?, ?, ?, ?, ?, '2026-01-01 00:00:00')").run(id, t, x, y, w, w);
+  for (const [k, q] of [['bois', 9], ['roseau', 3], ['graine_ble', 2], ['seau_eau', 1]]) monuments.adjustStock('real', id, k, q, { kind: 'admin', ref: 'seed' });
+  return id;
+}
+const digling = u => { const id = crypto.randomUUID(); c().prepare(`INSERT INTO creatures (uuid, scope, synthetic, egg_uuid, edition_id, species_id, serial, owner_id, original_owner_id, sex, rarity, variant, birth_stats, skills, stamina, stamina_max, test)
+  VALUES (?, 'real', 0, ?, 'parrains', 'mousselin', 1, ?, ?, 'm', 'commun', 'normal', '{}', '{"active":[],"passive":[]}', 100, 100, 0)`).run(id, crypto.randomUUID(), u, u); return id; };
+/** Empreinte de toute la base ; seules les lignes d'état de ces essais sont exclues. */
+function fingerprint() {
+  const out = {};
+  for (const { name } of c().prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all()) {
+    const where = name === 'preview_sandbox_state' ? ` WHERE feature_key NOT IN (${FLAGS.map(f => `'${f}'`)})` : '';
+    out[name] = crypto.createHash('sha256').update(JSON.stringify(c().prepare(`SELECT * FROM "${name}"${where}`).all())).digest('hex');
+  }
+  return out;
+}
+/** Attend la fin réelle de l'étape : refusée 1 ms avant, acceptée à l'échéance. */
+function until(k, u, action) {
+  const at = view(k, u).job.endsAt;
+  clock = at - 1; if (action) err(() => run(k, action, u), 'wait');
+  clock = at; if (action) run(k, action, u);
+}
+const CYCLE = {
+  satchel(u) { run('satchel', 'craft', u); until('satchel', u, 'collect'); run('satchel', 'equip', u); run('satchel', 'depart', u); until('satchel', u, 'claim'); },
+  camp(u) { run('camp', 'build', u); until('camp', u); run('camp', 'train', u); until('camp', u, 'collect'); run('camp', 'depart', u); until('camp', u, 'claim'); },
+  crops(u) { run('crops', 'plant', u); run('crops', 'lower', u); until('crops', u, 'raise'); run('crops', 'water', u); until('crops', u, 'harvest'); },
+};
+
+test.before(() => {
+  db.initDb(); require('../server/blockCatalog').init(); require('../server/badges').init(); previews.init(); monuments.init(); require('../server/gemLedger').init(); village.init(); leather.init(); training.init(); creatures.init(); explore.init(); crops.init();
+  c().exec('CREATE TABLE IF NOT EXISTS admin_config_decisions (id TEXT PRIMARY KEY, config_key TEXT, old_value TEXT, new_value TEXT, outcome TEXT)');
+  for (const k of ['inventory', 'village', 'creatures', 'leather', 'training', 'crops']) previews.updateSettings(k, { mode: 'public', go: 'GO', note: 'test 219' });
+  creatures.applyOwnerDecisions(creatures.OWNER_DECISIONS.filter(d => d.kind === 'diets170'));
+  explore.updateSettings({ normal: { enabled: true }, go: 'GO', note: 'test 219' });
+  const d = JSON.parse(c().prepare('SELECT data FROM creature_explore_settings').get().data);
+  d.forage.public.enabled = true; d.forage.public.openedAt = '2026-12-26T14:40:31.667Z'; c().prepare('UPDATE creature_explore_settings SET data = ?').run(JSON.stringify(d));
+  const r = explore.applyOwnerDecisions(explore.OWNER_DECISIONS.filter(x => x.kind === 'harvest205')); assert.ok(r.length === 1 && !r[0].error, 'expéditions de 30 min, comme en production');
+  T._setNow(() => clock);
+  lody = newUser('lody', true); other = newUser('standard', true); novice = newUser('novice', false);
+});
+test.after(() => T._setNow(null));
+
+test('ouverture : fermé, puis TEST pour tous une seule fois ; OFF du panel respecté ; jamais réel ; invité refusé', () => {
+  for (const k of KINDS) err(() => view(k, lody), 'preview_off');
+  assert.strictEqual(village.playerView(lody).quickTrials, null);
+  assert.deepStrictEqual(T.applyTrialOpenings().map(r => Object.values(r.done)[0]), ['test', 'test', 'test']); assert.deepStrictEqual(T.applyTrialOpenings(), []);
+  for (const u of [lody, other, novice]) assert.deepStrictEqual(village.playerView(u).quickTrials, KINDS);
+  previews.updateSettings('camp_trial', { mode: 'off' });
+  assert.deepStrictEqual(T.applyTrialOpenings(), []); assert.deepStrictEqual(village.playerView(other).quickTrials, ['satchel', 'crops']); err(() => run('camp', 'build', other), 'preview_off');
+  previews.updateSettings('camp_trial', { mode: 'test', note: 'test 219' });
+  for (const f of FLAGS) {
+    err(() => previews.updateSettings(f, { mode: 'public', go: 'GO', note: 'essai' }), 'public_locked');
+    assert.strictEqual(audit.inventory(c()).find(x => x.id === `preview:${f}`).status, 'EN LIGNE — TEST GRATUIT (tous)');
+  }
+  for (const k of KINDS) for (const guest of [0, null, undefined]) err(() => view(k, guest), 'preview_off');
+});
+
+test('cycles complets : moins d\'une minute chacun, stock d\'essai exact, base entière identique (lody, standard, sans village)', () => {
+  const before = fingerprint();
+  for (const u of [lody, other, novice]) for (const k of KINDS) {
+    const at = clock; assert.strictEqual(view(k, u).step, 'start'); assert.strictEqual(view(k, u).mode, 'test');
+    CYCLE[k](u); const v = view(k, u);
+    assert.strictEqual(v.step, 'done', k); assert.ok(clock - at < 60_000, `${k} : ${clock - at} ms`); assert.strictEqual(v.job, null);
+    assert.deepStrictEqual([v.stock.coins, v.stock.gems, v.stock.fragments], [0, 0, 0], `${k} : dotation exacte`);
+  }
+  assert.deepStrictEqual(fingerprint(), before);
+});
+
+test('sacoche : vraie recette, même bonus et même tirage qu\'une vraie expédition', () => {
+  run('satchel', 'reset', other); let v = view('satchel', other); const r = leather.settings().recipes.sacoche_recolte;
+  assert.deepStrictEqual([v.steps.start.recipe.materials, v.steps.start.durationSec, v.steps.worn.durationSec], [r.materials, r.minutes * 60, 1800]);
+  err(() => run('satchel', 'equip', other), 'stale'); err(() => run('satchel', 'depart', other), 'stale'); CYCLE.satchel(other); v = view('satchel', other);
+  assert.deepStrictEqual(v.trip.bonus, r.bonus); assert.ok(v.trip.loot.bois >= 2 + r.bonus.bois);
+  assert.deepStrictEqual(leather.sourceOf('sacoche_recolte', 0)[0].flat, r.bonus);
+  // Même graine : l'essai et le vrai départ tirent exactement le même butin, au premier lieu ouvert
+  const cu = digling(other), rand = () => 0, zone = explore.trialTrip('mousselin', [], rand).zone.id;
+  explore.depart(other, { creatureUuid: cu, zoneId: zone, requestId: rid() }, { rand });
+  const real = JSON.parse(c().prepare('SELECT loot FROM creature_explorations WHERE creature_uuid = ?').get(cu).loot);
+  assert.deepStrictEqual(explore.trialTrip('mousselin', [], rand).loot, real);
+  assert.deepStrictEqual(explore.trialTrip('mousselin', leather.sourceOf('sacoche_recolte', 0), rand).loot, { ...real, bois: real.bois + r.bonus.bois });
+});
+
+test('camp : coûts et séance du panel, niveau atteint par le vrai calcul, bois du niveau au retour', () => {
+  run('camp', 'reset', other); let v = view('camp', other); const s = training.settings();
+  assert.deepStrictEqual(v.steps.start.recipe, village.catalog().find(x => x.id === training.TYPE).recipe); assert.deepStrictEqual([v.steps.built.recipe.coins, v.steps.built.durationSec], [s.programs.court.coins, 3600]);
+  assert.deepStrictEqual([v.digling.progress.level, v.digling.progress.xp, v.digling.progress.bonus], [3, 80, {}]);
+  err(() => run('camp', 'train', other), 'stale'); CYCLE.camp(other); v = view('camp', other);
+  assert.deepStrictEqual(v.up, { xp: 10, from: 3, level: 4 }); assert.deepStrictEqual([v.digling.progress.level, v.digling.progress.xp, v.trip.xp], [4, 95, 5]);
+  assert.deepStrictEqual(v.trip.bonus, { bois: 1 }); assert.deepStrictEqual(training.sourceOf({ level: 4, xp: 90 })[0].flat, v.trip.bonus);
+  // Réglage du panel : l'essai suit
+  training.updateSettings({ harvest: { everyLevels: 1 }, programs: { court: { coins: 777, minutes: 1440 } } }); run('camp', 'reset', novice); v = view('camp', novice);
+  assert.deepStrictEqual([v.stock.coins, v.digling.progress.level, v.steps.built.trialMs], [5777, 1, 30_000]); CYCLE.camp(novice); assert.strictEqual(view('camp', novice).up.level, 2);
+});
+
+test('cultures : une graine, un seau, pousse à l\'arrêt sans eau, récolte unique dans la fourchette ; trois seaux si le panel les demande', () => {
+  run('crops', 'reset', other); err(() => run('crops', 'lower', other), 'stale'); err(() => run('crops', 'harvest', other), 'stale');
+  run('crops', 'plant', other); clock += 600_000; assert.deepStrictEqual([view('crops', other).step, view('crops', other).stage], ['well', 'sown'], 'sans eau, rien ne pousse');
+  err(() => run('crops', 'water', other), 'missing'); err(() => run('crops', 'raise', other), 'stale'); err(() => run('crops', 'plant', other), 'stale');
+  run('crops', 'lower', other); assert.strictEqual(view('crops', other).step, 'fill'); err(() => run('crops', 'lower', other), 'stale'); until('crops', other, 'raise');
+  assert.deepStrictEqual([view('crops', other).step, view('crops', other).stock.materials.seau_eau], ['water', 1]); run('crops', 'water', other); assert.strictEqual(view('crops', other).stock.materials.seau_eau, 0);
+  const w = view('crops', other); assert.deepStrictEqual([w.step, w.job.endsAt - clock, w.steps.water.durationSec], ['grow', 20_000, 4 * 3600]); until('crops', other, 'harvest');
+  const v = view('crops', other); assert.ok(v.qty >= 3 && v.qty <= 5); assert.strictEqual(v.stock.materials.ble, v.qty); err(() => run('crops', 'harvest', other), 'stale');
+  crops.updateSettings({ plants: { ble: { water: 3 } } }); run('crops', 'reset', novice); run('crops', 'plant', novice);
+  for (let i = 0; i < 3; i++) { run('crops', 'lower', novice); until('crops', novice, 'raise'); run('crops', 'water', novice); clock = view('crops', novice).job.endsAt; }
+  assert.strictEqual(view('crops', novice).step, 'ripe');
+});
+
+test('vrais travaux en cours : ni avancés, ni conclus, ni dupliqués par les essais', () => {
+  leather.start(lody, { item: 'sacoche_recolte', requestId: rid() }); training.start(lody, { creatureUuid: digling(lody), program: 'long', requestId: rid() });
+  crops.plant(lody, { px: 3, py: 4, plant: 'ble', requestId: rid() });
+  const before = fingerprint(); for (const k of KINDS) { run(k, 'reset', lody); }
+  CYCLE.satchel(lody); CYCLE.camp(lody); assert.deepStrictEqual(fingerprint(), before);
+});
+
+test('double envoi : un seul effet ; le butin tiré n\'est pas dévoilé avant le retour ; un vieux renvoi ne rejoue rien', () => {
+  run('satchel', 'reset', other); const k = rid(); run('satchel', 'craft', other, k); const job = view('satchel', other).job;
+  assert.strictEqual(run('satchel', 'craft', other, k).duplicate, true); assert.deepStrictEqual(view('satchel', other).job, job); err(() => run('satchel', 'collect', other, k), 'request_reused');
+  until('satchel', other, 'collect'); run('satchel', 'equip', other); run('satchel', 'depart', other); assert.deepStrictEqual(Object.keys(view('satchel', other).job), ['kind', 'startedAt', 'endsAt']);
+  run('satchel', 'reset', other); assert.strictEqual(run('satchel', 'craft', other, k).duplicate, true); assert.strictEqual(view('satchel', other).step, 'start');
+});
+
+test('écran : quatre langues complètes, images présentes, module chargé, entrées du village', () => {
+  const X = UI._test.TXT, keys = Object.keys(X.fr).sort(), marks = s => (s.match(/\{\w+\}/g) || []).sort();
+  for (const l of ['en', 'nl', 'es']) { assert.deepStrictEqual(Object.keys(X[l]).sort(), keys, l); for (const k of keys) assert.deepStrictEqual(marks(X[l][k]), marks(X.fr[k]), `${l}.${k}`); }
+  for (const k of KINDS) for (const [id, it] of Object.entries(view(k, other).items)) { assert.ok(fs.existsSync(path.join(PUB, it.image)), `${id} : ${it.image}`); for (const l of ['fr', 'en', 'nl', 'es']) assert.ok(it.names[l], `${id}.${l}`); }
+  assert.match(fs.readFileSync(path.join(PUB, 'index.html'), 'utf8'), /js\/quickTrial\.js[^]*js\/activityTrials\.js/);
+  assert.strictEqual((fs.readFileSync(path.join(PUB, 'js/village.js'), 'utf8').match(/_quickBtn\(|_quickAll\(\)/g) || []).length, 6);
+});
+
+test('règle permanente inscrite : CLAUDE.md, critère U17, mode d\'emploi avec chaque essai', () => {
+  const read = (...p) => fs.readFileSync(path.join(__dirname, '..', ...p), 'utf8'), ops = read('docs', 'OPERATIONS.md');
+  assert.match(read('CLAUDE.md'), /## Essais accélérés obligatoires pour toute attente longue/); assert.match(read('docs', 'UX-MOBILE.md'), /\| U17 \|/);
+  for (const f of FLAGS) assert.ok(ops.includes(`\`${f}\``), f);
+});

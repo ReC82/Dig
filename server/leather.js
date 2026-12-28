@@ -255,9 +255,13 @@ function release(creatureUuid, ref = 'retired') {
 /** Sources de rendement d'un départ ordinaire (contrat de creatureExplore.applyYield) : [] sans sacoche, ou drapeau fermé. */
 function yieldFor(row) {
   if (!open(row.owner_id)) return [];
-  const g = _worn(row.uuid), bonus = g && settings().recipes[g.item]?.bonus;
-  const flat = bonus && Object.fromEntries(Object.entries(bonus).filter(([, q]) => q > 0));
-  return flat && Object.keys(flat).length ? [{ id: g.item, pct: 0, flat, gear: g.id }] : [];
+  const g = _worn(row.uuid);
+  return g ? sourceOf(g.item, g.id) : [];
+}
+/** Effet d'une sacoche, seule fabrique : vraie sacoche portée et essai rapide (#219). */
+function sourceOf(item, gearId) {
+  const bonus = settings().recipes[item]?.bonus, flat = bonus && Object.fromEntries(Object.entries(bonus).filter(([, q]) => q > 0));
+  return flat && Object.keys(flat).length ? [{ id: item, pct: 0, flat, gear: gearId }] : [];
 }
 
 // ── Vues joueur ─────────────────────────────────────────────────────────────────
@@ -338,4 +342,4 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
 }
 
 module.exports = { KEY, TYPE, KIND, SLOT, ITEMS, DEFAULTS, LIMITS, OWNER_DECISIONS, init, applyOwnerDecisions, isPublic, open, settings, updateSettings,
-  start, collect, counts, equip, release, yieldFor, villageView, creaturesView, slotOf, adminView };
+  start, collect, counts, equip, release, yieldFor, sourceOf, villageView, creaturesView, slotOf, adminView };

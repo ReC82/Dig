@@ -12,7 +12,6 @@ const village    = require('./village');
 const lithomancy = require('./lithomancy');
 const FR         = require('./forgeRecipes');
 const Quick      = require('./quickTrial');
-const Grid       = require('../public/js/villageGrid');
 const { VillageError } = village;
 
 const KEY = 'forge_power';
@@ -30,14 +29,7 @@ function _fresh() {
   for (const [k, q] of Object.entries(r.materials)) if (k !== STONE) stock.materials[k] = (stock.materials[k] ?? 0) + q;
   return { stock, level: 0, job: null };
 }
-function _pay(s, recipe) {
-  const cost = { coins: 0, gems: 0, fragments: 0, ...recipe }, cmp = Grid.compare(cost, s.stock);
-  if (!cmp.ok) throw new VillageError(409, 'Ressources insuffisantes.', 'missing');
-  for (const k of ['coins', 'gems', 'fragments']) s.stock[k] -= cost[k];
-  for (const [k, q] of Object.entries(cost.materials)) s.stock.materials[k] -= q;
-}
-const _start = (s, kind, sec, now) => { s.job = { kind, startedAt: now, endsAt: now + Quick.trialMs(sec) }; };
-const _free = s => { if (s.job) throw new VillageError(409, 'Un travail est déjà en cours.', 'busy'); };
+const { pay: _pay, begin: _start, free: _free } = Quick;
 
 const trial = Quick.create({
   key: KEY,

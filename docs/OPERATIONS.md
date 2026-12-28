@@ -665,3 +665,33 @@ Code : `server/monumentParts.js` (parts, simulateur, ouverture, droits, pose), `
 - **Arrêt d'urgence** : même rubrique → « ⏸ Suspendre les bonus de récolte » (droits et centièmes conservés).
 - **Retour arrière du code** : suspendre les bonus, puis redéployer ; les tables `monument_parts`, `monument_rewards`, `inventory_fractions`, `harvest_*` sont
   ignorées et un chantier V2 refuse tout don (recette vide). Un monument posé s'affiche alors comme un bâtiment inconnu, sans perte.
+
+## Essais rapides (ticket #219)
+
+Règle : `CLAUDE.md`, « Essais accélérés obligatoires ». Le propriétaire ne valide jamais une mécanique en attendant sa durée réelle.
+
+**Parcours disponibles**
+
+| Activité | Durée réelle | Essai | Entrée | Drapeau |
+|---|---|---|---|---|
+| Forge, +1 dégât Pierre (#180) | 4 h 30 | ≈ 25 s | Forge → Pierre | `forge_power` |
+| Forge, Rendement (#204, pas encore réel) | — | ≈ 1 min | Forge → Pierre | `forge_yield` |
+| Fonderie (#203) | 15 min par lingot | 15 s par lingot | Fonderie, ou Fonte | `foundry` |
+| Sacoche (#213) | 50 min | ≈ 10 s | Maroquinerie | `satchel_trial` |
+| Camp d'entraînement (#214) | 1 h 40 | ≈ 15 s | Camp d'entraînement | `camp_trial` |
+| Puits et cultures (#171, #172) | 4 h 30 | ≈ 25 s | Cultures, ou Puits | `crops_trial` |
+
+Sans essai, volontairement : Atelier (#182) et grottes (#184), cycles validés par le propriétaire le 28/12/2026.
+
+**Ajouter un essai**
+
+1. Sortir du vrai moteur la fonction pure qui produit l'effet (exemples : `leather.sourceOf`, `crops.watered`, `creatureExplore.trialTrip`) ;
+   le vrai jeu ET l'essai l'appellent. Ne jamais recopier une formule ni un barème.
+2. `Quick.create({ key, fresh, settle, actions })` : tout l'état tient dans `preview_sandbox_state`. Gestes communs : `kit`, `pay`, `begin`,
+   `finish`, `add`, `stepView`. Exemples : `server/activityTrials.js`, `server/forgePower.js`.
+3. Drapeau dans `server/previews.js` : `ownEntry`, `publicLocked` (un essai ne devient jamais réel), `testReady` = le test d'isolation.
+4. Fenêtre `DigQuickTrial.create({ id, api, title, draw })`, une action à la fois, un bouton secondaire dans l'écran concerné.
+5. Tests : empreinte de **toute** la base avant / après pour un compte standard, `lody` et un joueur sans prérequis ; vrai travail en cours
+   intact ; e2e chronométré. Modèle : `test/activity-trials-219.test.js`.
+
+**Couper** : panel → 🧪 Avant-premières → le drapeau → OFF. Le bouton disparaît ; la vraie activité n'est pas touchée.
