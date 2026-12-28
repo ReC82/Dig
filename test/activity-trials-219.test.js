@@ -163,3 +163,9 @@ test('écran : quatre langues complètes, images présentes, module chargé, ent
   assert.match(fs.readFileSync(path.join(PUB, 'index.html'), 'utf8'), /js\/quickTrial\.js[^]*js\/activityTrials\.js/);
   assert.strictEqual((fs.readFileSync(path.join(PUB, 'js/village.js'), 'utf8').match(/_quickBtn\(|_quickAll\(\)/g) || []).length, 6);
 });
+
+test('règle permanente inscrite : CLAUDE.md, critère U17, mode d\'emploi avec chaque essai', () => {
+  const read = (...p) => fs.readFileSync(path.join(__dirname, '..', ...p), 'utf8'), ops = read('docs', 'OPERATIONS.md');
+  assert.match(read('CLAUDE.md'), /## Essais accélérés obligatoires pour toute attente longue/); assert.match(read('docs', 'UX-MOBILE.md'), /\| U17 \|/);
+  for (const f of FLAGS) assert.ok(ops.includes(`\`${f}\``), f);
+});
