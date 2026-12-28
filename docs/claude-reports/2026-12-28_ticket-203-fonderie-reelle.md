@@ -74,3 +74,9 @@ Stocks et temps : ta demande. **Coûts et travaux : choisis par la session**, al
 
 ## Reste à faire
 Ta recette. Aucun blocage, aucune décision demandée.
+
+## Nettoyage (#138)
+**Nettoyage fin de ticket #203** : 2 élément(s) supprimé(s) (359.2 Mo) · libre 21.12 Go → 21.46 Go · conservés 0 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-203-PFrcvh (47.2 Mo)
+- supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-203 (312.0 Mo)
+- supprimé aussi : worktree de livraison `release-88b31f9` et copies de la base de production
