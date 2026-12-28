@@ -30,6 +30,9 @@ async function open(browser, w, h, noImages) {
   await page.evaluate(u => fetch('/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: u, email: `${u}@example.invalid`, password: 'secret123' }) }), u);
   await page.goto(BASE);
   await page.waitForSelector('#block-name:not(:empty)'); await page.waitForTimeout(1200);
+  // Fenêtre du cadeau de Noël (jusqu'au 31/12) : fermée comme un joueur, sinon elle cache le bloc des captures
+  await page.getByRole('button', { name: 'Génial !' }).click({ timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(500);
   await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); document.querySelectorAll('[role="dialog"][aria-modal="true"]').forEach(d => { d.hidden = true; }); document.body.classList.remove('wn-open'); });
   return { ctx, page, errors };
 }
@@ -45,6 +48,7 @@ const show = (page, id) => page.evaluate(id => { Blocks.current = { ...Blocks.cu
       await page.waitForFunction(id => { const i = document.querySelector('#block-icon img'); return i?.complete && i.naturalWidth > 0 && i.getAttribute('src') === Blocks.byId(id).image; }, id, { timeout: 6000 }).catch(() => {});
       const r = await page.evaluate(() => { const i = document.querySelector('#block-icon img'); const a = i?.getBoundingClientRect(), b = document.getElementById('block').getBoundingClientRect();
         return { src: i?.naturalWidth > 0 ? i.getAttribute('src') : null, size: Math.round(a?.width ?? 0), inside: !!a && a.left >= b.left - 1 && a.right <= b.right + 1 && a.top >= b.top - 1 && a.bottom <= b.bottom + 1 }; });
+      check(await page.evaluate(() => { const b = document.getElementById('block').getBoundingClientRect(); return !!document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.closest('#block'); }), `${w} : ${id} non masqué`);
       const want = PREPARED[id] ? `/media/icons/${PREPARED[id].sha}.webp` : r.src;
       check(r.src && r.src === want && r.inside, `${w} : ${id} illustré dans le bloc (${r.size} px, ${r.src})`);
       await page.locator('#block').screenshot({ path: `${SHOTS}/f223-${w}-${id}.png` });
