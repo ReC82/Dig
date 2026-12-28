@@ -217,6 +217,15 @@ const FEATURES = {
     ownEntry: true,
     description: 'Mon village → Maroquinerie : bois + roseaux → sacoche de récolte, à mettre sur la fiche d\'un Digling (bois garanti en plus à chaque expédition ordinaire, figé au départ ; jamais Niviko). Réglages 🏡 Mon village → Niveaux & forge. OFF : construction, fabrication, port et bonus des NOUVEAUX départs suspendus ; sacoches, pièces en cours et sorties déjà parties conservées, retrait possible. Privé/pilote : RÉEL pour les comptes listés.',
   },
+  // #214 : niveaux, XP et camp d'entraînement (GO du propriétaire du 27/12/2026). Comme `leather` : en privé/pilote, RÉEL pour les comptes listés.
+  training: {
+    label: 'Niveaux des Diglings et camp d\'entraînement',
+    ticket: 214,
+    beta: true,
+    items: 'none',
+    ownEntry: true,
+    description: 'XP à la récupération d\'une expédition ordinaire et au camp d\'entraînement du village (pièces + durée) → niveaux → bois en plus à chaque expédition, figé au départ ; jamais Niviko ni un essai gratuit. Réglages 🏡 Mon village → Niveaux & forge. OFF : construction, séances, XP et bonus des NOUVEAUX départs suspendus, aucun Digling retenu ; niveaux, XP, séances et sorties déjà parties conservés. Privé/pilote : RÉEL pour les comptes listés.',
+  },
   // #183 : Sanctuaire de lithomancie (demande du propriétaire du 25/12/2026). Privé/pilote = stock de TEST, bâtiment et niveaux non débités.
   lithomancy: {
     label: 'Sanctuaire de lithomancie (pierres d\'affinité)',

@@ -331,6 +331,21 @@ PROMPTS['sanctuary-1'] = {
     'square. Fully transparent background: no ground, no grass, no terrain, no cast shadow on the ground, no smoke, no text, no ' +
     'icon, no emoji, no border, no frame.',
 };
+// #214 (GO du propriétaire du 27/12/2026 + politique #154) : Camp d'entraînement niveau 1 (emprise 2×2).
+PROMPTS['training-1'] = {
+  kind: 'building', ref: 'incubator-1',
+  prompt: 'Original game asset in the exact same style as the reference image (same stylized low-poly rendering, same high ' +
+    'top-down camera at about 65 degrees, orthographic, same soft daylight from the top-left, same materials and scale logic). ' +
+    'Do NOT copy the incubator: create a different building, a small level-1 training camp for friendly pet creatures in a cozy ' +
+    'village-builder game, compact, whose footprint reads as a square that fits a square grid of 2 by 2 tiles. Exactly the same ' +
+    'viewing direction as the reference: perfectly frontal, front side parallel to the bottom edge, left-right symmetric framing, no ' +
+    'three-quarter or isometric rotation. A square packed-sand training yard on a low stone base, enclosed by a sturdy timber fence with an ' +
+    'open gate at the front (bottom) side; at the back a small open timber shelter with a teal-green canvas roof; inside the yard a round ' +
+    'straw target with red and white rings, a low wooden jumping hurdle, a balance beam and a stuffed sack hanging from a post; two small ' +
+    'teal pennants on the front posts. No weapon, no arrow, no sword, no person, no animal, no fire, no egg. Centered, the building fills about 90% of the ' +
+    'square. Fully transparent background: no ground outside the fence, no grass, no terrain, no cast shadow on the ground, no smoke, no text, no ' +
+    'icon, no emoji, no border, no frame.',
+};
 // #203 (demande du propriétaire du 27/12/2026 + politique #154) : Fonderie niveau 1 (emprise 2×2), autour du fourneau de la Fonte (#181).
 PROMPTS['foundry-1'] = {
   kind: 'building', ref: 'furnace-on',

@@ -1,0 +1,381 @@
+'use strict';
+/**
+ * training.js — Niveaux, XP des Diglings et Camp d'entraînement du village (#214, GO du propriétaire du 27/12/2026).
+ *
+ *   - PROGRESSION : `creatures.level` et `creatures.xp` (XP CUMULÉE, colonnes de #135, 1 et 0 pour tous avant ce ticket). Un niveau acquis ne
+ *     baisse jamais, même si la courbe du panel change. Aucune saison, aucune remise à zéro, stamina et compagnons intacts.
+ *   - SOURCES : butin récupéré d'une expédition ordinaire (XP figée au DÉPART), victoire dans une VRAIE grotte (#184, encore en essai gratuit :
+ *     branchée, muette tant que la portée « real » est fermée), séance du camp. Jamais une créature de recette, Niviko (expéditions
+ *     d'événement), un essai gratuit ni un abandon. Un seul crédit par source : UNIQUE (source, ref) de `creature_xp_log`.
+ *   - RÉCOLTE : `flat` de creatureExplore.applyYield, +`wood` bois tous les `everyLevels` niveaux, au plus `max`. Figé au départ, jamais
+ *     multiplié, s'ajoute à la sacoche (#213). Durée, stamina, trouvailles et matériaux de construction inchangés. Combats inchangés.
+ *   - CAMP (`camp_entrainement`, type « training ») : une séance à la fois par village. Pièces débitées au lancement ; XP, coût et durée figés ;
+ *     fin calculée par le serveur (hors ligne compris) ; récupération volontaire, unique, sans limite de temps. Le Digling n'est retenu que
+ *     jusqu'à la fin de la séance (ni expédition ni grotte) ; sa stamina remonte normalement. Arrêt possible : ni XP ni remboursement.
+ *   - DRAPEAU `training` (#131) : OFF = ni construction, ni séance, ni XP ni bonus sur les NOUVEAUX départs, aucun Digling retenu ; niveaux, XP,
+ *     séances en cours et gains déjà figés conservés.
+ *   - SUITES possibles sans migration destructive : nouvelle source = une valeur de SOURCES ; nouveau programme = une entrée de PROGRAMS ;
+ *     compétences, soins, statuts et équipes liront `level`, sans changer ce module. Rien de tout cela n'est créé ici.
+ */
+const db       = require('./db');
+const previews = require('./previews');
+const village  = require('./village');
+
+const conn = () => db.getDb();
+const { VillageError } = village;
+const KEY = 'training', TYPE = 'camp_entrainement', KIND = 'training', WOOD = 'bois';
+const SOURCES = ['expedition', 'cave', 'training'];
+const N = (fr, en, nl, es) => ({ fr, en, nl, es });
+
+const PROGRAMS = [
+  { id: 'court', names: N('Séance courte', 'Short session', 'Korte sessie', 'Sesión corta') },
+  { id: 'long', names: N('Longue séance', 'Long session', 'Lange sessie', 'Sesión larga') },
+];
+/** Barème de départ (tools/balance/training-214-sim.js), réglable au panel. Passer du niveau n au suivant : base + step × (n − 1) XP. */
+const DEFAULTS = {
+  xp: { expedition: 5, cave: 10 },
+  curve: { base: 20, step: 10, maxLevel: 10 },
+  harvest: { everyLevels: 3, wood: 1, max: 3 },
+  buildMinutes: 10,
+  programs: { court: { enabled: true, minutes: 60, xp: 10, coins: 500 }, long: { enabled: true, minutes: 480, xp: 40, coins: 2000 } },
+};
+const LIMITS = {
+  xp: { expedition: [0, 100], cave: [0, 100] },
+  curve: { base: [1, 10_000], step: [0, 10_000], maxLevel: [2, 50] },
+  harvest: { everyLevels: [1, 50], wood: [0, 5], max: [0, 10] },
+  buildMinutes: [0, 1440],
+  program: { minutes: [1, 1440], xp: [1, 1000], coins: [0, 1_000_000] },
+};
+const _json = (s, d) => { try { return s ? JSON.parse(s) : d; } catch (_) { return d; } };
+
+// ── Schéma (ajout seul, idempotent) ─────────────────────────────────────────────
+
+function init() {
+  conn().exec(`
+    CREATE TABLE IF NOT EXISTS training_settings (
+      id         INTEGER PRIMARY KEY CHECK (id = 1),
+      data       TEXT    NOT NULL,
+      version    INTEGER NOT NULL DEFAULT 1,
+      updated_at TEXT    NOT NULL DEFAULT (datetime('now')),
+      updated_by TEXT
+    );
+    CREATE TABLE IF NOT EXISTS training_sessions (
+      id            INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id       INTEGER NOT NULL,
+      creature_uuid TEXT    NOT NULL,
+      program       TEXT    NOT NULL,
+      xp            INTEGER NOT NULL CHECK (xp > 0),
+      coins         INTEGER NOT NULL,
+      version       INTEGER NOT NULL,
+      status        TEXT    NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'done', 'stopped', 'cancelled')),
+      started_ms    INTEGER NOT NULL,
+      ready_ms      INTEGER NOT NULL CHECK (ready_ms > started_ms),
+      closed_ms     INTEGER
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_training_active_user ON training_sessions (user_id) WHERE status = 'active';
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_training_active_creature ON training_sessions (creature_uuid) WHERE status = 'active';
+    CREATE TRIGGER IF NOT EXISTS trg_training_no_delete BEFORE DELETE ON training_sessions
+      BEGIN SELECT RAISE(ABORT, 'Séances conservées (#214)'); END;
+    CREATE TRIGGER IF NOT EXISTS trg_training_frozen BEFORE UPDATE OF user_id, creature_uuid, program, xp, coins, version, started_ms, ready_ms ON training_sessions
+      BEGIN SELECT RAISE(ABORT, 'Séance figée au lancement (#214)'); END;
+    CREATE TRIGGER IF NOT EXISTS trg_training_final BEFORE UPDATE ON training_sessions WHEN old.status != 'active'
+      BEGIN SELECT RAISE(ABORT, 'Séance terminée : résultat définitif (#214)'); END;
+    CREATE TABLE IF NOT EXISTS creature_xp_log (
+      id            INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id       INTEGER NOT NULL,
+      creature_uuid TEXT    NOT NULL,
+      source        TEXT    NOT NULL,
+      ref           TEXT    NOT NULL,
+      xp            INTEGER NOT NULL CHECK (xp > 0),
+      level_from    INTEGER NOT NULL,
+      level_to      INTEGER NOT NULL CHECK (level_to >= level_from),
+      created_at    TEXT    NOT NULL DEFAULT (datetime('now')),
+      UNIQUE (source, ref)
+    );
+    CREATE INDEX IF NOT EXISTS idx_creature_xp_log ON creature_xp_log (creature_uuid, id);
+    CREATE TRIGGER IF NOT EXISTS trg_creature_xp_log_no_update BEFORE UPDATE ON creature_xp_log
+      BEGIN SELECT RAISE(ABORT, 'creature_xp_log est en ajout seul (#214)'); END;
+    CREATE TRIGGER IF NOT EXISTS trg_creature_xp_log_no_delete BEFORE DELETE ON creature_xp_log
+      BEGIN SELECT RAISE(ABORT, 'creature_xp_log est en ajout seul (#214)'); END;
+  `);
+  village.registerKindGate(KIND, uid => (uid ? open(uid) : isPublic()));   // uid 0 = joueur ordinaire (vue du panel)
+}
+
+// ── Accès et réglages ────────────────────────────────────────────────────────────
+
+const isPublic = () => { try { return previews.settings(KEY).mode === 'public'; } catch (_) { return false; } };
+/** Ouvert à ce compte : drapeau ET village réel. */
+function open(userId) {
+  try { return previews.access(KEY, userId).allowed === true && village.access(userId)?.scope === 'real'; } catch (_) { return false; }
+}
+const _explore = () => require('./creatureExplore');
+
+function settings() {
+  let r = null;
+  try { r = conn().prepare('SELECT * FROM training_settings WHERE id = 1').get(); } catch (_) { r = null; }
+  const d = _json(r?.data, {}) || {};
+  return {
+    xp: { ...DEFAULTS.xp, ...d.xp }, curve: { ...DEFAULTS.curve, ...d.curve }, harvest: { ...DEFAULTS.harvest, ...d.harvest },
+    buildMinutes: d.buildMinutes ?? DEFAULTS.buildMinutes,
+    programs: Object.fromEntries(PROGRAMS.map(({ id }) => [id, { ...DEFAULTS.programs[id], ...d.programs?.[id] }])),
+    version: r?.version ?? 0, updatedAt: r?.updated_at ?? null, updatedBy: r?.updated_by ?? null,
+  };
+}
+
+const _audit = (action, details, actor) => conn().prepare('INSERT INTO village_audit (action, details, actor) VALUES (?, ?, ?)').run(action, JSON.stringify(details), actor);
+
+function updateSettings(input = {}, { actor = 'admin' } = {}) {
+  const bad = m => { throw new VillageError(400, m, 'bad_setting'); };
+  const obj = (v, label) => { if (!v || typeof v !== 'object' || Array.isArray(v)) bad(`${label} : réglages invalides.`); return v; };
+  const int = (v, [lo, hi], label) => {
+    const n = Number(v);
+    if (v === null || v === '' || typeof v === 'boolean' || !Number.isSafeInteger(n) || n < lo || n > hi) bad(`${label} : entier entre ${lo} et ${hi}.`);
+    return n;
+  };
+  obj(input, 'Entraînement');
+  const { version: _v, updatedAt: _a, updatedBy: _b, ...before } = settings(), next = structuredClone(before);
+  for (const g of ['xp', 'curve', 'harvest']) if (input[g] !== undefined) for (const [k, v] of Object.entries(obj(input[g], g))) {
+    if (!Object.hasOwn(LIMITS[g], k)) bad(`Réglage inconnu : ${g}.${String(k).slice(0, 40)}.`);
+    next[g][k] = int(v, LIMITS[g][k], `${g}.${k}`);
+  }
+  if (input.buildMinutes !== undefined) next.buildMinutes = int(input.buildMinutes, LIMITS.buildMinutes, 'Chantier (min)');
+  if (input.programs !== undefined) for (const [id, x] of Object.entries(obj(input.programs, 'Séances'))) {
+    if (!Object.hasOwn(next.programs, id)) bad(`Séance inconnue : ${String(id).slice(0, 40)}.`);
+    for (const [k, v] of Object.entries(obj(x, id))) {
+      if (k === 'enabled') { if (typeof v !== 'boolean') bad(`${id} : ouverte = vrai ou faux.`); next.programs[id].enabled = v; }
+      else if (Object.hasOwn(LIMITS.program, k)) next.programs[id][k] = int(v, LIMITS.program[k], `${id}.${k}`);
+      else bad(`Réglage inconnu : ${id}.${String(k).slice(0, 40)}.`);
+    }
+  }
+  const changes = Object.fromEntries(Object.keys(next).filter(k => JSON.stringify(next[k]) !== JSON.stringify(before[k])).map(k => [k, { from: before[k], to: next[k] }]));
+  if (!Object.keys(changes).length) return { changed: false, changes };
+  db.runTransaction(() => {
+    conn().prepare(`INSERT INTO training_settings (id, data, version, updated_by) VALUES (1, ?, 1, ?)
+      ON CONFLICT(id) DO UPDATE SET data = excluded.data, version = version + 1, updated_by = excluded.updated_by, updated_at = datetime('now')`).run(JSON.stringify(next), actor);
+    _audit('training_settings', changes, actor);
+  });
+  return { changed: true, changes };
+}
+
+// ── Niveaux (calcul pur) ─────────────────────────────────────────────────────────
+
+/** XP cumulée nécessaire pour ATTEINDRE un niveau (1 → 0). */
+const xpFor = (level, c) => { const n = level - 1; return n * c.base + c.step * n * (n - 1) / 2; };
+function levelAt(xp, c) { let l = 1; while (l < c.maxLevel && xp >= xpFor(l + 1, c)) l++; return l; }
+const woodAt = (level, h) => Math.min(h.max, Math.floor((level - 1) / h.everyLevels) * h.wood);
+
+/** Progression affichée. `level` acquis conservé même si la courbe a été relevée ensuite (barre alors à zéro). */
+function progress({ level, xp }, s = settings()) {
+  const c = s.curve, max = level >= c.maxLevel, from = xpFor(level, c), need = max ? 0 : xpFor(level + 1, c) - from;
+  const bonus = woodAt(level, s.harvest);
+  let next = null;
+  for (let l = level + 1; l <= c.maxLevel && !next; l++) if (woodAt(l, s.harvest) > bonus) next = { level: l, bonus: { [WOOD]: woodAt(l, s.harvest) } };
+  return { level, xp, into: max ? 0 : Math.max(0, Math.min(need, xp - from)), need, max, maxLevel: c.maxLevel, bonus: bonus > 0 ? { [WOOD]: bonus } : {}, nextBonus: next };
+}
+/** Effet d'un gain, sans rien écrire : XP réellement comptée (plafond du niveau maximum) et progression qui en résulte. */
+function preview({ level, xp }, gain, s = settings()) {
+  const c = s.curve, got = level >= c.maxLevel ? 0 : Math.max(0, Math.min(gain, xpFor(c.maxLevel, c) - xp)), total = xp + got;
+  return { gain: got, after: progress({ level: Math.max(level, levelAt(total, c)), xp: total }, s) };
+}
+
+const _row = uuid => conn().prepare('SELECT uuid, scope, owner_id, species_id, test, retired_at, level, xp FROM creatures WHERE uuid = ?').get(uuid) ?? null;
+/** Digling qui progresse : réel, ni recette ni Niviko (ses expéditions d'événement ne changent pas). */
+const eligible = row => !!row && _explore().isOrdinary(row);
+
+/**
+ * Crédite un gain, DANS la transaction de l'appelant. Un même (source, ref) ne compte qu'une fois. null = rien compté
+ * (déjà crédité, niveau maximum, créature qui ne progresse pas).
+ */
+function grant(uuid, source, ref, amount) {
+  if (!SOURCES.includes(source) || !ref) throw new RangeError('XP : source inconnue');
+  const row = _row(uuid);
+  if (!eligible(row) || !(amount > 0)) return null;
+  const s = settings(), { gain, after } = preview(row, amount, s);
+  if (!gain) return null;
+  if (conn().prepare('INSERT OR IGNORE INTO creature_xp_log (user_id, creature_uuid, source, ref, xp, level_from, level_to) VALUES (?, ?, ?, ?, ?, ?, ?)')
+    .run(row.owner_id, uuid, source, String(ref), gain, row.level, after.level).changes !== 1) return null;
+  conn().prepare('UPDATE creatures SET xp = xp + ?, level = MAX(level, ?) WHERE uuid = ?').run(gain, after.level, uuid);
+  return { xp: gain, from: row.level, level: after.level, bonusUp: (after.bonus[WOOD] ?? 0) > woodAt(row.level, s.harvest) ? after.bonus : null };
+}
+
+// ── Branchements : expéditions et grottes ───────────────────────────────────────
+
+/** XP d'une expédition ordinaire, à figer au départ. 0 = drapeau fermé, niveau maximum ou créature qui ne progresse pas. */
+function expeditionXp(uuid) {
+  const row = _row(uuid);
+  if (!eligible(row) || !open(row.owner_id)) return 0;
+  const s = settings();
+  return preview(row, s.xp.expedition, s).gain;
+}
+/** Source de rendement d'un départ (contrat de creatureExplore.applyYield). */
+function yieldFor(uuid) {
+  const row = _row(uuid);
+  if (!eligible(row) || !open(row.owner_id)) return [];
+  const { bonus } = progress(row);
+  return bonus[WOOD] ? [{ id: 'niveau', pct: 0, flat: bonus, level: row.level }] : [];
+}
+/** Victoire dans une vraie grotte, dans la transaction du tour gagnant. */
+function caveWon(userId, battle) {
+  if (battle.scope !== 'real' || !open(userId)) return null;
+  return grant(battle.creature_uuid, 'cave', battle.uuid, settings().xp.cave);
+}
+
+const active = userId => conn().prepare("SELECT * FROM training_sessions WHERE user_id = ? AND status = 'active'").get(userId) ?? null;
+const _activeOf = uuid => conn().prepare("SELECT * FROM training_sessions WHERE creature_uuid = ? AND status = 'active'").get(uuid) ?? null;
+/** Temps restant pendant lequel ce Digling est retenu au camp (0 = libre, séance finie comprise). */
+function busyMs(uuid, nowMs = Date.now()) {
+  const j = _activeOf(uuid);
+  return j && j.ready_ms > nowMs && open(j.user_id) ? j.ready_ms - nowMs : 0;
+}
+
+// ── Camp ─────────────────────────────────────────────────────────────────────────
+
+/** Fin du chantier du camp (ms), d'après sa date de construction. */
+const _siteReady = (builtAt, s) => Date.parse(`${String(builtAt).replace(' ', 'T')}Z`) + s.buildMinutes * 60_000;
+
+function _op(userId, kind, body, opts, fn) {
+  if (!open(userId)) throw new VillageError(404, 'Fonctionnalité indisponible.', 'preview_off');
+  return village.operate(userId, kind, body, opts, ctx => {
+    const camp = ctx.state.buildings.find(b => b.kind === KIND);
+    if (ctx.scope !== 'real' || !camp) throw new VillageError(409, 'Construis d\'abord ton camp d\'entraînement.', 'train_required');
+    return fn(ctx, active(userId), camp);
+  });
+}
+
+/** Lance une séance. `version` = barème vu par le joueur : refus sans débit s'il a changé. */
+function start(userId, body = {}, opts = {}) {
+  return _op(userId, 'training_start', body, opts, ({ scope, stockKey, req, now }, cur, camp) => {
+    const s = settings(), p = Object.hasOwn(s.programs, String(body.program ?? '')) ? s.programs[body.program] : null;
+    if (!p) throw new VillageError(400, 'Séance inconnue.', 'bad_program');
+    const site = _siteReady(camp.builtAt, s);
+    if (site > now) throw new VillageError(409, 'Le camp est encore en chantier.', 'train_site', { readyInMs: site - now });
+    if (cur) throw new VillageError(409, 'Le camp est déjà occupé.', 'train_busy');
+    if (body.version !== undefined && body.version !== s.version) throw new VillageError(409, 'Les séances viennent de changer : vérifie le nouveau coût.', 'recipe_changed');
+    if (!p.enabled) throw new VillageError(409, 'Cette séance est en pause.', 'recipe_off');
+    const row = _row(String(body.creatureUuid ?? ''));
+    if (!row || row.owner_id !== userId || !eligible(row)) throw new VillageError(404, 'Digling introuvable.', 'train_unfit');
+    if (row.level >= s.curve.maxLevel) throw new VillageError(409, 'Ce Digling est au niveau maximum.', 'train_max');
+    if (_explore().isAway(row.uuid, now) || _explore().inCave(row.uuid)) throw new VillageError(409, 'Ce Digling est occupé ailleurs.', 'train_away');
+    const cost = { coins: p.coins, gems: 0, fragments: 0, materials: {} };
+    const paid = village.pay(scope, userId, stockKey, cost, req), readyMs = now + p.minutes * 60_000;
+    const id = Number(conn().prepare('INSERT INTO training_sessions (user_id, creature_uuid, program, xp, coins, version, started_ms, ready_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .run(userId, row.uuid, body.program, p.xp, p.coins, s.version, now, readyMs).lastInsertRowid);
+    const result = { sessionId: id, creatureUuid: row.uuid, program: body.program, readyMs };
+    return { payload: { ...result, xp: p.xp, version: s.version }, cost, result, paid };
+  });
+}
+
+function _close(id, status, now) {
+  if (conn().prepare("UPDATE training_sessions SET status = ?, closed_ms = ? WHERE id = ? AND status = 'active'").run(status, now, id).changes !== 1) throw new VillageError(409, 'Séance déjà terminée.', 'train_empty');
+}
+const _mustBe = (cur, body) => { if (!cur || (body.sessionId !== undefined && body.sessionId !== cur.id)) throw new VillageError(409, 'Séance déjà terminée.', 'train_empty'); };
+
+/** Récupère l'XP d'une séance finie : une seule fois, même depuis deux appareils. */
+function collect(userId, body = {}, opts = {}) {
+  return _op(userId, 'training_collect', body, opts, ({ now }, cur) => {
+    _mustBe(cur, body);
+    if (now < cur.ready_ms) throw new VillageError(409, 'La séance n\'est pas terminée.', 'train_wait', { readyInMs: cur.ready_ms - now });
+    _close(cur.id, 'done', now);
+    const up = grant(cur.creature_uuid, 'training', `session:${cur.id}`, cur.xp);
+    return { payload: { sessionId: cur.id, creatureUuid: cur.creature_uuid, gain: up }, result: { creatureUuid: cur.creature_uuid, gain: up } };
+  });
+}
+/** Arrête une séance en cours : Digling libre aussitôt, ni XP ni remboursement (annoncé avant confirmation). */
+function stop(userId, body = {}, opts = {}) {
+  return _op(userId, 'training_stop', body, opts, ({ now }, cur) => {
+    _mustBe(cur, body);
+    if (now >= cur.ready_ms) throw new VillageError(409, 'La séance est finie : récupère son XP.', 'train_ready');
+    _close(cur.id, 'stopped', now);
+    return { payload: { sessionId: cur.id, creatureUuid: cur.creature_uuid }, result: { creatureUuid: cur.creature_uuid, stopped: true } };
+  });
+}
+/** Créature retirée du jeu : sa séance est close, sans XP. Dans la transaction du retrait. */
+const cancelFor = uuid => conn().prepare("UPDATE training_sessions SET status = 'cancelled', closed_ms = ? WHERE creature_uuid = ? AND status = 'active'").run(Date.now(), uuid).changes;
+
+// ── Vues joueur ─────────────────────────────────────────────────────────────────
+
+const _jobView = j => (j ? { id: j.id, creatureUuid: j.creature_uuid, program: j.program, xp: j.xp, startedAt: j.started_ms, endsAt: j.ready_ms } : null);
+const buildSec = () => settings().buildMinutes * 60;
+
+/** Bloc `training` de la vue du village ; null = drapeau fermé pour ce compte. */
+function villageView(userId, buildings = [], nowMs = Date.now()) {
+  if (!open(userId)) return null;
+  const s = settings(), camp = buildings.find(b => b.kind === KIND), j = active(userId), creatures = require('./creatures');
+  const site = camp ? { startedAt: Date.parse(`${String(camp.builtAt).replace(' ', 'T')}Z`), endsAt: _siteReady(camp.builtAt, s) } : null;
+  const rows = !camp ? [] : conn().prepare("SELECT uuid, scope, owner_id, species_id, test, retired_at, level, xp, nickname, variant FROM creatures WHERE scope = 'real' AND owner_id = ? AND retired_at IS NULL ORDER BY hatched_at, uuid").all(userId).filter(eligible);
+  return {
+    version: s.version, buildType: TYPE, site: site && site.endsAt > nowMs ? site : null, job: j ? { ..._jobView(j), gain: preview(_row(j.creature_uuid), j.xp, s).gain } : null,
+    programs: PROGRAMS.map(p => ({ ...p, ...s.programs[p.id] })),
+    diglings: rows.map(r => {
+      const sp = creatures.speciesView(r.species_id, false);
+      return { uuid: r.uuid, names: r.nickname ? { fr: r.nickname } : sp.names, image: sp.image, icon: sp.icon, color: sp.color, variant: r.variant, progress: progress(r, s),
+        state: r.level >= s.curve.maxLevel ? 'max' : j?.creature_uuid === r.uuid && j.ready_ms > nowMs ? 'training' : _explore().isAway(r.uuid, nowMs) || _explore().inCave(r.uuid) ? 'away' : 'free',
+        plans: Object.fromEntries(PROGRAMS.map(p => [p.id, preview(r, s.programs[p.id].xp, s)])) };
+    }),
+  };
+}
+
+/** Bloc `training` d'une fiche de Digling ; null = ne progresse pas (Niviko, recette) ou drapeau fermé et rien d'acquis. */
+function creatureView(uuid) {
+  const row = _row(uuid);
+  if (!eligible(row)) return null;
+  const on = open(row.owner_id);
+  if (!on && row.level === 1 && !row.xp) return null;
+  const s = settings(), j = _activeOf(uuid);
+  return { open: on, buildType: TYPE, ...progress(row, s), expeditionXp: on ? preview(row, s.xp.expedition, s).gain : 0, session: on ? _jobView(j) : null };
+}
+
+// ── Administration ──────────────────────────────────────────────────────────────
+
+function adminView() {
+  const c = conn(), one = (sql, ...a) => c.prepare(sql).get(...a).n, s = settings();
+  const name = id => { try { return db.getUserById(id)?.username ?? `#${id}`; } catch (_) { return `#${id}`; } };
+  return {
+    feature: previews.settings(KEY).mode, settings: s, defaults: DEFAULTS, limits: LIMITS, programs: PROGRAMS,
+    table: Array.from({ length: s.curve.maxLevel }, (_, i) => ({ level: i + 1, total: xpFor(i + 1, s.curve), wood: woodAt(i + 1, s.harvest) })),
+    stats: {
+      camps: one("SELECT COUNT(*) n FROM village_buildings WHERE scope = 'real' AND type = ?", TYPE),
+      running: one("SELECT COUNT(*) n FROM training_sessions WHERE status = 'active'"), done: one("SELECT COUNT(*) n FROM training_sessions WHERE status = 'done'"),
+      coins: one('SELECT COALESCE(SUM(coins), 0) n FROM training_sessions'),
+    },
+    levels: c.prepare("SELECT level, COUNT(*) n FROM creatures WHERE scope = 'real' AND test = 0 AND retired_at IS NULL GROUP BY level ORDER BY level").all(),
+    bySource: c.prepare('SELECT source, COUNT(*) n, SUM(xp) xp FROM creature_xp_log GROUP BY source ORDER BY source').all(),
+    recent: c.prepare('SELECT l.*, c.species_id FROM creature_xp_log l JOIN creatures c ON c.uuid = l.creature_uuid ORDER BY l.id DESC LIMIT 30').all()
+      .map(r => ({ id: r.id, at: r.created_at, username: name(r.user_id), species: r.species_id, source: r.source, xp: r.xp, from: r.level_from, to: r.level_to })),
+  };
+}
+
+// ── Décision du propriétaire (une fois) ─────────────────────────────────────────
+
+const OWNER_DECISIONS = [
+  { id: 'issue214-training-beta-public-2026-12-28',
+    note: 'GO du propriétaire du 27/12/2026 (#214 : déploiement public bêta réelle après contrôles, sans validation intermédiaire) + politique bêta #139 : niveaux, XP et camp d\'entraînement ouverts à tous les inscrits' },
+];
+/** Ouverture publique, une seule fois, et seulement si le drapeau n'a jamais été touché : un OFF du panel est respecté. */
+function applyOwnerDecisions(list = OWNER_DECISIONS) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return []; }
+  const out = [];
+  for (const d of list) {
+    try {
+      const r = db.runTransaction(() => {
+        if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+        const s = previews.settings(KEY), fresh = s.updatedAt == null && s.mode === 'off', actor = `décision ${d.id}`;
+        if (fresh) previews.updateSettings(KEY, { mode: 'public', go: 'GO', note: d.note }, { actor });
+        const done = { [KEY]: fresh ? 'public' : `inchangé (${s.mode})` };
+        _audit('owner_decision', { id: d.id, done }, actor);
+        c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+          .run(d.id, 'previews_training', JSON.stringify({ [KEY]: s.mode }), JSON.stringify(done), fresh ? 'applied' : 'skipped');
+        return { id: d.id, done };
+      });
+      if (r) { console.log(`[camp] Décision ${r.id} : ${JSON.stringify(r.done)}`); out.push(r); }
+    } catch (err) {
+      console.warn(`[camp] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`);
+      out.push({ id: d.id, error: err.message });
+    }
+  }
+  return out;
+}
+
+module.exports = { KEY, TYPE, KIND, PROGRAMS, DEFAULTS, LIMITS, OWNER_DECISIONS, init, applyOwnerDecisions, isPublic, open, settings, updateSettings, xpFor, levelAt, woodAt,
+  progress, preview, grant, expeditionXp, yieldFor, caveWon, busyMs, start, collect, stop, cancelFor, buildSec, villageView, creatureView, adminView };

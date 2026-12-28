@@ -518,3 +518,25 @@ button.vil-tab { min-height: 44px; border: 1px solid transparent; color: inherit
 .vil-dock-acq { position: absolute; left: 0; right: 0; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: center; pointer-events: none; }
 .vil-mon-page { max-width: 720px; margin: 0 auto; }
 .vil-mon-bonus { font-weight: 700; color: #ffe08a; }
+
+/* Camp d'entraînement (#214) */
+.vil-tn-who { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; margin: 6px 0; }
+.vil-tn-who:has(> :only-child) { grid-template-columns: minmax(0, 110px); justify-content: center; }
+.vil-tn-pic { min-height: 68px; padding: 4px; color: inherit; }
+.vil-tn-pic img { height: clamp(56px, 9vh, 84px); }
+.vil-tn-pic.is-away img { filter: brightness(0.6); }
+.vil-tn-pic .vil-key-n { right: 3px; bottom: 3px; padding: 0 6px; min-width: 20px; font-size: 0.8rem; }
+.vil-tn-ico { font-size: 2.2rem; }
+.vil-tn-name { display: block; font-size: 1.05rem; }
+.vil-tn-lv { display: flex; flex-direction: column; gap: 3px; margin: 2px 0 8px; font-size: 0.85rem; }
+.vil-tn-lv .vil-muted { margin: 0; }
+.vil-tn-head { display: flex; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; }
+.vil-tn-bar { display: block; width: 100%; }
+.vil-tn-progs { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+.vil-tn-prog { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 54px; padding: 6px; border-radius: 12px; border: 2px solid rgba(255, 255, 255, 0.18); background: rgba(14, 18, 24, 0.55); color: inherit; font: inherit; cursor: pointer; }
+.vil-tn-prog.is-on { border-color: #ffd54a; background: rgba(255, 213, 74, 0.14); }
+.vil-tn-prog span { color: #9be3c8; font-weight: 700; }
+.vil-tn-after { margin: 6px 0; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+.vil-tn-stop { min-height: 44px; }
+.vil-tn-gain { animation: vil-smelt-pop 0.7s ease-out; }
+@media (prefers-reduced-motion: reduce) { .vil-tn-gain { animation: none; } }

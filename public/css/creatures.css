@@ -156,6 +156,23 @@
 .cr-gear-btn.btn-primary { border-color: #e0a43a; background: linear-gradient(180deg, #f0b84d, #c9791a); color: #23160a; }
 .cr-gear-btn:disabled { opacity: 0.55; cursor: default; }
 .crx-gear { display: flex; align-items: center; gap: 4px; margin: 0; font-weight: 700; color: #ffe08a; }
+/* #214 : niveau, XP et séance au camp */
+.cr-level { margin-top: 10px; font-size: 0.85rem; }
+.cr-level-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-variant-numeric: tabular-nums; }
+.cr-level-n { color: #9be3c8; font-size: 1rem; }
+.cr-xp > span { background: linear-gradient(90deg, #2f8f86, #8ff0d0); }
+.cr-level-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; margin-top: 4px; }
+.cr-level-foot .muted { flex: 1 1 130px; min-width: 0; }
+.crx-level { margin: 0; font-weight: 700; color: #9be3c8; }
+.crx-gain { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 8px; color: #9be3c8; font-weight: 700; }
+.crx-gain.is-up span { color: #ffe08a; }
+.crx-gain.is-new { animation: cr-xp-pop 0.7s ease-out; }
+@keyframes cr-xp-pop { 0% { transform: scale(0.7); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .crx-gain.is-new { animation: none; } }
+.crx-camp { margin: 0; }
+.crx-tocamp { min-height: 44px; width: 100%; }
+.crm-state.is-train { color: #9cc8ff; }
+.crm-state.is-trained { color: #ffcf7a; font-weight: 600; }
 .crx-row { display: flex; justify-content: space-between; gap: 8px; font-size: 0.85rem; flex-wrap: wrap; }
 .crx-state { font-weight: 600; }
 .crx-left { font-variant-numeric: tabular-nums; color: #ffcf7a; }

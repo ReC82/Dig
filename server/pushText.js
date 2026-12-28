@@ -13,6 +13,7 @@ const TXT = {
     building: (name, l) => `${name} : niveau ${l} atteint`, forge: 'La Forge a fini son amélioration', parcel: 'Ton nouveau terrain est prêt', works: n => `${n} chantiers terminés`, worksTitle: 'Travaux terminés',
     smelt: 'Tes lingots sont prêts', key: 'Ta clé de coffre est prête', leather: 'Ta sacoche est prête', craftTitle: 'Fabrication terminée',
     expedition: n => (n > 1 ? `${n} {DIGLINGS} sont rentrés d'expédition` : 'Un {DIGLING} est rentré d\'expédition'), expBody: 'Va voir ce qu\'il rapporte.',
+    trainTitle: 'Entraînement terminé', trainBody: 'Ton {DIGLING} a de l\'XP à récupérer au camp.',
     crop: n => (n > 1 ? `${n} cultures sont mûres` : 'Une culture est mûre'), cropBody: 'Tu peux la récolter.',
     mixed: 'Du nouveau dans ton village', news: 'Les nouveautés de DIG!', more: n => (n > 1 ? `… et ${n} autres` : '… et 1 autre'),
     testTitle: 'Notifications activées', testBody: 'Cet appareil recevra ce que tu as choisi.',
@@ -23,6 +24,7 @@ const TXT = {
     building: (name, l) => `${name}: level ${l} reached`, forge: 'The Forge finished its upgrade', parcel: 'Your new land is ready', works: n => `${n} works finished`, worksTitle: 'Works finished',
     smelt: 'Your ingots are ready', key: 'Your chest key is ready', leather: 'Your satchel is ready', craftTitle: 'Crafting finished',
     expedition: n => (n > 1 ? `${n} {DIGLINGS} are back from their expeditions` : 'A {DIGLING} is back from its expedition'), expBody: 'See what it brought back.',
+    trainTitle: 'Training finished', trainBody: 'Your {DIGLING} has XP to collect at the camp.',
     crop: n => (n > 1 ? `${n} crops are ripe` : 'A crop is ripe'), cropBody: 'You can harvest it.',
     mixed: 'News from your village', news: 'What\'s new in DIG!', more: n => `… and ${n} more`,
     testTitle: 'Notifications are on', testBody: 'This device will get what you picked.',
@@ -33,6 +35,7 @@ const TXT = {
     building: (name, l) => `${name}: niveau ${l} bereikt`, forge: 'De Smederij is klaar met haar verbetering', parcel: 'Je nieuwe terrein is klaar', works: n => `${n} werken klaar`, worksTitle: 'Werken klaar',
     smelt: 'Je staven zijn klaar', key: 'Je kistsleutel is klaar', leather: 'Je tas is klaar', craftTitle: 'Productie klaar',
     expedition: n => (n > 1 ? `${n} {DIGLINGS} zijn terug van expeditie` : 'Een {DIGLING} is terug van expeditie'), expBody: 'Kijk wat hij meebrengt.',
+    trainTitle: 'Training afgelopen', trainBody: 'Je {DIGLING} heeft XP op te halen in het kamp.',
     crop: n => (n > 1 ? `${n} gewassen zijn rijp` : 'Een gewas is rijp'), cropBody: 'Je kunt het oogsten.',
     mixed: 'Nieuws uit je dorp', news: 'Nieuw in DIG!', more: n => `… en nog ${n}`,
     testTitle: 'Meldingen staan aan', testBody: 'Dit toestel krijgt wat je gekozen hebt.',
@@ -43,6 +46,7 @@ const TXT = {
     building: (name, l) => `${name}: nivel ${l} alcanzado`, forge: 'La Forja ha terminado su mejora', parcel: 'Tu nuevo terreno está listo', works: n => `${n} obras terminadas`, worksTitle: 'Obras terminadas',
     smelt: 'Tus lingotes están listos', key: 'Tu llave de cofre está lista', leather: 'Tu zurrón está listo', craftTitle: 'Fabricación terminada',
     expedition: n => (n > 1 ? `${n} {DIGLINGS} han vuelto de su expedición` : 'Un {DIGLING} ha vuelto de su expedición'), expBody: 'Mira lo que trae.',
+    trainTitle: 'Entrenamiento terminado', trainBody: 'Tu {DIGLING} tiene XP por recoger en el campo.',
     crop: n => (n > 1 ? `${n} cultivos están maduros` : 'Un cultivo está maduro'), cropBody: 'Ya puedes cosecharlo.',
     mixed: 'Novedades en tu aldea', news: 'Las novedades de DIG!', more: n => `… y ${n} más`,
     testTitle: 'Notificaciones activadas', testBody: 'Este dispositivo recibirá lo que has elegido.',
@@ -53,6 +57,7 @@ const TXT = {
     building: (name, l) => `${name}: livello ${l} raggiunto`, forge: 'La Forgia ha finito il miglioramento', parcel: 'Il tuo nuovo terreno è pronto', works: n => `${n} lavori terminati`, worksTitle: 'Lavori terminati',
     smelt: 'I tuoi lingotti sono pronti', key: 'La tua chiave del forziere è pronta', leather: 'La tua borsa è pronta', craftTitle: 'Produzione terminata',
     expedition: n => (n > 1 ? `${n} {DIGLINGS} sono tornati dalla spedizione` : 'Un {DIGLING} è tornato dalla spedizione'), expBody: 'Guarda cosa ha portato.',
+    trainTitle: 'Allenamento finito', trainBody: 'Il tuo {DIGLING} ha dei PE da ritirare al campo.',
     crop: n => (n > 1 ? `${n} colture sono mature` : 'Una coltura è matura'), cropBody: 'Puoi raccoglierla.',
     mixed: 'Novità nel tuo villaggio', news: 'Le novità di DIG!', more: n => (n > 1 ? `… e altre ${n}` : '… e un\'altra'),
     testTitle: 'Notifiche attive', testBody: 'Questo dispositivo riceverà ciò che hai scelto.',
@@ -79,6 +84,7 @@ function _lines(facts, l) {
   }
   if (craft.length) { const text = [...new Set(craft.map(f => t[f.kind]))].join(' · '); out.push({ title: t.craftTitle, body: text, line: text, go: 'village' }); }
   if (exp.length) out.push({ title: t.expedition(exp.length), body: t.expBody, go: 'creatures' });
+  if (facts.some(f => f.kind === 'training')) out.push({ title: t.trainTitle, body: t.trainBody, go: 'village' });   // #214 : une séance à la fois
   if (crop.length) out.push({ title: t.crop(crop.length), body: t.cropBody, go: 'village' });
   return out;
 }

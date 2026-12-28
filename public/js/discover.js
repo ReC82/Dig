@@ -24,6 +24,7 @@ const DigDiscover = (() => {
     alchemy: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:alchimie'] },   // #169
     sanctuary: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:sanctuaire'] },   // #183
     leather_workshop: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:maroquinerie'] },   // #213
+    training_camp: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:camp_entrainement'] },   // #214
     craft_workshop: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:artisanat'] },   // #182
     smelting: { path: ['nav:village', 'vil:smelt'], leaves: ['vil:smelt'] },   // #181 : onglet de la Forge construite
     crops: { path: ['nav:village', 'vil:crops'], leaves: ['vil:crops'] },   // #171

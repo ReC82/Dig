@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-28-camp-entrainement",
+  "ticket": 214,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🎯",
+  "link": "village",
+  "audience": "registered",
+  "image": "/assets/village/v1/training-1-256.webp",
+  "titles": {
+    "fr": "🎯 Tes Diglings montent de niveau",
+    "en": "🎯 Your Diglings can level up",
+    "nl": "🎯 Je Diglings stijgen in niveau",
+    "es": "🎯 Tus Diglings suben de nivel"
+  },
+  "summaries": {
+    "fr": "Tes Diglings gagnent de l'XP en rentrant d'une expédition de récolte. Construis le Camp d'entraînement dans ton village pour les faire progresser plus vite. Aux niveaux 4, 7 et 10, ils rapportent 1 bois de plus à chaque expédition.",
+    "en": "Your Diglings earn XP when they come back from a harvest expedition. Build the Training camp in your village to help them progress faster. At levels 4, 7 and 10, they bring back 1 more wood from every expedition.",
+    "nl": "Je Diglings krijgen XP als ze terugkomen van een oogstexpeditie. Bouw het Trainingskamp in je dorp om ze sneller vooruit te helpen. Op niveau 4, 7 en 10 brengen ze van elke expeditie 1 hout extra mee.",
+    "es": "Tus Diglings ganan XP al volver de una expedición de cosecha. Construye el Campo de entrenamiento en tu aldea para que progresen más rápido. En los niveles 4, 7 y 10 traen 1 madera más en cada expedición."
+  }
+}
