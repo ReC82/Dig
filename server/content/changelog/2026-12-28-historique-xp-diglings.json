@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-28-historique-xp-diglings",
+  "ticket": 222,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🕘",
+  "link": "collection",
+  "audience": "registered",
+  "titles": {
+    "fr": "🕘 D'où vient l'XP de tes Diglings ?",
+    "en": "🕘 Where does your Diglings' XP come from?",
+    "nl": "🕘 Waar komt de XP van je Diglings vandaan?",
+    "es": "🕘 ¿De dónde viene la XP de tus Diglings?"
+  },
+  "summaries": {
+    "fr": "Dans Collection → Diglings, touche « Historique » à côté du niveau : chaque gain d'XP y est noté avec sa date, son lieu ou sa séance, et les niveaux atteints. Les Diglings qui ne gagnent pas d'XP, comme Niviko, l'indiquent maintenant sur leur fiche.",
+    "en": "In Collection → Diglings, tap \"History\" next to the level: every XP gain is listed with its date, its place or session, and the levels reached. Diglings that don't earn XP, like Niviko, now say so on their card.",
+    "nl": "Tik in Collectie → Diglings op \"Logboek\" naast het niveau: elke XP-winst staat er met datum, plaats of sessie, en de bereikte niveaus. Diglings die geen XP verdienen, zoals Niviko, vermelden dat nu op hun kaart.",
+    "es": "En Colección → Diglings, toca «Historial» junto al nivel: cada ganancia de XP aparece con su fecha, su lugar o sesión, y los niveles alcanzados. Los Diglings que no ganan XP, como Niviko, ahora lo indican en su ficha."
+  }
+}

@@ -62,6 +62,7 @@ const DigCreatures = (() => {
       disc_title_test: 'Œuf expérimental reçu', disc_story_test: 'Un œuf d\'essai pour découvrir l\'incubateur : place-le dans ton incubateur du village.',
       d_line: 'Régime : {d}', x_got_bag: 'Butin d\'essai (non crédité) :', x_got_real: 'Ajouté à ton inventaire :', x_natural: '{n} trouvailles selon son régime{d}', x_natural_none: 'Rien pour son régime ({d}) ici', x_seed: '{p} %', x_seed_t: 'Trouvaille rare : {p} % de chance par sortie', x_sim: 'régime simulé', x_bag: 'Inventaire d\'essai (non crédité)',
       x_natural_txt: 'Le lieu décide de ce qui s\'y trouve, le régime de l\'espèce décide de ce que ton {DIGLING} rapporte. Aucun besoin de le nourrir.',
+      xh_btn: 'Historique', xh_title: 'Historique d\'XP', xh_none: 'Aucun gain d\'XP pour l\'instant.', xh_never: 'Ce {DIGLING} ne gagne pas d\'XP.', xh_max: 'Niveau maximum : il ne gagne plus d\'XP.', xh_since: 'Historique disponible à partir du {d}.', xh_partial: 'Les gains plus anciens ne sont pas détaillés.', xh_all: 'Toutes les sources', xh_more: 'Voir plus', xh_err: 'Historique indisponible.', xh_cap: 'limité par le niveau maximum', xh_lvl: 'Niveau {l} atteint', xh_expedition: 'Expédition', xh_training: 'Entraînement', xh_cave: 'Victoire en grotte',
       t_xp: '{a} / {b} XP', t_max: 'Niveau maximum', t_next: 'Niveau {l} : {b} par expédition', t_lvl: 'Niveau {l}', t_line: 'Niveau {l} · {b}', t_ret: '+{n} XP au retour', t_gain: '+{n} XP', t_up: 'Niveau {l} atteint !', t_go: 'S\'entraîner', t_on: 'S\'entraîne au camp : encore {t}', t_done: 'Séance terminée : son XP l\'attend au camp.', t_collect: 'Aller au camp', s_train: 'À l\'entraînement : {t}', s_trained: 'XP à récupérer au camp', vm_train: '{n} à l\'entraînement', e_in_training: 'Ton {DIGLING} s\'entraîne au camp.',
       g_title: 'Sacoche', g_empty: 'Aucune sacoche', g_put: 'Mettre', g_off: 'Retirer', g_on: 'Sacoche équipée · {b}', g_make: 'Fabriquer', g_busy: 'Toutes tes sacoches sont portées', e_gear_away: 'Attends son retour d\'expédition.', e_gear_none: 'Aucune sacoche rangée : retire-la d\'abord à un autre {DIGLING}.', e_gear_same: 'Il porte déjà cette sacoche.', e_gear_unfit: 'Ce {DIGLING} ne peut pas porter de sacoche.',
       x_title: '🧭 Exploration', x_test: 'Essai gratuit', x_pick: 'Choisis une zone', x_go: 'Partir · {t} · ⚡{c}', x_tired: 'Repos : encore {t}',
@@ -160,6 +161,7 @@ const DigCreatures = (() => {
       disc_title_test: 'Experimental egg received', disc_story_test: 'A trial egg to try the incubator: place it in your village incubator.',
       d_line: 'Diet: {d}', x_got_bag: 'Trial loot (not credited):', x_got_real: 'Added to your inventory:', x_natural: '{n} finds based on its diet{d}', x_natural_none: 'Nothing for its diet ({d}) here', x_seed: '{p}%', x_seed_t: 'Rare find: {p}% chance per trip', x_sim: 'simulated diet', x_bag: 'Trial inventory (not credited)',
       x_natural_txt: 'The place decides what can be found, the species\' diet decides what your {DIGLING} brings back. You never need to feed it.',
+      xh_btn: 'History', xh_title: 'XP history', xh_none: 'No XP earned yet.', xh_never: 'This {DIGLING} doesn\'t earn XP.', xh_max: 'Maximum level: it no longer earns XP.', xh_since: 'History available from {d}.', xh_partial: 'Older gains are not listed.', xh_all: 'All sources', xh_more: 'Show more', xh_err: 'History unavailable.', xh_cap: 'limited by the maximum level', xh_lvl: 'Level {l} reached', xh_expedition: 'Expedition', xh_training: 'Training', xh_cave: 'Cave victory',
       t_xp: '{a} / {b} XP', t_max: 'Maximum level', t_next: 'Level {l}: {b} per expedition', t_lvl: 'Level {l}', t_line: 'Level {l} · {b}', t_ret: '+{n} XP on return', t_gain: '+{n} XP', t_up: 'Level {l} reached!', t_go: 'Train', t_on: 'Training at the camp: {t} left', t_done: 'Session finished: its XP is waiting at the camp.', t_collect: 'Go to the camp', s_train: 'Training: {t}', s_trained: 'XP to collect at the camp', vm_train: '{n} training', e_in_training: 'Your {DIGLING} is training at the camp.',
       g_title: 'Satchel', g_empty: 'No satchel', g_put: 'Put on', g_off: 'Take off', g_on: 'Satchel equipped · {b}', g_make: 'Craft', g_busy: 'All your satchels are being worn', e_gear_away: 'Wait until it is back from its expedition.', e_gear_none: 'No satchel in store: take it off another {DIGLING} first.', e_gear_same: 'It is already wearing this satchel.', e_gear_unfit: 'This {DIGLING} can\'t wear a satchel.',
       x_title: '🧭 Exploration', x_test: 'Free trial', x_pick: 'Pick a zone', x_go: 'Go · {t} · ⚡{c}', x_tired: 'Resting: {t} left',
@@ -255,6 +257,7 @@ const DigCreatures = (() => {
       disc_title_test: 'Experimenteel ei ontvangen', disc_story_test: 'Een proefei om de broedmachine te proberen: leg het in de broedmachine van je dorp.',
       d_line: 'Dieet: {d}', x_got_bag: 'Proefbuit (niet bijgeschreven):', x_got_real: 'Toegevoegd aan je inventaris:', x_natural: '{n} vondsten volgens zijn dieet{d}', x_natural_none: 'Hier is niets voor zijn dieet ({d})', x_seed: '{p}%', x_seed_t: 'Zeldzame vondst: {p}% kans per tocht', x_sim: 'gesimuleerd dieet', x_bag: 'Proefinventaris (niet bijgeschreven)',
       x_natural_txt: 'De plek bepaalt wat er te vinden is, het dieet van de soort bepaalt wat je {DIGLING} meebrengt. Je hoeft hem nooit te voeren.',
+      xh_btn: 'Logboek', xh_title: 'XP-logboek', xh_none: 'Nog geen XP verdiend.', xh_never: 'Deze {DIGLING} verdient geen XP.', xh_max: 'Hoogste niveau: hij verdient geen XP meer.', xh_since: 'Logboek beschikbaar vanaf {d}.', xh_partial: 'Oudere XP staat niet in de lijst.', xh_all: 'Alle bronnen', xh_more: 'Meer tonen', xh_err: 'Logboek niet beschikbaar.', xh_cap: 'beperkt door het hoogste niveau', xh_lvl: 'Niveau {l} bereikt', xh_expedition: 'Expeditie', xh_training: 'Training', xh_cave: 'Overwinning in grot',
       t_xp: '{a} / {b} XP', t_max: 'Hoogste niveau', t_next: 'Niveau {l}: {b} per expeditie', t_lvl: 'Niveau {l}', t_line: 'Niveau {l} · {b}', t_ret: '+{n} XP bij terugkeer', t_gain: '+{n} XP', t_up: 'Niveau {l} bereikt!', t_go: 'Trainen', t_on: 'Traint in het kamp: nog {t}', t_done: 'Sessie afgelopen: zijn XP wacht in het kamp.', t_collect: 'Naar het kamp', s_train: 'In training: {t}', s_trained: 'XP op te halen in het kamp', vm_train: '{n} in training', e_in_training: 'Je {DIGLING} traint in het kamp.',
       g_title: 'Tas', g_empty: 'Geen tas', g_put: 'Omdoen', g_off: 'Afdoen', g_on: 'Tas uitgerust · {b}', g_make: 'Maken', g_busy: 'Al je tassen worden gedragen', e_gear_away: 'Wacht tot hij terug is van expeditie.', e_gear_none: 'Geen tas over: doe ze eerst bij een andere {DIGLING} af.', e_gear_same: 'Hij draagt deze tas al.', e_gear_unfit: 'Deze {DIGLING} kan geen tas dragen.',
       x_title: '🧭 Verkenning', x_test: 'Gratis proef', x_pick: 'Kies een zone', x_go: 'Vertrek · {t} · ⚡{c}', x_tired: 'Rust: nog {t}',
@@ -350,6 +353,7 @@ const DigCreatures = (() => {
       disc_title_test: 'Huevo experimental recibido', disc_story_test: 'Un huevo de prueba para probar la incubadora: colócalo en la incubadora de tu aldea.',
       d_line: 'Dieta: {d}', x_got_bag: 'Botín de prueba (no acreditado):', x_got_real: 'Añadido a tu inventario:', x_natural: '{n} hallazgos según su dieta{d}', x_natural_none: 'Aquí no hay nada para su dieta ({d})', x_seed: '{p} %', x_seed_t: 'Hallazgo raro: {p} % de probabilidad por salida', x_sim: 'dieta simulada', x_bag: 'Inventario de prueba (no acreditado)',
       x_natural_txt: 'El lugar decide lo que se puede encontrar y la dieta de la especie decide lo que trae tu {DIGLING}. Nunca hace falta alimentarlo.',
+      xh_btn: 'Historial', xh_title: 'Historial de XP', xh_none: 'Todavía no ha ganado XP.', xh_never: 'Este {DIGLING} no gana XP.', xh_max: 'Nivel máximo: ya no gana XP.', xh_since: 'Historial disponible desde el {d}.', xh_partial: 'Las ganancias anteriores no se detallan.', xh_all: 'Todas las fuentes', xh_more: 'Ver más', xh_err: 'Historial no disponible.', xh_cap: 'limitado por el nivel máximo', xh_lvl: 'Nivel {l} alcanzado', xh_expedition: 'Expedición', xh_training: 'Entrenamiento', xh_cave: 'Victoria en cueva',
       t_xp: '{a} / {b} XP', t_max: 'Nivel máximo', t_next: 'Nivel {l}: {b} por expedición', t_lvl: 'Nivel {l}', t_line: 'Nivel {l} · {b}', t_ret: '+{n} XP al volver', t_gain: '+{n} XP', t_up: '¡Nivel {l} alcanzado!', t_go: 'Entrenar', t_on: 'Entrena en el campo: quedan {t}', t_done: 'Sesión terminada: su XP espera en el campo.', t_collect: 'Ir al campo', s_train: 'Entrenando: {t}', s_trained: 'XP por recoger en el campo', vm_train: '{n} entrenando', e_in_training: 'Tu {DIGLING} está entrenando en el campo.',
       g_title: 'Zurrón', g_empty: 'Sin zurrón', g_put: 'Poner', g_off: 'Quitar', g_on: 'Zurrón equipado · {b}', g_make: 'Fabricar', g_busy: 'Todos tus zurrones están en uso', e_gear_away: 'Espera a que vuelva de la expedición.', e_gear_none: 'No queda ningún zurrón: quítaselo antes a otro {DIGLING}.', e_gear_same: 'Ya lleva este zurrón.', e_gear_unfit: 'Este {DIGLING} no puede llevar zurrón.',
       x_title: '🧭 Exploración', x_test: 'Prueba gratuita', x_pick: 'Elige una zona', x_go: 'Partir · {t} · ⚡{c}', x_tired: 'Descanso: quedan {t}',
@@ -789,7 +793,7 @@ const DigCreatures = (() => {
     // #163 — numéro public individuel (#0001) en premier, puis numéro de l'œuf dans son édition
     t.appendChild(el('span', 'cr-serial', c.test ? tr('i_test_c') : c.synthetic ? tr('serial_test', { n: c.serial })
       : `${c.publicId ? `${c.publicId} · ` : ''}${_serial(c.serial, c.edition)}`));
-    t.appendChild(el('span', 'cr-sub', `${c.sex === 'm' ? tr('male') : tr('female')}${c.training ? '' : ` · ${tr('level', { n: c.level })}`}${c.variant !== 'normal' ? ` · ${tr('variant', { v: loc(c.variantNames) })}` : ''}`));
+    t.appendChild(el('span', 'cr-sub', `${c.sex === 'm' ? tr('male') : tr('female')}${c.training || c.noXp ? '' : ` · ${tr('level', { n: c.level })}`}${c.variant !== 'normal' ? ` · ${tr('variant', { v: loc(c.variantNames) })}` : ''}`));
     const rb = _resBadge(c); if (rb) t.appendChild(rb);   // #215
     const ty = _typeOf(c.species.typeId);
     if (ty) t.appendChild(_typeChip(ty, c.species.rarity));
@@ -802,6 +806,7 @@ const DigCreatures = (() => {
     card.appendChild(el('p', 'cr-line', tr('stamina', { a: num(sta), b: num(c.staminaMax) })));
     card.appendChild(sb);
     if (c.training && opts.explore !== false) card.appendChild(_levelRow(c));   // #214
+    if (c.noXp && opts.explore !== false) card.appendChild(el('p', 'cr-line muted cr-noxp', tr('xh_never')));   // #222
     const det = el('details', 'cr-details');
     det.appendChild(el('summary', null, `${tr('stats')} · ${tr('skills')}`));
     const grid = el('dl', 'cr-stats');
@@ -998,7 +1003,7 @@ const DigCreatures = (() => {
   const _toCamp = t => { if (typeof DigVillage !== 'undefined' && DigVillage.goTo) DigVillage.goTo(t.buildType); };
   function _levelRow(c) {
     const t = c.training, box = el('div', 'cr-level'), head = el('div', 'cr-level-head');
-    head.append(el('b', 'cr-level-n', tr('t_lvl', { l: num(t.level) })), el('span', 'cr-level-xp', t.max ? tr('t_max') : tr('t_xp', { a: num(t.into), b: num(t.need) })));
+    head.append(el('b', 'cr-level-n', tr('t_lvl', { l: num(t.level) })), el('span', 'cr-level-xp', t.max ? tr('t_max') : tr('t_xp', { a: num(t.into), b: num(t.need) })), _xhButton(c));
     box.appendChild(head);
     if (!t.max) {
       const bar = el('div', 'cr-bar cr-xp'), f = el('span'); f.style.width = `${Math.round((t.into / Math.max(1, t.need)) * 100)}%`;
@@ -1011,7 +1016,69 @@ const DigCreatures = (() => {
       const b = el('button', 'btn btn-outline cr-gear-btn cr-train-btn', tr('t_go')); b.type = 'button'; b.addEventListener('click', () => _toCamp(t)); foot.appendChild(b);
     }
     box.appendChild(foot);
+    box.appendChild(_xhPanel(c));
     return box;
+  }
+
+  // ── Historique d'XP (#222) : panneau replié sous la barre de niveau, lu à l'ouverture, une page à la fois ──
+  const _xh = new Map();   // uuid → { open, xp, source, rows, meta, next, busy, err, seq } ; survit aux redessins de la fiche
+  const _xhOf = c => { let s = _xh.get(c.uuid); if (!s) { s = { open: false, source: '', rows: [], meta: null, next: null, busy: false, err: false, seq: 0 }; _xh.set(c.uuid, s); } return s; };
+  const _XH_ICON = { expedition: '🧭', training: '🎯', cave: '⚔️' };
+  function _xhButton(c) {
+    const s = _xhOf(c), b = el('button', 'cr-xh-btn'); b.type = 'button';
+    const i = el('span', null, '🕘'); i.setAttribute('aria-hidden', 'true'); b.append(i, el('span', 'cr-xh-lbl', tr('xh_btn')));
+    b.setAttribute('aria-label', `${tr('xh_title')} — ${c.nickname || loc(c.species.names)}`); b.setAttribute('aria-expanded', String(s.open)); b.setAttribute('aria-controls', `cr-xh-${c.uuid}`);
+    b.addEventListener('click', () => { s.open = !s.open; b.setAttribute('aria-expanded', String(s.open)); if (s.open) _xhLoad(c); else _xhPaint(c); });
+    return b;
+  }
+  function _xhPanel(c) {
+    const s = _xhOf(c), p = el('div', 'cr-xh'); p.id = `cr-xh-${c.uuid}`; p.dataset.uuid = c.uuid;
+    _xhFill(p, c, s);
+    if (s.open && s.xp !== c.training.xp) setTimeout(() => _xhLoad(c), 0);   // gain reçu depuis la lecture : la liste suit
+    return p;
+  }
+  const _xhPaint = c => document.querySelectorAll(`.cr-xh[data-uuid="${c.uuid}"]`).forEach(p => _xhFill(p, c, _xhOf(c)));
+  async function _xhLoad(c, more = false) {
+    if (!api) return;
+    const s = _xhOf(c), seq = ++s.seq, q = new URLSearchParams();
+    if (more && s.next) q.set('before', s.next);
+    if (s.source) q.set('source', s.source);
+    s.xp = c.training ? c.training.xp : 0; s.busy = true; s.err = false; _xhPaint(c);
+    let r = null;
+    try { r = await api('GET', `/api/creatures/${encodeURIComponent(c.uuid)}/xp${String(q) ? `?${q}` : ''}`); } catch (_) { r = null; }
+    if (seq !== s.seq) return;   // réponse dépassée (filtre changé, réouverture)
+    s.busy = false; s.err = !(r && r.ok && r.data && Array.isArray(r.data.items));
+    if (!s.err) { s.meta = r.data; s.next = r.data.next; s.rows = more ? [...s.rows, ...r.data.items] : r.data.items; }
+    _xhPaint(c);
+  }
+  function _xhRow(r) {
+    const li = el('li', `cr-xh-row${r.level ? ' is-up' : ''}`), pic = el('span', 'cr-xh-pic', _XH_ICON[r.source] || '✨'); pic.setAttribute('aria-hidden', 'true');
+    const src = r.image || (r.source === 'training' && typeof VillageAssets !== 'undefined' ? VillageAssets.buildingUrl('training-1', 256) : null);
+    if (src) { const im = document.createElement('img'); im.alt = ''; im.loading = 'lazy'; im.src = src; im.addEventListener('error', () => { pic.textContent = _XH_ICON[r.source] || '✨'; }); pic.replaceChildren(im); }
+    const kind = TXT.fr[`xh_${r.source}`] ? tr(`xh_${r.source}`) : 'XP', place = [loc(r.names), loc(r.detail)].filter(Boolean).join(' · ');
+    const t = el('span', 'cr-xh-txt'); t.appendChild(el('b', null, kind)); if (place) t.appendChild(el('span', null, place)); t.appendChild(el('span', 'muted', when(r.at)));
+    if (r.level) t.appendChild(el('span', 'cr-xh-up', tr('xh_lvl', { l: num(r.level) })));
+    if (r.capped) t.appendChild(el('span', 'muted', tr('xh_cap')));
+    li.append(pic, t, el('b', 'cr-xh-n', tr('t_gain', { n: num(r.xp) })));
+    return li;
+  }
+  function _xhFill(p, c, s) {
+    p.hidden = !s.open; p.setAttribute('aria-busy', String(s.busy));
+    if (!s.open) { p.replaceChildren(); return; }
+    const out = [], m = s.meta, say = k => out.push(el('p', 'cr-line muted', k));
+    if (m && m.max) say(tr('xh_max'));
+    if (m && m.sources.length > 1) {
+      const f = el('select', 'cr-xh-sel'); f.setAttribute('aria-label', tr('xh_all'));
+      for (const o of [{ id: '' }, ...m.sources]) { const e = el('option', null, o.id ? `${tr(`xh_${o.id}`)} (${num(o.n)})` : tr('xh_all')); e.value = o.id; f.appendChild(e); }
+      f.value = s.source; f.addEventListener('change', () => { s.source = f.value; _xhLoad(c); }); out.push(f);
+    }
+    if (s.rows.length) { const ul = el('ul', 'cr-xh-list'); ul.append(...s.rows.map(_xhRow)); out.push(ul); }
+    else if (m && !s.busy && !s.err && !m.partial) say(tr('xh_none'));
+    else if (s.busy) say('…');
+    if (s.err) { say(tr('xh_err')); const b = el('button', 'btn btn-outline cr-gear-btn', tr('i_retry')); b.type = 'button'; b.addEventListener('click', () => _xhLoad(c)); out.push(b); }
+    else if (s.next) { const b = el('button', 'btn btn-outline cr-gear-btn cr-xh-more', tr('xh_more')); b.type = 'button'; b.disabled = s.busy; b.addEventListener('click', () => _xhLoad(c, true)); out.push(b); }
+    else if (m && m.partial && !s.busy) say(m.since ? tr('xh_since', { d: day(m.since) }) : tr('xh_partial'));
+    p.replaceChildren(...out);
   }
   function _gearRow(c) {
     const g = data && data.gear;

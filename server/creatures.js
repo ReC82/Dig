@@ -3428,6 +3428,7 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
       // #158 — exploration (null tant qu'elle ne concerne pas cette créature : recette fermée, ou créature publique)
       exploration: _exploreState(c, userId, nowMs),
       training: (() => { try { return c.scope === 'real' ? require('./training').creatureView(c.uuid) : null; } catch (_) { return null; } })(),   // #214 : null = ne progresse pas
+      noXp: (() => { try { return require('./training').neverGains(c.uuid); } catch (_) { return false; } })(),   // #222 : dit « ne gagne pas d'XP »
       gear: _gear(l => l.slotOf(c.uuid)) })),   // #213 : null = pas d'emplacement (Niviko, recette, bac à sable)
     gear: crs.length ? _gear(l => l.creaturesView(userId)) : null,   // #213 : sacoches du joueur ; null = maroquinerie fermée et rien de possédé
     animDemo: _animDemo(spMap, animMode),   // #185 : null = démonstration fermée

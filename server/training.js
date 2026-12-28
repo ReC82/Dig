@@ -329,6 +329,58 @@ function creatureView(uuid) {
   return { open: on, buildType: TYPE, ...progress(row, s), expeditionXp: on ? preview(row, s.xp.expedition, s).gain : 0, session: on ? _jobView(j) : null };
 }
 
+/** Ce Digling réel ne gagne jamais d'XP (Niviko, recette) : dit sur sa fiche au lieu d'un niveau (#222). */
+const neverGains = uuid => { const row = _row(uuid); return !!row && row.scope === 'real' && !eligible(row); };
+
+// ── Historique des gains (#222) : lecture seule de creature_xp_log, écrit par grant() dans la transaction du crédit ──
+
+const HISTORY_PAGE = 8;
+/** Contexte lisible d'une ligne, lu dans la source d'origine : { names, detail, image, icon, planned }. Nouvelle source = une entrée ici. */
+const CONTEXTS = {
+  expedition(ref) {
+    const e = conn().prepare('SELECT zone_id, params FROM creature_explorations WHERE uuid = ?').get(ref);
+    if (!e) return {};
+    const x = _explore(), z = [...x.settings().zones, ...require('./adventureData').PLACES, ...x.DEFAULT_ZONES, ...x.GIVRE_ZONES].find(o => o.id === e.zone_id);
+    return { names: z?.names, icon: z?.icon, image: z?.thumb, planned: _json(e.params, {}).xp };
+  },
+  training(ref) {
+    const j = conn().prepare('SELECT program, xp FROM training_sessions WHERE id = ?').get(Number(String(ref).replace('session:', '')));
+    return j ? { names: PROGRAMS.find(p => p.id === j.program)?.names, planned: j.xp } : {};
+  },
+  cave(ref) {
+    const b = conn().prepare('SELECT cave_id, stage_id FROM wild_cave_battles WHERE uuid = ?').get(ref);
+    const cave = b && require('./wildCaveData').CAVES.find(o => o.id === b.cave_id);
+    return cave ? { names: cave.names, detail: cave.stages.find(o => o.id === b.stage_id)?.names, image: cave.images.scene } : {};
+  },
+};
+
+/**
+ * Historique d'XP d'un Digling de ce joueur, du plus récent au plus ancien. null = pas à lui (ou inconnu, retiré, bac à sable).
+ * `before` = curseur (id de la dernière ligne vue), `source` = filtre. Total et niveau : état du Digling, jamais la somme des lignes ;
+ * `since` = date du premier gain connu si le journal n'explique pas toute l'XP.
+ */
+function history(userId, uuid, { before, source } = {}) {
+  const row = _row(String(uuid ?? ''));
+  if (!row || row.owner_id !== userId || row.scope !== 'real' || row.retired_at) return null;
+  if (!eligible(row)) return { gains: false, items: [], sources: [], next: null, since: null };
+  const c = conn(), src = SOURCES.includes(source) ? source : null, cur = Number.isSafeInteger(Number(before)) && Number(before) > 0 ? Number(before) : null;
+  const rows = c.prepare(`SELECT id, source, ref, xp, level_from, level_to, created_at FROM creature_xp_log WHERE creature_uuid = ? AND user_id = ?
+    ${src ? 'AND source = ?' : ''} ${cur ? 'AND id < ?' : ''} ORDER BY id DESC LIMIT ?`).all(...[row.uuid, userId, src, cur, HISTORY_PAGE + 1].filter(x => x !== null));
+  const page = rows.slice(0, HISTORY_PAGE);
+  const all = c.prepare('SELECT source, COUNT(*) n, SUM(xp) xp, MIN(created_at) first FROM creature_xp_log WHERE creature_uuid = ? AND user_id = ? GROUP BY source ORDER BY source').all(row.uuid, userId);
+  const known = all.reduce((a, x) => a + x.xp, 0);
+  return {
+    gains: true, level: row.level, xp: row.xp, max: row.level >= settings().curve.maxLevel,
+    items: page.map(r => {
+      const { planned, ...ctx } = CONTEXTS[r.source]?.(r.ref) ?? {};
+      return { id: r.id, at: r.created_at, source: r.source, xp: r.xp, ...(r.level_to > r.level_from ? { level: r.level_to } : {}), ...(planned > r.xp ? { capped: true } : {}), ...ctx };
+    }),
+    next: rows.length > HISTORY_PAGE ? page.at(-1).id : null,
+    sources: all.map(x => ({ id: x.source, n: x.n })),
+    since: all.length && known < row.xp ? all.map(x => x.first).sort()[0] : null, partial: known < row.xp,
+  };
+}
+
 // ── Administration ──────────────────────────────────────────────────────────────
 
 function adminView() {
@@ -382,4 +434,4 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
 }
 
 module.exports = { KEY, TYPE, KIND, PROGRAMS, DEFAULTS, LIMITS, OWNER_DECISIONS, init, applyOwnerDecisions, isPublic, open, settings, updateSettings, xpFor, levelAt, woodAt,
-  progress, preview, grant, expeditionXp, yieldFor, sourceOf, caveWon, busyMs, start, collect, stop, cancelFor, buildSec, villageView, creatureView, adminView };
+  progress, preview, grant, expeditionXp, yieldFor, sourceOf, caveWon, busyMs, start, collect, stop, cancelFor, buildSec, villageView, creatureView, neverGains, history, HISTORY_PAGE, adminView };
