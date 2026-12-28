@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-28-types-communs",
+  "ticket": 224,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🥚",
+  "image": "/assets/news/v1/oeuf-sleeto-256.webp",
+  "link": "creatures",
+  "audience": "registered",
+  "titles": {
+    "fr": "Trois nouveaux œufs garantis, dont un vrai carnivore",
+    "en": "Three new guaranteed eggs, including a true carnivore",
+    "nl": "Drie nieuwe gegarandeerde eieren, waaronder een echte carnivoor",
+    "es": "Tres huevos garantizados nuevos, con un carnívoro de verdad"
+  },
+  "summaries": {
+    "fr": "Atteins 150 m, 300 m et 600 m pour recevoir un œuf de Glace, d'Air et de Foudre. Celui de Glace cache un carnivore qui peut rapporter de la viande sauvage et du cuir de la Lisière des bois. Déjà descendu plus bas ? Tes œufs t'attendent dans Collection.",
+    "en": "Reach 150 m, 300 m and 600 m to get an Ice, an Air and a Lightning egg. The Ice egg hides a carnivore that can bring game meat and leather back from the Woodland edge. Already been deeper? Your eggs are waiting in Collection.",
+    "nl": "Bereik 150 m, 300 m en 600 m voor een IJs-, een Lucht- en een Bliksem-ei. In het IJs-ei zit een carnivoor die wild vlees en leer kan meebrengen uit de Bosrand. Al dieper geweest? Je eieren wachten in Collectie.",
+    "es": "Llega a 150 m, 300 m y 600 m para recibir un huevo de Hielo, de Aire y de Rayo. El de Hielo esconde un carnívoro que puede traer carne de caza y cuero de la Linde del bosque. ¿Ya has bajado más? Tus huevos te esperan en Colección."
+  }
+}

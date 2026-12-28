@@ -25,7 +25,7 @@ const check = (name, cond, extra = '') => { if (!cond) bad++; console.log(`${con
 const pause = ms => new Promise(r => setTimeout(r, ms));
 const RUN = Date.now().toString(36).slice(-5);
 const SIZES = [[320, 640, '320', 'fr'], [390, 844, '390', 'nl'], [390, 844, '390', 'es'], [1280, 900, 'pc', 'en']];
-const NAMES = /Pebbo|Tuftik|Embrik|Ripplo|Clayto|Glinto/;
+const NAMES = /Pebbo|Tuftik|Embrik|Ripplo|Clayto|Glinto|Sleeto|Wafto|Rumblo/;
 const db = new Database(DBF);
 const setDepth = (uid, d) => db.prepare(`INSERT INTO season_rankings (season_id, user_id, max_depth) VALUES ((SELECT id FROM seasons WHERE status = 'active' ORDER BY id DESC LIMIT 1), ?, ?)
   ON CONFLICT(season_id, user_id) DO UPDATE SET max_depth = excluded.max_depth`).run(uid, d);
@@ -77,7 +77,7 @@ const setDepth = (uid, d) => db.prepare(`INSERT INTO season_rankings (season_id,
     await shot('3-objectif-suivant');
     setDepth(uid, 1000);
     await page.reload(); await pause(3500);
-    check(`${id} UNE fenêtre pour 5 œufs`, await page.locator('.disc-egg-one').count() === 5);
+    check(`${id} UNE fenêtre pour 8 œufs`, await page.locator('.disc-egg-one').count() === 8);
     txt = await modal.innerText();
     check(`${id} groupe : Digling secret`, !NAMES.test(txt), txt.replace(/\s+/g, ' ').slice(0, 260));
     check(`${id} groupe : œufs au-dessus du titre`, await page.evaluate(() => document.getElementById('discovery-title').getBoundingClientRect().top >= Math.max(...[...document.querySelectorAll('.disc-egg-one')].map(e => e.getBoundingClientRect().bottom)) - 1));
@@ -88,14 +88,14 @@ const setDepth = (uid, d) => db.prepare(`INSERT INTO season_rankings (season_id,
     await page.reload(); await pause(3000);
     check(`${id} fenêtre jamais rejouée`, await modal.isHidden());
     await page.evaluate(() => _openEggInventory()); await pause(1500);
-    check(`${id} œufs : 6 paliers reçus`, await page.locator('.cr-pg-step.is-got').count() === 6);
+    check(`${id} œufs : 9 paliers reçus`, await page.locator('.cr-pg-step.is-got').count() === 9);
     await shot('5-oeufs'); await noScroll('œufs');
     await page.evaluate(() => { switchView('collection'); _setCollectionTab('creatures', { focus: true }); }); await pause(1500);
     const seg = page.locator('.cr-seg-btn'); if (await seg.count() > 1) { await seg.nth(1).click(); await pause(600); }
     const f = page.locator('.cr-origin');
     check(`${id} filtres de provenance`, await f.count() >= 3, (await f.allInnerTexts()).join(' | '));
     await f.nth(1).click(); await pause(500);
-    check(`${id} bestiaire Progression : 6 espèces`, await page.locator('.cr-btile').count() === 6);
+    check(`${id} bestiaire Progression : 9 espèces`, await page.locator('.cr-btile').count() === 9);
     await shot('6-bestiaire'); await noScroll('bestiaire');
     await page.locator('.cr-btile').first().click(); await pause(400); await shot('7-fiche');
     await ctx.close();

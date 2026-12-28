@@ -30,6 +30,9 @@ const FACING = Object.freeze({
   'b213e0f3903f5146': 'left',   // ripplo
   '1502e9e7119e0cdc': 'left',   // clayto
   '3a570de806c6b9ff': 'left',   // glinto
+  '963968f3f8a531c5': 'right',  // sleeto (#224)
+  'b7cfa8c83e09e665': 'left',   // wafto
+  '559c3300fc95df98': 'right',  // rumblo
 });
 const DEFAULT = 'left';
 

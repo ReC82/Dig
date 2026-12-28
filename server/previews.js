@@ -323,6 +323,15 @@ const FEATURES = {
     description: 'Mon village → Cultures ou Puits : planter, tirer un seau, arroser et récolter. Règles et barèmes du vrai jeu, durées ÷ 720 (3 à 30 s). TEST : aucun débit, gain, créature ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
   },
+  hunt_trial: {
+    label: 'Carnivore de Glace (essai rapide)',
+    ticket: 224,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Essai rapide (#224) : TEST gratuit seulement. Le vrai œuf de Glace se gagne à 150 m (œufs de progression).',
+    description: 'Collection → Diglings (carte des œufs de progression) et Mon village → Incubateur : couver un œuf de Glace prêté, le faire éclore, puis l\'envoyer chasser en Lisière des bois. Barèmes et tirage du vrai jeu, durées ÷ 720 (3 à 30 s) ; le Digling reste en silhouette. TEST : aucun débit, gain, œuf, créature ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
+  },
   vip_pass: {
     label: 'Pass VIP facultatif (architecture, aucun avantage branché)',
     ticket: 130,

@@ -135,7 +135,9 @@ const PROGRESS_SPECIES_206 = [
 /** Paliers imposés par le propriétaire (m, inclus). `id` = identifiant STABLE de l'édition, clé d'unicité par compte. */
 const STEPS = [[50, 'pebbo'], [100, 'tuftik'], [200, 'embrik'], [400, 'ripplo'], [750, 'clayto'], [1000, 'glinto']];
 const OPEN_CAP = 1_000_000;
-const PROGRESS_EDITIONS_206 = STEPS.map(([depth, speciesId]) => ({ id: `palier_${depth}`, speciesId, cap: OPEN_CAP, status: 'draft', minDepth: depth, open: true, progress: true,
-  names: N(`Progression · ${depth} m`, `Progress · ${depth} m`, `Voortgang · ${depth} m`, `Progresión · ${depth} m`), channels: { progress: OPEN_CAP } }));
+const stepEdition = ([depth, speciesId]) => ({ id: `palier_${depth}`, speciesId, cap: OPEN_CAP, status: 'draft', minDepth: depth, open: true, progress: true,
+  names: N(`Progression · ${depth} m`, `Progress · ${depth} m`, `Voortgang · ${depth} m`, `Progresión · ${depth} m`), channels: { progress: OPEN_CAP } });
+const PROGRESS_EDITIONS_206 = STEPS.map(stepEdition);
 
-module.exports = { PROGRESS_SPECIES_206, PROGRESS_EDITIONS_206, STEPS };
+// Outils partagés avec les paliers ajoutés ensuite (#224 : commonTypes224.js)
+module.exports = { PROGRESS_SPECIES_206, PROGRESS_EDITIONS_206, STEPS, sp, stepEdition, VARIANT_NORMAL, ORIGINAL, EGG_ONLY, N };

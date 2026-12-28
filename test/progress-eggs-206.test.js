@@ -234,10 +234,10 @@ test('HTTP : invité, sauvegarde qui franchit des paliers, aucune répétition, 
     hdb.prepare(`INSERT INTO season_rankings (season_id, user_id, max_depth) VALUES ((SELECT id FROM seasons WHERE status = 'active' ORDER BY id DESC LIMIT 1), ?, 210)
       ON CONFLICT(season_id, user_id) DO UPDATE SET max_depth = 210`).run(uid);
     r = await save();
-    assert.deepStrictEqual((r.body.progressEggs || []).map(e => e.depth), [50, 100, 200], JSON.stringify(r.body));
+    assert.deepStrictEqual((r.body.progressEggs || []).map(e => e.depth), [50, 100, 150, 200], JSON.stringify(r.body));
     const uuids = r.body.progressEggs.map(e => e.uuid);
     assert.ok(!(await save()).body.progressEggs, 'jamais répété');
-    assert.strictEqual((await p('GET', '/api/egg-goal')).body.goal.depth, 400);
+    assert.strictEqual((await p('GET', '/api/egg-goal')).body.goal.depth, 300);
     assert.strictEqual((await p('POST', '/api/creatures/seen', { eggUuids: uuids })).status, 200);
     assert.ok((await p('GET', '/api/creatures')).body.eggs.filter(e => e.channel === 'progress').every(e => e.seen));
     assert.ok([401, 403].includes((await p('PUT', '/api/admin/creatures/settings', { progress: { enabled: false } })).status));

@@ -682,6 +682,10 @@ const DigCreatures = (() => {
       const b = el('button', 'cr-pg-link', tr('pg_view')); b.type = 'button'; b.addEventListener('click', () => _openEggInventory());
       card.appendChild(b);
     }
+    if (data.huntTrial && typeof DigActivityTrials !== 'undefined') {   // #224 : essai rapide du carnivore de Glace
+      const b = el('button', 'cr-pg-link cr-pg-hunt', DigActivityTrials.tr('try_hunt')); b.type = 'button'; b.addEventListener('click', () => DigActivityTrials.open('hunt'));
+      card.appendChild(b);
+    }
     card.appendChild(_fold(tr('pg_help_btn'), tr('pg_help'), 'cr-pg-help'));
     return card;
   }

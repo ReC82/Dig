@@ -6,8 +6,10 @@
  *   - `satchel_trial` (#213) : fabriquer la sacoche, la mettre, partir en expédition, revenir avec le bois en plus.
  *   - `camp_trial` (#214) : construire le camp, une séance, le niveau qui apporte du bois, puis une expédition qui le montre.
  *   - `crops_trial` (#171/#172) : planter, tirer un seau du puits, arroser, récolter.
+ *   - `hunt_trial` (#224) : couver l'œuf de Glace, éclosion, puis expéditions en Lisière d'un carnivore généraliste (viande sauvage, cuir).
  * Moteurs partagés : creatureExplore.trialTrip (tirage d'une sortie), leather.sourceOf, training.preview / sourceOf, crops.yieldOf / watered,
- * villageGrid.cropState / wellState. Digling prêté : Mousselin, jamais une créature du joueur.
+ * villageGrid.cropState / wellState. Digling prêté : Mousselin, jamais une créature du joueur (#224 : le Digling de Glace, en silhouette tant que
+ * le vrai n'a pas éclos).
  */
 const crypto    = require('crypto');
 const Quick     = require('./quickTrial');
@@ -36,8 +38,8 @@ const digling = () => { const sp = creatures.speciesView(SPECIES, false); return
 
 // ── Expédition commune : tirée au départ par le vrai moteur, montrée au retour ──
 const tripSec = () => explore.settings().normal.durationMinutes * 60;
-function leave(s, now, sources, extra = {}) {
-  const t = explore.trialTrip(SPECIES, sources, n => crypto.randomInt(n));
+function leave(s, now, sources, extra = {}, speciesId = SPECIES, zoneId = null) {
+  const t = explore.trialTrip(speciesId, sources, n => crypto.randomInt(n), zoneId);
   begin(s, 'trip', t.durationSec, now, { loot: t.loot, bonus: sources[0]?.flat ?? {}, ...extra });
 }
 function comeBack(s, now) {
@@ -144,15 +146,42 @@ function cropsView(userId) {
     items: itemsOf(p.seed, harvest, crops.WATER) };
 }
 
+// ── Carnivore généraliste (#224) : l'œuf de Glace, puis la chasse en Lisière ──
+const HUNTER = 'sleeto', HUNT_ZONE = 'lisiere';
+/** Incubation réelle de l'espèce : durée et charbon de la fiche. */
+function brood() {
+  const p = creatures.speciesIncubation(HUNTER), item = creatures.settings().incubation.fuelItem;
+  return { sec: p.durationHours * 3600, recipe: { materials: { [item]: Math.ceil(p.durationHours * p.fuelPerHour) } } };
+}
+const hunt = Quick.create({
+  key: 'hunt_trial',
+  fresh: () => ({ stock: kit(brood().recipe), job: null, hatched: false, trip: null, trips: 0, bag: {} }),
+  actions: {
+    incubate(s, now) { free(s); must(!s.hatched); const b = brood(); pay(s, b.recipe); begin(s, 'egg', b.sec, now); },
+    hatch(s, now) { finish(s, 'egg', now); s.hatched = true; },
+    // Vrai tirage à chaque sortie, jamais forcé : on repart autant de fois qu'on veut
+    depart(s, now) { free(s); must(s.hatched); leave(s, now, [], {}, HUNTER, HUNT_ZONE); },
+    claim(s, now) { const j = comeBack(s, now); s.trips++; for (const [k, q] of Object.entries(j.loot)) s.bag[k] = (s.bag[k] ?? 0) + q; },
+  },
+});
+function huntView(userId) {
+  const s = hunt.read(userId), b = brood(), sp = creatures.speciesView(HUNTER, false), prey = explore.trialFinds(HUNTER, HUNT_ZONE), type = creatures.types().find(t => t.id === sp.typeId);
+  return { ...base(hunt, userId, s), step: s.job ? s.job.kind : s.trip ? 'done' : s.hatched ? 'hatched' : 'start',
+    hatched: s.hatched, trip: s.trip, trips: s.trips, bag: s.bag, prey, eggImage: sp.eggImage, silhouette: creatures.silhouetteUrl(sp.image), type: type && { icon: type.icon, names: type.names }, diet: sp.diet,
+    steps: { start: stepView(b.recipe, b.sec), hatched: stepView({}, tripSec()) },
+    items: itemsOf(explore.WOOD.id, prey, Object.keys(s.bag)) };
+}
+
 // ── Accès, ouverture, routes ──
-const TRIALS = { satchel: { trial: satchel, view: satchelView }, camp: { trial: camp, view: campView }, crops: { trial: field, view: cropsView } };
+const TRIALS = { satchel: { trial: satchel, view: satchelView }, camp: { trial: camp, view: campView }, crops: { trial: field, view: cropsView }, hunt: { trial: hunt, view: huntView, opening: {
+  id: 'issue224-hunt-free-test-2026-12-28', note: 'GO écrit du propriétaire du 28/12/2026 (#224) : recette accélérée publique isolée du carnivore de Glace (incubation, éclosion, chasse en Lisière), TEST gratuit pour tous les inscrits' } } };
 /** Essais ouverts à ce compte, pour les entrées du village ; null = aucun. */
 function summary(userId) {
   const on = Object.keys(TRIALS).filter(k => TRIALS[k].trial.allowed(userId));
   return on.length ? on : null;
 }
 const NOTE = 'Demande écrite du propriétaire du 28/12/2026 (#219, issuecomment-8153144589 et description) : essais courts isolés des activités à longue attente, ouverts à tous les inscrits en TEST gratuit';
-const openingOf = k => ({ id: `issue219-${k}-free-test-2026-12-28`, note: NOTE });
+const openingOf = k => TRIALS[k].opening ?? ({ id: `issue219-${k}-free-test-2026-12-28`, note: NOTE });
 const applyTrialOpenings = () => Object.entries(TRIALS).map(([k, t]) => t.trial.applyOpening(openingOf(k))).filter(Boolean);
 function register(app, { limit }) {
   for (const [k, t] of Object.entries(TRIALS)) Quick.register(app, `/api/quick-trial/${k}`, t.trial, t.view, { read: limit.profile, write: limit.yieldTest });

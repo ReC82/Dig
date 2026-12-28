@@ -153,7 +153,7 @@ function inventory(conn, { features = require(path.join(ROOT, 'server', 'preview
     rows.push(_row('creatures:starter', 'Premier œuf (#163)', st.enabled ? 'public' : 'off', [], `premier œuf ${st.enabled ? 'ON' : 'OFF'}, tous les inscrits`));
     // #206 — œufs de progression : tous les inscrits (paliers de profondeur validée)
     const pg = _json(conn.prepare('SELECT data FROM creature_settings WHERE id = 1').get()?.data, {}).progress ?? {};
-    rows.push(_row('creatures:progress', 'Œufs de progression (#206)', pg.enabled ? 'public' : 'off', [], `6 paliers garantis ${pg.enabled ? 'ON' : 'OFF'}, tous les inscrits`));
+    rows.push(_row('creatures:progress', 'Œufs de progression (#206)', pg.enabled ? 'public' : 'off', [], `${conn.prepare("SELECT COUNT(*) n FROM creature_edition_channels c JOIN creature_editions e ON e.id = c.edition_id WHERE c.channel = 'progress' AND c.quota > 0 AND e.status = 'active'").get().n} paliers garantis ${pg.enabled ? 'ON' : 'OFF'}, tous les inscrits`));
     // #215 — Résonances : cosmétiques, tirées à l'éclosion pour tous les inscrits
     const rz = _json(conn.prepare('SELECT data FROM creature_settings WHERE id = 1').get()?.data, {}).resonance ?? {};
     rows.push(_row('creatures:resonance', 'Résonances des Diglings (#215)', rz.enabled ? 'public' : 'off', [], `tirage à l'éclosion ${rz.enabled ? 'ON' : 'OFF'}, cosmétique seulement`));
