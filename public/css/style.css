@@ -1713,6 +1713,9 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 .upgrade-btn:not(:disabled):hover  { filter: brightness(1.1); transform: scale(1.04); }
 .upgrade-btn:not(:disabled):active { transform: scale(0.94); }
 .upgrade-btn:disabled:not(.is-maxed) { opacity: 0.28; cursor: not-allowed; filter: grayscale(0.7); }
+/* Trésors (#147) : palier de profondeur lisible avant l'achat, bouton visiblement fermé */
+.upgrade-btn[data-locked]:disabled:not(.is-maxed) { opacity: 1; filter: none; background: #2a2a3d; color: #e5e7eb; box-shadow: none; border: 1px solid #4b5063; }
+.upgrade-desc.is-kept { color: #b4b8c5; }
 .upgrade-btn.is-maxed {
   background: rgba(107,114,128,0.12);
   color: var(--muted);
@@ -3474,7 +3477,7 @@ button.streak-day:focus-visible { outline: 2px solid var(--gold); outline-offset
   .stat-pick { grid-column: span 2; }
   .stat .label          { font-size: 0.54rem; }
   .stat span:last-child { font-size: 0.88rem; }
-  .upgrade-desc         { display: none; }
+  .upgrade-desc:not(.is-kept) { display: none; }
   .collection-series-grid { grid-template-columns: repeat(3, 1fr); }
   .streak-circle        { width: 28px; height: 28px; font-size: 0.68rem; }
   #block                { width: 152px; height: 152px; }

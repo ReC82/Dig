@@ -92,6 +92,8 @@ const UI_TARGETS = [
     subject: 'A four-leaf clover', details: 'Single clover with four rounded leaves and a short stem.', palette: 'Palette: fresh green with a light highlight.' },
   { id: 'upgrade_bag', zone: 'upgrades', emoji: '🎒', name: 'Amélioration : sac', en: 'Bag upgrade', where: 'carte « Sac » de l\'onglet Améliorations', context: 'icon of the "Bag" upgrade card (more coins per block)',
     subject: 'A miner\'s leather backpack', details: 'Small rucksack with a flap and a buckle, a coin peeking out.', palette: 'Palette: brown leather, brass buckle.' },
+  { id: 'upgrade_treasure', zone: 'upgrades', emoji: '🪙', name: 'Amélioration : Trésors', en: 'Treasures upgrade', where: 'carte « Trésors » de l\'onglet Améliorations (sans image appliquée : coffre en bois de la mine)', context: 'icon of the "Treasures" upgrade card (more coins from chests found while mining)',
+    subject: 'An open wooden treasure chest', details: 'Small wooden chest with metal bands, lid open, filled with gold coins.', palette: 'Palette: warm brown wood, bright gold.' },
   { id: 'upgrade_autodig', zone: 'upgrades', emoji: '⚙', name: 'Amélioration : Auto-Dig', en: 'Auto-dig upgrade', where: 'carte « Auto-Dig » de l\'onglet Améliorations', context: 'icon of the "Auto-dig" upgrade card (digs by itself every second)',
     subject: 'A small mechanical drill with a gear', details: 'Compact drill bit mounted on a cog wheel, suggesting automatic digging.', palette: 'Palette: steel and brass, orange accent.' },
   { id: 'upgrade_fragment_shop', zone: 'upgrades', emoji: '🔮', name: 'Amélioration : Fragments', en: 'Fragment upgrade', where: 'carte « Fragments » (fragment de relique) de l\'onglet Améliorations', context: 'icon of the relic fragments upgrade card',

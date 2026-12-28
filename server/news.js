@@ -1065,6 +1065,25 @@ const SOON_DECISIONS = [
     },
   },
   {
+    // #147 (GO du 19/12) : consommables rares des coffres de la mine, autorisés et pas encore livrés. « Trésors » (28/12) remplace
+    // l'annonce « coffres-mine » ci-dessus par le changelog.
+    id: 'issue147-soon-coffres-mine-objets-2026-12-28', soonKey: 'coffres-mine-objets',
+    item: {
+      category: SOON, icon: '📦', sortOrder: 17,
+      titles: { fr: 'Des surprises dans les coffres de la mine', en: 'Surprises in mine chests', nl: 'Verrassingen in mijnkisten', es: 'Sorpresas en los cofres de mina' },
+      summaries: { fr: 'Bientôt, un coffre trouvé en minant pourra parfois contenir une bombe ou une rune.',
+        en: 'Soon, a chest found while mining will sometimes hold a bomb or a rune.',
+        nl: 'Binnenkort zit er in een kist die je tijdens het graven vindt soms een bom of een rune.',
+        es: 'Pronto, un cofre encontrado al minar podrá contener a veces una bomba o una runa.' },
+      bodies: {
+        fr: 'Ce sera rare, et le reste du contenu des coffres ne changera pas.',
+        en: 'It will be rare, and the rest of what chests contain will not change.',
+        nl: 'Dat zal zeldzaam zijn, en de rest van de inhoud van de kisten verandert niet.',
+        es: 'Será poco frecuente, y el resto del contenido de los cofres no cambiará.',
+      },
+    },
+  },
+  {
     // #129 (GO du propriétaire du 21/12) : Auto-Dig barème D, actif au reset du lundi 28/12 ; la nouveauté du
     // changelog (replacesSoon « autodig-accessible ») archive cette annonce à sa publication.
     id: 'issue129-soon-autodig-2026-12-21', soonKey: 'autodig-accessible',

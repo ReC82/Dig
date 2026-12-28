@@ -40,7 +40,7 @@ const db = require('./db');
 const LANGS = [...require('./languages').CONTENT_LANGS];   // registre des langues (#59)
 const COST_MAX = 10_000_000;
 const GEM_MAX = 1_000;   // mêmes bornes que les règles économiques (#49, LIMITS.autodig)
-const IDS = ['pickaxe', 'luck', 'bag', 'autodig', 'fragment_shop', 'block_reroll'];
+const IDS = ['pickaxe', 'luck', 'bag', 'treasure', 'autodig', 'fragment_shop', 'block_reroll'];
 
 /**
  * Description moteur de chaque amélioration : niveau de départ, bornes du nombre de niveaux, effet
@@ -65,6 +65,12 @@ const TYPES = {
     effect: 'Pièces des blocs', unit: '×/niveau', perLevel: { min: 0.05, max: 0.5 },
     formula: 'Pièces d\'un bloc × (1 + niveau × effet par niveau) × (1 + bonus des reliques) × réglage admin × boost.',
     suspend: 'Pièces calculées comme au niveau 0 (multiplicateur ×1).',
+  },
+  treasure: {
+    label: 'Trésors', kind: 'seasonal', firstLevel: 0, levels: [7, 12],
+    effect: 'Pièces des coffres trouvés en minant', unit: '×', steps: { mult: [2, 1000], depth: [1, 5000] },
+    formula: 'Pièces tirées dans un coffre trouvé en minant × multiplicateur du niveau (#147). Jamais les coffres de la boutique, ni les fragments, boosts et autres récompenses ; ni Sac, ni Cœur d\'or, ni boost.',
+    suspend: 'Coffres payés au tirage de base (×1) ; le niveau possédé reste enregistré.',
   },
   autodig: {
     label: 'Auto-Dig', kind: 'seasonal', firstLevel: 0, levels: [6, 6], gems: true,
@@ -111,7 +117,7 @@ function _load(files, names) {
   return vm.runInContext(`({ ${names.join(', ')} })`, ctx);
 }
 
-/** Les six améliorations du jeu, au format catalogue (valeurs identiques). */
+/** Les améliorations du jeu, au format catalogue (valeurs identiques). */
 function originUpgrades() {
   if (!_origin) {
     const { Balance, Upgrades, Blocks } = _load(['balance.js', 'blocks.js', 'upgrades.js'], ['Balance', 'Upgrades', 'Blocks']);
@@ -132,6 +138,7 @@ function originUpgrades() {
       }
       u.costs = costs;
       if (ty.gems) u.gems = gems;
+      if (ty.steps) Object.assign(u, { mults: [...Balance.TREASURE.mults], depths: [...Balance.TREASURE.depths] });
       if (d.id === 'bag') u.perLevel = Math.round((d.effect(1) - d.effect(0)) * 10000) / 10000;
       if (d.id === 'luck') u.perLevel = Blocks.LUCK_PER_LEVEL;
       return u;
@@ -201,7 +208,7 @@ function init() {
   conn().transaction(() => {
     if (conn().prepare('SELECT 1 FROM upgrade_catalog_versions LIMIT 1').get()) return;
     conn().prepare("INSERT INTO upgrade_catalog_versions (version, upgrades, source, note) VALUES (1, ?, 'origin', ?)")
-      .run(JSON.stringify(originUpgrades()), 'Conversion à l\'identique des six améliorations du jeu (#69)');
+      .run(JSON.stringify(originUpgrades()), 'Conversion à l\'identique des améliorations du jeu (#69)');
     _audit('migrate', 1, { upgrades: IDS.length });
   })();
   _invalidate();
@@ -219,8 +226,18 @@ let _controls = null;
 let _public = null;
 function _invalidate() { _published = null; _controls = null; _public = null; }
 
+/**
+ * Versions publiées avant #147 : l'amélioration « Trésors » y manque, elle prend le barème intégré au jeu. Les lignes en base ne sont
+ * jamais réécrites ; la prochaine publication du panel l'enregistre avec le reste.
+ */
+function _complete(upgrades) {
+  if (upgrades.some(x => x.id === 'treasure')) return upgrades;
+  const at = upgrades.findIndex(x => x.id === 'bag') + 1;
+  return [...upgrades.slice(0, at), originUpgrades().find(x => x.id === 'treasure'), ...upgrades.slice(at)];
+}
+
 function _row(r) {
-  return r ? { version: r.version, upgrades: JSON.parse(r.upgrades), source: r.source, note: r.note, fromVersion: r.from_version, createdAt: r.created_at } : null;
+  return r ? { version: r.version, upgrades: _complete(JSON.parse(r.upgrades)), source: r.source, note: r.note, fromVersion: r.from_version, createdAt: r.created_at } : null;
 }
 
 function getPublished() {
@@ -238,7 +255,7 @@ function listVersions() {
 
 function getDraft() {
   const r = conn().prepare('SELECT * FROM upgrade_catalog_draft WHERE id = 1').get();
-  return r ? { upgrades: JSON.parse(r.upgrades), basedOn: r.based_on, updatedAt: r.updated_at } : null;
+  return r ? { upgrades: _complete(JSON.parse(r.upgrades)), basedOn: r.based_on, updatedAt: r.updated_at } : null;
 }
 
 /** Niveau maximum publié par amélioration (toutes versions) : le nombre de niveaux ne baisse jamais. */
@@ -340,6 +357,18 @@ function normalizeUpgrade(input) {
     });
     out.coinAlt = alt;
   }
+  // Trésors (#147) : multiplicateur strictement croissant et profondeur de saison requise, par niveau
+  if (ty.steps) {
+    for (const [field, label, [lo2, hi2]] of [['mults', 'multiplicateur', ty.steps.mult], ['depths', 'profondeur requise', ty.steps.depth]]) {
+      const list = Array.isArray(input[field]) ? input[field].map(Number) : [];
+      if (list.length !== n) throw new CatalogError(400, `${where} : une valeur « ${label} » par niveau à acheter (${n}).`);
+      list.forEach((v, i) => {
+        if (!Number.isInteger(v) || v < lo2 || v > hi2) throw new CatalogError(400, `${where} : ${label} du niveau ${i + 1} entier de ${lo2} à ${hi2}.`);
+        if (i && (field === 'mults' ? v <= list[i - 1] : v < list[i - 1])) throw new CatalogError(400, `${where} : ${label} du niveau ${i + 1} plus petit que le précédent.`);
+      });
+      out[field] = list;
+    }
+  }
   if (ty.perLevel) {
     const p = Number(input.perLevel);
     if (!Number.isFinite(p) || p < ty.perLevel.min || p > ty.perLevel.max) throw new CatalogError(400, `${where} : effet par niveau de ${ty.perLevel.min} à ${ty.perLevel.max}.`);
@@ -368,7 +397,7 @@ function validateCatalog(raw, { maxLevels = _publishedMaxLevels() } = {}) {
       errors.push(err.message);
     }
   }
-  for (const id of IDS) if (!seen.has(id)) errors.push(`« ${TYPES[id].label} » manquante : les six améliorations du moteur sont obligatoires.`);
+  for (const id of IDS) if (!seen.has(id)) errors.push(`« ${TYPES[id].label} » manquante : toutes les améliorations du moteur sont obligatoires.`);
   for (const x of upgrades) {
     const prev = maxLevels.get(x.id);
     if (prev && x.maxLevel < prev) errors.push(`« ${TYPES[x.id].label} » : ${prev} niveaux déjà publiés, le nombre de niveaux ne peut pas baisser (niveaux possédés).`);
@@ -522,7 +551,9 @@ function rollbackTo(target, { note } = {}) {
       const cur = now.get(x.id);
       if (!cur || !x.costs || cur.maxLevel <= x.maxLevel) return x;
       const keep = x.maxLevel - TYPES[x.id].firstLevel;
-      return { ...x, maxLevel: cur.maxLevel, costs: [...x.costs, ...cur.costs.slice(keep)] };
+      const longer = { ...x, maxLevel: cur.maxLevel };
+      for (const f of ['costs', 'mults', 'depths']) if (x[f]) longer[f] = [...x[f], ...cur[f].slice(keep)];
+      return longer;
     });
     const v = validateCatalog(upgrades);
     if (v.errors.length) throw new CatalogError(400, 'Retour arrière impossible.', v.errors);

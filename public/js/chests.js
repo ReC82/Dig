@@ -110,6 +110,11 @@ const Chests = {
 
   /** Retourne le texte affiché dans la popup de coffre. */
   rewardLabel(reward) {
+    // Trésors (#147) : « 185 × 25 = 4 625 pièces »
+    if (reward.type === 'coins' && reward.mult > 1) {
+      const n = v => v.toLocaleString(I18n.getCurrent());
+      return t('ui.chest_reward_coins_mult', { base: n(reward.amount), mult: n(reward.mult), amount: n(reward.amount * reward.mult) });
+    }
     if (reward.type === 'coins')
       return t('ui.chest_reward_coins', { amount: reward.amount });
     if (reward.type === 'relics')

@@ -26,6 +26,7 @@ const GameState = {
   upgrades: {
     luck:          0,
     bag:           0,
+    treasure:      0,   // Trésors (#147) : pièces des coffres trouvés en minant
     autodig:       0,
     fragment_shop: 0,   // fragments achetés cette saison
     block_reroll:  0,   // rerolls utilisés cette saison
@@ -41,6 +42,7 @@ const GameState = {
 
   // ── Coffres achetés cette saison ─────────────
   shopChestsBought: { simple: 0, rare: 0, antique: 0 },
+  treasureClaims: [],   // coffres ouverts dont le bonus Trésors attend le serveur (#147)
 
   // ── Collection & Objectifs ───────────────────
   collection: [],
@@ -303,7 +305,8 @@ const GameState = {
     this.depth          = 1;
     this.pickaxeLevel = 1;
     this.damage       = 1;
-    this.upgrades          = { luck: 0, bag: 0, autodig: 0, fragment_shop: 0, block_reroll: 0 };
+    this.upgrades          = { luck: 0, bag: 0, treasure: 0, autodig: 0, fragment_shop: 0, block_reroll: 0 };
+    this.treasureClaims    = [];
     this.shopChestsBought  = { simple: 0, rare: 0, antique: 0 };
     this.collection        = [];
     this.collectionMeta    = {};

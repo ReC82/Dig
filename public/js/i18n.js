@@ -236,6 +236,7 @@ const I18n = (() => {
             short: 'En creusant, tu tombes parfois sur un coffre à la place d\'un bloc : casse-le pour recevoir une récompense au hasard (pièces, fragments ou boost). Des coffres de saison s\'achètent aussi avec des pièces dans la {tab_shop}, rayon 📦 Coffres.',
             more1: 'Le bouton « {btn_odds} » d\'un coffre de saison montre son contenu exact et les chances de chaque récompense.',
             more2: 'Certains coffres de saison ont un nombre d\'ouvertures limité par saison.',
+            more3: 'L\'amélioration Trésors multiplie les pièces des coffres trouvés en minant, jamais celles des coffres de la Boutique. Elle repart de zéro chaque semaine.',
           },
           collection: {
             title: 'Collection',
@@ -928,6 +929,8 @@ const I18n = (() => {
       },
       upgrade: {
         next_level: 'Niveau {cur}\u00a0→\u00a0{next}', max_level: 'Niveau maximal atteint',
+        from_depth: 'Dès {depth} m',
+        treasure: { name: 'Trésors', desc: 'Pièces des coffres trouvés en minant.', effect: 'Pièces ×{cur} → ×{next}', stale: 'Le prix vient de changer : vérifie puis réessaie.', funds: 'Pas assez de pièces.', retry: 'Achat impossible pour le moment. Vérifie ta connexion puis réessaie.', refused: 'Le bonus Trésors n\'a pas pu être appliqué à ce coffre.' },
         pay_or: 'ou', pay_coins_aria: 'payer {coins} pièces au lieu des gemmes', price_updated_coins: 'Prix en pièces mis à jour. Vérifie puis réessaie.', price_updated: 'Prix mis à jour : ce niveau coûte maintenant {gems} 💎. Vérifiez puis réessayez.', purchase_offline: 'Connexion nécessaire pour confirmer un achat en gemmes. Réessayez.',
         suspended_purchases: 'Achats suspendus temporairement', suspended_effects: 'Effet suspendu temporairement — votre niveau est conservé',
         pickaxe:  { name: 'Pioche',    desc: '{damage} dégât{s} par clic', effect: 'Dégâts par clic\u00a0: {cur}\u00a0→\u00a0{next}', },
@@ -1086,6 +1089,7 @@ const I18n = (() => {
         chest_title:          '{name} ouvert !',
         chest_content_label:  'Contenu',
         chest_reward_coins:   '💰 {amount} pièces',
+        chest_reward_coins_mult: '💰 {base} × {mult} = {amount} pièces',
         chest_reward_relics:  '🔮 {amount} fragment{s} de relique',
         chest_reward_boost:   '⚡ Boost ×{mult} coins — {minutes}\u00a0min',
         chest_reward_bomb:    '{icon} {name} × {n} — dans ton stock',
@@ -2021,6 +2025,7 @@ const I18n = (() => {
             short: 'While digging, you sometimes find a chest instead of a block: break it to get a random reward (coins, fragments or a boost). Season chests can also be bought with coins in the {tab_shop}, 📦 Chests section.',
             more1: 'A season chest\'s “{btn_odds}” button shows its exact contents and the chance of each reward.',
             more2: 'Some season chests can only be opened a limited number of times per season.',
+            more3: 'The Treasures upgrade multiplies coins from chests found while mining, never from Shop chests. It starts over every week.',
           },
           collection: {
             title: 'Collection',
@@ -2712,6 +2717,8 @@ const I18n = (() => {
       },
       upgrade: {
         next_level: 'Level {cur}\u00a0→\u00a0{next}', max_level: 'Maximum level reached',
+        from_depth: 'From {depth} m',
+        treasure: { name: 'Treasures', desc: 'Coins from chests found while mining.', effect: 'Coins ×{cur} → ×{next}', stale: 'The price just changed: check it and try again.', funds: 'Not enough coins.', retry: 'You can\'t buy this right now. Check your connection and try again.', refused: 'The Treasures bonus could not be applied to this chest.' },
         pay_or: 'or', pay_coins_aria: 'pay {coins} coins instead of gems', price_updated_coins: 'Coin price updated. Check and try again.', price_updated: 'Price updated: this level now costs {gems} 💎. Check and try again.', purchase_offline: 'A connection is needed to confirm a gem purchase. Try again.',
         suspended_purchases: 'Purchases temporarily paused', suspended_effects: 'Effect temporarily paused — your level is kept',
         pickaxe:  { name: 'Pickaxe',   desc: '{damage} damage per click', effect: 'Damage per click: {cur}\u00a0→\u00a0{next}', },
@@ -2870,6 +2877,7 @@ const I18n = (() => {
         chest_title:          '{name} opened!',
         chest_content_label:  'Contents',
         chest_reward_coins:   '💰 {amount} coins',
+        chest_reward_coins_mult: '💰 {base} × {mult} = {amount} coins',
         chest_reward_relics:  '🔮 {amount} relic fragment{s}',
         chest_reward_boost:   '⚡ Boost ×{mult} coins — {minutes}\u00a0min',
         chest_reward_bomb:    '{icon} {name} × {n} — added to your stock',
@@ -3805,6 +3813,7 @@ const I18n = (() => {
             short: 'Tijdens het graven vind je soms een kist in plaats van een blok: breek ze voor een willekeurige beloning (munten, scherven of een boost). Seizoenskisten kun je ook met munten kopen in de {tab_shop}, afdeling 📦 Kisten.',
             more1: 'De knop „{btn_odds}” van een seizoenskist toont de precieze inhoud en de kans op elke beloning.',
             more2: 'Sommige seizoenskisten kun je maar een beperkt aantal keer per seizoen openen.',
+            more3: 'De verbetering Schatten vermenigvuldigt de munten uit kisten die je tijdens het graven vindt, nooit die uit de Winkel. Ze begint elke week opnieuw.',
           },
           collection: {
             title: 'Collectie',
@@ -4496,6 +4505,8 @@ const I18n = (() => {
       },
       upgrade: {
         next_level: 'Niveau {cur}\u00a0→\u00a0{next}', max_level: 'Maximaal niveau bereikt',
+        from_depth: 'Vanaf {depth} m',
+        treasure: { name: 'Schatten', desc: 'Munten uit kisten in de mijn.', effect: 'Munten ×{cur} → ×{next}', stale: 'De prijs is net gewijzigd: controleer en probeer opnieuw.', funds: 'Niet genoeg munten.', retry: 'Kopen lukt nu niet. Controleer je verbinding en probeer opnieuw.', refused: 'De bonus van Schatten kon niet op deze kist worden toegepast.' },
         pay_or: 'of', pay_coins_aria: 'betaal {coins} munten in plaats van edelstenen', price_updated_coins: 'Muntprijs bijgewerkt. Controleer en probeer opnieuw.', price_updated: 'Prijs bijgewerkt: dit niveau kost nu {gems} 💎. Controleer en probeer opnieuw.', purchase_offline: 'Verbinding nodig om een aankoop met edelstenen te bevestigen. Probeer opnieuw.',
         suspended_purchases: 'Aankopen tijdelijk gepauzeerd', suspended_effects: 'Effect tijdelijk gepauzeerd — je niveau blijft behouden',
         pickaxe:  { name: 'Houweel',      desc: '{damage} schade per klik', effect: 'Schade per klik: {cur}\u00a0→\u00a0{next}', },
@@ -4654,6 +4665,7 @@ const I18n = (() => {
         chest_title:          '{name} geopend!',
         chest_content_label:  'Inhoud',
         chest_reward_coins:   '💰 {amount} munten',
+        chest_reward_coins_mult: '💰 {base} × {mult} = {amount} munten',
         chest_reward_relics:  { $n: 'amount', one: '🔮 {amount} relikwiescherf', other: '🔮 {amount} relikwiescherven' },
         chest_reward_boost:   '⚡ Boost ×{mult} munten — {minutes}\u00a0min',
         chest_reward_bomb:    '{icon} {name} × {n} — in je voorraad',
@@ -5589,6 +5601,7 @@ const I18n = (() => {
             short: 'Al cavar, a veces encuentras un cofre en lugar de un bloque: rómpelo para recibir una recompensa al azar (monedas, fragmentos o un boost). Los cofres de temporada también se compran con monedas en la {tab_shop}, sección 📦 Cofres.',
             more1: 'El botón «{btn_odds}» de un cofre de temporada muestra su contenido exacto y la probabilidad de cada recompensa.',
             more2: 'Algunos cofres de temporada tienen un número de aperturas limitado por temporada.',
+            more3: 'La mejora Tesoros multiplica las monedas de los cofres encontrados al minar, nunca las de los cofres de la Tienda. Empieza de cero cada semana.',
           },
           collection: {
             title: 'Colección',
@@ -6280,6 +6293,8 @@ const I18n = (() => {
       },
       upgrade: {
         next_level: 'Nivel {cur} → {next}', max_level: 'Nivel máximo alcanzado',
+        from_depth: 'Desde {depth} m',
+        treasure: { name: 'Tesoros', desc: 'Monedas de cofres de la mina.', effect: 'Monedas ×{cur} → ×{next}', stale: 'El precio acaba de cambiar: revísalo e inténtalo de nuevo.', funds: 'No tienes suficientes monedas.', retry: 'No se puede comprar ahora. Comprueba tu conexión e inténtalo de nuevo.', refused: 'La bonificación de Tesoros no se pudo aplicar a este cofre.' },
         pay_or: 'o', pay_coins_aria: 'pagar {coins} monedas en lugar de gemas', price_updated_coins: 'Precio en monedas actualizado. Revísalo e inténtalo de nuevo.', price_updated: 'Precio actualizado: este nivel cuesta ahora {gems} 💎. Revísalo e inténtalo de nuevo.', purchase_offline: 'Se necesita conexión para confirmar una compra con gemas. Inténtalo de nuevo.',
         suspended_purchases: 'Compras suspendidas temporalmente', suspended_effects: 'Efecto suspendido temporalmente — tu nivel se conserva',
         pickaxe:  { name: 'Pico',      desc: '{damage} de daño por clic', effect: 'Daño por clic: {cur} → {next}', },
@@ -6438,6 +6453,7 @@ const I18n = (() => {
         chest_title:          '¡{name} abierto!',
         chest_content_label:  'Contenido',
         chest_reward_coins:   '💰 {amount} monedas',
+        chest_reward_coins_mult: '💰 {base} × {mult} = {amount} monedas',
         chest_reward_relics:  '🔮 {amount} fragmento{s} de reliquia',
         chest_reward_boost:   '⚡ Boost ×{mult} monedas — {minutes} min',
         chest_reward_bomb:    '{icon} {name} × {n} — en tu reserva',

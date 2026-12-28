@@ -196,7 +196,7 @@ test('recommencer un test à zéro : 3 joueurs, anciens onglets, rejeu, transact
   // ── État d'un nouveau personnage ──
   const fresh = JSON.parse(saveRow(tester.id).data);
   assert.deepStrictEqual([fresh.depth, fresh.coins, fresh.gems, fresh.pickaxeLevel, fresh.damage, fresh.relicFragments], [1, 0, 0, 1, 1, 0]);
-  assert.deepStrictEqual(fresh.upgrades, { luck: 0, bag: 0, autodig: 0, fragment_shop: 0, block_reroll: 0 });
+  assert.deepStrictEqual(fresh.upgrades, { luck: 0, bag: 0, treasure: 0, autodig: 0, fragment_shop: 0, block_reroll: 0 });
   assert.deepStrictEqual(fresh.relics, {});
   assert.deepStrictEqual(fresh.collection, []);
   assert.strictEqual(fresh.stats.blocksDestroyed, 0);

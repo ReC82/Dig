@@ -1,6 +1,6 @@
 /**
  * Tests des améliorations administrables et de la suspension d'urgence, ticket #69 :
- * - migration : la version 1 reprend à l'identique les six améliorations du client (prix par
+ * - migration : la version 1 reprend à l'identique les sept améliorations du client (Trésors depuis #147) (prix par
  *   niveau, niveaux, effet par niveau du Sac et de la Chance, reroll) et leurs noms ; idempotente ;
  * - validation : ensemble fixe d'améliorations, verrous anti-bot (#25), bornes, nombre de niveaux
  *   jamais en baisse ;
@@ -57,12 +57,12 @@ const code = fn => { try { fn(); return 0; } catch (e) { if (!(e instanceof cata
 const clone = x => JSON.parse(JSON.stringify(x));
 const pubOf = id => clone(catalog.getPublished().upgrades.find(u => u.id === id));
 
-test('version 1 : les six améliorations du jeu à l\'identique', () => {
+test('version 1 : les sept améliorations du jeu à l\'identique', () => {
   const { Upgrades, Blocks } = loadClient();
   const pub = catalog.getPublished();
   assert.strictEqual(pub.version, 1);
   assert.strictEqual(pub.source, 'origin');
-  assert.deepStrictEqual(pub.upgrades.map(u => u.id), ['pickaxe', 'luck', 'bag', 'autodig', 'fragment_shop', 'block_reroll']);
+  assert.deepStrictEqual(pub.upgrades.map(u => u.id), ['pickaxe', 'luck', 'bag', 'treasure', 'autodig', 'fragment_shop', 'block_reroll']);
   for (const def of Upgrades.DEFS) {
     const u = pub.upgrades.find(x => x.id === def.id);
     assert.strictEqual(u.maxLevel, def.maxLevel, def.id);
@@ -110,7 +110,7 @@ test('validation : verrous moteur, bornes, niveaux jamais en baisse', () => {
   // Autorisé : Sac sur 14 niveaux, Auto-Dig à 0 pièce sur les niveaux payés en gemmes (origine)
   assert.strictEqual(catalog.normalizeUpgrade({ ...bag, maxLevel: 14, costs: [...bag.costs, 300000, 400000] }).maxLevel, 14);
   assert.deepStrictEqual(catalog.normalizeUpgrade(auto).costs, [800, 3000, 0, 0, 0, 0]);
-  // Catalogue complet : les six obligatoires, niveaux publiés jamais en baisse
+  // Catalogue complet : les sept obligatoires, niveaux publiés jamais en baisse
   const all = clone(catalog.getPublished().upgrades);
   assert.match(catalog.validateCatalog(all.filter(u => u.id !== 'bag')).errors.join(' '), /manquante/);
   const shorter = all.map(u => (u.id === 'luck' ? { ...u, maxLevel: 12 } : u));
@@ -405,7 +405,7 @@ test('routes : catalogue public, administration protégée, suspension puis réa
 
   const pub = await call('GET', '/api/upgrades/catalog', undefined, { auth: false });
   assert.strictEqual(pub.status, 200);
-  assert.deepStrictEqual([pub.body.version, pub.body.upgrades.length, pub.body.controls], [1, 6, {}]);
+  assert.deepStrictEqual([pub.body.version, pub.body.upgrades.length, pub.body.controls], [1, 7, {}]);
   for (const [m, u] of [['GET', '/api/admin/upgrades'], ['PUT', '/api/admin/upgrades/draft/upgrades/bag'], ['POST', '/api/admin/upgrades/publish'],
     ['POST', '/api/admin/upgrades/rollback'], ['DELETE', '/api/admin/upgrades/draft'], ['GET', '/api/admin/upgrades/audit'],
     ['POST', '/api/admin/upgrades/draft/upgrades/bag/revert'], ['POST', '/api/admin/upgrades/bag/controls/preview'], ['POST', '/api/admin/upgrades/bag/controls']]) {
@@ -413,7 +413,7 @@ test('routes : catalogue public, administration protégée, suspension puis réa
   }
   const view = await call('GET', '/api/admin/upgrades');
   assert.strictEqual(view.status, 200);
-  assert.deepStrictEqual(Object.keys(view.body.types), ['pickaxe', 'luck', 'bag', 'autodig', 'fragment_shop', 'block_reroll']);
+  assert.deepStrictEqual(Object.keys(view.body.types), ['pickaxe', 'luck', 'bag', 'treasure', 'autodig', 'fragment_shop', 'block_reroll']);
   assert.strictEqual(typeof view.body.pictos, 'object');
   const bag = pub.body.upgrades.find(u => u.id === 'bag');
   assert.strictEqual((await call('PUT', '/api/admin/upgrades/draft/upgrades/luck', { upgrade: bag })).status, 400, 'identifiant incohérent');

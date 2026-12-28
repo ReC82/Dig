@@ -945,7 +945,7 @@ document.getElementById('btn-block-bonus')?.addEventListener('click', e => HudSh
 // ── Rendu upgrades ────────────────────────────────────────────────────────────
 
 // ? contextuel (#78) à côté des améliorations peu évidentes
-const UPGRADE_HELP = { pickaxe: 'pickaxe', autodig: 'autodig', fragment_shop: 'fragments' };
+const UPGRADE_HELP = { pickaxe: 'pickaxe', autodig: 'autodig', fragment_shop: 'fragments', treasure: 'chests' };
 
 function renderUpgrades() {
   elUpgradesList.innerHTML = '';
@@ -957,12 +957,13 @@ function renderUpgrades() {
     const maxed  = cost === null;
     const paused = !maxed && Upgrades.isPurchaseSuspended(def.id);
     const effectOff = Upgrades.isEffectSuspended(def.id);
+    const locked = maxed || paused ? 0 : Upgrades.lockedUntil(def.id);   // Trésors (#147) : niveau ouvert à partir d'une profondeur
     const name = escapeHtml(Upgrades.displayName(def));
 
     let costHtml = '';
     if (!maxed) {
       const parts = [];
-      if (cost.coins > 0) parts.push(`${UiIcons.html('pieces', '💰')}&nbsp;${cost.coins}`);
+      if (cost.coins > 0) parts.push(`${UiIcons.html('pieces', '💰')}&nbsp;${def.id === 'treasure' ? cost.coins.toLocaleString(I18n.getCurrent()) : cost.coins}`);
       if (cost.gems  > 0) parts.push(`${UiIcons.html('gemmes', '💎')}&nbsp;${cost.gems}`);
       costHtml = parts.join(' + ');
     }
@@ -976,21 +977,21 @@ function renderUpgrades() {
     const notices = [effectOff ? t('upgrade.suspended_effects') : '', paused ? t('upgrade.suspended_purchases') : ''].filter(Boolean);
     card.innerHTML = `
       <div class="upgrade-left">
-        <div class="upgrade-icon">${UiIcons.html(`upgrade_${def.id}`, def.icon)}</div>
+        <div class="upgrade-icon">${def.image && !UiIcons.url(`upgrade_${def.id}`) ? `<img class="ui-ico" src="${def.image}" alt="" aria-hidden="true" draggable="false">` : UiIcons.html(`upgrade_${def.id}`, def.icon)}</div>
         <div class="upgrade-info">
           <div class="upgrade-name">
             ${name}${UPGRADE_HELP[def.id] ? DigHelp.tipHtml(UPGRADE_HELP[def.id]) : ''}
             <span class="upgrade-level">${t('stats.pickaxe_val', { n: level })}${maxed ? ` <span class="maxed-tag">${t('ui.btn_max')}</span>` : ''}</span>
           </div>
-          <div class="upgrade-desc">${def.describe(Upgrades.effectiveLevel(def.id))}</div>
+          <div class="upgrade-desc${def.id === 'treasure' ? ' is-kept' : ''}">${def.describe(Upgrades.effectiveLevel(def.id))}</div>
           ${notices.map(n => `<div class="upgrade-suspended" role="note">⏸ ${n}</div>`).join('')}
           <div class="upgrade-next">${_upgradeNextHtml(def)}</div>
           ${def.preview ? `<div class="upgrade-preview" data-id="${def.id}">${def.preview(level)}</div>` : ''}
         </div>
       </div>
-      <button class="upgrade-btn${maxed ? ' is-maxed' : ''}" data-id="${def.id}"
+      <button class="upgrade-btn${maxed ? ' is-maxed' : ''}" data-id="${def.id}"${locked ? ' data-locked="1"' : ''}
         ${maxed || !canAfford ? 'disabled' : ''} aria-label="${paused ? `${name} — ${t('upgrade.suspended_purchases')}` : `${t('ui.btn_upgrade')} ${name}`}">
-        ${maxed ? t('ui.btn_max') : paused ? t('ui.btn_suspended') : `${t('ui.btn_upgrade')}<span class="btn-cost">${costHtml}</span>`}
+        ${maxed ? t('ui.btn_max') : paused ? t('ui.btn_suspended') : locked ? `${t('upgrade.from_depth', { depth: locked })}<span class="btn-cost">${costHtml}</span>` : `${t('ui.btn_upgrade')}<span class="btn-cost">${costHtml}</span>`}
       </button>`;
     if (dual && !paused) {
       // Bouton « ou 🪙 » sous le bouton gemmes : même largeur, prix compact (100K, 2M)
@@ -1023,6 +1024,8 @@ function renderUpgrades() {
             return;
           }
         }
+        // Trésors (#147) : compte connecté → achat débité par le serveur ; invité → achat local, comme les autres
+        if (def.id === 'treasure' && _account) { await _buyTreasure(e.currentTarget); return; }
         if (Upgrades.buy(def.id, pay)) {
           if (def.id === 'block_reroll') {
             Blocks.spawn(GameState.depth);
@@ -1043,13 +1046,94 @@ function renderUpgrades() {
   }
 }
 
+// ── Trésors (#147) : pièces des coffres trouvés en minant ─────────────────────
+
+/**
+ * Appel Trésors dans la file des envois : partie envoyée, puis action du serveur sur CETTE sauvegarde, sans autre envoi entre les deux.
+ * `apply` reçoit la réponse et n'ajoute que des écarts : ce qui a été gagné pendant l'appel reste acquis.
+ */
+function _treasureCall(path, body, apply) {
+  const run = _cloudChain.then(async () => {
+    Save.save();
+    const pushed = _noteCloudResult(await _pushSave(true));
+    if (pushed !== 'ok') return { ok: false, code: pushed };
+    const { ok, status, data } = await _apiFetch('POST', path, { ...body(), controllerId: _tabId });
+    if (!ok) return { ok: false, status, code: data?.code, data };
+    apply(data);
+    _setCloudMeta(data.revision);
+    Save.save();
+    return { ok: true, data };
+  });
+  _cloudChain = run.catch(() => {});
+  return run.catch(() => ({ ok: false, code: 'error' }));
+}
+
+async function _buyTreasure(btn) {
+  if (btn.dataset.checking) return;
+  btn.dataset.checking = '1';
+  btn.disabled = true;
+  const cost = Upgrades.getCost('treasure').coins, level = Upgrades.getLevel('treasure') + 1;
+  const r = await _treasureCall('/api/me/treasure/buy', () => ({ level, coins: cost }), data => {
+    GameState.spendCoins(data.cost);
+    GameState.upgrades.treasure = data.level;
+    GameState.stats.totalUpgradesBought += 1;
+  });
+  delete btn.dataset.checking;
+  if (r.ok) {
+    handleQuestsCompleted(Quests.checkAll());
+    updateDailyBadge();
+  } else if (r.code !== 'adopted' && r.code !== 'locked' && !r.data?.notController) {
+    if (r.data?.catalog) Upgrades.applyCatalog(r.data.catalog);
+    if (Number.isInteger(r.data?.level)) GameState.upgrades.treasure = r.data.level;
+    const key = { stale_price: 'upgrade.treasure.stale', suspended: 'upgrade.suspended_purchases', funds: 'upgrade.treasure.funds' }[r.code];
+    showAchievement('⚠️', r.code === 'depth' ? t('upgrade.from_depth', { depth: r.data.need }) : t(key ?? 'upgrade.treasure.retry'), 'warning');
+  }
+  renderUpgrades();
+  renderStats();
+}
+
+/** Coffre ouvert avec Trésors : libellé « 185 × 25 = 4 625 » ; bonus crédité par le serveur (compte) ou sur place (invité). */
+function _treasureBonus(reward, block) {
+  const mult = Upgrades.treasureMult();
+  if (reward.type !== 'coins' || mult <= 1) return;
+  reward.mult = mult;
+  if (!_account) {
+    const bonus = reward.amount * (mult - 1);
+    GameState.addCoins(bonus);
+    GameState.stats.totalCoinsEarned += bonus;
+    return;
+  }
+  GameState.treasureClaims = [...GameState.treasureClaims, block].slice(-100);
+  _claimTreasure();
+}
+
+let _treasureBusy = false;
+async function _claimTreasure() {
+  if (_treasureBusy || !_account || !_cloudReady || Save.disabled || !GameState.treasureClaims.length) return;
+  _treasureBusy = true;
+  const r = await _treasureCall('/api/me/treasure/claim', () => ({}), data => {
+    const done = new Set(data.results.filter(x => !x.keep).map(x => x.seq));
+    GameState.treasureClaims = GameState.treasureClaims.filter(c => !done.has(c.seq));
+    if (data.bonus > 0) {
+      GameState.addCoins(data.bonus);
+      GameState.stats.totalCoinsEarned += data.bonus;
+    }
+    GameState.upgrades.treasure = data.level;
+  });
+  _treasureBusy = false;
+  if (!r.ok) return;   // hors ligne, trop d'appels… : coffre gardé dans la sauvegarde, repris au prochain envoi
+  if (r.data.results.some(x => x.code && !x.keep && x.code !== 'already')) showAchievement('⚠️', t('upgrade.treasure.refused'), 'warning');
+  renderStats();
+  handleQuestsCompleted(Quests.checkAll());
+}
+
 /** Aperçu avant/après de l'achat (#20) : « Niveau 8 → 9 · Récompenses ×3,4 → ×3,7 ». */
 function _upgradeNextHtml(def) {
   const p = Upgrades.getLevelPreview(def.id);
   if (p.next === null) return t('upgrade.max_level');
   const level = `<span class="upgrade-next-level">${t('upgrade.next_level', { cur: p.cur, next: p.next })}</span>`;
   if (!p.effect) return level;
-  const fmt = def.id === 'bag' ? Upgrades.formatMult : Upgrades.formatAmount;   // valeurs exactes au centième (#81)
+  const fmt = def.id === 'bag' || def.id === 'treasure' ? Upgrades.formatMult : Upgrades.formatAmount;   // valeurs exactes au centième (#81)
   return `${level} <span class="upgrade-next-effect">${t(`upgrade.${def.id}.effect`, { cur: fmt(p.effect.cur), next: fmt(p.effect.next) })}</span>`;
 }
 
@@ -1060,6 +1144,7 @@ function updateUpgradeButtonStates() {
     if (preview) preview.textContent = def.preview(Upgrades.getLevel(def.id));
     for (const btn of elUpgradesList.querySelectorAll(`.upgrade-btn[data-id="${def.id}"]`)) {
       if (btn.classList.contains('is-maxed') || btn.dataset.checking) continue;
+      if (btn.dataset.locked && !Upgrades.lockedUntil(def.id)) { renderUpgrades(); return; }   // #147 : profondeur atteinte
       btn.disabled = !Upgrades.canAfford(def.id, btn.dataset.pay ?? 'any');
     }
   }
@@ -4303,7 +4388,7 @@ function renderRelics() {
     }
 
     card.innerHTML = `
-      <div class="relic-icon">${def.image ? `<img src="${escapeHtml(def.image)}" alt="" width="40" height="40" loading="lazy">` : escapeHtml(def.icon)}</div>
+      <div class="relic-icon">${def.image && !UiIcons.url(`upgrade_${def.id}`) ? `<img src="${escapeHtml(def.image)}" alt="" width="40" height="40" loading="lazy">` : escapeHtml(def.icon)}</div>
       <div class="relic-name"><button type="button" class="relic-name-btn" aria-haspopup="dialog">${escapeHtml(Relics.displayName(def))}</button>${levelChip}</div>
       <div class="relic-bonus">${Relics.formatBonus(def, level)}</div>
       ${actionHtml}`;
@@ -4664,7 +4749,7 @@ async function _apiFetch(method, url, body) {
 }
 
 /** Requêtes qui modifient la partie : refusées par le serveur à une page qui n'a pas la main (#35, #150). */
-const _PLAY_WRITE_RE = /^\/api\/(me\/(save|guest-transfer|missions\/(week\/)?claim|shop\/chest\/open|weekly-trophies\/collect|festive\/claim|discord\/collect|referral\/collect)|pvp\/collect|inventory\/sell|shop\/materials\/buy|runes\/(buy|activate)|bombs\/(buy|use)|chest-keys\/use|rage\/(activate|hold|hold-cancel|break)|village\/)/;
+const _PLAY_WRITE_RE = /^\/api\/(me\/(save|guest-transfer|missions\/(week\/)?claim|shop\/chest\/open|weekly-trophies\/collect|treasure\/(buy|claim)|festive\/claim|discord\/collect|referral\/collect)|pvp\/collect|inventory\/sell|shop\/materials\/buy|runes\/(buy|activate)|bombs\/(buy|use)|chest-keys\/use|rage\/(activate|hold|hold-cancel|break)|village\/)/;
 function _isPlayWrite(url) { return typeof url === 'string' && _PLAY_WRITE_RE.test(url); }
 
 /**
@@ -5003,6 +5088,7 @@ async function _pushSave(retry) {
       GameState.gems = Math.max(0, GameState.gems + res.data.gems - (data.gems ?? 0));
       Save.save();
     }
+    if (GameState.treasureClaims.length) setTimeout(_claimTreasure, 0);   // #147 : bonus de coffres resté en attente (hors ligne…)
     _refreshSeasonView();   // onglet Saison ouvert : chiffres serveur à jour après la sauvegarde
     return 'ok';
   }
@@ -5445,7 +5531,8 @@ function _applySeasonReset(newSeasonId, gemsCap, seasonLabel = null) {
   GameState.depth           = 1;
   GameState.pickaxeLevel    = 1;
   GameState.damage          = 1;
-  GameState.upgrades         = { luck: 0, bag: 0, autodig: 0, fragment_shop: 0, block_reroll: 0 };
+  GameState.treasureClaims   = [];
+  GameState.upgrades         = { luck: 0, bag: 0, treasure: 0, autodig: 0, fragment_shop: 0, block_reroll: 0 };
   GameState.shopChestsBought = { simple: 0, rare: 0, antique: 0 };
   GameState.seasonStats      = { seasonId: newSeasonId, maxDepth: 0, manualBlocks: 0, handFinalBlocks: 0, handFinalByType: {}, manualByType: {}, autoBlocks: 0, manualClicks: 0, suspiciousScore: 0, suspiciousBlocks: 0, suspiciousValidBlocks: 0, fastManualBlocks: 0, fastOnlyBlocks: 0, throttledHits: 0, regularityScore: 0, isActive: false };
   _clickTimestamps.length   = 0;   // reset du buffer d'intervalles
@@ -9352,6 +9439,7 @@ function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSusp
     GameState.stats.chestsFound     += 1;
 
     const chestReward = Chests.open(type.rarityKey, Blocks.rewardRng('chest'));
+    _treasureBonus(chestReward, { seq: Blocks.current.seq, depth, rarity: type.rarityKey });
 
     spawnFloatText(t('notif.chest_float'), 'chest', cx, cy - 55);
     handleQuestsCompleted(Quests.checkAll());
