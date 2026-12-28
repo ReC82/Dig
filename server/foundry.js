@@ -1,18 +1,19 @@
 'use strict';
 /**
- * foundry.js — Fonderie indépendante, PROTOTYPE en essai gratuit isolé (#203, demande du propriétaire du 27/12/2026).
+ * foundry.js — Essai gratuit, isolé et accéléré de la Fonderie (#203, demande du propriétaire du 27/12/2026). Vrai bâtiment : foundryBuilding.js.
  *
  *   - Le joueur pose une Fonderie 2×2 sur une COPIE de son terrain (village.landCopy, lecture seule), ou sur un terrain prêté s'il n'a pas de village.
  *     Village plein : une parcelle voisine est prêtée à l'essai, et l'écran dit que la vraie fonte reste dans la Forge.
- *   - Fonte : mêmes règles, recette, lots et durée que la vraie (smelting.plan / settings), minerais d'ESSAI, temps accéléré comme en recette (#181).
- *     UN SEUL lot à la fois : commencé « depuis la Forge », il continue tel quel une fois la Fonderie posée (c'est la transition proposée).
+ *   - Fonte : mêmes règles, recette et file unitaire que la vraie au niveau 1 (smelting.plan / settings, smeltQueue), minerais d'ESSAI, temps
+ *     accéléré comme en recette (#181). UN SEUL lot à la fois : commencé « depuis la Forge », il continue tel quel une fois la Fonderie posée.
  *   - DRAPEAU `foundry` (#131, #139) : TEST pour tous. Tout l'état tient dans `preview_sandbox_state` (une ligne par compte) : aucune table ajoutée,
- *     aucun débit, gain, bâtiment, case ni statistique réels. L'ouverture réelle est verrouillée dans previews.js (plan à valider).
+ *     aucun débit, gain, bâtiment, case ni statistique réels. Ce drapeau ne devient jamais public : le réel est `foundry_building`.
  */
 const db       = require('./db');
 const previews = require('./previews');
 const village  = require('./village');
 const smelting = require('./smelting');
+const Queue    = require('./smeltQueue');
 const Grid     = require('../public/js/villageGrid');
 
 const KEY = 'foundry';
@@ -29,8 +30,20 @@ const _setNow = fn => { _now = fn || (() => Date.now()); };
 function allowed(userId) { const a = previews.access(KEY, userId); return a.allowed && a.sandbox; }
 function _must(userId) { if (!allowed(userId)) throw new VillageError(404, 'Fonctionnalité indisponible.', 'preview_off'); }
 
-const _fresh = () => ({ spot: null, stock: { ...smelting.KIT }, job: null, lastId: 0, reqs: [] });
-const _load = uid => previews.getState(KEY, uid) ?? _fresh();
+const _fresh = () => ({ spot: null, stock: { ...smelting.KIT }, job: null, out: 0, lastId: 0, reqs: [] });
+const CAP = 5;   // stock de sortie du niveau 1
+const _steps = unitMs => [{ at: -Infinity, cap: CAP, unitMs }];
+/** État à jour : la file avance jusqu'à maintenant. Un lot d'essai d'avant la production unitaire garde ses dates (`legacy`). */
+function _load(uid, now = _now()) {
+  const s = previews.getState(KEY, uid) ?? _fresh();
+  s.out ??= 0;
+  if (!s.job) return s;
+  if (s.job.made === undefined) { const { id, recipe, output, qty, startedAt, endsAt } = s.job; s.job = { id, recipe, output, qty, made: 0, unitStart: startedAt, unitMs: (endsAt - startedAt) / qty, pausedAt: null, legacy: true }; }
+  const r = Queue.advance(s.job, s.out, now, _steps(s.job.unitMs));
+  s.out = r.out; s.last = s.job.output;
+  s.job = r.doneAt == null ? r.job : null;
+  return s;
+}
 
 /** Terrain prêté à un joueur sans village : maison, Forge et une parcelle libre. */
 function _loan(st) {
@@ -83,18 +96,18 @@ function start(userId, body = {}) {
   return _op(userId, 'start', body, s => {
     const cfg = smelting.settings(), p = smelting.plan(cfg, { recipe: body.recipe, qty: body.qty, version: body.version, busy: !!s.job, stock: () => s.stock });
     for (const [m, q] of Object.entries(p.materials)) s.stock[m] -= q;
-    const now = _now();
-    s.job = { id: ++s.lastId, recipe: p.recipe.id, output: p.recipe.output, qty: body.qty, startedAt: now, endsAt: now + smelting.unitMs(cfg, p.recipe.id, 'sandbox') * body.qty };
+    const now = _now(), unitMs = smelting.unitMs(cfg, p.recipe.id, 'sandbox'), job = { id: ++s.lastId, recipe: p.recipe.id, output: p.recipe.output, qty: body.qty, made: 0, unitStart: null, unitMs, pausedAt: now, legacy: false };
+    s.job = Queue.advance(job, s.out, now, _steps(unitMs)).job;
     return { smeltId: s.job.id, qty: s.job.qty };
   });
 }
 function collect(userId, body = {}) {
   return _op(userId, 'collect', body, s => {
-    const j = s.job;
-    if (!j || (body.smeltId !== undefined && body.smeltId !== j.id)) throw new VillageError(409, 'Ce lot a déjà été récupéré : vue actualisée.', 'smelt_empty');
-    if (_now() < j.endsAt) throw new VillageError(409, 'La fonte n\'est pas terminée.', 'smelt_wait');
-    s.stock[j.output] = (s.stock[j.output] ?? 0) + j.qty; s.job = null;
-    return { item: j.output, qty: j.qty };
+    if (!s.out) throw s.job ? new VillageError(409, 'Aucun lingot prêt pour l\'instant.', 'smelt_wait') : new VillageError(409, 'Lingots déjà récupérés : vue actualisée.', 'smelt_empty');
+    const item = s.job?.output ?? s.last ?? smelting.INGOT.id, qty = s.out, now = _now();
+    s.stock[item] = (s.stock[item] ?? 0) + qty; s.out = 0;
+    if (s.job) s.job = Queue.advance(s.job, 0, now, _steps(s.job.unitMs)).job;   // la file repart si le stock était plein
+    return { item, qty };
   });
 }
 /** Recommence l'essai : terrain, minerais et lot d'essai remis au départ. Les clés de requête restent, un vieux renvoi ne rejoue rien. */
@@ -108,14 +121,15 @@ function playerView(userId) {
   _must(userId);
   const uid = Number(userId), s = _load(uid), st = village.settings(), land = _land(uid, st), cfg = smelting.settings();
   return { mode: previews.playerMode(KEY, uid), now: _now(), size: SIZE, config: { parcelSize: st.parcelSize, gridParcels: st.gridParcels }, land, placed: _spot(st, land, s),
-    version: cfg.version, maxQty: cfg.maxQty, speed: cfg.speed, recipes: smelting.recipesView(cfg, 'sandbox'), job: s.job,
+    version: cfg.version, maxQty: cfg.maxQty, speed: cfg.speed, recipes: smelting.recipesView(cfg, 'sandbox'),
+    cap: CAP, out: s.out, job: s.job ? smelting.jobView(s.job, s.job, s.out, _steps(s.job.unitMs)) : null,
     stock: Object.fromEntries(smelting.itemIds().map(id => [id, s.stock[id] ?? 0])) };
 }
 /** Résumé pour la carte du catalogue et l'écran Fonte ; null = fermé. */
 function summary(userId) {
   if (!allowed(userId)) return null;
   const s = _load(Number(userId));
-  return { test: true, ...SIZE, started: !!(s.spot || s.job || s.lastId), endsAt: s.job ? s.job.endsAt : null };
+  return { test: true, ...SIZE, started: !!(s.spot || s.job || s.lastId) };
 }
 
 // ── Ouverture de l'essai (une fois) ──────────────────────────────────────────────

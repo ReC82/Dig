@@ -392,6 +392,11 @@ button.vil-tab { min-height: 44px; border: 1px solid transparent; color: inherit
 .vil-smelt-info { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; margin: 6px 0; }
 .vil-smelt-info .vil-muted { margin: 0; font-variant-numeric: tabular-nums; }
 .vil-smelt-ready { color: #ffe08a; }
+.vil-smelt.is-ready.is-melting { border-color: rgba(255, 213, 74, 0.8); }
+.vil-smelt-full { margin: 6px 0; padding: 8px 10px; border-radius: 10px; font-size: 0.9rem; line-height: 1.35; color: #ffe08a; background: rgba(255, 200, 90, 0.12); border: 1px solid rgba(255, 213, 74, 0.4); }
+.vil-smelt-batch { margin: 2px 0 8px; font-variant-numeric: tabular-nums; }
+.vil-fo-free { margin: 8px 0; padding: 10px 12px; border-radius: 10px; font-weight: 700; color: #a6f0b2; background: rgba(60, 220, 90, 0.14); }
+.vil-fo-note { margin: 4px 0 8px; font-size: 0.82rem; }
 .vil-smelt-gives { margin: 4px 0 8px; font-weight: 700; }
 .vil-alch-row .vil-smelt-max { flex-basis: 58px; font-size: 0.9rem; }
 @keyframes vil-smelt-glow { 50% { filter: brightness(1.12); } }
@@ -419,7 +424,7 @@ button.vil-tab { min-height: 44px; border: 1px solid transparent; color: inherit
 .vil-lith.is-casting { border-color: rgba(103, 232, 249, 0.65); background: radial-gradient(circle at 50% 62%, rgba(60, 190, 220, 0.42), rgba(18, 26, 52, 0.85)); }
 .vil-lith.is-casting .vil-smelt-pic { animation: vil-smelt-glow 3.2s ease-in-out infinite; }
 .vil-lith.fx-cast .vil-smelt-pic { animation: vil-lith-cast 0.9s ease-out, vil-smelt-glow 3.2s ease-in-out 0.9s infinite; }
-.vil-lith .vil-hero-lv { left: 8px; right: auto; top: 8px; bottom: auto; }
+.vil-lith .vil-hero-lv, .vil-smelt > .vil-hero-lv { left: 8px; right: auto; top: 8px; bottom: auto; }
 .vil-lith-ico, .vil-lith-ico img { width: 52px; height: 52px; object-fit: contain; }
 .vil-stones { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; margin: 6px 0; }
 .vil-stone { min-height: 58px; padding: 3px; display: grid; place-items: center; }

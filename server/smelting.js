@@ -1,12 +1,15 @@
 'use strict';
 /**
- * smelting.js — Fonte de la Forge : minerai de fer + charbon → lingots de fer (#181, demande du propriétaire du 25/12/2026).
+ * smelting.js — Fonte : minerai de fer + charbon → lingots de fer (#181, puis production unitaire de la Fonderie #203, GO du 28/12/2026).
  *
- *   - Onglet « Fonte » de la Forge EXISTANTE (#136) : aucun nouveau bâtiment, aucun effet sur la pioche.
+ *   - LIEU : la Fonderie (server/foundryBuilding.js) ; tant qu'elle n'est pas posée, la Forge. Même file, même stock, mêmes règles.
  *   - RECETTES : catalogue extensible (RECIPES), ingrédients et durée réglables au panel, version +1 à chaque changement. Un seul
- *     lot à la fois par village : quantité choisie, tout est débité au lancement, tout est prêt à la même échéance (heure du
- *     serveur, hors ligne compris) et se récupère une seule fois, volontairement, sans limite de temps. Aucune relance automatique.
- *   - Ingrédients, durée et version sont FIGÉS au lancement : un réglage ne touche jamais un lot en cours.
+ *     lot en production par village : quantité choisie, tout est débité au lancement. Aucune relance automatique.
+ *   - PRODUCTION UNITAIRE (server/smeltQueue.js) : un lingot par intervalle, déposé dans le stock de sortie (`village_smelt_output`), que le
+ *     joueur vide quand il veut. Stock plein → pause sans perte ni temps accumulé. Tout est calculé à la lecture, d'après les heures
+ *     enregistrées (hors ligne compris) : aucune tâche de fond. Taille du stock et durée d'un lingot : niveau de la Fonderie (1 sans elle).
+ *   - LOT ANTÉRIEUR à #203 (`base_ms` nul) : calendrier d'origine conservé, jamais mis en pause ; dépasse au besoin la taille du stock.
+ *   - Ingrédients, durée de base et version sont FIGÉS au lancement : un réglage ne touche jamais un lot en cours.
  *   - EXCLUSIVITÉ : le fourneau est INDÉPENDANT des améliorations de pioche (`village_tracks`, 4 h à 4 jours). Une spécialisation
  *     lancée n'est ni bloquée, ni interrompue, ni effacée par la fonte, et inversement.
  *   - DRAPEAU `smelting` (#131). Privé/pilote = RECETTE : ingrédients et lingots de TEST (`preview_sandbox_stock`), durée ÷ `speed`,
@@ -20,11 +23,14 @@ const db        = require('./db');
 const previews  = require('./previews');
 const monuments = require('./monuments');
 const village   = require('./village');
+const Queue     = require('./smeltQueue');
 const Grid      = require('../public/js/villageGrid');
 
 const conn = () => db.getDb();
 const KEY = 'smelting';
 const SOURCE = 'smelting';
+const FOUNDRY = 'fonderie', HOSTS = ['foundry', 'forge'];   // bâtiments où la fonte est accessible, le premier construit l'emporte
+const MIN_UNIT_SHARE = 0.8;   // jamais plus de 20 % de temps gagné par lingot, quel que soit le réglage du panel
 const { VillageError } = village;
 const _json = (s, d) => { try { return s ? JSON.parse(s) : d; } catch (_) { return d; } };
 
@@ -71,9 +77,35 @@ function init() {
     CREATE INDEX IF NOT EXISTS idx_village_smelts_user ON village_smelts (user_id, id);
     CREATE TRIGGER IF NOT EXISTS trg_village_smelts_real_no_delete BEFORE DELETE ON village_smelts WHEN old.scope = 'real'
       BEGIN SELECT RAISE(ABORT, 'Lots de fonte réels conservés (#181)'); END;
+    CREATE TABLE IF NOT EXISTS village_smelt_output (
+      scope   TEXT    NOT NULL CHECK (scope IN ('real', 'sandbox')),
+      user_id INTEGER NOT NULL,
+      item    TEXT    NOT NULL,
+      qty     INTEGER NOT NULL CHECK (qty >= 0),
+      PRIMARY KEY (scope, user_id, item)
+    );
   `);
+  _migrateQueue();
+  village.registerBeforeSettle(settleAll);
   monuments.registerResourceSource(SOURCE, _circulating);
   previews.registerSandboxHook(KEY, { count: uid => _sandbox(uid, 'SELECT COUNT(*) n FROM'), reset: uid => _sandbox(uid, 'DELETE FROM') });
+}
+
+/**
+ * Production unitaire (#203) : colonnes AJOUTÉES, aucune ligne existante réécrite. `collected_ms` = lot entièrement produit (la file est libre) ;
+ * `claimed_ms` = lingots pris par le joueur ; `ready_ms` = fin prévue au lancement, sans pause.
+ */
+function _migrateQueue() {
+  const c = conn(), has = new Set(c.prepare('PRAGMA table_info(village_smelts)').all().map(r => r.name));
+  for (const [col, def] of [['made', 'INTEGER NOT NULL DEFAULT 0'], ['base_ms', 'INTEGER'], ['unit_start_ms', 'INTEGER'], ['unit_ms', 'INTEGER'], ['paused_ms', 'INTEGER'], ['stop_ms', 'INTEGER'], ['claimed_ms', 'INTEGER']]) {
+    if (!has.has(col)) c.exec(`ALTER TABLE village_smelts ADD COLUMN ${col} ${def}`);
+  }
+  // Retour à une version antérieure : elle créditerait un lot ENTIER. Refusé si des lingots de ce lot sont déjà sortis un par un.
+  c.exec(`CREATE TRIGGER IF NOT EXISTS trg_village_smelts_partial BEFORE UPDATE OF collected_ms ON village_smelts
+    WHEN new.collected_ms IS NOT NULL AND new.made > 0 AND new.made < new.qty
+    BEGIN SELECT RAISE(ABORT, 'Lot en production unitaire (#203)'); END`);
+  // Lots récupérés en entier par l'ancienne règle (made = 0) : déjà pris
+  c.exec('UPDATE village_smelts SET claimed_ms = collected_ms WHERE collected_ms IS NOT NULL AND claimed_ms IS NULL AND made = 0');
 }
 
 /** Ressources mises en circulation : rien tant que la fonte n'est pas publique, puis conservées si un joueur en possède. */
@@ -83,9 +115,11 @@ function _circulating() {
 }
 function _sandbox(uid, verb) {
   const all = uid === previews.SHARED;
-  const st = conn().prepare(`${verb} village_smelts WHERE scope = 'sandbox'${all ? '' : ' AND user_id = ?'}`);
   const args = all ? [] : [uid];
-  return verb.startsWith('SELECT') ? st.get(...args).n : st.run(...args).changes;
+  return ['village_smelts', 'village_smelt_output'].reduce((n, t) => {
+    const st = conn().prepare(`${verb} ${t} WHERE scope = 'sandbox'${all ? '' : ' AND user_id = ?'}`);
+    return n + (verb.startsWith('SELECT') ? st.get(...args).n : st.run(...args).changes);
+  }, 0);
 }
 
 // ── Accès et réglages ────────────────────────────────────────────────────────────
@@ -178,17 +212,82 @@ function giveKit(userId, { actor = 'admin' } = {}) {
 // ── Fonte ────────────────────────────────────────────────────────────────────────
 
 const active = (scope, userId) => conn().prepare('SELECT * FROM village_smelts WHERE scope = ? AND user_id = ? AND collected_ms IS NULL').get(scope, userId) ?? null;
-const _pub = r => (r ? { id: r.id, recipe: r.recipe, output: r.output, qty: r.qty, startedAt: r.started_ms, endsAt: r.ready_ms } : null);
-/** Durée réelle d'un lingot ; en recette, divisée par l'accélération. */
+/** Durée de base d'un lingot (niveau 1) ; en recette, divisée par l'accélération. */
 const _unitMs = (s, id, scope) => Math.max(1000, Math.round(s.recipes[id].minutes * 60_000 / (scope === 'sandbox' ? s.speed : 1)));
+
+/** Effets de la Fonderie à ce niveau : taille du stock de sortie, minutes gagnées par lingot. */
+function _rule(level) {
+  const e = village.effectsAt(FOUNDRY, level) ?? village.effectsAt(FOUNDRY, 1) ?? {};
+  return { stock: e.stock ?? 5, savedMin: e.savedMin ?? 0 };
+}
+/** Durée d'un lingot à ce niveau, au plus 20 % sous la base. */
+const _unitAt = (baseMs, rule, speed = 1) => Math.max(Math.ceil(baseMs * MIN_UNIT_SHARE), baseMs - Math.round(rule.savedMin * 60_000 / speed));
+
+/** La Fonderie du village, telle qu'enregistrée : son chantier terminé n'est pas encore appliqué quand la file est avancée. */
+const _foundryRow = (villageScope, userId) => conn().prepare("SELECT level, work_target, work_ends_ms FROM village_buildings WHERE scope = ? AND user_id = ? AND type = ? AND COALESCE(state, '') <> 'test' ORDER BY level DESC LIMIT 1").get(villageScope, userId, FOUNDRY) ?? null;
+/** Règles successives de la file : niveau actuel, puis niveau en travaux à son heure exacte. Un niveau payé garde son effet drapeau fermé. */
+function _steps(b, baseMs, speed) {
+  const step = (at, level) => { const r = _rule(level); return { at, level, cap: r.stock, unitMs: _unitAt(baseMs, r, speed) }; };
+  const out = [step(-Infinity, b?.level ?? 1)];
+  if (b?.work_ends_ms != null && b.work_target > b.level) out.push(step(b.work_ends_ms, b.work_target));
+  return out;
+}
+
+const _legacy = r => r.base_ms == null;
+/** État de la file d'un lot : un lot antérieur à #203 se déduit de ses dates d'origine. */
+function _job(r) {
+  if (!_legacy(r)) return { qty: r.qty, made: r.made, unitStart: r.unit_start_ms, unitMs: r.unit_ms, pausedAt: r.paused_ms, legacy: false };
+  const unitMs = (r.ready_ms - r.started_ms) / r.qty;
+  return { qty: r.qty, made: r.made, unitStart: r.started_ms + r.made * unitMs, unitMs, pausedAt: null, legacy: true };
+}
+/** Stock de sortie : { items: { id: qté }, total }. */
+function output(scope, userId) {
+  const items = Object.fromEntries(conn().prepare('SELECT item, qty FROM village_smelt_output WHERE scope = ? AND user_id = ? AND qty > 0 ORDER BY item').all(scope, userId).map(r => [r.item, r.qty]));
+  return { items, total: Object.values(items).reduce((a, q) => a + q, 0) };
+}
+
+/**
+ * Avance la file jusqu'à `now` et range les lingots terminés dans le stock de sortie. Idempotent : n'écrit que ce qui change.
+ * Rend l'état à jour : lot encore en production (ou null), sa file, le stock et les règles.
+ */
+function settle(scope, userId, villageScope, now) {
+  let cur = active(scope, userId), out = output(scope, userId);
+  const b = _foundryRow(villageScope, userId), speed = scope === 'sandbox' ? settings().speed : 1;
+  const steps = _steps(b, cur?.base_ms ?? _unitMs(settings(), RECIPES[0].id, scope), speed);
+  let job = null;
+  if (cur) {
+    const before = _job(cur), r = Queue.advance(before, out.total, now, steps), made = r.job.made - before.made;
+    job = r.job;
+    const stop = Queue.stopAt(job, r.out, steps);
+    if (made || r.doneAt != null || stop !== cur.stop_ms || (!_legacy(cur) && (job.unitStart !== cur.unit_start_ms || job.pausedAt !== cur.paused_ms))) {
+      db.runTransaction(() => {
+        const l = _legacy(cur);
+        const u = conn().prepare('UPDATE village_smelts SET made = ?, unit_start_ms = ?, unit_ms = ?, paused_ms = ?, stop_ms = ?, collected_ms = ? WHERE id = ? AND collected_ms IS NULL AND made = ?')
+          .run(job.made, l ? null : job.unitStart, l ? null : job.unitMs, job.pausedAt, stop ?? r.doneAt ?? cur.stop_ms, r.doneAt, cur.id, before.made);
+        if (u.changes !== 1) throw new Error(`lot ${cur.id} modifié pendant le calcul`);
+        if (made) conn().prepare('INSERT INTO village_smelt_output (scope, user_id, item, qty) VALUES (?, ?, ?, ?) ON CONFLICT(scope, user_id, item) DO UPDATE SET qty = qty + excluded.qty').run(scope, userId, cur.output, made);
+      });
+      if (made) out = output(scope, userId);
+      cur = active(scope, userId);
+    }
+    if (!cur) job = null;
+  }
+  return { cur, job, out, steps, rule: Queue.stepAt(steps, now) };
+}
+/** Avant qu'un chantier terminé du village ne soit appliqué : la file doit connaître l'heure exacte du changement de niveau. */
+function settleAll(villageScope, userId, now) {
+  for (const { scope } of conn().prepare('SELECT scope FROM village_smelts WHERE user_id = ? AND collected_ms IS NULL').all(userId)) settle(scope, userId, villageScope, now);
+}
+
+const _host = buildings => HOSTS.map(k => buildings.find(b => b.kind === k && !b.test)).find(Boolean) ?? null;
 
 function _op(userId, kind, body, opts, fn) {
   if (!open(userId)) throw new VillageError(404, 'Fonctionnalité indisponible.', 'smelt_off');
   return village.operate(userId, kind, body, opts, ctx => {
     const scope = scopeOf(userId, ctx.scope);
     if (!scope) throw new VillageError(404, 'Fonctionnalité indisponible.', 'smelt_off');
-    if (!ctx.state.buildings.some(b => b.kind === 'forge')) throw new VillageError(409, 'Construis d\'abord ta Forge.', 'forge_required');
-    return fn({ ...ctx, scope }, active(scope, userId));
+    if (!_host(ctx.state.buildings)) throw new VillageError(409, 'Construis d\'abord ta Fonderie ou ta Forge.', 'forge_required');
+    return fn({ ...ctx, scope, villageScope: ctx.scope }, settle(scope, userId, ctx.scope, ctx.now));
   });
 }
 
@@ -211,31 +310,38 @@ function plan(s, { recipe, qty, version, busy, stock }) {
   return { recipe: r, materials, cost };
 }
 
-/** Lance un lot : ingrédients vérifiés puis débités dans la même transaction. `version` = barème vu par le joueur. */
+/** Lance un lot : ingrédients vérifiés puis débités dans la même transaction. Stock plein : le lot attend une place. `version` = barème vu par le joueur. */
 function start(userId, body = {}, opts = {}) {
   const r = BY_ID.get(String(body.recipe ?? ''));
   const qty = body.qty;
-  return _op(userId, 'smelt_start', body, opts, ({ scope, req, now }, cur) => {
-    const s = settings(), { materials, cost } = plan(s, { recipe: body.recipe, qty, version: body.version, busy: !!cur, stock: () => stockOf(scope, userId) });
-    for (const [item, q] of Object.entries(materials)) _move(scope, userId, item, -q, 'smelt', req);
-    const readyMs = now + _unitMs(s, r.id, scope) * qty;
-    const id = Number(conn().prepare('INSERT INTO village_smelts (scope, user_id, recipe, output, qty, cost, version, started_ms, ready_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .run(scope, userId, r.id, r.output, qty, JSON.stringify(materials), s.version, now, readyMs).lastInsertRowid);
+  return _op(userId, 'smelt_start', body, opts, ({ scope, villageScope, req, now }, q) => {
+    const s = settings(), { materials, cost } = plan(s, { recipe: body.recipe, qty, version: body.version, busy: !!q.cur, stock: () => stockOf(scope, userId) });
+    for (const [item, n] of Object.entries(materials)) _move(scope, userId, item, -n, 'smelt', req);
+    const base = _unitMs(s, r.id, scope), first = Queue.stepAt(_steps(_foundryRow(villageScope, userId), base, scope === 'sandbox' ? s.speed : 1), now);
+    const readyMs = now + first.unitMs * qty;
+    const id = Number(conn().prepare('INSERT INTO village_smelts (scope, user_id, recipe, output, qty, cost, version, started_ms, ready_ms, base_ms, unit_ms, paused_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .run(scope, userId, r.id, r.output, qty, JSON.stringify(materials), s.version, now, readyMs, base, first.unitMs, now).lastInsertRowid);
+    settle(scope, userId, villageScope, now);   // premier lingot lancé tout de suite s'il a sa place
     const test = scope === 'sandbox' ? { test: true } : {};
     return { payload: { smeltId: id, recipe: r.id, qty, readyMs, version: s.version, ...test }, cost: scope === 'real' ? cost : null, result: { smeltId: id, qty, readyMs } };
   });
 }
 
-/** Récupère le lot prêt : lingots crédités une seule fois, fourneau de nouveau libre. Possible même recette en pause. */
+/** Vide le stock de sortie vers l'inventaire, une seule fois, même pendant la production ou recette en pause ; la file repart si elle attendait. */
 function collect(userId, body = {}, opts = {}) {
-  return _op(userId, 'smelt_collect', body, opts, ({ scope, now }, cur) => {
-    if (!cur || (body.smeltId !== undefined && body.smeltId !== cur.id)) throw new VillageError(409, 'Ce lot a déjà été récupéré : vue actualisée.', 'smelt_empty');
-    if (now < cur.ready_ms) throw new VillageError(409, 'La fonte n\'est pas terminée.', 'smelt_wait');
-    const u = conn().prepare('UPDATE village_smelts SET collected_ms = ? WHERE id = ? AND collected_ms IS NULL').run(now, cur.id);
-    if (u.changes !== 1) throw new VillageError(409, 'Ce lot a déjà été récupéré : vue actualisée.', 'smelt_empty');
-    _move(scope, userId, cur.output, cur.qty, 'smelted', `smelt:${cur.id}`);
-    const test = scope === 'sandbox' ? { test: true } : {};
-    return { payload: { smeltId: cur.id, item: cur.output, qty: cur.qty, ...test }, result: { smeltId: cur.id, item: cur.output, qty: cur.qty } };
+  return _op(userId, 'smelt_collect', body, opts, ({ scope, villageScope, req, now }, q) => {
+    if (!q.out.total) {
+      if (q.cur) throw new VillageError(409, 'Aucun lingot prêt pour l\'instant.', 'smelt_wait');
+      throw new VillageError(409, 'Lingots déjà récupérés : vue actualisée.', 'smelt_empty');
+    }
+    for (const [item, qty] of Object.entries(q.out.items)) {
+      conn().prepare('UPDATE village_smelt_output SET qty = qty - ? WHERE scope = ? AND user_id = ? AND item = ?').run(qty, scope, userId, item);
+      _move(scope, userId, item, qty, 'smelted', `smelt-out:${req}`);
+    }
+    conn().prepare('UPDATE village_smelts SET claimed_ms = ? WHERE scope = ? AND user_id = ? AND collected_ms IS NOT NULL AND claimed_ms IS NULL').run(now, scope, userId);
+    settle(scope, userId, villageScope, now);
+    const item = Object.keys(q.out.items)[0], qty = q.out.total;
+    return { payload: { item, qty, ...(q.cur ? { smeltId: q.cur.id } : {}), ...(scope === 'sandbox' ? { test: true } : {}) }, result: { item, qty } };
   });
 }
 
@@ -243,15 +349,20 @@ function collect(userId, body = {}, opts = {}) {
 
 const recipesView = (s, scope) => RECIPES.map(r => ({ id: r.id, ..._item(r.output), enabled: s.recipes[r.id].enabled, materials: s.recipes[r.id].materials, minutes: s.recipes[r.id].minutes, unitMs: _unitMs(s, r.id, scope) }));
 /** Bloc `smelting` de la vue du village ; null = fermé pour ce compte (l'onglet reste « bientôt »). */
-function villageView(userId, villageScope) {
+function villageView(userId, villageScope, buildings = [], now = Date.now()) {
   const scope = scopeOf(userId, villageScope);
   if (!scope) return null;
-  const s = settings(), own = stockOf(scope, userId);
+  const s = settings(), own = stockOf(scope, userId), q = settle(scope, userId, villageScope, now), speed = scope === 'sandbox' ? s.speed : 1, base = _unitMs(s, RECIPES[0].id, scope);
   return { test: scope === 'sandbox', version: s.version, maxQty: s.maxQty, speed: scope === 'sandbox' ? s.speed : 1,
     stock: Object.fromEntries(itemIds().map(id => [id, own[id] ?? 0])),
     recipes: recipesView(s, scope),
-    job: _pub(active(scope, userId)) };
+    host: _host(buildings)?.kind ?? null, level: q.rule.level, cap: q.rule.cap, out: q.out,
+    levels: village.levels(FOUNDRY).map(l => { const x = _rule(l.level); return { level: l.level, stock: x.stock, unitMs: _unitAt(base, x, speed) }; }),
+    job: q.cur ? jobView(q.cur, q.job, q.out.total, q.steps) : null };
 }
+/** Lot en production vu du joueur : `endsAt` = prochain lingot (null en pause), `stopAt` = fin du lot ou stock plein. */
+const jobView = (x, job, out, steps) => ({ id: x.id, recipe: x.recipe, output: x.output, qty: job.qty, made: job.made, unitMs: job.unitMs,
+  startedAt: job.unitStart, endsAt: job.unitStart == null ? null : job.unitStart + job.unitMs, stopAt: Queue.stopAt(job, out, steps), paused: job.unitStart == null });
 
 function adminView() {
   const f = previews.settings(KEY), now = Date.now(), c = conn();
@@ -261,9 +372,11 @@ function adminView() {
     recipes: RECIPES.map(r => ({ id: r.id, name: _item(r.output).names.fr, image: _item(r.output).image })),
     materials: Object.fromEntries(itemIds().map(id => [id, monuments.materials().get(id)?.names?.fr ?? _item(id)?.names.fr ?? id])),
     accounts: [...new Set([...f.privateIds, ...(f.mode === 'pilot' ? f.pilotIds : [])])].map(id => ({ id, username: name(id), sandbox: previews.access(KEY, id, f).sandbox, stock: stockOf('sandbox', id) })),
-    stats: c.prepare("SELECT output, COUNT(DISTINCT user_id) players, SUM(qty) launched, SUM(CASE WHEN collected_ms IS NOT NULL THEN qty ELSE 0 END) collected FROM village_smelts WHERE scope = 'real' GROUP BY output").all(),
+    stats: c.prepare("SELECT output, COUNT(DISTINCT user_id) players, SUM(qty) launched, SUM(CASE WHEN collected_ms IS NOT NULL THEN qty ELSE made END) produced FROM village_smelts WHERE scope = 'real' GROUP BY output").all(),
+    waiting: c.prepare("SELECT COALESCE(SUM(qty), 0) n FROM village_smelt_output WHERE scope = 'real'").get().n,
     recent: c.prepare('SELECT * FROM village_smelts ORDER BY id DESC LIMIT 30').all().map(r => ({ id: r.id, scope: r.scope, username: name(r.user_id), output: r.output, qty: r.qty,
-      cost: _json(r.cost, {}), version: r.version, startedAt: new Date(r.started_ms).toISOString(), state: r.collected_ms ? 'collected' : now >= r.ready_ms ? 'ready' : 'melting' })),
+      cost: _json(r.cost, {}), version: r.version, startedAt: new Date(r.started_ms).toISOString(), made: r.collected_ms ? r.qty : r.made,
+      state: r.claimed_ms ? 'collected' : r.collected_ms ? 'ready' : (r.stop_ms ?? r.ready_ms) <= now ? 'ready' : 'melting' })),
   };
 }
 
@@ -304,4 +417,4 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
 }
 
 module.exports = { KEY, INGOT, ITEMS, RECIPES, DEFAULTS, LIMITS, KIT, OWNER_DECISIONS, init, applyOwnerDecisions, isPublic, scopeOf, open, settings, updateSettings, itemIds, stockOf,
-  giveKit, plan, unitMs: _unitMs, recipesView, start, collect, villageView, adminView };
+  giveKit, plan, unitMs: _unitMs, recipesView, output, settle, jobView, start, collect, villageView, adminView };

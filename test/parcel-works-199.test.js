@@ -58,7 +58,8 @@ const digling = uid => c().prepare(`INSERT INTO creatures (uuid, scope, egg_uuid
 
 test.before(() => {
   db.initDb(); blockCatalog.init(); previews.init(); monuments.init();
-  village.init(); village.applyOwnerDecisions(); crops.init(); smelting.init(); bombs.init(); keys.init(); creatures.init(); explore.init();
+  village.init(); village.applyOwnerDecisions(); crops.init(); smelting.init(); require('../server/foundryBuilding').init();   // Fonderie fermée ici : son cas ouvert est dans foundry-203.test.js
+  bombs.init(); keys.init(); creatures.init(); explore.init();
   village._setNow(() => clock);
   for (const k of ['inventory', 'village', 'crops', 'smelting', 'chest_keys']) previews.updateSettings(k, { mode: 'public', ...GO });
   c().exec("UPDATE village_catalog SET status = 'active' WHERE id = 'incubateur'");

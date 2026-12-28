@@ -256,14 +256,23 @@ const FEATURES = {
     description: 'Collection → Diglings, et Maison du village : une aventure de 2 h découvre un lieu inconnu, une expédition récolte dans un lieu connu. TEST : copie des Diglings du joueur (ou Digling prêté), énergie, lieux et butin d\'essai, aucun débit ni gain réel. Réinitialiser le bac à sable : lieux à redécouvrir. Barème et lieux : 🥚 Diglings → 🧭 Aventures.',
     testReady: 'test/adventures-188.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans Digling',
   },
-  // #203 : Fonderie indépendante. TEST gratuit pour tous. `publicLocked` : bâtiment réel, droit de pose et coût à décider par le propriétaire.
+  // #203 : vraie Fonderie (GO complet du propriétaire du 28/12/2026). Comme `leather` : en privé/pilote, RÉEL pour les comptes listés.
+  foundry_building: {
+    label: 'Fonderie (vrai bâtiment du village)',
+    ticket: 203,
+    beta: true,
+    items: 'none',
+    ownEntry: true,
+    description: 'Mon village → Construire → Artisanat : la Fonderie 2×2 reprend la fonte de la Forge (même file, même stock) et s\'améliore (stock de lingots prêts, durée). Offerte une fois à qui a une Forge, sinon prix du catalogue. Tant qu\'elle n\'est pas posée, la fonte reste dans la Forge. OFF : plus de nouvelle pose ; Fonderies posées, niveaux, stocks et lots en cours continuent. Fonte elle-même : drapeau `smelting`. Coûts et niveaux : 🏡 Mon village. Privé/pilote : RÉEL pour les comptes listés.',
+  },
+  // #203 : essai accéléré et isolé de la Fonderie, TEST gratuit pour tous. `publicLocked` : le réel est `foundry_building`.
   foundry: {
-    label: 'Fonderie indépendante (essai du bâtiment)',
+    label: 'Fonderie (essai accéléré isolé)',
     ticket: 203,
     items: 'none',
     ownEntry: true,
-    publicLocked: 'Fonderie (#203) : TEST gratuit seulement. Le bâtiment réel demande la validation du plan de transition par le propriétaire, puis une livraison.',
-    description: 'Mon village → Construire → Artisanat, et écran Fonte : poser une Fonderie 2×2 sur une COPIE du terrain, puis fondre des minerais d\'essai avec la recette de la vraie fonte (temps accéléré). TEST : aucun débit, gain ni bâtiment réel ; la vraie fonte reste dans la Forge. Réinitialiser le bac à sable : copie, minerais et lot d\'essai effacés. Recette et accélération : celles de la fonte (🏡 Mon village → Niveaux & forge).',
+    publicLocked: 'Essai de la Fonderie (#203) : TEST gratuit seulement. Le vrai bâtiment a son propre drapeau, foundry_building.',
+    description: 'Mon village → Construire → Artisanat, et écran Fonte : poser une Fonderie 2×2 sur une COPIE du terrain, puis fondre des minerais d\'essai avec la recette de la vraie fonte (temps accéléré). TEST : aucun débit, gain ni bâtiment réel ; production unitaire et stock de sortie comme en vrai. Réinitialiser le bac à sable : copie, minerais et lot d\'essai effacés. Recette et accélération : celles de la fonte (🏡 Mon village → Niveaux & forge).',
     testReady: 'test/foundry-trial-203.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
   },
   // #204 : Rendement de la Forge. TEST gratuit pour tous. `publicLocked` : aucune bascule économique avant validation du barème.

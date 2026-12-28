@@ -37,7 +37,7 @@ const KEY = 'village';
 const INV_KEY = monuments.INV_KEY;
 const REQ_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const ID_RE = /^[a-z][a-z0-9_]{1,31}$/;
-const KINDS = ['house', 'storage', 'workshop', 'forge', 'incubator', 'farm', 'shelter', 'expedition', 'alchemy', 'well', 'crafting', 'sanctuary', 'leather', 'training', 'decoration', 'other'];
+const KINDS = ['house', 'storage', 'workshop', 'forge', 'incubator', 'farm', 'shelter', 'expedition', 'alchemy', 'well', 'crafting', 'sanctuary', 'leather', 'training', 'foundry', 'decoration', 'other'];
 const STATUSES = ['active', 'soon', 'hidden'];
 const LANGS = ['fr', 'en', 'nl', 'es'];
 const MAX_COINS = 1_000_000_000, MAX_SMALL = 1_000_000, MAX_MAT_QTY = 10_000_000, MAX_MATS = 12, MAX_FOOT = 8;
@@ -64,6 +64,8 @@ const LEVEL_EFFECTS = {
   sanctuary: { tier: { min: 1, max: 5, label: 'raretés de pierres ouvertes (1 commun … 5 légendaire)' } },
   // Atelier d'artisanat (#182) : niveau du bâtiment → clés ouvertes, dans l'ordre des coffres de la mine (server/chestKeys.js).
   crafting: { tier: { min: 1, max: 3, label: 'clés ouvertes (1 vieille caisse, 2 + coffre en bois, 3 + coffre en fer)' } },
+  // Fonderie (#203) : taille du stock de lingots prêts et minutes gagnées par lingot (server/smelting.js, au plus 20 % de la durée de base).
+  foundry: { stock: { min: 1, max: 100, label: 'lingots gardés en stock' }, savedMin: { min: 0, max: 60, label: 'minutes gagnées par lingot' } },
   // Incubateur (#216) : niveau du bâtiment → œufs couvés en même temps (server/creatures.js). Sans table (événementiel) : un seul.
   incubator: { slots: { min: 1, max: 12, label: 'emplacements d\'œufs' } },
 };
@@ -189,6 +191,13 @@ const DEFAULT_CATALOG = [
     descriptions: N('Entraîne tes Diglings : ils montent de niveau et rapportent plus de bois.', 'Train your Diglings: they level up and bring back more wood.',
       'Train je Diglings: ze stijgen in niveau en brengen meer hout mee.', 'Entrena a tus Diglings: suben de nivel y traen más madera.'),
     recipe: { coins: 5000, gems: 0, fragments: 0, materials: { pierre: 25, bois: 8 } } },
+  // #203 (GO du propriétaire du 28/12/2026) : fonte séparée de la Forge (server/foundryBuilding.js). Offerte une fois à qui a une Forge ; aucun lingot
+  // demandé, sinon il faudrait déjà une fonte pour en construire une.
+  { id: 'fonderie', kind: 'foundry', w: 2, h: 2, maxCount: 1, status: 'active', sort: 61, icon: '🔥', color: '#b5572f',
+    names: N('Fonderie', 'Foundry', 'Gieterij', 'Taller de fundición'),
+    descriptions: N('Transforme tes minerais en lingots, un par un, même hors ligne.', 'Turns your ore into ingots, one by one, even offline.',
+      'Maakt staven van je erts, één voor één, ook offline.', 'Convierte tus minerales en lingotes, uno a uno, incluso sin conexión.'),
+    recipe: { coins: 3000, gems: 0, fragments: 0, materials: { pierre: 20, charbon: 10 } } },
   // #183 (demande du propriétaire du 25/12/2026) : pierres d'affinité (server/lithomancy.js) — invisible hors des comptes en recette.
   { id: 'sanctuaire', kind: 'sanctuary', w: 2, h: 2, maxCount: 1, status: 'active', sort: 80, icon: '💠', color: '#3f6fa8',
     names: N('Sanctuaire de lithomancie', 'Lithomancy sanctuary', 'Heiligdom van lithomantie', 'Santuario de litomancia'),
@@ -229,7 +238,18 @@ const INCUBATOR_LEVELS = [
   { level: 4, durationSec: 2 * 3600, effects: { slots: 5 }, recipe: { coins: 150_000, gems: 0, fragments: 0, materials: { charbon: 25, minerai_fer: 15 } } },
   { level: 5, durationSec: 4 * 3600, effects: { slots: 6 }, recipe: { coins: 350_000, gems: 0, fragments: 0, materials: { minerai_fer: 20, minerai_or: 5 } } },
 ];
-const LEVELS_ON = ['sanctuaire', 'artisanat', 'incubateur'];
+/**
+ * Niveaux de la Fonderie (#203, GO du propriétaire du 28/12/2026) : stock 5/8/12/16/20, 15/15/14/13/12 min par lingot. Coûts et durées alignés sur
+ * l'Incubateur, réversibles au panel : pièces et minerais courants, jamais un lingot (sinon la Fonderie s'attendrait elle-même).
+ */
+const FOUNDRY_LEVELS = [
+  { level: 1, durationSec: 0, effects: { stock: 5, savedMin: 0 }, recipe: { coins: 0, gems: 0, fragments: 0, materials: {} } },
+  { level: 2, durationSec: 1800, effects: { stock: 8, savedMin: 0 }, recipe: { coins: 20_000, gems: 0, fragments: 0, materials: { granite: 10, charbon: 15 } } },
+  { level: 3, durationSec: 3600, effects: { stock: 12, savedMin: 1 }, recipe: { coins: 60_000, gems: 0, fragments: 0, materials: { granite: 15, minerai_fer: 10 } } },
+  { level: 4, durationSec: 2 * 3600, effects: { stock: 16, savedMin: 2 }, recipe: { coins: 150_000, gems: 0, fragments: 0, materials: { charbon: 25, minerai_fer: 20 } } },
+  { level: 5, durationSec: 4 * 3600, effects: { stock: 20, savedMin: 3 }, recipe: { coins: 350_000, gems: 0, fragments: 0, materials: { minerai_fer: 30, minerai_or: 5 } } },
+];
+const LEVELS_ON = ['sanctuaire', 'artisanat', 'incubateur', 'fonderie'];
 
 /**
  * Maison évolutive (#136, GO du propriétaire du 18/12/2026) : le niveau de la maison fixe le nombre MAXIMAL
@@ -265,6 +285,7 @@ const DEFAULT_LEVELS = {
   sanctuaire: SANCTUARY_LEVELS,
   artisanat: CRAFT_LEVELS,
   incubateur: INCUBATOR_LEVELS,
+  fonderie: FOUNDRY_LEVELS,
 };
 /**
  * Barème des extensions PROPOSÉ au propriétaire (#136, retour du 20/12/2026 : « ~12 000 pièces beaucoup trop bon
@@ -979,8 +1000,8 @@ function saveLevels(type, input = {}, { actor = 'admin' } = {}) {
         if (tr && durationSec < 1) throw new VillageError(400, `${label} : durée d'au moins 1 s (travaux de forge).`, 'bad_levels');
         return { level, recipe, durationSec: level === 1 && !tr ? 0 : durationSec, effects: _checkEffects(effKind, r.effects, label) };
       });
-      const key = tr ? 'damage' : t.kind === 'house' ? 'maxRing' : ['forge', 'sanctuary', 'crafting'].includes(t.kind) ? 'tier' : t.kind === 'incubator' ? 'slots' : null;
-      if (key) {
+      const keys = Object.keys(LEVEL_EFFECTS[effKind] ?? {});
+      for (const key of keys) {
         for (let i = 1; i < rows.length; i++) {
           if (rows[i].effects[key] < rows[i - 1].effects[key]) throw new VillageError(400, `${LEVEL_EFFECTS[effKind][key].label} : croissant d'un niveau à l'autre.`, 'bad_levels');
         }
@@ -1064,8 +1085,12 @@ function _settleParcel(scope, userId, now) {
  * à la prochaine action). Idempotent ; ne change pas la révision (aucun effet sur le placement). Journal : une
  * ligne `upgrade_done` par chantier (clé dérivée de la clé d'origine : jamais deux fois).
  */
+const _beforeSettle = [];
+/** Module qui doit lire un chantier terminé AVANT qu'il soit appliqué (#203 : la fonte accélère à l'heure exacte du nouveau niveau). */
+function registerBeforeSettle(fn) { if (!_beforeSettle.includes(fn)) _beforeSettle.push(fn); }
 function _settle(scope, userId) {
   const now = _now();
+  for (const fn of _beforeSettle) fn(scope, userId, now);
   const due = conn().prepare('SELECT * FROM village_buildings WHERE scope = ? AND user_id = ? AND work_ends_ms IS NOT NULL AND work_ends_ms <= ?').all(scope, userId, now);
   const dueT = conn().prepare('SELECT 1 FROM village_tracks WHERE scope = ? AND user_id = ? AND work_ends_ms IS NOT NULL AND work_ends_ms <= ? LIMIT 1').get(scope, userId, now);
   const dueP = conn().prepare('SELECT 1 FROM village_parcel_works WHERE scope = ? AND user_id = ? AND ends_ms <= ?').get(scope, userId, now);
@@ -1119,6 +1144,11 @@ function registerKindGate(kind, fn) {
   if (!KINDS.includes(kind) || typeof fn !== 'function') throw new Error(`registerKindGate : type invalide (${kind})`);
   _kindGates.set(kind, fn);
 }
+/** Bâtiment OFFERT à ce compte (#203 : Fonderie d'un propriétaire de Forge) : `fn(contexte)` rend la raison, ou null = prix du catalogue. */
+const _offers = new Map();
+function registerBuildOffer(kind, fn) { _offers.set(kind, fn); }
+const FREE_RECIPE = { coins: 0, gems: 0, fragments: 0, materials: {} };
+const _offerOf = (t, scope, userId, state) => _offers.get(t.kind)?.({ scope, userId, state, type: t.id }) ?? null;
 /** Occupation du sol par une autre fonctionnalité (#171 : cultures) : rectangles de cases interdits aux bâtiments. */
 const _occupancy = [];
 function registerOccupancy(fn) { if (!_occupancy.includes(fn)) _occupancy.push(fn); }
@@ -1255,7 +1285,9 @@ function _chain(userId, state, stock) {
   const works = kind => state.buildings.some(b => b.kind === kind && !b.test);
   return (item, qty) => {
     try {
-      const mod = require(item === 'lingot_fer' ? './smelting' : './chestKeys'), kind = item === 'lingot_fer' ? 'forge' : mod.KIND;
+      const mod = require(item === 'lingot_fer' ? './smelting' : './chestKeys');
+      // #203 : la fonte se fait à la Fonderie, ou à la Forge tant que la Fonderie n'est pas posée
+      const kind = item !== 'lingot_fer' ? mod.KIND : works('foundry') || (!works('forge') && type('foundry')) ? 'foundry' : 'forge';
       const x = mod.settings().recipes[item], t = type(kind), built = works(kind), needs = [];
       if (mod.scopeOf(userId, 'real') !== 'real' || !x.enabled || (!built && !t)) return null;
       if (!built) needs.push({ type: t.id, w: t.w, h: t.h });
@@ -1354,10 +1386,10 @@ function playerView(userId) {
     lockedParcels: s.stage === 'developing' && next && house ? house.locked : [],
     forge: _forgeView(a.scope, userId, s, have, st, now),
     // #139 : pastille BÊTA / TEST de chaque atelier (null = aucune), identique pour tous les comptes
-    modes: Object.fromEntries(['alchemy', 'crops', 'smelting', 'chest_keys', 'lithomancy', 'leather', 'training'].map(k => [k, previews.playerMode(k, userId)])),
+    modes: Object.fromEntries(['alchemy', 'crops', 'smelting', 'chest_keys', 'lithomancy', 'leather', 'training', 'foundry_building'].map(k => [k, previews.playerMode(k, userId)])),
     alchemy: (() => { try { return require('./alchemy').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #169
     crops: (() => { try { return require('./crops').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #171 : null hors recette
-    smelting: (() => { try { return require('./smelting').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #181 : null = fonte fermée
+    smelting: (() => { try { return require('./smelting').villageView(userId, a.scope, s.buildings, now); } catch (_) { return null; } })(),   // #181 : null = fonte fermée
     chestKeys: (() => { try { return require('./chestKeys').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #182 : null = clés fermées
     lithomancy: (() => { try { return require('./lithomancy').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #183 : null = sanctuaire fermé
     leather: (() => { try { return require('./leather').villageView(userId); } catch (_) { return null; } })(),   // #213 : null = maroquinerie fermée
@@ -1369,8 +1401,8 @@ function playerView(userId) {
     land: s.stage === 'none' ? { recipe: st.landRecipe, check: _cmp(st.landRecipe, have) } : null,
     nextParcel: next ? { ...next, check: _cmp(next.recipe, have),
       blocked: s.parcelWork ? { reason: 'parcel_busy' } : house && house.level < next.houseLevel ? { reason: 'house_level', needLevel: next.houseLevel } : capBlocked ? { reason: 'house_level', maxRing: house.maxRing, needLevel: house.needLevel } : null } : null,
-    catalog: cat.map(c => ({ id: c.id, kind: c.kind, w: c.w, h: c.h, maxCount: c.maxCount, status: shown(c), test: _isTestKind(c.kind), icon: c.icon, color: c.color, image: c.image,
-      names: c.names, descriptions: c.descriptions, recipe: c.recipe, ...(c.kind === 'training' ? { buildSec: require('./training').buildSec() } : {}), built: counts[c.id] ?? 0, check: _cmp(c.recipe, have),
+    catalog: cat.map(c => ({ ...c, offer: _offerOf(c, a.scope, userId, s) })).map(c => ({ id: c.id, kind: c.kind, w: c.w, h: c.h, maxCount: c.maxCount, status: shown(c), test: _isTestKind(c.kind), icon: c.icon, color: c.color, image: c.image,
+      names: c.names, descriptions: c.descriptions, recipe: c.offer ? FREE_RECIPE : c.recipe, ...(c.offer ? { free: c.offer } : {}), ...(c.kind === 'training' ? { buildSec: require('./training').buildSec() } : {}), built: counts[c.id] ?? 0, check: _cmp(c.offer ? FREE_RECIPE : c.recipe, have),
       ...(shown(c) === 'active' && s.stage !== 'none' && !(c.maxCount > 0 && (counts[c.id] ?? 0) >= c.maxCount) ? { room: room(c) } : {}) })),
     resources: _craftedInfo(),
     monuments: (() => { try { return MParts.summary(userId, { room: a.scope === 'real' && s.stage === 'developing' ? () => room({ w: MParts.FOOT, h: MParts.FOOT, kind: 'monument' }) : null }); } catch (err) { console.error('[village] monuments', err.message); return null; } })(),   // #210 : null = monuments fermés
@@ -1527,10 +1559,12 @@ function build(userId, body = {}, opts = {}) {
     const chk = Grid.checkBuild(st, state, { x, y, w: t.w, h: t.h, kind: t.kind }, _occupied(scope, userId, st));
     if (!chk.ok) throw new VillageError(409, 'Emplacement impossible.', chk.reason);
     const test = _isTestKind(t.kind);   // #172 : recette → rien n'est débité, le coût prévu reste au journal
-    const paid = test ? null : _pay(scope, userId, stockKey, t.recipe, req);
+    const offer = test ? null : _offerOf(t, scope, userId, state);
+    if (body.free === true && !offer) throw new VillageError(409, 'Ce bâtiment n\'est plus offert : vérifie son coût.', 'recipe_changed');
+    const paid = test || offer ? null : _pay(scope, userId, stockKey, t.recipe, req);
     const id = Number(conn().prepare('INSERT INTO village_buildings (scope, user_id, type, x, y, w, h, state) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
       .run(scope, userId, t.id, x, y, t.w, t.h, test ? 'test' : null).lastInsertRowid);
-    return { payload: { type: t.id, x, y, ...(test ? { test: true, unpaid: t.recipe } : {}) }, cost: test ? null : t.recipe, result: { building: { id, type: t.id, kind: t.kind, x, y, w: t.w, h: t.h, level: 1 } }, paid };
+    return { payload: { type: t.id, x, y, ...(test ? { test: true, unpaid: t.recipe } : {}), ...(offer ? { free: offer } : {}) }, cost: test || offer ? null : t.recipe, result: { building: { id, type: t.id, kind: t.kind, x, y, w: t.w, h: t.h, level: 1 } }, paid };
   });
 }
 
@@ -1831,7 +1865,7 @@ function adminView() {
 module.exports = {
   effectsAt, KEY, KINDS, STATUSES, LEVEL_MODES, LEVEL_EFFECTS, DEFAULT_SETTINGS, DEFAULT_CATALOG, DEFAULT_LEVELS, OWNER_DECISIONS, VillageError,
   FORGE_TRACKS, FORGE_SLOTS, PROPOSED_PARCEL_FRAGMENTS, PROPOSED_PARCEL_COINS, nextParcelRecipe, forgeTracks, forgeRecipeSets, applyForgeRecipeSet,
-  init, applyOwnerDecisions, applyParcelWorks, PARCEL_WORKS_DECISION, PARCEL_COSTS_DECISION, registerKindGate, registerTestKind, registerOccupancy, settings, catalog, updateSettings, saveCatalogItem, access, playerView, landCopy,
+  init, applyOwnerDecisions, applyParcelWorks, PARCEL_WORKS_DECISION, PARCEL_COSTS_DECISION, registerKindGate, registerBuildOffer, registerBeforeSettle, registerTestKind, registerOccupancy, settings, catalog, updateSettings, saveCatalogItem, access, playerView, landCopy,
   availability, buildingActive, buyLand, buyParcel, build, move, upgrade, forgeUpgrade, forgeBonuses, forgeOwnedMax, levels, saveLevels, stats, adminView, parcelSeed, _setNow,
   operate: _op, checkSpot, pay: _pay, checkRecipe: _checkRecipe,   // #169 : opérations des ateliers (même transaction, même journal)
 };

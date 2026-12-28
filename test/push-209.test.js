@@ -174,7 +174,7 @@ test('fabrication : sous-option des travaux, coupée seule ; lot récupéré ava
   assert.deepStrictEqual(m.map(x => x.endpoint), [b.b.sub.endpoint]); assert.strictEqual(m[0].payload.b, 'Tes lingots sont prêts');
   at(T0 + 2 * H); const e = on(['works', 'craft'], { quiet: true }); smelt(e.uid, T0 + 14 * H); await tick(T0 + 2 * H + MIN); await tick(T0 + 14 * H + MIN);
   assert.strictEqual(n("SELECT COUNT(*) n FROM push_events WHERE user_id = ? AND status = 'pending'", e.uid), 1, 'attend la fin des heures calmes');
-  c().prepare('UPDATE village_smelts SET collected_ms = ? WHERE user_id = ?').run(T0 + 15 * H, e.uid);
+  c().prepare('UPDATE village_smelts SET collected_ms = ready_ms, claimed_ms = ? WHERE user_id = ?').run(T0 + 15 * H, e.uid);
   assert.deepStrictEqual(await tick(T0 + 23 * H), []); assert.strictEqual(n("SELECT COUNT(*) n FROM push_events WHERE user_id = ? AND status = 'cancelled'", e.uid), 1);
 });
 

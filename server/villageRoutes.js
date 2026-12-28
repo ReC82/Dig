@@ -105,7 +105,7 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
   action('/api/village/crop/uproot', crops.uproot);
   action('/api/village/well/lower', well.lower);        // #172 : puits (même recette que les cultures)
   action('/api/village/well/raise', well.raise);
-  action('/api/village/smelt/start', smelting.start);   // #181 : fonte (404 si fermée pour ce compte)
+  action('/api/village/smelt/start', smelting.start);   // #181, #203 : fonte (404 si fermée pour ce compte)
   action('/api/village/smelt/collect', smelting.collect);
   action('/api/village/keys/start', chestKeys.start);   // #182 : clés de coffre (404 si fermées pour ce compte)
   action('/api/village/keys/collect', chestKeys.collect);

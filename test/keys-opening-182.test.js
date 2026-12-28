@@ -127,7 +127,7 @@ test('chaîne réelle : minerai → lingot → atelier payé → niveau 2 → cl
     go(village.build, uid, { type: 'artisanat', x: 21, y: 12 });
     assert.strictEqual(shop(uid).test, false);
     go(smelting.start, uid, { recipe: 'lingot_fer', qty: 3 });
-    clock += 45 * MIN - 1; err(() => go(smelting.collect, uid), 'smelt_wait'); clock += 1;
+    clock += 15 * MIN - 1; err(() => go(smelting.collect, uid), 'smelt_wait'); clock += 30 * MIN + 1;
     go(smelting.collect, uid); err(() => go(smelting.collect, uid), 'smelt_empty');
     go(village.upgrade, uid, { buildingId: shop(uid).id }); clock += HOUR;
     go(keys.start, uid, { item: 'cle_rare', qty: 1 }); clock += 15 * MIN; go(keys.collect, uid);

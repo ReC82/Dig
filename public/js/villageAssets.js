@@ -42,7 +42,7 @@ const VillageAssets = (() => {
     alchemy: { 1: { file: 'alchemy-1', fit: 'bottom' } },   // #169 : emprise 2×2
     well: { 1: { file: 'well-1', fit: 'bottom' } },   // #172 : emprise 2×2
     sanctuary: { 1: { file: 'sanctuary-1', fit: 'bottom' } },   // #183 : emprise 2×2
-    foundry: { 1: { file: 'furnace-off', fit: 'bottom' } },   // #203 : essai, fourneau de la Fonte réutilisé (emprise 2×2)
+    foundry: { 1: { file: 'foundry-1', fit: 'bottom' } },   // #203 : emprise 2×2
     crafting: { 1: { file: 'crafting-1', fit: 'bottom' } },   // #182 : emprise 2×2
     leather: { 1: { file: 'leather-1', fit: 'bottom' } },   // #213 : emprise 2×2
     training: { 1: { file: 'training-1', fit: 'bottom' } },   // #214 : emprise 2×2

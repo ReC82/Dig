@@ -61,7 +61,7 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
     await page.setViewportSize({ width: 390, height: 844 }); await pause(150);
   };
   const confirm = async () => { await page.locator('.vil-confirm .vil-btn-primary').dblclick().catch(() => {}); await pause(900); };
-  const older = (t, ms, where = '') => db.prepare(`UPDATE ${t} SET started_ms = started_ms - ?, ready_ms = ready_ms - ? WHERE user_id = ?${where}`).run(ms, ms, uid);
+  const older = (t, ms, where = '') => db.prepare(`UPDATE ${t} SET started_ms = started_ms - ?, ready_ms = ready_ms - ?${t === 'village_smelts' ? `, unit_start_ms = unit_start_ms - ${ms}, paused_ms = paused_ms - ${ms}, stop_ms = stop_ms - ${ms}` : ''} WHERE user_id = ?${where}`).run(ms, ms, uid);
   const state = () => page.evaluate(() => ({ coins: GameState.coins, frags: GameState.relicFragments, depth: GameState.depth, manual: GameState.seasonStats.manualBlocks, chests: GameState.stats.chestsFound, seq: Blocks.current.seq }));
   const force = id => page.evaluate(async id => { Blocks.current = { ...Blocks.current, type: Blocks.byId(id), hp: 99999, maxHp: 99999, festiveId: undefined, nature: undefined, runeId: undefined }; renderBlock(); Save.save(); await _syncToCloud(); }, id);
   await home();
@@ -100,7 +100,7 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
   await page.locator('.vil-smelt-act').click(); await pause(450); await page.locator('.vil-modal-yes').dblclick(); await pause(900);
   check('fonte ×3 : un seul débit réel', own('minerai_fer') === 21 && own('charbon') === 7 && db.prepare("SELECT COUNT(*) n FROM village_smelts WHERE scope = 'real' AND user_id = ?").get(uid).n === 1, JSON.stringify([own('minerai_fer'), own('charbon')]));
   older('village_smelts', 46 * 60_000); await show('forge');
-  await page.locator('.vil-smelt-act').dblclick().catch(() => {}); await pause(900);
+  await page.locator('.vil-smelt-take').dblclick().catch(() => {}); await pause(900);
   check('3 lingots récupérés une fois', own('lingot_fer') === 3, String(own('lingot_fer')));
 
   // Clé de vieille caisse pendant les travaux de l'atelier

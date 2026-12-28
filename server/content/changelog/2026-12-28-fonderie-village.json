@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-28-fonderie-village",
+  "ticket": 203,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🔥",
+  "link": "village",
+  "audience": "registered",
+  "image": "/assets/village/v1/foundry-1-256.webp",
+  "titles": {
+    "fr": "🔥 La Fonderie : tes lingots sortent un par un",
+    "en": "🔥 The Foundry: your ingots come out one by one",
+    "nl": "🔥 De Gieterij: je staven komen er één voor één uit",
+    "es": "🔥 El taller de fundición: tus lingotes salen uno a uno"
+  },
+  "summaries": {
+    "fr": "La fonte a son propre bâtiment : si tu as une Forge, ta Fonderie est offerte. Chaque lingot terminé attend dans son stock : récupère-le sans attendre la fin du lot, même après une absence. Améliore-la pour stocker plus et fondre plus vite.",
+    "en": "Smelting has its own building: if you own a Forge, your Foundry is free. Each finished ingot waits in its stock: collect it without waiting for the whole batch, even after a break. Upgrade it to store more and smelt faster.",
+    "nl": "Smelten heeft een eigen gebouw: heb je een Smederij, dan is je Gieterij gratis. Elke afgewerkte staaf wacht in de voorraad: haal ze op zonder op de hele lading te wachten. Verbeter ze om meer te bewaren en sneller te smelten.",
+    "es": "La fundición tiene su propio edificio: si tienes una Forja, tu taller es gratis. Cada lingote terminado espera en su reserva: recógelo sin esperar al lote entero, incluso tras una ausencia. Mejóralo para guardar más y fundir más rápido."
+  }
+}

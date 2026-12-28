@@ -210,6 +210,8 @@ async function main() {
   }
   // --leather : maroquinerie (#213)
   if (process.argv.includes('--leather')) { console.log(JSON.stringify({ 'leather-1': await processBuilding('leather-1') }, null, 2)); return; }
+  // --foundry : Fonderie (#203)
+  if (process.argv.includes('--foundry')) { console.log(JSON.stringify({ 'foundry-1': await processBuilding('foundry-1') }, null, 2)); return; }
   // --training : camp d'entraînement (#214)
   if (process.argv.includes('--training')) { console.log(JSON.stringify({ 'training-1': await processBuilding('training-1') }, null, 2)); return; }
   // --keys : atelier d'artisanat et clés de coffre (#182)
