@@ -1543,8 +1543,8 @@ function _rageBusy() {
   if (typeof DigRage === 'undefined') return false;
   return DigRage.isActive() || DigRage.isStarting() || (!!_account && !DigRage.isKnown() && Date.now() < _rageUnknownUntil);
 }
-function _otherDialogOpen(exceptId) {
-  return [...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].some(d => d.id !== exceptId && !d.hidden && d.getClientRects().length > 0);
+function _otherDialogOpen() {
+  return [...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].some(d => !d.hidden && d.getClientRects().length > 0);
 }
 function _discHeld() {
   return _rageBusy() || document.querySelectorAll(DISC_BLOCKERS).length > 0
@@ -5121,7 +5121,7 @@ let _installTimer = null;
 function _installPromptCanShow() {
   if (Save.disabled || blockAnimating || !isViewActive('dig') || DigGuest.isOpen() || _rageBusy()) return false;   // #120 : jamais pendant une Rage
   if (typeof DigTutorial !== 'undefined' && DigTutorial.isActive()) return false;
-  if (_otherDialogOpen()) return false;
+  if ([...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].some(d => !d.hidden && d.getClientRects().length > 0)) return false;
   return !!_account || DigGuest.settled(GameState.stats.blocksDestroyed, _PAGE_LOADED_AT);
 }
 
@@ -5139,7 +5139,8 @@ function _whatsNewCanShow() {
   if (typeof DigInstall !== 'undefined' && DigInstall.isOpen()) return false;
   if (typeof DigGuest !== 'undefined' && DigGuest.isOpen()) return false;
   if (typeof DigPvp !== 'undefined' && DigPvp.busy) return false;   // #164 : jamais pendant un duel (manche ou fenêtre)
-  return !_otherDialogOpen('whatsnew-recap');
+  return ![...document.querySelectorAll('[role="dialog"][aria-modal="true"]')]
+    .some(d => d.id !== 'whatsnew-recap' && !d.hidden && d.getClientRects().length > 0);
 }
 
 /** Bouton « Ouvrir » d'une nouveauté : l'écran du jeu concerné (liste fermée côté serveur). */
@@ -8874,8 +8875,7 @@ function showChestPopup(chestType, reward, { test = false, late = false } = {}) 
   }
 
   // Journal (#106) : contenu consultable après la fermeture de la fenêtre, seulement s'il est rare (#189)
-  const chestLog = t('notif.chest_log', { name: t(chestType.name), reward: Chests.rewardLabel(reward) });
-  if (!test && !late && Chests.isRemarkable(reward)) _logMineEvent('📦', chestLog, 'success', 'chest_rare');
+  if (!test && !late && Chests.isRemarkable(reward)) _logMineEvent('📦', t('notif.chest_log', { name: t(chestType.name), reward: Chests.rewardLabel(reward) }), 'success', 'chest_rare');
   const resume = () => {
     nextBlock();
     renderStats();
@@ -8886,7 +8886,7 @@ function showChestPopup(chestType, reward, { test = false, late = false } = {}) 
   };
   // #120 : pendant une Rage, contenu (déjà crédité) annoncé en bref, bloc suivant tout de suite, fenêtre après la Rage
   if (!test && !late && _rageBusy()) {
-    DigToasts.show({ icon: '📦', text: chestLog, type: 'success' });
+    DigToasts.show({ icon: '📦', text: t('notif.chest_log', { name: t(chestType.name), reward: Chests.rewardLabel(reward) }), type: 'success' });
     blockAnimating = false;
     resume();
     _queueWindow(() => showChestPopup(chestType, reward, { late: true }));
