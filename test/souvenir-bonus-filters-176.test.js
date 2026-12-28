@@ -59,7 +59,7 @@ function game(now = NOW) {
   return ctx;
 }
 const G = game();
-const view = (f, lang = 'fr', d = DATA, g = G) => { g.I18n.setLang(lang); g.setF(f); const h = g.sum(d, lang); return h.slice(h.indexOf('id="sb-detail"')); };
+const view = (f, lang = 'fr', d = DATA, g = G) => { g.I18n.setLang(lang); g.setF(f); const h = g.sum(d, lang); return h.slice(h.indexOf('class="sb-filters"')); };
 /** Tableau affiché → [{ fx, vals }] (nombres). */
 const rows = h => [...h.matchAll(/<tr><th scope="row">(.*?)<\/th>(.*?)<\/tr>/g)].map(m => ({ fx: m[1],
   vals: [...m[2].matchAll(/<td[^>]*>(.*?)<\/td>/g)].map(x => (x[1] === '–' ? 0 : Number(x[1].replace(/[^\d,]/g, '').replace(',', '.')))) }));
@@ -131,11 +131,12 @@ test('gestes : jour touché puis retouché, bloc choisi, « Tout afficher », au
   g.bind(el, DATA);
   const hit = (sel, node) => ({ target: { closest: s => (s === sel ? node : null) } });
   el.onclick(hit('[data-sb-day]', { dataset: { sbDay: '3' } })); assert.strictEqual(g.getF().day, 3);
-  el.onchange(hit('[data-sb-block]', { value: 'b:gres' })); assert.deepStrictEqual({ ...g.getF() }, { block: 'b:gres', day: 3 });
+  g._openBlockPicker = pick => pick('b:gres');   // choix fait dans la fenêtre
+  el.onclick(hit('[data-sb-block]', {})); assert.deepStrictEqual({ ...g.getF() }, { block: 'b:gres', day: 3 });
   el.onclick(hit('[data-sb-day]', { dataset: { sbDay: '3' } })); assert.strictEqual(g.getF().day, 0, 'retoucher = tous les jours');
   el.onclick(hit('[data-sb-reset]', {})); assert.deepStrictEqual({ ...g.getF() }, { block: '', day: 0 });
   assert.strictEqual(JSON.stringify(DATA), before);
-  assert.match(read('public/js/main.js'), /_eventsBonusOpen = false;\n  _sbFilter = \{ block: '', day: 0 \};/, 'filtres oubliés en quittant l\'onglet');
+  assert.match(read('public/js/main.js'), /_eventsBonusOpen = false;\n  _sbFilter = \{ block: '', day: 0 \};\n  _closeBlockPicker\(\);/, 'filtres oubliés en quittant l\'onglet');
 });
 
 test('langues : FR/EN/NL/ES/IT sans clé brute, 7 jours et catégories nommés', () => {
@@ -143,10 +144,34 @@ test('langues : FR/EN/NL/ES/IT sans clé brute, 7 jours et catégories nommés',
     const h = view(f, lang);
     assert.ok(!/(events|blk|block|hud)\.[a-z_]+/.test(h), lang);
     assert.strictEqual((h.match(/data-sb-day=/g) || []).length, 7);
-    assert.strictEqual((h.match(/<optgroup/g) || []).length, 5);
+    assert.ok(!h.includes('<select'), 'aucun menu natif du téléphone');
+    const p = G._sbPickerHtml();
+    assert.ok(!/(events|blk|block|hud|collection)\.[a-z_]+/.test(p), `${lang} : sélecteur`);
+    assert.strictEqual((p.match(/data-sb-pick="c:/g) || []).length, 5);
   }
   assert.ok(view({ day: 1 }, 'it').includes('Sempre'));
   for (const [lang, name] of [['fr', 'Pierre'], ['en', 'Stone'], ['nl', 'Steen'], ['es', 'Piedra'], ['it', 'Pietra']]) {
-    assert.ok(view({ block: 'c:pierre' }, lang).includes(`<optgroup label="${name}">`), `${lang} : catégorie traduite`);
+    assert.ok(view({ block: 'c:pierre' }, lang).includes(`<span class="sb-pick-name">${name}</span>`), `${lang} : catégorie traduite`);
   }
+});
+
+test('retour du 27/12 : sélecteur DIG! — « Tous les blocs », capsules illustrées des catégories, tuiles de tous les blocs actifs', () => {
+  G.I18n.setLang('fr'); G.setF({ block: 'c:pierre' });
+  const p = G._sbPickerHtml();
+  const active = G.Blocks.TYPES.filter(x => x.active !== false).map(x => `b:${G.Blocks.idOf(x)}`);
+  assert.deepStrictEqual([...p.matchAll(/data-sb-pick="([^"]*)"/g)].map(m => m[1]), ['', ...MicroBonus.CATEGORIES.map(c => `c:${c}`), ...G._sbCatalog().flatMap(c => c.types.map(b => `b:${G.Blocks.idOf(b)}`))]);
+  for (const v of active) assert.ok(p.includes(`data-sb-pick="${v}"`), v);
+  assert.strictEqual((p.match(/aria-pressed="true"/g) || []).length, 1, 'choix actuel signalé');
+  assert.match(p, /data-sb-pick="c:pierre" aria-pressed="true" aria-label="Pierre \(toute la catégorie\)"><span class="sb-ico sb-ico-duo"/);
+  assert.ok(!p.includes('>Pierre (toute la catégorie)<'), 'phrase longue réservée aux lecteurs d\'écran');
+  const bar = view({ block: 'c:pierre', day: 3 });
+  assert.match(bar, /class="sb-select is-cat"[^>]*aria-haspopup="dialog"/);
+  assert.ok(bar.indexOf('sb-days') < bar.indexOf('id="sb-detail"'), 'filtres au-dessus des résultats');
+  assert.ok(!view({ block: 'b:gres' }).includes('is-cat'));
+});
+
+test('retour du 27/12 : page Bonus avec Retour du téléphone ; ouvrir un mois passé la referme', () => {
+  G.setF({});
+  assert.match(G.sum(DATA, 'fr'), /data-sb-back="1" data-nav-back="1"/);
+  assert.match(read('public/js/main.js'), /if \(eventId\) \{ _eventsMonth = eventId; _eventsBonusOpen = false; \}/);
 });

@@ -188,34 +188,42 @@ test('résumé des bonus : quelques lignes, sommes exactes, actifs aujourd\'hui 
     souvenirs: [{ id: 'nov', icon: '🏛️', names: tx('Novembre'), startsAt: '2026-10-31T23:01:00Z', endsAt: '2026-11-30T23:00:00Z', total: 30, items: items.slice(3) }],
     souvenirBonus: { enabled: true, count: 6 } };
   const p = panel(payload, { now, saved: 4 });
+  // #176 (retour du 27/12) : bouton en haut, avant la grille ; le résumé est dans la page Bonus
+  const grid = await p.render('fr');
+  assert.ok(grid.indexOf('data-sb-open') > 0 && grid.indexOf('data-sb-open') < grid.indexOf('collection-series-grid'), 'accès Bonus avant les cartes');
+  assert.ok(!grid.includes('id="souvenir-bonus"'), 'plus de gros résumé sous la grille');
+  p.ctx._setBonusOpen(true);
   const html = await p.render('fr');
-  const box = html.slice(html.indexOf('id="souvenir-bonus"'), html.indexOf('</section>', html.indexOf('id="souvenir-bonus"')));
+  assert.ok(!html.includes('find-card') && !html.includes('month-tile'), 'page Bonus : seule vue dans le DOM');
+  const box = html.slice(html.indexOf('id="souvenir-bonus"'), html.indexOf('class="sb-sub"'));
   assert.ok(box.includes('⚔️ +0,03 dégât par coup · Pierre +0,05<'), '0,01 + 0,02 = 0,03 exactement ; bonus ciblé sur la même ligne');
   assert.ok(box.includes('💰 +0,3 % de pièces<'), '0,1 + 0,2 actifs aujourd\'hui (le bonus du mercredi n\'est pas compté)');
   assert.ok(box.includes('🔋 0,5 % de coups sans charge'), 'pioche économe');
   assert.ok(box.includes('+1 sous conditions'), 'bonus conditionnel compté, pas présenté comme actif');
-  assert.ok(!box.includes('id="sb-detail"') && !box.includes(p.t('events.bonus_rule')) && !box.includes('Nom x1'), 'aucune liste ni règle au premier niveau');
+  assert.ok(!box.includes(p.t('events.bonus_rule')) && !box.includes('Nom x1'), 'aucune liste ni règle au premier niveau');
   assert.strictEqual((box.match(/<li>/g) || []).length, 3, 'une ligne par effet (3 au plus)');
-  // Détail à la demande
-  p.ctx._setBonusOpen(true);
+  // Totaux et listes repliées, sous le résumé du jour
   const det = p.ctx._souvenirBonusSummary(payload, 'fr');
-  assert.ok(det.includes('id="sb-detail"') && det.includes('aria-expanded="true"'));
+  assert.ok(det.includes('id="sb-detail"') && det.includes('data-nav-back'));
   assert.ok(det.includes('💰 +0,6 % de pièces') && det.includes('dont +0,3 seulement certains jours'), 'total de famille + part conditionnelle');
   assert.ok(det.includes('4 charge(s) déjà économisée(s)'));
   assert.ok(det.includes(`${p.t('events.bonus_today').replace(/'/g, '&#39;')} · 6</summary>`) && det.includes(`${p.t('events.bonus_cond')} · 1</summary>`), 'listes repliées par état');
   assert.ok(det.includes('data-sb-ev="nov" data-sb-item="x5"'), 'chaque ligne ouvre la fiche du souvenir (même archivé)');
   // Aucun souvenir avec bonus : une ligne
   const none = panel({ active: [noel(0, 3)], upcoming: [], souvenirs: [], souvenirBonus: { enabled: true } });
+  none.ctx._setBonusOpen(true);
   assert.ok((await none.render('fr')).includes(none.t('events.bonus_none')));
   // Bonus désactivés côté serveur : rien
   const off = panel({ active: [noel(1, 3)], upcoming: [], souvenirs: [], souvenirBonus: { enabled: false } });
-  assert.ok(!(await off.render('fr')).includes('souvenir-bonus'));
+  assert.ok(!(await off.render('fr')).includes('sb-open'));
+  off.ctx._setBonusOpen(true);
+  assert.ok(!(await off.render('fr')).includes('souvenir-bonus'), 'bonus coupés : la grille reste affichée');
 });
 
 test('langues : FR/EN/NL/ES propres, IT traduit, aucune clé technique affichée', async () => {
   const keys = ['collection.tab_week', 'collection.tab_events', 'collection.tab_relics', 'collection.tabs_aria', 'events.past_title', 'events.past_back',
     'events.past_tile_aria', 'events.past_year', 'events.chip_damage_flat', 'events.chip_coins_pct', 'events.chip_charge_save_pct', 'events.bonus_today', 'events.bonus_none_today',
-    'events.bonus_more_cond', 'events.bonus_see_all', 'events.bonus_hide', 'events.bonus_totals', 'events.bonus_cond', 'events.load_error',
+    'events.bonus_more_cond', 'events.flt_cats', 'events.flt_blocks', 'events.bonus_totals', 'events.bonus_cond', 'events.load_error',
     'relic.sheet_effect', 'relic.sheet_first', 'relic.sheet_next', 'relic.sheet_locked'];
   const payload = { active: [noel(11)], upcoming: [], souvenirs: pastMonths(2), souvenirBonus: { enabled: true } };
   const p = panel(payload);

@@ -3502,13 +3502,6 @@
    "by": "claude-opus-5-5 (session #81)",
    "at": "2026-12-05T23:22:02.380Z"
   },
-  "events.bonus_hide": {
-   "text": "Nascondi i dettagli",
-   "src": "252523b863d7",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #114, relu)",
-   "at": "2026-12-06T19:57:28.165Z"
-  },
   "events.bonus_label": {
    "text": "✨ Bonus",
    "src": "f607a41b99e5",
@@ -3578,13 +3571,6 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #81)",
    "at": "2026-12-05T15:09:48.148Z"
-  },
-  "events.bonus_see_all": {
-   "text": "Vedi tutti i miei bonus",
-   "src": "a282c382cde3",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #114, relu)",
-   "at": "2026-12-06T19:57:28.165Z"
   },
   "events.bonus_title": {
    "text": "✨ Bonus dei tuoi ricordi",
@@ -3817,12 +3803,26 @@
    "by": "claude-opus-5-6 (session #176, relu)",
    "at": "2026-12-27T01:02:26.013Z"
   },
+  "events.flt_blocks": {
+   "text": "Blocchi",
+   "src": "f83e5ead0458",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-28T01:59:11.489Z"
+  },
   "events.flt_cat": {
    "text": "{cat} (tutta la categoria)",
    "src": "3d94850ed604",
    "origin": "ai",
    "by": "claude-opus-5-6 (session #176, relu)",
    "at": "2026-12-27T01:02:26.077Z"
+  },
+  "events.flt_cats": {
+   "text": "Categorie",
+   "src": "026cfaf23559",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-28T01:59:11.489Z"
   },
   "events.flt_day": {
    "text": "Scegli un giorno della settimana",
