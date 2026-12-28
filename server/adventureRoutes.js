@@ -1,21 +1,21 @@
 'use strict';
 /**
- * adventureRoutes.js — Aventures de découverte (#188), essai gratuit isolé.
+ * adventureRoutes.js — Aventures de découverte (#188), avec les vrais Diglings.
  *
- * Joueur (401 invité ; 404 identique pour « fermé » et « compte non listé ») ; chaque réponse contient la vue à jour `adventures` :
+ * Joueur (401 invité ; 404 si fermé) ; chaque réponse contient la vue à jour `adventures` :
  *   GET  /api/adventures
- *   POST /api/adventures/depart  { kind: adventure | expedition, diglingId, placeId?, requestId }
- *   POST /api/adventures/claim   { run } butin d'essai d'une expédition rentrée
- *   POST /api/adventures/seen    { placeId } fenêtre de découverte lue
- * Admin :
- *   GET/PUT /api/admin/adventures         durées, énergie, butins, lieux fermés ; comptes et dernières sorties
- *   POST    /api/admin/adventures/finish  { userId } fait rentrer les sorties d'essai d'un compte
+ *   POST /api/adventures/depart      { creatureUuid, requestId } vers un lieu inconnu
+ *   POST /api/adventures/expedition  { creatureUuid, zoneId, requestId } expédition ordinaire (même moteur que la fiche)
+ *   POST /api/adventures/claim       { creatureUuid, requestId } sortie rentrée : lieu découvert, ou butin crédité
+ *   POST /api/adventures/seen        { placeId } fenêtre de découverte lue
+ * Admin : GET/PUT /api/admin/adventures  durée, stamina, lieux fermés ; dernières aventures
  */
 const adventures = require('./adventures');
+const explore    = require('./creatureExplore');
 
 function register(app, { limit, requireAdmin, actorOf }) {
   const fail = (res, err, label, extra = {}) => {
-    if (err instanceof adventures.AdventureError) return res.status(err.status).json({ error: err.message, code: err.code, ...(err.extra ?? {}), ...extra });
+    if (err instanceof explore.ExploreError) return res.status(err.status).json({ error: err.message, code: err.code, ...(err.extra ?? {}), ...extra });
     console.error(`[${label}]`, err);
     return res.status(500).json({ error: 'Erreur serveur.' });
   };
@@ -31,15 +31,16 @@ function register(app, { limit, requireAdmin, actorOf }) {
     }
   });
   player('get', '/api/adventures', limit.profile, uid => adventures.playerView(uid));
-  for (const k of ['depart', 'claim', 'seen']) player('post', `/api/adventures/${k}`, limit.creatures, (uid, b) => ({ ok: true, ...adventures[k](uid, b), adventures: adventures.playerView(uid) }));
+  const gate = uid => { if (!adventures.allowed(uid)) throw new explore.ExploreError(404, 'Fonctionnalité indisponible.', 'preview_off'); };
+  const ACTIONS = { depart: adventures.depart, seen: adventures.seen, expedition: (uid, b) => { gate(uid); return explore.depart(uid, b); }, claim: (uid, b) => { gate(uid); return explore.claim(uid, b); } };
+  for (const [k, fn] of Object.entries(ACTIONS)) player('post', `/api/adventures/${k}`, limit.creatures, (uid, b) => ({ ok: true, ...fn(uid, b), adventures: adventures.playerView(uid) }));
 
-  const admin = (method, path, fn) => app[method](path, requireAdmin, (req, res) => {
+  const admin = (method, fn) => app[method]('/api/admin/adventures', requireAdmin, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
-    try { res.json({ ...fn(req), ...adventures.adminView() }); } catch (err) { fail(res, err, `${method.toUpperCase()} ${path}`); }
+    try { res.json({ ...fn(req), ...adventures.adminView() }); } catch (err) { fail(res, err, `${method.toUpperCase()} /api/admin/adventures`); }
   });
-  admin('get', '/api/admin/adventures', () => ({}));
-  admin('put', '/api/admin/adventures', req => adventures.updateSettings(req.body ?? {}, { actor: actorOf(req) }));
-  admin('post', '/api/admin/adventures/finish', req => adventures.finish(req.body?.userId, { actor: actorOf(req) }));
+  admin('get', () => ({}));
+  admin('put', req => adventures.updateSettings(req.body ?? {}, { actor: actorOf(req) }));
 }
 
 module.exports = { register };

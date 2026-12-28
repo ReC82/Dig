@@ -13,6 +13,8 @@
  *   - GRAINES : contrat commun avec #171 (cultures) et #188 (aventures) : `seed = { plantId, harvest, zoneId }`.
  */
 
+const adventure = require('./adventureData');   // #188 : lieux découverts en aventure et leurs ressources
+
 const N = (fr, en, nl, es, it) => ({ fr, en, nl, es, it });
 const IMG = id => `/assets/creatures/resources/v1/${id}-128.webp`;
 const CONTRACT_VERSION = 1;
@@ -53,12 +55,14 @@ const RESOURCES = [
   R('viande', 'game', 'commun', '🍖', '#a8523a', N('Viande sauvage', 'Game meat', 'Wild vlees', 'Carne de caza', 'Selvaggina')),
   R('cuir', 'game', 'peu-commun', '🟤', '#9a6236', N('Cuir', 'Leather', 'Leer', 'Cuero', 'Cuoio')),
   R('graine_roncier', 'seed', 'rare', '🌰', '#7b4a86', N('Graine de roncier', 'Bramble seed', 'Braamzaad', 'Semilla de zarza', 'Seme di rovo'), { plantId: 'roncier', harvest: 'baies', zoneId: 'lisiere' }),
-  R('graine_roseau', 'seed', 'rare', '🌱', '#5fb8a8', N('Graine de roseau', 'Reed seed', 'Rietzaad', 'Semilla de junco', 'Seme di canna'), { plantId: 'roseau', harvest: 'roseau', zoneId: 'rives_lac' }),
+  R('graine_roseau', 'seed', 'rare', '🌱', '#5fb8a8', N('Graine de roseau', 'Reed seed', 'Rietzaad', 'Semilla de junco', 'Seme di canna'), { plantId: 'roseau', harvest: 'roseau', zoneId: 'marais_lumineux' }),
   // #171 — cultures : blé et lampiole. `zoneId` = lieu principal de la graine dans le barème PUBLIC (tables de recette inchangées).
   R('graine_ble', 'seed', 'rare', '🌾', '#d9b14a', N('Graine de blé', 'Wheat seed', 'Tarwezaad', 'Semilla de trigo', 'Seme di grano'), { plantId: 'ble', harvest: 'ble', zoneId: 'lisiere' }),
   R('ble', 'plant', 'commun', '🌾', '#e0b83f', N('Blé', 'Wheat', 'Tarwe', 'Trigo', 'Grano')),
   R('graine_lampiole', 'seed', 'rare', '🌱', '#5a4fb0', N('Graine de lampiole', 'Lanternbell seed', 'Lampionbloemzaad', 'Semilla de farolilla', 'Seme di lanternella'), { plantId: 'lampiole', harvest: 'lampiole', zoneId: 'rives_lac' }),
   R('lampiole', 'plant', 'rare', '🏮', '#7a63c9', N('Fleur de lampiole', 'Lanternbell flower', 'Lampionbloem', 'Flor de farolilla', 'Fiore di lanternella')),
+  // #188 — propres aux lieux découverts en aventure
+  ...adventure.RESOURCES.map(r => R(r.id, r.food, r.rarity, r.icon, r.color, r.names, r.seed)),
 ];
 const BY_ID = new Map(RESOURCES.map(r => [r.id, Object.freeze(r)]));
 const isNatural = id => BY_ID.has(id);
@@ -99,6 +103,7 @@ const DEFAULT_PUBLIC = {
   tables: {
     lisiere: [...DEFAULT_FORAGE.tables.lisiere, { item: 'graine_ble', min: 1, max: 1 }],
     rives_lac: [...DEFAULT_FORAGE.tables.rives_lac.filter(e => e.item !== 'graine_roseau'), { item: 'graine_lampiole', min: 1, max: 1 }, { item: 'graine_ble', min: 1, max: 1 }],
+    ...Object.fromEntries(adventure.PLACES.map(p => [p.id, p.table])),   // #188 : seulement pour qui les a découverts (creatureExplore._zonesOf)
   },
 };
 DEFAULT_FORAGE.public = DEFAULT_PUBLIC;
@@ -122,13 +127,13 @@ function dietView(sp) {
   return d ? { id: d.id, detail: d.detail, icon: d.icon, names: d.names } : null;
 }
 
-/** Entrées d'un lieu compatibles avec un régime : { finds: […], seeds: […] }. `cfg.catalog` (Map) : ressources d'un autre module (#188). */
+/** Entrées d'un lieu compatibles avec un régime : { finds: […], seeds: […] }. */
 function compatible(cfg, zoneId, key) {
   const d = diet(key);
   const out = { finds: [], seeds: [] };
   if (!d) return out;
   for (const e of cfg.tables?.[zoneId] ?? []) {
-    const r = cfg.catalog?.get(e.item) ?? BY_ID.get(e.item);
+    const r = BY_ID.get(e.item);
     if (!r || !d.eats.includes(r.food)) continue;
     const x = { item: r.id, min: e.min, max: e.max, rarity: e.rarity ?? r.rarity };
     if (r.food === 'seed') out.seeds.push(x);
@@ -179,10 +184,10 @@ function normalize(raw) {
 /** Barème public sous la forme attendue par compatible/preview/roll (poids de rareté communs aux deux barèmes). */
 const publicCfg = cfg => ({ ...cfg.public, rarityWeights: cfg.rarityWeights });
 
-function _checkTables(input, out, int, fail) {
+function _checkTables(input, out, int, fail, zones) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) fail('Butins naturels : objet { lieu: [entrées] }.', 'bad_forage');
   for (const [z, list] of Object.entries(input)) {
-    if (!Object.hasOwn(DEFAULT_FORAGE.tables, z)) fail(`Butins naturels : lieu inconnu (${z}).`, 'bad_forage');
+    if (!Object.hasOwn(zones, z)) fail(`Butins naturels : lieu inconnu (${z}).`, 'bad_forage');
     if (!Array.isArray(list) || list.length > RESOURCES.length) fail(`Butins naturels ${z} : liste de ${RESOURCES.length} entrées au plus.`, 'bad_forage');
     const seen = new Set();
     out[z] = list.map(e => {
@@ -213,7 +218,7 @@ function check(input, before, fail) {
       if (src.seedChancePct === null || src.seedChancePct === '' || !(n >= 0 && n <= 100) || Math.abs(n * 100 - Math.round(n * 100)) > 1e-6) fail('Chance de graine (%) : entre 0 et 100, deux décimales au plus.', 'bad_setting');
       dst.seedChancePct = Math.round(n * 100) / 100;
     }
-    if (src.tables !== undefined) _checkTables(src.tables, dst.tables, int, fail);
+    if (src.tables !== undefined) _checkTables(src.tables, dst.tables, int, fail, src === pub ? DEFAULT_PUBLIC.tables : DEFAULT_FORAGE.tables);
   }
   if (pub?.findsMin !== undefined) next.public.findsMin = pub.findsMin === null ? null : int(pub.findsMin, 1, next.public.finds, 'Trouvailles minimum par sortie');
   else if (next.public.findsMin > next.public.finds) next.public.findsMin = next.public.finds;

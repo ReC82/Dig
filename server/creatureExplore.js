@@ -26,6 +26,8 @@
  *   - BUTINS NATURELS SELON LE RÉGIME (#170) : catalogue et tirage dans creatureForage.js. Recette : mode `test`, jamais crédité.
  *     Public : mode `normal`, crédité une fois dans l'inventaire réel, FERMÉ jusqu'à openPublicForage() (décision conjointe
  *     #170/#171/#172). Jamais dans une expédition de Niviko.
+ *   - LIEUX DÉCOUVERTS (#188) : une aventure (adventures.js) est une ligne `kind = 'adventure'` de la même table, donc soumise aux mêmes règles
+ *     (une sortie à la fois, stamina, camp, grottes, récupération unique). Les lieux découverts s'ajoutent aux destinations du compte.
  *   - RÉCOLTE DE 30 MIN (#205, 27/12/2026) : bois garanti dans tous les lieux et un matériau de construction par sortie réelle (DEFAULT_HARVEST).
  */
 
@@ -33,6 +35,7 @@ const crypto   = require('crypto');
 const db       = require('./db');
 const monuments = require('./monuments');
 const forage    = require('./creatureForage');
+const { PLACES, UNKNOWN } = require('./adventureData');
 
 const conn = () => db.getDb();
 const HOUR = 3_600_000, MIN = 60_000;
@@ -123,6 +126,7 @@ const DEFAULT_HARVEST = {
   build: { enabled: true, chancePct: 100, tables: {
     lisiere: [{ item: 'pierre', min: 1, max: 2 }, { item: 'granite', min: 1, max: 2 }],
     rives_lac: [{ item: 'argile', min: 1, max: 2 }, { item: 'gres', min: 1, max: 2 }],
+    ...Object.fromEntries(PLACES.map(p => [p.id, p.build])),   // #188
   } },
 };
 /** Version du barème figée dans chaque départ (params.rev) : 1 = sorties d'avant #205 (champ absent). */
@@ -201,6 +205,9 @@ function init() {
   `);
   // Stamina : instant à partir duquel la récupération court (ajout de colonne, idempotent ; null = « maintenant »)
   if (!conn().prepare('PRAGMA table_info(creatures)').all().some(c => c.name === 'stamina_ms')) conn().exec('ALTER TABLE creatures ADD COLUMN stamina_ms INTEGER');
+  // #188 : nature de la sortie, et un lieu inconnu réservé par une seule aventure à la fois pour un compte
+  if (!conn().prepare('PRAGMA table_info(creature_explorations)').all().some(c => c.name === 'kind')) conn().exec("ALTER TABLE creature_explorations ADD COLUMN kind TEXT NOT NULL DEFAULT 'expedition'");
+  conn().exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_creature_expl_reserved ON creature_explorations (user_id, zone_id) WHERE status = 'away' AND kind = 'adventure'");
   conn().prepare('INSERT OR IGNORE INTO creature_explore_settings (id, data, updated_by) VALUES (1, ?, ?)').run(JSON.stringify(DEFAULT_SETTINGS), 'réglages initiaux #158');
   try { monuments.registerResourceSource('exploration', () => [WOOD]); } catch (_) { /* déjà enregistrée */ }
   try { monuments.registerResourceSource('givrelutin', () => HOLIDAY_RESOURCES); } catch (_) { /* déjà enregistrée */ }   // #168
@@ -232,7 +239,8 @@ function settings() {
     normal: { ...DEFAULT_SETTINGS.normal, ...(d.normal ?? {}) },
     givre: { ...DEFAULT_SETTINGS.givre, ...(d.givre ?? {}), zones: GIVRE_ZONES },
     forage: forage.normalize(d.forage),
-    harvest: { ...DEFAULT_HARVEST, ...(d.harvest ?? {}), build: { ...DEFAULT_HARVEST.build, ...(d.harvest?.build ?? {}) } },
+    harvest: { ...DEFAULT_HARVEST, ...(d.harvest ?? {}), build: { ...DEFAULT_HARVEST.build, ...(d.harvest?.build ?? {}),
+      tables: { ...DEFAULT_HARVEST.build.tables, ...(d.harvest?.build?.tables ?? {}) } } },   // un lieu absent de l'ancien réglage garde son défaut (#188)
     zones: _sanitizeZones(Array.isArray(d.zones) && d.zones.length ? d.zones : DEFAULT_ZONES),
     updatedAt: r?.updated_at ?? null, updatedBy: r?.updated_by ?? null,
   };
@@ -375,7 +383,7 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
   if (fo) next.forage = forage.check(fo, before.forage, (message, code) => { throw new ExploreError(400, message, code); });
   if (input.zones !== undefined) next.zones = _checkZones(input.zones, before.zones);
   const hv = grp(input.harvest, 'Récolte');
-  if (hv) next.harvest = _checkHarvest(hv, before.harvest, new Set([...next.zones, ...forage.TEST_ZONES].map(z => z.id)));
+  if (hv) next.harvest = _checkHarvest(hv, before.harvest, new Set([...next.zones, ...forage.TEST_ZONES, ...PLACES].map(z => z.id)));
   const note = String(input.note ?? '').replace(/\s+/g, ' ').trim().slice(0, 300);
   if (next.test.enabled && !before.test.enabled) {
     if (input.go !== 'GO') throw new ExploreError(400, 'Exploration de recette : tape « GO » (après la confirmation de l\'éclosion par le propriétaire).', 'go_required');
@@ -441,8 +449,12 @@ function _mode(row, s = settings()) {
 /** Zones d'un mode : le périmètre « givre » n'a accès qu'à ses deux destinations (jamais aux zones normales, et inversement). */
 /** #170 — barème de butins naturels d'un mode (recette ou public) ; null = aucun (fermé, ou Niviko). */
 const _forageOf = (mode, s) => (mode === 'test' && s.forage.enabled ? s.forage : mode === 'normal' && s.forage.public.enabled ? forage.publicCfg(s.forage) : null);
-const _zonesOf = (mode, s = settings()) => (mode === 'givre' ? s.givre.zones
-  : _forageOf(mode, s) ? [...s.zones, ...forage.TEST_ZONES.filter(z => !s.zones.some(x => x.id === z.id))] : s.zones);
+const _zonesOf = (mode, s = settings(), userId = null) => (mode === 'givre' ? s.givre.zones
+  : _forageOf(mode, s) ? [...s.zones, ...forage.TEST_ZONES.filter(z => !s.zones.some(x => x.id === z.id)), ...(mode === 'normal' ? _discovered(userId) : [])] : s.zones);
+/** #188 — lieux découverts en aventure et ouverts, pour ce compte seulement. */
+function _discovered(userId) { try { return userId == null ? [] : require('./adventures').openPlaces(userId); } catch (_) { return []; } }
+/** #188 — lieux connus de tous dès le départ (sans découverte). */
+const startZones = (s = settings()) => _zonesOf('normal', s).filter(z => z.status === 'active');
 /** #170 — régime de l'espèce (ou régime simulé par le panel, créature de recette seulement). */
 function _dietKey(row, s) {
   if (row.test && s.forage.simulateDiet) return s.forage.simulateDiet;
@@ -482,7 +494,7 @@ function applyYield(loot, sources, rand = _rand) {
   for (const x of sources) for (const [item, q] of Object.entries(x.flat ?? {})) out[item] = (out[item] ?? 0) + q;
   return out;
 }
-function _zone(id, s = settings(), mode = 'test') { return _zonesOf(mode, s).find(z => z.id === id && z.status === 'active') ?? null; }
+function _zone(id, s = settings(), mode = 'test', userId = null) { return _zonesOf(mode, s, userId).find(z => z.id === id && z.status === 'active') ?? null; }
 
 // Jour de Bruxelles (quota des expéditions hivernales) : minuit local en ms UTC, et minuit suivant
 const TZ = 'Europe/Brussels';
@@ -571,6 +583,20 @@ function _op(userId, kind, body, fn) {
   });
 }
 
+/** Débite la stamina d'une sortie ; la récupération ne court qu'à partir du retour. Dans la transaction de l'appelant, après assertFree. */
+function spendForTrip(row, cost, nowMs, endsMs, regen = _regenOf(row)) {
+  const st = staminaAt({ stamina: row.stamina, staminaMax: row.stamina_max, staminaMs: row.stamina_ms }, regen, nowMs);
+  if (st.value < cost) throw new ExploreError(409, 'Ta créature est trop fatiguée : laisse-la se reposer.', 'tired', { stamina: st.value, need: cost, readyInMs: Math.max(0, Math.ceil((cost - st.value) * HOUR / regen) - (nowMs - st.anchorMs)) });
+  conn().prepare('UPDATE creatures SET stamina = ?, stamina_ms = ? WHERE uuid = ?').run(st.value - cost, endsMs, row.uuid);
+  return st.value;
+}
+/** Une activité à la fois : ni sortie (expédition ou aventure), ni grotte, ni camp. */
+function assertFree(uuid, nowMs) {
+  if (conn().prepare("SELECT 1 FROM creature_explorations WHERE creature_uuid = ? AND status = 'away'").get(uuid)) throw new ExploreError(409, 'Cette créature est déjà en exploration.', 'already_away');
+  if (_inCave(uuid)) throw new ExploreError(409, 'Cette créature combat dans une grotte.', 'in_cave');   // #184
+  const camp = _campMs(uuid, nowMs);
+  if (camp) throw new ExploreError(409, 'Cette créature s\'entraîne au camp.', 'in_training', { readyInMs: camp });   // #214
+}
 /** Envoie la créature explorer une zone : stamina débitée, butin tiré et FIGÉ au départ (caché jusqu'au retour). */
 /** Butin complet d'une sortie, tiré au départ : lieu, matériau de construction, trouvailles du régime (#170), puis rendement. N'écrit rien. */
 function _rollTrip(mode, zone, s, dietOf, bonus, rand) {
@@ -585,7 +611,7 @@ function _rollTrip(mode, zone, s, dietOf, bonus, rand) {
   return { loot: applyYield(loot, bonus, rand), rewards, build, natural };
 }
 /** Essais rapides (#219) : la même sortie ordinaire que `depart`, pour une espèce prêtée. Lecture seule : aucune créature, stamina ni ligne touchées. */
-const _trialZone = (s, zoneId) => { const l = _zonesOf('normal', s).filter(z => z.status === 'active'); return (zoneId && l.find(z => z.id === zoneId)) || l[0]; };
+const _trialZone = (s, zoneId) => { const l = [...startZones(s), ...PLACES]; return (zoneId && l.find(z => z.id === zoneId)) || l[0]; };
 /** Trouvailles possibles d'une espèce dans un lieu, selon son régime (#224 : essai du carnivore) ; [] si le lieu ou les butins naturels sont fermés. */
 function trialFinds(speciesId, zoneId) {
   const s = settings(), zone = _trialZone(s, zoneId), fc = zone && _forageOf('normal', s);
@@ -601,22 +627,18 @@ function depart(userId, body = {}, { rand = _rand } = {}) {
     const s = settings();
     const m = _mode(row, s);
     if (!m.mode) throw new ExploreError(409, m.reason === 'explore_closed' ? 'L\'exploration de recette n\'est pas encore ouverte.' : m.reason === 'givre_off' ? 'Les expéditions hivernales sont en pause.' : 'Les explorations arrivent bientôt.', m.reason);
-    const zone = _zone(String(body.zoneId ?? ''), s, m.mode);
+    const zone = _zone(String(body.zoneId ?? ''), s, m.mode, userId);
     if (!zone) throw new ExploreError(404, 'Zone inconnue.', 'bad_zone');
-    if (conn().prepare("SELECT 1 FROM creature_explorations WHERE creature_uuid = ? AND status = 'away'").get(row.uuid)) throw new ExploreError(409, 'Cette créature est déjà en exploration.', 'already_away');
-    if (_inCave(row.uuid)) throw new ExploreError(409, 'Cette créature combat dans une grotte.', 'in_cave');   // #184
-    const camp = _campMs(row.uuid, nowMs);
-    if (camp) throw new ExploreError(409, 'Cette créature s\'entraîne au camp.', 'in_training', { readyInMs: camp });   // #214
+    assertFree(row.uuid, nowMs);
     const p = m.params;
     if (m.mode === 'givre') {   // #168 : une seule expédition en cours par compte, et quota journalier (Bruxelles), dans la transaction
       if (conn().prepare("SELECT 1 FROM creature_explorations WHERE user_id = ? AND status = 'away' AND test = 0 AND params LIKE '%\"mode\":\"givre\"%'").get(userId)) throw new ExploreError(409, 'Une expédition hivernale est déjà en cours.', 'already_away');
       const d = givreUsedToday(userId, nowMs);
       if (d.used >= p.dailyMax) throw new ExploreError(409, 'Plus d\'expédition hivernale aujourd\'hui : reviens demain.', 'daily_limit', { used: d.used, max: p.dailyMax, resetInMs: d.resetMs - nowMs });
     }
-    const st = staminaAt({ stamina: row.stamina, staminaMax: row.stamina_max, staminaMs: row.stamina_ms }, p.staminaRegenPerHour, nowMs);
-    if (st.value < p.staminaCost) throw new ExploreError(409, 'Ta créature est trop fatiguée : laisse-la se reposer.', 'tired', { stamina: st.value, need: p.staminaCost, readyInMs: Math.ceil((p.staminaCost - st.value) * HOUR / p.staminaRegenPerHour) });
     const durationMs = Math.round(p.durationMinutes * MIN);
     const endsMs = nowMs + durationMs;
+    const before = spendForTrip(row, p.staminaCost, nowMs, endsMs, p.staminaRegenPerHour);
     const bonus = yieldSources(row, m.mode, s);
     const { loot, rewards, build, natural } = _rollTrip(m.mode, zone, s, () => _dietKey(row, s), bonus, rand);
     const xp = m.mode === 'normal' && s.harvest.activeAt ? require('./training').expeditionXp(row.uuid) : 0;   // #214 : figée, comptée à la récupération
@@ -626,9 +648,7 @@ function depart(userId, body = {}, { rand = _rand } = {}) {
       ...(m.mode === 'givre' ? { dailyMax: p.dailyMax } : {}), ...(natural ? { forage: natural } : {}) };
     const id = Number(conn().prepare(`INSERT INTO creature_explorations (uuid, user_id, creature_uuid, test, zone_id, started_ms, ends_ms, stamina_cost, loot, params)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(uuid, userId, row.uuid, row.test ? 1 : 0, zone.id, nowMs, endsMs, p.staminaCost, JSON.stringify(loot), JSON.stringify(params)).lastInsertRowid);
-    // Stamina : valeur après le coût, récupération seulement à partir du retour
-    conn().prepare('UPDATE creatures SET stamina = ?, stamina_ms = ? WHERE uuid = ?').run(st.value - p.staminaCost, endsMs, row.uuid);
-    return { payload: { exploration: uuid, zone: zone.id, mode: m.mode, durationMinutes: p.durationMinutes, staminaCost: p.staminaCost, staminaBefore: st.value },
+    return { payload: { exploration: uuid, zone: zone.id, mode: m.mode, durationMinutes: p.durationMinutes, staminaCost: p.staminaCost, staminaBefore: before },
       result: { exploration: uuid, id, endsAt: new Date(endsMs).toISOString() } };
   });
 }
@@ -645,6 +665,10 @@ function claim(userId, body = {}) {
     if (nowMs < e.ends_ms) throw new ExploreError(409, 'Ta créature n\'est pas encore rentrée.', 'not_back', { backInMs: e.ends_ms - nowMs });
     const r = conn().prepare("UPDATE creature_explorations SET status = 'claimed', claimed_ms = ? WHERE id = ? AND status = 'away'").run(nowMs, e.id);
     if (r.changes !== 1) throw new ExploreError(409, 'Aucun butin à récupérer.', 'nothing_to_claim');
+    if (e.kind === 'adventure') {   // #188 : le lieu réservé au départ devient connu, une seule fois ; aucun butin ni XP
+      const place = require('./adventures').discover(userId, e, nowMs);
+      return { payload: { exploration: e.uuid, adventure: true, place: e.zone_id }, result: { exploration: e.uuid, adventure: true, place, loot: {}, credited: false } };
+    }
     const frozen = _json(e.loot, {});
     const params = _json(e.params, {});
     const test = !!e.test, natural = !!params.forage;   // #170 : sortie partie avec le barème naturel
@@ -693,8 +717,8 @@ const _zonePublic = z => ({ id: z.id, icon: z.icon, image: z.image, thumb: z.thu
 const _harvestView = (mode, z, s) => { const h = _harvestOf(mode, z, s); return { rewards: h.rewards, ...(h.build ? { build: h.build } : {}) }; };
 function _expView(e, nowMs) {
   if (!e) return null;
-  const phase = _phase(e, nowMs);
-  return { uuid: e.uuid, zoneId: e.zone_id, status: e.status, phase, test: !!e.test, startedAt: new Date(e.started_ms).toISOString(), endsAt: new Date(e.ends_ms).toISOString(),
+  const phase = _phase(e, nowMs), adventure = e.kind === 'adventure';   // #188 : une aventure ne dit jamais où elle va
+  return { uuid: e.uuid, zoneId: adventure ? null : e.zone_id, ...(adventure ? { kind: 'adventure', image: UNKNOWN.image } : {}), status: e.status, phase, test: !!e.test, startedAt: new Date(e.started_ms).toISOString(), endsAt: new Date(e.ends_ms).toISOString(),
     trip: { out: PHASE_DEPART, back: PHASE_RETURN },
     durationMs: e.ends_ms - e.started_ms, leftMs: Math.max(0, e.ends_ms - nowMs), progress: Math.max(0, Math.min(1, (nowMs - e.started_ms) / Math.max(1, e.ends_ms - e.started_ms))),
     ..._gearOf(_json(e.params, {})), ...(e.status === 'away' && _json(e.params, {}).xp ? { xp: _json(e.params, {}).xp } : {}),   // #214
@@ -731,7 +755,7 @@ function creatureState(creature, userId, { nowMs = Date.now(), s = settings() } 
   const st = staminaAt({ stamina: row.stamina, staminaMax: row.stamina_max, staminaMs: row.stamina_ms }, p.staminaRegenPerHour, nowMs);
   const cur = conn().prepare("SELECT * FROM creature_explorations WHERE creature_uuid = ? AND status = 'away'").get(row.uuid);
   // Dernier butin récupéré : affiché aussi pendant une nouvelle sortie (distinction « dernier butin » / « cumul », #158)
-  const last = conn().prepare("SELECT * FROM creature_explorations WHERE creature_uuid = ? AND status = 'claimed' ORDER BY id DESC LIMIT 1").get(row.uuid);
+  const last = conn().prepare("SELECT * FROM creature_explorations WHERE creature_uuid = ? AND status = 'claimed' AND kind = 'expedition' ORDER BY id DESC LIMIT 1").get(row.uuid);
   const tl = m.mode === 'test' ? splitLegacy(lootTotals(userId, { test: true })) : null;
   const fc = _forageOf(m.mode, s), dk = fc ? _dietKey(row, s) : null;
   const lastView = _expView(last, nowMs);
@@ -741,7 +765,7 @@ function creatureState(creature, userId, { nowMs = Date.now(), s = settings() } 
     // Délai avant de pouvoir repartir (ancrage éventuellement dans le futur : retour d'une exploration en cours)
     staminaReadyInMs: st.value >= p.staminaCost ? 0 : Math.max(0, Math.ceil((p.staminaCost - st.value) * HOUR / p.staminaRegenPerHour) - (nowMs - st.anchorMs)),
     rules: { durationMinutes: p.durationMinutes, staminaCost: p.staminaCost, staminaRegenPerHour: p.staminaRegenPerHour },
-    zones: _zonesOf(m.mode, s).filter(z => z.status === 'active').map(z => ({ ..._zonePublic(z), ..._harvestView(m.mode, z, s), ...(fc ? { forage: forage.preview(fc, z.id, dk) } : {}) })),
+    zones: _zonesOf(m.mode, s, userId).filter(z => z.status === 'active').map(z => ({ ..._zonePublic(z), ..._harvestView(m.mode, z, s), ...(fc ? { forage: forage.preview(fc, z.id, dk) } : {}) })),
     ...(fc ? { forage: { diet: forage.dietView(forage.diet(dk) && { diet: forage.diet(dk).id, dietDetail: forage.diet(dk).detail }), simulated: !!row.test && !!s.forage.simulateDiet } } : {}),
     ...(m.mode === 'givre' ? (() => { const d = givreUsedToday(userId, nowMs); return { daily: { used: d.used, max: p.dailyMax, resetInMs: Math.max(0, d.resetMs - nowMs) } }; })() : {}),
     current: _expView(cur, nowMs), last: lastView,
@@ -798,7 +822,7 @@ function adminView({ nowMs = Date.now() } = {}) {
   const s = settings();
   const name = id => { try { return db.getUserById(id)?.username ?? `#${id}`; } catch (_) { return `#${id}`; } };
   const recent = conn().prepare('SELECT * FROM creature_explorations ORDER BY id DESC LIMIT 20').all()
-    .map(e => ({ uuid: e.uuid, username: name(e.user_id), test: !!e.test, zone: e.zone_id, status: e.status, phase: _phase(e, nowMs), startedAt: new Date(e.started_ms).toISOString(),
+    .map(e => ({ uuid: e.uuid, username: name(e.user_id), test: !!e.test, kind: e.kind, zone: e.zone_id, status: e.status, phase: _phase(e, nowMs), startedAt: new Date(e.started_ms).toISOString(),
       endsAt: new Date(e.ends_ms).toISOString(), staminaCost: e.stamina_cost, loot: _json(e.loot, {}), claimedAt: e.claimed_ms ? new Date(e.claimed_ms).toISOString() : null }));
   const testCreatures = conn().prepare("SELECT uuid, owner_id, species_id, stamina, stamina_max, stamina_ms FROM creatures WHERE scope = 'real' AND test = 1 AND retired_at IS NULL").all()
     .map(c => ({ uuid: c.uuid, username: name(c.owner_id), speciesId: c.species_id,
@@ -973,4 +997,5 @@ module.exports = {
   openPublicForage, ExploreError, DEFAULT_SETTINGS, DEFAULT_ZONES, WOOD, init, settings, updateSettings, staminaAt, rollLoot,
   creatureOp: _op, harvestOpen, isOrdinary, isAway, inCave: _inCave, trialTrip, trialFinds, depart, claim, creatureState, itemInfo, lootTotals, splitLegacy, LISIERE_PUBLIC_REWARDS, resetTest, retireForCreature, adminView, OWNER_DECISIONS, applyOwnerDecisions,
   BUILD_ITEMS, DEFAULT_HARVEST, applyYield, HOLIDAY_RESOURCES, GIVRE_ZONES, brusselsDay, givreUsedToday, restOf, spendForCave,
+  startZones, assertFree, spendForTrip, modeOf: _mode, creatureRow: _creatureRow,
 };

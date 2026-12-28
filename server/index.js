@@ -3928,8 +3928,8 @@ require('./creatureExplore').init();   // #158 : exploration des créatures (ajo
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./crops').applyOpening();
 require('./wildCave').init();    // Grottes sauvages (#184) : tables en ajout seul ; essai gratuit (GO du 26/12), puis progression réelle pour tous (GO du 27/12), une fois chacun
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./wildCave').applyOwnerDecisions(); require('./wildCave').applyTrialOpening(); require('./wildCave').applyRealOpening(); }
-require('./adventures').init();  // Aventures de découverte (#188) : tables d'essai en ajout seul ; TEST gratuit isolé pour tous, ouvert une fois ; réel verrouillé
-if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./adventures').applyTrialOpening();
+require('./adventures').init();  // Aventures de découverte (#188) : réelles pour tous (GO du 27/12), une fois ; après creatureExplore (colonne `kind`)
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./adventures').applyRealOpening();
 require('./foundryBuilding').init();   // Vraie Fonderie (#203) : porte du bâtiment et droit gratuit des propriétaires de Forge ; ouverte à tous (GO du 28/12), une fois
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./foundryBuilding').applyOwnerDecisions();
 // Essai accéléré de la Fonderie (#203) : TEST gratuit isolé pour tous, ouvert une fois ; aucune table, tout tient dans le bac à sable

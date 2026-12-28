@@ -681,8 +681,13 @@ Règle : `CLAUDE.md`, « Essais accélérés obligatoires ». Le propriétaire n
 | Camp d'entraînement (#214) | 1 h 40 | ≈ 15 s | Camp d'entraînement | `camp_trial` |
 | Puits et cultures (#171, #172) | 4 h 30 | ≈ 25 s | Cultures, ou Puits | `crops_trial` |
 | Œuf de Glace et chasse du carnivore (#224) | 3 h 30 | ≈ 20 s | Collection → Diglings (œufs de progression), ou Incubateur | `hunt_trial` |
+| Aventure, lieu découvert, alchimie (#188) | 2 h 30 | ≈ 15 s | Collection → Diglings → Aventures, ou Atelier d'alchimie | `adventure_trial` |
 
 Sans essai, volontairement : Atelier (#182) et grottes (#184), cycles validés par le propriétaire le 28/12/2026.
+
+**Aventures (#188)** : l'ancien essai isolé de 2 h est retiré ; ses lignes (`adventure_runs`, `adventure_diglings`, `adventure_places` de portée
+`sandbox`) restent en base sans être lues ni converties. Une aventure réelle est une ligne `kind = 'adventure'` de `creature_explorations`. Avant tout
+retour arrière du code, mettre le drapeau `adventures` sur OFF ; une aventure récupérée pendant le retour arrière est reconnue au redéploiement.
 
 **Ajouter un essai**
 

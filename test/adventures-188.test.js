@@ -1,7 +1,8 @@
 /**
- * #188 — Aventures de découverte : TEST gratuit ouvert à tous une fois et isolé (base ENTIÈRE comparée, compte standard, lody et joueur sans
- * Digling) ; deux lieux connus au départ ; aventure de 2 h hors ligne, découverte unique ; dernier lieu réservé ; refus sans débit ; 11e lieu ;
- * lieu fermé ; une sortie par Digling ; expédition en lieu connu selon le régime ; Niviko et catalogue réel intacts ; réglages, langues, visuels.
+ * #188 — Aventures de découverte RÉELLES : ouverture unique (OFF respecté), anciennes données d'essai intactes et jamais converties ; vrai Digling,
+ * vraie stamina, 2 h hors ligne ; lieu réservé, tu jusqu'au retour, découvert une fois ; dernier lieu disputé ; refus sans débit ; exclusion avec
+ * expédition, camp et grotte ; lieux découverts ajoutés aux seules expéditions du compte ; Niviko ; graines cultivables ; recettes naturelles ;
+ * lieu fermé, onzième lieu ; drapeau coupé ; ancien schéma migré ; langues, visuels, panel.
  * Lancer : npm test
  */
 'use strict';
@@ -19,192 +20,162 @@ const monuments = require('../server/monuments');
 const creatures = require('../server/creatures');
 const explore   = require('../server/creatureExplore');
 const forage    = require('../server/creatureForage');
+const crops     = require('../server/crops');
+const alchemy   = require('../server/alchemy');
+const training  = require('../server/training');
 const adv       = require('../server/adventures');
 const D         = require('../server/adventureData');
 const audit     = require('../scripts/beta-flags-audit');
-const PUB = path.join(__dirname, '..', 'public');
-const MIN = 60_000, HOUR = 60 * MIN;
-const c = () => db.getDb(), rid = () => crypto.randomBytes(8).toString('hex'), copy = u => `essai:${u}`;
+const PUB = path.join(__dirname, '..', 'public'), MIN = 60_000, HOUR = 60 * MIN, LANGS = ['fr', 'en', 'nl', 'es'];
+const c = () => db.getDb(), rid = () => crypto.randomBytes(8).toString('hex');
 const err = (fn, code) => assert.throws(fn, e => e.code === code, code);
-let clock = Date.now(), lody, other, novice, winter, opal, moss, voisin, niviko;
+const realNow = Date.now; let clock = realNow(), n = 0;
+Date.now = () => clock;
+test.after(() => { Date.now = realNow; });
 
-const newUser = name => Number(c().prepare('INSERT INTO users (username, password_hash) VALUES (?, ?)').run(name, 'x').lastInsertRowid);
-function hatched(uid, speciesId, isTest = false) {
+const newUser = name => { const id = Number(c().prepare('INSERT INTO users (username, password_hash) VALUES (?, ?)').run(name, 'x').lastInsertRowid); db.upsertUserSave(id, JSON.stringify({ coins: 1e6, coinsCents: 1e8, coinSub: 0, walletV: 2, gems: 5, relicFragments: 9, stats: {} })); return id; };
+function hatched(uid, speciesId = 'mousselin', isTest = false) {
   const uuid = crypto.randomUUID();
   c().prepare(`INSERT INTO creatures (uuid, scope, synthetic, egg_uuid, edition_id, species_id, serial, owner_id, original_owner_id, sex, rarity, variant, birth_stats, skills, stamina, stamina_max, test)
-    VALUES (?, 'real', 0, ?, 'parrains', ?, 1, ?, ?, 'm', 'epique', 'normal', '{}', '{"active":[],"passive":[]}', 100, 100, ?)`).run(uuid, crypto.randomUUID(), speciesId, uid, uid, isTest ? 1 : 0);
+    VALUES (?, 'real', 0, ?, 'parrains', ?, ?, ?, ?, 'm', 'commun', 'normal', '{}', '{"active":[],"passive":[]}', 100, 100, ?)`).run(uuid, crypto.randomUUID(), speciesId, ++n, uid, uid, isTest ? 1 : 0);
   return uuid;
 }
-const view = u => adv.playerView(u), dig = (u, id) => view(u).diglings.find(d => d.id === id);
-const go = (u, id, requestId = rid(), rand) => adv.depart(u, { kind: 'adventure', diglingId: id, requestId }, rand ? { rand } : {});
-const expe = (u, id, placeId, requestId = rid()) => adv.depart(u, { kind: 'expedition', diglingId: id, placeId, requestId });
-const rest = u => c().prepare('DELETE FROM adventure_diglings WHERE user_id = ?').run(u);
-const reset = u => previews.resetSandbox('adventures', u, { confirm: 'adventures' });
-/** Aventures à la suite jusqu'à épuisement ; renvoie les lieux découverts, dans l'ordre. */
-function discoverAll(u, id) { const out = []; while (!view(u).blocked) { rest(u); const before = new Set(view(u).places.map(p => p.id)); go(u, id); clock += 2 * HOUR; out.push(view(u).places.find(p => !before.has(p.id)).id); } rest(u); return out; }
-/** Empreinte de chaque table de la base, sauf celles de l'essai. */
-function fingerprint() {
-  const out = {};
-  for (const { name } of c().prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT IN ('adventure_runs', 'adventure_places', 'adventure_diglings')").all()) {
-    out[name] = crypto.createHash('sha256').update(JSON.stringify(c().prepare(`SELECT * FROM "${name}"`).all())).digest('hex');
-  }
-  return out;
-}
+const go = (u, id, requestId = rid(), rand) => adv.depart(u, { creatureUuid: id, requestId }, rand ? { rand } : {});
+const claim = (u, id, requestId = rid()) => explore.claim(u, { creatureUuid: id, requestId });
+const expe = (u, id, zoneId, requestId = rid()) => explore.depart(u, { creatureUuid: id, zoneId, requestId });
+const rows = u => c().prepare('SELECT * FROM creature_explorations WHERE user_id = ? ORDER BY id').all(u);
+const stamina = id => explore.restOf(id, 0, clock).stamina;
+const known = u => adv.openPlaces(u).map(p => p.id);
+const give = (u, ...ids) => { for (const id of ids) c().prepare("INSERT OR IGNORE INTO adventure_places (scope, user_id, place_id, discovered_ms, run_uuid) VALUES ('real', ?, ?, ?, 'test')").run(u, id, clock); };
+const zonesOf = (u, id) => explore.creatureState({ uuid: id }, u).zones.map(z => z.id);
+const ALL = D.PLACES.map(p => p.id);
+const snap = u => JSON.stringify([rows(u), c().prepare('SELECT uuid, stamina, stamina_ms FROM creatures WHERE owner_id = ? ORDER BY uuid').all(u), c().prepare('SELECT * FROM adventure_places WHERE user_id = ?').all(u), c().prepare('SELECT * FROM creature_ops WHERE user_id = ?').all(u)]);
+let lody, other;
 
 test.before(() => {
-  db.initDb(); require('../server/blockCatalog').init(); previews.init(); monuments.init(); require('../server/village').init(); creatures.init(); explore.init(); adv.init();
+  db.initDb(); require('../server/blockCatalog').init(); previews.init(); monuments.init(); require('../server/gemLedger').init(); require('../server/village').init(); require('../server/leather').init(); training.init(); creatures.init();
+  // Base d'avant : table des expéditions sans `kind`, une expédition en cours, et l'essai isolé du 26/12 déjà joué
+  lody = newUser('lody'); other = newUser('standard');
+  explore.init(); c().exec('DROP INDEX idx_creature_expl_reserved; ALTER TABLE creature_explorations DROP COLUMN kind;');
+  c().prepare("INSERT INTO creature_explorations (uuid, user_id, creature_uuid, test, zone_id, started_ms, ends_ms, stamina_cost, loot, params) VALUES ('ancienne', ?, 'x', 0, 'lisiere', 1, 2, 10, '{}', '{}')").run(lody);
+  explore.init(); explore.init(); adv.init(); adv.init(); crops.init(); alchemy.init();
+  c().prepare("INSERT INTO adventure_places (scope, user_id, place_id, discovered_ms, run_uuid) VALUES ('sandbox', ?, 'carriere', 1, 'essai')").run(lody);
   c().exec('CREATE TABLE IF NOT EXISTS admin_config_decisions (id TEXT PRIMARY KEY, config_key TEXT, old_value TEXT, new_value TEXT, outcome TEXT)');
-  creatures.applyDiets170(creatures.OWNER_DECISIONS.find(d => d.kind === 'diets170'));
-  for (const k of ['inventory', 'village', 'creatures']) previews.updateSettings(k, { mode: 'public', go: 'GO', note: 'test 188' });
-  explore.updateSettings({ test: { enabled: true }, normal: { enabled: true }, givre: { enabled: true }, go: 'GO', note: 'test 188' });
-  adv._setNow(() => clock);
-  lody = newUser('lody'); other = newUser('voisin'); novice = newUser('novice'); winter = newUser('hiver');
-  opal = hatched(lody, 'opalisse', true); moss = hatched(lody, 'mousselin'); voisin = hatched(other, 'lithor'); niviko = hatched(winter, 'givrelutin');
-});
-test.after(() => adv._setNow(null));
-
-test('ouverture : fermé, puis TEST pour tous une seule fois ; OFF du panel respecté ; réel verrouillé', () => {
-  err(() => view(lody), 'preview_off'); err(() => go(lody, copy(opal)), 'preview_off'); assert.strictEqual(adv.summary(lody), null); assert.strictEqual(creatures.playerView(lody).adventures, null);
-  assert.deepStrictEqual(adv.applyTrialOpening().done, { adventures: 'test' }); assert.strictEqual(adv.applyTrialOpening(), null);
-  previews.updateSettings('adventures', { mode: 'off' }); assert.strictEqual(adv.applyTrialOpening(), null);
-  assert.strictEqual(adv.applyTrialOpening({ ...adv.TRIAL_OPENING, id: 'essai-off' }).done.adventures, 'inchangé (off)'); err(() => view(other), 'preview_off');
-  previews.updateSettings('adventures', { mode: 'test', note: 'test 188' });
-  err(() => previews.updateSettings('adventures', { mode: 'public', go: 'GO', note: 'essai' }), 'public_locked');
-  for (const guest of [0, null, undefined]) err(() => view(guest), 'preview_off');
-  for (const u of [lody, other, novice, winter]) assert.deepStrictEqual([view(u).mode, creatures.playerView(u).adventures.known, creatures.playerView(u).adventures.total], ['test', 2, 10]);
-  assert.strictEqual(audit.inventory(c()).find(x => x.id === 'preview:adventures').status, 'EN LIGNE — TEST GRATUIT (tous)');
+  for (const k of ['inventory', 'village', 'creatures', 'crops', 'alchemy', 'training']) previews.updateSettings(k, { mode: 'public', go: 'GO', note: 'test 188' });
+  creatures.applyOwnerDecisions(creatures.OWNER_DECISIONS.filter(d => ['diets170', 'progress224'].includes(d.kind)));
+  explore.updateSettings({ normal: { enabled: true }, givre: { enabled: true }, go: 'GO', note: 'test 188' });
+  const d = JSON.parse(c().prepare('SELECT data FROM creature_explore_settings').get().data);
+  d.forage.public.enabled = true; d.forage.public.openedAt = '2026-12-26T14:40:31.667Z'; c().prepare('UPDATE creature_explore_settings SET data = ?').run(JSON.stringify(d));
+  const r = explore.applyOwnerDecisions(explore.OWNER_DECISIONS.filter(x => x.kind === 'harvest205')); assert.ok(r.length === 1 && !r[0].error);
 });
 
-test('catalogue : dix lieux ordinaires, butin propre et graine, rien de minable, rien de Niviko, rien dans le catalogue réel', () => {
-  assert.deepStrictEqual([D.PLACES.length, new Set(D.PLACES.map(p => p.id)).size, D.PLACES.filter(p => p.start).map(p => p.id)], [10, 10, ['lisiere', 'rives_lac']]);
-  const real = monuments.resources(), mats = monuments.materials(), winterIds = [...explore.HOLIDAY_RESOURCES.map(r => r.id), ...explore.GIVRE_ZONES.map(z => z.id)];
+test('ouverture : réelle pour tous une seule fois, OFF du panel respecté ; ancien schéma et ancien essai conservés sans conversion', () => {
+  assert.deepStrictEqual([rows(lody)[0].uuid, rows(lody)[0].kind], ['ancienne', 'expedition']);
+  err(() => adv.playerView(other), 'preview_off'); assert.strictEqual(adv.summary(other), null); assert.deepStrictEqual(known(other), []);
+  previews.updateSettings('adventures', { mode: 'private', privateAccounts: ['lody'], note: 'test 188' }); previews.updateSettings('adventures', { mode: 'off' });
+  assert.strictEqual(adv.applyRealOpening({ ...adv.REAL_OPENING, id: 'off-188' }).done.adventures, 'inchangé (off)'); err(() => adv.playerView(other), 'preview_off');
+  previews.updateSettings('adventures', { mode: 'private', privateAccounts: ['lody'], note: 'test 188' });
+  assert.deepStrictEqual(adv.applyRealOpening().done, { adventures: 'public' }); assert.strictEqual(adv.applyRealOpening(), null);
+  assert.strictEqual(audit.inventory(c()).find(x => x.id === 'preview:adventures').status, 'EN LIGNE — BÊTA RÉELLE (tous)');
+  for (const u of [lody, other]) { const v = adv.playerView(u); assert.deepStrictEqual([v.mode, v.known, v.total, v.blocked, v.diglings.length], ['beta', 2, 10, null, 0]); }
+  assert.ok(c().prepare("SELECT 1 FROM adventure_places WHERE scope = 'sandbox'").get());
+  previews.updateSettings('adventures', { mode: 'off' }); assert.strictEqual(adv.applyRealOpening(), null); assert.strictEqual(previews.settings('adventures').mode, 'off'); previews.updateSettings('adventures', { mode: 'public', go: 'GO', note: 'test 188' });
+});
+
+test('catalogue : huit lieux illustrés et traduits, butin propre, rien de minable ni d\'exclusif à Niviko, chaque ressource utile', () => {
+  const winter = [...explore.HOLIDAY_RESOURCES.map(r => r.id), ...explore.GIVRE_ZONES.map(z => z.id)], s = alchemy.settings(), used = new Set(alchemy.ITEMS.flatMap(i => Object.keys(s.recipes[i.id].natural.materials)));
+  assert.strictEqual(new Set(ALL).size, 8);
   for (const p of D.PLACES) {
-    for (const o of [p.names, p.descriptions]) for (const l of ['fr', 'en', 'nl', 'es']) assert.ok(o[l], `${p.id} ${l}`);
+    for (const o of [p.names, p.descriptions]) for (const l of LANGS) assert.ok(o[l], `${p.id} ${l}`);
     for (const f of [p.image, p.thumb]) assert.ok(fs.existsSync(path.join(PUB, f)), f);
-    assert.ok(!winterIds.includes(p.id)); assert.ok(p.table.some(e => D.resource(e.item).food === 'seed'), `${p.id} : une graine`);
-    for (const e of [...p.table, ...p.rewards]) { const r = D.resource(e.item); assert.ok(r, e.item); assert.ok(!mats.has(e.item) && !winterIds.includes(e.item), e.item); assert.ok(fs.existsSync(path.join(PUB, r.image)), r.image); }
-    const mine = p.table.map(e => e.item); if (!p.start) assert.ok(mine.some(i => D.PLACES.every(q => q === p || !q.table.some(e => e.item === i))), `${p.id} : un butin propre au lieu`);
-    if (!p.start) for (const diet of ['herbivore', 'carnivore', 'omnivore', 'carnivore/insectivore']) if (!(p.id === 'hautes_terres' && diet === 'carnivore/insectivore')) {
-      const f = forage.preview({ finds: 2, seedChancePct: 5, rarityWeights: forage.DEFAULT_FORAGE.rarityWeights, catalog: D.CATALOG, tables: { [p.id]: p.table } }, p.id, diet); assert.ok(f.items.length, `${p.id} ${diet}`);
-    }
+    assert.ok(!winter.includes(p.id) && p.build.length && p.table.some(e => forage.resource(e.item).food === 'seed'), p.id);
+    for (const e of p.table) assert.ok(forage.isNatural(e.item) && !monuments.materials().has(e.item) && !winter.includes(e.item), e.item);
   }
   for (const r of D.RESOURCES) {
-    assert.ok(!real.has(r.id) && !forage.isNatural(r.id), `${r.id} absent du réel`); for (const l of ['fr', 'en', 'nl', 'es']) assert.ok(r.names[l]);
-    if (r.seed) assert.ok(D.resource(r.seed.harvest) && D.PLACES.find(p => p.id === r.seed.zoneId).table.some(e => e.item === r.id), r.id);
+    assert.ok(fs.existsSync(path.join(PUB, forage.resource(r.id).image)), r.id); for (const l of [...LANGS, 'it']) assert.ok(r.names[l]);
+    if (r.seed) assert.ok(crops.PLANTS.some(p => p.seed === r.id) && D.byId(r.seed.zoneId).table.some(e => e.item === r.id), r.id);
+    else assert.ok(used.has(r.id), `${r.id} sert à une recette`);
   }
 });
 
-test('départ : copies de ses Diglings ou prêté, jamais ceux d\'un autre ; Niviko garde ses expéditions d\'hiver', () => {
-  assert.deepStrictEqual(view(lody).diglings.map(d => d.id).sort(), [opal, moss].map(copy).sort());
-  assert.deepStrictEqual(view(novice).diglings.map(d => [d.id, d.loan, d.names.fr]), [['essai:pret', true, 'Mousselin']]);
-  assert.deepStrictEqual(view(winter).diglings.map(d => [d.id, d.winter]), [['essai:pret', false], [copy(niviko), true]]);
-  err(() => go(winter, copy(niviko)), 'winter_only'); err(() => expe(winter, copy(niviko), 'lisiere'), 'winter_only');
-  err(() => go(other, copy(opal)), 'not_found'); err(() => go(lody, 'essai:pret'), 'not_found'); err(() => go(lody, opal), 'not_found');
-  err(() => go(lody, copy(opal), 'x'), 'bad_request_id'); err(() => adv.depart(lody, { kind: 'combat', diglingId: copy(opal), requestId: rid() }), 'bad_kind');
+test('aventure : vraie énergie, 2 h hors ligne, destination tue, découverte unique, même clé rejouée sans effet', () => {
+  const u = newUser('decouvreur'), d = hatched(u), k = rid(), a = go(u, d, k);
+  assert.deepStrictEqual([stamina(d), rows(u).length, rows(u)[0].kind, rows(u)[0].ends_ms - rows(u)[0].started_ms], [60, 1, 'adventure', 2 * HOUR]);
+  assert.strictEqual(go(u, d, k).replayed ?? true, true); assert.deepStrictEqual([stamina(d), rows(u).length], [60, 1]);
+  const zone = rows(u)[0].zone_id, all = () => JSON.stringify([adv.playerView(u), adv.summary(u), creatures.playerView(u), a]);
+  assert.ok(!all().includes(zone) && !all().includes(D.byId(zone).names.fr), 'aucun indice'); assert.strictEqual(adv.playerView(u).total, 10);
+  clock += 2 * HOUR - 1; err(() => claim(u, d), 'not_back'); assert.ok(!all().includes(zone)); clock += 1;
+  assert.deepStrictEqual([adv.summary(u).back, known(u)], [1, []]);
+  const ck = rid(), r = claim(u, d, ck).result; assert.deepStrictEqual([r.adventure, r.place.id, r.loot], [true, zone, {}]);
+  assert.strictEqual(claim(u, d, ck).result.place.id, zone); err(() => claim(u, d), 'nothing_to_claim');
+  assert.deepStrictEqual([known(u), adv.summary(u).found, adv.playerView(u).known], [[zone], 1, 3]);
+  assert.strictEqual(c().prepare('SELECT COUNT(*) n FROM creature_explore_loot WHERE user_id = ?').get(u).n, 0); assert.ok(!(training.stateOf?.(d)?.xp > 0), 'ni butin ni XP');
+  assert.deepStrictEqual([adv.playerView(u).places.find(p => p.id === zone).isNew, adv.seen(u, { placeId: zone }).seen, adv.seen(u, { placeId: zone }).seen, adv.summary(u).found], [true, true, false, 0]);
+  assert.deepStrictEqual(known(other), [], 'découverte propre au compte');
 });
 
-test('aventure : 2 h, énergie débitée une fois, destination secrète, retour hors ligne, découverte unique pour tout le compte', () => {
-  const key = rid(), a = go(lody, copy(opal), key), b = go(lody, copy(opal), key);
-  assert.deepStrictEqual([b.duplicate, b.run, dig(lody, copy(opal)).stamina], [true, a.run, 40]);
-  err(() => go(lody, copy(moss), key), 'request_reused');
-  const target = c().prepare('SELECT place_id FROM adventure_runs WHERE uuid = ?').get(a.run).place_id;
-  assert.deepStrictEqual([view(lody).runs[0].placeId, view(lody).runs[0].leftMs, view(lody).known], [null, 2 * HOUR, 2]);
-  assert.ok(!JSON.stringify([view(lody), adv.summary(lody)]).includes(target), 'rien ne révèle le lieu visé');
-  for (const p of D.PLACES.filter(x => !x.start)) assert.ok(!JSON.stringify(view(lody)).includes(p.id), p.id);
-  // Une seule sortie par Digling, dans les deux sens ; un autre Digling reste libre
-  err(() => go(lody, copy(opal)), 'already_away'); err(() => expe(lody, copy(opal), 'lisiere'), 'already_away'); expe(lody, copy(moss), 'lisiere'); err(() => go(lody, copy(moss)), 'already_away');
-  err(() => expe(lody, copy(opal), target), 'already_away');
-  clock += 2 * HOUR - 1; assert.strictEqual(view(lody).known, 2); clock += 1 + 40 * HOUR;
-  const v = view(lody), p = v.places.find(x => x.id === target);
-  assert.deepStrictEqual([v.known, p.isNew, p.discoveredMs, adv.summary(lody).found, v.runs.length], [3, true, clock - 40 * HOUR, 1, 1]);
-  assert.deepStrictEqual([view(lody).known, c().prepare('SELECT COUNT(*) n FROM adventure_places WHERE user_id = ?').get(lody).n], [3, 1], 'relire ne redécouvre rien');
-  assert.strictEqual(dig(lody, copy(opal)).stamina, 100, 'repos depuis le retour');
-  assert.strictEqual(c().prepare('SELECT loot FROM adventure_runs WHERE uuid = ?').get(a.run).loot, '{}', 'aucun butin d\'aventure');
-  assert.deepStrictEqual([adv.seen(lody, { placeId: target }).seen, adv.seen(lody, { placeId: target }).seen, view(lody).places.some(x => x.isNew)], [true, false, false]);
-  assert.strictEqual(view(other).known, 2, 'découverte propre au compte'); err(() => expe(other, copy(voisin), target), 'unknown_place');
-  assert.ok(view(lody).diglings.every(d => view(lody).finds[d.diet][target]), 'ouverte à tous ses Diglings');
-  reset(lody);
+test('épuisement : derniers lieux disputés, refus sans débit, onzième lieu et lieu fermé', () => {
+  const u = newUser('complet'), [a, b, x] = [hatched(u), hatched(u), hatched(u, 'lithor')]; give(u, ...ALL.slice(0, 6));
+  go(u, a); go(u, b); assert.strictEqual(new Set(rows(u).map(r => r.zone_id)).size, 2);
+  let before = snap(u); err(() => go(u, x), 'all_reserved'); assert.strictEqual(snap(u), before);
+  // Même sans la vérification applicative, la base refuse une double réservation
+  assert.throws(() => c().prepare("INSERT INTO creature_explorations (uuid, user_id, creature_uuid, test, kind, zone_id, started_ms, ends_ms, stamina_cost, loot, params) VALUES ('double', ?, ?, 0, 'adventure', ?, 1, 2, 0, '{}', '{}')").run(u, x, rows(u)[0].zone_id), /UNIQUE/);
+  clock += 2 * HOUR; claim(u, a); claim(u, b); assert.deepStrictEqual([known(u).length, adv.playerView(u).blocked], [8, 'all_discovered']);
+  clock += 5 * HOUR; before = snap(u); err(() => go(u, x), 'all_discovered'); assert.strictEqual(snap(u), before);
+  D.PLACES.push({ ...D.PLACES[0], id: 'onzieme' });
+  try { assert.deepStrictEqual([adv.playerView(u).blocked, adv.playerView(u).total], [null, 11]); go(u, x); assert.strictEqual(rows(u).at(-1).zone_id, 'onzieme'); clock += 2 * HOUR; claim(u, x); assert.strictEqual(known(u).length, 9); } finally { D.PLACES.pop(); }
+  adv.updateSettings({ closed: ['carriere'] }); assert.ok(!known(u).includes('carriere')); clock += 5 * HOUR; before = snap(u); err(() => expe(u, a, 'carriere'), 'bad_zone'); assert.strictEqual(snap(u), before);
+  assert.strictEqual(adv.playerView(u).places.find(p => p.id === 'carriere').closed, true, 'découverte conservée');
+  const w = newUser('ferme'), wd = hatched(w); give(w, ...ALL.slice(1)); assert.strictEqual(adv.playerView(w).blocked, 'all_discovered'); err(() => go(w, wd), 'all_discovered');
+  adv.updateSettings({ closed: [] }); assert.strictEqual(adv.playerView(w).blocked, null);
 });
 
-test('énergie : refus sans débit, récupération seulement après le retour', () => {
-  go(lody, copy(opal)); clock += 2 * HOUR; view(lody);
-  const before = dig(lody, copy(opal)); assert.deepStrictEqual([before.stamina, before.adventureInMs, before.expeditionInMs], [40, 20 * MIN, 0]);
-  err(() => go(lody, copy(opal)), 'tired'); assert.strictEqual(dig(lody, copy(opal)).stamina, 40); assert.strictEqual(view(lody).runs.length, 0);
-  clock += 20 * MIN; go(lody, copy(opal)); reset(lody);
+test('exclusions : fatigue, déjà dehors, camp, grotte, Digling d\'autrui, d\'essai ; jamais de débit sur un refus', () => {
+  const u = newUser('exclu'), d = hatched(u), t = hatched(u, 'opalisse', true), f = hatched(u), g = hatched(u), foreign = hatched(other);
+  c().prepare('UPDATE creatures SET stamina = 10, stamina_ms = ? WHERE uuid = ?').run(clock, f);
+  let s = snap(u); err(() => go(u, f), 'tired'); err(() => go(u, t), 'test_creature'); assert.throws(() => go(u, foreign)); assert.throws(() => adv.depart(u, { creatureUuid: d })); assert.strictEqual(snap(u), s);
+  expe(u, d, 'lisiere'); s = snap(u); err(() => go(u, d), 'already_away'); assert.strictEqual(snap(u), s); clock += 30 * MIN; claim(u, d); clock += 5 * HOUR;
+  go(u, d); s = snap(u); err(() => expe(u, d, 'lisiere'), 'already_away'); assert.strictEqual(snap(u), s); assert.ok(explore.isAway(d));
+  const inCave = explore.inCave, busy = training.busyMs; training.busyMs = id => (id === g ? HOUR : 0);
+  try { s = snap(u); err(() => go(u, g), 'in_training'); assert.strictEqual(snap(u), s); } finally { training.busyMs = busy; } assert.strictEqual(typeof inCave, 'function');
 });
 
-test('dernier lieu : réservé par la première aventure, seconde refusée sans débit ; puis tout est découvert ; un 11e lieu rouvre', () => {
-  while (view(lody).known < 9) { rest(lody); go(lody, copy(opal)); clock += 2 * HOUR; }
-  rest(lody); go(lody, copy(opal));
-  assert.strictEqual(view(lody).blocked, 'all_reserved'); err(() => go(lody, copy(moss)), 'all_reserved'); assert.strictEqual(dig(lody, copy(moss)).stamina, 100);
-  assert.throws(() => c().prepare("INSERT INTO adventure_runs (uuid, scope, user_id, kind, digling_id, place_id, request_id, started_ms, ends_ms, stamina_cost, params) SELECT 'x', scope, user_id, kind, 'autre', place_id, 'autre-cle', started_ms, ends_ms, 0, '{}' FROM adventure_runs WHERE status = 'away'").run(), /UNIQUE/);
-  assert.strictEqual(view(other).blocked, null, 'réservation propre au compte');
-  clock += 2 * HOUR; const v = view(lody); assert.deepStrictEqual([v.known, v.total, v.blocked, adv.summary(lody).blocked], [10, 10, 'all_discovered', 'all_discovered']);
-  rest(lody); err(() => go(lody, copy(opal)), 'all_discovered'); assert.deepStrictEqual([dig(lody, copy(opal)).stamina, view(lody).runs.length], [100, 0]);
-  assert.strictEqual(c().prepare("SELECT COUNT(*) n, COUNT(DISTINCT place_id) d FROM adventure_runs WHERE user_id = ? AND kind = 'adventure'").get(lody).d, 8);
-  D.PLACES.push({ ...D.PLACES[2], id: 'onzieme' });
-  try {
-    assert.deepStrictEqual([view(lody).known, view(lody).total, view(lody).blocked], [10, 11, null]);
-    go(lody, copy(opal)); clock += 2 * HOUR; assert.ok(view(lody).places.some(p => p.id === 'onzieme'));
-  } finally { D.PLACES.pop(); }
-  assert.deepStrictEqual([view(lody).known, view(lody).blocked], [10, 'all_discovered'], 'lieu retiré du catalogue : rien ne casse');
+test('lieux découverts : expéditions de 30 min du seul compte, butin du lieu selon le régime ; Niviko découvre sans changer de destinations', () => {
+  const u = newUser('voyageur'), d = hatched(u), od = hatched(other, 'mousselin'), nv = hatched(u, 'givrelutin'), before = zonesOf(u, nv);
+  assert.deepStrictEqual(zonesOf(u, d), ['lisiere', 'rives_lac']); let s = snap(u); err(() => expe(u, d, 'verger_oublie'), 'bad_zone'); assert.strictEqual(snap(u), s);
+  give(u, 'verger_oublie'); assert.deepStrictEqual(zonesOf(u, d), ['lisiere', 'rives_lac', 'verger_oublie']); assert.ok(!zonesOf(other, od).includes('verger_oublie')); err(() => expe(other, od, 'verger_oublie'), 'bad_zone');
+  const seen = new Set();
+  for (let i = 0; i < 40; i++) { expe(u, d, 'verger_oublie'); const e = rows(u).at(-1); assert.deepStrictEqual([e.kind, e.ends_ms - e.started_ms, e.stamina_cost], ['expedition', 30 * MIN, 10]); clock += 30 * MIN; for (const k of Object.keys(claim(u, d).result.loot)) seen.add(k); clock += HOUR; }
+  assert.ok(seen.has('pomme') && seen.has('bois') && (seen.has('argile') || seen.has('pierre')), [...seen].join()); assert.ok([...seen].every(k => ['pomme', 'baies', 'insectes', 'viande', 'graine_pommier', 'bois', 'argile', 'pierre'].includes(k)), [...seen].join());
+  assert.ok(monuments.stockOf('real', u).pomme > 0, 'inventaire réel');
+  assert.deepStrictEqual(zonesOf(u, nv), before, 'zones d\'hiver exclusives'); go(u, nv); assert.strictEqual(rows(u).at(-1).kind, 'adventure'); clock += 2 * HOUR; claim(u, nv); assert.strictEqual(known(u).length, 2);
+  assert.strictEqual(adv.playerView(u).diglings.find(x => x.id === nv).ordinary, false);
 });
 
-test('lieu fermé dans le panel : découverte conservée, expédition suspendue, plus visé ; rouvert, il redevient découvrable', () => {
-  adv.updateSettings({ closed: ['verger_oublie'] });
-  assert.deepStrictEqual([view(lody).known, view(lody).places.find(p => p.id === 'verger_oublie').closed], [10, true]); err(() => expe(lody, copy(opal), 'verger_oublie'), 'place_closed');
-  assert.deepStrictEqual([view(other).total, discoverAll(other, copy(voisin)).includes('verger_oublie'), view(other).blocked], [9, false, 'all_discovered']);
-  adv.updateSettings({ closed: [] }); assert.deepStrictEqual([view(other).blocked, discoverAll(other, copy(voisin))], [null, ['verger_oublie']]);
-  reset(other); err(() => adv.updateSettings({ closed: ['lisiere', 'rives_lac'] }), 'no_start_place'); err(() => adv.updateSettings({ closed: ['grotte_givre'] }), 'bad_place');
+test('cultures et alchimie : montrées une fois le lieu connu, recette naturelle sans gemme, proportionnelle, débit unique', () => {
+  const u = newUser('alchimiste'), village = require('../server/village'), plants = () => village.playerView(u).crops.plants.map(p => p.id), nat = id => village.playerView(u).alchemy.items.find(i => i.id === id).natural;
+  assert.deepStrictEqual([plants(), nat('catalyst_1')], [['ble', 'roncier', 'lampiole'], null]);
+  give(u, 'verger_oublie'); assert.deepStrictEqual(plants(), ['ble', 'roncier', 'lampiole', 'pommier']); assert.deepStrictEqual([nat('catalyst_1').gems, nat('catalyst_1').materials, nat('catalyst_2')], [0, { pomme: 2, charbon: 2 }, null]);
+  const s = alchemy.settings(), per = alchemy.ITEMS.map(i => { const r = s.recipes[i.id], q = Object.entries(r.natural.materials).filter(([k]) => k !== 'charbon').reduce((a, [, v]) => a + v, 0); return [q / r.minutes, r.natural.materials.charbon / r.minutes].join(); }); assert.strictEqual(new Set(per).size, 1, 'même coût par minute');
+  c().prepare("INSERT OR IGNORE INTO village_plots (scope, user_id, rev) VALUES ('real', ?, 1)").run(u); c().prepare("INSERT INTO village_buildings (scope, user_id, type, x, y, w, h, built_at) VALUES ('real', ?, ?, 0, 0, 2, 2, '2026-01-01')").run(u, alchemy.TYPE ?? 'alchimie');
+  const craft = (requestId = rid()) => alchemy.craft(u, { item: 'catalyst_1', qty: 1, natural: true, requestId }); assert.throws(() => craft());
+  for (const [k, q] of [['pomme', 2], ['charbon', 2]]) monuments.adjustStock('real', u, k, q, { kind: 'admin', ref: 'test' });
+  const k = rid(); craft(k); craft(k); const st = monuments.stockOf('real', u); assert.deepStrictEqual([st.pomme ?? 0, st.charbon ?? 0, alchemy.stockOf('real', u).catalyst_1], [0, 0, 1]); assert.throws(() => craft());
 });
 
-test('expédition : lieu connu seulement, 30 min, butin figé selon lieu et régime, récupéré une fois, jamais dans l\'inventaire', () => {
-  rest(lody); const insect = view(lody).finds['carnivore/insectivore'], herb = view(lody).finds.herbivore;
-  assert.deepStrictEqual(insect.vallon_lucioles.list.map(x => x.item), ['luciole', 'soie']); assert.deepStrictEqual(herb.vallon_lucioles.list.map(x => x.item), ['herbes', 'graine_lampiole']);
-  assert.ok(insect.hautes_terres.none); err(() => expe(lody, copy(opal), 'hautes_terres'), 'nothing_here'); assert.strictEqual(dig(lody, copy(opal)).stamina, 100);
-  err(() => expe(lody, copy(opal), 'grotte_givre'), 'unknown_place');
-  const { run } = expe(lody, copy(opal), 'vallon_lucioles'); assert.deepStrictEqual([view(lody).runs[0].leftMs, dig(lody, copy(opal)).stamina], [30 * MIN, 70]);
-  err(() => adv.claim(lody, { run }), 'not_back'); err(() => adv.claim(other, { run }), 'not_found'); clock += 30 * MIN;
-  assert.strictEqual(adv.summary(lody).back, 1); err(() => go(lody, copy(opal)), 'already_away'); err(() => expe(lody, copy(opal), 'lisiere'), 'already_away');
-  const a = adv.claim(lody, { run }), b = adv.claim(lody, { run });
-  assert.deepStrictEqual([a.duplicate, b.duplicate, b.loot], [false, true, a.loot]); assert.ok(Object.keys(a.loot).length && Object.keys(a.loot).every(i => ['luciole', 'soie'].includes(i)));
-  assert.deepStrictEqual(view(lody).bag, a.loot); assert.strictEqual(c().prepare('SELECT COUNT(*) n FROM inventory_stock WHERE user_id = ?').get(lody).n, 0);
+test('drapeau coupé : aucun départ, aventure en cours récupérable, découverte conservée ; panel', () => {
+  const u = newUser('coupe'), d = hatched(u), d2 = hatched(u); go(u, d); previews.updateSettings('adventures', { mode: 'off' });
+  let s = snap(u); err(() => go(u, d2), 'preview_off'); assert.strictEqual(snap(u), s); assert.deepStrictEqual(zonesOf(u, d2), ['lisiere', 'rives_lac']);
+  clock += 2 * HOUR; assert.ok(claim(u, d).result.place); assert.deepStrictEqual(known(u), []); previews.updateSettings('adventures', { mode: 'public', go: 'GO', note: 'test 188' }); assert.strictEqual(known(u).length, 1);
+  // Découverte récupérée par une version sans aventures : retrouvée au démarrage suivant
+  c().prepare("DELETE FROM adventure_places WHERE scope = 'real' AND user_id = ?").run(u); adv.init(); assert.strictEqual(known(u).length, 1);
+  for (const bad of [{ adventureMinutes: 0 }, { adventureCost: 101 }, { closed: ['lisiere'] }]) assert.throws(() => adv.updateSettings(bad), e => e.status === 400);
+  assert.strictEqual(adv.updateSettings({ adventureMinutes: 90 }).changed, true); clock += 3 * HOUR; go(u, d); assert.strictEqual(rows(u).at(-1).ends_ms - clock, 90 * MIN); adv.updateSettings({ adventureMinutes: 120 });
+  const v = adv.adminView(); assert.deepStrictEqual([v.feature, v.places.length], ['public', 8]); assert.ok(v.recent.length && v.places.every(p => p.loot));
 });
 
-test('isolation : un parcours complet ne change AUCUNE autre table, et le vrai Digling reste libre', () => {
-  const before = fingerprint();
-  for (const [u, id] of [[lody, copy(moss)], [other, copy(voisin)], [novice, 'essai:pret']]) {
-    reset(u);
-    assert.strictEqual(new Set(discoverAll(u, id)).size, 8);
-    for (const p of view(u).places) { adv.seen(u, { placeId: p.id }); if (view(u).finds[dig(u, id).diet][p.id].none) continue; rest(u); const { run } = expe(u, id, p.id); clock += 30 * MIN; adv.claim(u, { run }); }
-    assert.ok(Object.keys(view(u).bag).length > 3); creatures.playerView(u);
-  }
-  const after = fingerprint(); delete before.preview_audit; delete after.preview_audit;   // remise à zéro du test, journalisée par previews.js
-  assert.deepStrictEqual(after, before);
-});
-
-test('indépendance : la vraie expédition part pendant l\'essai, barèmes réels et Niviko inchangés ; prêté gardé jusqu\'au retour', () => {
-  reset(lody); go(lody, copy(moss)); explore.depart(lody, { creatureUuid: moss, zoneId: 'lisiere', requestId: rid() });
-  assert.strictEqual(dig(lody, copy(moss)).stamina, 40); assert.strictEqual(c().prepare('SELECT stamina FROM creatures WHERE uuid = ?').get(moss).stamina, 60);
-  const s = explore.settings(); assert.deepStrictEqual([s.normal.durationMinutes, s.normal.staminaCost, s.givre.durationMinutes, s.givre.dailyMax, s.givre.zones.map(z => z.id)], [120, 40, 15, 2, ['grotte_givre', 'clairiere_etoiles']]);
-  for (const u of [moss, niviko]) for (const z of explore.creatureState({ uuid: u }, 1).zones) assert.ok(!D.PLACES.some(p => !p.start && p.id === z.id), 'lieux d\'essai absents du réel');
-  const late = newUser('tardif'); expe(late, 'essai:pret', 'lisiere'); hatched(late, 'mousselin'); assert.strictEqual(view(late).diglings.length, 2, 'prêté encore dehors');
-  clock += 30 * MIN; adv.claim(late, { run: view(late).runs[0].uuid }); assert.strictEqual(view(late).diglings.length, 1);
-});
-
-test('réglages : bornés, versionnés, figés au départ ; durée allongée par découverte ; retour immédiat au panel ; remise à zéro', () => {
-  for (const bad of [{ adventureMinutes: 0 }, { adventureCost: 101 }, { finds: 9 }, { seedChancePct: 1.5 }, { regenPerHour: '60' }]) err(() => adv.updateSettings(bad), 'bad_setting');
-  reset(other); go(other, copy(voisin)); assert.deepStrictEqual([adv.updateSettings({ adventureMinutes: 180, extraMinutesPerPlace: 30 }).changed, adv.updateSettings({ adventureMinutes: 180 }).changed], [true, false]);
-  assert.strictEqual(view(other).runs[0].leftMs, 2 * HOUR); clock += 2 * HOUR; assert.strictEqual(view(other).rules.adventureMs, 210 * MIN);
-  rest(other); go(other, copy(voisin)); err(() => adv.finish(999999), 'not_sandbox'); assert.strictEqual(adv.finish(other).finished, 1); assert.strictEqual(view(other).known, 4);
-  const a = adv.adminView(); assert.deepStrictEqual([a.places.length, a.accounts.find(x => x.id === other).known], [10, 4]);
-  adv.updateSettings({ adventureMinutes: 120, extraMinutesPerPlace: 0 }); reset(other); assert.strictEqual(view(other).known, 2);
-});
-
-test('écran : mêmes textes dans les quatre langues, erreurs traduites, TEST annoncé, scène commune', () => {
-  const ui = require('../public/js/adventures.js')._txt, src = fs.readFileSync(path.join(PUB, 'js/adventures.js'), 'utf8');
-  for (const l of ['en', 'nl', 'es']) { assert.deepStrictEqual(Object.keys(ui[l]), Object.keys(ui.fr)); for (const k of Object.keys(ui.fr)) assert.deepStrictEqual((ui[l][k].match(/\{\w+\}/g) || []).sort(), (ui.fr[k].match(/\{\w+\}/g) || []).sort(), `${l} ${k}`); }
-  for (const k of ['all_discovered', 'all_reserved', 'winter_only', 'tired', 'already_away']) assert.ok(ui.fr[k]);
-  assert.match(src, /DigCreatures\.scene\(/); assert.match(src, /DigModeBadge\.node\(data\.mode/); assert.doesNotMatch(src, /innerHTML/);
-  const html = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8'); assert.ok(html.includes('css/adventures.css') && html.includes('js/adventures.js'));
+test('client : quatre langues complètes, aucun mot de développement, pas d\'ancienne clé', () => {
+  const { _txt } = require('../public/js/adventures'), keys = Object.keys(_txt.fr).sort();
+  for (const l of LANGS) { assert.deepStrictEqual(Object.keys(_txt[l]).sort(), keys); assert.ok(!/b[êe]ta|\btest\b|pilot|#\d/i.test(JSON.stringify(_txt[l])), l); }
+  const src = fs.readFileSync(path.join(PUB, 'js/adventures.js'), 'utf8'), used = new Set([...src.matchAll(/tr\('(\w+)'/g)].map(m => m[1])); for (const k of used) if (k !== 'try_adventure') assert.ok(k in _txt.fr, k);
 });

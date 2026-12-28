@@ -37,6 +37,8 @@ function renderAlchemyAdmin(d, form = true) {
       cell(min);
       const rec = input('text', 'alc-recipe', 'recette'); rec.style.width = '18em'; rec.value = vilRecipeText(s.recipe);
       cell(rec);
+      const nat = input('text', 'alc-natural', 'recette naturelle'); nat.style.width = '18em'; nat.value = s.natural ? vilRecipeText(s.natural) : '';   // #188
+      cell(nat);
       const on = input('checkbox', 'alc-on', 'fabrication ouverte'); on.checked = s.enabled;
       cell(on);
       tr.appendChild(document.createElement('td')).className = 'alc-stats';
@@ -65,7 +67,8 @@ document.getElementById('alc-save')?.addEventListener('click', async () => {
   try {
     for (const tr of document.querySelectorAll('#alc-rows tr')) {
       recipes[tr.dataset.item] = { minutes: Number(tr.querySelector('.alc-min').value), enabled: tr.querySelector('.alc-on').checked,
-        recipe: vilParseRecipe(tr.querySelector('.alc-recipe').value) };
+        recipe: vilParseRecipe(tr.querySelector('.alc-recipe').value),
+        natural: tr.querySelector('.alc-natural').value.trim() ? vilParseRecipe(tr.querySelector('.alc-natural').value) : null };
     }
   } catch (e) { adMessage('alc-msg', e.message, false); return; }
   const r = await api('PUT', '/api/admin/alchemy', { maxCraft: Number(document.getElementById('alc-max').value), recipes });

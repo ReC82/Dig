@@ -7,6 +7,7 @@
  *   - `camp_trial` (#214) : construire le camp, une séance, le niveau qui apporte du bois, puis une expédition qui le montre.
  *   - `crops_trial` (#171/#172) : planter, tirer un seau du puits, arroser, récolter.
  *   - `hunt_trial` (#224) : couver l'œuf de Glace, éclosion, puis expéditions en Lisière d'un carnivore généraliste (viande sauvage, cuir).
+ *   - `adventure_trial` (#188) : partir à l'aventure, découvrir un lieu, y faire une expédition, puis fabriquer un catalyseur avec ses ressources.
  * Moteurs partagés : creatureExplore.trialTrip (tirage d'une sortie), leather.sourceOf, training.preview / sourceOf, crops.yieldOf / watered,
  * villageGrid.cropState / wellState. Digling prêté : Mousselin, jamais une créature du joueur (#224 : le Digling de Glace, en silhouette tant que
  * le vrai n'a pas éclos).
@@ -20,6 +21,9 @@ const crops     = require('./crops');
 const forage    = require('./creatureForage');
 const explore   = require('./creatureExplore');
 const creatures = require('./creatures');
+const alchemy   = require('./alchemy');
+const adventures = require('./adventures');
+const { byId, UNKNOWN } = require('./adventureData');
 const Grid      = require('../public/js/villageGrid');
 
 const { stale, pay, add, kit, begin, free, finish, stepView } = Quick;
@@ -172,9 +176,33 @@ function huntView(userId) {
     items: itemsOf(explore.WOOD.id, prey, Object.keys(s.bag)) };
 }
 
+// ── Aventure, lieu découvert, alchimie (#188) ──
+/** Un seul lieu mystère est montré par l'essai : celui dont la récolte suffit à la première recette naturelle. */
+const TRIAL_PLACE = 'verger_oublie', BREW = 'catalyst_1';
+const brew = () => { const r = alchemy.settings().recipes[BREW]; return { minutes: r.minutes, recipe: r.natural ?? r.recipe }; };
+const adventure = Quick.create({
+  key: 'adventure_trial',
+  fresh: () => ({ stock: kit(brew().recipe), job: null, place: null, trip: null, brewed: false }),
+  actions: {
+    explore(s, now) { free(s); must(!s.place); begin(s, 'adventure', adventures.settings().adventureMinutes * 60, now); },
+    discover(s, now) { finish(s, 'adventure', now); s.place = TRIAL_PLACE; },
+    depart(s, now) { free(s); must(s.place && !s.trip); leave(s, now, [], {}, SPECIES, s.place); },
+    claim(s, now) { comeBack(s, now); },
+    craft(s) { free(s); must(s.trip && !s.brewed); pay(s, brew().recipe); s.brewed = true; },
+  },
+});
+function adventureView(userId) {
+  const s = adventure.read(userId), b = brew(), p = s.place && byId(s.place), item = alchemy.ITEMS.find(i => i.id === BREW);
+  return { ...base(adventure, userId, s), step: s.job ? s.job.kind : s.brewed ? 'done' : s.trip ? 'back' : s.place ? 'found' : 'start', digling: digling(), unknown: UNKNOWN.image,
+    place: p && { names: p.names, image: p.image }, trip: s.trip, brew: BREW, minutes: b.minutes,
+    steps: { start: stepView({}, adventures.settings().adventureMinutes * 60), found: stepView({}, tripSec()), back: stepView(b.recipe, 0) },
+    items: { ...itemsOf(explore.WOOD.id, Object.keys(b.recipe.materials), Object.keys(s.trip?.loot ?? {})), [BREW]: { names: item.names, image: item.image, icon: item.icon } } };
+}
+
 // ── Accès, ouverture, routes ──
 const TRIALS = { satchel: { trial: satchel, view: satchelView }, camp: { trial: camp, view: campView }, crops: { trial: field, view: cropsView }, hunt: { trial: hunt, view: huntView, opening: {
-  id: 'issue224-hunt-free-test-2026-12-28', note: 'GO écrit du propriétaire du 28/12/2026 (#224) : recette accélérée publique isolée du carnivore de Glace (incubation, éclosion, chasse en Lisière), TEST gratuit pour tous les inscrits' } } };
+  id: 'issue224-hunt-free-test-2026-12-28', note: 'GO écrit du propriétaire du 28/12/2026 (#224) : recette accélérée publique isolée du carnivore de Glace (incubation, éclosion, chasse en Lisière), TEST gratuit pour tous les inscrits' } }, adventure: { trial: adventure, view: adventureView, opening: {
+  id: 'issue188-adventure-quick-trial-2026-12-28', note: 'Règle permanente du propriétaire du 28/12/2026 (#219) et GO du 27/12/2026 (#188) : essai rapide isolé des aventures, TEST gratuit pour tous les inscrits' } } };
 /** Essais ouverts à ce compte, pour les entrées du village ; null = aucun. */
 function summary(userId) {
   const on = Object.keys(TRIALS).filter(k => TRIALS[k].trial.allowed(userId));

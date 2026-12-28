@@ -63,6 +63,7 @@ const DigVillage = (() => {
       scr_house_soon: 'Évolutions de la maison : bientôt.', scr_eff_ext: 'jusqu\'à {n} extension(s)',
       scr_table: 'Progression', scr_table_row: 'Niv. {l} : {e}', scr_kept: 'Tes parcelles déjà achetées restent à toi.',
       scr_no_effect: 'Ce bâtiment n\'a pas encore d\'effet de jeu.',
+      al_kind: 'Recette', al_classic: 'Classique', al_natural: 'Naturelle',   // #188
       al_owned: 'En stock : {n}', al_minus: 'Un de moins', al_plus: 'Un de plus', al_go: 'Fabriquer ×{n}', al_off: 'Fabrication en pause. Ton stock est conservé.', al_paused: 'En pause',
       al_confirm: 'Fabriquer {n} × {item} (−{m} min chacun) pour {cost} ?', al_ok: 'C\'est prêt : {n} × {item} !',
       al_use: 'À utiliser dans l\'écran de ton incubateur, sur un œuf au chaud et caressé.', al_help: 'Comment ça marche ?',
@@ -140,6 +141,7 @@ const DigVillage = (() => {
       scr_house_soon: 'House upgrades: coming soon.', scr_eff_ext: 'up to {n} extension(s)',
       scr_table: 'Progression', scr_table_row: 'Lv. {l}: {e}', scr_kept: 'Plots you already bought stay yours.',
       scr_no_effect: 'This building has no gameplay effect yet.',
+      al_kind: 'Recipe', al_classic: 'Classic', al_natural: 'Natural',   // #188
       al_owned: 'In stock: {n}', al_minus: 'One less', al_plus: 'One more', al_go: 'Craft ×{n}', al_off: 'Crafting is paused. Your stock is kept.', al_paused: 'Paused',
       al_confirm: 'Craft {n} × {item} (−{m} min each) for {cost}?', al_ok: 'Ready: {n} × {item}!',
       al_use: 'Use them on your incubator screen, on an egg that is warm and petted.', al_help: 'How does it work?',
@@ -217,6 +219,7 @@ const DigVillage = (() => {
       scr_house_soon: 'Verbeteringen van het huis: binnenkort.', scr_eff_ext: 'tot {n} uitbreiding(en)',
       scr_table: 'Verloop', scr_table_row: 'Niv. {l}: {e}', scr_kept: 'Percelen die je al kocht, blijven van jou.',
       scr_no_effect: 'Dit gebouw heeft nog geen spelfunctie.',
+      al_kind: 'Recept', al_classic: 'Klassiek', al_natural: 'Natuurlijk',   // #188
       al_owned: 'In voorraad: {n}', al_minus: 'Eén minder', al_plus: 'Eén meer', al_go: 'Maak ×{n}', al_off: 'Het maken is gepauzeerd. Je voorraad blijft bewaard.', al_paused: 'Gepauzeerd',
       al_confirm: '{n} × {item} (elk −{m} min) maken voor {cost}?', al_ok: 'Klaar: {n} × {item}!',
       al_use: 'Gebruik ze in het scherm van je broedmachine, op een ei dat warm en geaaid is.', al_help: 'Hoe werkt het?',
@@ -294,6 +297,7 @@ const DigVillage = (() => {
       scr_house_soon: 'Mejoras de la casa: próximamente.', scr_eff_ext: 'hasta {n} ampliación(es)',
       scr_table: 'Progresión', scr_table_row: 'Niv. {l}: {e}', scr_kept: 'Las parcelas que ya compraste siguen siendo tuyas.',
       scr_no_effect: 'Este edificio aún no tiene efecto en el juego.',
+      al_kind: 'Receta', al_classic: 'Clásica', al_natural: 'Natural',   // #188
       al_owned: 'En reserva: {n}', al_minus: 'Uno menos', al_plus: 'Uno más', al_go: 'Fabricar ×{n}', al_off: 'Fabricación en pausa. Tu reserva se conserva.', al_paused: 'En pausa',
       al_confirm: '¿Fabricar {n} × {item} (−{m} min cada uno) por {cost}?', al_ok: '¡Listo: {n} × {item}!',
       al_use: 'Úsalos en la pantalla de tu incubadora, con un huevo caliente y acariciado.', al_help: '¿Cómo funciona?',
@@ -1080,11 +1084,11 @@ const DigVillage = (() => {
   const _power = () => (typeof DigForgePower !== 'undefined' && _data && _data.forgePower) || null;
   const _powerBtn = (k = 'try_out') => btn(DigForgePower.tr(k, { n: num(_power().gain) }), 'vil-btn vil-btn-wide vil-power-go', () => DigForgePower.open());
   // #219 : essais rapides de la sacoche, du camp, des cultures et du carnivore (#224) ; rien si l'essai est fermé
-  const QUICK_OF = { leather: 'satchel', training: 'camp', well: 'crops', incubator: 'hunt' };
+  const QUICK_OF = { leather: 'satchel', training: 'camp', well: 'crops', incubator: 'hunt', alchemy: 'adventure' };
   const _quickOn = k => !!k && typeof DigActivityTrials !== 'undefined' && !!_data && (_data.quickTrials || []).includes(k);
   const _quickBtn = (k, cls = 'vil-btn-wide') => { const b = btn(DigActivityTrials.tr(`try_${k}`), `vil-btn ${cls} vil-quick-go`, () => DigActivityTrials.open(k)); b.dataset.trial = k; return b; };
   function _quickAll() {   // sans village : une ligne repliée
-    const on = ['satchel', 'camp', 'crops', 'hunt'].filter(_quickOn);
+    const on = ['satchel', 'camp', 'crops', 'hunt', 'adventure'].filter(_quickOn);
     if (!on.length) return null;
     const d = el('details', 'vil-alch-help vil-quick-all'); d.appendChild(el('summary', null, DigActivityTrials.tr('more')));
     for (const k of on) d.appendChild(_quickBtn(k));
@@ -2454,7 +2458,7 @@ const DigVillage = (() => {
    * Atelier d'alchimie (#169) : une carte par catalyseur (effet exact, stock, coût de la quantité choisie), fabrication
    * confirmée. Tout est vérifié et débité par le serveur ; `version` = recette affichée (refus sans débit si elle a changé).
    */
-  let _alQty = {}, _alDone = null;      // quantités choisies ; catalyseur qui vient d'être fabriqué (animation, une fois)
+  let _alQty = {}, _alNat = {}, _alDone = null;      // quantités choisies ; catalyseur qui vient d'être fabriqué (animation, une fois)
   _screens.alchemy = (box) => {
     const al = _data.alchemy;
     if (!al) { box.appendChild(el('p', 'vil-soon-note', tr('al_off'))); return; }
@@ -2475,7 +2479,13 @@ const DigVillage = (() => {
       card.appendChild(head);
       if (!it.enabled) { card.appendChild(el('p', 'vil-muted', tr('al_paused'))); box.appendChild(card); continue; }
       const n = Math.max(1, Math.min(al.maxCraft, _alQty[it.id] || 1));
-      const cost = _timesRecipe(it.recipe, n);
+      const nat = !!it.natural && !!_alNat[it.id];
+      if (it.natural) {   // #188 : ingrédients d'aventure connus → au choix, même catalyseur
+        const g = el('div', 'vil-row vil-alch-kind'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', `${tr('al_kind')} — ${name}`);
+        for (const v of [false, true]) { const b = btn(tr(v ? 'al_natural' : 'al_classic'), `vil-btn${nat === v ? ' is-on' : ''}`, () => { _alNat[it.id] = v; _msg = null; render(); }); b.setAttribute('aria-pressed', String(nat === v)); b.disabled = _busy || !!_confirm; g.appendChild(b); }
+        card.appendChild(g);
+      }
+      const cost = _timesRecipe(nat ? it.natural : it.recipe, n);
       const { box: rb, ok } = _recipeBox(cost);
       rb.classList.add('vil-recipe-compact');
       card.appendChild(rb);
@@ -2485,7 +2495,7 @@ const DigVillage = (() => {
       const more = btn('+', 'vil-btn vil-alch-step', step(1), `${tr('al_plus')} — ${name}`); more.disabled = n >= al.maxCraft || _busy || !!_confirm;
       const go = btn(tr('al_go', { n: num(n) }), 'vil-btn vil-btn-primary vil-alch-go', () => {
         _msg = null;
-        _pending = { path: '/api/village/alchemy', body: { item: it.id, qty: n, version: al.version, requestId: _reqId(), expectRev: _data.rev }, pay: true, keepScreen: true, quiet: true,
+        _pending = { path: '/api/village/alchemy', body: { item: it.id, qty: n, ...(nat ? { natural: true } : {}), version: al.version, requestId: _reqId(), expectRev: _data.rev }, pay: true, keepScreen: true, quiet: true,
           ok: () => tr('al_ok', { n: num(n), item: name }), done: () => { _alQty[it.id] = 1; _alDone = it.id; } };
         _confirm = { text: tr('al_confirm', { n: num(n), item: name, m: num(it.minutes), cost: _costText(cost) }), run: () => _send() };
         render();

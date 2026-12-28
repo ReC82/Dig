@@ -1,13 +1,12 @@
 /**
- * adventures-admin.js — Carte « 🧭 Aventures de découverte » de 🥚 Diglings → 🧭 Aventures (#188) : durées, énergie, butins, lieux ouverts ou
- * fermés, comptes et dernières sorties. Utilise api(), adMessage(), mbCell().
+ * adventures-admin.js — Carte « 🧭 Aventures de découverte » de 🥚 Diglings → 🧭 Aventures (#188) : durée, énergie, lieux ouverts ou fermés,
+ * découvertes et dernières aventures. Butins : réglages des expéditions. Utilise api(), adMessage(), mbCell().
  */
 'use strict';
 
 const _advaZone = typeof admZone === 'function' ? admZone(document.getElementById('adva-card')) : null;   // saisie protégée (#61)
-const _ADVA_LABELS = { adventureMinutes: 'Aventure, minutes', extraMinutesPerPlace: 'Minutes en plus par lieu découvert', adventureCost: 'Aventure, énergie', expeditionMinutes: 'Expédition, minutes', expeditionCost: 'Expédition, énergie',
-  regenPerHour: 'Énergie rendue par heure', finds: 'Trouvailles par expédition', seedChancePct: 'Chance de graine, %' };
-const _ADVA_STATES = { away: 'dehors', back: 'rentré, butin à prendre', done: 'terminée' };
+const _ADVA_LABELS = { adventureMinutes: 'Durée, minutes', extraMinutesPerPlace: 'Minutes en plus par lieu découvert', adventureCost: 'Énergie' };
+const _ADVA_STATES = { away: 'dehors', back: 'rentré, lieu à découvrir', done: 'terminée' };
 
 async function adventuresAdminLoad() {
   if (!document.getElementById('adva-places')) return;
@@ -17,7 +16,7 @@ async function adventuresAdminLoad() {
 }
 
 function renderAdventuresAdmin(d, form = true) {
-  document.getElementById('adva-status').textContent = `Drapeau « adventures » : ${String(d.feature).toUpperCase()} — essai isolé : copies des Diglings, lieux et butin d'essai, rien de réel. Barème v${d.settings.version}.`;
+  document.getElementById('adva-status').textContent = `Drapeau « adventures » : ${String(d.feature).toUpperCase()} — vrais Diglings, découvertes définitives. Barème v${d.settings.version}.`;
   if (form) {
     const w = document.getElementById('adva-rules'); w.textContent = '';
     for (const [k, [lo, hi]] of Object.entries(d.limits)) {
@@ -30,29 +29,15 @@ function renderAdventuresAdmin(d, form = true) {
     for (const p of d.places) {
       const tr = document.createElement('tr'), td = document.createElement('td'), i = document.createElement('input');
       i.type = 'checkbox'; i.checked = !p.closed; i.dataset.place = p.id; i.setAttribute('aria-label', `${p.name} ouvert`); td.appendChild(i); tr.appendChild(td);
-      for (const v of [`${p.icon} ${p.name}`, p.start ? 'oui' : '', p.start ? 'tous' : String(p.found), p.loot]) mbCell(tr, v);
+      for (const v of [`${p.icon} ${p.name}`, String(p.found), p.loot]) mbCell(tr, v);
       tb.appendChild(tr);
     }
     if (_advaZone) admZoneClean(_advaZone);
   }
-  const box = document.getElementById('adva-accounts');
-  box.textContent = d.accounts.length ? '' : 'Personne n\'est encore parti.';
-  for (const a of d.accounts) {
-    const p = document.createElement('p'), b = document.createElement('button');
-    p.textContent = `${a.username} : ${a.known}/${a.total} lieux, ${a.away} sortie(s) en cours `;
-    b.type = 'button'; b.className = 'btn btn-secondary'; b.textContent = '⏭ Faire rentrer'; b.disabled = !a.away || d.feature === 'off';
-    b.addEventListener('click', async () => {
-      b.disabled = true;
-      const r = await api('POST', '/api/admin/adventures/finish', { userId: a.id });
-      adMessage('adva-msg', r.ok ? `Sorties d'essai de ${a.username} rentrées.` : r.data?.error || 'Erreur.', r.ok);
-      if (r.ok) renderAdventuresAdmin(r.data, false); else b.disabled = false;
-    });
-    p.appendChild(b); box.appendChild(p);
-  }
   const rec = document.getElementById('adva-recent'); rec.textContent = '';
   for (const j of d.recent) {
     const tr = document.createElement('tr');
-    for (const v of [j.startedAt.slice(0, 16).replace('T', ' '), j.username, j.kind === 'adventure' ? 'aventure' : 'expédition', j.place, _ADVA_STATES[j.status] ?? j.status]) mbCell(tr, v);
+    for (const v of [j.startedAt.slice(0, 16).replace('T', ' '), j.username, j.place, _ADVA_STATES[j.status] ?? j.status]) mbCell(tr, v);
     rec.appendChild(tr);
   }
 }

@@ -1,48 +1,38 @@
 'use strict';
 /**
- * adventures.js — Aventures de découverte (#188, demande du propriétaire du 25/12/2026).
+ * adventures.js — Aventures de découverte (#188). Réelles pour tous depuis le GO du propriétaire du 27/12/2026 (option A/A).
  *
- *   - AVENTURE : un Digling part explorer sans destination annoncée (2 h). Le serveur RÉSERVE au départ un lieu encore inconnu du compte ; au
- *     retour ce lieu est découvert, une seule fois, garanti. Aucun autre gain. Plus aucun lieu libre = départ refusé, sans débit.
- *   - EXPÉDITION : récolte dans un lieu CONNU choisi par le joueur (30 min). Le lieu fixe les butins, le régime de l'espèce les filtre (#170).
+ *   - AVENTURE : un vrai Digling part explorer sans destination annoncée (2 h). Le serveur RÉSERVE au départ un lieu encore inconnu du compte ;
+ *     le recueillir au retour le fait découvrir, une seule fois, garanti. Ni butin, ni XP. Plus aucun lieu libre = départ refusé, sans débit.
+ *   - UN SEUL MOTEUR : une aventure est une ligne `kind = 'adventure'` des expéditions (creatureExplore.js) : même stamina, même horloge, hors
+ *     ligne compris, même clé de requête, et jamais en même temps qu'une expédition, un combat ou une séance au camp.
+ *   - EXPÉDITION : celle du jeu (30 min, #205), dans un lieu connu ; les lieux découverts s'ajoutent aux destinations des expéditions ordinaires.
  *   - Un lieu découvert l'est pour tout le compte et pour toujours : fermer un lieu dans le panel suspend ses expéditions, sans rien retirer.
  *     Un lieu ajouté au catalogue ou rouvert redevient découvrable aussitôt : tout est recalculé à chaque lecture.
- *   - Une sortie à la fois par Digling, aventure ou expédition ; tout est figé au départ, horloge du serveur, hors ligne compris.
- *   - DRAPEAU `adventures` (#131, #139) : TEST gratuit isolé pour tous les inscrits. Le joueur envoie la COPIE de ses Diglings, ou un Digling
- *     prêté. Énergie, lieux et butin d'essai n'existent que dans les tables adventure_* : aucune autre table n'est écrite, le vrai Digling n'est
- *     ni fatigué ni immobilisé. L'ouverture réelle est verrouillée dans previews.js.
+ *   - NIVIKO peut partir à l'aventure (décision du 28/12/2026) ; ses expéditions ordinaires relèvent de #229.
+ *   - ESSAI du 26/12 : ses lignes (`adventure_places` de portée « sandbox », `adventure_runs`, `adventure_diglings`) restent en base, jamais lues
+ *     ni converties. L'essai rapide isolé (#219) est `adventure_trial` (activityTrials.js).
  */
 const crypto    = require('crypto');
 const db        = require('./db');
 const previews  = require('./previews');
-const creatures = require('./creatures');
 const explore   = require('./creatureExplore');
-const forage    = require('./creatureForage');
-const { PLACES, CATALOG, UNKNOWN, LOAN, resource } = require('./adventureData');
+const { PLACES, UNKNOWN, byId } = require('./adventureData');
 
+const { ExploreError } = explore;
 const conn = () => db.getDb();
-const KEY = 'adventures', SCOPE = 'sandbox';
-const REQ_RE = /^[A-Za-z0-9_-]{8,64}$/;
-const MIN = 60_000, COPY = 'essai:', LOAN_ID = 'essai:pret';
-const NIVIKO = 'givrelutin';   // #168 : ses expéditions d'hiver seulement
+const KEY = 'adventures', MIN = 60_000;
 /**
- * Barème d'essai (réversible, panel). Expédition = recette #158/#170 : 30 min, ⚡30, 2 trouvailles, graine 5 %. Aventure : 2 h, ⚡60 sur 100,
- * soit 20 min de repos avant la suivante (+60/h). `extraMinutesPerPlace` : allongement par lieu déjà découvert (0 = durée fixe).
+ * Barème réel (réversible, panel) : 2 h (ticket), ⚡40 sur 100 : le même effort par heure de sortie que l'expédition de 30 min à ⚡10 (#205).
+ * `extraMinutesPerPlace` : allongement par lieu déjà découvert (0 = durée fixe).
  */
-const DEFAULTS = { adventureMinutes: 120, extraMinutesPerPlace: 0, adventureCost: 60, expeditionMinutes: 30, expeditionCost: 30, regenPerHour: 60, finds: 2, seedChancePct: 5 };
-const LIMITS = { adventureMinutes: [1, 10_080], extraMinutesPerPlace: [0, 1440], adventureCost: [0, 100], expeditionMinutes: [1, 10_080], expeditionCost: [0, 100], regenPerHour: [1, 10_000], finds: [1, 4], seedChancePct: [0, 100] };
+const DEFAULTS = { adventureMinutes: 120, extraMinutesPerPlace: 0, adventureCost: 40 };
+const LIMITS = { adventureMinutes: [1, 10_080], extraMinutesPerPlace: [0, 1440], adventureCost: [0, 100] };
 const _json = (s, d) => { try { return s ? JSON.parse(s) : d; } catch (_) { return d; } };
-const _place = id => PLACES.find(p => p.id === id) ?? null;
-
-let _now = () => Date.now();
-const _setNow = fn => { _now = fn || (() => Date.now()); };
-
-class AdventureError extends Error {
-  constructor(status, message, code, extra = null) { super(message); this.status = status; this.code = code; this.extra = extra; }
-}
 
 // ── Schéma (ajout seul, idempotent) ─────────────────────────────────────────────
 
+/** À appeler après creatureExplore.init() (colonne `kind`). */
 function init() {
   conn().exec(`
     CREATE TABLE IF NOT EXISTS adventure_settings (
@@ -52,26 +42,6 @@ function init() {
       updated_at TEXT    NOT NULL DEFAULT (datetime('now')),
       updated_by TEXT
     );
-    CREATE TABLE IF NOT EXISTS adventure_runs (
-      id           INTEGER PRIMARY KEY AUTOINCREMENT,
-      uuid         TEXT    NOT NULL UNIQUE,
-      scope        TEXT    NOT NULL CHECK (scope IN ('real', 'sandbox')),
-      user_id      INTEGER NOT NULL,
-      kind         TEXT    NOT NULL CHECK (kind IN ('adventure', 'expedition')),
-      digling_id   TEXT    NOT NULL,
-      place_id     TEXT    NOT NULL,
-      request_id   TEXT    NOT NULL,
-      status       TEXT    NOT NULL DEFAULT 'away' CHECK (status IN ('away', 'done')),
-      started_ms   INTEGER NOT NULL,
-      ends_ms      INTEGER NOT NULL,
-      stamina_cost INTEGER NOT NULL,
-      loot         TEXT    NOT NULL DEFAULT '{}',
-      params       TEXT    NOT NULL,
-      done_ms      INTEGER
-    );
-    CREATE UNIQUE INDEX IF NOT EXISTS idx_adventure_one ON adventure_runs (scope, user_id, digling_id) WHERE status = 'away';
-    CREATE UNIQUE INDEX IF NOT EXISTS idx_adventure_reserved ON adventure_runs (scope, user_id, place_id) WHERE status = 'away' AND kind = 'adventure';
-    CREATE UNIQUE INDEX IF NOT EXISTS idx_adventure_req ON adventure_runs (scope, user_id, request_id);
     CREATE TABLE IF NOT EXISTS adventure_places (
       scope         TEXT    NOT NULL CHECK (scope IN ('real', 'sandbox')),
       user_id       INTEGER NOT NULL,
@@ -81,52 +51,36 @@ function init() {
       seen_ms       INTEGER,
       PRIMARY KEY (scope, user_id, place_id)
     );
-    CREATE TABLE IF NOT EXISTS adventure_diglings (
-      user_id    INTEGER NOT NULL,
-      digling_id TEXT    NOT NULL,
-      stamina    INTEGER NOT NULL,
-      stamina_ms INTEGER NOT NULL,
-      PRIMARY KEY (user_id, digling_id)
-    );
   `);
-  previews.registerSandboxHook(KEY, { count: uid => _sandbox(uid, false), reset: uid => _sandbox(uid, true) });
+  // Aventure récupérée pendant un retour arrière du code (qui ignore `kind`) : la découverte n'est jamais perdue
+  conn().prepare(`INSERT OR IGNORE INTO adventure_places (scope, user_id, place_id, discovered_ms, run_uuid)
+    SELECT 'real', user_id, zone_id, claimed_ms, uuid FROM creature_explorations WHERE kind = 'adventure' AND status = 'claimed'`).run();
 }
 
 function _audit(action, details, actor) {
   conn().prepare('INSERT INTO creature_audit (action, details, actor) VALUES (?, ?, ?)').run(action, JSON.stringify(details), actor ?? null);
 }
-/** Essai d'un compte (0 = tous) : sorties, lieux et énergie d'essai comptés ou effacés. */
-function _sandbox(uid, reset) {
-  const all = uid === previews.SHARED, args = all ? [] : [uid];
-  let n = 0;
-  for (const t of ['adventure_runs', 'adventure_places', 'adventure_diglings']) {
-    const from = `FROM ${t} WHERE ${t === 'adventure_diglings' ? '1 = 1' : `scope = '${SCOPE}'`}${all ? '' : ' AND user_id = ?'}`;
-    n += reset ? conn().prepare(`DELETE ${from}`).run(...args).changes : conn().prepare(`SELECT COUNT(*) n ${from}`).get(...args).n;
-  }
-  return n;
-}
 
 // ── Accès et réglages ────────────────────────────────────────────────────────────
 
-/** Essai isolé seulement : la voie réelle n'existe pas encore (publicLocked). */
-function allowed(userId) { const a = previews.access(KEY, userId); return a.allowed && a.sandbox; }
-function _must(userId) { if (!allowed(userId)) throw new AdventureError(404, 'Fonctionnalité indisponible.', 'preview_off'); }
+/** Toujours réel (privé/pilote : comptes listés) : l'essai isolé a son propre drapeau. */
+function allowed(userId) { const a = previews.access(KEY, userId); return a.allowed && a.reason !== 'test'; }
+function _must(userId) { if (!allowed(userId)) throw new ExploreError(404, 'Fonctionnalité indisponible.', 'preview_off'); }
 
 function settings() {
   const r = conn().prepare('SELECT * FROM adventure_settings WHERE id = 1').get(), d = _json(r?.data, {});
   return { ...DEFAULTS, ...Object.fromEntries(Object.keys(DEFAULTS).filter(k => Number.isSafeInteger(d[k])).map(k => [k, d[k]])),
-    closed: (Array.isArray(d.closed) ? d.closed : []).filter(_place), version: r?.version ?? 0, updatedAt: r?.updated_at ?? null, updatedBy: r?.updated_by ?? null };
+    closed: (Array.isArray(d.closed) ? d.closed : []).filter(byId), version: r?.version ?? 0, updatedAt: r?.updated_at ?? null, updatedBy: r?.updated_by ?? null };
 }
 /** `closed` : lieux fermés (ni découverte, ni expédition) ; les découvertes déjà faites sont conservées. */
 function updateSettings(input = {}, { actor = 'admin' } = {}) {
   const was = settings(), pick = s => ({ ...Object.fromEntries(Object.keys(DEFAULTS).map(k => [k, s[k]])), closed: [...s.closed].sort() }), next = pick(was);
   for (const [k, [lo, hi]] of Object.entries(LIMITS)) if (input[k] !== undefined) {
-    if (!Number.isSafeInteger(input[k]) || input[k] < lo || input[k] > hi) throw new AdventureError(400, `${k} : entier entre ${lo} et ${hi}.`, 'bad_setting');
+    if (!Number.isSafeInteger(input[k]) || input[k] < lo || input[k] > hi) throw new ExploreError(400, `${k} : entier entre ${lo} et ${hi}.`, 'bad_setting');
     next[k] = input[k];
   }
   if (input.closed !== undefined) {
-    if (!Array.isArray(input.closed) || !input.closed.every(id => _place(id))) throw new AdventureError(400, 'Lieux fermés : liste de lieux connus.', 'bad_place');
-    if (PLACES.filter(p => p.start).every(p => input.closed.includes(p.id))) throw new AdventureError(400, 'Garde au moins un lieu de départ ouvert.', 'no_start_place');
+    if (!Array.isArray(input.closed) || !input.closed.every(byId)) throw new ExploreError(400, 'Lieux fermés : liste de lieux à découvrir connus.', 'bad_place');
     next.closed = [...new Set(input.closed)].sort();
   }
   if (JSON.stringify(pick(was)) === JSON.stringify(next)) return { changed: false };
@@ -140,195 +94,117 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
 
 // ── Lieux ────────────────────────────────────────────────────────────────────────
 
-const _found = uid => new Map(conn().prepare('SELECT * FROM adventure_places WHERE scope = ? AND user_id = ?').all(SCOPE, uid).map(r => [r.place_id, r]));
-const _away = uid => conn().prepare("SELECT * FROM adventure_runs WHERE scope = ? AND user_id = ? AND status = 'away' ORDER BY ends_ms, id").all(SCOPE, uid);
-
-/** Aventures rentrées : le lieu réservé devient connu, une seule fois, daté du retour. À appeler avant toute lecture ou action. */
-function _settle(uid, now) {
-  if (!conn().prepare("SELECT 1 FROM adventure_runs WHERE scope = ? AND user_id = ? AND status = 'away' AND kind = 'adventure' AND ends_ms <= ?").get(SCOPE, uid, now)) return;
-  db.runTransaction(() => {
-    for (const r of _away(uid)) {
-      if (r.kind !== 'adventure' || r.ends_ms > now) continue;
-      conn().prepare("UPDATE adventure_runs SET status = 'done', done_ms = ? WHERE id = ? AND status = 'away'").run(r.ends_ms, r.id);
-      conn().prepare('INSERT OR IGNORE INTO adventure_places (scope, user_id, place_id, discovered_ms, run_uuid) VALUES (?, ?, ?, ?, ?)').run(SCOPE, uid, r.place_id, r.ends_ms, r.uuid);
-    }
-  });
+const _found = uid => new Map(conn().prepare("SELECT * FROM adventure_places WHERE scope = 'real' AND user_id = ?").all(uid).map(r => [r.place_id, r]));
+/** Lieux découverts et ouverts d'un compte : ils s'ajoutent aux destinations de ses expéditions ordinaires. */
+function openPlaces(userId) {
+  if (!allowed(userId)) return [];
+  const found = _found(userId), { closed } = settings();
+  return PLACES.filter(p => found.has(p.id) && !closed.includes(p.id));
 }
 /** Où en est le compte : lieux connus, lieux qu'une aventure peut encore réserver, et raison d'un blocage. */
 function _state(uid, s) {
-  const found = _found(uid), away = _away(uid), reserved = new Set(away.filter(r => r.kind === 'adventure').map(r => r.place_id));
-  const known = PLACES.filter(p => p.start || found.has(p.id)), unknown = PLACES.filter(p => !p.start && !found.has(p.id) && !s.closed.includes(p.id));
-  const free = unknown.filter(p => !reserved.has(p.id));
-  return { found, away, known, free, total: known.length + unknown.length, blocked: free.length ? null : unknown.length ? 'all_reserved' : 'all_discovered' };
+  const found = _found(uid), reserved = new Set(conn().prepare("SELECT zone_id FROM creature_explorations WHERE user_id = ? AND kind = 'adventure' AND status = 'away'").all(uid).map(r => r.zone_id));
+  const start = explore.startZones(), known = [...start, ...PLACES.filter(p => found.has(p.id))];
+  const unknown = PLACES.filter(p => !found.has(p.id) && (!s.closed.includes(p.id) || reserved.has(p.id))), free = unknown.filter(p => !reserved.has(p.id));
+  return { found, start, known, free, total: known.length + unknown.length, blocked: free.length ? null : unknown.length ? 'all_reserved' : 'all_discovered' };
 }
-
-// ── Diglings d'essai ─────────────────────────────────────────────────────────────
-
-/** Copie de chaque Digling éclos du joueur ; un Digling prêté s'il n'en a aucun qui puisse partir (ou tant que le prêté est dehors). */
-function _diglings(uid, away) {
-  const own = conn().prepare("SELECT uuid, species_id FROM creatures WHERE scope = 'real' AND owner_id = ? AND retired_at IS NULL ORDER BY hatched_at, uuid").all(uid)
-    .map(r => ({ id: COPY + r.uuid, uuid: r.uuid, speciesId: r.species_id, winter: r.species_id === NIVIKO }));
-  const loan = own.every(d => d.winter) || away.some(r => r.digling_id === LOAN_ID);
-  return loan ? [{ id: LOAN_ID, uuid: null, speciesId: LOAN.speciesId, winter: false }, ...own] : own;
-}
-const _dietKey = d => forage.dietKey(creatures.speciesDiet(d.speciesId));
-function _stamina(uid, d, s, now) {
-  const max = d.uuid ? creatures.creature(d.uuid).staminaMax : LOAN.staminaMax, r = conn().prepare('SELECT stamina, stamina_ms FROM adventure_diglings WHERE user_id = ? AND digling_id = ?').get(uid, d.id);
-  return { max, ...explore.staminaAt({ stamina: r?.stamina ?? max, staminaMax: max, staminaMs: r?.stamina_ms ?? now }, s.regenPerHour, now) };
-}
-const _readyIn = (st, cost, s, now) => (st.value >= cost ? 0 : Math.max(0, Math.ceil((cost - st.value) * 60 * MIN / s.regenPerHour) - (now - st.anchorMs)));
+const _adventureMs = (s, foundCount) => (s.adventureMinutes + s.extraMinutesPerPlace * foundCount) * MIN;
+const _pub = p => ({ id: p.id, icon: p.icon, names: p.names, descriptions: p.descriptions, image: p.image, thumb: p.thumb });
 
 // ── Actions du joueur ────────────────────────────────────────────────────────────
 
-const _forageCfg = s => ({ finds: s.finds, seedChancePct: s.seedChancePct, rarityWeights: forage.DEFAULT_FORAGE.rarityWeights, catalog: CATALOG, tables: Object.fromEntries(PLACES.map(p => [p.id, p.table])) });
-const _nothing = (p, f) => !p.rewards.length && !f.items.length && !f.seeds.length;
-const _adventureMs = (s, foundCount) => (s.adventureMinutes + s.extraMinutesPerPlace * foundCount) * MIN;
-
-/** Départ. `kind` : adventure (destination choisie et réservée par le serveur) ou expedition (`placeId` connu). Même clé = même sortie. */
+/** Départ à l'aventure : destination choisie et réservée par le serveur, stamina débitée, dans une transaction. Même clé = même sortie. */
 function depart(userId, body = {}, { rand = n => crypto.randomInt(0, n) } = {}) {
   _must(userId);
-  const req = String(body.requestId ?? ''), kind = body.kind;
-  if (!REQ_RE.test(req)) throw new AdventureError(400, 'Clé de requête invalide.', 'bad_request_id');
-  if (kind !== 'adventure' && kind !== 'expedition') throw new AdventureError(400, 'Aventure ou expédition ?', 'bad_kind');
-  const now = _now(); _settle(userId, now);
-  return db.runTransaction(() => {
-    const dup = conn().prepare('SELECT uuid, kind, digling_id FROM adventure_runs WHERE scope = ? AND user_id = ? AND request_id = ?').get(SCOPE, userId, req);
-    if (dup) {
-      if (dup.kind !== kind || dup.digling_id !== body.diglingId) throw new AdventureError(409, 'Clé de requête déjà utilisée pour une autre sortie.', 'request_reused');
-      return { duplicate: true, run: dup.uuid };
-    }
-    const s = settings(), st = _state(userId, s), d = _diglings(userId, st.away).find(x => x.id === body.diglingId);
-    if (!d) throw new AdventureError(404, 'Digling introuvable.', 'not_found');
-    if (d.winter) throw new AdventureError(409, 'Niviko ne part qu\'en expédition d\'hiver.', 'winter_only');
-    if (st.away.some(r => r.digling_id === d.id)) throw new AdventureError(409, 'Ce Digling est déjà sorti.', 'already_away');
-    let place, loot = {}, durationMs, cost;
-    if (kind === 'adventure') {
-      if (st.blocked) throw new AdventureError(409, st.blocked === 'all_discovered' ? 'Tous les lieux sont découverts.' : 'Tes aventures en cours visent déjà les derniers lieux.', st.blocked);
-      place = st.free[rand(st.free.length)]; durationMs = _adventureMs(s, st.found.size); cost = s.adventureCost;
-    } else {
-      place = st.known.find(p => p.id === body.placeId);
-      if (!place) throw new AdventureError(404, 'Lieu inconnu.', 'unknown_place');
-      if (s.closed.includes(place.id)) throw new AdventureError(409, 'Ce lieu est fermé pour le moment.', 'place_closed');
-      const cfg = _forageCfg(s), diet = _dietKey(d);
-      if (_nothing(place, forage.preview(cfg, place.id, diet))) throw new AdventureError(409, 'Rien pour son régime dans ce lieu.', 'nothing_here');
-      loot = explore.rollLoot(place, rand);
-      for (const [item, q] of Object.entries(forage.roll(cfg, place.id, diet, rand))) loot[item] = (loot[item] ?? 0) + q;
-      durationMs = s.expeditionMinutes * MIN; cost = s.expeditionCost;
-    }
-    const sta = _stamina(userId, d, s, now);
-    if (sta.value < cost) throw new AdventureError(409, 'Ton Digling doit se reposer.', 'tired', { stamina: sta.value, need: cost, readyInMs: _readyIn(sta, cost, s, now) });
-    const uuid = crypto.randomUUID(), ends = now + durationMs;
-    conn().prepare('INSERT INTO adventure_runs (uuid, scope, user_id, kind, digling_id, place_id, request_id, started_ms, ends_ms, stamina_cost, loot, params) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .run(uuid, SCOPE, userId, kind, d.id, place.id, req, now, ends, cost, JSON.stringify(loot), JSON.stringify({ version: s.version, durationMs, cost }));
-    // L'énergie ne remonte qu'à partir du retour
-    conn().prepare('INSERT INTO adventure_diglings (user_id, digling_id, stamina, stamina_ms) VALUES (?, ?, ?, ?) ON CONFLICT(user_id, digling_id) DO UPDATE SET stamina = excluded.stamina, stamina_ms = excluded.stamina_ms')
-      .run(userId, d.id, sta.value - cost, ends);
-    return { duplicate: false, run: uuid };
+  return explore.creatureOp(userId, 'adventure', body, ({ row, nowMs }) => {
+    if (row.test) throw new ExploreError(409, 'Un Digling d\'essai ne part pas à l\'aventure.', 'test_creature');
+    const m = explore.modeOf(row);
+    if (!m.mode) throw new ExploreError(409, 'Les explorations sont en pause.', 'explore_closed');
+    explore.assertFree(row.uuid, nowMs);
+    const s = settings(), st = _state(userId, s);
+    if (st.blocked) throw new ExploreError(409, st.blocked === 'all_discovered' ? 'Tous les lieux sont découverts.' : 'Tes aventures en cours visent déjà les derniers lieux.', st.blocked);
+    const place = st.free[rand(st.free.length)], durationMs = _adventureMs(s, st.found.size), ends = nowMs + durationMs, uuid = crypto.randomUUID();
+    explore.spendForTrip(row, s.adventureCost, nowMs, ends);
+    const params = { mode: 'adventure', durationMinutes: durationMs / MIN, staminaCost: s.adventureCost, version: s.version };
+    conn().prepare(`INSERT INTO creature_explorations (uuid, user_id, creature_uuid, test, kind, zone_id, started_ms, ends_ms, stamina_cost, loot, params)
+      VALUES (?, ?, ?, 0, 'adventure', ?, ?, ?, ?, '{}', ?)`).run(uuid, userId, row.uuid, place.id, nowMs, ends, s.adventureCost, JSON.stringify(params));
+    return { payload: { exploration: uuid, durationMinutes: params.durationMinutes, staminaCost: s.adventureCost }, result: { exploration: uuid, endsAt: new Date(ends).toISOString() } };
   });
 }
-
-/** Récupère le butin d'essai d'une expédition rentrée, une seule fois ; rejouer renvoie le même butin. */
-function claim(userId, body = {}) {
-  _must(userId);
-  return db.runTransaction(() => {
-    const r = conn().prepare("SELECT * FROM adventure_runs WHERE uuid = ? AND scope = ? AND user_id = ? AND kind = 'expedition'").get(String(body.run ?? ''), SCOPE, userId), now = _now();
-    if (!r) throw new AdventureError(404, 'Expédition introuvable.', 'not_found');
-    if (r.status === 'away' && now < r.ends_ms) throw new AdventureError(409, 'Pas encore rentré.', 'not_back', { backInMs: r.ends_ms - now });
-    const first = conn().prepare("UPDATE adventure_runs SET status = 'done', done_ms = ? WHERE id = ? AND status = 'away'").run(now, r.id).changes === 1;
-    return { duplicate: !first, loot: _json(r.loot, {}), place: r.place_id };
-  });
+/** Aventure récupérée (creatureExplore.claim, dans sa transaction) : le lieu réservé devient connu, même si le drapeau a été coupé entre-temps. */
+function discover(userId, run, nowMs) {
+  conn().prepare("INSERT OR IGNORE INTO adventure_places (scope, user_id, place_id, discovered_ms, run_uuid) VALUES ('real', ?, ?, ?, ?)").run(userId, run.zone_id, nowMs, run.uuid);
+  const p = byId(run.zone_id);
+  return p ? _pub(p) : null;
 }
-
 /** Fenêtre de découverte lue (sur n'importe quel appareil). */
 function seen(userId, body = {}) {
   _must(userId);
-  return { seen: conn().prepare('UPDATE adventure_places SET seen_ms = ? WHERE scope = ? AND user_id = ? AND place_id = ? AND seen_ms IS NULL').run(_now(), SCOPE, userId, String(body.placeId ?? '')).changes === 1 };
+  return { seen: conn().prepare("UPDATE adventure_places SET seen_ms = ? WHERE scope = 'real' AND user_id = ? AND place_id = ? AND seen_ms IS NULL").run(Date.now(), userId, String(body.placeId ?? '')).changes === 1 };
 }
 
 // ── Vues ─────────────────────────────────────────────────────────────────────────
 
-const _pub = p => ({ id: p.id, icon: p.icon, names: p.names, descriptions: p.descriptions, image: p.image, thumb: p.thumb });
-/** Sortie en cours. Une aventure ne dit jamais où elle va. */
-function _runView(r, now) {
-  return { uuid: r.uuid, kind: r.kind, diglingId: r.digling_id, placeId: r.kind === 'expedition' ? r.place_id : null, durationMs: r.ends_ms - r.started_ms, leftMs: Math.max(0, r.ends_ms - now), back: now >= r.ends_ms };
-}
+const _own = uid => conn().prepare("SELECT uuid FROM creatures WHERE scope = 'real' AND owner_id = ? AND test = 0 AND retired_at IS NULL ORDER BY hatched_at, uuid").all(uid).map(r => r.uuid);
 
 /** Vue du joueur : seulement les lieux connus, leurs butins et le nombre total ; rien ne révèle un lieu mystère. */
 function playerView(userId) {
   _must(userId);
-  const now = _now(); _settle(userId, now);
-  const s = settings(), st = _state(userId, s), cfg = _forageCfg(s), diglings = _diglings(userId, st.away), items = {}, finds = {};
-  const note = id => { const r = resource(id); if (r) items[id] = { names: r.names, icon: r.icon, image: r.image, rarity: r.rarity, seed: r.food === 'seed' }; };
-  for (const key of new Set(diglings.map(_dietKey))) finds[key] = Object.fromEntries(st.known.map(p => {
-    const f = forage.preview(cfg, p.id, key), none = _nothing(p, f);
-    const list = [...p.rewards.map(r => ({ item: r.item, min: r.min, max: r.max })), ...f.items.map(x => ({ item: x.item, min: x.min, max: x.max })), ...f.seeds.map(x => ({ item: x.item, min: x.min, max: x.max, pct: x.pct }))];
-    list.forEach(x => note(x.item));
-    return [p.id, { none, list }];
-  }));
-  const bag = {};
-  for (const r of conn().prepare("SELECT loot FROM adventure_runs WHERE scope = ? AND user_id = ? AND kind = 'expedition' AND status = 'done'").all(SCOPE, userId)) for (const [k, q] of Object.entries(_json(r.loot, {}))) { bag[k] = (bag[k] ?? 0) + q; note(k); }
-  return { test: true, mode: 'test', nowMs: now, unknown: UNKNOWN,
-    rules: { adventureMs: _adventureMs(s, st.found.size), adventureCost: s.adventureCost, expeditionMs: s.expeditionMinutes * MIN, expeditionCost: s.expeditionCost, regenPerHour: s.regenPerHour, finds: s.finds },
-    known: st.known.length, total: st.total, blocked: st.blocked,
-    places: st.known.map(p => ({ ..._pub(p), closed: s.closed.includes(p.id), start: !!p.start, discoveredMs: st.found.get(p.id)?.discovered_ms ?? null, isNew: !!st.found.get(p.id) && st.found.get(p.id).seen_ms == null })),
-    finds, items, bag, runs: st.away.map(r => _runView(r, now)),
-    diglings: diglings.map(d => {
-      const c = d.uuid ? creatures.creature(d.uuid) : null, sp = creatures.speciesView(d.speciesId, !c || c.test), sta = _stamina(userId, d, s, now);
-      return { id: d.id, uuid: d.uuid, loan: !d.uuid, winter: d.winter, names: c?.nickname ? { fr: c.nickname } : sp.names, image: sp.image, icon: sp.icon, color: sp.color, facing: sp.facing ?? 'left', variant: c?.variant ?? 'normal', resonance: c?.resonance ?? 'normal',
-        diet: _dietKey(d), stamina: sta.value, staminaMax: sta.max, adventureInMs: _readyIn(sta, s.adventureCost, s, now), expeditionInMs: _readyIn(sta, s.expeditionCost, s, now) };
-    }) };
+  const creatures = require('./creatures'), training = require('./training');
+  const now = Date.now(), s = settings(), st = _state(userId, s), x = explore.settings(), finds = {};
+  const diglings = _own(userId).map(uuid => {
+    const c = creatures.creature(uuid), sp = creatures.speciesView(c.speciesId, false), view = explore.creatureState({ uuid }, userId, { nowMs: now, s: x });
+    const rest = explore.restOf(uuid, s.adventureCost, now), camp = training.busyMs(uuid, now), diet = sp.diet ? `${sp.diet.id}/${sp.diet.detail ?? ''}` : '';
+    if (view?.mode === 'normal') finds[diet] ??= Object.fromEntries(view.zones.map(z => [z.id, { rewards: z.rewards, build: z.build ?? null, forage: z.forage ?? null }]));   // mêmes chances pour un même régime
+    return { id: uuid, names: c.nickname ? { fr: c.nickname } : sp.names, image: sp.image, icon: sp.icon, facing: sp.facing ?? 'left', variant: c.variant ?? 'normal', resonance: c.resonance ?? 'normal', diet, dietNames: sp.diet?.names ?? null,
+      ordinary: view?.mode === 'normal', stamina: rest.stamina, staminaMax: rest.staminaMax, adventureInMs: rest.state === 'tired' ? rest.readyInMs : 0,
+      expeditionInMs: view?.mode === 'normal' && !view.current ? view.staminaReadyInMs : 0, campMs: camp, inCave: explore.inCave(uuid),
+      run: view?.current ? { uuid: view.current.uuid, kind: view.current.kind ?? 'expedition', placeId: view.current.zoneId, durationMs: view.current.durationMs, leftMs: view.current.leftMs } : null };
+  });
+  return { mode: previews.playerMode(KEY, userId), nowMs: now, unknown: UNKNOWN,
+    rules: { adventureMs: _adventureMs(s, st.found.size), adventureCost: s.adventureCost, expeditionMs: x.normal.durationMinutes * MIN, expeditionCost: x.normal.staminaCost, regenPerHour: x.normal.staminaRegenPerHour },
+    known: st.known.length, total: st.total, blocked: st.blocked, finds, diglings, quickTrial: _quickTrial(userId),
+    places: st.known.map(p => { const f = st.found.get(p.id); return { ..._pub(p), closed: s.closed.includes(p.id), discoveredMs: f?.discovered_ms ?? null, isNew: !!f && f.seen_ms == null }; }) };
 }
+const _quickTrial = uid => { try { return !!require('./activityTrials').summary(uid)?.includes('adventure'); } catch (_) { return false; } };
 /** Résumé pour l'entrée des pages Diglings et Maison ; null = fermé pour ce compte. */
 function summary(userId) {
   if (!allowed(userId)) return null;
-  const now = _now(); _settle(userId, now);
-  const st = _state(userId, settings()), out = st.away.filter(r => r.ends_ms > now);
-  return { test: true, image: UNKNOWN.thumb, known: st.known.length, total: st.total, blocked: st.blocked, found: [...st.found.values()].filter(r => r.seen_ms == null).length,
-    back: st.away.length - out.length, away: out.length, nextMs: out.length ? out[0].ends_ms - now : null };
+  const now = Date.now(), s = settings(), st = _state(userId, s);
+  const runs = conn().prepare("SELECT ends_ms FROM creature_explorations WHERE user_id = ? AND kind = 'adventure' AND status = 'away' ORDER BY ends_ms").all(userId), out = runs.filter(r => r.ends_ms > now);
+  return { image: UNKNOWN.thumb, known: st.known.length, total: st.total, blocked: st.blocked, adventureMs: _adventureMs(s, st.found.size), adventureCost: s.adventureCost,
+    found: [...st.found.values()].filter(r => r.seen_ms == null && byId(r.place_id)).length, back: runs.length - out.length, away: out.length, nextMs: out.length ? out[0].ends_ms - now : null };
 }
 
 // ── Administration ───────────────────────────────────────────────────────────────
 
-/** Essai : fait rentrer tout de suite les sorties d'un compte, sans toucher à l'horloge. */
-function finish(userId, { actor = 'admin' } = {}) {
-  const uid = Number(userId);
-  if (!allowed(uid) || !db.getUserById(uid)) throw new AdventureError(409, 'Ce compte n\'est pas en essai des aventures.', 'not_sandbox');
-  return db.runTransaction(() => {
-    const now = _now();
-    conn().prepare("UPDATE adventure_diglings SET stamina_ms = ? WHERE user_id = ? AND stamina_ms > ?").run(now, uid, now);
-    const n = conn().prepare("UPDATE adventure_runs SET ends_ms = ? WHERE scope = ? AND user_id = ? AND status = 'away' AND ends_ms > ?").run(now, SCOPE, uid, now).changes;
-    _audit('adventure_finish', { userId: uid, runs: n }, actor);
-    return { finished: n };
-  });
-}
 function adminView() {
-  const s = settings(), now = _now(), name = id => db.getUserById(id)?.username ?? `#${id}`, r = id => { const x = resource(id); return x?.names.fr ?? id; };
-  const found = Object.fromEntries(conn().prepare('SELECT place_id, COUNT(*) n FROM adventure_places WHERE scope = ? GROUP BY place_id').all(SCOPE).map(x => [x.place_id, x.n]));
-  const users = conn().prepare('SELECT user_id FROM adventure_runs WHERE scope = ? GROUP BY user_id ORDER BY MAX(id) DESC LIMIT 30').all(SCOPE).map(x => x.user_id);
+  const s = settings(), now = Date.now(), name = id => db.getUserById(id)?.username ?? `#${id}`, res = require('./monuments').resources(), r = id => res.get(id)?.names?.fr ?? id;
+  const found = Object.fromEntries(conn().prepare("SELECT place_id, COUNT(*) n FROM adventure_places WHERE scope = 'real' GROUP BY place_id").all().map(x => [x.place_id, x.n]));
+  const x = explore.settings(), loot = p => [...(x.forage.public.tables[p.id] ?? []), ...(x.harvest.build.tables[p.id] ?? [])].map(e => `${r(e.item)} ${e.min}–${e.max}`).join(', ');
   return { feature: previews.settings(KEY).mode, settings: s, defaults: DEFAULTS, limits: LIMITS,
-    places: PLACES.map(p => ({ id: p.id, name: p.names.fr, icon: p.icon, start: !!p.start, closed: s.closed.includes(p.id), found: found[p.id] ?? 0, loot: [...p.rewards, ...p.table].map(e => `${r(e.item)} ${e.min}–${e.max}`).join(', ') })),
-    accounts: users.map(id => { const st = _state(id, s); return { id, username: name(id), known: st.known.length, total: st.total, away: st.away.filter(x => x.ends_ms > now).length }; }),
-    recent: conn().prepare('SELECT * FROM adventure_runs WHERE scope = ? ORDER BY id DESC LIMIT 30').all(SCOPE).map(x => ({ username: name(x.user_id), kind: x.kind, place: _place(x.place_id)?.names.fr ?? x.place_id,
-      status: x.status === 'done' ? 'done' : now >= x.ends_ms ? 'back' : 'away', startedAt: new Date(x.started_ms).toISOString(), endsAt: new Date(x.ends_ms).toISOString() })) };
+    places: PLACES.map(p => ({ id: p.id, name: p.names.fr, icon: p.icon, closed: s.closed.includes(p.id), found: found[p.id] ?? 0, loot: loot(p) })),
+    recent: conn().prepare("SELECT * FROM creature_explorations WHERE kind = 'adventure' ORDER BY id DESC LIMIT 30").all().map(e => ({ username: name(e.user_id), place: byId(e.zone_id)?.names.fr ?? e.zone_id,
+      status: e.status === 'away' && now >= e.ends_ms ? 'back' : e.status, startedAt: new Date(e.started_ms).toISOString(), endsAt: new Date(e.ends_ms).toISOString() })) };
 }
 
-// ── Ouverture de l'essai (une fois) ──────────────────────────────────────────────
+// ── Ouverture réelle (une fois) ──────────────────────────────────────────────────
 
 /**
- * GO du propriétaire du 25/12/2026 (#188 : développement et recette) et règle du 26/12/2026 (#139 : pas de recette de jeu réservée à un compte ; un
- * essai isolé s'ouvre à tous les inscrits). Appliquée une fois, seulement si le drapeau n'a jamais été touché : un OFF du panel est respecté.
+ * GO du propriétaire du 27/12/2026 (#188, option A/A) : aventures réelles pour tous, graines en cultures, autres ressources en alchimie, rien repris
+ * de l'essai. Appliquée une fois ; un OFF fait au panel est respecté.
  */
-const TRIAL_OPENING = { id: 'issue188-adventures-free-test-2026-12-26',
-  note: 'Ticket #188 du propriétaire (25/12/2026) et règle #139 du 26/12/2026 : aventures de découverte ouvertes à tous les inscrits en TEST gratuit isolé ; aucune ouverture réelle ni récompense économique' };
-function applyTrialOpening(d = TRIAL_OPENING) {
+const REAL_OPENING = { id: 'issue188-adventures-real-2026-12-28',
+  note: 'GO du propriétaire du 27/12/2026 (#188, option A/A) : aventures réelles pour tous les inscrits avec leurs vrais Diglings, lieux découverts permanents, graines en cultures et ressources en alchimie ; rien repris de l\'essai' };
+function applyRealOpening(d = REAL_OPENING) {
   const c = conn();
   try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return null; }
   try {
     const done = db.runTransaction(() => {
       if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
-      const actor = `décision ${d.id}`, s = previews.settings(KEY), open = s.mode === 'off' && s.updatedAt == null;
-      if (open) previews.updateSettings(KEY, { mode: 'test', note: d.note }, { actor });
-      const out = { [KEY]: open ? 'test' : `inchangé (${s.mode})` };
+      const actor = `décision ${d.id}`, s = previews.settings(KEY), open = ['private', 'pilot', 'test'].includes(s.mode) || (s.mode === 'off' && s.updatedAt == null);
+      if (open) previews.updateSettings(KEY, { mode: 'public', go: 'GO', note: d.note }, { actor });
+      const out = { [KEY]: open ? 'public' : `inchangé (${s.mode})` };
       _audit('owner_decision', { id: d.id, old: s.mode, done: out }, actor);
       c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)').run(d.id, 'previews_adventures', JSON.stringify({ [KEY]: s.mode }), JSON.stringify(out), open ? 'applied' : 'skipped');
       return out;
@@ -341,4 +217,4 @@ function applyTrialOpening(d = TRIAL_OPENING) {
   }
 }
 
-module.exports = { KEY, DEFAULTS, LIMITS, TRIAL_OPENING, AdventureError, init, allowed, settings, updateSettings, depart, claim, seen, playerView, summary, finish, adminView, applyTrialOpening, _setNow };
+module.exports = { KEY, DEFAULTS, LIMITS, REAL_OPENING, init, allowed, settings, updateSettings, openPlaces, depart, discover, seen, playerView, summary, adminView, applyRealOpening };
