@@ -168,6 +168,8 @@ test('préparation éditoriale : objectif, « Contenu à compléter », alertes 
 });
 
 test('Noël 2026 : 26 propositions importées une seule fois, 5 objets planifiés intacts, objectif 31, transition de décembre', () => {
+  // Événements fictifs des essais précédents (« maintenant + 3 jours ») retirés : lancés fin décembre, ils débordaient sur janvier 2027 (CI rouge dès le 29/12/2026)
+  for (const id of ['prop_actif', 'prop_pub']) for (const [t, k] of [['monthly_event_items', 'event_id'], ['monthly_events', 'id']]) db.getDb().prepare(`DELETE FROM ${t} WHERE ${k} = ?`).run(id);
   ev.importPrepared(EVENTS);
   ev.applyOwnerDecisions(ev.OWNER_DECISIONS, B('2026-11-08T16:00'));
   // Base neuve : novembre (révision différente de la décision) planifié ici comme en production
