@@ -95,20 +95,19 @@ test('lancement : TOUS les ingrédients débités une fois, durée × quantité,
   assert.strictEqual(real(lody), before);
 });
 
-test('récupération : pas avant l\'échéance, puis une seule fois, même longtemps après', () => {
-  const id = view(lody).job.id;
-  clock += 59 * SEC;
+test('récupération : pas avant le premier lingot, puis une seule fois, même longtemps après', () => {
+  clock += 14 * SEC;
   refused(lody, () => collect(lody), 'smelt_wait');
   clock += 30 * DAY;   // jeu fermé, changement de saison : le lot attend
   refused(lody, () => collect(lody, {}, { mayWrite: () => false }), 'not_controller');
   const requestId = rid();
-  assert.deepStrictEqual(collect(lody, { smeltId: id, requestId }).result, { smeltId: id, item: 'lingot_fer', qty: 4 });
-  assert.strictEqual(collect(lody, { smeltId: id, requestId }).duplicate, true);
-  refused(lody, () => collect(lody, { smeltId: id }), 'smelt_empty');
+  assert.deepStrictEqual(collect(lody, { requestId }).result, { item: 'lingot_fer', qty: 4 });
+  assert.strictEqual(collect(lody, { requestId }).duplicate, true);
+  refused(lody, () => collect(lody), 'smelt_empty');
   assert.strictEqual(view(lody).stock.lingot_fer, 4);
   assert.strictEqual(view(lody).job, null);
-  start(lody, 1); clock += DAY;
-  refused(lody, () => collect(lody, { smeltId: id }), 'smelt_empty');   // écran périmé : jamais le lot suivant
+  const rev = village.playerView(lody).rev; start(lody, 1); clock += DAY;
+  refused(lody, () => collect(lody, { expectRev: rev }), 'stale');   // écran périmé
   collect(lody);
 });
 
@@ -131,7 +130,7 @@ test('réglages : versionnés, validés, sans effet sur le lot en cours ; pause 
   assert.strictEqual(smelting.updateSettings({ recipes: { lingot_fer: { minutes: 30, materials: { minerai_fer: 5 }, enabled: false } } }).changed, true);
   assert.strictEqual(view(lody).version, v + 1);
   assert.deepStrictEqual(view(lody).job, job);
-  clock += 30 * SEC;
+  clock += 30 * SEC;   // durée de base figée au lancement : 2 × 15 s
   collect(lody);
   refused(lody, () => start(lody, 1), 'recipe_off');
   for (const bad of [{ maxQty: 0 }, { speed: null }, { recipes: { lingot_fer: { minutes: 0 } } }, { recipes: { lingot_fer: { materials: { minerai_fer: 0 } } } }, { recipes: { lingot_fer: { enabled: 1 } } }]) err(() => smelting.updateSettings(bad), 'bad_setting');
@@ -165,11 +164,13 @@ test('public : GO obligatoire, inventaire réel, lingot connu mais jamais minabl
   const r = start(other, 10);
   assert.strictEqual(r.result.readyMs, clock + 150 * MIN, 'aucune accélération en réel');
   assert.deepStrictEqual(inv(other), { charbon: 10, minerai_fer: 20 });
-  clock += 150 * MIN; collect(other);
+  clock += 150 * MIN;   // stock de 5 plein à 75 min : les 5 suivants attendent la récupération, sans temps accumulé
+  assert.deepStrictEqual([view(other).out.total, view(other).job.made, view(other).job.paused], [5, 5, true]);
+  collect(other); clock += 75 * MIN; collect(other);
   assert.deepStrictEqual(inv(other), { charbon: 10, lingot_fer: 10, minerai_fer: 20 });
   assert.strictEqual(db.getUserSave(other).data, saved, 'aucune monnaie touchée');
   assert.deepStrictEqual(c().prepare("SELECT kind, item, delta FROM inventory_ledger WHERE user_id = ? AND kind LIKE 'smelt%' ORDER BY id").all(other).map(x => Object.values(x).join(' ')),
-    ['smelt minerai_fer -30', 'smelt charbon -10', 'smelted lingot_fer 10']);
+    ['smelt minerai_fer -30', 'smelt charbon -10', 'smelted lingot_fer 5', 'smelted lingot_fer 5']);
   assert.strictEqual(monuments.resources().get('lingot_fer').source, 'smelting');
   assert.ok(!monuments.materials().has('lingot_fer'), 'hors minage, runes, bombes, vente et boutique');
   assert.strictEqual(monuments.playerView(other).stock.find(s => s.item === 'lingot_fer').names.fr, 'Lingot de fer');

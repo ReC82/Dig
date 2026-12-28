@@ -1,11 +1,11 @@
 /**
- * smelting-admin.js — Carte « 🔥 Fonte de la Forge » de 🏡 Mon village → Niveaux & forge (#181) : ingrédients, durée, taille des
+ * smelting-admin.js — Carte « 🔥 Fonte (Fonderie, ou Forge) » de 🏡 Mon village → Niveaux & forge (#181, #203) : ingrédients, durée, taille des
  * lots, accélération et kit de recette. Utilise api(), adMessage(), mbCell().
  */
 'use strict';
 
 const _smtZone = typeof admZone === 'function' ? admZone(document.getElementById('smt-card')) : null;   // saisie protégée (#61)
-const _SMT_STATES = { melting: 'en cours', ready: 'prêt', collected: 'récupéré' };
+const _SMT_STATES = { melting: 'en cours', ready: 'à récupérer', collected: 'récupéré' };
 
 async function smeltingAdminLoad() {
   if (!document.getElementById('smt-rows')) return;
@@ -17,7 +17,7 @@ async function smeltingAdminLoad() {
 function renderSmeltingAdmin(d, form = true) {
   const name = id => d.materials[id] ?? id;
   const list = o => Object.entries(o).filter(([, n]) => n > 0).map(([k, n]) => `${name(k)} ×${n}`).join(', ');
-  const real = d.stats.map(s => `${name(s.output)} : ${s.collected} récupérés sur ${s.launched} lancés, ${s.players} joueur(s)`).join(' ; ');
+  const real = d.stats.map(s => `${name(s.output)} : ${s.produced} sortis sur ${s.launched} lancés, ${s.players} joueur(s)`).join(' ; ') + (d.waiting ? ` ; ${d.waiting} en stock de sortie` : '');
   document.getElementById('smt-status').textContent = `Drapeau « smelting » : ${String(d.feature).toUpperCase()}${d.feature === 'public' ? ' — inventaire réel' : ' — minerais et lingots de test seulement'}.${real ? ` Réel : ${real}.` : ''}`;
   if (form) {
     document.getElementById('smt-max').value = String(d.settings.maxQty);
@@ -66,7 +66,7 @@ function renderSmeltingAdmin(d, form = true) {
   rec.textContent = '';
   for (const j of d.recent) {
     const tr = document.createElement('tr');
-    for (const v of [j.startedAt.slice(0, 16).replace('T', ' '), j.scope === 'real' ? 'réel' : 'test', j.username, `${name(j.output)} ×${j.qty}`, list(j.cost), `v${j.version}`, _SMT_STATES[j.state] ?? j.state]) mbCell(tr, v);
+    for (const v of [j.startedAt.slice(0, 16).replace('T', ' '), j.scope === 'real' ? 'réel' : 'test', j.username, `${name(j.output)} ${j.made}/${j.qty}`, list(j.cost), `v${j.version}`, _SMT_STATES[j.state] ?? j.state]) mbCell(tr, v);
     rec.appendChild(tr);
   }
 }

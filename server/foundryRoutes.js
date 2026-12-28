@@ -4,7 +4,7 @@
  *   GET  /api/foundry
  *   POST /api/foundry/place   { x, y, requestId }                     pose ou déplacement sur la copie du terrain
  *   POST /api/foundry/start   { recipe, qty, version, requestId }     fonte de minerais d'essai
- *   POST /api/foundry/collect { smeltId, requestId }
+ *   POST /api/foundry/collect { requestId }                           stock prêt → inventaire d'essai
  *   POST /api/foundry/reset   { requestId }                           recommencer l'essai
  * Aucun outil admin propre : mode et bac à sable dans 🧪 Avant-premières, recette dans les réglages de la fonte.
  */

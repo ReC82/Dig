@@ -79,7 +79,7 @@ function period(nowMs = Date.now()) {
 const ACTIVITY = {
   expeditions: ["SELECT COUNT(*) n FROM creature_explorations WHERE user_id = ? AND test = 0 AND status = 'claimed'"],
   harvests: ["SELECT COUNT(*) n FROM village_crops WHERE user_id = ? AND scope = 'real' AND ended = 'harvest'"],
-  crafts: ["SELECT COUNT(*) n FROM village_smelts WHERE user_id = ? AND scope = 'real' AND collected_ms IS NOT NULL",
+  crafts: ["SELECT COUNT(*) n FROM village_smelts WHERE user_id = ? AND scope = 'real' AND claimed_ms IS NOT NULL",
     "SELECT COUNT(*) n FROM chest_key_crafts WHERE user_id = ? AND scope = 'real' AND collected_ms IS NOT NULL",
     'SELECT COUNT(*) n FROM leather_crafts WHERE user_id = ? AND collected_ms IS NOT NULL',
     "SELECT COUNT(*) n FROM alchemy_ledger WHERE user_id = ? AND scope = 'real' AND kind = 'craft'"],
@@ -109,7 +109,7 @@ function _facilities(userId) {
       return crops.SEEDS.reduce((s, id) => s + (stock[id] ?? 0), 0) + _count("SELECT COUNT(*) n FROM village_crops WHERE user_id = ? AND scope = 'real' AND ended_ms IS NULL", userId);
     }, 0),
     crafts: _try(() => require('./smelting').isPublic()
-      && !!conn().prepare("SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'forge' AND state IS NULL LIMIT 1").get(userId)),
+      && !!conn().prepare("SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type IN ('forge', 'fonderie') AND state IS NULL LIMIT 1").get(userId)),
   };
 }
 

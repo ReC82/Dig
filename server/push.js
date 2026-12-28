@@ -311,7 +311,8 @@ function _timers(uid, want) {
     for (const p of all("SELECT px, py, ends_ms e FROM village_parcel_works WHERE scope = 'real' AND user_id = ?", uid)) out.push({ subject: `p:${p.px}:${p.py}`, cat: 'works', due: p.e });
   }
   if (want.has('craft')) {
-    for (const x of all("SELECT id, ready_ms e FROM village_smelts WHERE scope = 'real' AND user_id = ? AND collected_ms IS NULL", uid)) out.push({ subject: `s:${x.id}`, cat: 'craft', due: x.e });
+    // Fonte (#203) : une seule annonce, quand la file s'arrête (lot fini ou stock plein), jamais à chaque lingot
+    for (const x of all("SELECT id, COALESCE(stop_ms, ready_ms) e FROM village_smelts WHERE scope = 'real' AND user_id = ? AND claimed_ms IS NULL", uid)) out.push({ subject: `s:${x.id}`, cat: 'craft', due: x.e });
     for (const x of all("SELECT id, ready_ms e FROM chest_key_crafts WHERE scope = 'real' AND user_id = ? AND collected_ms IS NULL", uid)) out.push({ subject: `k:${x.id}`, cat: 'craft', due: x.e });
     for (const x of all('SELECT id, ready_ms e FROM leather_crafts WHERE user_id = ? AND collected_ms IS NULL', uid)) out.push({ subject: `l:${x.id}`, cat: 'craft', due: x.e });
   }
@@ -420,7 +421,7 @@ function _fact(uid, e, ref, now, cache) {
     const got = !w && recent && one("SELECT 1 FROM village_parcels WHERE scope = 'real' AND user_id = ? AND px = ? AND py = ?", uid, Number(a), Number(b));
     return (w && w.e <= now) || got ? { kind: 'parcel' } : null;
   }
-  if (k === 's') return one('SELECT 1 FROM village_smelts WHERE id = ? AND user_id = ? AND collected_ms IS NULL AND ready_ms <= ?', Number(a), uid, now) ? { kind: 'smelt' } : null;
+  if (k === 's') return one('SELECT 1 FROM village_smelts WHERE id = ? AND user_id = ? AND claimed_ms IS NULL AND COALESCE(stop_ms, ready_ms) <= ?', Number(a), uid, now) ? { kind: 'smelt' } : null;
   if (k === 'k') return one('SELECT 1 FROM chest_key_crafts WHERE id = ? AND user_id = ? AND collected_ms IS NULL AND ready_ms <= ?', Number(a), uid, now) ? { kind: 'key' } : null;
   if (k === 'l') return one('SELECT 1 FROM leather_crafts WHERE id = ? AND user_id = ? AND collected_ms IS NULL AND ready_ms <= ?', Number(a), uid, now) ? { kind: 'leather' } : null;
   if (k === 'e') return one("SELECT 1 FROM training_sessions WHERE id = ? AND user_id = ? AND status = 'active' AND ready_ms <= ?", Number(a), uid, now) ? { kind: 'training' } : null;

@@ -59,12 +59,16 @@ const FEATURES = [
   { key: 'training_camp', since: '2026-12-28', minBlocks: 300, label: 'Village › Camp d\'entraînement',
     gate: uid => { try { return require('./training').isPublic() && _villageReal(uid) && _building('camp_entrainement', uid); } catch (_) { return false; } },
     evidence: "SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'camp_entrainement' AND state IS NULL LIMIT 1" },
+  // #203 (28/12) : Fonderie (offerte à qui a une Forge)
+  { key: 'foundry', since: '2026-12-28', minBlocks: 300, label: 'Village › Fonderie',
+    gate: uid => { try { return require('./foundryBuilding').isPublic() && _villageReal(uid) && _building('fonderie', uid); } catch (_) { return false; } },
+    evidence: "SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'fonderie' AND state IS NULL LIMIT 1" },
   // #181/#182 (26/12) : atelier d'artisanat (clés de coffre) et onglet Fonte de la Forge, seulement si leurs drapeaux sont PUBLICS
   { key: 'craft_workshop', since: '2026-12-26', minBlocks: 300, label: 'Village › Atelier d\'artisanat',
     gate: uid => { try { return require('./chestKeys').isPublic() && _villageReal(uid) && _building('artisanat', uid); } catch (_) { return false; } },
     evidence: "SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'artisanat' AND state IS NULL LIMIT 1" },
-  { key: 'smelting', since: '2026-12-26', minBlocks: 300, label: 'Village › Forge › Fonte',
-    gate: uid => { try { return require('./smelting').isPublic() && _villageReal(uid) && _hasForge(uid); } catch (_) { return false; } },
+  { key: 'smelting', since: '2026-12-26', minBlocks: 300, label: 'Village › Fonte',
+    gate: uid => { try { return require('./smelting').isPublic() && _villageReal(uid) && _hasSmelter(uid); } catch (_) { return false; } },
     evidence: "SELECT 1 FROM village_smelts WHERE scope = 'real' AND user_id = ? LIMIT 1" },
   // #171/#172 (26/12) : cultures (bouton de la carte, une fois la maison posée) et puits, seulement si le drapeau est PUBLIC
   { key: 'crops', since: '2026-12-26', minBlocks: 200, label: 'Village › Cultures',
@@ -121,8 +125,8 @@ function _building(type, uid) {
       WHERE b.scope = 'real' AND b.user_id = ? AND c.kind = 'house' LIMIT 1`).get(uid);
   } catch (_) { return false; }
 }
-/** Forge déjà construite : son onglet Fonte existe (sinon pas de point fantôme). */
-const _hasForge = uid => !!conn().prepare("SELECT 1 FROM village_buildings b JOIN village_catalog c ON c.id = b.type WHERE b.scope = 'real' AND b.user_id = ? AND c.kind = 'forge' LIMIT 1").get(uid);
+/** Forge ou Fonderie déjà construite : l'écran Fonte existe (sinon pas de point fantôme). */
+const _hasSmelter = uid => !!conn().prepare("SELECT 1 FROM village_buildings b JOIN village_catalog c ON c.id = b.type WHERE b.scope = 'real' AND b.user_id = ? AND c.kind IN ('forge', 'foundry') LIMIT 1").get(uid);
 function _monAccess(uid) {
   try { return require('./monuments').accessInfo(uid); } catch (_) { return null; }
 }

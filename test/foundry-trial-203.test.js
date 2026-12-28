@@ -71,7 +71,6 @@ test('ouverture : fermé, puis TEST pour tous une seule fois ; OFF du panel resp
   for (const guest of [0, null, undefined]) err(() => view(guest), 'preview_off');
   for (const u of [lody, other, novice, full]) assert.deepStrictEqual([view(u).mode, village.playerView(u).foundry.started], ['test', false]);
   assert.strictEqual(audit.inventory(c()).find(x => x.id === 'preview:foundry').status, 'EN LIGNE — TEST GRATUIT (tous)');
-  assert.ok(!village.playerView(lody).catalog.some(x => x.kind === 'foundry'), 'rien de constructible pour de vrai');
   err(() => village.build(lody, { type: 'foundry', x: 12, y: 16, requestId: rid() }), 'unavailable');
 });
 
@@ -114,12 +113,12 @@ test('vrai village changé depuis : place perdue, lot et minerais gardés', () =
 });
 
 test('un seul fourneau : lot lancé depuis la Forge, repris tel quel dans la Fonderie ; aucune production double', () => {
-  melt(lody, 4); const job = view(lody).job; clock += 20_000;
+  melt(lody, 4); const job = view(lody).job; clock += 10_000;
   go('place', lody, { x: 12, y: 16 }); assert.deepStrictEqual(view(lody).job, job, 'même lot, même échéance');
   err(() => melt(lody), 'smelt_busy'); err(() => go('collect', lody), 'smelt_wait');
-  clock = job.endsAt; const key = rid(), a = foundry.collect(lody, { smeltId: job.id, requestId: key }), b = foundry.collect(lody, { smeltId: job.id, requestId: key });
+  clock = job.stopAt; const key = rid(), a = foundry.collect(lody, { requestId: key }), b = foundry.collect(lody, { requestId: key });
   assert.deepStrictEqual([a.duplicate, b.duplicate, a.result, b.result, view(lody).stock.lingot_fer], [undefined, true, { item: 'lingot_fer', qty: 4 }, a.result, 4]);
-  err(() => go('collect', lody, { smeltId: job.id }), 'smelt_empty'); err(() => foundry.reset(lody, { requestId: key }), 'request_reused');
+  err(() => go('collect', lody), 'smelt_empty'); err(() => foundry.reset(lody, { requestId: key }), 'request_reused');
   const k2 = rid(); foundry.start(lody, { recipe: 'lingot_fer', qty: 1, requestId: k2 }); assert.strictEqual(foundry.start(lody, { recipe: 'lingot_fer', qty: 1, requestId: k2 }).duplicate, true);
   assert.strictEqual(view(lody).stock.minerai_fer, 60 - 12 - 3); go('reset', lody);
   assert.strictEqual(foundry.start(lody, { recipe: 'lingot_fer', qty: 1, requestId: k2 }).duplicate, true, 'vieux renvoi après « recommencer » : rien'); assert.strictEqual(view(lody).job, null);
@@ -134,11 +133,14 @@ test('mêmes recette, lots et refus que la vraie fonte ; réglage du panel suivi
   // Vraie fonte en cours : l'essai ne la voit pas, ne la bloque pas et ne la récupère pas
   smelting.start(lody, { recipe: 'lingot_fer', qty: 2, requestId: rid() }); const job = village.playerView(lody).smelting.job, inv = JSON.stringify(monuments.stockOf('real', lody));
   assert.strictEqual(view(lody).job, null); go('place', lody, { x: 12, y: 16 });
-  for (let i = 0; i < 2; i++) { melt(lody, 10); clock += 150_000; go('collect', lody); }
+  for (let i = 0; i < 2; i++) {
+    melt(lody, 10); clock += 150_000; assert.deepStrictEqual([view(lody).out, view(lody).job.paused], [5, true], 'stock plein');
+    go('collect', lody); clock += 75_000; go('collect', lody);
+  }
   err(() => melt(lody), 'missing'); assert.deepStrictEqual(view(lody).stock, { lingot_fer: 20, minerai_fer: 0, charbon: 0 });
-  assert.deepStrictEqual(village.playerView(lody).smelting.job, job); assert.strictEqual(JSON.stringify(monuments.stockOf('real', lody)), inv);
+  assert.deepStrictEqual([village.playerView(lody).smelting.job.id, village.playerView(lody).smelting.out.total], [job.id, 0]); assert.strictEqual(JSON.stringify(monuments.stockOf('real', lody)), inv);
   assert.strictEqual(c().prepare("SELECT level FROM village_buildings WHERE user_id = ? AND type = 'forge'").get(lody).level, 1);
-  clock = Math.max(clock, job.endsAt); smelting.collect(lody, { requestId: rid() }); assert.strictEqual(monuments.stockOf('real', lody).lingot_fer, 2, 'vrai lot récupéré normalement');
+  clock = Math.max(clock, job.stopAt); smelting.collect(lody, { requestId: rid() }); assert.strictEqual(monuments.stockOf('real', lody).lingot_fer, 2, 'vrai lot récupéré normalement');
   smelting.updateSettings({ recipes: { lingot_fer: { enabled: false } } }); go('reset', lody); err(() => melt(lody), 'recipe_off'); smelting.updateSettings({ recipes: { lingot_fer: { enabled: true } } });
 });
 
@@ -154,5 +156,5 @@ test('écran : quatre langues complètes, visuels présents, module chargé, ent
   const art = Assets.buildingAsset({ type: 'foundry', kind: 'foundry', level: 1 }); for (const s of [256, 768]) assert.ok(fs.existsSync(path.join(PUB, Assets.buildingUrl(art.file, s).split('?')[0])));
   const html = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8'); assert.match(html, /js\/foundryTrial\.js/); assert.match(html, /css\/foundry-trial\.css/);
   const js = fs.readFileSync(path.join(PUB, 'js/village.js'), 'utf8');
-  assert.strictEqual((js.match(/_foundryBtn\('/g) || []).length, 2); assert.match(js, /_foundryOpen, 'vil-foundry-go'\)/);   // #212 : dans le catalogue, une ligne compacte
+  assert.strictEqual((js.match(/_foundryBtn\('/g) || []).length, 4); assert.match(js, /_foundryOpen, 'vil-foundry-go'\)/);   // #212 : dans le catalogue, une ligne compacte
 });
