@@ -78,6 +78,7 @@ Réutilisation possible avant tout appel : `coffres` ← coffre simple (`chest:s
 | Planche de bois (#199) | ✅ `planche_bois` (assortie au bois des expéditions) ; chantier de parcelle dessiné (canvas), pictogramme 🚧 | — |
 | Sanctuaire de lithomancie (#183) | ✅ bâtiment `sanctuary-1`, maître des pierres `ritual-off` / `ritual-on`, 17 pierres `affinity-*` définitives (les 5 dernières générées le 26/12 après recharge des crédits) | Rien |
 | Grotte des Karstos (#184) | ✅ créature et œuf `karsto`, carte, arène et nid définitifs (`public/assets/creatures/caves/v2/`, outil `tools/creatures/generate-cave.js`, 26/12) | Rien |
+| Grotte des Hexlos, niveau 2 (#184) | ✅ créature et œuf `hexlo` (`art/creatures/hexlo/`), pose en boule, carte, arène et nid définitifs (`public/assets/creatures/caves/v3/`, même outil, 28/12) | Rien |
 | Créatures et œufs d'espèces | ✅ 4 espèces + œufs | ⛔ jamais d'espèce non validée |
 | Village (terrain, maison, forge, incubateur) | ✅ #149/#157 ; #173 : arbres, sapin, buisson, sentier et panneau dessinés | — |
 | Bombes (icône ronde + rayon de la Boutique) | ⬜ emoji ; génération refusée par OpenAI (lot 2) | image fournie par le propriétaire, sinon emoji |

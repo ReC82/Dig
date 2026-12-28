@@ -1,7 +1,8 @@
 /**
  * #184 — Grottes sauvages : combat sans hasard et gagnable par toutes les espèces ; TEST gratuit ouvert à tous et isolé (base ENTIÈRE comparée avant /
  * après un parcours complet, compte standard et lody) ; 1 h entre deux étapes, minuit sans effet, ancien verrou levé ; défaite, abandon, tour unique ;
- * œuf d'essai unique, éclosion sur place, niveau suivant ; espèce sans autre source, réglages, remise à zéro, verrou réel, langues et visuels.
+ * œuf d'essai unique, éclosion sur place, niveau suivant ; espèces sans autre source, réglages, remise à zéro, langues et visuels ;
+ * PROGRESSION RÉELLE pour tous : décision unique, parcours des deux niveaux, stamina, refus sans débit, œuf unique, rien repris de l'essai.
  * Lancer : npm test
  */
 'use strict';
@@ -46,7 +47,7 @@ const start = (uid, stageId, creatureUuid = copy(opal), requestId = rid()) => ca
 /** Joue le combat en cours jusqu'au bout avec une façon de jouer du simulateur. */
 function finish(uid, stageId, how = 'lire') {
   for (;;) {
-    const b = caves.playerView(uid).battle, foe = { pattern: caves.settings().stages.calcaire[stageId].pattern };
+    const b = caves.playerView(uid).battle, foe = { pattern: caves.settings().stages[b.caveId][stageId].pattern };
     const r = caves.turn(uid, { battleUuid: b.uuid, turn: b.turn, action: how === 'garde' ? 'guard' : Sim.POLICIES[how]({ turn: b.turn, cooldown: b.cooldown }, null, foe) });
     if (r.outcome) return r.outcome;
   }
@@ -62,7 +63,7 @@ function fingerprint() {
 }
 
 test.before(() => {
-  db.initDb(); require('../server/blockCatalog').init(); previews.init(); monuments.init(); require('../server/village').init(); creatures.init(); explore.init(); caves.init();
+  db.initDb(); require('../server/blockCatalog').init(); previews.init(); monuments.init(); require('../server/village').init(); creatures.init(); explore.init(); require('../server/iconStudio').init(); caves.init();
   c().exec('CREATE TABLE IF NOT EXISTS admin_config_decisions (id TEXT PRIMARY KEY, config_key TEXT, old_value TEXT, new_value TEXT, outcome TEXT)');
   caves._setNow(() => clock);
   // Midi à Bruxelles : loin de minuit, quelle que soit l'heure du test
@@ -83,13 +84,15 @@ test('combat : sans hasard, forces figées, toutes les espèces peuvent gagner c
   assert.throws(() => Combat.play(s0, 'skill', me, foe), /recharge/);
   let g = s0; while (!g.outcome) g = Combat.play(g, 'guard', me, foe).state;
   assert.strictEqual(g.outcome, 'lost', 'se protéger sans fin ne gagne jamais');
-  const rows = Sim.table(creatures.DEFAULT_SPECIES.filter(s => s.id !== 'ambrelin'));
-  for (const x of rows) for (const s of x.stages) assert.ok(s.best >= 0, `${x.id} ×${x.k} ${s.id} gagnable`);
+  for (const cv of D.CAVES) {
+  const rows = Sim.table(creatures.DEFAULT_SPECIES.filter(s => s.id !== 'ambrelin'), cv.stages);
+  for (const x of rows) for (const s of x.stages) assert.ok(s.best >= 0, `${cv.id} ${x.id} ×${x.k} ${s.id} gagnable`);
   for (const x of rows.filter(y => y.k === 1)) assert.ok(x.stages.every(s => s.lire.won), `${x.id} : lire les annonces suffit`);
   assert.ok(!rows.find(y => y.id === 'mousselin' && y.k === 1).stages.at(-1).marteler.won);
+  }
 });
 
-test('ouverture : fermé par défaut, recette puis TEST pour tous une seule fois, OFF du panel respecté, réel verrouillé', () => {
+test('ouverture : fermé par défaut, recette puis TEST pour tous une seule fois, OFF du panel respecté', () => {
   err(() => caves.playerView(lody), 'preview_off'); assert.strictEqual(caves.summary(lody), null); err(() => start(lody, 'entree'), 'preview_off');
   assert.strictEqual(creatures.playerView(lody).caves, null);
   assert.strictEqual(caves.applyOwnerDecisions().length, 1); err(() => caves.playerView(other), 'preview_off');
@@ -98,7 +101,7 @@ test('ouverture : fermé par défaut, recette puis TEST pour tous une seule fois
   previews.updateSettings('wild_caves', { mode: 'off' }); assert.strictEqual(caves.applyTrialOpening(), null);
   assert.strictEqual(caves.applyTrialOpening({ ...caves.TRIAL_OPENING, id: 'essai-off' }).done.wild_caves, 'inchangé (off)'); err(() => caves.playerView(other), 'preview_off');
   previews.updateSettings('wild_caves', { mode: 'test', note: 'test 184' });
-  err(() => previews.updateSettings('wild_caves', { mode: 'public', go: 'GO', note: 'essai' }), 'public_locked');
+  err(() => previews.updateSettings('wild_caves', { mode: 'public' }), 'go_required');
   for (const guest of [0, null, undefined]) err(() => caves.playerView(guest), 'preview_off');
   for (const u of [lody, other, novice]) assert.deepStrictEqual([caves.playerView(u).mode, caves.summary(u).mode, creatures.playerView(u).caves.test], ['test', 'test', true]);
   assert.ok(!audit.FOLLOWUPS['preview:wild_caves']); assert.strictEqual(audit.inventory(c()).find(x => x.id === 'preview:wild_caves').status, 'EN LIGNE — TEST GRATUIT (tous)');
@@ -188,33 +191,22 @@ test('ancien verrou de minuit : étape gagnée conservée, rouverte une heure ap
   assert.strictEqual(fight(other, 'galerie', 'lire', caves.playerView(other).fighters[0].uuid), 'won'); assert.strictEqual(cave(other).pct, 40);
 });
 
-test('niveaux : l\'œuf ouvre le suivant ; « à venir » sans contenu, jouable dès qu\'une grotte existe, délai et étapes séparés', () => {
-  const lv = u => caves.playerView(u).levels.map(l => l.state);
-  assert.deepStrictEqual([lv(lody), lv(other)], [['done', 'coming', 'locked', 'locked'], ['open', 'locked', 'locked', 'locked']]);
-  D.CAVES.push({ ...D.CAVES[0], id: 'essai2', level: 2 });
-  try {
-    const at2 = (u, stageId) => caves.start(u, { caveId: 'essai2', stageId, creatureUuid: caves.playerView(u).fighters[0].uuid, requestId: rid() }), c2 = u => caves.playerView(u).caves[1];
-    assert.deepStrictEqual([lv(lody), c2(lody).unlocked, c2(lody).pct, cave(lody).pct], [['done', 'open', 'locked', 'locked'], true, 0, 100]);
-    err(() => at2(other, 'entree'), 'level_locked'); err(() => at2(lody, 'galerie'), 'stage_locked');
-    const who = caves.playerView(lody).fighters[0].uuid; rest(lody, who); at2(lody, 'entree'); assert.strictEqual(finish(lody, 'entree'), 'won'); rest(lody, who);
-    assert.deepStrictEqual([c2(lody).wait.leftMs, c2(lody).pct, cave(lody).pct, caves.summary(lody).level], [2 * HOUR, 20, 100, 2]);
-    clock += 2 * HOUR - 1; err(() => at2(lody, 'galerie'), 'resting'); clock += 1; at2(lody, 'galerie'); caves.leave(lody, { battleUuid: caves.playerView(lody).battle.uuid });
-  } finally { D.CAVES.pop(); }
+test('niveaux : l\'œuf ouvre le suivant ; délai de 2 h, étapes et progression séparés ; niveau sans contenu « à venir »', () => {
+  const lv = u => caves.playerView(u).levels.map(l => l.state), c2 = u => caves.playerView(u).caves[1], who = caves.playerView(lody).fighters[0].uuid;
+  assert.deepStrictEqual([lv(lody), lv(other)], [['done', 'open', 'locked', 'locked'], ['open', 'locked', 'locked', 'locked']]);
+  clock += MIN;   // après l'attente levée au panel dans le test du rythme
+  const at2 = (u, stageId) => caves.start(u, { caveId: 'basalte', stageId, creatureUuid: caves.playerView(u).fighters[0].uuid, requestId: rid() });
+  assert.deepStrictEqual([c2(lody).unlocked, c2(lody).pct, cave(lody).pct], [true, 0, 100]);
+  err(() => at2(other, 'faille'), 'level_locked'); err(() => at2(lody, 'colonnes'), 'stage_locked');
+  for (const [i, x] of D.CAVES[1].stages.entries()) {
+    rest(lody, who); at2(lody, x.id); assert.strictEqual(finish(lody, x.id), 'won', x.id);
+    assert.deepStrictEqual([c2(lody).wait.leftMs, c2(lody).pct, cave(lody).pct, caves.summary(lody).level], [2 * HOUR, 20 * (i + 1), 100, 2]);
+    clock += 2 * HOUR - 1; rest(lody, who); if (i < 4) err(() => at2(lody, D.CAVES[1].stages[i + 1].id), 'resting'); clock += 1;
+  }
+  caves.claim(lody, { caveId: 'basalte' }); assert.deepStrictEqual(lv(lody), ['done', 'done', 'coming', 'locked']);
 });
 
-test('réel, encore verrouillé : vraie créature et vraie stamina, jamais au combat et en expédition ; rien n\'est repris de l\'essai', () => {
-  const lock = previews.FEATURES.wild_caves.publicLocked; delete previews.FEATURES.wild_caves.publicLocked;
-  try {
-    previews.updateSettings('wild_caves', { mode: 'public', go: 'GO', note: 'test 184' });
-    assert.deepStrictEqual([caves.playerView(lody).mode, cave(lody).pct, caves.playerView(lody).levels[0].state, caves.playerView(novice).fighters], ['beta', 0, 'open', []]);
-    assert.deepStrictEqual(caves.playerView(lody).fighters.map(f => f.uuid), [wild], 'ni copie, ni créature de recette');
-    start(lody, 'entree', wild); assert.strictEqual(c().prepare('SELECT stamina FROM creatures WHERE uuid = ?').get(wild).stamina, 85); assert.strictEqual(caves.isFighting(wild), true);
-    assert.strictEqual(finish(lody, 'entree'), 'won'); assert.strictEqual(cave(lody).wait.leftMs, HOUR); err(() => caves.hatch(lody, { caveId: 'calcaire' }), 'use_incubator'); err(() => caves.skipWait(lody), 'not_sandbox');
-  } finally { previews.FEATURES.wild_caves.publicLocked = lock; previews.updateSettings('wild_caves', { mode: 'test', note: 'test 184' }); }
-  assert.strictEqual(cave(lody).pct, 100, 'essai retrouvé tel quel');
-});
-
-test('œuf du canal « cave » (voie réelle à venir) : incubation et éclosion comme les autres, Karsto absent du bestiaire', () => {
+test('œuf de recette du canal « cave » : incubation et éclosion comme les autres, Karsto absent du bestiaire', () => {
   const egg = creatures.mintEgg({ scope: 'real', userId: lody, editionId: 'cavernicole', channel: 'cave', synthetic: true, test: true, mintKey: 'unit184', provenance: { source: 'wild_cave', cave: 'calcaire', test: true } });
   const e = creatures.playerView(lody).eggs.find(x => x.uuid === egg.uuid);
   assert.deepStrictEqual([e.channel, e.test, e.canIncubate, e.species.hidden, e.eggImage], ['cave', true, true, true, D.VISUALS.egg]);
@@ -230,7 +222,7 @@ test('œuf du canal « cave » (voie réelle à venir) : incubation et éclosion
 
 test('Karsto n\'a aucune autre source que le nid', () => {
   err(() => creatures.saveEdition('cavernicole', { channels: { mining: 5 } }), 'cave_exclusive');
-  err(() => creatures.saveEdition('premiers_pas', { channels: { starter: 10, cave: 5 } }), 'cave_exclusive');
+  err(() => creatures.saveEdition('premiers_pas', { channels: { starter: 10, cave: 5 } }), 'cave_exclusive'); err(() => creatures.saveEdition('basaltique', { channels: { mining: 5 } }), 'cave_exclusive');
   assert.ok(!creatures.dropPool().includes('cavernicole'));
   const e = creatures.editions().find(x => x.id === 'cavernicole');
   assert.deepStrictEqual([e.status, Object.entries(e.channels).filter(([, v]) => v.quota > 0).map(([k]) => k)], ['draft', ['cave']]);
@@ -242,6 +234,7 @@ test('réglages : bornés, par niveau, appliqués aux attentes en cours, version
   const v = caves.settings().version; assert.strictEqual(caves.updateSettings({ staminaCost: 15, waitMinutes: { 1: 60 } }).changed, false);
   assert.strictEqual(caves.updateSettings({ staminaCost: 20, waitMinutes: { 3: 300 } }).changed, true); assert.deepStrictEqual([caves.settings().version, caves.settings().staminaCost, caves.settings().waitMinutes], [v + 1, 20, { 1: 60, 2: 120, 3: 300, 4: 480 }]);
   const a = caves.adminView(); assert.deepStrictEqual([a.feature, a.levels.length, a.accounts.some(x => x.id === other && x.sandbox)], ['test', 4, true]);
+  caves.updateSettings({ staminaCost: 15, waitMinutes: { 3: 240 } });
 });
 
 test('remise à zéro d\'un essai : parcours et énergie effacés pour ce compte seulement, vraies créatures intactes', () => {
@@ -250,6 +243,74 @@ test('remise à zéro d\'un essai : parcours et énergie effacés pour ce compte
   assert.deepStrictEqual([v.caves[0].won, v.caves[0].nest.claimed, v.levels[1].state, v.fighters.every(f => f.stamina === 100), cave(other).pct], [0, false, 'locked', true, kept]);
   assert.deepStrictEqual(c().prepare("SELECT * FROM creatures WHERE species_id != 'karsto' ORDER BY uuid").all(), real);
   assert.strictEqual(c().prepare("SELECT COUNT(*) n FROM creature_eggs WHERE channel = 'cave' AND test = 1 AND retired_at IS NULL").get().n, 0, 'œuf de l\'ancienne recette retiré de la vue, jamais supprimé');
+});
+
+test('réel : espèces, éditions et drapeau ouverts ensemble, une seule fois ; OFF du panel respecté ; échec sans rien ouvrir', () => {
+  assert.strictEqual(caves.isPublic(), false);
+  // Visuel absent : rien n'est ouvert, la décision reste à appliquer
+  const img = () => c().prepare("SELECT catalog_status s, image i FROM creature_species WHERE id = 'karsto'").get(), before = img(), dir = path.join(__dirname, '..', 'art/creatures/hexlo/provenance.json'), real = fs.readFileSync;
+  fs.readFileSync = (p, ...a) => { if (p === dir) throw new Error('absent'); return real(p, ...a); };
+  try { assert.match(caves.applyRealOpening().error, /hexlo : visuels manquants/); } finally { fs.readFileSync = real; }
+  assert.deepStrictEqual([img(), previews.settings('wild_caves').mode, creatures.editions().find(x => x.id === 'cavernicole').status], [before, 'test', 'draft']);
+  previews.updateSettings('wild_caves', { mode: 'off' });
+  assert.strictEqual(caves.applyRealOpening({ ...caves.REAL_OPENING, id: 'reel-off' }).done.wild_caves, 'inchangé (off)'); assert.strictEqual(caves.isPublic(), false);
+  previews.updateSettings('wild_caves', { mode: 'test', note: 'test 184' });
+  assert.deepStrictEqual(caves.applyRealOpening().done, { editions: { cavernicole: 'active', basaltique: 'active' }, wild_caves: 'public' }); assert.strictEqual(caves.applyRealOpening(), null);
+  const sp = creatures.species().filter(x => ['karsto', 'hexlo'].includes(x.id));
+  for (const x of sp) assert.ok(x.catalogStatus === 'published' && /^\/media\/icons\/[a-f0-9]{16}\.webp$/.test(x.image) && x.eggImage && x.image !== x.eggImage, x.id);
+  assert.strictEqual(audit.inventory(c()).find(x => x.id === 'preview:wild_caves').status, 'EN LIGNE — BÊTA RÉELLE (tous)');
+});
+
+test('réel : rien de repris de l\'essai ; vraie stamina débitée une fois ; refus sans débit ; Digling occupé ; abandon et défaite sans étape perdue', () => {
+  const st = u => c().prepare('SELECT stamina FROM creatures WHERE uuid = ?').get(u).stamina, go = (id, req) => start(lody, id, wild, req), n = () => c().prepare("SELECT COUNT(*) n FROM wild_cave_battles WHERE scope = 'real'").get().n;
+  const v = caves.playerView(lody);
+  assert.deepStrictEqual([v.mode, v.test, v.caves.map(x => x.pct), v.levels.map(l => l.state), v.fighters.map(f => f.uuid)], ['beta', false, [0, 0], ['open', 'locked', 'locked', 'locked'], [wild]], 'ni progression, ni copie, ni créature de recette');
+  assert.deepStrictEqual([caves.playerView(novice).fighters, caves.summary(novice).test], [[], false]);
+  err(() => start(lody, 'entree', copy(wild)), 'not_found'); err(() => start(lody, 'entree', opal), 'not_found'); err(() => start(other, 'entree', wild), 'not_found'); err(() => go('galerie'), 'stage_locked');
+  err(() => caves.start(lody, { caveId: 'basalte', stageId: 'faille', creatureUuid: wild, requestId: rid() }), 'level_locked');
+  c().prepare('UPDATE creatures SET stamina = 14, stamina_ms = ? WHERE uuid = ?').run(clock, wild); err(() => go('entree'), 'tired'); assert.deepStrictEqual([st(wild), n()], [14, 0]);
+  c().prepare('UPDATE creatures SET stamina = 100, stamina_ms = ? WHERE uuid = ?').run(clock, wild);
+  // En expédition : refus sans débit
+  c().prepare("INSERT INTO creature_explorations (uuid, creature_uuid, user_id, zone_id, status, started_ms, ends_ms, params, loot, stamina_cost) VALUES ('exp184', ?, ?, 'lisiere', 'away', ?, ?, '{}', '{}', 10)").run(wild, lody, clock, clock + HOUR);
+  assert.strictEqual(caves.playerView(lody).fighters[0].state, 'away'); err(() => go('entree'), 'already_away'); assert.deepStrictEqual([st(wild), n()], [100, 0]);
+  c().prepare("UPDATE creature_explorations SET status = 'cancelled' WHERE uuid = 'exp184'").run();
+  const key = rid(), a = go('entree', key); assert.deepStrictEqual([go('entree', key).battle, st(wild), n(), caves.isFighting(wild)], [a.battle, 85, 1, true]); err(() => go('entree'), 'battle_active');
+  // Coupure puis second appareil : même combat, un tour ne compte qu'une fois
+  clock += 5 * DAY; const b = caves.playerView(lody).battle; caves.turn(lody, { battleUuid: b.uuid, turn: 1, action: 'guard' }); err(() => caves.turn(lody, { battleUuid: b.uuid, turn: 1, action: 'attack' }), 'stale_turn');
+  assert.strictEqual(caves.leave(lody, { battleUuid: b.uuid }).left, true); assert.deepStrictEqual([cave(lody).won, caves.isFighting(wild), st(wild)], [0, false, 85], 'abandon : énergie non rendue');
+  assert.strictEqual(fight(lody, 'entree', 'garde', wild), 'lost'); assert.deepStrictEqual([cave(lody).won, cave(lody).wait.open], [0, true]);
+  err(() => caves.skipWait(lody), 'not_sandbox'); err(() => caves.claim(lody, { caveId: 'calcaire' }), 'nest_guarded');
+});
+
+test('réel : deux niveaux jusqu\'aux œufs, 1 h puis 2 h ; un œuf par compte et par grotte ; incubation, éclosion, bestiaire ; aucune monnaie ni classement', () => {
+  const money = () => JSON.stringify(['users', 'user_saves', 'season_rankings', 'inventory_stock'].filter(t => c().prepare("SELECT 1 FROM sqlite_master WHERE name = ?").get(t)).map(t => c().prepare(`SELECT * FROM ${t}`).all())), m0 = money();
+  const eggs = () => c().prepare("SELECT species_id s, test, synthetic FROM creature_eggs WHERE owner_id = ? AND channel = 'cave' AND test = 0 ORDER BY s").all(lody), uuids = [];
+  for (const [i, cv] of D.CAVES.entries()) {
+    const at = id => caves.start(lody, { caveId: cv.id, stageId: id, creatureUuid: wild, requestId: rid() });
+    for (const [j, s] of cv.stages.entries()) {
+      c().prepare('UPDATE creatures SET stamina = 100, stamina_ms = ? WHERE uuid = ?').run(clock, wild);
+      at(s.id); assert.strictEqual(finish(lody, s.id), 'won', s.id); assert.strictEqual(caves.playerView(lody).caves[i].wait.leftMs, (i + 1) * HOUR);
+      if (cv.stages[j + 1]) { clock += (i + 1) * HOUR - 1; err(() => at(cv.stages[j + 1].id), 'resting'); clock += 1; }
+    }
+    const x = caves.claim(lody, { caveId: cv.id }), y = caves.claim(lody, { caveId: cv.id }); uuids.push(x.eggUuid);
+    assert.deepStrictEqual([x.duplicate, y.duplicate, y.eggUuid, eggs().length], [false, true, x.eggUuid, i + 1]); err(() => at(cv.stages[0].id), 'stage_won'); err(() => caves.hatch(lody, { caveId: cv.id }), 'use_incubator');
+  }
+  assert.deepStrictEqual(eggs(), [{ s: 'hexlo', test: 0, synthetic: 0 }, { s: 'karsto', test: 0, synthetic: 0 }]);
+  assert.deepStrictEqual(caves.playerView(lody).levels.map(l => l.state), ['done', 'done', 'coming', 'locked']); assert.strictEqual(money(), m0, 'ni pièces, ni inventaire, ni classement');
+  const views = creatures.playerView(lody).eggs.filter(e => uuids.includes(e.uuid)); assert.deepStrictEqual(views.map(e => [e.channel, e.test, e.species.hidden, e.edition.origin, e.edition.cap, e.canIncubate]), [0, 1].map(() => ['cave', false, true, 'cave', null, true]));
+  c().prepare("INSERT INTO village_buildings (scope, user_id, type, x, y, w, h) VALUES ('real', ?, 'incubateur', 1, 1, 2, 2)").run(lody);
+  creatures.incubate(lody, { eggUuid: uuids[1], requestId: rid() });
+  const inc = c().prepare('SELECT * FROM creature_incubations WHERE egg_uuid = ?').get(uuids[1]); c().prepare('UPDATE creature_incubations SET progress_ms = ? WHERE id = ?').run(JSON.parse(inc.params).durationMs, inc.id);
+  const cr = creatures.hatch(lody, { eggUuid: uuids[1], requestId: rid() }).result.creature; assert.deepStrictEqual([cr.speciesId, cr.test, cr.publicNo > 0], ['hexlo', false, true]);
+  const of = u => creatures.playerView(u).bestiary.species.filter(x => x.origin === 'cave');
+  assert.deepStrictEqual(of(lody).map(x => [x.id ?? null, x.discovered]).sort(), [['hexlo', true], [null, false]].sort());
+  assert.deepStrictEqual(of(other).map(x => [x.discovered, x.names ?? null, x.sources[0].kind, x.sources[0].level, !!x.silhouette]).sort((p, q) => p[3] - q[3]), [[false, null, 'cave', 1, true], [false, null, 'cave', 2, true]]);
+  for (const id of ['cavernicole', 'basaltique']) assert.ok(!creatures.dropPool().includes(id));
+});
+
+test('retour en essai : chaque parcours garde ses propres étapes', () => {
+  previews.updateSettings('wild_caves', { mode: 'test', note: 'test 184' }); assert.deepStrictEqual(caves.playerView(lody).caves.map(x => x.nest.claimed), [false, false], 'essai remis à zéro plus haut, sans lien avec les œufs réels'); assert.strictEqual(cave(other).pct, 40);
+  assert.strictEqual(caves.isFighting(wild), false);
 });
 
 test('interface : quatre langues complètes, étapes placées, visuels livrés, fichiers chargés', () => {
@@ -261,8 +322,10 @@ test('interface : quatre langues complètes, étapes placées, visuels livrés, 
   for (const x of D.CAVES) {
     assert.strictEqual(W._spots[x.id].stages.length, x.stages.length);
     for (const o of [x.names, ...x.stages.map(s => s.names)]) assert.deepStrictEqual(Object.keys(o).sort(), ['en', 'es', 'fr', 'nl']);
-    for (const i of [...Object.values(x.images), ...Object.values(D.VISUALS)]) assert.ok(fs.existsSync(path.join(PUB, i)), i);
+    assert.ok(W._ground[x.id], `${x.id} : points de sol`);
+    for (const i of [...Object.values(x.images), ...Object.values(D.VISUALS), D.posesOf(`${x.speciesId === 'karsto' ? 'karsto' : 'f9885e7d30144dfd'}.webp`).shell]) assert.ok(fs.existsSync(path.join(PUB, i)), i);
   }
+  c().prepare("UPDATE creature_species SET catalog_status = 'draft' WHERE id = 'karsto'").run();   // images du brouillon : base de test seulement
   const html = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8'); assert.ok(html.includes('js/wildCave.js') && html.includes('css/wild-cave.css'));
   for (const [k, col] of [['creature', 'image'], ['egg', 'egg_image']]) {   // dessin provisoire remplacé, image choisie dans l'atelier respectée
     const get = () => c().prepare(`SELECT ${col} v FROM creature_species WHERE id = 'karsto'`).get().v, set = v => { c().prepare(`UPDATE creature_species SET ${col} = ? WHERE id = 'karsto'`).run(v); caves.init(); return get(); };

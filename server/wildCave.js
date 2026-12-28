@@ -13,7 +13,8 @@
  *   - DRAPEAU `wild_caves` (#131, #139). TEST (tous), privé et pilote = ESSAI ISOLÉ, portée « sandbox » : le joueur entre avec la COPIE de ses
  *     Diglings éclos, ou un Digling prêté s'il n'en a pas. Énergie, parcours, œuf et éclosion d'essai n'existent que dans les tables
  *     wild_cave_* : aucune autre table n'est écrite, la vraie créature n'est ni fatiguée ni immobilisée, rien n'est transféré au réel.
- *     Portée « real » : prête mais verrouillée dans previews.js (barème, œufs et répétabilité à décider par le propriétaire).
+ *     PUBLIC (GO du propriétaire du 27/12/2026) = portée « real » : vrais Diglings, vraie stamina, œuf réel unique par compte et par grotte,
+ *     XP de #214. Le parcours réel part de zéro : rien n'est repris de l'essai, dont les lignes sont conservées.
  *     Jamais de pièces, fragments, classement ni bonus de pioche.
  */
 const crypto    = require('crypto');
@@ -465,5 +466,34 @@ function applyTrialOpening(d = TRIAL_OPENING) {
   }
 }
 
-module.exports = { KEY, DEFAULTS, LIMITS, OWNER_DECISIONS, TRIAL_OPENING, CaveError, init, applyOwnerDecisions, applyTrialOpening, scopeOf, settings, updateSettings, start, turn, leave, claim, hatch, isFighting, cancelFor,
+/**
+ * GO du propriétaire du 27/12/2026 (#184) : progression réelle pour tous, niveaux 1 et 2, une seule fois. Espèces, éditions et drapeau s'ouvrent
+ * ensemble ou pas du tout (nouvel essai au démarrage suivant). Un OFF fait au panel est respecté.
+ */
+const REAL_OPENING = { id: 'issue184-wild-caves-real-2026-12-28',
+  note: 'GO du propriétaire du 27/12/2026 (#184) : grottes en progression réelle pour tous, niveaux 1 et 2, un œuf exclusif par compte et par grotte, rien repris de l\'essai' };
+function applyRealOpening(d = REAL_OPENING) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return null; }
+  try {
+    const done = db.runTransaction(() => {
+      if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+      const actor = `décision ${d.id}`, s = previews.settings(KEY), open = ['private', 'pilot', 'test'].includes(s.mode);
+      const out = { editions: creatures.publishCaves184(d) };
+      if (open) previews.updateSettings(KEY, { mode: 'public', go: 'GO', note: d.note }, { actor });
+      out[KEY] = open ? 'public' : `inchangé (${s.mode})`;
+      _audit('owner_decision', { id: d.id, old: s.mode, done: out }, actor);
+      c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)').run(d.id, 'previews_wild_caves', JSON.stringify({ [KEY]: s.mode }), JSON.stringify(out), open ? 'applied' : 'skipped');
+      return out;
+    });
+    if (done) console.log(`[grottes] Décision ${d.id} : ${JSON.stringify(done)}`);
+    return done && { id: d.id, done };
+  } catch (err) {
+    console.warn(`[grottes] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`);
+    return { id: d.id, error: err.message };
+  }
+}
+const isPublic = () => previews.settings(KEY).mode === 'public';
+
+module.exports = { KEY, REAL_OPENING, applyRealOpening, isPublic, DEFAULTS, LIMITS, OWNER_DECISIONS, TRIAL_OPENING, CaveError, init, applyOwnerDecisions, applyTrialOpening, scopeOf, settings, updateSettings, start, turn, leave, claim, hatch, isFighting, cancelFor,
   playerView, summary, skipWait, adminView, _setNow };

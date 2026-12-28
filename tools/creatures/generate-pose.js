@@ -7,7 +7,7 @@
  * l'API ne redessine jamais l'espèce, et build-anim.js ne reprend de sa sortie que la zone utile (yeux, pattes).
  * Au plus 2 essais par pose (contrôle humain entre deux), jamais d'essai automatique ; journal du lot + journal commun.
  *
- * Usage : node tools/creatures/generate-pose.js <espèce> <blink|walk-a|walk-b|ball> [--dry-run]
+ * Usage : node tools/creatures/generate-pose.js <espèce> <blink|walk-a|walk-b|ball|ball-plates> [--dry-run]
  *   Sortie : art/creatures/<espèce>/anim/source/<pose>-<horodatage>.webp + anim/generation.json
  */
 'use strict';
@@ -42,6 +42,11 @@ const POSES = {
     + 'same back spikes, same colours, same coloured spike tips, same glowing moss patches, same materials, same faceted low-poly painterly rendering, '
     + 'same lighting and same camera angle as the original. The ball rests on the ground on its lowest point, centred, slightly smaller than the '
     + 'standing creature. True transparent alpha background, no floor, no shadow, no text, nothing added.',
+  // #184 : cloporte de basalte
+  'ball-plates': 'The same creature as in the provided image, now rolled up into a tight defensive ball like a roly-poly: face, antennae and legs tucked in and hidden, only a small hint of the '
+    + 'cream-tan face with one closed eye may peek out on the lower left side. The outside is a round shell of the same dark hexagonal plates with the same glowing amber seams, same colours, same materials, '
+    + 'same rendering style, same lighting and same camera angle as the original. The ball rests on the ground on its lowest point, centred, slightly smaller than the standing creature. True transparent alpha '
+    + 'background, no floor, no shadow, no text, nothing added.',
 };
 
 async function main() {

@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-28-grottes-reelles",
+  "ticket": 184,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🕳️",
+  "link": "creatures",
+  "audience": "registered",
+  "image": "/assets/creatures/caves/v3/basalte.webp",
+  "titles": {
+    "fr": "Les grottes sauvages s'ouvrent pour de vrai",
+    "en": "The wild caves open for real",
+    "nl": "De wilde grotten gaan echt open",
+    "es": "Las cuevas salvajes se abren de verdad"
+  },
+  "summaries": {
+    "fr": "Envoie tes propres Diglings conquérir deux grottes, dont une toute nouvelle : cinq combats chacune, puis un œuf exclusif, un seul par compte et par grotte. Chaque combat utilise l'énergie de ton Digling. Ta partie d'essai ne compte pas : tout le monde part de zéro.",
+    "en": "Send your own Diglings to conquer two caves, one of them brand new: five fights each, then an exclusive egg, one per account and per cave. Each fight uses your Digling's energy. Your trial run doesn't count: everyone starts from zero.",
+    "nl": "Stuur je eigen Diglings naar twee grotten, waarvan één helemaal nieuw: vijf gevechten per grot, dan een exclusief ei, één per account en per grot. Elk gevecht kost energie van je Digling. Je proefpartij telt niet mee: iedereen begint van nul.",
+    "es": "Envía a tus Diglings a conquistar dos cuevas, una totalmente nueva: cinco combates en cada una y un huevo exclusivo, uno por cuenta y por cueva. Cada combate gasta energía de tu Digling. Tu partida de prueba no cuenta: todos empiezan de cero."
+  }
+}

@@ -66,6 +66,9 @@ button.wc-level { min-height: 44px; cursor: pointer; }
 .wc-box .btn-primary { background: linear-gradient(180deg, #f0b04a, #c8781c); border: 1px solid #ffd894; color: #241402; }
 .wc-box .btn-secondary { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.3); color: inherit; }
 .wc-box .btn:disabled { opacity: 0.5; cursor: default; }
+.wc-stage ~ .wc-go { position: sticky; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 1; }   /* équipe nombreuse : l'action reste visible */
+.wc-note.wc-spend { font-size: 0.82rem; }
+.wc-xp { color: #7ff0df; font-weight: 700; }
 .wc-help { font-size: 0.86rem; color: #c9cddb; }
 .wc-help summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
 .wc-help p { margin: 0 0 8px; }

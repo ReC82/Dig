@@ -33,6 +33,7 @@ const DigDiscover = (() => {
     monuments: { path: ['nav:village', 'vil:mon'], leaves: ['vil:mon', 'inv:mon', 'inv:gal'] },   // #210 : bulle du village
     eggs:      { path: ['nav:collection', 'coll:inventory', 'inv:egg'], leaves: ['inv:egg'] },
     creatures: { path: ['nav:collection', 'coll:creatures'], leaves: ['coll:creatures'] },   // #192 : onglet de premier niveau
+    wild_caves: { path: ['nav:collection', 'coll:creatures', 'cre:caves'], leaves: ['cre:caves'] },   // #184
     trades:    { path: ['nav:collection', 'coll:trades'], leaves: ['coll:trades'] },
     companies: { path: ['nav:season', 'season:duo'], leaves: ['season:duo'] },
     duels:     { path: ['dig:pvp'], leaves: ['dig:pvp'] },

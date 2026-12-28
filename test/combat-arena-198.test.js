@@ -41,7 +41,7 @@ test('poses et gestes : pose absente si l\'illustration change, chaque geste du 
   for (const i of [null, '', '/media/icons/0000000000000000.webp', '/x/constructor.webp']) assert.strictEqual(D.posesOf(i), null);
   for (const k of [...C.ACTIONS, ...C.INTENTS]) assert.ok(Arena.GESTURES[k], k);
   for (const g of Object.values(Arena.GESTURES)) { const ms = g.ms ?? g.pre + g.go + (g.hold || 0) + g.back; assert.ok(ms >= 200 && ms <= 800, JSON.stringify(g)); }
-  const known = new Set([...fs.readFileSync(path.join(ROOT, 'server/creatures.js'), 'utf8').matchAll(/active: \[\{ id: '(\w+)'/g), ...fs.readFileSync(path.join(ROOT, 'server/fossilCollection177.js'), 'utf8').matchAll(/active: \[\{ id: '(\w+)'/g)].map(m => m[1]));
+  const known = new Set([...fs.readFileSync(path.join(ROOT, 'server/creatures.js'), 'utf8').matchAll(/active: \[\{ id: '(\w+)'/g), ...fs.readFileSync(path.join(ROOT, 'server/fossilCollection177.js'), 'utf8').matchAll(/active: \[\{ id: '(\w+)'/g), ...fs.readFileSync(path.join(ROOT, 'server/wildCaveData.js'), 'utf8').matchAll(/active: \[\{ id: '(\w+)'/g)].map(m => m[1]));
   for (const [id, g] of Object.entries(Arena.MELEE)) assert.ok(known.has(id) && Arena.GESTURES[g], id);
   for (const id of Object.keys(Arena.ORBS)) assert.ok(known.has(id), id);
   const html = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8');

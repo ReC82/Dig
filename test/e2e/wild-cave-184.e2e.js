@@ -1,7 +1,7 @@
 /**
  * Parcours Chromium réel #184 (grottes sauvages) — serveur de TEST seulement (base neuve) :
  *  fermé = invisible ; TEST gratuit : carte, combat, double clic, F5 et second appareil en plein combat, défaite, abandon, victoire, compte à rebours
- *  d'une heure et réouverture sans recharger, attente levée par le panel, gardienne, nid, œuf et éclosion d'essai, niveau 2 « à venir » ; compte sans
+ *  d'une heure et réouverture sans recharger, attente levée par le panel, gardienne, nid, œuf et éclosion d'essai, niveau 2 ouvert (progression réelle : wild-cave-real-184.e2e.js) ; compte sans
  *  Digling (prêté) ; vraie créature et vraies tables intactes ; Retour, mouvement réduit, 4 langues, 320/390/PC.
  *
  *  Trois parties indépendantes, un compte chacune, à lancer ENSEMBLE sur le même serveur (≈ 1 min) : DIG_E2E_PART=combat | nid | novice.
@@ -155,7 +155,7 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
   await page.locator('.wc-result .btn').click(); await page.waitForSelector('.wc-nest'); await shots('nid', '.wc-nest .wc-go');
   await page.locator('.wc-nest .wc-go').dblclick().catch(() => {}); await page.waitForSelector('.wc-nest.is-egg, .wc-nest.is-born'); await pause(300);
   if (await page.locator('.wc-nest.is-egg').count()) { check('œuf d\'essai montré sur place', /Œuf d'essai recueilli/.test(await text())); await shots('oeuf', '.wc-nest .wc-go'); await page.locator('.wc-nest .wc-go').click(); }
-  await page.waitForSelector('.wc-nest.is-born'); check('éclosion d\'essai, niveau 2 débloqué et à venir', /Un Karsto est né/.test(await text()) && /ne rejoint pas ta collection/.test(await text()) && /Niveau 1 · Terminée/.test(await text()) && /Grotte niveau 2 débloquée[^]*2 h/.test(await text()) && await page.locator('.wc-go').count() === 0); await shots('eclosion');
+  await page.waitForSelector('.wc-nest.is-born'); check('éclosion d\'essai, niveau 2 débloqué et ouvert', /Un Karsto est né/.test(await text()) && /ne rejoint pas ta collection/.test(await text()) && /Niveau 1 · Terminée/.test(await text()) && /Entrer dans la grotte niveau 2/.test(await text())); await shots('eclosion');
   check('rien de réel : créatures, œufs, incubateur, inventaire, classement identiques', real() === before);
 
   }
@@ -172,7 +172,7 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
   db.prepare("INSERT INTO wild_cave_progress (scope, user_id, cave_id, claimed_ms, egg_uuid, hatched_ms) VALUES ('sandbox', ?, 'calcaire', 1, 'essai:x', 1)").run(uid);
   await page.setViewportSize({ width: 320, height: 640 });
   for (const [l, re] of Object.entries({ en: /Conquest: 100%[^]*A Karsto is born/, nl: /Verovering: 100 %[^]*een Karsto geboren/, es: /Conquista: 100 %[^]*Ha nacido un Karsto/ })) {
-    await page.evaluate(x => localStorage.setItem('dig_lang', x), l); await enter();
+    await page.evaluate(x => localStorage.setItem('dig_lang', x), l); await enter(); await page.locator('button.wc-level').first().click();   // la grotte suivante s'ouvre d'elle-même
     check(`langue ${l}`, re.test(await text()) && !(await overflow()), (await text()).slice(0, 200)); await page.screenshot({ path: `${SHOTS}/grotte184-${l}-320.png` });
   }
   }

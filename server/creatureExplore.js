@@ -533,7 +533,7 @@ function restOf(uuid, cost, nowMs = Date.now()) {
   const row = _creatureRow(uuid), regen = _regenOf(row);
   const st = staminaAt({ stamina: row.stamina, staminaMax: row.stamina_max, staminaMs: row.stamina_ms }, regen, nowMs);
   const camp = _campMs(uuid, nowMs), away = conn().prepare("SELECT ends_ms FROM creature_explorations WHERE creature_uuid = ? AND status = 'away'").get(uuid) ?? (camp ? { ends_ms: nowMs + camp } : null);   // #214
-  return { stamina: st.value, staminaMax: row.stamina_max, state: away ? 'away' : st.value < cost ? 'tired' : 'ready',
+  return { stamina: st.value, staminaMax: row.stamina_max, camp: camp > 0, state: away ? 'away' : st.value < cost ? 'tired' : 'ready',
     readyInMs: away ? Math.max(0, away.ends_ms - nowMs) : st.value < cost ? Math.max(0, Math.ceil((cost - st.value) * HOUR / regen) - (nowMs - st.anchorMs)) : 0 };
 }
 /** Débite la stamina d'un combat, DANS la transaction de l'appelant. */

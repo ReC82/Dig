@@ -8,7 +8,7 @@
  *   POST /api/caves/turn   { battleUuid, turn, action: attack | guard | skill }
  *   POST /api/caves/leave  { battleUuid }
  *   POST /api/caves/claim  { caveId }
- *   POST /api/caves/hatch  { caveId } œuf d'essai seulement
+ *   POST /api/caves/hatch  { caveId } œuf d'essai seulement (le vrai œuf éclot dans un incubateur)
  * Admin :
  *   GET/PUT /api/admin/caves             barème { waitMinutes: { niveau: minutes }, staminaCost, stages }, comptes, derniers combats
  *   POST    /api/admin/caves/skip-wait   { userId } lève l'attente en cours d'un compte en essai
@@ -29,7 +29,7 @@ function register(app, { limit, requireAdmin, actorOf }) {
     try { return res.json(fn(uid, req.body ?? {})); }
     catch (err) {
       let view = null;
-      if (err.status === 409) { try { view = caves.playerView(uid); } catch (_) { view = null; } }
+      if (err.status === 409 || err.code === 'no_battle') { try { view = caves.playerView(uid); } catch (_) { view = null; } }
       return fail(res, err, `${method.toUpperCase()} ${path}`, view ? { caves: view } : {});
     }
   });

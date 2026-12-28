@@ -16,7 +16,7 @@ const DigCreatures = (() => {
       egg_progress: 'Œuf de progression', disc_title_progress: 'Œuf de progression découvert !', disc_title_group: '{n} œufs de progression découverts !',
       disc_story_progress: 'Tu as atteint {d} m : cet œuf est pour toi.', disc_story_progress_first: 'Tu as atteint {d} m : cet œuf est pour toi. Fais-le éclore et ton {DIGLING} explorera pour rapporter des ressources à ton village.',
       disc_story_group: 'Tu as atteint ces profondeurs : ces œufs sont pour toi. Fais-les éclore et tes {DIGLINGS} exploreront pour ton village.', found_toast_progress: 'Œuf de progression découvert à {d} m ! 🥚', found_toast_group: '{n} œufs de progression t\'attendent ! 🥚',
-      src_progress: '⛏️ Garanti en atteignant {d} m · 1 par compte', o_all: 'Tous', o_progress: 'Progression', o_fossil: 'Fossiles', o_event: 'Événements', o_other: 'Autres', o_aria: 'Filtrer par provenance', o_none: 'Aucun {DIGLING} de cette famille pour l\'instant.',
+      src_progress: '⛏️ Garanti en atteignant {d} m · 1 par compte', o_all: 'Tous', o_progress: 'Progression', o_fossil: 'Fossiles', o_cave: 'Grottes', src_cave: '🕳️ Dans le nid des grottes sauvages, niveau {n} · 1 par compte', o_event: 'Événements', o_other: 'Autres', o_aria: 'Filtrer par provenance', o_none: 'Aucun {DIGLING} de cette famille pour l\'instant.',
       pg_title: '⛏️ Œufs de progression', pg_count: '{o} / {t}', pg_help_btn: 'Comment ça marche ?', pg_help: 'Chaque profondeur atteinte te donne un œuf, à coup sûr et une seule fois par compte. Tout compte pour descendre, l\'Auto-Dig aussi. Une nouvelle saison ne redonne pas un œuf déjà reçu.',
       pg_got: '{d} m : œuf reçu', pg_todo: '{d} m : à atteindre', pg_view: 'Voir mes œufs', disc_secret_group: 'Les {DIGLINGS} qui dorment dedans restent un mystère jusqu\'à l\'éclosion.',
       an_title: '{n} prend vie', an_note: 'Démonstration : ce {DIGLING} ne rejoint pas les tiens.', an_before: 'Image fixe', an_idle: 'Repos', an_walk: 'Marche', an_toggle: 'Animer les {DIGLINGS} sur cet appareil', an_reduced: 'Ton appareil demande moins d\'animations : images fixes.',
@@ -73,7 +73,7 @@ const DigCreatures = (() => {
       e_tired: 'Ton {DIGLING} est trop fatigué : laisse-le se reposer.', e_already_away: 'Ton {DIGLING} est déjà en exploration.', e_not_back: 'Pas encore rentrée.',
       e_nothing_to_claim: 'Butin déjà récupéré.', e_explore_closed: 'L\'exploration n\'est pas encore ouverte.', e_explore_soon: 'Les explorations arrivent bientôt.',
       // #163 — premier œuf, bestiaire, types, numéro public
-      egg_cave: 'Œuf cavernicole', disc_title_cave: 'La colonie te confie un œuf', disc_story_cave: 'Tu as franchi chaque étape de la grotte. Au fond du nid, un œuf de calcaire luit doucement : aucune mine n\'en cache de pareil.', e_in_cave: 'Ton {DIGLING} combat dans une grotte.',
+      egg_cave: 'Œuf cavernicole', disc_title_cave: 'La colonie te confie un œuf', disc_story_cave: 'Tu as franchi chaque étape de la grotte. Au fond du nid, un œuf luit doucement : aucune mine n\'en cache de pareil.', e_in_cave: 'Ton {DIGLING} combat dans une grotte.',
       egg_starter: 'Œuf moussu', serial_open: 'n° {n}', ch_starter: 'Premier œuf',
       starter_line: '🌱 Premier œuf : {b} / {g} blocs cassés à la main. Il arrive au plus tard au {g}e (l\'Auto-Dig ne compte pas).',
       found_toast_starter: 'Tu as trouvé ton premier œuf ! 🥚', disc_title_starter: 'Ton premier œuf !',
@@ -113,7 +113,7 @@ const DigCreatures = (() => {
       egg_progress: 'Progress egg', disc_title_progress: 'Progress egg discovered!', disc_title_group: '{n} progress eggs discovered!',
       disc_story_progress: 'You reached {d} m: this egg is yours.', disc_story_progress_first: 'You reached {d} m: this egg is yours. Hatch it and your {DIGLING} will explore and bring back resources for your village.',
       disc_story_group: 'You reached these depths: these eggs are yours. Hatch them and your {DIGLINGS} will explore for your village.', found_toast_progress: 'Progress egg discovered at {d} m! 🥚', found_toast_group: '{n} progress eggs are waiting for you! 🥚',
-      src_progress: '⛏️ Guaranteed when you reach {d} m · 1 per account', o_all: 'All', o_progress: 'Progress', o_fossil: 'Fossils', o_event: 'Events', o_other: 'Others', o_aria: 'Filter by origin', o_none: 'No {DIGLINGS} from this family yet.',
+      src_progress: '⛏️ Guaranteed when you reach {d} m · 1 per account', o_all: 'All', o_progress: 'Progress', o_fossil: 'Fossils', o_cave: 'Caves', src_cave: '🕳️ In the nest of the wild caves, level {n} · 1 per account', o_event: 'Events', o_other: 'Others', o_aria: 'Filter by origin', o_none: 'No {DIGLINGS} from this family yet.',
       pg_title: '⛏️ Progress eggs', pg_count: '{o} / {t}', pg_help_btn: 'How does it work?', pg_help: 'Each depth you reach gives you an egg, guaranteed, once per account. Every way of digging down counts, Auto-Dig included. A new season never gives the same egg again.',
       pg_got: '{d} m: egg received', pg_todo: '{d} m: still to reach', pg_view: 'See my eggs', disc_secret_group: 'The {DIGLINGS} sleeping inside stay a mystery until they hatch.',
       an_title: '{n} comes to life', an_note: 'Demonstration: this one doesn\'t join your {DIGLINGS}.', an_before: 'Still image', an_idle: 'Idle', an_walk: 'Walk', an_toggle: 'Animate {DIGLINGS} on this device', an_reduced: 'Your device asks for reduced motion: still images.',
@@ -169,7 +169,7 @@ const DigCreatures = (() => {
       x_test_txt: 'Free trial: the loot is recorded separately and never enters your inventory.', x_last: 'Last loot: {l}',
       e_tired: 'Your {DIGLING} is too tired: let it rest.', e_already_away: 'Your {DIGLING} is already exploring.', e_not_back: 'Not back yet.',
       e_nothing_to_claim: 'Loot already collected.', e_explore_closed: 'Exploration is not open yet.', e_explore_soon: 'Explorations are coming soon.',
-      egg_cave: 'Cave egg', disc_title_cave: 'The colony entrusts you with an egg', disc_story_cave: 'You made it through every stage of the cave. Deep in the nest, a limestone egg glows softly: no mine hides one like it.', e_in_cave: 'Your {DIGLING} is fighting in a cave.',
+      egg_cave: 'Cave egg', disc_title_cave: 'The colony entrusts you with an egg', disc_story_cave: 'You made it through every stage of the cave. Deep in the nest, an egg glows softly: no mine hides one like it.', e_in_cave: 'Your {DIGLING} is fighting in a cave.',
       egg_starter: 'Mossy egg', serial_open: 'No. {n}', ch_starter: 'First egg',
       starter_line: '🌱 First egg: {b} / {g} blocks broken by hand. It arrives by block {g} at the latest (Auto-Dig does not count).',
       found_toast_starter: 'You found your first egg! 🥚', disc_title_starter: 'Your first egg!',
@@ -207,7 +207,7 @@ const DigCreatures = (() => {
       egg_progress: 'Voortgangsei', disc_title_progress: 'Voortgangsei ontdekt!', disc_title_group: '{n} voortgangseieren ontdekt!',
       disc_story_progress: 'Je hebt {d} m bereikt: dit ei is voor jou.', disc_story_progress_first: 'Je hebt {d} m bereikt: dit ei is voor jou. Broed het uit en je {DIGLING} gaat op verkenning en brengt grondstoffen mee voor je dorp.',
       disc_story_group: 'Je hebt deze dieptes bereikt: deze eieren zijn voor jou. Broed ze uit en je {DIGLINGS} gaan op verkenning voor je dorp.', found_toast_progress: 'Voortgangsei ontdekt op {d} m! 🥚', found_toast_group: 'Er wachten {n} voortgangseieren op je! 🥚',
-      src_progress: '⛏️ Gegarandeerd als je {d} m bereikt · 1 per account', o_all: 'Alle', o_progress: 'Voortgang', o_fossil: 'Fossielen', o_event: 'Evenementen', o_other: 'Andere', o_aria: 'Filteren op herkomst', o_none: 'Nog geen {DIGLINGS} uit deze familie.',
+      src_progress: '⛏️ Gegarandeerd als je {d} m bereikt · 1 per account', o_all: 'Alle', o_progress: 'Voortgang', o_fossil: 'Fossielen', o_cave: 'Grotten', src_cave: '🕳️ In het nest van de wilde grotten, niveau {n} · 1 per account', o_event: 'Evenementen', o_other: 'Andere', o_aria: 'Filteren op herkomst', o_none: 'Nog geen {DIGLINGS} uit deze familie.',
       pg_title: '⛏️ Voortgangseieren', pg_count: '{o} / {t}', pg_help_btn: 'Hoe werkt het?', pg_help: 'Elke diepte die je bereikt, geeft je gegarandeerd een ei, één keer per account. Alles telt om dieper te komen, ook Auto-Dig. Een nieuw seizoen geeft nooit hetzelfde ei opnieuw.',
       pg_got: '{d} m: ei ontvangen', pg_todo: '{d} m: nog te bereiken', pg_view: 'Bekijk mijn eieren', disc_secret_group: 'De {DIGLINGS} die erin slapen, blijven een geheim tot ze uitkomen.',
       an_title: '{n} komt tot leven', an_note: 'Demonstratie: deze komt niet bij jouw {DIGLINGS}.', an_before: 'Stilstaand', an_idle: 'Rust', an_walk: 'Wandelen', an_toggle: '{DIGLINGS} animeren op dit toestel', an_reduced: 'Je toestel vraagt minder animaties: stilstaande beelden.',
@@ -263,7 +263,7 @@ const DigCreatures = (() => {
       x_test_txt: 'Gratis proef: de buit wordt apart genoteerd en komt nooit in je inventaris.', x_last: 'Laatste buit: {l}',
       e_tired: 'Je {DIGLING} is te moe: laat hem rusten.', e_already_away: 'Je {DIGLING} is al op verkenning.', e_not_back: 'Nog niet terug.',
       e_nothing_to_claim: 'Buit al opgehaald.', e_explore_closed: 'Verkennen is nog niet open.', e_explore_soon: 'Verkenningen komen binnenkort.',
-      egg_cave: 'Grottenei', disc_title_cave: 'De kolonie vertrouwt je een ei toe', disc_story_cave: 'Je hebt elke etappe van de grot doorstaan. Diep in het nest gloeit zacht een kalkstenen ei: geen enkele mijn verbergt er zo een.', e_in_cave: 'Je {DIGLING} vecht in een grot.',
+      egg_cave: 'Grottenei', disc_title_cave: 'De kolonie vertrouwt je een ei toe', disc_story_cave: 'Je hebt elke etappe van de grot doorstaan. Diep in het nest gloeit zacht een ei: geen enkele mijn verbergt er zo een.', e_in_cave: 'Je {DIGLING} vecht in een grot.',
       egg_starter: 'Bemost ei', serial_open: 'nr. {n}', ch_starter: 'Eerste ei',
       starter_line: '🌱 Eerste ei: {b} / {g} blokken met de hand gebroken. Het komt uiterlijk bij blok {g} (Auto-Dig telt niet).',
       found_toast_starter: 'Je hebt je eerste ei gevonden! 🥚', disc_title_starter: 'Je eerste ei!',
@@ -301,7 +301,7 @@ const DigCreatures = (() => {
       egg_progress: 'Huevo de progresión', disc_title_progress: '¡Huevo de progresión descubierto!', disc_title_group: '¡{n} huevos de progresión descubiertos!',
       disc_story_progress: 'Has llegado a {d} m: este huevo es para ti.', disc_story_progress_first: 'Has llegado a {d} m: este huevo es para ti. Hazlo eclosionar y tu {DIGLING} explorará y traerá recursos para tu aldea.',
       disc_story_group: 'Has alcanzado estas profundidades: estos huevos son para ti. Hazlos eclosionar y tus {DIGLINGS} explorarán para tu aldea.', found_toast_progress: '¡Huevo de progresión descubierto a {d} m! 🥚', found_toast_group: '¡Te esperan {n} huevos de progresión! 🥚',
-      src_progress: '⛏️ Garantizado al llegar a {d} m · 1 por cuenta', o_all: 'Todos', o_progress: 'Progresión', o_fossil: 'Fósiles', o_event: 'Eventos', o_other: 'Otros', o_aria: 'Filtrar por origen', o_none: 'Aún no hay {DIGLINGS} de esta familia.',
+      src_progress: '⛏️ Garantizado al llegar a {d} m · 1 por cuenta', o_all: 'Todos', o_progress: 'Progresión', o_fossil: 'Fósiles', o_cave: 'Cuevas', src_cave: '🕳️ En el nido de las cuevas salvajes, nivel {n} · 1 por cuenta', o_event: 'Eventos', o_other: 'Otros', o_aria: 'Filtrar por origen', o_none: 'Aún no hay {DIGLINGS} de esta familia.',
       pg_title: '⛏️ Huevos de progresión', pg_count: '{o} / {t}', pg_help_btn: '¿Cómo funciona?', pg_help: 'Cada profundidad que alcanzas te da un huevo, garantizado y una sola vez por cuenta. Todo cuenta para bajar, también el Auto-Dig. Una nueva temporada nunca vuelve a dar el mismo huevo.',
       pg_got: '{d} m: huevo recibido', pg_todo: '{d} m: por alcanzar', pg_view: 'Ver mis huevos', disc_secret_group: 'Los {DIGLINGS} que duermen dentro seguirán siendo un misterio hasta que nazcan.',
       an_title: '{n} cobra vida', an_note: 'Demostración: no se une a tus {DIGLINGS}.', an_before: 'Imagen fija', an_idle: 'Reposo', an_walk: 'Marcha', an_toggle: 'Animar los {DIGLINGS} en este dispositivo', an_reduced: 'Tu dispositivo pide menos animaciones: imágenes fijas.',
@@ -357,7 +357,7 @@ const DigCreatures = (() => {
       x_test_txt: 'Prueba gratuita: el botín se anota aparte y nunca entra en tu inventario.', x_last: 'Último botín: {l}',
       e_tired: 'Tu {DIGLING} está demasiado cansado: déjalo descansar.', e_already_away: 'Tu {DIGLING} ya está explorando.', e_not_back: 'Aún no ha vuelto.',
       e_nothing_to_claim: 'Botín ya recogido.', e_explore_closed: 'La exploración aún no está abierta.', e_explore_soon: 'Las exploraciones llegan pronto.',
-      egg_cave: 'Huevo cavernícola', disc_title_cave: 'La colonia te confía un huevo', disc_story_cave: 'Has superado cada etapa de la cueva. Al fondo del nido, un huevo de caliza brilla suavemente: ninguna mina esconde uno igual.', e_in_cave: 'Tu {DIGLING} está combatiendo en una cueva.',
+      egg_cave: 'Huevo cavernícola', disc_title_cave: 'La colonia te confía un huevo', disc_story_cave: 'Has superado cada etapa de la cueva. Al fondo del nido, un huevo brilla suavemente: ninguna mina esconde uno igual.', e_in_cave: 'Tu {DIGLING} está combatiendo en una cueva.',
       egg_starter: 'Huevo musgoso', serial_open: 'n.º {n}', ch_starter: 'Primer huevo',
       starter_line: '🌱 Primer huevo: {b} / {g} bloques rotos a mano. Llega como muy tarde en el bloque {g} (el Auto-Dig no cuenta).',
       found_toast_starter: '¡Has encontrado tu primer huevo! 🥚', disc_title_starter: '¡Tu primer huevo!',
@@ -687,7 +687,7 @@ const DigCreatures = (() => {
   }
 
   /** #206 — filtre par provenance (Mes Diglings et Bestiaire) ; rien si une seule famille est présente. */
-  const ORIGINS = ['progress', 'fossil', 'event', 'other'];
+  const ORIGINS = ['progress', 'fossil', 'cave', 'event', 'other'];
   let _origin = null;   // null = tous
   function _originNav(list, of) {
     const present = ORIGINS.filter(o => list.some(x => of(x) === o));
@@ -1276,6 +1276,7 @@ const DigCreatures = (() => {
     if (x.kind === 'referral') return tr('src_referral', { n: num(x.referees), d: num(x.depth) });
     if (x.kind === 'starter') return tr('src_starter');
     if (x.kind === 'progress') return tr('src_progress', { d: num(x.depth) });   // #206
+    if (x.kind === 'cave') return tr('src_cave', { n: num(x.level) });   // #184
     if (x.kind === 'holiday') return tr(x.live ? 'src_holiday' : 'src_holiday_past', { a: _hd(x.startsAt), b: _hd(x.endsAt, true) });   // #168
     return '';
   }
