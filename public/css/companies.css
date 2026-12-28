@@ -110,3 +110,18 @@
 .co-inline { flex-wrap: nowrap; }
 .co-inline .co-input { flex: 1 1 auto; min-width: 0; }
 .co-inline .co-btn { flex: 0 0 auto; }
+
+/* 28/12 : résultat affiché dans la fenêtre, à côté de l'action, et pseudos proposés sous le champ d'invitation */
+.co-msg { margin: 4px 0 8px; padding: 6px 10px; border-radius: 10px; font-size: 0.86rem; line-height: 1.35; overflow-wrap: anywhere; }
+.co-msg.err { background: rgba(248, 113, 113, 0.14); border: 1px solid rgba(248, 113, 113, 0.6); color: #fecaca; }
+.co-msg.ok { background: rgba(74, 222, 128, 0.12); border: 1px solid rgba(74, 222, 128, 0.5); color: #bbf7d0; }
+.co-input[aria-invalid="true"] { border-color: #f87171; }
+.co-btn[aria-busy="true"] { opacity: 0.5; }
+.co-sugs { list-style: none; margin: 0 0 6px; padding: 0; border: 1px solid var(--co-line); border-radius: 10px; overflow: hidden; }
+.co-sugs[hidden], .co-sug-note[hidden] { display: none; }
+.co-sug { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 4px 10px; cursor: pointer; touch-action: manipulation; }
+.co-sug + .co-sug { border-top: 1px solid var(--co-line); }
+.co-sug.on, .co-sug:not([aria-disabled]):hover { background: rgba(245, 197, 24, 0.16); }
+.co-sug[aria-disabled] { cursor: default; opacity: 0.75; }
+.co-sug-name { font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.co-sug .co-sub { flex: 0 1 auto; text-align: right; }

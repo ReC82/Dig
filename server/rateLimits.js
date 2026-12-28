@@ -19,6 +19,7 @@
  *   RATE_ICONS_MAX       actions de l'atelier d'icônes (génération, téléversement, application) par IP / 15 min (défaut 60, #40)
  *   RATE_INVITE_CHECK_MAX vérifications de lien d'invitation par IP / 15 min (défaut 30, #57)
  *   RATE_PUSH_MAX        réglages des notifications du téléphone par compte / minute (défaut 40, #209) ; RATE_PUSH_TEST_MAX : essais / 10 min (défaut 5)
+ *   RATE_COMPANY_SEARCH_MAX suggestions de pseudos des Compagnies par compte / minute (défaut 30, #82)
  *   RATE_LIMIT           « off » désactive toutes les limites (diagnostic uniquement)
  */
 
@@ -48,7 +49,7 @@ function tooManyRequests(req, res) {
 function createRateLimiters(env = process.env) {
   if (String(env.RATE_LIMIT || '').toLowerCase() === 'off') {
     const pass = (_req, _res, next) => next();
-    return { login: pass, register: pass, save: pass, mail: pass, token: pass, chest: pass, social: pass, shop: pass, play: pass, icons: pass, feedback: pass, inviteCheck: pass, news: pass, push: pass, pushTest: pass, tutorial: pass, profile: pass, pvp: pass, companies: pass, village: pass, creatures: pass, rage: pass, rageTest: pass, yieldTest: pass };
+    return { login: pass, register: pass, save: pass, mail: pass, token: pass, chest: pass, social: pass, shop: pass, play: pass, icons: pass, feedback: pass, inviteCheck: pass, news: pass, push: pass, pushTest: pass, tutorial: pass, profile: pass, pvp: pass, companies: pass, companySearch: pass, village: pass, creatures: pass, rage: pass, rageTest: pass, yieldTest: pass };
   }
 
   const common = {
@@ -243,6 +244,15 @@ function createRateLimiters(env = process.env) {
       ...common,
       windowMs:     MINUTE,
       limit:        intFromEnv(env, 'RATE_COMPANIES_MAX', 60),
+      keyGenerator: (req) => (req.session?.userId ? `u:${req.session.userId}` : `ip:${req.ip}`),
+    }),
+
+    // Suggestions de pseudos de l'invitation (#82) : une requête par pause de saisie ; compteur propre pour qu'une saisie
+    // hésitante ne bloque jamais l'invitation elle-même, et assez bas pour freiner une énumération.
+    companySearch: rateLimit({
+      ...common,
+      windowMs:     MINUTE,
+      limit:        intFromEnv(env, 'RATE_COMPANY_SEARCH_MAX', 30),
       keyGenerator: (req) => (req.session?.userId ? `u:${req.session.userId}` : `ip:${req.ip}`),
     }),
 
