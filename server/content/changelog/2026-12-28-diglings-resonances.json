@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-28-diglings-resonances",
+  "ticket": 215,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "💎",
+  "link": "creatures",
+  "audience": "registered",
+  "image": "/assets/creatures/resonance/v1/legendaire.webp",
+  "titles": {
+    "fr": "💎 Des Diglings à l'éclat unique",
+    "en": "💎 Diglings with a unique glow",
+    "nl": "💎 Diglings met een unieke gloed",
+    "es": "💎 Diglings con un brillo único"
+  },
+  "summaries": {
+    "fr": "Un œuf trouvé en minant peut maintenant donner un Digling porteur d'une Résonance rare, épique ou légendaire. Des cristaux et un halo l'entourent pour toujours. C'est une question d'apparence : elle ne donne aucun bonus.",
+    "en": "An egg found while mining can now hatch into a Digling with a rare, epic or legendary Resonance. Crystals and a halo surround it forever. It is all about looks: it gives no bonus.",
+    "nl": "Uit een ei dat je tijdens het mijnen vindt, kan nu een Digling met een zeldzame, epische of legendarische Resonantie komen. Kristallen en een gloed omringen hem voor altijd. Het gaat alleen om het uiterlijk: je krijgt er geen bonus door.",
+    "es": "De un huevo encontrado al minar ahora puede nacer un Digling con una Resonancia rara, épica o legendaria. Lo rodean cristales y un halo para siempre. Es solo cuestión de aspecto: no da ninguna bonificación."
+  }
+}

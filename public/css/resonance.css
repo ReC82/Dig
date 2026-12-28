@@ -1,0 +1,30 @@
+/* #215 — Résonances : halo minéral derrière le Digling, cristaux à son pied, petites lueurs. L'illustration n'est jamais recolorée. */
+.res-rare { --res: #3fd6c6; --res-soft: rgba(63, 214, 198, 0.55); }
+.res-epique { --res: #ff6fb5; --res-soft: rgba(255, 111, 181, 0.62); }
+.res-legendaire { --res: #ffe9b0; --res-soft: rgba(255, 233, 176, 0.75); }
+.cr-portrait.cr-res, .cri-reveal.cr-res { position: relative; isolation: isolate; }
+.cr-portrait.cr-res { background: radial-gradient(circle at 50% 55%, var(--res-soft), transparent 72%), #1b2230; box-shadow: 0 0 0 2px var(--res), 0 0 10px var(--res-soft); }
+.cr-res::before { content: ''; position: absolute; inset: 4%; z-index: -1; border-radius: 50%; background: radial-gradient(circle, var(--res-soft) 0, transparent 68%); pointer-events: none; }
+.cr-res-fx { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.cr-res .cr-res-fx img { position: absolute; right: -8%; bottom: -8%; width: 40%; height: 40%; object-fit: contain; animation: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6)); }
+.cr-res.res-epique .cr-res-fx img { width: 48%; height: 48%; }
+.cr-res.res-legendaire .cr-res-fx img { width: 56%; height: 56%; }
+.cr-res-fx i { position: absolute; width: 9%; aspect-ratio: 1; background: #fff; box-shadow: 0 0 4px var(--res); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); left: 8%; top: 12%;
+  animation: cr-res-glint 3.2s ease-in-out infinite; }
+.cr-res-fx i:nth-of-type(2) { left: 80%; top: 18%; animation-delay: -1.1s; }
+.cr-res-fx i:nth-of-type(3) { left: 10%; top: 72%; animation-delay: -2.2s; }
+@keyframes cr-res-glint { 0%, 100% { opacity: 0.25; transform: scale(0.7); } 50% { opacity: 1; transform: scale(1.15); } }
+.crx-scene[data-off] .cr-res-fx i { animation-play-state: paused; }
+.cri-reveal { display: block; z-index: 1; }
+.cri-reveal.cr-res::before { inset: -14%; background: radial-gradient(circle, var(--res) 0, var(--res-soft) 38%, transparent 70%); opacity: 0.75; }
+.cri-reveal.cr-res .cr-res-fx img { right: -4%; bottom: 0; }
+.cri-reveal .cri-reveal-img { display: block; }
+.cri-reveal.cr-res .cr-res-fx { animation: cri-reveal-pop 0.6s 0.35s ease-out both; }
+.cri-hatch-scene.is-burst[class*='res-'] .cri-burst { background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0, var(--res-soft) 34%, transparent 66%); }
+.cr-res-badge { display: inline-flex; align-items: center; gap: 5px; align-self: flex-start; max-width: 100%; padding: 2px 9px 2px 5px; border-radius: 8px; border: 1px solid var(--res); background: rgba(10, 14, 22, 0.55); color: var(--res);
+  font-size: 0.8rem; font-weight: 700; line-height: 1.25; }
+.cr-res-badge img { width: 20px; height: 20px; object-fit: contain; flex: 0 0 auto; }
+.cr-origin.has-res { display: inline-flex; align-items: center; gap: 4px; }
+.cr-origin.has-res img { width: 22px; height: 22px; object-fit: contain; }
+@media (min-width: 720px) { .cr-pane > .cr-origins, .cr-pane > .cr-res-help { grid-column: 1 / -1; } }
+@media (prefers-reduced-motion: reduce) { .cr-res-fx i, .cri-reveal.cr-res .cr-res-fx { animation: none; opacity: 1; } }

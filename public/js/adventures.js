@@ -195,7 +195,7 @@ const DigAdventures = (() => {
   function drawRun(d, run) {
     const left = leftOf(run), p = run.placeId ? place(run.placeId) : null, c = el('section', 'wc-card adv-run');
     c.dataset.run = run.uuid;
-    const sc = DigCreatures.scene(p || data.unknown, { variant: d.variant, species: { image: d.image, icon: d.icon, facing: d.facing } }), row = el('div', 'crx-row'), bar = el('div', 'cr-bar crx-bar');
+    const sc = DigCreatures.scene(p || data.unknown, { variant: d.variant, resonance: d.resonance, species: { image: d.image, icon: d.icon, facing: d.facing } }), row = el('div', 'crx-row'), bar = el('div', 'cr-bar crx-bar');
     row.append(el('span', 'crx-state'), el('span', 'crx-left')); bar.appendChild(el('span')); c.append(sc, row, bar);
     if (left <= 0 && run.kind === 'expedition') { const b = btn('btn btn-primary wc-go', tr('claim'), () => claim(run)); b.dataset.k = 'main'; c.appendChild(b); }
     body.appendChild(c); stage(c, run, d);

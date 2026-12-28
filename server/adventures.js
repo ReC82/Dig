@@ -274,7 +274,7 @@ function playerView(userId) {
     finds, items, bag, runs: st.away.map(r => _runView(r, now)),
     diglings: diglings.map(d => {
       const c = d.uuid ? creatures.creature(d.uuid) : null, sp = creatures.speciesView(d.speciesId, !c || c.test), sta = _stamina(userId, d, s, now);
-      return { id: d.id, uuid: d.uuid, loan: !d.uuid, winter: d.winter, names: c?.nickname ? { fr: c.nickname } : sp.names, image: sp.image, icon: sp.icon, color: sp.color, facing: sp.facing ?? 'left', variant: c?.variant ?? 'normal',
+      return { id: d.id, uuid: d.uuid, loan: !d.uuid, winter: d.winter, names: c?.nickname ? { fr: c.nickname } : sp.names, image: sp.image, icon: sp.icon, color: sp.color, facing: sp.facing ?? 'left', variant: c?.variant ?? 'normal', resonance: c?.resonance ?? 'normal',
         diet: _dietKey(d), stamina: sta.value, staminaMax: sta.max, adventureInMs: _readyIn(sta, s.adventureCost, s, now), expeditionInMs: _readyIn(sta, s.expeditionCost, s, now) };
     }) };
 }

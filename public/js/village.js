@@ -1729,7 +1729,7 @@ const DigVillage = (() => {
         const a = el('span', `cr-portrait vil-dig-ava variant-${p.variant}`, p.image ? null : p.icon);
         a.style.setProperty('--cr-color', p.color);
         if (p.image) { const im = el('img'); im.src = p.image; im.alt = ''; im.loading = 'lazy'; a.appendChild(im); }
-        pics.appendChild(a);
+        pics.appendChild(C.resonate(a, p.resonance));   // #215
       }
       b.appendChild(pics);
       const t = el('span', 'vil-dig-txt');
