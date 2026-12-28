@@ -85,3 +85,10 @@ Les découvertes sont tirées au hasard : il faudra peut-être plusieurs Rages.
 ## Décisions demandées
 
 Aucune décision utilisateur nécessaire. Reste à réaliser : rien.
+
+## Nettoyage de fin de ticket
+
+**Nettoyage fin de ticket #120** : 3 élément(s) supprimé(s) (313.2 Mo) · libre 21.30 Go → 21.61 Go · conservés 0 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-120-91EtBC (648 Ko)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-120/server/data/test-120.sqlite (3.0 Mo)
+- supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-120 (309.6 Mo)
