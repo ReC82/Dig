@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-28-saisons-passees-compactes",
+  "ticket": 221,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🗄",
+  "link": "collection",
+  "audience": "all",
+  "titles": {
+    "fr": "🗄 Tes saisons passées, plus faciles à retrouver",
+    "en": "🗄 Your past seasons, easier to find",
+    "nl": "🗄 Je vorige seizoenen, makkelijker terug te vinden",
+    "es": "🗄 Tus temporadas pasadas, más fáciles de encontrar"
+  },
+  "summaries": {
+    "fr": "Dans Collection → Semaine, chaque saison passée tient sur une ligne, la plus récente en haut. Cherche une collection ou un objet trouvé, filtre les complètes, puis touche une ligne pour l'ouvrir. L'ancienne Collection des origines n'y figure plus, mais tes objets restent à toi.",
+    "en": "In Collection → Week, each past season now fits on one line, most recent first. Search for a collection or an item you found, filter the complete ones, then tap a line to open it. The old Origins collection is no longer listed, but your items stay yours.",
+    "nl": "In Collectie → Week staat elk vorig seizoen op één regel, het meest recente bovenaan. Zoek een collectie of gevonden voorwerp, filter de volledige en tik op een regel om ze te openen. De oude Oorsprongscollectie staat er niet meer bij, maar je voorwerpen blijven van jou.",
+    "es": "En Colección → Semana, cada temporada pasada ocupa una línea, la más reciente arriba. Busca una colección o un objeto encontrado, filtra las completas y toca una línea para abrirla. La antigua Colección de los orígenes ya no aparece, pero tus objetos siguen siendo tuyos."
+  }
+}

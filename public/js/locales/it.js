@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1743/1743 textes. Absents → français. */
+/* Italian (preview) : 1752/1752 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -429,9 +429,18 @@ I18n.registerLocale("it", {
   "unlimited": "Aperture illimitate."
  },
  "collection": {
-  "archives": "🗄 Archivio — collezioni precedenti",
-  "archives_count": "{n} oggetto/i tuoi",
-  "archives_hint": "La Collezione delle origini e le collezioni delle stagioni passate. Gli oggetti trovati restano tuoi.",
+  "arch_all": "Tutte",
+  "arch_back": "Stagioni passate",
+  "arch_complete": "Complete",
+  "arch_filter": "Filtra le collezioni",
+  "arch_incomplete": "Incomplete",
+  "arch_none": "Nessuna collezione corrisponde.",
+  "arch_reset": "Mostra tutto",
+  "arch_results": "{n} collezione/i mostrata/e",
+  "arch_search": "Collezione, stagione o oggetto",
+  "arch_trophy": "trofeo ottenuto",
+  "arch_year": "Anno",
+  "archives": "🗄 Stagioni passate",
   "close": "Chiudi",
   "disc_commun": "Nuovo oggetto da collezione!",
   "disc_keep": "Conservato nella tua Collezione, per sempre.",
@@ -839,7 +848,7 @@ I18n.registerLocale("it", {
    "collection": {
     "more1": "Gli oggetti trovati restano tuoi: non scompaiono a fine stagione.",
     "more2": "Gli oggetti degli eventi sono tenuti a parte, nella sezione Eventi.",
-    "short": "Rompendo i blocchi, a volte trovi un oggetto da collezione. Ogni settimana (una stagione) può avere la sua collezione: si completa solo durante quella settimana, poi resta visibile nell'archivio chiuso, insieme alla Collezione delle origini. Tocca un oggetto per leggerne la scheda.",
+    "short": "Rompendo i blocchi, a volte trovi un oggetto da collezione. Ogni settimana (una stagione) può avere la sua collezione: si completa solo durante quella settimana, poi resta visibile in «Stagioni passate», la più recente per prima. Tocca un oggetto per leggerne la scheda.",
     "title": "Collezione"
    },
    "daily": {

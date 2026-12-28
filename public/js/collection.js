@@ -261,4 +261,77 @@ const Collection = {
     const n = (series && series.names) || {};
     return n[lang] || n.fr || (typeof t === 'function' ? t('collection.series_origins') : 'Collection');
   },
+
+  // ── Archives des saisons passées (#221) : tri, année, recherche (aucune donnée modifiée) ───────────────
+
+  /** Dates du serveur : « 2026-12-07 00:00:00 » (UTC) ou ISO. NaN si absente. */
+  _seasonTime(v) {
+    if (typeof v !== 'string' || !v) return NaN;
+    return Date.parse(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(v) ? v.replace(' ', 'T') + 'Z' : v);
+  },
+
+  /** Début et fin réels de la saison ; une date manquante est déduite de l'autre, sinon de la semaine ISO de la série. */
+  seasonSpan(series) {
+    const s = (series && series.seasonId != null && this.SEASONS[series.seasonId]) || {};
+    let start = this._seasonTime(s.startAt), end = this._seasonTime(s.endAt);
+    const WEEK = 7 * 86_400_000 - 1000;
+    const wk = /^(\d{4})-W(\d{2})$/.exec((series && series.seasonWeek) || '');
+    if (!Number.isFinite(start) && !Number.isFinite(end) && wk) {
+      const jan4 = Date.UTC(+wk[1], 0, 4);   // le 4 janvier est toujours dans la semaine 1
+      start = jan4 - ((new Date(jan4).getUTCDay() + 6) % 7) * 86_400_000 + (+wk[2] - 1) * 7 * 86_400_000;
+    }
+    if (!Number.isFinite(start) && Number.isFinite(end)) start = end - WEEK;
+    if (!Number.isFinite(end) && Number.isFinite(start)) end = start + WEEK;
+    return Number.isFinite(start) ? { start, end } : null;
+  },
+
+  /** Année affichée : celle du milieu de la saison (semaine du 28/12/2026 au 03/01/2027 → 2026, comme son nom). */
+  seasonYear(series) {
+    const span = this.seasonSpan(series);
+    return span ? new Date((span.start + span.end) / 2).getUTCFullYear() : null;
+  },
+
+  /** La plus récente d'abord : fin, puis début, puis identifiants. Saison sans aucune date : à la fin, jamais masquée. */
+  compareArchives(a, b) {
+    const x = this.seasonSpan(a), y = this.seasonSpan(b);
+    if (!x !== !y) return x ? -1 : 1;
+    return (x && y && (y.end - x.end || y.start - x.start))
+      || (Number(b.seasonId) || 0) - (Number(a.seasonId) || 0)
+      || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  },
+
+  /** Texte comparable : sans accents, minuscules, ponctuation réduite à une espace. */
+  searchKey(text) {
+    return String(text ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  },
+
+  /**
+   * Recherche dans une archive { series, found: objets POSSÉDÉS, complete } : tous les mots doivent être trouvés dans le
+   * nom de la collection, la saison (« Saison 50-2026 », « S50 »), l'année ou les objets possédés. Un objet encore
+   * inconnu n'est jamais comparé : la recherche ne révèle rien.
+   * @returns {null|{items: object[]}} null : pas de résultat ; items : objets possédés qui expliquent le résultat
+   */
+  matchArchive(entry, query, lang = this._lang()) {
+    const words = this.searchKey(query).split(' ').filter(Boolean);
+    if (!words.length) return { items: [] };
+    const season = (this.SEASONS[entry.series.seasonId] || {}).name || '';
+    const num = /(\d+)-\d{4}/.exec(season);
+    const head = this.searchKey([this.seriesName(entry.series, lang), season, num ? `S${num[1]}` : '', this.seasonYear(entry.series) || ''].join(' '));
+    const rest = words.filter(w => !head.includes(w));
+    if (!rest.length) return { items: [] };
+    const items = entry.found.filter(f => { const k = this.searchKey(this.displayName(f, lang)); return rest.every(w => k.includes(w)); });
+    return items.length ? { items } : null;
+  },
+
+  /** Filtres cumulables : état ('all' | 'complete' | 'incomplete'), année ('' = toutes), recherche. Ordre d'entrée conservé. */
+  filterArchives(entries, { state = 'all', year = '', query = '' } = {}, lang = this._lang()) {
+    const out = [];
+    for (const entry of entries) {
+      if (state !== 'all' && entry.complete !== (state === 'complete')) continue;
+      if (year && String(this.seasonYear(entry.series)) !== String(year)) continue;
+      const m = this.matchArchive(entry, query, lang);
+      if (m) out.push({ entry, items: m.items });
+    }
+    return out;
+  },
 };
