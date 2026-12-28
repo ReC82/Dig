@@ -68,6 +68,14 @@ const Balance = {
     return { coins: this.REROLL.base * Math.pow(2, tier), gems: 0 };
   },
 
+  // Trésors (#147) : pièces des coffres trouvés en minant × `mults` (niveau 1 → n), achetable dès la profondeur `depths` de la
+  // saison. Barème simulé par tools/balance/chest-treasure-147-sim.js, remplacé par la version publiée (#69).
+  TREASURE: {
+    mults:  [2, 5, 10, 25, 50, 100, 200],
+    depths: [15, 40, 80, 150, 250, 400, 650],
+    costs:  [200, 1_200, 5_000, 22_000, 65_000, 200_000, 600_000],
+  },
+
   // ── Coffres achetables (coin sinks, récompenses aléatoires côté serveur) ───
   // Les probabilités réelles vivent dans server/chestShop.js et arrivent par GET /api/shop/chests
   // (applyChestCatalog) : `table` et `chestRules` restent vides tant que le serveur n'a pas répondu.

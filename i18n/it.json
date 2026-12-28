@@ -5147,6 +5147,13 @@
    "by": "claude-opus-5-5 (session #78, relu)",
    "at": "2026-11-05T17:00:00.000Z"
   },
+  "help.topics.chests.more3": {
+   "text": "Il miglioramento Tesori moltiplica le monete dei forzieri trovati scavando, mai quelle dei forzieri del Negozio. Riparte da zero ogni settimana.",
+   "src": "aaf1bb592b4a",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #147, relu)",
+   "at": "2026-12-28T12:18:07.184Z"
+  },
   "help.topics.chests.short": {
    "text": "Scavando, a volte trovi un forziere al posto di un blocco: rompilo per ricevere una ricompensa a caso (monete, frammenti o un boost). I forzieri di stagione si comprano anche con le monete nel {tab_shop}, reparto 📦 Forzieri.",
    "src": "ba86f675f7e6",
@@ -11190,6 +11197,13 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "ui.chest_reward_coins_mult": {
+   "text": "💰 {base} × {mult} = {amount} monete",
+   "src": "20acd2f48133",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #147, relu)",
+   "at": "2026-12-28T12:18:07.184Z"
+  },
   "ui.chest_reward_relics": {
    "text": {
     "$n": "amount",
@@ -12063,6 +12077,13 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "upgrade.from_depth": {
+   "text": "Da {depth} m",
+   "src": "45f509978795",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #147, relu)",
+   "at": "2026-12-28T12:18:07.182Z"
+  },
   "upgrade.luck.desc": {
    "text": "Più blocchi rari, senza rallentare",
    "src": "705cdb1b57d7",
@@ -12185,6 +12206,55 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #69, relu)",
    "at": "2026-11-04T21:13:02.305Z"
+  },
+  "upgrade.treasure.desc": {
+   "text": "Monete dei forzieri trovati scavando.",
+   "src": "6e3ecbbd2c5d",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #147, relu)",
+   "at": "2026-12-28T12:18:07.183Z"
+  },
+  "upgrade.treasure.effect": {
+   "text": "Monete ×{cur} → ×{next}",
+   "src": "7f99037f6510",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #147, relu)",
+   "at": "2026-12-28T12:18:07.184Z"
+  },
+  "upgrade.treasure.funds": {
+   "text": "Monete insufficienti.",
+   "src": "aa7df2175634",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #147, relu)",
+   "at": "2026-12-28T12:18:07.184Z"
+  },
+  "upgrade.treasure.name": {
+   "text": "Tesori",
+   "src": "53786097a699",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #147, relu)",
+   "at": "2026-12-28T12:18:07.183Z"
+  },
+  "upgrade.treasure.refused": {
+   "text": "Il bonus Tesori non è stato applicato a questo forziere.",
+   "src": "6e4d418244a9",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #147, relu)",
+   "at": "2026-12-28T12:18:07.184Z"
+  },
+  "upgrade.treasure.retry": {
+   "text": "Acquisto non possibile al momento. Controlla la connessione e riprova.",
+   "src": "075a8f35195e",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #147, relu)",
+   "at": "2026-12-28T12:18:07.184Z"
+  },
+  "upgrade.treasure.stale": {
+   "text": "Il prezzo è appena cambiato: controlla e riprova.",
+   "src": "c607d1409ae1",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #147, relu)",
+   "at": "2026-12-28T12:18:07.184Z"
   }
  }
 }

@@ -70,6 +70,30 @@ const Upgrades = {
       },
     },
     {
+      // Trésors (#147) : pièces des coffres trouvés en minant, jamais ceux de la boutique. Achat et bonus contrôlés par le serveur.
+      id: 'treasure',
+      icon: '🪙',
+      image: '/assets/icons/v1/coffre_bois-902d0c2a-128.webp',   // illustration du coffre en bois trouvé en minant
+      name: 'upgrade.treasure.name',
+      maxLevel: 7,
+      /** Multiplicateur du niveau (×1 au départ). */
+      effect(level) {
+        return level > 0 ? Balance.TREASURE.mults[level - 1] ?? 1 : 1;
+      },
+      describe() {
+        return t('upgrade.treasure.desc');
+      },
+      /** Profondeur de la saison qui ouvre le niveau suivant. */
+      minDepth(level) {
+        return Balance.TREASURE.depths[level] ?? 0;
+      },
+      getCost(level) {
+        if (level >= this.maxLevel) return null;
+        const c = Balance.TREASURE.costs[level];
+        return (c !== undefined) ? { coins: c, gems: 0 } : null;
+      },
+    },
+    {
       id: 'autodig',
       icon: '⚙',
       name: 'upgrade.autodig.name',
@@ -142,7 +166,7 @@ const Upgrades = {
   CATALOG_STORAGE_KEY: 'dig.upgradeCatalog.v1',
   _TABLES: { pickaxe: 'PICKAXE', luck: 'LUCK', bag: 'BAG', fragment_shop: 'FRAGMENT_SHOP' },
 
-  /** Barème reçu valide (mêmes six améliorations, tableaux de la bonne longueur). */
+  /** Barème reçu valide (mêmes améliorations, tableaux de la bonne longueur). */
   _validCatalog(c) {
     if (!c || !Number.isInteger(c.version) || !Array.isArray(c.upgrades)) return false;
     return this.DEFS.every(def => {
@@ -151,6 +175,7 @@ const Upgrades = {
       if (def.id === 'block_reroll') return Number.isInteger(u.reroll?.base) && u.reroll.base > 0 && Number.isInteger(u.reroll?.every) && u.reroll.every > 0;
       const first = def.id === 'pickaxe' ? 1 : 0;
       if (!Array.isArray(u.costs) || u.costs.length !== u.maxLevel - first || !u.costs.every(n => Number.isInteger(n) && n >= 0)) return false;
+      if (def.id === 'treasure' && ![u.mults, u.depths].every(l => Array.isArray(l) && l.length === u.maxLevel && l.every(n => Number.isInteger(n) && n > 0))) return false;
       if (def.id === 'autodig' && (!Array.isArray(u.gems) || u.gems.length !== u.costs.length)) return false;
       if (def.id === 'autodig' && u.coinAlt !== undefined
         && (!Array.isArray(u.coinAlt) || u.coinAlt.length !== u.costs.length || !u.coinAlt.every(n => Number.isInteger(n) && n >= 0))) return false;
@@ -168,6 +193,7 @@ const Upgrades = {
       if (u.icon) def.icon = String(u.icon);
       if (def.id === 'block_reroll') Balance.REROLL = { base: u.reroll.base, every: u.reroll.every };
       else if (def.id === 'autodig') Balance.AUTODIG = u.costs.map((coins, i) => ({ coins, gems: u.gems[i], coinAlt: u.coinAlt?.[i] ?? 0 }));
+      else if (def.id === 'treasure') Balance.TREASURE = { mults: [...u.mults], depths: [...u.depths], costs: [...u.costs] };
       else Balance[this._TABLES[def.id]] = [...u.costs];
       if (def.id === 'bag' && u.perLevel) this.BAG_PER_LEVEL = u.perLevel;
       if (def.id === 'luck' && u.perLevel && typeof Blocks !== 'undefined') Blocks.LUCK_PER_LEVEL = u.perLevel;
@@ -269,9 +295,20 @@ const Upgrades = {
   /** Niveau payable en gemmes OU en pièces (#129). */
   hasCoinOption(id) { return (this.getCost(id)?.coinAlt ?? 0) > 0; },
 
+  /** Profondeur encore à atteindre pour le prochain niveau (Trésors, #147), 0 si le niveau est ouvert. */
+  lockedUntil(id) {
+    const need = this.DEFS.find(d => d.id === id)?.minDepth?.(this.getLevel(id)) ?? 0;
+    return GameState.depth < need ? need : 0;
+  },
+
+  /** Multiplicateur des pièces des coffres trouvés en minant (#147) ; 1 si l'effet est suspendu. */
+  treasureMult() {
+    return this.DEFS.find(d => d.id === 'treasure').effect(this.effectiveLevel('treasure'));
+  },
+
   /** pay : 'gems' (prix normal), 'coins' (prix alternatif en pièces) ou 'any' (l'un ou l'autre). */
   canAfford(id, pay = 'any') {
-    if (this.isPurchaseSuspended(id)) return false;
+    if (this.isPurchaseSuspended(id) || this.lockedUntil(id)) return false;
     const cost = this.getCost(id);
     if (!cost) return false;
     const withCoins = cost.coinAlt > 0 && GameState.canAfford(cost.coins + cost.coinAlt);

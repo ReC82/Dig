@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1727/1727 textes. Absents → français. */
+/* Italian (preview) : 1737/1737 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -823,6 +823,7 @@ I18n.registerLocale("it", {
    "chests": {
     "more1": "Il pulsante «{btn_odds}» di un forziere di stagione mostra il contenuto esatto e la probabilità di ogni ricompensa.",
     "more2": "Alcuni forzieri di stagione si possono aprire solo un numero limitato di volte per stagione.",
+    "more3": "Il miglioramento Tesori moltiplica le monete dei forzieri trovati scavando, mai quelle dei forzieri del Negozio. Riparte da zero ogni settimana.",
     "short": "Scavando, a volte trovi un forziere al posto di un blocco: rompilo per ricevere una ricompensa a caso (monete, frammenti o un boost). I forzieri di stagione si comprano anche con le monete nel {tab_shop}, reparto 📦 Forzieri.",
     "title": "Forzieri"
    },
@@ -1886,6 +1887,7 @@ I18n.registerLocale("it", {
   "chest_reward_bomb": "{icon} {name} × {n} — nella tua scorta",
   "chest_reward_boost": "⚡ Boost monete ×{mult} — {minutes} min",
   "chest_reward_coins": "💰 {amount} monete",
+  "chest_reward_coins_mult": "💰 {base} × {mult} = {amount} monete",
   "chest_reward_relics": {
    "$n": "amount",
    "one": "🔮 {amount} frammento di reliquia",
@@ -2059,6 +2061,7 @@ I18n.registerLocale("it", {
    "desc_none": "Compra 1 frammento di reliquia",
    "name": "Frammenti"
   },
+  "from_depth": "Da {depth} m",
   "luck": {
    "desc": "Più blocchi rari, senza rallentare",
    "name": "Fortuna",
@@ -2083,6 +2086,15 @@ I18n.registerLocale("it", {
   "price_updated_coins": "Prezzo in monete aggiornato. Controlla e riprova.",
   "purchase_offline": "Serve una connessione per confermare un acquisto in gemme. Riprova.",
   "suspended_effects": "Effetto sospeso temporaneamente — il tuo livello è conservato",
-  "suspended_purchases": "Acquisti sospesi temporaneamente"
+  "suspended_purchases": "Acquisti sospesi temporaneamente",
+  "treasure": {
+   "desc": "Monete dei forzieri trovati scavando.",
+   "effect": "Monete ×{cur} → ×{next}",
+   "funds": "Monete insufficienti.",
+   "name": "Tesori",
+   "refused": "Il bonus Tesori non è stato applicato a questo forziere.",
+   "retry": "Acquisto non possibile al momento. Controlla la connessione e riprova.",
+   "stale": "Il prezzo è appena cambiato: controlla e riprova."
+  }
  }
 });

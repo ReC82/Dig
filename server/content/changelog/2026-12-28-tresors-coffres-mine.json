@@ -1,0 +1,24 @@
+{
+  "key": "2026-12-28-tresors-coffres-mine",
+  "ticket": 147,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🪙",
+  "link": "upgrades",
+  "audience": "all",
+  "replacesSoon": "coffres-mine",
+  "image": "/assets/icons/v1/coffre_bois-902d0c2a-256.webp",
+  "titles": {
+    "fr": "Trésors : les coffres de la mine rapportent enfin",
+    "en": "Treasures: mine chests finally pay off",
+    "nl": "Schatten: mijnkisten leveren eindelijk iets op",
+    "es": "Tesoros: los cofres de la mina por fin compensan"
+  },
+  "summaries": {
+    "fr": "Une nouvelle amélioration multiplie les pièces des coffres que tu trouves en minant, de ×2 à ×200. Chaque niveau s'achète en pièces et s'ouvre à une certaine profondeur. Elle repart à ×1 chaque semaine et ne change pas les coffres de la Boutique.",
+    "en": "A new upgrade multiplies the coins from chests you find while mining, from ×2 up to ×200. Each level is bought with coins and opens at a certain depth. It goes back to ×1 every week and does not change Shop chests.",
+    "nl": "Een nieuwe verbetering vermenigvuldigt de munten uit kisten die je tijdens het graven vindt, van ×2 tot ×200. Elk niveau koop je met munten en gaat open op een bepaalde diepte. Ze begint elke week weer op ×1 en verandert niets aan de kisten in de Winkel.",
+    "es": "Una nueva mejora multiplica las monedas de los cofres que encuentras al minar, de ×2 a ×200. Cada nivel se compra con monedas y se abre a cierta profundidad. Vuelve a ×1 cada semana y no cambia los cofres de la Tienda."
+  }
+}

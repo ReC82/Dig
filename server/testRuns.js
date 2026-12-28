@@ -313,7 +313,7 @@ function freshSave(old, seasonId, nowMs = Date.now()) {
     depth: 1,
     pickaxeLevel: 1,
     damage: 1,
-    upgrades: { luck: 0, bag: 0, autodig: 0, fragment_shop: 0, block_reroll: 0 },
+    upgrades: { luck: 0, bag: 0, treasure: 0, autodig: 0, fragment_shop: 0, block_reroll: 0 },
     collection: [],
     collectionMeta: {},
     quests: {},

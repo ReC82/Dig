@@ -77,6 +77,8 @@ const Save = {
       relicFragments:   GameState.relicFragments,
       relics:           { ...GameState.relics },
       shopChestsBought: { ...GameState.shopChestsBought },
+      // Coffres de la mine dont le bonus Trésors attend le serveur (#147)
+      ...(GameState.treasureClaims?.length ? { treasureClaims: GameState.treasureClaims.map(c => ({ ...c })) } : {}),
       dailyMissions: {
         date:     GameState.dailyMissions.date,
         missions: GameState.dailyMissions.missions.map(m => ({
@@ -152,6 +154,8 @@ const Save = {
     const u = data.upgrades ?? {};
     GameState.upgrades.luck          = u.luck          ?? 0;
     GameState.upgrades.bag           = u.bag           ?? 0;
+    GameState.upgrades.treasure      = u.treasure      ?? 0;
+    GameState.treasureClaims = (Array.isArray(data.treasureClaims) ? data.treasureClaims : []).filter(c => c && Number.isSafeInteger(c.seq) && Number.isSafeInteger(c.depth)).slice(-100);
     GameState.upgrades.autodig       = u.autodig       ?? 0;
     GameState.upgrades.fragment_shop = u.fragment_shop ?? 0;
     GameState.upgrades.block_reroll  = u.block_reroll  ?? 0;

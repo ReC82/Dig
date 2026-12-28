@@ -14885,7 +14885,7 @@ async function rlBackTo(id) {
 admRefreshButton('btn-refresh-relics', loadRelics, 'Reliques');
 
 // ── ⬆ Améliorations (#69) ──────────────────────────────────────────────────────
-// Barème versionné côté serveur (server/upgradeCatalog.js) : la version 1 = les six améliorations du jeu à l'identique.
+// Barème versionné côté serveur (server/upgradeCatalog.js) : la version 1 = les améliorations du jeu à l'identique.
 // Les fiches écrivent dans un brouillon ; seule « Publier… » change le jeu. La suspension d'urgence est séparée, immédiate
 // (nouveaux achats / effets / affichage), avec aperçu, motif et confirmation ; niveaux et sauvegardes jamais modifiés.
 let _up = null;          // vue admin (published, draft, versions, holders, controls, types…)
@@ -14894,7 +14894,7 @@ let _upLang = 'fr';
 let _upSnap = '';        // instantané de la fiche à l'ouverture (#61)
 let _upCtlId = null;     // amélioration de la boîte de suspension
 const UP_LANGS = [...DigLanguages.ACTIVE]; // registre des langues (#59)
-const UP_FIELDS = { names: 'Noms', icon: 'Icône', maxLevel: 'Niveaux', costs: 'Prix (pièces)', gems: 'Prix (gemmes)', coinAlt: 'Prix « ou 🪙 » (pièces)', perLevel: 'Effet par niveau', reroll: 'Paliers du reroll' };
+const UP_FIELDS = { names: 'Noms', icon: 'Icône', maxLevel: 'Niveaux', costs: 'Prix (pièces)', gems: 'Prix (gemmes)', coinAlt: 'Prix « ou 🪙 » (pièces)', perLevel: 'Effet par niveau', mults: 'Multiplicateurs', depths: 'Profondeurs requises (m)', reroll: 'Paliers du reroll' };
 const UP_CTL = [['purchases', 'Nouveaux achats'], ['effects', 'Effets'], ['hidden', 'Affichage']];
 
 const upWorking = () => _up?.draft?.upgrades ?? _up?.published?.upgrades ?? [];
@@ -14918,6 +14918,7 @@ function upEffectAt(u, lvl) {
     case 'pickaxe': return `${lvl} dégât${lvl > 1 ? 's' : ''}/clic`;
     case 'luck': return `poids rares × ${(1 + lvl * (u.perLevel ?? 0)).toFixed(2)}`;
     case 'bag': return `pièces × ${(1 + lvl * (u.perLevel ?? 0)).toFixed(2)}`;
+    case 'treasure': return lvl ? `pièces des coffres minés × ${upNum(u.mults?.[lvl - 1] ?? 0)}, dès ${upNum(u.depths?.[lvl - 1] ?? 0)} m` : '×1';
     case 'autodig': return lvl ? `${lvl} dégât${lvl > 1 ? 's' : ''}/s` : 'arrêté';
     case 'fragment_shop': return `${lvl} fragment${lvl > 1 ? 's' : ''} acheté${lvl > 1 ? 's' : ''}`;
     case 'block_reroll': return `${lvl} reroll${lvl > 1 ? 's' : ''}`;
@@ -14942,7 +14943,7 @@ function upCtlText(c) {
 }
 function upFieldText(field, v) {
   if (v == null) return '—';
-  if (field === 'costs' || field === 'gems') return v.map(upNum).join(' / ');
+  if (['costs', 'gems', 'mults', 'depths'].includes(field)) return v.map(upNum).join(' / ');
   if (field === 'names') return UP_LANGS.map(l => `${l.toUpperCase()} : ${v[l] || '—'}`).join(' · ');
   if (field === 'reroll') return `base ${upNum(v.base)}, ×2 tous les ${v.every} achats`;
   return String(v);
@@ -15129,18 +15130,21 @@ function upRead() {
     const alt = [...document.querySelectorAll('#up-levels-body [data-up="alt"]')].map(el => (el.value.trim() === '' ? 0 : Number(el.value)));
     if (alt.some(v => v > 0)) u.coinAlt = alt;
   }
+  // Trésors (#147) : multiplicateur et profondeur requise, par niveau
+  if (ty.steps) for (const f of ['mults', 'depths']) u[f] = [...document.querySelectorAll(`#up-levels-body [data-up="${f}"]`)].map(el => Number(el.value));
   if (ty.perLevel) u.perLevel = Number(document.getElementById('up-per').value);
   return u;
 }
 
 /** Lignes de niveaux : conserve les prix saisis quand le nombre de niveaux change. */
-function upRenderLevels(costs, gems, coinAlt) {
+function upRenderLevels(costs, gems, coinAlt, steps) {
   const id = _upCur, ty = upType(id);
   const body = document.getElementById('up-levels-body');
   const prev = ty.reroll ? {} : upRead();
   costs = costs ?? prev.costs ?? [];
   gems = gems ?? prev.gems ?? [];
   coinAlt = coinAlt ?? prev.coinAlt ?? [];
+  steps = steps ?? prev;
   body.textContent = '';
   if (ty.reroll) { upRefresh(); return; }
   const max = Math.min(ty.levels[1], Math.max(ty.levels[0], Number(document.getElementById('up-max').value) || ty.levels[0]));
@@ -15165,7 +15169,15 @@ function upRenderLevels(costs, gems, coinAlt) {
     } else addCell(tr, '—').className = 'num';
     addCell(tr, '').className = 'num up-real';
     addCell(tr, '').className = 'num up-cum';
-    addCell(tr, '').className = 'up-fx';
+    if (ty.steps) {
+      const cell = addCell(tr, '');
+      for (const [f, label, [lo, hi]] of [['mults', 'Multiplicateur', ty.steps.mult], ['depths', 'Dès (m)', ty.steps.depth]]) {
+        const el = aiEl('input', { type: 'number', min: String(lo), max: String(hi), step: '1', 'data-up': f, title: label, 'aria-label': `${label}, niveau ${lvl}` });
+        el.value = steps[f]?.[i] ?? '';
+        cell.append(label, ' ', el);
+      }
+      cell.appendChild(aiEl('div', { class: 'up-fx muted' }));
+    } else addCell(tr, '').className = 'up-fx';
     addCell(tr, String(holders[lvl] ?? 0)).className = 'num';
   }
   upRefresh();
@@ -15293,7 +15305,7 @@ function upOpen(upgrade, opener) {
     document.getElementById('up-rr-base').value = u.reroll.base;
     document.getElementById('up-rr-every').value = u.reroll.every;
   }
-  upRenderLevels(u.costs ?? [], u.gems ?? [], u.coinAlt ?? []);
+  upRenderLevels(u.costs ?? [], u.gems ?? [], u.coinAlt ?? [], u);
   const changed = (_up.draft?.changes ?? []).some(c => c.id === u.id);
   const state = document.getElementById('up-state');
   state.textContent = changed ? 'Cette amélioration a des modifications dans le brouillon (pas encore en jeu) : la comparaison montre l\'écart avec la version en vigueur.'
