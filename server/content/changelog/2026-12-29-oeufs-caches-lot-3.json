@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-29-oeufs-caches-lot-3",
+  "ticket": 225,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🥚",
+  "image": "/assets/news/v1/oeuf-berglo-256.webp",
+  "link": "creatures",
+  "audience": "registered",
+  "titles": {
+    "fr": "Cinq œufs rares de plus à trouver",
+    "en": "Five more rare eggs to find",
+    "nl": "Nog vijf zeldzame eieren om te vinden",
+    "es": "Cinco huevos raros más por encontrar"
+  },
+  "summaries": {
+    "fr": "Cinq Diglings rares se cachent sous les blocs ordinaires cassés à la main, dès 250 m : Terre, Feu, Air, Glace et Foudre. Chaque type a maintenant son Digling rare.",
+    "en": "Five rare Diglings are hiding under ordinary blocks broken by hand, from 250 m: Earth, Fire, Air, Ice and Lightning. Every type now has its rare Digling.",
+    "nl": "Er verstoppen zich vijf zeldzame Diglings onder gewone blokken die je met de hand breekt, vanaf 250 m: Aarde, Vuur, Lucht, IJs en Bliksem. Elk type heeft nu zijn zeldzame Digling.",
+    "es": "Cinco Diglings raros se esconden bajo los bloques normales rotos a mano, desde 250 m: Tierra, Fuego, Aire, Hielo y Rayo. Cada tipo tiene ya su Digling raro."
+  }
+}

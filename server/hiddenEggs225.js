@@ -241,7 +241,99 @@ const LOT2 = [
     variants: [VARIANT_NORMAL, { id: 'azuree', weight: 5, names: N('Azurée', 'Azure', 'Azuurblauw', 'Azulada') }] }),
 ];
 
-const SPECIES_225 = [...LOT1, ...LOT2];
+const LOT3 = [
+  rare({ id: 'kindlo', name: 'Kindlo', typeId: 'feu', icon: '🐪', color: '#d9742f', diet: 'herbivore',
+    descriptions: N('Jeune dromadaire dont la bosse garde la chaleur d\'un feu de camp. Les soirs froids, tout le monde veut s\'asseoir à côté de lui.',
+      'A young camel whose hump holds the warmth of a campfire. On cold evenings, everyone wants to sit next to it.',
+      'Een jonge dromedaris met een bult die de warmte van een kampvuur vasthoudt. Op koude avonden wil iedereen naast hem zitten.',
+      'Un joven dromedario cuya joroba guarda el calor de una hoguera. En las noches frías, todos quieren sentarse a su lado.'),
+    briefs: {
+      creature: { subject: 'A small original ember camel calf creature named Kindlo, standing on four sturdy legs',
+        details: `Plump young one-humped camel body with short warm terracotta fur, a single rounded hump made of dark cracked volcanic rock glowing soft orange through its cracks like banked coals, a fluffy charcoal tuft on its head and tail tip, long dark eyelashes, gentle amber eyes, wide charcoal feet, no flames, no smoke, no saddle, nothing around it, fully empty transparent background; ${ORIGINAL}`,
+        palette: 'Palette: terracotta fur, dark volcanic rock, soft orange glow, charcoal tufts, amber eyes.' },
+      egg: { subject: 'A small egg of the same ember camel creature, standing upright',
+        details: `Single oval egg with a smooth warm terracotta shell, its rounded top covered by a cap of dark cracked volcanic rock glowing soft orange through the cracks, no flames, no smoke, nothing around it, fully empty transparent background; ${EGG_ONLY}`,
+        palette: 'Palette: terracotta, dark volcanic rock, soft orange glow.' },
+    },
+    stats: { hp: 125, atk: 13, def: 13, shield: 11, speed: 10 },
+    skills: { active: [{ id: 'crachat_tison', names: N('Crachat de tison', 'Ember spit', 'Gloeispuug', 'Escupitajo de ascua'), cost: 13, cooldownS: 19 }],
+      passive: [{ id: 'bosse_foyer', names: N('Bosse foyer', 'Hearth hump', 'Haardbult', 'Joroba hogar') }] },
+    variants: [VARIANT_NORMAL, { id: 'cuivree', weight: 5, names: N('Cuivrée', 'Coppery', 'Koperkleurig', 'Cobriza') }] }),
+
+  rare({ id: 'dustik', name: 'Dustik', typeId: 'terre', icon: '🐽', color: '#b08a5b', diet: 'carnivore', dietDetail: 'insectivore',
+    descriptions: N('Oryctérope aux longues oreilles, toujours couvert de poussière. Il écoute les insectes marcher sous la terre et sait exactement où creuser.',
+      'A long-eared aardvark, always covered in dust. It listens to insects walking underground and knows exactly where to dig.',
+      'Een aardvarken met lange oren, altijd onder het stof. Het hoort insecten onder de grond lopen en weet precies waar het moet graven.',
+      'Un cerdo hormiguero de orejas largas, siempre cubierto de polvo. Oye a los insectos caminar bajo tierra y sabe exactamente dónde excavar.'),
+    briefs: {
+      creature: { subject: 'A small original earth aardvark creature named Dustik, standing on four short strong legs',
+        details: `Rounded aardvark-like body with smooth sandy-brown skin, very long upright soft ears, a long gentle tubular snout, back and flanks marked with curved bands of layered earth in ochre, rust and dark brown like soil strata, large blunt clay-coloured digging claws, thick tapering tail, curious dark eyes, no dust cloud, no ground, nothing around it, fully empty transparent background; ${ORIGINAL}`,
+        palette: 'Palette: sandy brown, ochre, rust, dark brown soil bands, clay claws.' },
+      egg: { subject: 'A small egg of the same earth aardvark creature, standing upright',
+        details: `Single oval egg with a matte shell made of curved horizontal bands of layered earth in sandy brown, ochre, rust and dark brown like soil strata, three small smooth clay-coloured claw shapes near its base, no dust cloud, nothing around it, fully empty transparent background; ${EGG_ONLY}`,
+        palette: 'Palette: sandy brown, ochre, rust, dark brown, clay.' },
+    },
+    stats: { hp: 115, atk: 14, def: 16, shield: 9, speed: 11 },
+    skills: { active: [{ id: 'fouille_express', names: N('Fouille express', 'Express dig', 'Snelgraaf', 'Excavación exprés'), cost: 13, cooldownS: 19 }],
+      passive: [{ id: 'oreilles_sol', names: N('Oreilles du sol', 'Ground ears', 'Grondoren', 'Oídos del suelo') }] },
+    variants: [VARIANT_NORMAL, { id: 'ocree', weight: 5, names: N('Ocrée', 'Ochre', 'Okerkleurig', 'Ocre') }] }),
+
+  rare({ id: 'berglo', name: 'Berglo', typeId: 'glace', icon: '🐻', color: '#a9d4ea', diet: 'carnivore',
+    descriptions: N('Ourson polaire au dos couvert de glace bleue. Il se laisse glisser sur le ventre dans les galeries gelées et oublie parfois de freiner.',
+      'A polar bear cub with blue ice on its back. It slides on its belly down frozen tunnels and sometimes forgets to brake.',
+      'Een ijsbeertje met blauw ijs op zijn rug. Het glijdt op zijn buik door bevroren gangen en vergeet soms te remmen.',
+      'Un osezno polar con hielo azul en el lomo. Se desliza sobre la barriga por las galerías heladas y a veces se olvida de frenar.'),
+    briefs: {
+      creature: { subject: 'A small original iceberg polar bear cub creature named Berglo, standing on four big soft paws',
+        details: `Chubby polar-bear-cub-like body with thick creamy-white fur softly shaded pale blue, a ridge of smooth faceted translucent blue ice blocks along its back like a tiny iceberg, small round ears with blue insides, dark blue nose, playful dark eyes, big paws with short blunt claws, mouth closed, no weapons, no blood, no snow on the ground, nothing around it, fully empty transparent background; ${ORIGINAL}`,
+        palette: 'Palette: creamy white fur, pale blue shading, translucent deep blue ice, dark blue nose.' },
+      egg: { subject: 'A small egg of the same iceberg polar bear creature, standing upright',
+        details: `Single oval egg with thick creamy-white fur around its lower half and a smooth faceted translucent blue ice shell on its upper half like a tiny iceberg, no snow on the ground, nothing around it, fully empty transparent background; ${EGG_ONLY}`,
+        palette: 'Palette: creamy white, pale blue, translucent deep blue ice.' },
+    },
+    stats: { hp: 130, atk: 16, def: 13, shield: 10, speed: 9 },
+    skills: { active: [{ id: 'glissade_iceberg', names: N('Glissade d\'iceberg', 'Iceberg slide', 'IJsbergglijder', 'Deslizamiento de iceberg'), cost: 13, cooldownS: 19 }],
+      passive: [{ id: 'dos_banquise', names: N('Dos de banquise', 'Pack ice back', 'Pakijsrug', 'Lomo de banquisa') }] },
+    variants: [VARIANT_NORMAL, { id: 'boreale', weight: 5, names: N('Boréale', 'Boreal', 'Boreaal', 'Boreal') }] }),
+
+  rare({ id: 'boltaro', name: 'Boltaro', typeId: 'foudre', icon: '🐆', color: '#f0c02f', diet: 'carnivore',
+    descriptions: N('Jeune guépard aux taches en forme d\'éclair. Il court si vite que le bruit de ses pas arrive après lui, comme le tonnerre.',
+      'A cheetah cub with lightning-shaped spots. It runs so fast that the sound of its steps arrives after it does, like thunder.',
+      'Een jonge cheeta met vlekken in de vorm van bliksem. Hij rent zo snel dat het geluid van zijn stappen pas na hem komt, zoals de donder.',
+      'Un cachorro de guepardo con manchas en forma de rayo. Corre tan rápido que el ruido de sus pasos llega después que él, como el trueno.'),
+    briefs: {
+      creature: { subject: 'A small original lightning cheetah cub creature named Boltaro, standing alert on four slender legs',
+        details: `Slim cheetah-cub-like body with short bright golden-yellow fur, deep indigo markings shaped like small lightning bolts instead of round spots, a fluffy silvery-indigo mane running from head to mid-back, two indigo tear lines under its eyes, long tail with indigo rings and a pale electric-blue tip, bright electric-blue eyes, mouth closed, no floating sparks, no weapons, no blood, nothing around it, fully empty transparent background; ${ORIGINAL}`,
+        palette: 'Palette: golden yellow fur, deep indigo bolt markings, silvery indigo mane, electric blue eyes and tail tip.' },
+      egg: { subject: 'A small egg of the same lightning cheetah creature, standing upright',
+        details: `Single oval egg with a smooth golden-yellow shell covered with deep indigo markings shaped like small lightning bolts, a pale electric-blue band near its top, no floating sparks, nothing around it, fully empty transparent background; ${EGG_ONLY}`,
+        palette: 'Palette: golden yellow, deep indigo, electric blue.' },
+    },
+    stats: { hp: 100, atk: 18, def: 9, shield: 9, speed: 26 },
+    skills: { active: [{ id: 'sprint_tonnerre', names: N('Sprint du tonnerre', 'Thunder sprint', 'Dondersprint', 'Carrera del trueno'), cost: 13, cooldownS: 19 }],
+      passive: [{ id: 'taches_eclair', names: N('Taches éclair', 'Bolt spots', 'Bliksemvlekken', 'Manchas de rayo') }] },
+    variants: [VARIANT_NORMAL, { id: 'indigo', weight: 5, names: N('Indigo', 'Indigo', 'Indigo', 'Índigo') }] }),
+
+  rare({ id: 'swirlo', name: 'Swirlo', typeId: 'air', icon: '🕊️', color: '#8fc7d6', diet: 'omnivore',
+    descriptions: N('Jeune grue à la huppe en spirale. Quand elle danse sur une patte, de petits tourbillons se lèvent et rangent la poussière en rond.',
+      'A young crane with a spiral crest. When it dances on one leg, little whirlwinds rise and sweep the dust into circles.',
+      'Een jonge kraanvogel met een spiraalvormige kuif. Als hij op één poot danst, ontstaan er wervelwindjes die het stof in cirkels vegen.',
+      'Una joven grulla de cresta en espiral. Cuando baila sobre una pata, se levantan pequeños remolinos que ordenan el polvo en círculos.'),
+    briefs: {
+      creature: { subject: 'A small original wind crane chick creature named Swirlo, standing upright on two legs',
+        details: `Round fluffy young crane-like body with white and pale teal feathers, a graceful short curved neck, a crest of three long feathers curling into neat spirals, folded wings with feather tips curling into spirals and edged in deep teal, a coral-pink patch on its forehead, short straight pale beak, sturdy medium-length coral legs, cheerful dark eyes, no wind lines, nothing around it, fully empty transparent background; ${ORIGINAL}`,
+        palette: 'Palette: white, pale teal, deep teal edges, coral pink accents.' },
+      egg: { subject: 'A small egg of the same wind crane creature, standing upright',
+        details: `Single oval egg with a smooth white and pale teal shell decorated with deep teal spiral patterns, a round coral-pink patch near its top, two small curled teal feathers resting against its base, no wind lines, nothing around it, fully empty transparent background; ${EGG_ONLY}`,
+        palette: 'Palette: white, pale teal, deep teal, coral pink.' },
+    },
+    stats: { hp: 105, atk: 13, def: 11, shield: 15, speed: 20 },
+    skills: { active: [{ id: 'danse_tourbillon', names: N('Danse tourbillon', 'Whirlwind dance', 'Wervelwinddans', 'Danza del remolino'), cost: 13, cooldownS: 19 }],
+      passive: [{ id: 'huppe_spirale', names: N('Huppe spirale', 'Spiral crest', 'Spiraalkuif', 'Cresta espiral') }] },
+    variants: [VARIANT_NORMAL, { id: 'nuageuse', weight: 5, names: N('Nuageuse', 'Cloudy', 'Wolkig', 'Nublada') }] }),
+];
+
+const SPECIES_225 = [...LOT1, ...LOT2, ...LOT3];
 
 const OPEN_CAP = 1_000_000;
 const RANK = { 'peu-commun': 2, rare: 3, epique: 4 };
@@ -254,6 +346,7 @@ const HIDDEN_NAMES = N('Œufs cachés', 'Hidden eggs', 'Verborgen eieren', 'Huev
 const DEPTHS = {
   1: [['thornik', 100], ['kraggo', 100], ['marsho', 150], ['delvo', 150], ['sootik', 200], ['hushlo', 200], ['opalisse', 250]],
   2: [['flurro', 150], ['zinglo', 200], ['beryllo', 250], ['ruggo', 250], ['maplo', 300], ['plungo', 300]],
+  3: [['dustik', 250], ['kindlo', 300], ['swirlo', 300], ['berglo', 350], ['boltaro', 400]],
 };
 const lotEditions = lot => DEPTHS[lot].map(([id, depth]) => edition(id, depth, HIDDEN_NAMES));
 const EDITIONS_225 = Object.keys(DEPTHS).flatMap(lotEditions);
