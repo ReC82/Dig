@@ -732,7 +732,8 @@ const DigCreatures = (() => {
     for (const o of h.odds) {
       const row = el('div', 'cr-hd-row'), chips = el('div', 'cr-fossil-types');
       for (const x of h.list.filter(x => x.rarity === o.rarity)) {
-        const c = el('span', `cr-fossil-chip is-${x.owned ? 'owned' : 'open'}`, `${x.type ? x.type.icon || '' : '🥚'} ${x.type ? loc(x.type.names) : ''} · ${x.owned ? `✓ ${tr('hd_got')}` : tr('hd_from', { d: num(x.minDepth) })}`);
+        const name = x.type ? loc(x.type.names) : '', c = el('span', `cr-fossil-chip is-${x.owned ? 'owned' : 'open'}`, `${x.type ? x.type.icon || '' : '🥚'} ${name} ${x.owned ? '✓' : `${num(x.minDepth)} m`}`);
+        c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${name} · ${x.owned ? tr('hd_got') : tr('hd_from', { d: num(x.minDepth) })}`); c.title = c.getAttribute('aria-label');
         if (x.type && x.type.color) c.style.setProperty('--cr-type', x.type.color);
         chips.appendChild(c);
       }

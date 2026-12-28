@@ -468,6 +468,9 @@ h4.cr-bh { margin: 8px 0 2px; font-size: 0.8rem; text-transform: uppercase; lett
 /* #225 — œufs cachés (carte) et filtres du bestiaire */
 .cr-hidden-card { border-color: rgba(143, 211, 160, 0.5); }
 .cr-hd-row { display: flex; flex-direction: column; gap: 4px; }
+/* 24 œufs à terme : deux colonnes, même en 320 px ; la plus longue étiquette n'est jamais rognée */
+.cr-hd-row .cr-fossil-types { display: grid; grid-template-columns: repeat(2, minmax(max-content, 1fr)); gap: 4px; }
+.cr-hd-row .cr-fossil-chip { overflow: hidden; text-align: center; padding: 2px 3px; font-size: 0.68rem; }
 .cr-hd-rar { font-size: 0.74rem; font-weight: 800; color: #e9e4d6; }
 .cr-hd-rar.rar-peu-commun { color: #9be28a; } .cr-hd-rar.rar-rare { color: #8cc4ff; } .cr-hd-rar.rar-epique { color: #d3a6ff; }
 .cr-hidden-card .cr-pg-link { margin-top: 2px; }
