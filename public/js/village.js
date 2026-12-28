@@ -513,8 +513,16 @@ const DigVillage = (() => {
   };
   const _cfg = () => (_data && _data.config) || { parcelSize: 4, gridParcels: 7, longPressMs: 1000 };
 
-  /** Vue reçue : écart d'horloge mémorisé une fois (comptes à rebours des cultures, #171). */
-  function _setData(d) { _data = d; if (d) d._incAt = Date.now(); if (d) d._skew = d.now ? Date.now() - d.now : 0; _lithoWatch(); }
+  // Écart d'horloge appareil − serveur, mesuré À LA RÉCEPTION d'une vue (jamais à l'affichage : #182). Le trajet réseau le gonfle toujours : on garde
+  // la plus petite mesure, pour qu'une réponse lente ne fasse pas remonter un compteur ; au-delà de 10 s, l'horloge de l'appareil a été réglée.
+  let _skewMin = null;
+  function _skewOf(now) {
+    const s = Date.now() - now;
+    if (_skewMin === null || s < _skewMin || s - _skewMin > 10_000) _skewMin = s;
+    return _skewMin;
+  }
+  /** Vue reçue : écart d'horloge mémorisé une fois (tous les comptes à rebours, #171/#182). */
+  function _setData(d) { _data = d; if (d) d._incAt = Date.now(); if (d) d._skew = d.now ? _skewOf(d.now) : 0; _lithoWatch(); }
   async function _load() {
     if (!hooks.api) return null;
     let r;
@@ -2433,17 +2441,18 @@ const DigVillage = (() => {
     box.appendChild(help);
   };
   const _timesRecipe = (r, n) => ({ coins: r.coins * n, gems: r.gems * n, fragments: r.fragments * n, materials: Object.fromEntries(Object.entries(r.materials || {}).map(([k, q]) => [k, q * n])) });
+  /** Secondes restantes d'après l'échéance du serveur : la même valeur quel que soit le moment où l'écran est rouvert (#182). */
+  const _secLeft = work => Math.ceil((work.endsAt - _srvNow()) / 1000);
   /** Compte à rebours de travaux (bâtiment ou forge) : relit la vue à la fin, le serveur conclut lui-même. */
   function _countdown(work, fmt) {
     const p = el('p', 'vil-works');
     p.setAttribute('role', 'status');
-    const skew = Date.now() - (_data.now || Date.now());
     const total = Math.max(1, (work.endsAt - (work.startedAt || work.endsAt - 1000)) / 1000);
     const bar = el('span', 'vil-works-bar'); const fill = el('span', 'vil-works-fill'); bar.appendChild(fill);
     const txt = el('span', 'vil-works-txt');
     p.appendChild(txt); p.appendChild(bar);
     const upd = () => {
-      const left = Math.ceil((work.endsAt - (Date.now() - skew)) / 1000);
+      const left = _secLeft(work);
       fill.style.width = `${Math.max(0, Math.min(100, 100 - (left / total) * 100))}%`;
       if (left <= 0) {
         txt.textContent = tr('scr_works_done');
@@ -3120,7 +3129,7 @@ const DigVillage = (() => {
   /** Après une sauvegarde ou un achat ailleurs : rafraîchir les compteurs affichés si le village est ouvert. */
   function refreshWallet() { if (_opened && !_busy) { const t = _root && _root.querySelector('.vil-top'); if (t) t.replaceWith(_top()); } }
 
-  return { init, onAccount, onAccess, open, openCatalog, openMonuments, goTo, goToBuilding, openDigling, close, isAllowed, backDepth, goUp, refreshWallet, _test: { TXT, tr, catTab: _catTab, blockers: (d, id) => { const k = _data; _data = d; try { return _blockers(_cat(id)); } finally { _data = k; } }, listed: d => { const k = _data; _data = d; try { return { build: d.catalog.filter(_buildable).map(c => c.id), up: _upgradable().map(b => b.type) }; } finally { _data = k; } }, lock: (d, px, py) => { const k = _data; _data = d; try { return _parcelLock(px, py); } finally { _data = k; } }, cam: () => ({ ...cam }), mode: () => _mode, screen: () => _screen, openScreen: id => _openScreen(id), ghost: () => (_ghost ? { ..._ghost } : null), paintMs: () => _paintMs, incs: () => (_data ? _data.buildings.map(b => ({ id: b.id, type: b.type, ..._incOf(b) })).filter(s => s.state !== 'empty') : []), sel: () => (_sel ? { ..._sel } : null) } };
+  return { init, onAccount, onAccess, open, openCatalog, openMonuments, goTo, goToBuilding, openDigling, close, isAllowed, backDepth, goUp, refreshWallet, _test: { TXT, tr, receive: _setData, secLeft: _secLeft, keysReady: _keysReady, catTab: _catTab, blockers: (d, id) => { const k = _data; _data = d; try { return _blockers(_cat(id)); } finally { _data = k; } }, listed: d => { const k = _data; _data = d; try { return { build: d.catalog.filter(_buildable).map(c => c.id), up: _upgradable().map(b => b.type) }; } finally { _data = k; } }, lock: (d, px, py) => { const k = _data; _data = d; try { return _parcelLock(px, py); } finally { _data = k; } }, cam: () => ({ ...cam }), mode: () => _mode, screen: () => _screen, openScreen: id => _openScreen(id), ghost: () => (_ghost ? { ..._ghost } : null), paintMs: () => _paintMs, incs: () => (_data ? _data.buildings.map(b => ({ id: b.id, type: b.type, ..._incOf(b) })).filter(s => s.state !== 'empty') : []), sel: () => (_sel ? { ..._sel } : null) } };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = DigVillage;

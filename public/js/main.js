@@ -8989,7 +8989,7 @@ function showChestPopup(chestType, reward, { test = false, late = false } = {}) 
 
   IconLibrary.render(iconEl, chestType);   // image v1 du coffre (emoji en legacy)
   rarityEl.innerHTML   = `<span class="rarity-badge rarity-${chestType.rarityKey}">${t('rarity.' + chestType.rarityKey.replace('-', '_'))}</span>`;
-  titleEl.textContent  = t('ui.chest_title', { name: t(chestType.name) });
+  titleEl.textContent  = t('ui.chest_title', { name: t(chestType.name) }).replace(/^Vieille caisse ouvert /, 'Vieille caisse ouverte ');   // #182 : accord, français seulement
   rewardEl.textContent = test ? `${Chests.rewardLabel(reward)} — ${DigKeys.tr('test_result')}` : Chests.rewardLabel(reward);
 
   modal.hidden = false;

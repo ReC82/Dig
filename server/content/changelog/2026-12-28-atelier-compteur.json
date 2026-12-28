@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-28-atelier-compteur",
+  "ticket": 182,
+  "kind": "fix",
+  "importance": "minor",
+  "category": "update",
+  "icon": "⏳",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "Village : les comptes à rebours ne remontent plus",
+    "en": "Village: countdowns no longer jump back",
+    "nl": "Dorp: afteltimers springen niet meer terug",
+    "es": "Aldea: las cuentas atrás ya no vuelven a subir"
+  },
+  "summaries": {
+    "fr": "Le problème du temps restant qui semblait repartir du début quand tu rouvrais l'Atelier ou un autre bâtiment est corrigé. Seul l'affichage était faux : tes fabrications ont toujours avancé normalement.",
+    "en": "The problem of the remaining time seeming to start over when you reopened the Workshop or another building is fixed. Only the display was wrong: your crafts always progressed normally.",
+    "nl": "Het probleem waarbij de resterende tijd opnieuw leek te beginnen als je de Werkplaats of een ander gebouw heropende, is opgelost. Alleen de weergave was fout: je werk ging altijd gewoon door.",
+    "es": "Corregido el problema del tiempo restante que parecía empezar de nuevo al volver a abrir el Taller u otro edificio. Solo fallaba lo que se veía: tus fabricaciones siempre avanzaron con normalidad."
+  }
+}
