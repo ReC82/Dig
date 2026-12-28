@@ -91,12 +91,12 @@ async function register(page, u) {
 
   // ── Catalogue puis carte ──
   await page.evaluate(() => DigVillage.goTo('alchimie'));
-  await page.waitForSelector('.vil-cat-item.is-focus', { timeout: 10_000 }).catch(() => null);
+  await page.waitForSelector('.vil-cat-detail', { timeout: 10_000 }).catch(() => null);
   await pause(900);
-  const cat = await page.evaluate(() => { const li = document.querySelector('.vil-cat-item.is-focus'); if (!li) return null; const im = li.querySelector('.vil-cat-img');
-    return { name: li.querySelector('strong').textContent, cost: (li.querySelector('.vil-cat-cost') || {}).textContent, img: !!im && im.complete && im.naturalWidth > 0, dis: (li.querySelector('.vil-cat-go') || {}).disabled }; });
+  const cat = await page.evaluate(() => { const li = document.querySelector('.vil-cat-detail'); if (!li) return null; const im = li.querySelector('.vil-cat-img');
+    return { name: document.querySelector('.vil-title').textContent, cost: (li.querySelector('.vil-cat-cost') || {}).textContent, img: !!im && im.complete && im.naturalWidth > 0, dis: (li.querySelector('.vil-cat-go') || {}).disabled }; });
   check('catalogue : atelier 2×2, visuel chargé, coût, constructible', cat && /alchimie · 2×2/.test(cat.name) && cat.img && /6\D?000/.test(cat.cost || '') && !cat.dis, JSON.stringify(cat));
-  await shots(page, 'catalogue', '.vil-cat-item.is-focus');
+  await shots(page, 'catalogue', '.vil-cat-detail');
   const r = await pay('/api/village/build', { type: 'alchimie', x: 10, y: 12 });
   check('atelier construit', r.ok, JSON.stringify(r));
   await page.reload(); await page.waitForSelector('#block-name:not(:empty)'); await pause(1200);

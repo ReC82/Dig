@@ -32,8 +32,10 @@ const DigVillage = (() => {
       r_coins: 'pièces', r_gems: 'gemmes', r_fragments: 'fragments',
       house_banner: 'Construis ta maison principale sur ton terrain pour débloquer le reste.', build_house: '🏠 Construire la maison',
       build: '🔨 Construire', catalog_title: 'Construire', soon: 'Bientôt', built_n: '{n}/{m} construits', built_u: '{n} construits',
+      // #212 — page « Bâtiments » : construire / améliorer
+      bp_title: 'Bâtiments', bp_build: 'Construire', bp_up: 'Améliorer', bp_can: 'Prêt à construire', bp_can_up: 'Prêt à améliorer', bp_later: 'Fonction à venir', bp_none: 'Rien d\'autre à construire ici pour l\'instant.', bp_none_up: 'Aucune amélioration disponible pour l\'instant.', bp_lv: 'Niv. {a} → {b}', bp_busy: 'Un autre chantier est en cours',
       cat_tabs: 'Catégories', cat_village: 'Village', cat_eggs: 'Incubation', cat_craft: 'Artisanat', cat_crops: 'Cultures', cat_deco: 'Décorations', no_room: 'Pas assez de place', no_room_tip: 'Pas assez de place ? Agrandis ton village ou déplace un bâtiment (appui long sur la carte).', no_room_go: 'Agrandir le village', lack_res: 'Ressources manquantes', instant: '⏱ Immédiat', e_unavailable: 'Ce bâtiment n\'est plus disponible : rien n\'a été débité.', e_max_count: 'Tu as déjà atteint le maximum pour ce bâtiment : rien n\'a été débité.',
-      max_reached: 'Maximum atteint', close: 'Fermer',
+      close: 'Fermer',
       place_title: 'Placer : {name}', place_hint: 'Glisse le bâtiment, tape une case ou utilise les flèches.',
       move_title: 'Déplacer : {name}', move_hint: 'Choisis le nouvel emplacement puis confirme. Le déplacement est gratuit.',
       spot_ok: '✓ Emplacement libre', spot_collision: '✕ Occupé par un autre bâtiment', spot_not_owned: '✕ Hors de ton terrain',
@@ -104,8 +106,10 @@ const DigVillage = (() => {
       r_coins: 'coins', r_gems: 'gems', r_fragments: 'fragments',
       house_banner: 'Build your main house on your land to unlock everything else.', build_house: '🏠 Build the house',
       build: '🔨 Build', catalog_title: 'Build', soon: 'Coming soon', built_n: '{n}/{m} built', built_u: '{n} built',
+      // #212 — page « Bâtiments » : construire / améliorer
+      bp_title: 'Buildings', bp_build: 'Build', bp_up: 'Upgrades', bp_can: 'Ready to build', bp_can_up: 'Ready to upgrade', bp_later: 'Feature to come', bp_none: 'Nothing else to build here for now.', bp_none_up: 'No upgrade available for now.', bp_lv: 'Lvl {a} → {b}', bp_busy: 'Another project is under way',
       cat_tabs: 'Categories', cat_village: 'Village', cat_eggs: 'Incubation', cat_craft: 'Crafting', cat_crops: 'Crops', cat_deco: 'Decorations', no_room: 'Not enough space', no_room_tip: 'Not enough space? Expand your village or move a building (long press on the map).', no_room_go: 'Expand the village', lack_res: 'Missing resources', instant: '⏱ Instant', e_unavailable: 'This building is no longer available: nothing was charged.', e_max_count: 'You already have the maximum for this building: nothing was charged.',
-      max_reached: 'Maximum reached', close: 'Close',
+      close: 'Close',
       place_title: 'Place: {name}', place_hint: 'Drag the building, tap a tile or use the arrows.',
       move_title: 'Move: {name}', move_hint: 'Pick the new spot, then confirm. Moving is free.',
       spot_ok: '✓ Free spot', spot_collision: '✕ Taken by another building', spot_not_owned: '✕ Outside your land',
@@ -176,8 +180,10 @@ const DigVillage = (() => {
       r_coins: 'munten', r_gems: 'edelstenen', r_fragments: 'fragmenten',
       house_banner: 'Bouw je hoofdhuis op je grond om de rest te ontgrendelen.', build_house: '🏠 Het huis bouwen',
       build: '🔨 Bouwen', catalog_title: 'Bouwen', soon: 'Binnenkort', built_n: '{n}/{m} gebouwd', built_u: '{n} gebouwd',
+      // #212 — page « Bâtiments » : construire / améliorer
+      bp_title: 'Gebouwen', bp_build: 'Bouwen', bp_up: 'Verbeteren', bp_can: 'Klaar om te bouwen', bp_can_up: 'Klaar om te verbeteren', bp_later: 'Functie volgt later', bp_none: 'Hier valt nu niets meer te bouwen.', bp_none_up: 'Nu geen verbetering beschikbaar.', bp_lv: 'Niv. {a} → {b}', bp_busy: 'Er loopt al een ander werk',
       cat_tabs: 'Categorieën', cat_village: 'Dorp', cat_eggs: 'Broeden', cat_craft: 'Ambacht', cat_crops: 'Gewassen', cat_deco: 'Decoratie', no_room: 'Niet genoeg plaats', no_room_tip: 'Niet genoeg plaats? Breid je dorp uit of verplaats een gebouw (lang drukken op de kaart).', no_room_go: 'Dorp uitbreiden', lack_res: 'Te weinig grondstoffen', instant: '⏱ Meteen klaar', e_unavailable: 'Dit gebouw is niet meer beschikbaar: er is niets afgeschreven.', e_max_count: 'Je hebt al het maximum van dit gebouw: er is niets afgeschreven.',
-      max_reached: 'Maximum bereikt', close: 'Sluiten',
+      close: 'Sluiten',
       place_title: 'Plaatsen: {name}', place_hint: 'Sleep het gebouw, tik op een vak of gebruik de pijlen.',
       move_title: 'Verplaatsen: {name}', move_hint: 'Kies de nieuwe plek en bevestig. Verplaatsen is gratis.',
       spot_ok: '✓ Vrije plek', spot_collision: '✕ Bezet door een ander gebouw', spot_not_owned: '✕ Buiten je grond',
@@ -248,8 +254,10 @@ const DigVillage = (() => {
       r_coins: 'monedas', r_gems: 'gemas', r_fragments: 'fragmentos',
       house_banner: 'Construye tu casa principal en tu terreno para desbloquear el resto.', build_house: '🏠 Construir la casa',
       build: '🔨 Construir', catalog_title: 'Construir', soon: 'Próximamente', built_n: '{n}/{m} construidos', built_u: '{n} construidos',
-      cat_tabs: 'Categorías', cat_village: 'Aldea', cat_eggs: 'Incubación', cat_craft: 'Artesanía', cat_crops: 'Cultivos', cat_deco: 'Decoración', no_room: 'No hay espacio suficiente', no_room_tip: '¿No hay espacio suficiente? Amplía tu aldea o mueve un edificio (pulsación larga en el mapa).', no_room_go: 'Ampliar la aldea', lack_res: 'Faltan recursos', instant: '⏱ Inmediato', e_unavailable: 'Este edificio ya no está disponible: no se ha cobrado nada.', e_max_count: 'Ya tienes el máximo de este edificio: no se ha cobrado nada.',
-      max_reached: 'Máximo alcanzado', close: 'Cerrar',
+      // #212 — page « Bâtiments » : construire / améliorer
+      bp_title: 'Edificios', bp_build: 'Construir', bp_up: 'Mejorar', bp_can: 'Listo para construir', bp_can_up: 'Listo para mejorar', bp_later: 'Función por venir', bp_none: 'No hay nada más que construir aquí por ahora.', bp_none_up: 'No hay mejoras disponibles por ahora.', bp_lv: 'Niv. {a} → {b}', bp_busy: 'Hay otra obra en curso',
+      cat_tabs: 'Categorías', cat_village: 'Aldea', cat_eggs: 'Incubación', cat_craft: 'Artesanía', cat_crops: 'Cultivos', cat_deco: 'Decoración', no_room: 'Falta espacio', no_room_tip: '¿No hay espacio suficiente? Amplía tu aldea o mueve un edificio (pulsación larga en el mapa).', no_room_go: 'Ampliar la aldea', lack_res: 'Faltan recursos', instant: '⏱ Inmediato', e_unavailable: 'Este edificio ya no está disponible: no se ha cobrado nada.', e_max_count: 'Ya tienes el máximo de este edificio: no se ha cobrado nada.',
+      close: 'Cerrar',
       place_title: 'Colocar: {name}', place_hint: 'Arrastra el edificio, toca una casilla o usa las flechas.',
       move_title: 'Mover: {name}', move_hint: 'Elige el nuevo sitio y confirma. Mover es gratis.',
       spot_ok: '✓ Sitio libre', spot_collision: '✕ Ocupado por otro edificio', spot_not_owned: '✕ Fuera de tu terreno',
@@ -306,6 +314,12 @@ const DigVillage = (() => {
       li_tier_eff: 'abre las piedras {r}', li_pick: 'Elige una piedra', li_stock: 'En reserva: {n}', li_go: '✨ Lanzar el conjuro ×{n}', li_confirm: '¿Lanzar el conjuro para {n} × {item}? Coste: {cost}. Duración: {t}.', li_works: 'Conjuro: {t}', li_ready: '¡Piedras listas!', li_collect: 'Recoger ×{n}', li_paused: 'Esta piedra está en pausa.', li_more: '🔒 Por desbloquear ({n})', li_need: 'Nivel {n}', li_help_txt: 'El maestro de las piedras convierte unos materiales y un ingrediente en una piedra de afinidad. Cada material tiene la suya: ninguna sustituye a otra. No están en la mina ni en la tienda, solo aquí. Un conjuro a la vez; continúa cuando no juegas y las piedras te esperan sin límite de tiempo.', li_test: 'Prueba gratuita: materiales y piedras de prueba', li_off: 'El santuario abrirá pronto.', li_free: 'Prueba gratuita: nivel gratis y más rápido (previsto: {cost})', e_incant_busy: 'Ya hay un conjuro en curso. No se ha cobrado nada.', e_incant_empty: 'Estas piedras ya se han recogido.', e_incant_wait: 'El conjuro aún no ha terminado.', e_stone_locked: 'Mejora tu santuario para esta piedra. No se ha cobrado nada.', e_sanctuary_required: 'Construye primero tu Santuario.',
       ky_need: '🔒 Taller nivel {n}', ky_tier_eff: 'desbloquea: {k}', ky_smelt: '🔥 Fundir lingotes', e_key_locked: 'Mejora tu taller para esta llave. No se ha cobrado nada.', ky_opens: 'Abre: {chest}', ky_owned: 'Tienes {n}', ky_go: '🗝️ Fabricar ×{n}', ky_confirm: '¿Fabricar {n} × {item} por {cost}? Duración: {t}.', ky_works: 'Fabricando: {t}', ky_ready: '¡Llaves listas!', ky_collect: 'Recoger ×{n}', ky_paused: 'Esta llave está en pausa.', ky_pick: 'Elige qué fabricar', ky_help_txt: 'Cuando aparezca un cofre en la mina, toca el botón de llave junto al bloque: su llave lo abre de golpe. Recibes lo mismo que si lo hubieras roto. Un cofre abierto con llave no cuenta para la clasificación ni da huevos. Mejora el taller para desbloquear las demás llaves. Un lote a la vez, {m} llaves de cada tipo como máximo. Tus llaves siguen siendo tuyas de una temporada a otra.', ky_test: 'Prueba gratuita: ingredientes y llaves de prueba, el cofre no se abre de verdad', ky_off: 'El taller abrirá pronto.', e_key_busy: 'El taller ya está ocupado. No se ha cobrado nada.', e_key_empty: 'Este lote ya se ha recogido.', e_key_wait: 'Las llaves aún no están listas.', e_key_full: 'Ya tienes el máximo de estas llaves. No se ha cobrado nada.', e_craft_required: 'Construye primero tu Taller de artesanía.',
     },
+    // Italien (préversion) : seulement la page « Bâtiments » (#212) ; le reste du village retombe sur l'anglais
+    it: {
+      bp_title: 'Edifici', bp_build: 'Costruisci', bp_up: 'Migliora', bp_can: 'Pronto da costruire', bp_can_up: 'Pronto da migliorare', bp_later: 'Funzione in arrivo', bp_none: 'Per ora qui non c\'è altro da costruire.', bp_none_up: 'Nessun miglioramento disponibile per ora.', bp_lv: 'Liv. {a} → {b}', bp_busy: 'C\'è già un altro cantiere',
+      build: '🔨 Costruisci', catalog_title: 'Costruisci', soon: 'Prossimamente', built_n: '{n}/{m} costruiti', built_u: '{n} costruiti', cat_tabs: 'Categorie', cat_village: 'Villaggio', cat_eggs: 'Incubazione', cat_craft: 'Artigianato', cat_crops: 'Colture', cat_deco: 'Decorazioni', cr_title: 'Le mie colture',
+      no_room: 'Spazio insufficiente', no_room_tip: 'Spazio insufficiente? Amplia il villaggio o sposta un edificio (tocco prolungato sulla mappa).', no_room_go: 'Amplia il villaggio', lack_res: 'Risorse mancanti', instant: '⏱ Immediato',
+    },
   };
   // ── fin TXT
 
@@ -316,10 +330,10 @@ const DigVillage = (() => {
   const _lang = () => { try { return I18n.getCurrent(); } catch (_) { return 'fr'; } };
   function tr(key, vars = {}) {
     const d = TXT[_lang()] || TXT.en;
-    const s = d[key] ?? TXT.fr[key] ?? key;
+    const s = d[key] ?? TXT.en[key] ?? TXT.fr[key] ?? key;
     return String(s).replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ''));
   }
-  const loc = o => (o && (o[_lang()] || o.fr || o.en)) || '';
+  const loc = o => (o && (o[_lang()] || (_lang() === 'it' && o.en) || o.fr || o.en)) || '';
   const num = n => Number(n || 0).toLocaleString(_lang());
   /** Solde abrégé (« 9 M ») là où le titre a besoin de la place ; arrondi en dessous, jamais au-dessus du solde. */
   const _short = n => (n < 100000 ? num(Math.floor(n)) : new Intl.NumberFormat(_lang(), { notation: 'compact', maximumFractionDigits: 1, roundingMode: 'floor' }).format(n));
@@ -358,6 +372,7 @@ const DigVillage = (() => {
   let _msg = null;                     // { text, kind }
   let _msgAt = null;                   // 'up' : message affiché dans la section Amélioration, là où le joueur a agi (#180)
   let _screen = null;                  // id du bâtiment dont l'écran dédié est ouvert (la carte reste en mémoire, cachée)
+  let _scrRet = null;                  // #212 : page « Améliorer » d'où vient cet écran (son Retour y ramène) ; null = la carte
   let _crSub = null;                   // #136 (25/12) : sous-vue « Mes Diglings » de la maison — null | 'list' | uuid d'un Digling
   let _crBox = null, _crLoaded = false;
   let _tick = 0;                       // minuterie du compte à rebours des travaux (écran dédié seulement)
@@ -547,13 +562,16 @@ const DigVillage = (() => {
         bar.appendChild(btn(tr('fg_back'), 'vil-btn vil-scr-back', goUp, tr('fg_back')));
         bar.appendChild(el('h2', 'vil-title vil-title-scr', tr('fg_smelt')));
       } else {
-        bar.appendChild(btn(tr('scr_back'), 'vil-btn vil-scr-back', () => _closeScreen(), tr('scr_back')));
+        if (_scrRet) bar.classList.add('is-build');
+        if (_scrRet) bar.appendChild(btn('←', 'vil-back vil-scr-back', () => _closeScreen(), `← ${tr('bp_up')}`));   // #212 : flèche seule, le nom du bâtiment garde la place
+        else bar.appendChild(btn(tr('scr_back'), 'vil-btn vil-scr-back', () => _closeScreen(), tr('scr_back')));
         bar.appendChild(el('h2', 'vil-title vil-title-scr', c ? loc(c.names) : sb.type));
       }
-    } else if (_mode === 'view' && !_confirm && _sel && _sel.kind === 'catalog') {   // #200 : page « Construire » → retour à la carte
+    } else if (_mode === 'view' && !_confirm && _sel && _sel.kind === 'catalog') {   // #200 / #212 : page « Bâtiments » → carte ; détail d'un bâtiment → page
+      const c = _sel.item && _cat(_sel.item);
       bar.classList.add('is-build');
-      bar.appendChild(btn('←', 'vil-back vil-scr-back', goUp, tr('scr_back')));
-      bar.appendChild(el('h2', 'vil-title vil-title-scr', tr('catalog_title')));
+      bar.appendChild(btn('←', 'vil-back vil-scr-back', goUp, c ? `← ${tr('bp_title')}` : tr('scr_back')));
+      bar.appendChild(el('h2', 'vil-title vil-title-scr', c ? loc(c.names) : tr('bp_title')));
     } else if (_monOpen()) {   // #210
       bar.classList.add('is-build');
       bar.appendChild(btn('←', 'vil-back vil-scr-back', goUp, tr('scr_back')));
@@ -577,8 +595,9 @@ const DigVillage = (() => {
   function backDepth() {
     if (!_opened || !_data) return 0;
     const top = (_confirm && !_confirm.modal) || _mode !== 'view' ? 1 : 0;   // fenêtre modale : comptée d'office par main.js (role="dialog")
-    if (_screen != null) return top + 1 + (_crSub ? (_crSub === 'list' ? 1 : 2) : _inSmelt() ? 1 : 0);
-    return top || (_sel ? 1 + (_monOpen() ? DigMonuments.depth() : 0) : 0);
+    if (_screen != null) return top + 1 + (_scrRet ? 1 : 0) + (_crSub ? (_crSub === 'list' ? 1 : 2) : _inSmelt() ? 1 : 0);
+    if (top) return top + (_mode === 'place' && _ghost && _ghost.ret ? 2 : 0);   // #212 : le placement s'annule vers le détail (page + détail dessous)
+    return _sel ? 1 + (_monOpen() ? DigMonuments.depth() : _sel.kind === 'catalog' && _sel.item ? 1 : 0) : 0;
   }
   /** Annule la confirmation ou le placement, sinon remonte d'un écran. Envoi en cours : on attend la réponse. */
   function goUp() {
@@ -586,6 +605,7 @@ const DigVillage = (() => {
     if (_confirm) { _confirm = null; _pending = null; render(); }
     else if (_mode !== 'view') _cancelPlace();
     else if (_screen != null) { if (_crSub) _crBack(); else if (_inSmelt()) _forgeGo('pick'); else _closeScreen(); }
+    else if (_sel && _sel.kind === 'catalog' && _sel.item) { const id = _sel.item; _sel.item = null; _msg = null; render(); _catFocus(id); }
     else if (_sel) { if (_monOpen() && DigMonuments.up()) return; _sel = null; _msg = null; render(); }
   }
 
@@ -594,6 +614,8 @@ const DigVillage = (() => {
     if (typeof DigBack !== 'undefined') DigBack.sync();
     if (!_root || !_opened) return;
     if (!_data) return;
+    if (_screen == null) _stopTick();   // compte à rebours de la page « Améliorer » : relancé par son propre rendu
+    _catNorm();
     if (!_monOpen()) _monLeave();
     if (_data.stage === 'none') { _screen = null; _stopTick(); _renderAcq(); return; }
     const fresh = !_stage || !_root.contains(_stage);
@@ -881,8 +903,27 @@ const DigVillage = (() => {
     if (c.status !== 'active' || c.kind === 'house') return ['soon'];
     return [...(c.room === false ? ['room'] : []), ...(_check(c.recipe, c.test).ok ? [] : ['res'])];
   }
-  function _catArt(c) {
-    const art = A ? A.buildingAsset({ type: c.id, kind: c.kind, level: 1 }) : null, ico = el('span', 'vil-cat-ico', c.icon || '🏗️');
+  /** #212 : dans « Construire », seulement ce dont un exemplaire de plus est possible — manquer de place ou de ressources ne cache jamais rien. */
+  const _buildable = c => { const w = _blockers(c)[0]; return w === 'soon' ? c.kind !== 'house' && !c.built : w !== 'max'; };
+  /** « Améliorer » : bâtiments posés en travaux ou avec un prochain niveau réellement ouvert ; niveau maximum → carte seulement. */
+  const _upgradable = () => ((_data && _data.buildings) || []).filter(b => b.work || b.next);
+  const _onUps = () => _mode === 'view' && !!_sel && _sel.kind === 'catalog' && _sel.mode === 'up';
+  /** Bâtiments posables qui n'ont encore aucune fonction (le dire dans la liste, #211). */
+  const NO_USE = ['storage', 'workshop'];
+  /** Sélection remise d'aplomb avant l'affichage : bâtiment visé → son détail, détail devenu impossible → la liste. */
+  function _catNorm() {
+    if (!_sel || _sel.kind !== 'catalog') return;
+    const f = _sel.focus && _cat(_sel.focus);
+    if (f) { _sel.tab = _catTab(f); _sel.item = f.id; }
+    delete _sel.focus;
+    if (_sel.item) { const c = _cat(_sel.item); if (!c || !_buildable(c)) _sel.item = null; }
+    _sel.mode = _sel.mode || 'build';
+  }
+  /** Retour d'un détail ou d'un écran : le clavier reprend sur la ligne quittée. */
+  function _catFocus(id) { try { const r = _sheet && [..._sheet.querySelectorAll('.vil-cat-item')].find(x => x.dataset.type === String(id) || x.dataset.id === String(id)); if (r) r.firstChild.focus({ preventScroll: true }); } catch (_) {} }
+  function _catArt(c, level = 1) {
+    const art = A ? A.buildingAsset({ type: c.id, kind: c.kind, level }) : null, ico = el('span', 'vil-cat-ico', c.icon || '🏗️');
+    ico.setAttribute('aria-hidden', 'true');
     if (A) ico.style.backgroundImage = `url("${A.terrainUrl('grass', 128)}")`;
     if (!art) return ico;
     const im = el('img', 'vil-cat-img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.src = A.buildingUrl(art.file, 256);
@@ -890,24 +931,55 @@ const DigVillage = (() => {
     ico.classList.add('has-img'); ico.appendChild(im);
     return ico;
   }
-  function _catCard(c) {
-    const why = _blockers(c), closed = why[0] === 'max' || why[0] === 'soon', li = el('li', `vil-cat-item${closed ? ' is-closed' : ''}`);
-    li.dataset.type = c.id;
-    const head = el('div', 'vil-cat-head'), info = el('div', 'vil-cat-info'), name = el('strong', null, `${loc(c.names)} `);
-    name.appendChild(el('span', 'vil-cat-size', `· ${c.w}×${c.h}`));
-    info.appendChild(name);
+  /** Ligne compacte : miniature, nom et taille, puis états courts. Toute la ligne se touche. */
+  function _catRow(type, art, name, size, states, go, cls = '') {
+    const li = el('li', 'vil-cat-item'), b = btn('', `vil-cat-row ${cls}`, go), info = el('span', 'vil-cat-info'), n = el('strong', null, name), st = el('span', 'vil-cat-why'), chev = el('span', 'vil-dig-chev', '›');
+    li.dataset.type = type; chev.setAttribute('aria-hidden', 'true');
+    if (size) n.appendChild(el('span', 'vil-cat-size', ` · ${size}`));
+    for (const x of states) st.appendChild(x.nodeType ? x : el('span', `is-${x[0]}`, x[1]));
+    info.append(n, st); b.append(art, info, chev); li.appendChild(b);
+    return li;
+  }
+  const _whyText = w => (w === 'room' ? `📐 ${tr('no_room')}` : w === 'res' ? `✕ ${tr('lack_res')}` : tr('soon'));
+  const _builtText = c => (c.maxCount > 0 ? tr('built_n', { n: c.built, m: c.maxCount }) : tr('built_u', { n: c.built }));
+  function _catItem(c) {
+    const why = _blockers(c), st = why.length ? why.map(w => [w, _whyText(w)]) : [['ok', `✓ ${tr('bp_can')}`]];
+    if (c.status === 'active' && (c.built || c.maxCount !== 1)) st.push(['n', _builtText(c)]);
+    if (NO_USE.includes(c.kind)) st.push(['later', tr('bp_later')]);
+    return _catRow(c.id, _catArt(c), loc(c.names), `${c.w}×${c.h}`, st, () => { _sel.item = c.id; _msg = null; render(); try { _root.querySelector('.vil-scr-back').focus({ preventScroll: true }); } catch (_) {} });
+  }
+  /** Détail : rôle, coût ligne par ligne, motifs, puis « Construire » → placement sur la carte (rien n'est débité avant). */
+  function _catDetail(c) {
+    const why = _blockers(c), soon = why[0] === 'soon', box = el('div', 'vil-cat-detail'), head = el('div', 'vil-cat-head'), info = el('div', 'vil-cat-info');
+    box.dataset.type = c.id;
+    info.appendChild(el('span', 'vil-cat-n', [`${c.w}×${c.h}`, ...(c.status === 'active' && c.maxCount !== 1 ? [_builtText(c)] : [])].join(' · ')));
     if (loc(c.descriptions)) info.appendChild(el('span', 'vil-desc', loc(c.descriptions)));
-    if (c.status === 'active' || c.built) info.appendChild(el('span', 'vil-cat-n', c.maxCount > 0 ? tr('built_n', { n: c.built, m: c.maxCount }) : tr('built_u', { n: c.built })));
-    head.append(_catArt(c), info); li.appendChild(head);
-    if (closed) { li.appendChild(el('p', 'vil-cat-state', why[0] === 'max' ? `✓ ${tr('max_reached')}` : tr('soon'))); return li; }
-    const { box } = _upCost(c.recipe, c.test); box.classList.add('vil-cat-cost'); li.appendChild(box);
-    const foot = el('div', 'vil-cat-foot'), st = el('p', 'vil-cat-why');
-    st.id = `vil-why-${c.id}`;
-    for (const w of why) st.appendChild(el('span', `is-${w}`, w === 'room' ? `📐 ${tr('no_room')}` : `✕ ${tr('lack_res')}`));
+    head.append(_catArt(c), info); box.appendChild(head);
+    if (soon) { box.appendChild(el('p', 'vil-cat-state', tr('soon'))); return box; }
+    if (why.includes('room')) {
+      const tip = el('div', 'vil-cat-tip'); tip.appendChild(el('p', null, `📐 ${tr('no_room_tip')}`));
+      if (_growAt()) tip.appendChild(btn(tr('no_room_go'), 'vil-btn vil-btn-small vil-cat-grow', _goGrow));
+      box.appendChild(tip);
+    }
+    const { box: cost } = _upCost(c.recipe, c.test); cost.classList.add('vil-cat-cost'); box.appendChild(cost);
+    const foot = el('div', 'vil-cat-foot'), st = el('p', 'vil-cat-why'); st.id = `vil-why-${c.id}`;
+    for (const w of why) st.appendChild(el('span', `is-${w}`, _whyText(w)));
     if (!why.length) st.appendChild(el('span', 'is-time', tr('instant')));
     const go = btn(tr('build'), 'vil-btn vil-btn-primary vil-cat-go', () => _startPlace(c));
     go.disabled = why.length > 0; go.setAttribute('aria-describedby', st.id);
-    foot.append(st, go); li.appendChild(foot);
+    foot.append(st, go); box.appendChild(foot);
+    return box;
+  }
+  /** Bâtiment posé à améliorer : niveau actuel → suivant et état ; la fiche du bâtiment garde coût, durée et confirmation. */
+  function _upItem(b) {
+    const c = _cat(b.type) || { id: b.type, kind: b.kind, icon: '🏗️', names: {} }, nx = b.next, st = [['lv', tr('bp_lv', { a: b.level, b: b.work ? b.work.target : nx.level })]];
+    if (b.work) { const w = _countdown(b.work, t => `🚧 ${t}`); w.setAttribute('aria-live', 'off'); st.push(w); }
+    else {
+      st.push(['time', nx.durationSec > 0 ? `⏱ ${_dur(nx.durationSec)}` : tr('instant')]);
+      st.push(nx.slotsFull ? ['busy', `🚧 ${tr('bp_busy')}`] : nx.free || _check(nx.recipe).ok ? ['ok', `✓ ${tr('bp_can_up')}`] : ['res', _whyText('res')]);
+    }
+    const li = _catRow(b.type, _catArt(c, b.level), loc(c.names) || b.type, '', st, () => _openScreen(b.id, { kind: 'catalog', mode: 'up', tab: _sel.tab }), 'vil-cat-up');
+    li.dataset.id = b.id;
     return li;
   }
   // ── Essai gratuit de la Fonderie (#203) : rien de constructible ici, l'écran DigFoundry travaille sur une copie ──
@@ -919,52 +991,67 @@ const DigVillage = (() => {
   const _yieldBtn = (cls, material) => btn(DigYield.tr(_yield().started ? 'resume' : 'try'), `vil-btn ${cls} vil-yield-go`, () => DigYield.open(async () => { if (_opened && await _load()) render(); }, material));
   function _foundryCard() {
     const f = _foundry(); if (!f) return null;
-    const li = el('li', 'vil-cat-item vil-foundry'), head = el('div', 'vil-cat-head'), info = el('div', 'vil-cat-info'), name = el('strong', null, `${DigFoundry.tr('title')} `), foot = el('div', 'vil-cat-foot');
-    li.dataset.type = 'foundry-trial';
-    name.appendChild(el('span', 'vil-cat-size', `· ${f.w}×${f.h}`));
-    info.append(name, el('span', 'vil-desc', DigFoundry.tr('card'))); head.append(_catArt({ id: 'foundry', kind: 'foundry', icon: '🔥' }), info);
-    foot.append(el('p', 'vil-cat-why', DigFoundry.tr('free')), _foundryBtn('vil-btn-primary vil-cat-go')); li.append(head, foot);
-    return li;
+    return _catRow('foundry-trial', _catArt({ id: 'foundry', kind: 'foundry', icon: '🔥' }), DigFoundry.tr('title'), `${f.w}×${f.h}`, [['time', DigFoundry.tr(f.started ? 'resume' : 'free')]], _foundryOpen, 'vil-foundry-go');
   }
   /** Plus de place : montre la parcelle suivante sur la carte (coût, travaux en cours ou niveau de maison) — rien n'est acheté. */
   const _growAt = () => _data.parcelWork || (_data.buyable || [])[0] || (_data.lockedParcels || [])[0] || null;
   function _goGrow() { const p = _growAt(); _sel = p ? { kind: 'parcel', px: p.px, py: p.py } : null; _msg = null; render(); _fitOwned(); }
-  let _catScroll = { tab: null, top: 0 };
+  /** Petite icône de catégorie : visuel existant, sinon pictogramme. */
+  const CAT_ICO = { village: ['house-1', '🏠'], eggs: ['incubator-1', '🥚'], craft: ['crafting-1', '🛠️'], crops: ['crop-ble-ripe', '🌱'], deco: [null, '⛲'] };
+  function _catTabBtn(k, on, go) {
+    const [file, emoji] = CAT_ICO[k], b = btn('', `vil-cat-tab${on ? ' is-on' : ''}`, go, tr(`cat_${k}`)), i = el('span', 'vil-cat-tab-i', emoji);
+    i.setAttribute('aria-hidden', 'true');
+    if (A && file) { const im = el('img'); im.alt = ''; im.draggable = false; im.src = A.buildingUrl(file, 256); im.addEventListener('error', () => { i.textContent = emoji; }, { once: true }); i.replaceChildren(im); }
+    b.appendChild(i);
+    return b;
+  }
+  const _catScroll = { tab: null };   // dernière catégorie, et défilement par liste
   function _sheetCatalog() {
     if (typeof DigDiscover !== 'undefined') DigDiscover.visit('vil:build');   // #164 : catalogue consulté
     _sheet.classList.add('is-catalog');
-    const all = _data.catalog || [], tabs = CAT_TABS.filter(k => all.some(c => _catTab(c) === k)), aim = _sel.focus && all.find(c => c.id === _sel.focus);
-    if (!tabs.includes(_sel.tab)) _sel.tab = aim ? _catTab(aim) : tabs.includes(_catScroll.tab) ? _catScroll.tab : tabs[0];
-    const tab = _sel.tab, show = (k, focus) => { _sel = { kind: 'catalog', tab: k }; _msg = null; render(); if (focus) { const b = _sheet.querySelector('.vil-cat-tab.is-on'); if (b) b.focus(); } };
-    const nav = el('div', 'vil-cat-tabs'); nav.setAttribute('role', 'tablist'); nav.setAttribute('aria-label', tr('cat_tabs'));
-    for (const k of tabs) {
-      const b = btn(tr(`cat_${k}`), `vil-tab vil-cat-tab${k === tab ? ' is-on' : ''}`, () => show(k, true));
-      b.dataset.tab = k; b.id = `vil-cat-tab-${k}`; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(k === tab)); b.setAttribute('aria-controls', 'vil-cat-page'); b.tabIndex = k === tab ? 0 : -1;
-      nav.appendChild(b);
+    const page = el('div', 'vil-cat-page'), m = _sheet.querySelector('.vil-msg'); page.id = 'vil-cat-page';
+    if (m) page.appendChild(m);
+    if (_sel.item) { page.appendChild(_catDetail(_cat(_sel.item))); _sheet.appendChild(page); return; }
+    const up = _sel.mode === 'up', all = (_data.catalog || []).filter(_buildable), inTab = k => all.filter(c => _catTab(c) === k);
+    // Construire / Améliorer
+    const modes = el('div', 'vil-cat-modes'); modes.setAttribute('role', 'group'); modes.setAttribute('aria-label', tr('bp_title'));
+    for (const k of ['build', 'up']) {
+      const b = btn(tr(`bp_${k}`), `vil-cat-mode${_sel.mode === k ? ' is-on' : ''}`, () => { _sel = { kind: 'catalog', mode: k, tab: _sel.tab }; _msg = null; render(); const x = _sheet.querySelector('.vil-cat-mode.is-on'); if (x) x.focus(); });
+      b.dataset.mode = k; b.setAttribute('aria-pressed', String(_sel.mode === k)); modes.appendChild(b);
     }
-    nav.addEventListener('keydown', e => {
-      const i = tabs.indexOf(tab), to = { ArrowRight: i + 1, ArrowLeft: i - 1 + tabs.length, Home: 0, End: tabs.length - 1 }[e.key];
-      if (to != null) { e.preventDefault(); show(tabs[to % tabs.length], true); }
-    });
-    const page = el('div', 'vil-cat-page'), list = el('ul', 'vil-cat'), items = all.filter(c => _catTab(c) === tab);
-    page.id = 'vil-cat-page'; page.setAttribute('role', 'tabpanel'); page.setAttribute('aria-labelledby', `vil-cat-tab-${tab}`);
-    const m = _sheet.querySelector('.vil-msg'); if (m) page.appendChild(m);
-    if (items.some(c => _blockers(c).includes('room'))) {
-      const tip = el('div', 'vil-cat-tip'); tip.appendChild(el('p', null, `📐 ${tr('no_room_tip')}`));
-      if (_growAt()) tip.appendChild(btn(tr('no_room_go'), 'vil-btn vil-btn-small vil-cat-grow', _goGrow));
-      page.appendChild(tip);
+    _sheet.appendChild(modes);
+    const list = el('ul', 'vil-cat');
+    let key = 'up';
+    if (up) for (const b of _upgradable()) list.appendChild(_upItem(b));
+    else {
+      const forge = (_data.buildings || []).some(b => b.kind === 'forge');
+      const more = { craft: _foundry() || (_yield() && !forge), crops: _data.crops }, tabs = CAT_TABS.filter(k => inTab(k).length || more[k]);
+      if (!tabs.includes(_sel.tab)) _sel.tab = tabs.includes(_catScroll.tab) ? _catScroll.tab : tabs[0];
+      const tab = _sel.tab, show = k => { _sel = { kind: 'catalog', mode: 'build', tab: k }; _msg = null; render(); const b = _sheet.querySelector('.vil-cat-tab.is-on'); if (b) b.focus(); };
+      key = _catScroll.tab = tab;
+      if (tabs.length) {
+        const nav = el('div', 'vil-cat-tabs'); nav.setAttribute('role', 'tablist'); nav.setAttribute('aria-label', tr('cat_tabs'));
+        for (const k of tabs) {
+          const b = _catTabBtn(k, k === tab, () => show(k));
+          b.dataset.tab = k; b.id = `vil-cat-tab-${k}`; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(k === tab)); b.setAttribute('aria-controls', 'vil-cat-page'); b.tabIndex = k === tab ? 0 : -1;
+          nav.appendChild(b);
+        }
+        nav.addEventListener('keydown', e => {
+          const i = tabs.indexOf(tab), to = { ArrowRight: i + 1, ArrowLeft: i - 1 + tabs.length, Home: 0, End: tabs.length - 1 }[e.key];
+          if (to != null) { e.preventDefault(); show(tabs[to % tabs.length]); }
+        });
+        page.setAttribute('role', 'tabpanel'); page.setAttribute('aria-labelledby', `vil-cat-tab-${tab}`);
+        _sheet.append(nav, el('h3', 'vil-cat-name', tr(`cat_${tab}`)));
+      }
+      for (const c of inTab(tab)) list.appendChild(_catItem(c));
+      if (tab === 'crops' && _data.crops) list.prepend(_catRow('crops', _catTabBtn('crops', false).firstChild, tr('cr_title'), '', [], () => { _sel = { kind: 'crops' }; _msg = null; render(); }, 'vil-cat-crops'));
+      if (tab === 'craft') { const li = _foundryCard(); if (li) list.appendChild(li); }   // #203 : après les vrais bâtiments
+      if (tab === 'craft' && _yield() && !forge) { const li = el('li', 'vil-cat-item'); li.dataset.type = 'yield-trial'; li.appendChild(_yieldBtn('vil-btn-wide')); list.appendChild(li); }   // #204 : sans Forge
     }
-    if (tab === 'crops' && _data.crops) page.appendChild(btn(`🌱 ${tr('cr_title')}`, 'vil-btn vil-btn-wide vil-cat-crops', () => { _sel = { kind: 'crops' }; _msg = null; render(); }));
-    let focused = null;
-    for (const c of items) { const li = _catCard(c); if (_sel.focus === c.id) { li.classList.add('is-focus'); focused = li; } list.appendChild(li); }
-    if (tab === 'craft') { const li = _foundryCard(); if (li) list.appendChild(li); }   // #203 : après les vrais bâtiments
-    if (tab === 'craft' && _yield() && !(_data.buildings || []).some(b => b.kind === 'forge')) { const li = el('li', 'vil-cat-item'); li.dataset.type = 'yield-trial'; li.appendChild(_yieldBtn('vil-btn-wide')); list.appendChild(li); }   // #204 : sans Forge
-    page.appendChild(list); _sheet.append(nav, page);
-    page.scrollTop = _catScroll.tab === tab ? _catScroll.top : 0;   // le nouveau rendu (stock, chantier fini) ne fait pas remonter la liste
-    page.addEventListener('scroll', () => { _catScroll = { tab, top: page.scrollTop }; }, { passive: true });
-    _catScroll = { tab, top: page.scrollTop };
-    const on = nav.querySelector('.is-on'); if (on) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
-    if (focused) setTimeout(() => { try { focused.scrollIntoView({ block: 'nearest' }); } catch (_) {} }, 0);
+    page.appendChild(list.childElementCount ? list : el('p', 'vil-muted vil-cat-empty', tr(up ? 'bp_none_up' : 'bp_none')));
+    _sheet.appendChild(page);
+    page.scrollTop = _catScroll[key] || 0;   // le nouveau rendu (stock, chantier fini) ou un retour ne fait pas remonter la liste
+    page.addEventListener('scroll', () => { _catScroll[key] = page.scrollTop; }, { passive: true });
   }
 
   function _sheetBuilding() {
@@ -1501,18 +1588,20 @@ const DigVillage = (() => {
   // `_screens[kind]` (maison ici ; incubateur, forge, ferme… plus tard, chacun son écran et son état).
   // La carte n'est pas détruite : elle est cachée, sa caméra et son zoom sont retrouvés tels quels au retour.
   function _stopTick() { if (_tick) { clearInterval(_tick); _tick = 0; } _tickers = []; }
-  function _openScreen(id) {
-    _screen = id; _sel = null; _msg = null; _confirm = null; _pending = null; _crReset(); _crLoaded = false; _forgeTab = _data && _data.forgeTrial && !(_smeltReady() && !_trialReady()) ? 'trial' : _smeltReady() ? 'smelt' : 'pick'; _smQty = 1;
+  function _openScreen(id, ret = null) {
+    _scrRet = ret; _screen = id; _sel = null; _msg = null; _confirm = null; _pending = null; _crReset(); _crLoaded = false; _forgeTab = _data && _data.forgeTrial && !(_smeltReady() && !_trialReady()) ? 'trial' : _smeltReady() && !ret ? 'smelt' : 'pick'; _smQty = 1;
     render();
     try { const b = _data && (_data.buildings || []).find(x => x.id === id); if (b && typeof DigDiscover !== 'undefined') DigDiscover.visit(`vil:b:${b.type}`); } catch (_) {}
-    try { const s = _root && _root.querySelector('.vil-bscreen'); if (s) { s.scrollTop = 0; const b = s.querySelector('.vil-scr-back'); if (b) b.focus(); } } catch (_) {}
+    try { const s = _root && _root.querySelector('.vil-bscreen'); if (s) { s.scrollTop = 0; const b = s.querySelector('.vil-scr-back'); if (b) b.focus(); const u = ret && s.querySelector('.vil-up-sec'); if (u) u.scrollIntoView({ block: 'nearest' }); } } catch (_) {}   // #212 : depuis « Améliorer », la section voulue est à l'écran
   }
   function _closeScreen(redraw = true) {
+    const ret = _scrRet, from = _screen; _scrRet = null;
     _alQty = {}; _incBox = null; try { if (typeof DigCreatures !== 'undefined' && DigCreatures.stopIncubator) DigCreatures.stopIncubator(); } catch (_) {}
     _screen = null; _confirm = null; _pending = null; _msg = null; _stopTick(); _crReset(); _incAdopt();
     const s = _root && _root.querySelector('.vil-bscreen');
     if (s) s.remove();
     if (_stage) _stage.hidden = false;
+    if (redraw && ret) { _sel = ret; render(); _resize(); _catFocus(from); return; }
     if (redraw) { render(); _resize(); try { _canvas && _canvas.focus({ preventScroll: true }); } catch (_) {} }
   }
   function _dur(sec) {
@@ -2163,7 +2252,7 @@ const DigVillage = (() => {
       fill.style.width = `${Math.max(0, Math.min(100, 100 - (left / total) * 100))}%`;
       if (left <= 0) {
         txt.textContent = tr('scr_works_done');
-        setTimeout(async () => { if (_opened && _screen != null && await _load()) render(); }, 1200);
+        setTimeout(async () => { if (_opened && (_screen != null || _onUps()) && await _load()) render(); }, 1200);
         return false;
       }
       txt.textContent = fmt(_dur(left));
@@ -2247,7 +2336,7 @@ const DigVillage = (() => {
     // ④ Actions secondaires
     const foot = el('div', 'vil-row vil-scr-foot');
     if (_inSmelt()) {   // la Fonte n'est pas un bâtiment : ni déplacement ni date
-      foot.appendChild(btn(tr('fg_village'), 'vil-btn', () => _closeScreen()));
+      foot.appendChild(btn(tr('fg_village'), 'vil-btn', () => { _scrRet = null; _closeScreen(); }));
       if (_foundry()) foot.appendChild(_foundryBtn('', 'try_it'));   // #203
       scr.appendChild(foot); scr.scrollTop = keepScroll; return;
     }
@@ -2313,7 +2402,7 @@ const DigVillage = (() => {
     } else spot = G ? G.firstFreeSpot(cfg, _data, { w: c.w, h: c.h, kind: c.kind }, _cropRects()) : null;
     if (!spot) { _msg = { text: tr('no_room'), kind: 'err' }; render(); return; }   // #200 : aucun emplacement → pas de placement
     _ghost = { type: c.id, name: loc(c.names), kind: c.kind, w: c.w, h: c.h, icon: c.icon, color: c.color, monumentId: c.monumentId,
-      x: spot.x, y: spot.y };
+      x: spot.x, y: spot.y, ret: _sel && _sel.kind === 'catalog' ? { sel: { ..._sel }, cam: { ...cam } } : null };
     _mode = 'place'; _sel = null; _msg = null; _confirm = null;
     _focusGhost();
     render();
@@ -2325,7 +2414,13 @@ const DigVillage = (() => {
     try { if (navigator.vibrate) navigator.vibrate(30); } catch (_) {}
     render();
   }
-  function _cancelPlace() { _mode = 'view'; _ghost = null; _msg = null; _pending = null; render(); }
+  /** Annuler : rien n'est débité ; un placement parti du catalogue revient à son détail, cadrage de la carte rendu (#212). */
+  function _cancelPlace() {
+    const r = _mode === 'place' && _ghost ? _ghost.ret : null;
+    _mode = 'view'; _ghost = null; _msg = null; _pending = null;
+    if (r) { _sel = r.sel; Object.assign(cam, r.cam); _clampCam(); }
+    render();
+  }
   function _nudge(dx, dy) {
     if (!_ghost) return;
     const W = G ? G.worldTiles(_cfg()) : 28;
@@ -2825,7 +2920,7 @@ const DigVillage = (() => {
   /** Après une sauvegarde ou un achat ailleurs : rafraîchir les compteurs affichés si le village est ouvert. */
   function refreshWallet() { if (_opened && !_busy) { const t = _root && _root.querySelector('.vil-top'); if (t) t.replaceWith(_top()); } }
 
-  return { init, onAccount, open, openCatalog, openMonuments, goTo, goToBuilding, openDigling, close, isAllowed, backDepth, goUp, refreshWallet, _test: { TXT, tr, catTab: _catTab, blockers: (d, id) => { const k = _data; _data = d; try { return _blockers(_cat(id)); } finally { _data = k; } }, lock: (d, px, py) => { const k = _data; _data = d; try { return _parcelLock(px, py); } finally { _data = k; } }, cam: () => ({ ...cam }), mode: () => _mode, screen: () => _screen, openScreen: id => _openScreen(id), ghost: () => (_ghost ? { ..._ghost } : null), paintMs: () => _paintMs, incs: () => (_data ? _data.buildings.map(b => ({ id: b.id, type: b.type, ..._incOf(b) })).filter(s => s.state !== 'empty') : []), sel: () => (_sel ? { ..._sel } : null) } };
+  return { init, onAccount, open, openCatalog, openMonuments, goTo, goToBuilding, openDigling, close, isAllowed, backDepth, goUp, refreshWallet, _test: { TXT, tr, catTab: _catTab, blockers: (d, id) => { const k = _data; _data = d; try { return _blockers(_cat(id)); } finally { _data = k; } }, listed: d => { const k = _data; _data = d; try { return { build: d.catalog.filter(_buildable).map(c => c.id), up: _upgradable().map(b => b.type) }; } finally { _data = k; } }, lock: (d, px, py) => { const k = _data; _data = d; try { return _parcelLock(px, py); } finally { _data = k; } }, cam: () => ({ ...cam }), mode: () => _mode, screen: () => _screen, openScreen: id => _openScreen(id), ghost: () => (_ghost ? { ..._ghost } : null), paintMs: () => _paintMs, incs: () => (_data ? _data.buildings.map(b => ({ id: b.id, type: b.type, ..._incOf(b) })).filter(s => s.state !== 'empty') : []), sel: () => (_sel ? { ..._sel } : null) } };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = DigVillage;

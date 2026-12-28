@@ -95,10 +95,10 @@ async function openEggs(page) {
   check('fiche de l\'œuf : pas de « Mettre en incubation », bouton « Construire l\'incubateur »', card && card.btn.some(t => /Construire l'incubateur/.test(t)) && !card.btn.some(t => /Mettre en incubation/.test(t)), JSON.stringify(card && card.btn));
   await shots(page, 'fiche-oeuf');
   await page.locator('.cr-egg-card.is-xmas button', { hasText: 'Construire' }).click();
-  await page.waitForSelector('.vil-cat-item.is-focus', { timeout: 10_000 }).catch(() => null);
+  await page.waitForSelector('.vil-cat-detail', { timeout: 10_000 }).catch(() => null);
   await pause(900);
-  const cat = await page.evaluate(() => { const li = document.querySelector('.vil-cat-item.is-focus'); if (!li) return null;
-    const im = li.querySelector('.vil-cat-img'); return { name: li.querySelector('strong').textContent, cost: (li.querySelector('.vil-cat-cost') || {}).textContent, img: !!im && im.complete && im.naturalWidth > 0,
+  const cat = await page.evaluate(() => { const li = document.querySelector('.vil-cat-detail'); if (!li) return null;
+    const im = li.querySelector('.vil-cat-img'); return { name: document.querySelector('.vil-title').textContent, cost: (li.querySelector('.vil-cat-cost') || {}).textContent, img: !!im && im.complete && im.naturalWidth > 0,
       btn: (li.querySelector('.vil-cat-go') || {}).textContent, dis: (li.querySelector('.vil-cat-go') || {}).disabled }; });
   check('lien → catalogue du village, Incubateur événementiel mis en avant (2×2)', cat && /Incubateur événementiel · 2×2/.test(cat.name), JSON.stringify(cat));
   check('catalogue : visuel IA chargé, coût modeste, bouton Construire actif', cat && cat.img && /3\D?000/.test(cat.cost || '') && !cat.dis, JSON.stringify(cat));

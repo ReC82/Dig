@@ -153,5 +153,6 @@ test('écran : quatre langues complètes, visuels présents, module chargé, ent
   for (const l of Object.keys(T)) for (const k of keys) assert.deepStrictEqual((T[l][k].match(/\{\w+\}/g) || []).sort(), (T.fr[k].match(/\{\w+\}/g) || []).sort(), `${l}.${k}`);
   const art = Assets.buildingAsset({ type: 'foundry', kind: 'foundry', level: 1 }); for (const s of [256, 768]) assert.ok(fs.existsSync(path.join(PUB, Assets.buildingUrl(art.file, s).split('?')[0])));
   const html = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8'); assert.match(html, /js\/foundryTrial\.js/); assert.match(html, /css\/foundry-trial\.css/);
-  assert.strictEqual((fs.readFileSync(path.join(PUB, 'js/village.js'), 'utf8').match(/_foundryBtn\('/g) || []).length, 3);
+  const js = fs.readFileSync(path.join(PUB, 'js/village.js'), 'utf8');
+  assert.strictEqual((js.match(/_foundryBtn\('/g) || []).length, 2); assert.match(js, /_foundryOpen, 'vil-foundry-go'\)/);   // #212 : dans le catalogue, une ligne compacte
 });

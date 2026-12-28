@@ -69,7 +69,7 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
   check('bouton de forge inactif sans pierre', await card.locator('.vil-btn-primary').isDisabled());
   await shots('forge-sans-pierre', '.vil-to-sanct');
   await card.locator('.vil-to-sanct').click(); await pause(500);
-  const cat = page.locator('.vil-cat-item', { hasText: 'Sanctuaire' });
+  const cat = page.locator('.vil-cat-detail[data-type="sanctuaire"]');
   check('sans sanctuaire : le bouton mène à sa construction', await cat.isVisible() && /15\s?000/.test(await cat.innerText()));
   await page.screenshot({ path: `${SHOTS}/ouv180-construire-390.png` });
   const r = await page.evaluate(() => _villagePay('/api/village/build', { type: 'sanctuaire', x: 21, y: 12, requestId: 'e2e180build000001' }).then(x => !!x?.ok));

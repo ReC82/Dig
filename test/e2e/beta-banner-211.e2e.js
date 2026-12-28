@@ -71,8 +71,8 @@ const SIZES = [[320, 640], [390, 844], [1280, 900]];
         await page.click('#btn-beta-about-ok');
       }
     }
-    // ── Écrans : aucune étiquette, aucun défilement horizontal imposé (reste connu : tickets #208, #212) ──
-    const KNOWN = ['vil-cat-tabs'], known = new Set();
+    // ── Écrans : aucune étiquette, aucun défilement horizontal imposé ──
+    const KNOWN = [], known = new Set();
     const scan = async (name, note = false) => {
       const r = await page.evaluate(() => {
         const vis = [...document.querySelectorAll('.view:not(.hidden), [role="dialog"]')].filter(e => e.getClientRects().length), side = [];

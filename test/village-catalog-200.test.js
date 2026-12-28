@@ -146,3 +146,43 @@ test('motifs séparés : place et ressources ; limite ; construction concurrente
   refused(u, { type: 'incubateur', x: 8, y: 12 }, 'unavailable');
   assert.deepStrictEqual(blockers(u, 'incubateur'), ['soon']);
 });
+
+/** #212 — ce que les deux listes montrent, avec la vue réelle du serveur. */
+const lists = u => { const v = JSON.parse(JSON.stringify(village.playerView(u))); DigVillage.init({ wallet: () => v.have }); return client.listed(v); };
+const setLevel = (u, type, level) => db.getDb().prepare('UPDATE village_buildings SET level = ? WHERE user_id = ? AND type = ?').run(level, u, type);
+
+test('#212 Construire : limite atteinte masquée ; sans place, sans ressources ou « bientôt » toujours consultable', () => {
+  const poor = placed(player({ coins: 0, mats: {} }), [[3, 3]], []);
+  assert.deepStrictEqual(blockers(poor, 'forge'), ['room', 'res']);
+  assert.deepStrictEqual(lists(poor).build.sort(), village.playerView(poor).catalog.map(c => c.id).filter(id => id !== 'maison').sort(), 'seule la maison, déjà construite, disparaît');
+  assert.ok(lists(poor).build.includes('incubateur') && blockers(poor, 'incubateur')[0] === 'soon');
+  const parcels = [[3, 3], [4, 3], [2, 3], [3, 4]];
+  const one = placed(player(), parcels, [['forge', 16, 12, 3], ['entrepot', 8, 12, 3]]);
+  assert.ok(!lists(one).build.includes('forge') && lists(one).build.includes('entrepot'), 'un exemplaire de plus possible : reste');
+  const two = placed(player(), parcels, [['entrepot', 8, 12, 3], ['entrepot', 12, 16, 3]]);
+  assert.ok(!lists(two).build.includes('entrepot') && lists(two).build.includes('forge'), 'quota atteint : masqué');
+});
+
+test('#212 Améliorer : prochain niveau réel ou travaux seulement, jamais un niveau maximum ni un bâtiment sans niveaux', () => {
+  db.getDb().prepare("UPDATE village_catalog SET levels_mode = 'on' WHERE id IN ('maison', 'artisanat')").run();
+  const u = placed(player({ coins: 0, mats: {} }), [[3, 3], [4, 3], [2, 3]], [['artisanat', 16, 12, 2], ['fontaine', 18, 12, 2], ['entrepot', 8, 12, 3]]);
+  const max = t => village.levels(t).at(-1).level;
+  assert.ok(max('maison') > 1 && max('artisanat') > 1);
+  assert.deepStrictEqual(lists(u).up, ['maison', 'artisanat'], 'même sans ressources ; décoration et bâtiment sans niveaux absents');
+  setLevel(u, 'maison', max('maison'));
+  assert.deepStrictEqual(lists(u).up, ['artisanat'], 'niveau maximum : absent, y compris de Construire');
+  assert.ok(!lists(u).build.includes('maison') && !lists(u).build.includes('artisanat'));
+  setLevel(u, 'artisanat', max('artisanat') - 1);
+  db.getDb().prepare('UPDATE village_buildings SET work_target = ?, work_started_ms = ?, work_ends_ms = ? WHERE user_id = ? AND type = ?').run(max('artisanat'), Date.now(), Date.now() + 3.6e6, u, 'artisanat');
+  assert.deepStrictEqual(lists(u).up, ['artisanat'], 'travaux vers le dernier niveau : encore visible');
+  db.getDb().prepare('UPDATE village_buildings SET work_started_ms = 1, work_ends_ms = 2 WHERE user_id = ? AND type = ?').run(u, 'artisanat');
+  assert.deepStrictEqual(lists(u).up, [], 'travaux finis au niveau maximum : retiré');
+});
+
+test('#212 textes : page « Bâtiments » traduite en FR, EN, NL, ES et IT, repli anglais pour le reste de l\'italien', () => {
+  const src = require('fs').readFileSync(path.join(__dirname, '..', 'public/js/village.js'), 'utf8');
+  const used = [...new Set([...src.matchAll(/'(bp_\w+)'/g)].map(m => m[1])), 'bp_build', 'bp_up', 'cat_village', 'cat_eggs', 'cat_craft', 'cat_crops', 'cat_deco', 'no_room', 'lack_res'];
+  for (const l of ['fr', 'en', 'nl', 'es', 'it']) for (const k of used) assert.ok(client.TXT[l][k], `${l}.${k}`);
+  for (const k of Object.keys(client.TXT.it)) assert.ok(k in client.TXT.fr, k);
+  for (const l of Object.keys(client.TXT)) for (const k of ['bp_build', 'bp_up']) assert.ok(client.TXT[l][k].length <= 11, `${l}.${k} : libellé court`);
+});
