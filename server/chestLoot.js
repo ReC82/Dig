@@ -4,7 +4,7 @@
  * actualisées après ×10 #146, boutique puis mine avec réclamation serveur, rune matériau découvert aléatoire,
  * plafond 10 consommables/saison »).
  *
- * Phase 1 : coffres de la BOUTIQUE (tirés par le serveur, chestShop.rollChest). Une ligne de table peut valoir
+ * Coffres de la BOUTIQUE (tirés par le serveur, chestShop.rollChest) et de la MINE (tirage rejoué par mineLoot.js). Une ligne de table peut valoir
  *   - `bomb { item, qty }` : bombe #146 du catalogue (activée dans le panel) ;
  *   - `rune { tier, qty }` : rune #144 d'un matériau de rareté `tier` DÉJÀ DÉCOUVERT par le joueur, tiré au hasard
  *     (sinon un palier de rareté en dessous, sinon rien).

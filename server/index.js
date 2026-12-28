@@ -134,6 +134,7 @@ const { SHOP_CHESTS, rollChest, describeChests } = require('./chestShop');
 const rewardTables = require('./rewardTables');
 const chestLoot = require('./chestLoot');
 const treasure = require('./treasure');
+const mineLoot = require('./mineLoot');
 const { validateEconomyValue, getEconomy } = require('./economy');
 const security = require('./security');
 const { createRateLimiters, describeMailLimits } = require('./rateLimits');
@@ -799,7 +800,7 @@ app.post('/api/me/guest-transfer', limit.save, (req, res) => {
       data, transferId,
       mayWrite: () => playSession.mayWrite(userId, controllerId),
       // Collection (#39) : objets « serveur seul » falsifiés retirés, comme pour toute sauvegarde
-      beforeWrite: copy => { collectionPity.mergeInto(userId, copy, { strip: true }); treasure.importGuest(userId, copy); },
+      beforeWrite: copy => { collectionPity.mergeInto(userId, copy, { strip: true }); treasure.importGuest(userId, copy); delete copy.lootClaims; },
     });
     if (r.error === 'invalid_id') return res.status(400).json({ error: 'Champ "transferId" invalide.', code: r.error });
     if (r.error === 'guest_save_invalid') {
@@ -3240,6 +3241,7 @@ require('./materialSaleRoutes').register(app, { limit, requireAdmin, actorOf: re
 require('./runeRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // runes (#144)
 require('./bombRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // bombes (#146)
 require('./rageRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // mode Rage + potions (#166)
+mineLoot.register(app, { limit, playSession, notControllerBody });   // bombes et runes des coffres de la mine (#147)
 treasure.register(app, { limit, playSession, notControllerBody });   // Trésors (#147) : achat et bonus des coffres de la mine
 require('./chestKeyRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // clés de coffre (#182)
 require('./collectionCards').register(app, { limit });   // fiches de collection en cartes (#137) : affichage seul
@@ -3595,6 +3597,7 @@ app.post('/api/admin/players/:userId/season-reset', requireAdmin, (req, res) => 
     data.coinBoost    = { multiplier: 1, expiresAt: 0 };
     data.upgrades     = { luck: 0, bag: 0, treasure: 0, autodig: 0 };
     delete data.treasureClaims;
+    delete data.lootClaims;
     data.gems         = Math.min(data.gems ?? 0, gemsCap);
     data.shopChestsBought = { simple: 0, rare: 0, antique: 0 };
     // Horodatage récent : un ancien client qui compare encore les dates garde aussi le reset (#18)
@@ -3889,6 +3892,7 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0
 require('./rage').init();           // mode Rage + potions (#166) : tables en ajout seul, barème de recette réglable
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./rage').applyOwnerDecisions(); require('./rage').applyOpening(); require('./rage').applyPotionTest(); require('./rage').applyThresholdCut(); }
 treasure.init();                  // Trésors (#147) : achats et bonus, tables en ajout seul
+mineLoot.init();                  // réclamations des coffres de la mine (#147), ajout seul
 require('./chestLoot').init();      // consommables rares des coffres (#147) : journal en ajout seul
 // GO du propriétaire du 19/12/2026 (#147) : coffres de la boutique v. consommables + coffre simple < 80 %, UNE fois,
 // seulement si les tables publiées sont toujours la v2 d'origine (un choix fait depuis le panel n'est jamais écrasé)

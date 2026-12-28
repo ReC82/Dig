@@ -1,0 +1,24 @@
+{
+  "key": "2026-12-28-bombes-runes-coffres-mine",
+  "ticket": 147,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "📦",
+  "link": "chests",
+  "audience": "registered",
+  "replacesSoon": "coffres-mine-objets",
+  "image": "/assets/icons/v1/coffre_bois-902d0c2a-256.webp",
+  "titles": {
+    "fr": "Des bombes et des runes dans les coffres de la mine",
+    "en": "Bombs and runes in mine chests",
+    "nl": "Bommen en runen in de mijnkisten",
+    "es": "Bombas y runas en los cofres de la mina"
+  },
+  "summaries": {
+    "fr": "Un coffre trouvé en minant peut maintenant contenir une bombe ou une rune, rarement. Elle va directement dans ton stock. Boutique → Coffres montre les chances de chaque coffre de la mine.",
+    "en": "A chest found while mining can now hold a bomb or a rune, rarely. It goes straight into your stock. Shop → Chests shows the odds of each mine chest.",
+    "nl": "In een kist die je tijdens het graven vindt, kan nu zelden een bom of een rune zitten. Die gaat meteen naar je voorraad. Winkel → Kisten toont de kansen van elke mijnkist.",
+    "es": "Un cofre encontrado al minar ahora puede contener, rara vez, una bomba o una runa. Va directamente a tu reserva. Tienda → Cofres muestra las probabilidades de cada cofre de la mina."
+  }
+}

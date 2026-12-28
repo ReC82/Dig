@@ -48,7 +48,7 @@ test.before(() => {
   if (!db.getActiveSeason()) db.createSeason('Test #147', '2026-12-14 00:00:00', '2027-12-31 23:59:59', 'active');
 });
 
-test('validation : bombe du catalogue, rune commune → rare, quantité 1–3, boutique seulement', () => {
+test('validation : bombe du catalogue, rune commune → rare, quantité 1–3', () => {
   const base = rewardTables.originTables();
   const t = structuredClone(base);
   t.shop.simple.table.push({ weight: 1, type: 'bomb', item: 'petard_terre' }, { weight: 1, type: 'rune', tier: 'peu-commun', qty: 2 });
@@ -59,12 +59,12 @@ test('validation : bombe du catalogue, rune commune → rare, quantité 1–3, b
   const bad = structuredClone(base);
   bad.shop.rare.table.push({ weight: 1, type: 'bomb', item: 'nucleaire' }, { weight: 1, type: 'rune', tier: 'epique' },
     { weight: 1, type: 'rune', tier: 'commun', qty: 5 });
-  bad.mined.rare.push({ weight: 1, type: 'bomb', item: 'petard_terre' });
+  bad.mined.rare.push({ weight: 1, type: 'collection' });
   const e = rewardTables.validateTables(bad, { costs }).errors.join('\n');
   assert.match(e, /bombe « nucleaire » inconnue/);
   assert.match(e, /palier de rune « epique » non autorisé/);
   assert.match(e, /quantité entière entre 1 et 3/);
-  assert.match(e, /Coffre miné rare.*type « bomb » non autorisé/);
+  assert.match(e, /Coffre miné rare.*type « collection » non autorisé/);
 });
 
 test('tables v3 : coffre simple < 80 % (consommables compris), loot existant préservé, valeur totale < prix', () => {
@@ -190,5 +190,5 @@ test('fenêtre des chances : lignes bombe avec nom et icône, plafond par saison
   assert.ok(rare.some(r => r.type === 'bomb' && r.icon && r.names?.fr), JSON.stringify(rare));
   const admin = rewardTables.buildAdminView({ costs });
   assert.deepStrictEqual(admin.loot.runeTiers, ['commun', 'peu-commun', 'rare']);
-  assert.ok(admin.shopTypes.includes('bomb') && !admin.minedTypes.includes('bomb'));
+  assert.ok(admin.shopTypes.includes('bomb') && admin.minedTypes.includes('bomb'));
 });

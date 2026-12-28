@@ -45,7 +45,7 @@ const Chests = {
     const ok = row => row && row.weight > 0 && (
       (row.type === 'coins'  && Number.isInteger(row.min) && Number.isInteger(row.max) && row.min <= row.max) ||
       (row.type === 'relics' && Number.isInteger(row.amount) && row.amount > 0) ||
-      (row.type === 'boost'  && row.mult > 1 && row.minutes > 0));
+      (row.type === 'boost'  && row.mult > 1 && row.minutes > 0) || row.type === 'bomb' || row.type === 'rune');
     for (const key of Object.keys(this.TABLES)) {
       if (!Array.isArray(mined[key]) || !mined[key].length || !mined[key].every(ok)) return false;
     }
@@ -75,19 +75,28 @@ const Chests = {
    * Tire une récompense SANS l'appliquer (ouverture simulée des clés de recette, #182).
    * @param {string} rarityKey  'commun' | 'rare' | 'epique'
    * @param {Function} [random]  générateur (reproductible pour un coffre-bloc, #35)
-   * @returns {{ type: string, amount?: number, mult?: number, minutes?: number }}
+   * Bombe ou rune (#147) : `amount` = pièces rendues à la place si elle ne peut pas être versée (même tirage que server/mineLoot.js).
+   * @returns {{ type: string, amount?: number, mult?: number, minutes?: number, pending?: boolean }}
    */
   roll(rarityKey, random = Math.random) {
-    const entry = this._pick(this.TABLES[rarityKey] ?? this.TABLES.commun, random);
+    const table = this.TABLES[rarityKey] ?? this.TABLES.commun, entry = this._pick(table, random);
+    if (entry.type === 'bomb' || entry.type === 'rune') {
+      const main = table.find(r => r.type === 'coins' && !r.jackpot) ?? table.find(r => r.type === 'coins');
+      return { type: entry.type, pending: true, amount: main ? this._rand(main.min, main.max, random) : 0 };
+    }
     if (entry.type === 'coins')  return { type: 'coins', amount: this._rand(entry.min, entry.max, random) };
     if (entry.type === 'relics') return { type: 'relics', amount: entry.amount + (GameState.relicBonuses?.relicFragmentBonus ?? 0) };
     if (entry.type === 'boost')  return { type: 'boost', mult: entry.mult, minutes: entry.minutes };
     return { type: entry.type };
   },
 
-  /** Tire une récompense, l'applique à GameState et la retourne (mêmes paramètres que `roll`). */
-  open(rarityKey, random = Math.random) {
-    const result = this.roll(rarityKey, random);
+  /**
+   * Tire une récompense, l'applique à GameState et la retourne (mêmes paramètres que `roll`). Bombe ou rune : rien n'est crédité ici, le
+   * serveur décide (`account`) ; sans compte, la ligne de pièces à la place.
+   */
+  open(rarityKey, random = Math.random, { account = false } = {}) {
+    let result = this.roll(rarityKey, random);
+    if (result.pending && !account) result = { type: 'coins', amount: result.amount };
     if (result.type === 'coins') {
       GameState.addCoins(result.amount);
       GameState.stats.totalCoinsEarned += result.amount;
@@ -104,12 +113,14 @@ const Chests = {
    * de relique, objet de collection, bombe, rune. Jamais les pièces (même un gros lot) ni les boosts de quelques minutes.
    */
   REMARKABLE_TYPES: ['relics', 'collection', 'bomb', 'rune'],
-  isRemarkable(reward) { return !!reward && this.REMARKABLE_TYPES.includes(reward.type); },
+  isRemarkable(reward) { return !!reward && !reward.pending && this.REMARKABLE_TYPES.includes(reward.type); },
 
   // ── Libellé ───────────────────────────────────────────────────────────────
 
   /** Retourne le texte affiché dans la popup de coffre. */
   rewardLabel(reward) {
+    if (reward.pending) return t('ui.chest_reward_pending');   // #147 : bombe ou rune en cours de versement par le serveur
+    if (reward.type === 'bomb' || reward.type === 'rune') return _shopChestRewardLabel(reward);
     // Trésors (#147) : « 185 × 25 = 4 625 pièces »
     if (reward.type === 'coins' && reward.mult > 1) {
       const n = v => v.toLocaleString(I18n.getCurrent());

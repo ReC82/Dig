@@ -1127,6 +1127,58 @@ async function _claimTreasure() {
   handleQuestsCompleted(Quests.checkAll());
 }
 
+// ── Bombes et runes des coffres de la mine (#147) ──
+const _lootWaiting = new Map();   // numéro du bloc → récompense affichée, complétée à la réponse du serveur
+
+/** Coffre à bombe ou rune : noté dans la sauvegarde, versé par le serveur. */
+function _mineLoot(reward, block, chestType) {
+  if (!reward.pending) return;
+  _lootWaiting.set(block.seq, { reward, chestType });
+  GameState.lootClaims = [...GameState.lootClaims, { ...block, coins: reward.amount }].slice(-100);
+  _claimLoot();
+}
+
+let _lootBusy = false;
+async function _claimLoot() {
+  if (_lootBusy || !_account || !_cloudReady || Save.disabled || !GameState.lootClaims.length) return;
+  _lootBusy = true;
+  const got = [];
+  const r = await _treasureCall('/api/me/chest/claim', () => ({}), data => {
+    for (const x of data.results) {
+      if (x.keep) continue;
+      const claim = GameState.lootClaims.find(c => c.seq === x.seq);
+      if (!claim) continue;
+      GameState.lootClaims = GameState.lootClaims.filter(c => c !== claim);
+      // Tirage non confirmé (tables changées depuis l'ouverture…) : pièces du coffre ; déjà versé : rien de plus
+      const reward = x.reward ?? (x.code === 'already' ? null : { type: 'coins', amount: Number.isSafeInteger(claim.coins) ? claim.coins : 0 });
+      if (reward?.type === 'coins') {
+        const n = reward.amount * (reward.mult ?? 1);
+        GameState.addCoins(n);
+        GameState.stats.totalCoinsEarned += n;
+      }
+      if (reward) got.push({ seq: x.seq, rarity: claim.rarity, reward });
+    }
+  });
+  _lootBusy = false;
+  if (!r.ok) return;   // hors ligne… : coffre gardé dans la sauvegarde, repris au prochain envoi
+  for (const g of got) _lootReceived(g);
+  if (got.some(g => g.reward.type === 'bomb') && typeof DigBombs !== 'undefined') DigBombs.load().then(_renderBombHud).catch(() => {});
+  if (got.some(g => g.reward.type === 'rune') && typeof DigRunes !== 'undefined') DigRunes.load().then(_renderRuneHud).catch(() => {});
+  renderStats();
+}
+
+/** Contenu confirmé : fenêtre du coffre complétée si elle est encore là, sinon message court ; Journal pour une bombe ou une rune. */
+function _lootReceived({ seq, rarity, reward }) {
+  const w = _lootWaiting.get(seq);
+  _lootWaiting.delete(seq);
+  const type = w?.chestType ?? Blocks.TYPES.find(b => b.isChest && b.rarityKey === rarity);
+  if (w) { delete w.reward.pending; delete w.reward.amount; Object.assign(w.reward, reward, { logged: true }); }
+  const text = t('notif.chest_log', { name: type ? t(type.name) : '📦', reward: Chests.rewardLabel(reward) });
+  if (Chests.isRemarkable(reward)) _logMineEvent('📦', text, 'success', 'chest_rare');
+  if (w && !w.closed) { w.refresh?.(); return; }
+  DigToasts.show({ icon: '📦', text, type: 'success' });
+}
+
 /** Aperçu avant/après de l'achat (#20) : « Niveau 8 → 9 · Récompenses ×3,4 → ×3,7 ». */
 function _upgradeNextHtml(def) {
   const p = Upgrades.getLevelPreview(def.id);
@@ -1243,6 +1295,23 @@ function renderShopChests() {
 
     container.appendChild(card);
   }
+
+  // Coffres trouvés en minant (#147) : chances consultables, rien à acheter
+  const mined = document.createElement('div');
+  mined.className = 'mined-chests';
+  mined.innerHTML = `<h3>${escapeHtml(t('chest_odds.mined_title'))}</h3><div class="mined-chests-row"></div>`;
+  for (const type of Blocks.TYPES.filter(b => b.isChest && Chests.TABLES[b.rarityKey])) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.mined = type.rarityKey;
+    b.innerHTML = '<span class="mined-chest-ico" aria-hidden="true"></span><span></span>';
+    IconLibrary.render(b.firstChild, type);
+    b.lastChild.textContent = t(type.name);
+    b.setAttribute('aria-label', t('chest_odds.title', { name: t(type.name) }));
+    b.addEventListener('click', () => showChestOdds(type.rarityKey, b, { mined: true }));
+    mined.lastChild.appendChild(b);
+  }
+  container.appendChild(mined);
 }
 
 /**
@@ -1365,47 +1434,56 @@ async function _loadChestCatalog() {
  * probabilité exacte, les quantités (y compris celles que le joueur recevrait avec ses reliques),
  * la limite saisonnière et les règles de tirage. Données relues sur le serveur à chaque ouverture.
  * Aucun bouton d'achat : impossible d'acheter par erreur depuis cette fenêtre.
+ * `mined` (#147) : coffre trouvé en minant (`chestId` = sa rareté), avec les pièces réellement reçues grâce à Trésors.
  */
-async function showChestOdds(chestId, opener) {
+async function showChestOdds(chestId, opener, { mined = false } = {}) {
   const modal = document.getElementById('odds-modal');
-  const def   = Balance.SHOP_CHESTS.find(c => c.id === chestId);
+  const type  = mined ? Blocks.TYPES.find(b => b.isChest && b.rarityKey === chestId) : null;
+  const def   = mined ? type && { icon: '', maxPerSeason: null } : Balance.SHOP_CHESTS.find(c => c.id === chestId);
   if (!modal || !def) return;
   const $     = id => document.getElementById(id);
   const close = $('btn-odds-modal-close');
   const lang  = I18n.getCurrent();
   const n     = v => Number(v).toLocaleString(lang);
-  const name  = t('shop_chest.' + chestId + '.name');
+  const name  = mined ? t(type.name) : t('shop_chest.' + chestId + '.name');
 
   const hide = () => { modal.hidden = true; if (opener && opener.isConnected) opener.focus(); };
   close.onclick   = hide;
   modal.onclick   = e => { if (e.target === modal) hide(); };
   modal.onkeydown = e => { if (e.key === 'Escape') hide(); };
 
-  $('odds-modal-title').textContent = t('chest_odds.title', { name: `${def.icon} ${name}` });
+  $('odds-modal-title').textContent = t('chest_odds.title', { name: `${def.icon} ${name}`.trim() });
   $('odds-modal-meta').textContent  = '';
   const body = $('odds-modal-body');
   body.textContent = t('chest_odds.loading');
   modal.hidden = false;
   close.focus();
 
-  if (!(await _loadChestCatalog()) || !def.table) {
+  const loaded = await _loadChestCatalog();
+  if (mined) {
+    const rows = Chests.TABLES[chestId], total = rows.reduce((s, r) => s + r.weight, 0);
+    def.table = rows.map(r => ({ ...r, chance: Math.round(r.weight / total * 1e6) / 1e4 }));
+  }
+  if (!loaded || !def.table) {
     body.textContent = t('chest_odds.error');
     return;
   }
 
   const bought = GameState.shopChestsBought[chestId] ?? 0;
-  $('odds-modal-meta').textContent = t('chest_odds.price', { cost: n(def.cost) }) + ' · '
+  $('odds-modal-meta').textContent = mined ? t('chest_odds.mined_meta') : t('chest_odds.price', { cost: n(def.cost) }) + ' · '
     + (def.maxPerSeason !== null ? t('chest_odds.limit', { max: def.maxPerSeason, n: bought }) : t('chest_odds.unlimited'));
 
   const shardLevel = Relics.getLevel('shard_magnet');
   const pct = v => Number(v).toLocaleString(lang, { maximumFractionDigits: 4 }) + '\u00a0%';
+  const mult = mined ? Upgrades.treasureMult() : 1;
   const rows = def.table.map(row => {
     let label;
     if (row.type === 'coins') {
       label = escapeHtml(t('chest_odds.coins', { min: n(row.min), max: n(row.max) }))
-        + (row.jackpot ? `<span class="odds-tag">${escapeHtml(t('chest_odds.jackpot'))}</span>` : '');
+        + (row.jackpot ? `<span class="odds-tag">${escapeHtml(t('chest_odds.jackpot'))}</span>` : '')
+        + (mult > 1 ? `<span class="odds-you">${escapeHtml(t('chest_odds.mined_you', { mult: n(mult), min: n(row.min * mult), max: n(row.max * mult) }))}</span>` : '');
     } else if (row.type === 'relics') {
-      const you = Balance.chestFragmentAmount(row.amount, shardLevel);
+      const you = mined ? row.amount + (GameState.relicBonuses?.relicFragmentBonus ?? 0) : Balance.chestFragmentAmount(row.amount, shardLevel);
       label = escapeHtml(t('chest_odds.relics', { n: n(row.amount), s: row.amount > 1 ? 's' : '' }))
         + (you !== row.amount ? `<span class="odds-you">${escapeHtml(t('chest_odds.relics_you', { n: n(you) }))}</span>` : '');
     } else if (row.type === 'boost') {
@@ -1429,11 +1507,11 @@ async function showChestOdds(chestId, opener) {
   const types = new Set(def.table.map(r => r.type));
   const { fragments, collection } = Balance.chestRules;
   const sections = [[t('chest_odds.sec_draw'), [t('chest_odds.rule_draw')]]];
-  if (types.has('coins')) sections.push([t('chest_odds.sec_coins'), [t('chest_odds.rule_coins')]]);
+  if (types.has('coins')) sections.push([t('chest_odds.sec_coins'), [t(mined ? 'chest_odds.mined_rule_coins' : 'chest_odds.rule_coins')]]);
   if (types.has('relics')) {
     sections.push([t('chest_odds.sec_fragments'), [
       t('chest_odds.rule_fragments', {
-        mult: fragments.multiplier !== 1 ? t('chest_odds.rule_fragments_mult', { mult: Upgrades.formatMult(fragments.multiplier) }) : '',
+        mult: !mined && fragments.multiplier !== 1 ? t('chest_odds.rule_fragments_mult', { mult: Upgrades.formatMult(fragments.multiplier) }) : '',
       }),
       t('chest_odds.rule_fragments_you', { level: Math.min(shardLevel, fragments.shardMagnetBonus.length), max: fragments.shardMagnetBonus.length }),
     ]]);
@@ -1453,7 +1531,7 @@ async function showChestOdds(chestId, opener) {
       <thead><tr><th scope="col">${escapeHtml(t('chest_odds.col_chance'))}</th><th scope="col">${escapeHtml(t('chest_odds.col_reward'))}</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>
-    <p class="odds-summary">${escapeHtml(t('chest_odds.summary'))}</p>
+    <p class="odds-summary">${escapeHtml(t(mined ? 'chest_odds.mined_summary' : 'chest_odds.summary'))}</p>
     <details class="odds-details">
       <summary>${UiIcons.lead('info', escapeHtml(t('chest_odds.how')))}</summary>
       ${sections.map(([title, lines]) => `<section class="odds-section"><h3>${escapeHtml(title)}</h3>${lines.map(l => `<p>${escapeHtml(l)}</p>`).join('')}</section>`).join('')}
@@ -1507,6 +1585,7 @@ function _showShopChestReward(def, reward) {
   iconEl.innerHTML     = UiIcons.html(`chest_${def.id}`, def.icon);
   rarityEl.innerHTML   = `<span class="rarity-badge rarity-rare">${t('shop_chest.' + def.id + '.name')}</span>`;
   titleEl.textContent  = t('ui.shop_chest_opened', { name: t('shop_chest.' + def.id + '.name') });
+  rewardEl.classList.remove('is-revealed');
   rewardEl.textContent = _shopChestRewardLabel(reward);
   modal.hidden = false;
   // Historique (#189) : contenu rare seulement ; un objet de collection a déjà sa ligne (handleFindDrop)
@@ -4749,7 +4828,7 @@ async function _apiFetch(method, url, body) {
 }
 
 /** Requêtes qui modifient la partie : refusées par le serveur à une page qui n'a pas la main (#35, #150). */
-const _PLAY_WRITE_RE = /^\/api\/(me\/(save|guest-transfer|missions\/(week\/)?claim|shop\/chest\/open|weekly-trophies\/collect|treasure\/(buy|claim)|festive\/claim|discord\/collect|referral\/collect)|pvp\/collect|inventory\/sell|shop\/materials\/buy|runes\/(buy|activate)|bombs\/(buy|use)|chest-keys\/use|rage\/(activate|hold|hold-cancel|break)|village\/)/;
+const _PLAY_WRITE_RE = /^\/api\/(me\/(save|guest-transfer|missions\/(week\/)?claim|shop\/chest\/open|weekly-trophies\/collect|treasure\/(buy|claim)|chest\/claim|festive\/claim|discord\/collect|referral\/collect)|pvp\/collect|inventory\/sell|shop\/materials\/buy|runes\/(buy|activate)|bombs\/(buy|use)|chest-keys\/use|rage\/(activate|hold|hold-cancel|break)|village\/)/;
 function _isPlayWrite(url) { return typeof url === 'string' && _PLAY_WRITE_RE.test(url); }
 
 /**
@@ -5088,6 +5167,7 @@ async function _pushSave(retry) {
       GameState.gems = Math.max(0, GameState.gems + res.data.gems - (data.gems ?? 0));
       Save.save();
     }
+    if (GameState.lootClaims.length) setTimeout(_claimLoot, 0);           // #147 : bombe ou rune de coffre en attente
     if (GameState.treasureClaims.length) setTimeout(_claimTreasure, 0);   // #147 : bonus de coffres resté en attente (hors ligne…)
     _refreshSeasonView();   // onglet Saison ouvert : chiffres serveur à jour après la sauvegarde
     return 'ok';
@@ -5531,6 +5611,7 @@ function _applySeasonReset(newSeasonId, gemsCap, seasonLabel = null) {
   GameState.depth           = 1;
   GameState.pickaxeLevel    = 1;
   GameState.damage          = 1;
+  GameState.lootClaims       = [];
   GameState.treasureClaims   = [];
   GameState.upgrades         = { luck: 0, bag: 0, treasure: 0, autodig: 0, fragment_shop: 0, block_reroll: 0 };
   GameState.shopChestsBought = { simple: 0, rare: 0, antique: 0 };
@@ -8962,7 +9043,7 @@ function showChestPopup(chestType, reward, { test = false, late = false } = {}) 
   }
 
   // Journal (#106) : contenu consultable après la fermeture de la fenêtre, seulement s'il est rare (#189)
-  if (!test && !late && Chests.isRemarkable(reward)) _logMineEvent('📦', t('notif.chest_log', { name: t(chestType.name), reward: Chests.rewardLabel(reward) }), 'success', 'chest_rare');
+  if (!test && !late && !reward.logged && Chests.isRemarkable(reward)) _logMineEvent('📦', t('notif.chest_log', { name: t(chestType.name), reward: Chests.rewardLabel(reward) }), 'success', 'chest_rare');
   const resume = () => {
     nextBlock();
     renderStats();
@@ -8973,7 +9054,7 @@ function showChestPopup(chestType, reward, { test = false, late = false } = {}) 
   };
   // #120 : pendant une Rage, contenu (déjà crédité) annoncé en bref, bloc suivant tout de suite, fenêtre après la Rage
   if (!test && !late && _rageBusy()) {
-    DigToasts.show({ icon: '📦', text: t('notif.chest_log', { name: t(chestType.name), reward: Chests.rewardLabel(reward) }), type: 'success' });
+    if (!reward.pending) DigToasts.show({ icon: '📦', text: t('notif.chest_log', { name: t(chestType.name), reward: Chests.rewardLabel(reward) }), type: 'success' });
     blockAnimating = false;
     resume();
     _queueWindow(() => showChestPopup(chestType, reward, { late: true }));
@@ -8992,6 +9073,11 @@ function showChestPopup(chestType, reward, { test = false, late = false } = {}) 
   titleEl.textContent  = t('ui.chest_title', { name: t(chestType.name) }).replace(/^Vieille caisse ouvert /, 'Vieille caisse ouverte ');   // #182 : accord, français seulement
   rewardEl.textContent = test ? `${Chests.rewardLabel(reward)} — ${DigKeys.tr('test_result')}` : Chests.rewardLabel(reward);
 
+  // Bombe ou rune (#147) : le contenu remplace l'attente dès que le serveur l'a versé
+  const wait = reward.pending ? [..._lootWaiting.values()].find(w => w.reward === reward) : null;
+  rewardEl.classList.remove('is-revealed');
+  if (wait) wait.refresh = () => { rewardEl.textContent = Chests.rewardLabel(reward); rewardEl.classList.add('is-revealed'); };
+
   modal.hidden = false;
   const openedAt = Date.now();
   if (late) collectBtn.focus();
@@ -9000,9 +9086,11 @@ function showChestPopup(chestType, reward, { test = false, late = false } = {}) 
     if (late) {
       if (Date.now() - openedAt < DISC_ARM_MS) return;   // les derniers coups de la Rage ne la ferment pas
       modal.hidden = true;
+      if (wait) wait.closed = true;
       return;
     }
     modal.hidden = true;
+    if (wait) wait.closed = true;
     blockAnimating = false;
     if (test) { renderBlock(); return; }   // recette : même coffre, partie inchangée
     resume();
@@ -9438,7 +9526,8 @@ function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSusp
     GameState.stats.blocksDestroyed += 1;
     GameState.stats.chestsFound     += 1;
 
-    const chestReward = Chests.open(type.rarityKey, Blocks.rewardRng('chest'));
+    const chestReward = Chests.open(type.rarityKey, Blocks.rewardRng('chest'), { account: !!_account });
+    _mineLoot(chestReward, { seq: Blocks.current.seq, depth, rarity: type.rarityKey }, type);
     _treasureBonus(chestReward, { seq: Blocks.current.seq, depth, rarity: type.rarityKey });
 
     spawnFloatText(t('notif.chest_float'), 'chest', cx, cy - 55);

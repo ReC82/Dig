@@ -2567,6 +2567,41 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "chest_odds.mined_meta": {
+   "text": "Gratis: rompilo mentre scavi.",
+   "src": "a1631a39dbf2",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #147, relu)",
+   "at": "2026-12-28T14:58:58.010Z"
+  },
+  "chest_odds.mined_rule_coins": {
+   "text": "Importo casuale nell’intervallo indicato. Solo il miglioramento Tesori lo moltiplica.",
+   "src": "b140d5874714",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #147, relu)",
+   "at": "2026-12-28T14:58:58.010Z"
+  },
+  "chest_odds.mined_summary": {
+   "text": "Un forziere = una sola ricompensa, estratta secondo queste probabilità. Né la Sacca né i boost cambiano le sue monete, solo Tesori.",
+   "src": "2ac9156f279a",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #147, relu)",
+   "at": "2026-12-28T14:58:58.010Z"
+  },
+  "chest_odds.mined_title": {
+   "text": "Forzieri della miniera",
+   "src": "ff82b6e8e1ce",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #147, relu)",
+   "at": "2026-12-28T14:58:58.010Z"
+  },
+  "chest_odds.mined_you": {
+   "text": "con Tesori ×{mult}: {min} – {max}",
+   "src": "4e4512320a06",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #147, relu)",
+   "at": "2026-12-28T14:58:58.010Z"
+  },
   "chest_odds.price": {
    "text": "Prezzo: 💰 {cost} monete",
    "src": "c8d9e25d973a",
@@ -5155,11 +5190,11 @@
    "at": "2026-12-28T12:18:07.184Z"
   },
   "help.topics.chests.short": {
-   "text": "Scavando, a volte trovi un forziere al posto di un blocco: rompilo per ricevere una ricompensa a caso (monete, frammenti o un boost). I forzieri di stagione si comprano anche con le monete nel {tab_shop}, reparto 📦 Forzieri.",
-   "src": "ba86f675f7e6",
-   "origin": "human",
-   "by": "Claude (session #155, sans IA)",
-   "at": "2026-12-20T07:10:19.399Z"
+   "text": "Scavando, a volte trovi un forziere al posto di un blocco: rompilo per ricevere una ricompensa a caso (monete, frammenti, un boost o, raramente, una bomba o una runa). I forzieri di stagione si comprano anche con le monete nel {tab_shop}, reparto 📦 Forzieri.",
+   "src": "a931ecd0abda",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #147, relu)",
+   "at": "2026-12-28T14:58:58.011Z"
   },
   "help.topics.chests.title": {
    "text": "Forzieri",
@@ -11203,6 +11238,13 @@
    "origin": "ai",
    "by": "claude-opus-5-6 (session #147, relu)",
    "at": "2026-12-28T12:18:07.184Z"
+  },
+  "ui.chest_reward_pending": {
+   "text": "🎁 Bomba o runa rara! Sta arrivando nella tua scorta…",
+   "src": "a0247a95e2dd",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #147, relu)",
+   "at": "2026-12-28T14:58:58.010Z"
   },
   "ui.chest_reward_relics": {
    "text": {
