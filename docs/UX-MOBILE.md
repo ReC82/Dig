@@ -107,7 +107,7 @@ navigation globale et écran Amélios), pas dans un ticket dédié ni au fil des
 | Choix du Digling (Aventures, Grottes) | ✅ corrigé : retour à la ligne | #211 |
 | Onglets de l'Inventaire | ✅ corrigé : retour à la ligne | #211 |
 | Rayons de la Boutique (`.shop-tabs`) | ✅ corrigé : un pictogramme par rayon, nom du rayon choisi dans le titre | #208 |
-| Onglets du catalogue de construction (`.vil-cat-tabs`) | à faire | #212 |
+| Catégories du catalogue de construction (`.vil-cat-tabs`) | ✅ corrigé : icônes sur une seule rangée, nom de la catégorie choisie dessous | #212 |
 | Filtres de rareté de la Forge (`.vil-fchips`) | ✅ supprimés : tuiles de matériaux en grille | #202 |
 
 Passages suivants : écrans « chargés » (Amélios avancé, Inventaire, Village construit, Échanges, Compagnies,

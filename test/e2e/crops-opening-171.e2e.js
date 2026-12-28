@@ -99,7 +99,7 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
 
   // ── Puits : payé une fois ──
   await village(); await page.click('.vil-crops-open'); await pause(250); await page.click('.vil-well-row'); await pause(400);
-  const wc = await page.locator('.vil-cat-item', { hasText: 'Puits' }).innerText();
+  const wc = await page.locator('.vil-cat-detail[data-type="puits"]').innerText();
   check('puits : coût affiché', /5\s?000/.test(wc) && /Pierre[\s\S]*\/ 40/.test(wc) && clean(wc), wc);
   await page.screenshot({ path: `${SHOTS}/cul171-puits-cout-390.png` });
   const c0 = coins(), rq = crypto.randomBytes(12).toString('hex');

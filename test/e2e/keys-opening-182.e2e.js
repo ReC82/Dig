@@ -72,7 +72,7 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
   check('nouveautés annoncées : atelier et fonte', (await page.evaluate(() => DigDiscover.pending())).filter(k => ['craft_workshop', 'smelting'].includes(k)).length === 2, (await page.evaluate(() => DigDiscover.pending())).join());
   await page.screenshot({ path: `${SHOTS}/ouv182-carte-390.png` });
   await page.evaluate(() => DigVillage.goTo('artisanat')); await pause(400);
-  const cat = page.locator('.vil-cat-item', { hasText: 'Atelier d\'artisanat' });
+  const cat = page.locator('.vil-cat-detail[data-type="artisanat"]');
   check('catalogue : coût réel, sans mention de recette', /8\s?000/.test(await cat.innerText()) && !/Recette|🧪/.test(await cat.innerText()), (await cat.innerText()).slice(0, 200));
   await page.screenshot({ path: `${SHOTS}/ouv182-catalogue-390.png` });
   const c0 = coins();

@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-28-village-batiments-compact",
+  "ticket": 212,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🔨",
+  "link": "village",
+  "audience": "registered",
+  "image": "/assets/village/v1/house-1-256.webp",
+  "titles": {
+    "fr": "Village : construire et améliorer au même endroit",
+    "en": "Village: build and upgrade in one place",
+    "nl": "Dorp: bouwen en verbeteren op één plek",
+    "es": "Aldea: construir y mejorar en el mismo lugar"
+  },
+  "summaries": {
+    "fr": "Le marteau ouvre une page plus légère, avec des catégories en images et une ligne par bâtiment : touche-la pour voir le coût et construire. Le nouveau bouton « Améliorer » réunit tes bâtiments qui peuvent monter de niveau. Coûts et durées ne changent pas.",
+    "en": "The hammer opens a lighter page, with picture categories and one row per building: tap it to see the cost and build. The new “Upgrades” button gathers your buildings that can level up. Costs and durations stay the same.",
+    "nl": "De hamer opent een lichtere pagina, met categorieën in beeld en één rij per gebouw: tik erop om de kosten te zien en te bouwen. De nieuwe knop “Verbeteren” toont je gebouwen die een niveau hoger kunnen. Kosten en duur blijven gelijk.",
+    "es": "El martillo abre una página más ligera, con categorías en imágenes y una fila por edificio: tócala para ver el coste y construir. El nuevo botón «Mejorar» reúne tus edificios que pueden subir de nivel. Los costes y las duraciones no cambian."
+  }
+}

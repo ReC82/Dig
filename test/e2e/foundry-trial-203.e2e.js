@@ -63,7 +63,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
   const jobs = {
     a: async () => {
       const s = await open(A.a.USER, 390, 844, true), before = real(A.a.uid); await s.village(); await s.craft();
-      await s.page.locator('.vil-foundry').scrollIntoViewIfNeeded(); check('catalogue Artisanat : carte Fonderie', /Fonderie · 2×2[\s\S]*rien n'est construit/.test(await s.page.innerText('.vil-foundry'))); await s.page.locator('.vil-foundry').scrollIntoViewIfNeeded(); await s.shot('catalogue-390');
+      await s.page.locator('.vil-foundry-go').scrollIntoViewIfNeeded(); check('catalogue Artisanat : carte Fonderie', /Fonderie · 2×2[\s\S]*rien n'est construit/.test(await s.page.innerText('.vil-foundry-go'))); await s.page.locator('.vil-foundry-go').scrollIntoViewIfNeeded(); await s.shot('catalogue-390');
       await s.start(); check('phrase d\'essai à l\'entrée', /Essai gratuit : aucune ressource réelle/.test(await s.txt())); await fits(s, '390 pose'); await s.shot('pose-390');
       check('place proposée libre', /Place libre/.test(await s.txt()) && await s.page.locator('.fdt-bld').count() === 3);
       const map = await s.page.locator('.fdt-map').boundingBox(); await s.page.touchscreen.tap(map.x + map.width / 2, map.y + map.height / 4); await pause(150);
@@ -73,7 +73,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
       await s.k('spot'); await pause(300); await s.k('main'); await pause(900); check('Fonderie posée, lot conservé', /Fonte dans ta Fonderie[\s\S]*continue ici[\s\S]*×2/.test(await s.txt())); await s.shot('posee-390');
       await s.page.waitForSelector('.vil-smelt-ready', { timeout: 40000 }); await fits(s, '390 prêt'); await s.shot('pret-390'); await s.k('main'); await pause(900); check('2 lingots d\'essai', /En stock : 2/.test(await s.txt())); await s.shot('gain-390');
       await s.page.goBack(); await pause(400); check('Retour du téléphone : ferme l\'essai, catalogue intact', await s.page.locator('#foundry-modal').count() === 0 && await s.page.locator('.vil-cat').count() === 1);
-      check('« Reprendre l\'essai », après les vrais bâtiments', await s.page.locator('.vil-cat-item').last().getAttribute('data-type') === 'foundry-trial' && /Reprendre/.test(await s.page.innerText('.vil-foundry-go'))); check('vrai village et inventaire identiques', real(A.a.uid) === before);
+      check('« Reprendre l\'essai », après les vrais bâtiments', await s.page.locator('.vil-cat-item:has(.vil-cat-row)').last().getAttribute('data-type') === 'foundry-trial' && /Reprendre/.test(await s.page.innerText('.vil-foundry-go'))); check('vrai village et inventaire identiques', real(A.a.uid) === before);
       await s.page.goBack(); await pause(300); await s.page.evaluate(() => DigVillage.goTo('forge')); await s.page.click('.vil-fg-smelt'); await pause(400); check('entrée depuis la vraie Fonte', await s.page.locator('.vil-scr-foot .vil-foundry-go').count() === 1 && await s.page.locator('.vil-smelt').count() === 1); await s.page.locator('.vil-scr-foot').scrollIntoViewIfNeeded(); await s.shot('vraie-fonte-390');
       await s.ctx.close();
     },
