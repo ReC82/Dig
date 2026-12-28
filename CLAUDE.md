@@ -252,7 +252,7 @@ harmonisation : `docs/AI-API-POLICY.md`.
 ## UX mobile-first et qualité visuelle (#139, règle permanente du propriétaire du 19/12/2026)
 
 Ergonomie **et** qualité visuelle font partie du « terminé », pas seulement le fonctionnement. Détails, critères
-U1–U16 et audit progressif : `docs/UX-MOBILE.md`.
+U1–U17 et audit progressif : `docs/UX-MOBILE.md`.
 
 - **Mobile-first, espace écran prioritaire** : actions et informations essentielles visibles immédiatement (320, 390
   et PC) ; **aucun long texte explicatif par défaut** — règles/aide derrière une icône ⓘ/?, un accordéon fermé ou un
