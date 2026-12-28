@@ -3,6 +3,82 @@
 - Ticket : #188 « [P2][Diglings] Aventures de découverte — débloquer de nouveaux lieux d'expédition » — https://github.com/ReC82/Dig/issues/188
 - Session DIGORCH du 26/12/2026. Branche `feature/188-aventures-decouverte`.
 
+# Mise à jour du 28/12/2026 — aventures réelles
+
+**EN LIGNE — BÊTA RÉELLE (tous)**, `35dc147`, déployé le 28/12/2026 à 19:32 (Bruxelles). L'essai rapide est EN LIGNE — TEST GRATUIT (tous). Aucune décision en attente.
+
+Déjà livré : un essai isolé de 2 h avec des copies de Diglings → Cette session : de vraies aventures, avec tes vrais Diglings.
+
+## Ce que les joueurs peuvent faire
+- **Aventure** : 2 h, ⚡40, avec un vrai Digling. Elle découvre à coup sûr un lieu encore inconnu, tenu secret jusqu'au retour. Ni butin, ni XP.
+- **Lieu découvert** : acquis pour toujours et pour tout le compte. Il s'ajoute aux destinations des expéditions ordinaires (30 min, ⚡10).
+- **Huit lieux à découvrir**, en plus de la Lisière et des Rives du lac. Chacun rapporte du bois, un matériau de construction, ses propres trouvailles et parfois une graine.
+- **Six cultures de plus** : pommier, saxifrage, champignons des brumes, roseaux, racine dorée, airelle. Elles apparaissent quand le lieu est connu ou la graine possédée.
+- **Catalyseurs sans gemmes** : chaque flacon a une recette naturelle, au choix, dès que ses ingrédients sont accessibles. Les recettes classiques ne changent pas.
+- **Niviko** peut partir à l'aventure. Ses expéditions d'hiver, leurs lieux et leur quota de 2 par jour ne changent pas.
+
+Les découvertes et le stock de l'ancien essai ne sont pas transférés : tout le monde repart de 2 lieux sur 10.
+
+## Test à faire (2 min)
+1. Recharger → Collection → Diglings → **Aventures** → « Essayer une aventure (1 min) ».
+2. Suivre les cinq boutons : aventure (10 s), découvrir le Verger oublié, expédition (3 s), butin, catalyseur.
+3. Fermer, puis lancer une vraie aventure avec « 2 h · ⚡40 ». Inutile d'attendre le retour.
+
+## Vérifié automatiquement, recette rapide, reste à observer
+- **Automatique** : retour refusé 1 ms avant l'heure puis accepté, une seule découverte malgré un double envoi, dernier lieu réservé à une seule aventure, refus sans aucun débit (fatigué, déjà sorti, au camp, tout découvert), aventure récupérable même si la fonction est coupée.
+- **Recette rapide** : durées ÷ 720, mêmes règles et mêmes coûts. Base entière comparée avant et après : rien de réel n'est touché.
+- **À observer à l'usage, sans bloquer** : le premier retour réel après 2 h et la première graine trouvée.
+
+## Réglages choisis seul, tous modifiables
+| Réglage | Valeur | Raison | Où |
+|---|---|---|---|
+| Énergie d'une aventure | 40 sur 100 | même effort par heure qu'une expédition | 🥚 Diglings → 🧭 Aventures |
+| Trouvailles des nouveaux lieux | 1–2 par sortie, graine 6,25 % | mêmes règles que les lieux de départ | 🥚 Diglings → 🧭 Exploration |
+| Cultures | 12 h ou 24 h, 2 ou 3 seaux | même ordre que le roncier et la lampiole | 🏡 Mon village → Cultures |
+| Recettes naturelles | 2 ingrédients et 2 charbons par tranche de 10 min | même coût par minute pour les trois flacons | 🏡 Mon village → Alchimie |
+
+## Limites des tickets voisins
+Non traités ici, pour ne pas les doubler : graines pour tous les régimes et bonus de niveau (#227), potions et butin carnivore (#228), expéditions ordinaires de Niviko (#229). En attendant #227, un carnivore ne trouve pas de graines.
+
+## Vérifications
+- **Tests locaux** : profil CRITIQUE, 328/328 fichiers, 2565/2565 verts en 16 min 31 s (arbre `ec8043270ab7`). Preuve réutilisée pour develop et la release, au contenu identique.
+- **GitHub Actions** : [branche `ce13819`](https://github.com/ReC82/Dig/actions/runs/52356749970), [develop `35dc147`](https://github.com/ReC82/Dig/actions/runs/52358835940) et [main `35dc147`](https://github.com/ReC82/Dig/actions/runs/52358951421) : success.
+- **Navigateur** : 101/101 à 320, 390 et PC, en quatre langues, essai rapide compris.
+- **Copie de la base de production** : données existantes identiques après démarrage (joueurs, parties, classements, Diglings, œufs, inventaires, villages, ancien essai). Même contrôle identique en production. L'ancien code `fef17e4` démarre sur la base migrée.
+- **Version servie** : `1.0.0+35dc147` sur dig.lodygames.com et dig.lodylands.com, aucune erreur au journal.
+- **Drapeaux** : `adventures` TEST → BÊTA RÉELLE ; `adventure_trial` nouveau → TEST. Aucun autre changement.
+- **Non testé** : téléphone réel, attente réelle de 2 h. Le parcours navigateur du bandeau bêta (#211) a été adapté mais pas rejoué.
+
+## Retour arrière
+- **Couper** : panel → 🧪 Avant-premières → `adventures` sur OFF. Les découvertes restent, les aventures en cours restent récupérables.
+- **Revenir au code précédent** (`fef17e4`) : mettre d'abord `adventures` sur OFF. Une aventure récupérée pendant ce temps est reconnue au redéploiement.
+- Sauvegarde : `~/backups/dig/dig-20261228-193221-pre-deploy-35dc147.sqlite`.
+- Base : une colonne et un index ajoutés, aucune donnée réécrite. Les tables de l'ancien essai sont conservées.
+
+## Recette UX (captures relues : 320, 390, PC)
+- Tenus : action principale visible sans défiler (U1), textes courts et règles repliées, aucun défilement horizontal (U15, U16), quatre langues, Retour et Échap, mouvement réduit.
+- U13 : 12 images de cultures créées, scènes et icônes de l'essai réutilisées. Aucun visuel provisoire. U14 : la brume se dissipe sur le lieu découvert. U17 : essai de moins d'une minute.
+- Dix lieux dans la fiche d'un Digling : une grille et un seul lieu détaillé, au lieu d'une longue liste.
+
+## API IA
+12 appels `gpt-image-2.5-sunburst`, environ 0,97 USD (estimation), aucun échec, 12 images gardées.
+
+## Annonces
+- Nouveautés : `2026-12-28-aventures-lieux` (nouveauté, majeure), publiée après 10 minutes de service.
+- Bientôt : rien à archiver, les aventures n'y étaient pas annoncées et sont actives dès la livraison.
+- Point rouge « jamais consulté » : ajouté sur l'entrée Aventures.
+
+## Nettoyage
+- Supprimés : dossier de session (32,2 Mo), base de test, worktrees de release et de retour arrière, copies de la base de production.
+- Worktree du ticket : retiré après l'intégration de ce rapport.
+- Échec : aucun.
+
+![Entrée, départ, découverte, atelier](img/2026-12-28_ticket-188-ecrans.jpg)
+
+---
+
+# Historique : l'essai isolé du 26/12/2026 (remplacé)
+
 ## 1. État réel
 
 **EN LIGNE — TEST GRATUIT (tous)**, `9912b39`, déployé le 26/12/2026 à 20:26 (Bruxelles). En attente de ta recette. Classement : après lancement.
