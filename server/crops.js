@@ -232,6 +232,10 @@ const _pub = r => ({ id: r.id, px: r.px, py: r.py, plant: r.plant, seed: r.seed,
   waterGiven: r.water_given, grownMs: r.grown_ms, sinceMs: r.since_ms, plantedMs: r.planted_ms });
 const _t = scope => (scope === 'sandbox' ? { test: true } : {});
 const _rand = n => require('crypto').randomInt(n);
+/** Récolte tirée pour une plante (réglage `plants.<id>`) : vraie culture et essai rapide (#219). */
+const yieldOf = c => c.min + _rand(c.max - c.min + 1);
+/** Culture après un seau de plus : la pousse acquise est figée au plafond de l'eau déjà versée. */
+const watered = (crop, now) => ({ waterGiven: crop.waterGiven + 1, grownMs: Grid.cropState(crop, now).grownMs, sinceMs: now });
 
 function _parcel(body) {
   const px = Number(body.px), py = Number(body.py);
@@ -262,7 +266,7 @@ function plant(userId, body = {}, opts = {}) {
     _debit(scope, userId, p.seed, req, 'crop_plant', 'no_seed', 'Tu n\'as pas cette graine.');
     const harvest = forage.resource(p.seed).seed.harvest;
     const duration = durationOf(c.minutes, scope, s);
-    const qty = c.min + _rand(c.max - c.min + 1);   // figé à la plantation : identique sur tous les appareils
+    const qty = yieldOf(c);   // figé à la plantation : identique sur tous les appareils
     const id = Number(conn().prepare(`INSERT INTO village_crops (scope, user_id, px, py, plant, seed, harvest, yield_qty, duration_ms, water_needed, since_ms, planted_ms)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(scope, userId, at.px, at.py, p.id, p.seed, harvest, qty, duration, c.water, now, now).lastInsertRowid);
     return { payload: { ...at, plant: p.id, ..._t(scope) }, result: { cropId: id, ...at, plant: p.id } };
@@ -278,10 +282,10 @@ function water(userId, body = {}, opts = {}) {
   return village.operate(userId, 'crop_water', body, opts, ({ scope: vs, req, now }) => {
     const scope = scopeIn(userId, vs);
     const r = _target(scope, userId, body);
-    const s = Grid.cropState(_pub(r), now);
+    const next = watered(_pub(r), now);
     if (r.water_given >= r.water_needed) throw new VillageError(409, 'Cette culture a assez d\'eau.', 'crop_full');
     _debit(scope, userId, WATER, req, 'crop_water', 'no_water', 'Il te faut un seau d\'eau.');
-    conn().prepare('UPDATE village_crops SET water_given = water_given + 1, grown_ms = ?, since_ms = ? WHERE id = ? AND ended_ms IS NULL').run(s.grownMs, now, r.id);
+    conn().prepare('UPDATE village_crops SET water_given = water_given + 1, grown_ms = ?, since_ms = ? WHERE id = ? AND ended_ms IS NULL').run(next.grownMs, next.sinceMs, r.id);
     return { payload: { cropId: r.id, plant: r.plant, ..._t(scope) }, result: { cropId: r.id, waterGiven: r.water_given + 1 } };
   });
 }
@@ -457,5 +461,5 @@ function applyOpening(d = OPENING) {
   }
 }
 
-module.exports = { OPENING, applyOpening, isPublic, scopeOf, scopeIn, durationOf, move, seedSources, KEY, WATER, PLANTS, SEEDS, ITEM_IDS, DEFAULTS, KIT, OWNER_DECISIONS, init, registerSandboxPart, applyOwnerDecisions, open, settings, updateSettings, stockOf, giveKit, onTestLoot,
+module.exports = { OPENING, applyOpening, isPublic, scopeOf, scopeIn, durationOf, yieldOf, watered, WATER_ITEM, move, seedSources, KEY, WATER, PLANTS, SEEDS, ITEM_IDS, DEFAULTS, KIT, OWNER_DECISIONS, init, registerSandboxPart, applyOwnerDecisions, open, settings, updateSettings, stockOf, giveKit, onTestLoot,
   plant, water, harvest, uproot, villageView, adminView };

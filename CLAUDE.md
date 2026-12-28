@@ -195,9 +195,26 @@ séparation dev/test/production, #140), l'objectif est de tester les **mécaniqu
   code 1). Toute restriction voulue est ajoutée à `EXCEPTIONS` du script avec sa raison ; une ouverture décidée mais portée par un ticket, à
   `FOLLOWUPS` (retirée par le ticket qui ouvre). Lance-le à chaque livraison
   qui touche un drapeau et cite l'inventaire avant/après dans le rapport.
+- **Attente longue** : la recette passe par un essai court isolé, jamais par la durée réelle (#219, section suivante).
 - **Rapport et mail** : SHA, drapeaux changés (avant → après), recette joueur concrète, entrée de changelog
   (`replacesSoon` si une annonce Bientôt existait). Ne signaler comme blocage que les vrais blocages (exceptions
   ci-dessus, information indispensable manquante).
+
+## Essais accélérés obligatoires pour toute attente longue (#219, règle permanente du propriétaire du 28/12/2026)
+
+« Tant qu'un truc n'est pas validé, rien ne sert de mettre autant de temps d'attente. » Détails, parcours existants et mode d'emploi :
+`docs/OPERATIONS.md`, section « Essais rapides ».
+
+- **Jamais** de recette qui oblige le propriétaire à attendre la durée réelle. Un cycle de **plus de 3 min** encore à valider a, **avant** de
+  le solliciter, un parcours court de **1 à 3 min au plus, réellement joué par la session**. Le préparer dès le développement, pas après.
+- **Même logique serveur, état isolé** : `server/quickTrial.js` + `public/js/quickTrial.js` (durées ÷ 720, 3 à 30 s), règles et barèmes lus dans
+  le vrai moteur, jamais recopiés ; état de départ préparé, sans prérequis réel. Une maquette ne valide rien. Essai public (mode `test` #139),
+  jamais réservé à un compte ni outil de triche ; aucun débit, gain, XP, classement, mission ni notification réels.
+- **Le vrai jeu ne change pas** : ni durée, ni équilibre, ni travail en cours raccourcis. Bêta réelle déjà ouverte → l'essai s'ajoute à côté.
+- **Échéances réelles prouvées par tests automatiques** (refus 1 ms avant, acceptation à l'heure, hors ligne, une seule récupération).
+- **Seulement quand c'est utile** : pas d'essai pour une fonction simple, un cycle court ou déjà validé ; ne pas redemander une étape validée.
+- **Rapport et commentaire** séparent : vérifié automatiquement · recette accélérée (chemin, durée exacte, attendu, données isolées, limites) ·
+  réel à observer à l'usage, sans jamais bloquer le ticket ni les suivants.
 
 ## API IA autorisées par défaut dans les crédits disponibles (#154, décision du propriétaire du 19/12/2026)
 

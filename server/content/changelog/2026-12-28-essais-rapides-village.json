@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-28-essais-rapides-village",
+  "ticket": 219,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "⏱️",
+  "link": "village",
+  "audience": "registered",
+  "image": "/assets/village/v1/training-1-256.webp",
+  "titles": {
+    "fr": "Sacoche, camp et cultures : essaie en une minute",
+    "en": "Satchel, camp and crops: try them in one minute",
+    "nl": "Tas, kamp en gewassen: probeer ze in één minuut",
+    "es": "Zurrón, campo y cultivos: pruébalos en un minuto"
+  },
+  "summaries": {
+    "fr": "Au village, la Maroquinerie, le Camp d'entraînement et les Cultures ont un bouton « Essayer (1 min) » : tu joues tout le cycle sans attendre. C'est un essai gratuit : ton stock, tes Diglings et les durées réelles ne changent pas.",
+    "en": "In the village, the Leather workshop, the Training camp and the Crops have a \"Try (1 min)\" button: play the whole cycle without waiting. It's a free trial: your stock, your Diglings and the real durations don't change.",
+    "nl": "In het dorp hebben de Leerbewerkerij, het Trainingskamp en de Gewassen een knop om ze in 1 minuut te proberen, zonder te wachten. Het is gratis uitproberen: je voorraad, je Diglings en de echte duur veranderen niet.",
+    "es": "En la aldea, la Marroquinería, el Campo de entrenamiento y los Cultivos tienen un botón para probarlos en 1 minuto, sin esperar. Es una prueba gratuita: tu reserva, tus Diglings y las duraciones reales no cambian."
+  }
+}

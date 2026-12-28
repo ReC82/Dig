@@ -211,6 +211,10 @@ function expeditionXp(uuid) {
 function yieldFor(uuid) {
   const row = _row(uuid);
   if (!eligible(row) || !open(row.owner_id)) return [];
+  return sourceOf(row);
+}
+/** Effet d'un niveau, seule fabrique : vrai Digling et essai rapide (#219). */
+function sourceOf(row) {
   const { bonus } = progress(row);
   return bonus[WOOD] ? [{ id: 'niveau', pct: 0, flat: bonus, level: row.level }] : [];
 }
@@ -378,4 +382,4 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
 }
 
 module.exports = { KEY, TYPE, KIND, PROGRAMS, DEFAULTS, LIMITS, OWNER_DECISIONS, init, applyOwnerDecisions, isPublic, open, settings, updateSettings, xpFor, levelAt, woodAt,
-  progress, preview, grant, expeditionXp, yieldFor, caveWon, busyMs, start, collect, stop, cancelFor, buildSec, villageView, creatureView, adminView };
+  progress, preview, grant, expeditionXp, yieldFor, sourceOf, caveWon, busyMs, start, collect, stop, cancelFor, buildSec, villageView, creatureView, adminView };

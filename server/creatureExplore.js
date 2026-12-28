@@ -572,6 +572,24 @@ function _op(userId, kind, body, fn) {
 }
 
 /** Envoie la créature explorer une zone : stamina débitée, butin tiré et FIGÉ au départ (caché jusqu'au retour). */
+/** Butin complet d'une sortie, tiré au départ : lieu, matériau de construction, trouvailles du régime (#170), puis rendement. N'écrit rien. */
+function _rollTrip(mode, zone, s, dietOf, bonus, rand) {
+  const { rewards, build } = _harvestOf(mode, zone, s);
+  const loot = { ...rollLoot({ rewards }, rand), ..._rollBuild(build, rand) };
+  const fc = _forageOf(mode, s), natural = fc ? { diet: dietOf() } : null;
+  if (natural) {
+    Object.assign(natural, forage.preview(fc, zone.id, natural.diet));
+    if (!rewards.length && !natural.items.length && !natural.seeds.length) throw new ExploreError(409, 'Rien pour son régime dans ce lieu.', 'nothing_here');   // jamais de sortie payée pour rien
+    for (const [item, q] of Object.entries(forage.roll(fc, zone.id, natural.diet, rand))) loot[item] = (loot[item] ?? 0) + q;
+  }
+  return { loot: applyYield(loot, bonus, rand), rewards, build, natural };
+}
+/** Essais rapides (#219) : la même sortie ordinaire que `depart`, pour une espèce prêtée. Lecture seule : aucune créature, stamina ni ligne touchées. */
+function trialTrip(speciesId, bonus, rand = _rand) {
+  const s = settings(), zone = _zonesOf('normal', s).find(z => z.status === 'active');
+  if (!zone) throw new ExploreError(409, 'Les explorations sont en pause.', 'explore_closed');
+  return { zone: _zonePublic(zone), durationSec: s.normal.durationMinutes * 60, loot: _rollTrip('normal', zone, s, () => _dietKey({ species_id: speciesId }, s), bonus, rand).loot };
+}
 function depart(userId, body = {}, { rand = _rand } = {}) {
   return _op(userId, 'explore', body, ({ row, nowMs }) => {
     const s = settings();
@@ -593,17 +611,8 @@ function depart(userId, body = {}, { rand = _rand } = {}) {
     if (st.value < p.staminaCost) throw new ExploreError(409, 'Ta créature est trop fatiguée : laisse-la se reposer.', 'tired', { stamina: st.value, need: p.staminaCost, readyInMs: Math.ceil((p.staminaCost - st.value) * HOUR / p.staminaRegenPerHour) });
     const durationMs = Math.round(p.durationMinutes * MIN);
     const endsMs = nowMs + durationMs;
-    const { rewards, build } = _harvestOf(m.mode, zone, s);
-    let loot = { ...rollLoot({ rewards }, rand), ..._rollBuild(build, rand) };
-    // #170 — trouvailles naturelles selon le régime, tirées et figées au départ avec le reste
-    const fc = _forageOf(m.mode, s), natural = fc ? { diet: _dietKey(row, s) } : null;
-    if (natural) {
-      Object.assign(natural, forage.preview(fc, zone.id, natural.diet));
-      if (!rewards.length && !natural.items.length && !natural.seeds.length) throw new ExploreError(409, 'Rien pour son régime dans ce lieu.', 'nothing_here');   // jamais de sortie payée pour rien
-      for (const [item, q] of Object.entries(forage.roll(fc, zone.id, natural.diet, rand))) loot[item] = (loot[item] ?? 0) + q;
-    }
     const bonus = yieldSources(row, m.mode, s);
-    loot = applyYield(loot, bonus, rand);
+    const { loot, rewards, build, natural } = _rollTrip(m.mode, zone, s, () => _dietKey(row, s), bonus, rand);
     const xp = m.mode === 'normal' && s.harvest.activeAt ? require('./training').expeditionXp(row.uuid) : 0;   // #214 : figée, comptée à la récupération
     const uuid = crypto.randomUUID();
     const params = { mode: m.mode, durationMinutes: p.durationMinutes, staminaCost: p.staminaCost, staminaRegenPerHour: p.staminaRegenPerHour, rewards,
@@ -956,6 +965,6 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
 
 module.exports = {
   openPublicForage, ExploreError, DEFAULT_SETTINGS, DEFAULT_ZONES, WOOD, init, settings, updateSettings, staminaAt, rollLoot,
-  creatureOp: _op, harvestOpen, isOrdinary, isAway, inCave: _inCave, depart, claim, creatureState, itemInfo, lootTotals, splitLegacy, LISIERE_PUBLIC_REWARDS, resetTest, retireForCreature, adminView, OWNER_DECISIONS, applyOwnerDecisions,
+  creatureOp: _op, harvestOpen, isOrdinary, isAway, inCave: _inCave, trialTrip, depart, claim, creatureState, itemInfo, lootTotals, splitLegacy, LISIERE_PUBLIC_REWARDS, resetTest, retireForCreature, adminView, OWNER_DECISIONS, applyOwnerDecisions,
   BUILD_ITEMS, DEFAULT_HARVEST, applyYield, HOLIDAY_RESOURCES, GIVRE_ZONES, brusselsDay, givreUsedToday, restOf, spendForCave,
 };

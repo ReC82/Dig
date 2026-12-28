@@ -1397,6 +1397,7 @@ function playerView(userId) {
     foundry: (() => { try { return require('./foundry').summary(userId); } catch (_) { return null; } })(),   // #203 : essai gratuit de la Fonderie, null = fermé
     forgeYield: (() => { try { return require('./forgeYield').summary(userId); } catch (_) { return null; } })(),   // #204 : essai gratuit du Rendement, null = fermé
     forgePower: (() => { try { return require('./forgePower').summary(userId); } catch (_) { return null; } })(),   // #180 : essai rapide du +1 dégât, null = fermé
+    quickTrials: (() => { try { return require('./activityTrials').summary(userId); } catch (_) { return null; } })(),   // #219 : essais rapides ouverts, null = aucun
     forgeTrial: (() => { try { return require('./forgeTrial').villageView(userId, a.scope, now); } catch (_) { return null; } })(),   // #180 : null hors recette de la Forge v3
     incubations: a.scope !== 'real' ? [] : (() => { try { return require('./creatures').mapIncubations(userId, now); } catch (_) { return []; } })(),   // #191 : jauges de la carte
     land: s.stage === 'none' ? { recipe: st.landRecipe, check: _cmp(st.landRecipe, have) } : null,

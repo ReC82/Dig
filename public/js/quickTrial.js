@@ -33,12 +33,12 @@ const DigQuickTrial = (() => {
 
   /** @param {{ id, api, title: () => string, draw: (ui) => void, taken?: (now, before) => void }} def */
   function create({ id, api, title, draw, taken }) {
-    let root = null, body = null, opener = null, onClose = null, data = null, seenAt = 0, busy = false, msg = null, key = null, clock = null;
+    let root = null, body = null, opener = null, onClose = null, data = null, seenAt = 0, busy = false, msg = null, key = null, clock = null, shown = false;
     function take(d) { const was = data; data = d; seenAt = performance.now(); if (taken) taken(d, was); }
     const left = () => (data && data.job ? Math.max(0, data.job.endsAt - data.now - (performance.now() - seenAt)) : 0);
     async function open(done) {
       if (root) return;
-      opener = document.activeElement; onClose = done || null; data = null; msg = null; key = null;
+      opener = document.activeElement; onClose = done || null; data = null; msg = null; key = null; shown = false;
       root = el('div', 'wc-modal fyd-modal'); root.id = id;
       root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-labelledby', `${id}-title`);
       root.addEventListener('keydown', keys);
@@ -85,7 +85,8 @@ const DigQuickTrial = (() => {
     }
     function render() {
       if (!root) return;
-      const kept = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null;
+      const kept = shown && document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null;   // premier affichage : l'action, pas ✕
+      shown = !!data;
       clearInterval(clock); body.textContent = '';
       const head = el('header', 'wc-head'), h = el('h2', null, title()), x = btn('wc-close', '✕', close, 'close');
       h.id = `${id}-title`; x.setAttribute('aria-label', tr('close')); head.append(h, x); body.appendChild(head);
@@ -96,9 +97,19 @@ const DigQuickTrial = (() => {
       (body.querySelector(`[data-k="${kept || 'main'}"]:not(:disabled)`) || body.querySelector('[data-k="main"]:not(:disabled)') || x).focus({ preventScroll: true });
       if (typeof DigBack !== 'undefined' && DigBack.sync) DigBack.sync();
     }
+    /** Objets décrits par l'essai (`items` : noms, image) ; les blocs viennent du catalogue du jeu. */
+    const pick = names => (names && (names[lang()] || names.en || names.fr)) || '';
+    const nameOf = k => { const it = data && data.items && data.items[k]; return it ? pick(it.names) : matName(k); };
+    function iconOf(k) {
+      const it = data && data.items && data.items[k];
+      if (!it) return icon(k);
+      const s = el('span', 'fyd-ico'); s.setAttribute('aria-hidden', 'true');
+      if (it.image) { const i = el('img'); i.alt = ''; i.src = it.image; s.appendChild(i); } else s.textContent = it.icon || '';
+      return s;
+    }
     /** Coûts illustrés : payés avec le stock d'essai. */
     function cost(recipe) {
-      const list = el('ul', 'fyd-cost'), add = (k, q, have, label) => { const li = el('li', have < q ? 'is-lack' : null); li.append(icon(k)); if (label) li.append(el('span', null, label)); li.append(el('b', null, num(q))); list.appendChild(li); };
+      const list = el('ul', 'fyd-cost'), add = (k, q, have, label) => { const li = el('li', have < q ? 'is-lack' : null); li.append(iconOf(k)); if (label) li.append(el('span', null, label)); li.append(el('b', null, num(q))); list.appendChild(li); };
       for (const k of ['coins', 'gems', 'fragments']) if (recipe[k] > 0) add(k, recipe[k], data.stock[k]);
       for (const [k, q] of Object.entries(recipe.materials)) add(k, q, data.stock.materials[k] ?? 0, ui.name(k));
       return list;
@@ -111,7 +122,7 @@ const DigQuickTrial = (() => {
       clock = setInterval(upd, 500); txt.textContent = label(dur(left())); fill.style.width = `${Math.min(100, 100 - left() / total * 100)}%`;
       return p;
     }
-    const ui = { get data() { return data; }, get body() { return body; }, left, act, cost, progress, name: matName, el, btn, icon, num, dur, tr };
+    const ui = { get data() { return data; }, get body() { return body; }, left, act, cost, progress, name: nameOf, pick, el, btn, icon: iconOf, num, dur, tr };
     return { open, close, isOpen: () => !!root };
   }
   return { create, translator, _test: { TXT } };
