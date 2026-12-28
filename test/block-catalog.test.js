@@ -222,7 +222,9 @@ test('routes : catalogue public, administration protégée', async (t) => {
   const pub = await call('GET', '/api/blocks/catalog', undefined, { auth: false });
   assert.strictEqual(pub.status, 200);
   // Serveur complet (base neuve) : v1 (origine, déjà sans borne, #22) + v2 (8 minerais de l'étape B) + v3 (6 blocs festifs #103, inactifs)
-  assert.deepStrictEqual([pub.body.version, pub.body.types.length], [3, 28]);
+  // + v4 (illustrations préparées de trois blocs festifs, #223 : seule l'image change)
+  assert.deepStrictEqual([pub.body.version, pub.body.types.length], [4, 28]);
+  assert.deepStrictEqual(pub.body.types.filter(t => t.image).map(t => t.id).sort(), ['festif_bonhomme_neige', 'festif_boule_neige', 'festif_pain_epices']);
   assert.ok(pub.body.types.every(t => t.maxDepth === null), 'aucune profondeur maximale (format 1 compris)');
 
   for (const [m, u] of [['GET', '/api/admin/blocks'], ['PUT', '/api/admin/blocks/draft/types/basalte'], ['POST', '/api/admin/blocks/publish'],
@@ -234,17 +236,17 @@ test('routes : catalogue public, administration protégée', async (t) => {
   const sim = await call('POST', '/api/admin/blocks/simulate', { source: 'draft', n: 10000, depths: [300], luckLevel: 0 });
   assert.strictEqual(sim.status, 200);
   assert.ok(sim.body.results[0].types.some(x => x.id === 'basalte'));
-  const p = await call('POST', '/api/admin/blocks/publish', { note: 'test', basedOn: 3 });
-  assert.deepStrictEqual([p.status, p.body.version], [200, 4]);
+  const p = await call('POST', '/api/admin/blocks/publish', { note: 'test', basedOn: 4 });
+  assert.deepStrictEqual([p.status, p.body.version], [200, 5]);
   const pub2 = await call('GET', '/api/blocks/catalog', undefined, { auth: false });
-  assert.deepStrictEqual([pub2.body.version, pub2.body.types.length], [4, 29]);
-  const rb = await call('POST', '/api/admin/blocks/rollback', { version: 3 });
-  assert.deepStrictEqual([rb.status, rb.body.version], [200, 5]);
+  assert.deepStrictEqual([pub2.body.version, pub2.body.types.length], [5, 29]);
+  const rb = await call('POST', '/api/admin/blocks/rollback', { version: 4 });
+  assert.deepStrictEqual([rb.status, rb.body.version], [200, 6]);
   const admin = await call('GET', '/api/admin/blocks');
   assert.strictEqual(admin.body.published.types.find(x => x.id === 'basalte').active, false);
   assert.ok(admin.body.antibotSegments.length >= 3);
   const audit = await call('GET', '/api/admin/blocks/audit');
-  assert.deepStrictEqual(audit.body.audit.map(a => a.action), ['rollback', 'publish', 'draft_add', 'decision:issue167-chosen-block-images', 'content:festive-december-2026', 'content:surface-fade', 'content:step-b-ores', 'migrate']);
+  assert.deepStrictEqual(audit.body.audit.map(a => a.action), ['rollback', 'publish', 'draft_add', 'decision:issue223-prepared-block-images', 'decision:issue167-chosen-block-images', 'content:festive-december-2026', 'content:surface-fade', 'content:step-b-ores', 'migrate']);
 });
 
 test.after(() => {
