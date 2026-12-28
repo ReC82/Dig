@@ -1,0 +1,99 @@
+{
+ "ticket": 215,
+ "authorization": "politique #154 (autorisation générale du 21/12/2026)",
+ "calls": [
+  {
+   "at": "2026-12-28T02:46:58.992Z",
+   "source": "resonance-215",
+   "target": "resonance:rare",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "rare-20261228T024658.webp",
+   "cost_usd": 0.0709,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 34365,
+   "usage": {
+    "input_tokens": 139,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 139
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1895
+   },
+   "prompt": "A single small mineral crystal cluster for a cozy mobile mining game, stylized softly faceted low-poly illustration, chunky simple silhouette that stays readable at 32 pixels, crisp facets, soft warm light from the upper left, rich colours, centred, growing upwards from a tiny base of dark rock, filling about 85 percent of the frame. True transparent alpha background. No creature, no person, no text, no letters, no numbers, no star shape, no frame, no button, no floor, no cast shadow, no glow haze around it. Subject: one short thick turquoise crystal with a much smaller one leaning beside it, calm teal and aqua facets."
+  },
+  {
+   "at": "2026-12-28T02:47:33.471Z",
+   "source": "resonance-215",
+   "target": "resonance:epique",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "epique-20261228T024733.webp",
+   "cost_usd": 0.0709,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 32844,
+   "usage": {
+    "input_tokens": 139,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 139
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1895
+   },
+   "prompt": "A single small mineral crystal cluster for a cozy mobile mining game, stylized softly faceted low-poly illustration, chunky simple silhouette that stays readable at 32 pixels, crisp facets, soft warm light from the upper left, rich colours, centred, growing upwards from a tiny base of dark rock, filling about 85 percent of the frame. True transparent alpha background. No creature, no person, no text, no letters, no numbers, no star shape, no frame, no button, no floor, no cast shadow, no glow haze around it. Subject: three thick magenta and raspberry pink crystals of different heights fanning outwards, bright rose edges."
+  },
+  {
+   "at": "2026-12-28T02:48:06.423Z",
+   "source": "resonance-215",
+   "target": "resonance:legendaire",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "legendaire-20261228T024806.webp",
+   "cost_usd": 0.071,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 38270,
+   "usage": {
+    "input_tokens": 149,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 149
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1905
+   },
+   "prompt": "A single small mineral crystal cluster for a cozy mobile mining game, stylized softly faceted low-poly illustration, chunky simple silhouette that stays readable at 32 pixels, crisp facets, soft warm light from the upper left, rich colours, centred, growing upwards from a tiny base of dark rock, filling about 85 percent of the frame. True transparent alpha background. No creature, no person, no text, no letters, no numbers, no star shape, no frame, no button, no floor, no cast shadow, no glow haze around it. Subject: a proud crown-like fan of five radiant crystals, ivory white cores with warm golden tips and thin prismatic rainbow edges, the tallest in the middle."
+  }
+ ]
+}

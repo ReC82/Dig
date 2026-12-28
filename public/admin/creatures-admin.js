@@ -160,6 +160,7 @@ function _creStarter(d) {
     for (const v of [`${x.depth} m`, x.species, `${x.hours} h`, x.status, x.eggs, x.hatched]) row.appendChild(Object.assign(document.createElement('td'), { textContent: v }));
     pg.appendChild(row);
   }
+  _creResonance(d);
   _creNaming(d.settings.naming);
   const tb = _creEl('cre-types'); tb.textContent = '';
   for (const t of d.types) tb.appendChild(_creTypeRow(t));
@@ -331,6 +332,34 @@ function _creExplore(d) {
     log.appendChild(tr);
   }
   if (!x.recent.length) { const tr = document.createElement('tr'); mbCell(tr, 'Aucune exploration.').colSpan = 5; log.appendChild(tr); }
+}
+/** #215 — Résonances : chances (somme 100 %), répartition réelle, aperçu local des quatre effets. */
+const _CRE_RZ = [['normal', 'Normal'], ['rare', 'Rare'], ['epique', 'Épique'], ['legendaire', 'Légendaire']];
+function _creResonance(d) {
+  const x = d.resonanceStats; if (!x) return;
+  _creEl('cre-rz-on').checked = !!d.settings.resonance.enabled;
+  for (const [k] of _CRE_RZ) _creEl(`cre-rz-${k}`).value = x.pct[k];
+  _creEl('cre-rz-state').textContent = `Diglings réels : ${_CRE_RZ.map(([k, l]) => `${l} ${x.counts[k] ?? 0}`).join(' · ')} · éclos avant les Résonances ${x.counts.legacy ?? 0}.`;
+  const sel = _creEl('cre-rz-sp'), withImg = d.species.filter(s => s.image);
+  _creOpts(sel, withImg.map(s => [s.id, s.names.fr || s.id]), sel.value || withImg[0]?.id);
+  _creResonancePreview();
+}
+function _creResonancePreview() {
+  const box = _creEl('cre-rz-prev'), sp = _cre?.species.find(s => s.id === _creEl('cre-rz-sp').value);
+  box.textContent = '';
+  if (!sp) return;
+  for (const [k, label] of _CRE_RZ) {
+    const f = document.createElement('figure'); f.style.cssText = 'margin:0;text-align:center';
+    const p = document.createElement('span'); p.className = 'cr-portrait'; p.style.cssText = 'display:block;width:120px;height:120px;border-radius:12px';
+    p.style.setProperty('--cr-color', sp.color || '#d98a1f');
+    p.appendChild(Object.assign(document.createElement('img'), { src: sp.image, alt: '', style: 'width:100%;height:100%;object-fit:contain;display:block' }));
+    f.append(DigResonance.apply(p, k), Object.assign(document.createElement('figcaption'), { textContent: label, style: 'margin-top:12px' }));
+    box.appendChild(f);
+  }
+}
+function creaturesAdminResonanceSave() {
+  const odds = Object.fromEntries(_CRE_RZ.map(([k]) => [k, _creEl(`cre-rz-${k}`).value === '' ? null : Number(_creEl(`cre-rz-${k}`).value)]));
+  return _creSend('PUT', '/api/admin/creatures/settings', { resonance: { enabled: _creEl('cre-rz-on').checked, odds } }, 'Résonances enregistrées.');
 }
 /** #185 — animations : off / démonstration pour tous / tous les Diglings (GO + note). */
 function creaturesAdminAnimSave() {
@@ -515,6 +544,8 @@ if (_creEl('cre-card')) {
   // #163 — premier œuf, types, compatibilité, type et bestiaire de l'espèce
   _creEl('cre-st-save').addEventListener('click', creaturesAdminStarterSave);
   _creEl('cre-pg-save').addEventListener('click', creaturesAdminProgressSave);   // #206
+  _creEl('cre-rz-save').addEventListener('click', creaturesAdminResonanceSave);   // #215
+  _creEl('cre-rz-sp').addEventListener('change', _creResonancePreview);
   _creEl('cre-nm-save')?.addEventListener('click', creaturesAdminNamingSave);
   for (const id of ['cre-st-base', 'cre-st-step', 'cre-st-g']) _creEl(id).addEventListener('input', _creStarterSim);
   _creEl('cre-compat-save').addEventListener('click', creaturesAdminCompatSave);

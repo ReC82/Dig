@@ -43,6 +43,8 @@ const DigCreatures = (() => {
       petted: 'Tu caresses l\'œuf… il frémit doucement. 💛', fueled: '{q} charbon ajouté.', hatched: 'L\'œuf a éclos : voici {n} ! 🎉', incubated: 'Œuf placé dans l\'incubateur.',
       found_toast: 'Incroyable ! Tu as trouvé un œuf fossilisé (n° {n}) ! 🥚', err: 'Action impossible.', e_rate: 'Trop d\'actions d\'affilée : réessaie dans {s} s.', e_net: 'Réseau indisponible : réessaie, rien ne sera compté deux fois.',
       e_missing: 'Pas assez de charbon dans ton inventaire.', e_reserve_full: 'La réserve est trop pleine pour cette quantité (place : {room}).', e_not_ready: 'Pas encore prêt.',
+      rz_s_rare: 'Rare', rz_s_epique: 'Épique', rz_s_legendaire: 'Légendaire', rz_rare: 'Résonance rare', rz_epique: 'Résonance épique', rz_legendaire: 'Résonance légendaire', rz_aria: 'Filtrer par Résonance', rz_all: 'Tous', rz_help_btn: 'Résonances',
+      rz_help: 'Un {DIGLING} né d\'un {src} porte parfois une Résonance : rare {r} %, épique {e} %, légendaire {l} %. Elle change seulement son apparence et reste pour toujours. Les autres œufs n\'en donnent pas.', rz_src: 'œuf trouvé en minant', rz_src_cave: 'œuf trouvé en minant ou gagné dans une grotte',
       male: '♂ Mâle', female: '♀ Femelle', level: 'Niveau {n}', stamina: 'Stamina {a} / {b}', variant: 'Variante : {v}', born: 'Éclos le {d}', from_egg: 'Né de l\'œuf n° {n}, trouvé le {d}',
       stats: 'Statistiques', s_hp: 'PV', s_atk: 'Attaque', s_def: 'Défense', s_shield: 'Bouclier', s_speed: 'Vitesse', skills: 'Compétences', active: 'Active', passive: 'Passive',
       cost_cd: 'coût {c} · recharge {s} s', test: 'TEST', soon_note: 'Bientôt : niveaux, expéditions et plus encore. Pour l\'instant, ton {DIGLING} est une pièce unique de ta collection.',
@@ -138,6 +140,8 @@ const DigCreatures = (() => {
       petted: 'You pet the egg… it gently quivers. 💛', fueled: '{q} coal added.', hatched: 'The egg hatched: meet {n}! 🎉', incubated: 'Egg placed in the incubator.',
       found_toast: 'Amazing! You found a fossil egg (No. {n})! 🥚', err: 'Action not possible.', e_rate: 'Too many actions in a row: try again in {s} s.', e_net: 'Network unavailable: try again, nothing will be counted twice.',
       e_missing: 'Not enough coal in your inventory.', e_reserve_full: 'The reserve is too full for that amount (room: {room}).', e_not_ready: 'Not ready yet.',
+      rz_s_rare: 'Rare', rz_s_epique: 'Epic', rz_s_legendaire: 'Legendary', rz_rare: 'Rare Resonance', rz_epique: 'Epic Resonance', rz_legendaire: 'Legendary Resonance', rz_aria: 'Filter by Resonance', rz_all: 'All', rz_help_btn: 'Resonances',
+      rz_help: 'A {DIGLING} hatched from an {src} sometimes carries a Resonance: rare {r}%, epic {e}%, legendary {l}%. It only changes how it looks and lasts forever. Other eggs never give one.', rz_src: 'egg found while mining', rz_src_cave: 'egg found while mining or won in a cave',
       male: '♂ Male', female: '♀ Female', level: 'Level {n}', stamina: 'Stamina {a} / {b}', variant: 'Variant: {v}', born: 'Hatched on {d}', from_egg: 'Born from egg No. {n}, found on {d}',
       stats: 'Stats', s_hp: 'HP', s_atk: 'Attack', s_def: 'Defense', s_shield: 'Shield', s_speed: 'Speed', skills: 'Skills', active: 'Active', passive: 'Passive',
       cost_cd: 'cost {c} · cooldown {s} s', test: 'TEST', soon_note: 'Coming soon: levels, expeditions and more. For now, your {DIGLING} is a unique piece of your collection.',
@@ -230,6 +234,8 @@ const DigCreatures = (() => {
       petted: 'Je aait het ei… het trilt zachtjes. 💛', fueled: '{q} steenkool toegevoegd.', hatched: 'Het ei is uitgekomen: maak kennis met {n}! 🎉', incubated: 'Ei in de broedmachine gelegd.',
       found_toast: 'Ongelooflijk! Je vond een fossiel ei (nr. {n})! 🥚', err: 'Actie niet mogelijk.', e_rate: 'Te veel acties na elkaar: probeer het over {s} s opnieuw.', e_net: 'Netwerk niet beschikbaar: probeer opnieuw, niets wordt dubbel geteld.',
       e_missing: 'Niet genoeg steenkool in je inventaris.', e_reserve_full: 'De reserve is te vol voor deze hoeveelheid (ruimte: {room}).', e_not_ready: 'Nog niet klaar.',
+      rz_s_rare: 'Zeldzaam', rz_s_epique: 'Episch', rz_s_legendaire: 'Legendarisch', rz_rare: 'Zeldzame Resonantie', rz_epique: 'Epische Resonantie', rz_legendaire: 'Legendarische Resonantie', rz_aria: 'Filteren op Resonantie', rz_all: 'Alle', rz_help_btn: 'Resonanties',
+      rz_help: 'Een {DIGLING} uit een {src} draagt soms een Resonantie: zeldzaam {r}%, episch {e}%, legendarisch {l}%. Ze verandert alleen het uiterlijk en blijft voor altijd. Andere eieren geven er geen.', rz_src: 'ei dat je tijdens het mijnen vond', rz_src_cave: 'ei dat je tijdens het mijnen vond of in een grot won',
       male: '♂ Mannetje', female: '♀ Vrouwtje', level: 'Niveau {n}', stamina: 'Uithouding {a} / {b}', variant: 'Variant: {v}', born: 'Uitgekomen op {d}', from_egg: 'Geboren uit ei nr. {n}, gevonden op {d}',
       stats: 'Statistieken', s_hp: 'LP', s_atk: 'Aanval', s_def: 'Verdediging', s_shield: 'Schild', s_speed: 'Snelheid', skills: 'Vaardigheden', active: 'Actief', passive: 'Passief',
       cost_cd: 'kost {c} · herlaad {s} s', test: 'TEST', soon_note: 'Binnenkort: niveaus, expedities en meer. Voorlopig is je {DIGLING} een uniek stuk van je collectie.',
@@ -322,6 +328,8 @@ const DigCreatures = (() => {
       petted: 'Acaricias el huevo… tiembla suavemente. 💛', fueled: '{q} de carbón añadido.', hatched: 'El huevo ha eclosionado: ¡te presentamos a {n}! 🎉', incubated: 'Huevo colocado en la incubadora.',
       found_toast: '¡Increíble! ¡Has encontrado un huevo fósil (n.º {n})! 🥚', err: 'Acción imposible.', e_rate: 'Demasiadas acciones seguidas: vuelve a intentarlo en {s} s.', e_net: 'Red no disponible: vuelve a intentarlo, nada contará dos veces.',
       e_missing: 'No tienes suficiente carbón en tu inventario.', e_reserve_full: 'La reserva está demasiado llena para esa cantidad (espacio: {room}).', e_not_ready: 'Aún no está listo.',
+      rz_s_rare: 'Rara', rz_s_epique: 'Épica', rz_s_legendaire: 'Legendaria', rz_rare: 'Resonancia rara', rz_epique: 'Resonancia épica', rz_legendaire: 'Resonancia legendaria', rz_aria: 'Filtrar por Resonancia', rz_all: 'Todos', rz_help_btn: 'Resonancias',
+      rz_help: 'Un {DIGLING} nacido de un {src} a veces lleva una Resonancia: rara {r} %, épica {e} %, legendaria {l} %. Solo cambia su aspecto y dura para siempre. Los demás huevos no la dan.', rz_src: 'huevo encontrado al minar', rz_src_cave: 'huevo encontrado al minar o ganado en una cueva',
       male: '♂ Macho', female: '♀ Hembra', level: 'Nivel {n}', stamina: 'Energía {a} / {b}', variant: 'Variante: {v}', born: 'Eclosionó el {d}', from_egg: 'Nacido del huevo n.º {n}, encontrado el {d}',
       stats: 'Estadísticas', s_hp: 'PV', s_atk: 'Ataque', s_def: 'Defensa', s_shield: 'Escudo', s_speed: 'Velocidad', skills: 'Habilidades', active: 'Activa', passive: 'Pasiva',
       cost_cd: 'coste {c} · recarga {s} s', test: 'PRUEBA', soon_note: 'Próximamente: niveles, expediciones y más. Por ahora, tu {DIGLING} es una pieza única de tu colección.',
@@ -685,14 +693,43 @@ const DigCreatures = (() => {
     const present = ORIGINS.filter(o => list.some(x => of(x) === o));
     if (present.length < 2) { _origin = present.includes(_origin) ? _origin : null; return null; }
     if (_origin && !present.includes(_origin)) _origin = null;
-    const nav = el('div', 'cr-origins'); nav.setAttribute('role', 'group'); nav.setAttribute('aria-label', tr('o_aria'));
-    for (const o of [null, ...present]) {
-      const b = el('button', `cr-origin${_origin === o ? ' is-on' : ''}`, tr(`o_${o || 'all'}`));
-      b.type = 'button'; b.setAttribute('aria-pressed', String(_origin === o));
-      b.addEventListener('click', () => { _origin = o; _redraw(); });
+    return _chips('o', present, _origin, o => { _origin = o; });
+  }
+  /** Puces de filtre (« Tous » + une par valeur présente), sur plusieurs lignes si besoin. `k` : préfixe des textes. */
+  function _chips(k, values, current, pick) {
+    const nav = el('div', 'cr-origins'); nav.setAttribute('role', 'group'); nav.setAttribute('aria-label', tr(`${k}_aria`));
+    for (const v of [null, ...values]) {
+      const b = el('button', `cr-origin${current === v ? ' is-on' : ''}`, tr(`${k}_${v || 'all'}`));
+      b.type = 'button'; b.setAttribute('aria-pressed', String(current === v));
+      b.addEventListener('click', () => { pick(v); _redraw(); });
       nav.appendChild(b);
     }
     return nav;
+  }
+
+  // ── Résonances (#215) : apparence individuelle, jamais un bonus ────────────────
+  const { LEVELS: RES, image: RES_IMG, apply: resonate } = typeof DigResonance !== 'undefined' ? DigResonance : { LEVELS: [], image: () => '', apply: n => n };
+  let _res = null;   // filtre de « Mes Diglings »
+  function _resBadge(c) {
+    if (!RES.includes(c.resonance)) return null;
+    const b = el('span', `cr-res-badge res-${c.resonance}`), im = document.createElement('img');
+    im.src = RES_IMG(c.resonance); im.alt = ''; b.append(im, tr(`rz_${c.resonance}`));
+    return b;
+  }
+  /** Filtre affiché seulement quand il trie quelque chose ; `list` est déjà filtrée par famille d'œuf. */
+  function _resNav(list) {
+    const present = RES.filter(l => list.some(c => c.resonance === l));
+    if (!present.includes(_res)) _res = null;
+    if (!present.length || list.length < 2) return null;
+    const nav = _chips('rz', present, _res, l => { _res = l; });
+    // Libellé court avec le cristal ; nom complet pour les lecteurs d'écran
+    present.forEach((l, i) => { const b = nav.children[i + 1], im = document.createElement('img'); im.src = RES_IMG(l); im.alt = ''; b.classList.add('has-res'); b.setAttribute('aria-label', b.textContent); b.replaceChildren(im, tr(`rz_s_${l}`)); });
+    return nav;
+  }
+  function _resHelp() {
+    const x = data && data.resonance;
+    if (!x) return null;
+    return _fold(tr('rz_help_btn'), tr('rz_help', { src: tr(x.caves ? 'rz_src_cave' : 'rz_src'), r: num(x.odds.rare, 4), e: num(x.odds.epique, 4), l: num(x.odds.legendaire, 4) }), 'cr-res-help');
   }
 
   /** Accordion fermé par défaut (aide ⓘ) : texte seul. */
@@ -738,13 +775,14 @@ const DigCreatures = (() => {
     if (c.species.image) { const img = document.createElement('img'); img.src = c.species.image; img.alt = ''; img.loading = 'lazy'; ico.appendChild(_alive(img, c.species.anim)); }
     ico.style.setProperty('--cr-color', c.species.color || '#d98a1f');
     ico.setAttribute('aria-hidden', 'true');
-    head.appendChild(ico);
+    head.appendChild(resonate(ico, c.resonance));
     const t = el('div', 'cr-title');
     t.appendChild(el('strong', null, c.nickname || loc(c.species.names)));
     // #163 — numéro public individuel (#0001) en premier, puis numéro de l'œuf dans son édition
     t.appendChild(el('span', 'cr-serial', c.test ? tr('i_test_c') : c.synthetic ? tr('serial_test', { n: c.serial })
       : `${c.publicId ? `${c.publicId} · ` : ''}${_serial(c.serial, c.edition)}`));
     t.appendChild(el('span', 'cr-sub', `${c.sex === 'm' ? tr('male') : tr('female')}${c.training ? '' : ` · ${tr('level', { n: c.level })}`}${c.variant !== 'normal' ? ` · ${tr('variant', { v: loc(c.variantNames) })}` : ''}`));
+    const rb = _resBadge(c); if (rb) t.appendChild(rb);   // #215
     const ty = _typeOf(c.species.typeId);
     if (ty) t.appendChild(_typeChip(ty, c.species.rarity));
     if (c.species.diet) t.appendChild(_dietChip(c.species.diet));
@@ -1064,6 +1102,7 @@ const DigCreatures = (() => {
     const turn = el('span', 'crx-turn', c.species.image ? null : (c.species.icon || '🦎'));   // #186 : seul le Digling se retourne
     if (c.species.image) { const img = document.createElement('img'); img.src = c.species.image; img.alt = ''; turn.appendChild(_alive(img, c.species.anim)); }
     sp.appendChild(turn);
+    resonate(sp, c.resonance);
     sc.dataset.facing = c.species.facing === 'right' ? 'right' : 'left';
     if (_xSeen) _xSeen.observe(sc);
     sc.appendChild(sp);
@@ -1359,7 +1398,10 @@ const DigCreatures = (() => {
     if (!data.creatures.length) box.appendChild(el('p', 'mon-note muted', tr('no_creatures')));
     const of = c => (c.edition && c.edition.origin) || 'other';
     const nav = _originNav(data.creatures, of); if (nav) box.appendChild(nav);
-    for (const c of data.creatures) if (!nav || !_origin || of(c) === _origin) box.appendChild(_creatureCard(c));
+    const family = nav && _origin ? data.creatures.filter(c => of(c) === _origin) : data.creatures;
+    const rnav = _resNav(family); if (rnav) box.appendChild(rnav);   // #215
+    for (const c of family) if (!_res || c.resonance === _res) box.appendChild(_creatureCard(c));
+    const rh = _resHelp(); if (rh) box.appendChild(rh);
     if (data.creatures.length && !data.creatures.every(c => c.exploration)) box.appendChild(el('p', 'mon-note muted', tr('soon_note')));
     return box;
   }
@@ -1758,14 +1800,16 @@ const DigCreatures = (() => {
     _drawIncubator();
   }
   function _hatchScene(h) {
-    const wrap = el('div', `cri-hatch-scene is-${h.phase}`);
+    const rz = h.creature && RES.includes(h.creature.resonance) ? h.creature.resonance : null;   // #215 : connue seulement une fois l'œuf éclos
+    const wrap = el('div', `cri-hatch-scene is-${h.phase}${rz ? ` res-${rz}` : ''}`);
     const stage = el('div', 'cri-hatch-stage');
     if (h.phase !== 'reveal') { const a = _eggArt(h.egg); a.classList.add('cri-egg', 'is-hatching'); stage.appendChild(a); }
     stage.appendChild(el('div', 'cri-burst'));
     wrap.appendChild(stage);
     if (h.phase === 'reveal' && h.creature) {
       const c = h.creature;
-      if (c.species && c.species.image) { const big = document.createElement('img'); big.className = `cri-reveal-img variant-${c.variant}`; big.src = c.species.image; big.alt = loc(c.species.names) || ''; stage.appendChild(big); }
+      if (c.species && c.species.image) { const big = document.createElement('img'); big.className = `cri-reveal-img variant-${c.variant}`; big.src = c.species.image; big.alt = loc(c.species.names) || '';
+        const pic = el('span', 'cri-reveal'); pic.appendChild(big); stage.appendChild(resonate(pic, rz)); }
       wrap.appendChild(el('p', 'cri-meet', tr('i_meet', { n: c.nickname || loc(c.species.names) })));
       wrap.appendChild(_creatureCard(c, { explore: false }));
       wrap.appendChild(el('p', 'cri-muted', tr('i_sheet')));
@@ -1858,14 +1902,14 @@ const DigCreatures = (() => {
     if (by.train) parts.push(tr('vm_train', { n: num(by.train) }));   // #214
     if (by.ready) parts.push(tr('vm_ready', { n: num(by.ready) }));
     return { count: list.length, label: list.length === 1 ? tr('vm_one') : tr('vm_count', { n: num(list.length) }), states: parts, back: by.back,
-      portraits: list.slice(0, 4).map(c => ({ image: c.species.image || null, icon: c.species.icon || '🦎', color: c.species.color || '#d98a1f', variant: c.variant })), empty };
+      portraits: list.slice(0, 4).map(c => ({ image: c.species.image || null, icon: c.species.icon || '🦎', color: c.species.color || '#d98a1f', variant: c.variant, resonance: c.resonance })), empty };
   }
   function _mini(c) {
     const ico = el('span', `cr-portrait crm-ava variant-${c.variant}`, c.species.image ? null : (c.species.icon || '🦎'));
     if (c.species.image) { const img = document.createElement('img'); img.src = c.species.image; img.alt = ''; img.loading = 'lazy'; ico.appendChild(_alive(img, c.species.anim)); }
     ico.style.setProperty('--cr-color', c.species.color || '#d98a1f');
     ico.setAttribute('aria-hidden', 'true');
-    return ico;
+    return resonate(ico, c.resonance);
   }
   let _mine = null;   // { box, uuid, onPick, timer }
   function _stopMine() { if (_mine && _mine.timer) clearInterval(_mine.timer); _mine = null; }
@@ -1927,7 +1971,7 @@ const DigCreatures = (() => {
       t.appendChild(bar);
       b.appendChild(t);
       b.appendChild(el('span', 'crm-chev', '›'));
-      b.setAttribute('aria-label', `${cr.nickname || loc(cr.species.names)} — ${s.text} — ${tr('stamina', { a: num(sta), b: num(cr.staminaMax) })}`);
+      b.setAttribute('aria-label', `${cr.nickname || loc(cr.species.names)}${RES.includes(cr.resonance) ? ` — ${tr(`rz_${cr.resonance}`)}` : ''} — ${s.text} — ${tr('stamina', { a: num(sta), b: num(cr.staminaMax) })}`);
       b.addEventListener('click', () => { flash = null; if (_mine && typeof _mine.onPick === 'function') _mine.onPick(cr.uuid); });
       li.appendChild(b);
       ul.appendChild(li);
@@ -1942,7 +1986,7 @@ const DigCreatures = (() => {
   function clearFlash() { flash = null; }
 
   return { load, mapIncubations, available, sandbox, paneSpecial, paneCreatures, mountTab, unmountTab, discoverySheet, discoveries, setRedraw, clearFlash, tr, dur, mountIncubator, stopIncubator: _stopIncubator,
-    scene: _xScene, sceneAt: _sceneAt, _xPlace, _xPhase, mineState, mineSummary, mountMine, stopMine: _stopMine, creatureName,
+    resonate, scene: _xScene, sceneAt: _sceneAt, _xPlace, _xPhase, mineState, mineSummary, mountMine, stopMine: _stopMine, creatureName,
     _txt: TXT, _set: d => { data = d; }, _project, _catMsg };
 })();
 if (typeof module !== 'undefined') module.exports = DigCreatures;

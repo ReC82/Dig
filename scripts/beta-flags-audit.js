@@ -154,6 +154,9 @@ function inventory(conn, { features = require(path.join(ROOT, 'server', 'preview
     // #206 — œufs de progression : tous les inscrits (paliers de profondeur validée)
     const pg = _json(conn.prepare('SELECT data FROM creature_settings WHERE id = 1').get()?.data, {}).progress ?? {};
     rows.push(_row('creatures:progress', 'Œufs de progression (#206)', pg.enabled ? 'public' : 'off', [], `6 paliers garantis ${pg.enabled ? 'ON' : 'OFF'}, tous les inscrits`));
+    // #215 — Résonances : cosmétiques, tirées à l'éclosion pour tous les inscrits
+    const rz = _json(conn.prepare('SELECT data FROM creature_settings WHERE id = 1').get()?.data, {}).resonance ?? {};
+    rows.push(_row('creatures:resonance', 'Résonances des Diglings (#215)', rz.enabled ? 'public' : 'off', [], `tirage à l'éclosion ${rz.enabled ? 'ON' : 'OFF'}, cosmétique seulement`));
     // #185 — Diglings animés : démonstration visuelle pour tous les inscrits (défaut « test » tant que rien n'est enregistré)
     const an = _json(conn.prepare('SELECT data FROM creature_settings WHERE id = 1').get()?.data, {}).anim?.mode ?? 'test';
     rows.push(_row('creatures:anim', 'Diglings animés (#185)', an, [], an === 'test' ? 'démonstration visuelle, sans possession ni écriture ; les autres Diglings restent fixes jusqu\'à la décision qualité' : `mode ${an}`));

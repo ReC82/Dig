@@ -30,6 +30,7 @@
 const crypto   = require('crypto');
 const db       = require('./db');
 const diglingAnim = require('./diglingAnim');   // #185
+const resonance = require('./resonance');        // #215
 const previews = require('./previews');
 const monuments = require('./monuments');
 
@@ -126,6 +127,9 @@ const DEFAULT_SETTINGS = {
   // #206 — œufs de progression garantis (6 paliers de profondeur) : interrupteur d'urgence. Palier = `minDepth` de chaque édition,
   // durée = fiche de l'espèce. OFF n'attribue plus rien, ne retire rien ; rouvert, les paliers déjà atteints sont rattrapés.
   progress: { enabled: false },
+  // #215 — Résonances (cosmétiques) tirées à l'éclosion : parts par million, somme exacte 1 000 000 (95 / 4 / 0,9 / 0,1 %). Activé une fois
+  // par la décision #215 ; OFF = toutes les éclosions suivantes sont Normales, les Résonances obtenues restent.
+  resonance: { enabled: false, odds: { ...resonance.DEFAULT_ODDS } },
 };
 const AUDIENCES = ['registered', 'preview'];
 
@@ -403,6 +407,8 @@ const OWNER_DECISIONS = [
     note: 'Ticket #170 du propriétaire (25/12/2026) : régime propre à chaque espèce — associations proposées pour recette, réglables dans la fiche ; descriptif (ni faim, ni nourrissage, ni bonus)' },
   { id: 'issue216-incubation-24h-2026-12-27', kind: 'durations216',
     note: 'GO du propriétaire du 27/12/2026 (#216) : 24 h d\'incubation au plus (48 h au plus pour un œuf d\'événement défini), œufs en cours raccourcis sans perte ; incubateur ordinaire à plusieurs emplacements' },
+  { id: 'issue215-resonances-2026-12-28', kind: 'resonance215',
+    note: 'GO du propriétaire du 27/12/2026 (#215) : Résonances cosmétiques à l\'éclosion des œufs trouvés en minant et des œufs de grottes (95 / 4 / 0,9 / 0,1 %), aucune rétroattribution, aucun bonus' },
 ];
 const OWNER_ACCOUNT_ID = 1;   // compte du propriétaire (#131 : lody = ID 1)
 
@@ -671,6 +677,9 @@ function init() {
   // #163 (24/12) : types d'espèces (descriptifs), numéro public individuel des créatures (#0001…), premier œuf
   addCol('creature_species', 'type_id', 'TEXT');
   addCol('creatures', 'public_no', 'INTEGER');
+  addCol('creatures', 'resonance', 'TEXT');                                 // #215 : NULL = éclos avant #215 (Normal), jamais réécrit
+  conn().exec(`CREATE TRIGGER IF NOT EXISTS trg_creatures_resonance_immutable BEFORE UPDATE OF resonance ON creatures
+    BEGIN SELECT RAISE(ABORT, 'Résonance d''un Digling immuable (#215)'); END;`);
   conn().exec(`
     CREATE TABLE IF NOT EXISTS creature_types (
       id         TEXT PRIMARY KEY,
@@ -807,6 +816,11 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
     }
     if (d.kind === 'starter163') {
       try { const r = applyStarter163(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
+      catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
+      continue;
+    }
+    if (d.kind === 'resonance215') {
+      try { const r = applyResonance215(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
       catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
       continue;
     }
@@ -1031,6 +1045,23 @@ function applyProgress206(d, { species: list = PROGRESS.PROGRESS_SPECIES_206, ed
     _audit('owner_decision', { id: d.id, note, done }, actor);
     c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
       .run(d.id, 'creatures_progress206', JSON.stringify({ progress: before }), JSON.stringify(done), 'applied');
+    return { id: d.id, done };
+  });
+}
+
+/** #215 — ouvre les Résonances, UNE fois ; un réglage déjà fait au panel est respecté. */
+function applyResonance215(d) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return null; }
+  return db.runTransaction(() => {
+    if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+    const actor = `décision ${d.id}`, before = settings().resonance;
+    const touched = c.prepare("SELECT 1 FROM creature_audit WHERE action = 'settings' AND details LIKE '%\"resonance.%' LIMIT 1").get();
+    if (!touched && !before.enabled) updateSettings({ resonance: { enabled: true }, note: d.note }, { actor });
+    const done = { resonance: settings().resonance };
+    _audit('owner_decision', { id: d.id, note: d.note, done }, actor);
+    c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+      .run(d.id, 'creatures_resonance215', JSON.stringify({ resonance: before }), JSON.stringify(done), 'applied');
     return { id: d.id, done };
   });
 }
@@ -1430,6 +1461,7 @@ function settings() {
     holiday: { ...DEFAULT_SETTINGS.holiday, ...(d.holiday && typeof d.holiday === 'object' ? d.holiday : {}) },
     anim: { mode: diglingAnim.MODES.includes(d.anim?.mode) ? d.anim.mode : DEFAULT_SETTINGS.anim.mode },
     progress: { enabled: d.progress?.enabled === true },
+    resonance: resonance.normalize(d.resonance),
     updatedAt: r?.updated_at ?? null, updatedBy: r?.updated_by ?? null,
   };
 }
@@ -1441,7 +1473,7 @@ function settings() {
 function updateSettings(input = {}, { actor = 'admin' } = {}) {
   const before = settings();
   const next = { drop: { ...before.drop }, incubation: { ...before.incubation }, building: { ...before.building }, test: { ...before.test }, referral: { ...before.referral },
-    starter: { ...before.starter }, compat: { ...before.compat }, naming: _naming(before.naming), holiday: { ...before.holiday }, anim: { ...before.anim }, progress: { ...before.progress } };
+    starter: { ...before.starter }, compat: { ...before.compat }, naming: _naming(before.naming), holiday: { ...before.holiday }, anim: { ...before.anim }, progress: { ...before.progress }, resonance: { ...before.resonance } };
   const num = (obj, k, src, min, max, { int = true } = {}) => {
     if (src?.[k] === undefined) return;
     const v = Number(src[k]);
@@ -1515,6 +1547,13 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
   }
   const prg = grp(input.progress, 'Œufs de progression');   // #206
   if (prg?.enabled !== undefined) next.progress.enabled = prg.enabled === true;
+  const rez = grp(input.resonance, 'Résonances');   // #215 : `odds` en pourcentages, les quatre niveaux ensemble
+  if (rez?.enabled !== undefined) next.resonance.enabled = rez.enabled === true;
+  if (rez?.odds !== undefined) {
+    const odds = resonance.oddsFromPct(rez.odds);
+    if (!odds) throw new CreatureError(400, 'Résonances : quatre pourcentages positifs (4 décimales au plus) dont la somme fait exactement 100.', 'bad_odds');
+    next.resonance.odds = odds;
+  }
   // #163 — compatibilité des incubateurs : { <id du catalogue du village> : ['*'] | [types] }
   if (input.compat !== undefined) {
     if (!input.compat || typeof input.compat !== 'object' || Array.isArray(input.compat)) throw new CreatureError(400, 'Compatibilité : réglages invalides.', 'bad_setting');
@@ -1623,7 +1662,7 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     next.drop.epoch = (Number(before.drop.epoch) || 0) + 1;   // nouvelle activation : curseurs repartent de zéro (aucun rétro-drop)
   }
   const changes = {};
-  for (const g of ['drop', 'incubation', 'building', 'test', 'referral', 'starter', 'compat', 'naming', 'holiday', 'anim', 'progress']) for (const k of Object.keys(next[g])) {
+  for (const g of ['drop', 'incubation', 'building', 'test', 'referral', 'starter', 'compat', 'naming', 'holiday', 'anim', 'progress', 'resonance']) for (const k of Object.keys(next[g])) {
     if (JSON.stringify(next[g][k]) !== JSON.stringify(before[g][k])) changes[`${g}.${k}`] = { from: before[g][k], to: next[g][k] };
   }
   if (Object.keys(changes).length) {
@@ -3096,8 +3135,8 @@ function _draw(scope, synthetic, sp, rand) {
   return { sex, stats, skills: { active: a ? [a.id] : [], passive: ps ? [ps.id] : [] }, variant };
 }
 
-/** Éclosion idempotente : une seule créature par œuf (contrainte unique), même numéro, même édition. */
-function hatch(userId, body = {}, { rand = Math.random } = {}) {
+/** Éclosion idempotente : une seule créature par œuf (contrainte unique), même numéro, même édition. `roll` (#215) : tirage injecté par les tests. */
+function hatch(userId, body = {}, { rand = Math.random, roll } = {}) {
   return _op(userId, 'hatch', body, ({ scope, egg, nowMs }) => {
     if (egg.status === 'hatched') throw new CreatureError(409, 'Cet œuf a déjà éclos.', 'already_hatched', { creatureUuid: egg.creatureUuid });
     const { ch, inc, st } = _mustInc(egg.uuid, nowMs, 'Place d\'abord l\'œuf dans un incubateur.');
@@ -3106,19 +3145,20 @@ function hatch(userId, body = {}, { rand = Math.random } = {}) {
     if (!sp) throw new CreatureError(500, 'Espèce introuvable.', 'bad_species');
     const synth = egg.synthetic ? 1 : 0;
     const d = _draw(scope, synth, sp, rand);
+    const rez = resonance.draw(egg, _edition(egg.editionId), settings().resonance, roll);   // #215 : même transaction, donc jamais retiré
     const uuid = crypto.randomUUID();
     // #163 — numéro public individuel : série PUBLIQUE seulement (jamais pour un œuf synthétique ou de recette), même transaction
     const publicNo = _publicSeries({ scope, synthetic: synth, test: egg.test }) ? _nextPublicNo() : null;
-    conn().prepare(`INSERT INTO creatures (uuid, scope, synthetic, egg_uuid, edition_id, species_id, serial, owner_id, original_owner_id, sex, rarity, variant, birth_stats, skills, stamina, stamina_max, test, public_no)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(uuid, scope, synth, egg.uuid, egg.editionId, egg.speciesId, egg.serial, userId, egg.originalOwnerId,
-      d.sex, sp.rarity, d.variant, JSON.stringify(d.stats), JSON.stringify(d.skills), sp.staminaMax, sp.staminaMax, egg.test ? 1 : 0, publicNo);
+    conn().prepare(`INSERT INTO creatures (uuid, scope, synthetic, egg_uuid, edition_id, species_id, serial, owner_id, original_owner_id, sex, rarity, variant, birth_stats, skills, stamina, stamina_max, test, public_no, resonance)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(uuid, scope, synth, egg.uuid, egg.editionId, egg.speciesId, egg.serial, userId, egg.originalOwnerId,
+      d.sex, sp.rarity, d.variant, JSON.stringify(d.stats), JSON.stringify(d.skills), sp.staminaMax, sp.staminaMax, egg.test ? 1 : 0, publicNo, rez.level);
     const done = conn().prepare("UPDATE creature_eggs SET status = 'hatched', hatched_at = datetime('now'), creature_uuid = ? WHERE uuid = ? AND status = 'incubating'").run(uuid, egg.uuid);
     if (done.changes !== 1) throw new CreatureError(409, 'Cet œuf a déjà éclos.', 'already_hatched');
     conn().prepare("UPDATE creature_incubations SET status = 'done', progress_ms = ?, fuel_milli = ?, last_tick_ms = ?, finished_ms = ? WHERE id = ?")
       .run(st.progressMs, 0, st.lastTickMs, nowMs, inc.id);
     // Chaleur restante : pour les autres œufs, ou gardée par le bâtiment pour le prochain (#216)
     _saveChamber({ ...ch, eggs: ch.eggs.filter(e => e.inc.id !== inc.id) });
-    return { payload: { incubationId: inc.id, fuelLeft: ch.fuelMilli / 1000 }, result: { creature: _creature(uuid) } };
+    return { payload: { incubationId: inc.id, fuelLeft: ch.fuelMilli / 1000, resonance: rez }, result: { creature: _creature(uuid) } };
   });
 }
 
@@ -3128,7 +3168,7 @@ function _creature(uuid) {
   return { uuid: r.uuid, synthetic: !!r.synthetic, eggUuid: r.egg_uuid, editionId: r.edition_id, speciesId: r.species_id, serial: r.serial, sex: r.sex, rarity: r.rarity,
     variant: r.variant, stats: _json(r.birth_stats, {}), skills: _json(r.skills, { active: [], passive: [] }), level: r.level, xp: r.xp, stamina: r.stamina,
     staminaMax: r.stamina_max, nickname: r.nickname, hatchedAt: r.hatched_at, originalOwnerId: r.original_owner_id, test: !!r.test, retiredAt: r.retired_at ?? null,
-    publicNo: r.public_no ?? null, publicId: publicId(r.public_no) };
+    publicNo: r.public_no ?? null, publicId: publicId(r.public_no), resonance: r.resonance ?? 'normal' };
 }
 
 // ── Vue joueur ──────────────────────────────────────────────────────────────────
@@ -3364,6 +3404,7 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
     // #163 — premier œuf (progression publique, garantie) et bestiaire
     starter: starterProgress(userId),
     progress: progressView(userId),   // #206 : paliers de profondeur
+    resonance: _resonanceRule(userId),   // #215 : règle publique ; null = tirage fermé
     holiday: holidayView(userId, { nowMs }),   // #168 : cadeau de Noël (fenêtre, reçu)
     bestiary: bestiary(userId),
     types: types().filter(t => t.status === 'active').map(t => ({ id: t.id, icon: t.icon, color: t.color, names: t.names })),
@@ -3382,6 +3423,15 @@ function _animDemo(spMap, mode) {
   if (!anim) return null;
   const zone = require('./creatureExplore').DEFAULT_ZONES.find(z => z.id === 'lisiere');
   return { species: { names: sp.names, image: sp.image, icon: sp.icon, color: sp.color, facing: sp.facing, anim }, zone: { image: zone?.image ?? null } };
+}
+
+/** #215 — chances publiques et œufs concernés (grottes citées seulement si elles donnent de vrais œufs à ce compte). */
+function _resonanceRule(userId) {
+  const s = settings().resonance;
+  if (!s.enabled) return null;
+  let caves = false;
+  try { caves = require('./wildCave').scopeOf(userId) === 'real'; } catch (_) { /* grottes absentes */ }
+  return { odds: resonance.oddsToPct(s.odds), caves };
 }
 
 function _exploreState(c, userId, nowMs) {
@@ -3554,6 +3604,12 @@ function stats() {
   };
 }
 
+/** #215 — Diglings réels par Résonance (`legacy` : éclos avant #215) et chances en pourcentages. */
+function _resonanceStats() {
+  const n = Object.fromEntries(conn().prepare("SELECT COALESCE(resonance, 'legacy') k, COUNT(*) n FROM creatures WHERE scope = 'real' AND synthetic = 0 AND test = 0 GROUP BY 1").all().map(r => [r.k, r.n]));
+  return { levels: resonance.LEVELS, counts: n, pct: resonance.oddsToPct(settings().resonance.odds) };
+}
+
 function adminView() {
   const name = id => db.getUserById(id)?.username ?? `#${id}`;
   const recent = conn().prepare('SELECT id, scope, user_id, kind, egg_uuid, payload, created_at FROM creature_ops ORDER BY id DESC LIMIT 40').all()
@@ -3588,7 +3644,7 @@ function adminView() {
     hours: speciesIncubation(e.speciesId).durationHours, eggs: e.channels.progress.issued,
     hatched: conn().prepare("SELECT COUNT(*) n FROM creature_eggs WHERE scope = 'real' AND edition_id = ? AND status = 'hatched'").get(e.id).n }));
   return { feature: pv.mode, progressStats, privateIds: pv.privateIds, pilotIds: pv.pilotIds, settings: settings(), editions: editions(), species: species(),
-    types: types(), incubatorKinds: _incubatorKinds(), starterStats, bestiaryModes: BESTIARY_MODES,
+    types: types(), incubatorKinds: _incubatorKinds(), starterStats, resonanceStats: _resonanceStats(), bestiaryModes: BESTIARY_MODES,
     ownerTest: ownerTestView(), referralEggs, exploration, holiday: holidayStats(),
     channels: CHANNELS, rarities: RARITIES, audiences: AUDIENCES, dropMaterials: dropMaterials(), stats: stats(), recent, audit, studio, visuals,
     dropPool: dropPool(), dropPoolOpen: _poolOpen().map(e => ({ id: e.id, typeId: e.typeId, issued: e.channels.mining.issued, quota: e.channels.mining.quota })), diets: DIETS,
