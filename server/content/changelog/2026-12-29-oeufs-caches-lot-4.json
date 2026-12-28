@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-29-oeufs-caches-lot-4",
+  "ticket": 225,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🥚",
+  "image": "/assets/news/v1/oeuf-joltelo-256.webp",
+  "link": "creatures",
+  "audience": "registered",
+  "titles": {
+    "fr": "Six œufs épiques à trouver",
+    "en": "Six epic eggs to find",
+    "nl": "Zes epische eieren om te vinden",
+    "es": "Seis huevos épicos por encontrar"
+  },
+  "summaries": {
+    "fr": "Six Diglings épiques se cachent sous les blocs ordinaires cassés à la main, dès 350 m : Nature, Terre, Eau, Glace, Air et Foudre. Ils sont plus difficiles à trouver que les rares, mais un œuf finit toujours par arriver.",
+    "en": "Six epic Diglings are hiding under ordinary blocks broken by hand, from 350 m: Nature, Earth, Water, Ice, Air and Lightning. They are harder to find than the rare ones, but an egg always turns up in the end.",
+    "nl": "Er verstoppen zich zes epische Diglings onder gewone blokken die je met de hand breekt, vanaf 350 m: Natuur, Aarde, Water, IJs, Lucht en Bliksem. Ze zijn moeilijker te vinden dan de zeldzame, maar uiteindelijk duikt er altijd een ei op.",
+    "es": "Seis Diglings épicos se esconden bajo los bloques normales rotos a mano, desde 350 m: Naturaleza, Tierra, Agua, Hielo, Aire y Rayo. Cuestan más de encontrar que los raros, pero al final siempre aparece un huevo."
+  }
+}

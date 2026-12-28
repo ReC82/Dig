@@ -1,0 +1,175 @@
+{
+ "ticket": 225,
+ "authorization": "Demande du propriétaire (#225) + politique #154 (autorisation générale images du 21/12/2026) : API images dans les crédits disponibles, une image par appel, créature puis œuf",
+ "pipeline": "server/iconStudio.js (_generateOne) sur base de travail, contrôles tools/icons/process.js, WebP 256 ; œuf avec la créature validée comme référence",
+ "assets": {
+  "creature": {
+   "target": "creature:tuskino",
+   "sha": "9a0578e34d78faf9",
+   "file": "creature-9a0578e34d78faf9.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small original ice walrus pup creature named Tuskino, resting upright on its two front flippers, premium stylized 3D low-poly game collectible item icon. Chubby walrus-pup-like body with smooth slate-blue skin and a paler belly, two short rounded translucent ice-blue tusks, a fluffy white whisker moustache, a crest of smooth faceted ice crystals running from its head down its back, frosted white pattern on its flippers, big kind dark eyes, no snow on the ground, no water, no fish, nothing around it, fully empty transparent background; cute rounded proportions, an original creature, not resembling any existing franchise character. Palette: slate blue skin, pale belly, translucent ice blue tusks and crystals, frosted white. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small original ice walrus pup creature named Tuskino, resting upright on its two front flippers",
+     "details": "Chubby walrus-pup-like body with smooth slate-blue skin and a paler belly, two short rounded translucent ice-blue tusks, a fluffy white whisker moustache, a crest of smooth faceted ice crystals running from its head down its back, frosted white pattern on its flippers, big kind dark eyes, no snow on the ground, no water, no fish, nothing around it, fully empty transparent background; cute rounded proportions, an original creature, not resembling any existing franchise character.",
+     "palette": "Palette: slate blue skin, pale belly, translucent ice blue tusks and crystals, frosted white.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small original ice walrus pup creature named Tuskino, resting upright on its two front flippers, premium stylized 3D low-poly game collectible item icon. Chubby walrus-pup-like body with smooth slate-blue skin and a paler belly, two short rounded translucent ice-blue tusks, a fluffy white whisker moustache, a crest of smooth faceted ice crystals running from its head down its back, frosted white pattern on its flippers, big kind dark eyes, no snow on the ground, no water, no fish, nothing around it, fully empty transparent background; cute rounded proportions, an original creature, not resembling any existing franchise character. Palette: slate blue skin, pale belly, translucent ice blue tusks and crystals, frosted white. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0825,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 36766,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.1337890625,
+      "right": 0.1201171875,
+      "bottom": 0.1328125,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       132,
+       138,
+       151
+      ],
+      "highlightRatio": 0.482,
+      "contrast": {
+       "bloc pierre (#4b5563)": 2.19,
+       "bloc pierre (#374151)": 2.98,
+       "page (#111827)": 5.14
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.543,
+      "partialRatio": 0.4571
+     }
+    },
+    "masterSha256": "53ef7b86c613ce43d1d45b0ecf153e990d0799a767c8b1f0f29286fe1066a8e5"
+   }
+  },
+  "egg": {
+   "target": "creature:tuskino/oeuf",
+   "sha": "c7eee54fcc1216cc",
+   "file": "oeuf-c7eee54fcc1216cc.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small egg of the same ice walrus pup creature, standing upright, premium stylized 3D low-poly game collectible item icon. Single oval egg with a smooth slate-blue shell covered with frosted white patterns, a crown of smooth faceted translucent ice-blue crystals on its top, no snow on the ground, nothing around it, fully empty transparent background; same materials as the reference creature, but only the egg is visible. Palette: slate blue, frosted white, translucent ice blue. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small egg of the same ice walrus pup creature, standing upright",
+     "details": "Single oval egg with a smooth slate-blue shell covered with frosted white patterns, a crown of smooth faceted translucent ice-blue crystals on its top, no snow on the ground, nothing around it, fully empty transparent background; same materials as the reference creature, but only the egg is visible.",
+     "palette": "Palette: slate blue, frosted white, translucent ice blue.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small egg of the same ice walrus pup creature, standing upright, premium stylized 3D low-poly game collectible item icon. Single oval egg with a smooth slate-blue shell covered with frosted white patterns, a crown of smooth faceted translucent ice-blue crystals on its top, no snow on the ground, nothing around it, fully empty transparent background; same materials as the reference creature, but only the egg is visible. Palette: slate blue, frosted white, translucent ice blue. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "tuskino.png"
+    },
+    "reference": "creature:tuskino@9a0578e34d78faf9",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0745,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 36795,
+    "checks": {
+     "margins": {
+      "left": 0.2509765625,
+      "top": 0.1201171875,
+      "right": 0.25,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       136,
+       152,
+       172
+      ],
+      "highlightRatio": 0.552,
+      "contrast": {
+       "bloc pierre (#4b5563)": 2.56,
+       "bloc pierre (#374151)": 3.49,
+       "page (#111827)": 6.01
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.674,
+      "partialRatio": 0.3264
+     }
+    },
+    "masterSha256": "d5bbf558bbae2ee124f7769fe6488cd3fbe821a19861b97543a902eb459b77e5"
+   }
+  }
+ },
+ "calls": [
+  {
+   "target": "creature:tuskino",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0825,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 32148,
+   "usage": {
+    "input_tokens": 1424,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 400
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3180
+   }
+  },
+  {
+   "target": "creature:tuskino/oeuf",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0745,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 32832,
+   "usage": {
+    "input_tokens": 598,
+    "input_tokens_details": {
+     "image_tokens": 256,
+     "text_tokens": 342
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 2354
+   }
+  }
+ ]
+}

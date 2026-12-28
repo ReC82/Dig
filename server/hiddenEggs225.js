@@ -20,6 +20,7 @@ const DEFAULT_HIDDEN = Object.freeze({ enabled: false, epoch: 0,
 
 const uncommon = o => sp({ rarity: 'peu-commun', hours: 12, ...o });
 const rare = o => sp({ rarity: 'rare', hours: 18, ...o });
+const epic = o => sp({ rarity: 'epique', hours: 24, ...o });
 
 const LOT1 = [
   uncommon({ id: 'kraggo', name: 'Kraggo', typeId: 'roche', icon: '🐐', color: '#8d9099', diet: 'herbivore',
@@ -333,7 +334,117 @@ const LOT3 = [
     variants: [VARIANT_NORMAL, { id: 'nuageuse', weight: 5, names: N('Nuageuse', 'Cloudy', 'Wolkig', 'Nublada') }] }),
 ];
 
-const SPECIES_225 = [...LOT1, ...LOT2, ...LOT3];
+const LOT4 = [
+  epic({ id: 'mossaro', name: 'Mossaro', typeId: 'nature', icon: '🐺', color: '#5f8f45', diet: 'carnivore',
+    descriptions: N('Jeune loup des sous-bois au manteau de mousse. Il se couche sans bouger au milieu des racines, et même les oiseaux s\'y posent sans le voir.',
+      'A young forest wolf with a coat of moss. It lies still among the roots, and even birds land on it without noticing.',
+      'Een jonge boswolf met een vacht van mos. Hij ligt roerloos tussen de wortels, en zelfs vogels landen op hem zonder iets te merken.',
+      'Un joven lobo del bosque con un manto de musgo. Se tumba inmóvil entre las raíces y hasta los pájaros se posan en él sin darse cuenta.'),
+    briefs: {
+      creature: { subject: 'A small original moss wolf cub creature named Mossaro, standing proudly on four sturdy legs',
+        details: `Fluffy wolf-cub-like body with warm bark-brown fur, a thick rich green moss mantle covering its shoulders and back, small curled fern fronds and three tiny white flowers growing in the mantle, two short smooth wooden branch-like horns behind its ears, bushy tail with a mossy tip, bright golden-green eyes, mouth closed, no falling leaves, no weapons, no blood, nothing around it, fully empty transparent background; ${ORIGINAL}`,
+        palette: 'Palette: bark brown fur, rich moss green, fern green, tiny white flowers, golden green eyes.' },
+      egg: { subject: 'A small egg of the same moss wolf cub creature, standing upright',
+        details: `Single oval egg with a smooth bark-brown wooden shell, its upper half covered by a thick rich green moss cap with two small curled fern fronds and three tiny white flowers, no falling leaves, nothing around it, fully empty transparent background; ${EGG_ONLY}`,
+        palette: 'Palette: bark brown, rich moss green, fern green, white.' },
+    },
+    stats: { hp: 110, atk: 18, def: 13, shield: 12, speed: 15 },
+    skills: { active: [{ id: 'bond_sous_bois', names: N('Bond du sous-bois', 'Undergrowth leap', 'Struikgewassprong', 'Salto del sotobosque'), cost: 15, cooldownS: 20 }],
+      passive: [{ id: 'manteau_mousse', names: N('Manteau de mousse', 'Moss mantle', 'Mosmantel', 'Manto de musgo') }] },
+    variants: [VARIANT_NORMAL, { id: 'argent_lichen', weight: 5, names: N('Lichen argenté', 'Silver lichen', 'Zilveren korstmos', 'Liquen plateado') }] }),
+
+  epic({ id: 'tidalo', name: 'Tidalo', typeId: 'eau', icon: '🐢', color: '#2f9fb0', diet: 'omnivore',
+    descriptions: N('Jeune tortue marine qui porte un petit récif sur le dos. Quand elle ferme les yeux, on entend la mer dans sa carapace.',
+      'A young sea turtle carrying a little reef on its back. When it closes its eyes, you can hear the sea inside its shell.',
+      'Een jonge zeeschildpad met een klein rif op haar rug. Als ze haar ogen sluit, hoor je de zee in haar schild.',
+      'Una joven tortuga marina que lleva un pequeño arrecife en el lomo. Cuando cierra los ojos, se oye el mar dentro de su caparazón.'),
+    briefs: {
+      creature: { subject: 'A small original reef sea turtle creature named Tidalo, standing on four sturdy flippers',
+        details: `Rounded sea-turtle-like body with smooth teal skin and pale cream speckles, a domed deep-blue shell with glossy wave-shaped plates edged in pearly cream, a compact miniature reef of rounded coral-pink and golden coral branches growing on top of the shell, gentle large dark eyes, calm smile, no water, no bubbles, no fish, nothing around it, fully empty transparent background; ${ORIGINAL}`,
+        palette: 'Palette: teal skin, deep blue shell, pearly cream edges, coral pink and golden coral.' },
+      egg: { subject: 'A small egg of the same reef sea turtle creature, standing upright',
+        details: `Single oval egg with a glossy deep-blue shell covered with wave-shaped plates edged in pearly cream, a small crown of rounded coral-pink and golden coral branches on its top, no water, no bubbles, nothing around it, fully empty transparent background; ${EGG_ONLY}`,
+        palette: 'Palette: deep blue, teal, pearly cream, coral pink, gold.' },
+    },
+    stats: { hp: 122, atk: 12, def: 16, shield: 13, speed: 7 },
+    skills: { active: [{ id: 'vague_recif', names: N('Vague du récif', 'Reef wave', 'Rifgolf', 'Ola del arrecife'), cost: 15, cooldownS: 20 }],
+      passive: [{ id: 'carapace_corail', names: N('Carapace de corail', 'Coral shell', 'Koraalschild', 'Caparazón de coral') }] },
+    variants: [VARIANT_NORMAL, { id: 'lagon', weight: 5, names: N('Lagon', 'Lagoon', 'Lagune', 'Laguna') }] }),
+
+  epic({ id: 'loambo', name: 'Loambo', typeId: 'terre', icon: '🦝', color: '#b5653a', diet: 'omnivore',
+    descriptions: N('Coati à la longue queue annelée de terre cuite. Il fouille le sol du bout du nez et range ses trouvailles dans de petits pots qu\'il façonne lui-même.',
+      'A coati with a long tail ringed in terracotta. It noses through the soil and keeps its finds in little pots it shapes itself.',
+      'Een neusbeer met een lange staart vol ringen van terracotta. Hij snuffelt in de grond en bewaart zijn vondsten in potjes die hij zelf kleit.',
+      'Un coatí de larga cola con anillos de terracota. Hurga en el suelo con el hocico y guarda sus hallazgos en vasijas que él mismo moldea.'),
+    briefs: {
+      creature: { subject: 'A small original terracotta coati creature named Loambo, standing on four sturdy legs with its long tail raised',
+        details: `Rounded coati-like body with soft reddish-brown fur, a long flexible cream snout with a dark nose, small round ears, smooth terracotta clay plates with engraved golden spiral patterns on its shoulders and back, a tall upright tail made of alternating terracotta and dark brown rings, dark clay-coloured paws, clever warm brown eyes, no pots, no dust, nothing around it, fully empty transparent background; ${ORIGINAL}`,
+        palette: 'Palette: reddish brown fur, terracotta clay, golden engraved lines, dark brown rings, cream snout.' },
+      egg: { subject: 'A small egg of the same terracotta coati creature, standing upright',
+        details: `Single oval egg with a smooth terracotta clay shell engraved with golden spiral patterns, two dark brown horizontal rings around it, no dust, nothing around it, fully empty transparent background; ${EGG_ONLY}`,
+        palette: 'Palette: terracotta, dark brown, gold, cream.' },
+    },
+    stats: { hp: 118, atk: 14, def: 16, shield: 10, speed: 11 },
+    skills: { active: [{ id: 'pluie_argile', names: N('Pluie d\'argile', 'Clay shower', 'Kleiregen', 'Lluvia de arcilla'), cost: 15, cooldownS: 20 }],
+      passive: [{ id: 'plaques_terracotta', names: N('Plaques de terre cuite', 'Terracotta plates', 'Terracottaplaten', 'Placas de terracota') }] },
+    variants: [VARIANT_NORMAL, { id: 'emaillee', weight: 5, names: N('Émaillée', 'Glazed', 'Geglazuurd', 'Esmaltada') }] }),
+
+  epic({ id: 'tuskino', name: 'Tuskino', typeId: 'glace', icon: '🦭', color: '#8fc4e6', diet: 'carnivore', dietDetail: 'piscivore',
+    descriptions: N('Jeune morse aux défenses de glace claire. Il les plante dans la banquise pour faire la sieste sans glisser jusqu\'à l\'eau.',
+      'A young walrus with tusks of clear ice. It sticks them into the pack ice so it can nap without sliding into the water.',
+      'Een jonge walrus met slagtanden van helder ijs. Hij prikt ze in het pakijs om een dutje te doen zonder in het water te glijden.',
+      'Una joven morsa con colmillos de hielo transparente. Los clava en la banquisa para dormir la siesta sin resbalar hasta el agua.'),
+    briefs: {
+      creature: { subject: 'A small original ice walrus pup creature named Tuskino, resting upright on its two front flippers',
+        details: `Chubby walrus-pup-like body with smooth slate-blue skin and a paler belly, two short rounded translucent ice-blue tusks, a fluffy white whisker moustache, a crest of smooth faceted ice crystals running from its head down its back, frosted white pattern on its flippers, big kind dark eyes, no snow on the ground, no water, no fish, nothing around it, fully empty transparent background; ${ORIGINAL}`,
+        palette: 'Palette: slate blue skin, pale belly, translucent ice blue tusks and crystals, frosted white.' },
+      egg: { subject: 'A small egg of the same ice walrus pup creature, standing upright',
+        details: `Single oval egg with a smooth slate-blue shell covered with frosted white patterns, a crown of smooth faceted translucent ice-blue crystals on its top, no snow on the ground, nothing around it, fully empty transparent background; ${EGG_ONLY}`,
+        palette: 'Palette: slate blue, frosted white, translucent ice blue.' },
+    },
+    stats: { hp: 125, atk: 14, def: 14, shield: 11, speed: 7 },
+    skills: { active: [{ id: 'defense_givre', names: N('Défenses de givre', 'Frost tusks', 'Rijptanden', 'Colmillos de escarcha'), cost: 15, cooldownS: 20 }],
+      passive: [{ id: 'graisse_polaire', names: N('Graisse polaire', 'Polar blubber', 'Poolspek', 'Grasa polar') }] },
+    variants: [VARIANT_NORMAL, { id: 'aurore', weight: 5, names: N('Aurore', 'Aurora', 'Poollicht', 'Aurora') }] }),
+
+  epic({ id: 'joltelo', name: 'Joltelo', typeId: 'foudre', icon: '🦌', color: '#d9b23c', diet: 'herbivore',
+    descriptions: N('Jeune cerf aux bois en forme d\'éclair. Les soirs d\'orage, il grimpe sur la plus haute butte et ses bois brillent jusqu\'au matin.',
+      'A young stag with lightning-shaped antlers. On stormy evenings it climbs the highest hill, and its antlers glow until morning.',
+      'Een jong hert met een gewei in de vorm van bliksem. Op onweersavonden klimt het op de hoogste heuvel en gloeit zijn gewei tot de ochtend.',
+      'Un joven ciervo con astas en forma de rayo. En las noches de tormenta sube a la colina más alta y sus astas brillan hasta la mañana.'),
+    briefs: {
+      creature: { subject: 'A small original storm stag fawn creature named Joltelo, standing alert on four slender legs',
+        details: `Young deer-like body with short deep storm-indigo fur, zigzag golden-yellow antlers shaped like two small lightning bolts made of polished amber, a fluffy pale silver-grey ruff on its chest like a storm cloud, small golden zigzag marks along its flanks, golden hooves, short fluffy silver tail, bright amber eyes, no floating sparks, no lightning in the air, nothing around it, fully empty transparent background; ${ORIGINAL}`,
+        palette: 'Palette: deep storm indigo fur, golden amber antlers, silver grey ruff, golden hooves.' },
+      egg: { subject: 'A small egg of the same storm stag fawn creature, standing upright',
+        details: `Single oval egg with a smooth deep storm-indigo shell crossed by bold golden zigzag bands, a soft fluffy silver-grey ruff around its base, no floating sparks, nothing around it, fully empty transparent background; ${EGG_ONLY}`,
+        palette: 'Palette: deep indigo, golden amber, silver grey.' },
+    },
+    stats: { hp: 104, atk: 16, def: 11, shield: 12, speed: 24 },
+    skills: { active: [{ id: 'ruade_orage', names: N('Ruade d\'orage', 'Storm kick', 'Onweerstrap', 'Coz de tormenta'), cost: 15, cooldownS: 20 }],
+      passive: [{ id: 'bois_paratonnerre', names: N('Bois paratonnerre', 'Lightning-rod antlers', 'Bliksemafleidergewei', 'Astas pararrayos') }] },
+    variants: [VARIANT_NORMAL, { id: 'ambree', weight: 5, names: N('Ambrée', 'Amber', 'Amberkleurig', 'Ambarina') }] }),
+
+  epic({ id: 'nimbato', name: 'Nimbato', typeId: 'air', icon: '☁️', color: '#a8c3dd', diet: 'carnivore', dietDetail: 'piscivore',
+    descriptions: N('Jeune pélican qui garde un petit nuage dans son bec. Quand il éternue, il pleut quelques gouttes juste au-dessus de lui.',
+      'A young pelican that keeps a little cloud in its beak. When it sneezes, a few drops of rain fall right above it.',
+      'Een jonge pelikaan die een wolkje in zijn snavel bewaart. Als hij niest, vallen er vlak boven hem een paar druppels regen.',
+      'Un joven pelícano que guarda una nubecita en el pico. Cuando estornuda, caen unas gotas de lluvia justo encima de él.'),
+    briefs: {
+      creature: { subject: 'A small original cloud pelican chick creature named Nimbato, standing upright on two short sturdy legs',
+        details: `Round plump young pelican-like body with fluffy cloud-shaped white and pale blue-grey feathers, a large soft golden-peach beak with a rounded pouch, mouth closed, folded wings with feather tips shading into deep sky blue, a puffy crest like a small white cumulus on its head, a thin silver band pattern around its neck, orange webbed feet, cheerful dark eyes, no floating clouds, no rain, no wind lines, nothing around it, fully empty transparent background; ${ORIGINAL}`,
+        palette: 'Palette: cloud white, pale blue grey, deep sky blue tips, golden peach beak, orange feet.' },
+      egg: { subject: 'A small egg of the same cloud pelican chick creature, standing upright',
+        details: `Single oval egg with a smooth pale blue-grey shell shading into deep sky blue at its base, raised puffy white cumulus-shaped patterns on its upper half, a thin golden-peach band around its middle, no floating clouds, no rain, nothing around it, fully empty transparent background; ${EGG_ONLY}`,
+        palette: 'Palette: cloud white, pale blue grey, deep sky blue, golden peach.' },
+    },
+    stats: { hp: 110, atk: 14, def: 12, shield: 14, speed: 17 },
+    skills: { active: [{ id: 'averse_surprise', names: N('Averse surprise', 'Surprise shower', 'Verrassingsbui', 'Chaparrón sorpresa'), cost: 15, cooldownS: 20 }],
+      passive: [{ id: 'bec_nuage', names: N('Bec à nuage', 'Cloud beak', 'Wolkensnavel', 'Pico de nube') }] },
+    variants: [VARIANT_NORMAL, { id: 'crepuscule', weight: 5, names: N('Crépuscule', 'Twilight', 'Schemering', 'Crepúsculo') }] }),
+];
+
+const SPECIES_225 = [...LOT1, ...LOT2, ...LOT3, ...LOT4];
 
 const OPEN_CAP = 1_000_000;
 const RANK = { 'peu-commun': 2, rare: 3, epique: 4 };
@@ -347,6 +458,7 @@ const DEPTHS = {
   1: [['thornik', 100], ['kraggo', 100], ['marsho', 150], ['delvo', 150], ['sootik', 200], ['hushlo', 200], ['opalisse', 250]],
   2: [['flurro', 150], ['zinglo', 200], ['beryllo', 250], ['ruggo', 250], ['maplo', 300], ['plungo', 300]],
   3: [['dustik', 250], ['kindlo', 300], ['swirlo', 300], ['berglo', 350], ['boltaro', 400]],
+  4: [['mossaro', 350], ['loambo', 400], ['tidalo', 400], ['tuskino', 450], ['nimbato', 500], ['joltelo', 600]],
 };
 const lotEditions = lot => DEPTHS[lot].map(([id, depth]) => edition(id, depth, HIDDEN_NAMES));
 const EDITIONS_225 = Object.keys(DEPTHS).flatMap(lotEditions);
