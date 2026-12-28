@@ -9,6 +9,102 @@
   phase 1 implémentée et déployée, branche `feature/147-coffres-consommables` — section plus bas.
 - **Session du 28/12/2026 (DIGORCH)** : GO « multiplicateur hebdomadaire », livré et déployé, branche `feature/147-tresors` — section ci-dessous.
 
+## 28/12/2026 — Phase 2 livrée : bombes et runes rares dans les coffres trouvés en minant
+
+### État réel
+
+**EN LIGNE — BÊTA RÉELLE (tous)** — déployé en production (SHA `2b4f285`, 28/12 16:38), intégré dans `develop` au même SHA, branche `feature/147-tresors`. Classement : **Après lancement**.
+
+Déjà livré : bombes et runes dans les coffres de la boutique (20/12), amélioration Trésors (validée le 28/12) → Cette session : bombes et runes dans les coffres trouvés en minant. Trésors, prix et coffres de la boutique ne sont pas modifiés.
+
+### Ce que le joueur voit
+
+- Un coffre trouvé en minant contient rarement une bombe ou une rune. Elle va directement dans son stock.
+- **Boutique → 📦 Coffres → « Coffres trouvés en minant »** : les trois coffres de la mine, et leurs chances exactes en un toucher. Les pièces y sont montrées avec le multiplicateur Trésors du joueur.
+- Réseau coupé : la fenêtre annonce « Bombe ou rune rare ! Elle arrive dans ton stock… ». L'objet est versé au retour, une seule fois.
+
+### Tables publiées (version 4)
+
+| Coffre | Lignes ajoutées | Chance totale | Pièces moyennes avant → après |
+|---|---|---|---|
+| Vieille caisse | pétard 0,5 % | 0,5 % | 191 → 191 |
+| Coffre en bois | pétard 1 %, bombe de roche 0,3 %, rune commune 0,2 % | 1,5 % | 290 → 284 |
+| Coffre en fer | bombe de roche 1 %, charge à minerai 0,3 %, rune peu commune 0,2 %, charge à gemmes 0,05 % | 1,55 % | 458 → 444 |
+
+- Ce sont les probabilités du § 7.1 validées le 19/12, sans changement. Les prix #134 ont **baissé** depuis (pétard 3 500, bombe de roche 18 000, charge à minerai 120 000, charge à gemmes 500 000) : aucun ajustement n'était nécessaire.
+- La chance est prise sur la première ligne de pièces. Fragments, boosts et seconde ligne de pièces sont identiques **tirage par tirage** (test sur 60 000 tirages).
+- **Rythme attendu** : environ 1 bombe ou rune pour une descente de 1 000 m, 0,2 pour 200 m.
+- **Poids économique**, au prix de la boutique : 1,4 % des pièces des blocs à 200 m, 0,25 % à 600 m. À 50 m, la part monte à 15,6 %, car les blocs y rapportent très peu ; cela ne représente que 0,04 objet par descente. Ces objets ne se revendent pas.
+- Outil : `node tools/balance/mine-loot-147-sim.js`.
+
+### Règles
+
+- **Plafond commun** : 10 bombes ou runes de coffre par saison, boutique et mine ensemble (inchangé).
+- **Rune** : un matériau déjà découvert, au hasard. Jamais épique ni légendaire.
+- **Versement impossible** (plafond, objet suspendu, fonction fermée, rien de découvert) : le coffre rend sa première ligne de pièces, du montant qu'il aurait donné avant ce ticket.
+- **Trésors** ne multiplie que les pièces : ni bombe ni rune, mais bien les pièces rendues à la place.
+- **Toutes les ouvertures** sont concernées : à la main, Auto-Dig, clé, Rage. Elles passent par le même code.
+- **Sans compte** : pas de stock, donc les pièces.
+
+### Sécurité
+
+- La page n'envoie que le numéro du bloc, sa profondeur et la rareté vue. Le serveur rejoue le tirage et choisit l'objet (`server/mineLoot.js`, `POST /api/me/chest/claim`).
+- Une seule attribution par bloc : index unique, dans la même transaction que le stock. Jamais cumulé avec un bonus Trésors.
+- Refusés par test : bloc à venir, bloc ordinaire, coffre de pièces, profondeur non validée, autre saison, second appareil, rejeu.
+- **Limite connue** : comme pour Trésors, la suite des blocs vient de la sauvegarde du joueur. Une sauvegarde trafiquée pourrait donc viser des coffres à bombe, mais reste bornée par le plafond de 10 par saison et la profondeur validée.
+
+### Choix techniques faits seul
+
+- Nouvelles lignes placées juste après la ligne de pièces : une page restée ouverte pendant la mise en ligne garde le même tirage pour tout le reste.
+- Chances affichées dans le rayon Coffres plutôt que dans un nouvel écran.
+- Table ajoutée : `mine_chest_claims` (ajout seul). Aucune donnée existante modifiée.
+
+### Tests effectués
+
+- **Tests locaux** : profil CRITIQUE, 325/325 fichiers, **2547/2547** verts en 17 min 05 s (arbre `6ddb6dc4c568`, commit `02a00af`). Preuve réutilisée pour develop et la release, contenu identique.
+- **GitHub Actions** : verts sur [la branche](https://github.com/ReC82/Dig/actions/runs/52324777457), [develop](https://github.com/ReC82/Dig/actions/runs/52327919640) et [main](https://github.com/ReC82/Dig/actions/runs/52327921550).
+- **Version servie** : `1.0.0+2b4f285` sur les deux domaines.
+- `test/mine-loot-147.test.js` : 9 tests — tables, tirage identique page/serveur, versement unique, repli, plafond, falsifications, ancienne sauvegarde, routes et second appareil.
+- Navigateur, serveur de test (`test/e2e/mine-loot-147.e2e.js`) : 79 contrôles à 320, 390 et 1280 px, et en EN, NL, ES, IT à 320 px. Pas d'essai sur un vrai téléphone. L'ouverture par clé est couverte par le code commun et un test de structure, pas par un parcours navigateur.
+- **Échec rencontré et corrigé** : un premier run ([52322707029](https://github.com/ReC82/Dig/actions/runs/52322707029)) était rouge sur un test des expéditions de Niviko (#205), sans rapport avec les coffres. Il échouait aussi sur `develop` l'après-midi, car son horloge simulée franchissait minuit. Le test part maintenant d'une heure fixe ; ses vérifications sont inchangées et il passe à quatre heures de départ.
+
+### Impact sur les données et déploiement
+
+- Copie de la base : version 4 publiée, joueurs, sauvegardes, classements, saisons, ligues, compteurs de clics et stocks identiques avant et après.
+- Production : mêmes empreintes que la sauvegarde `dig-20261228-163815-pre-deploy-2b4f285.sqlite` ; contrôle d'intégrité ok ; aucun message d'erreur.
+- Drapeaux : aucun changement. SHA précédent : `88b31f9`.
+
+### Procédure de test en jeu (1 min)
+
+1. Recharge la page, puis **Boutique → 📦 Coffres**, tout en bas : « Coffres trouvés en minant ».
+2. Touche **Coffre en fer** : tu dois voir 7 lignes, dont « Bombe de roche 1 % » et « Charge à gemmes 0,05 % ». Avec Trésors ×100, la ligne de pièces indique aussi « avec Trésors ×100 : 60 000 – 120 000 ».
+3. Rien d'autre à provoquer : la première bombe ou rune trouvée en minant s'affichera dans la fenêtre du coffre et dans le Journal.
+
+### Recette UX
+
+- **Tenus** : U1, U2 (rien de coupé à 320 px en cinq langues), U13 (images existantes des trois coffres), U14 (courte apparition du contenu, coupée si le joueur réduit les animations), U15, U16.
+- **Non tenu en partie** : les bombes et runes gardent leurs pictogrammes actuels (💣, 🔮) dans la fenêtre ; leurs illustrations relèvent de #167.
+- **Constaté hors ticket** : les noms des bombes ne sont pas traduits en italien.
+
+### Changelog joueur, onglet Bientôt, API IA
+
+- Ajouté : `2026-12-28-bombes-runes-coffres-mine` (nouveauté, `replacesSoon: coffres-mine-objets`).
+- Aucun appel IA.
+
+### Décisions demandées et suite
+
+- **Aucune décision nécessaire** pour cette phase. Il ne reste rien à développer dans #147.
+- Question ouverte du 20/12, non bloquante : la conversion des pièces en fragments par les coffres de la boutique.
+- **Retour arrière** : panel 🎁 Récompenses → republier la version 3. À faire **avant** tout retour arrière du code : l'ancien jeu ne lit pas les nouvelles lignes et reviendrait aux tables d'origine, plus riches en fragments.
+
+### Bilan du nettoyage
+
+**Nettoyage fin de ticket #147** : 1 élément(s) supprimé(s) (3.7 Mo) · libre 21.12 Go → 21.13 Go · conservés 1 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-147-rqRsCW (3.7 Mo)
+- conservé : /home/ubuntu/dig-worktrees/ticket-147 — worktree du ticket conservé (ajouter --remove-worktree une fois tout intégré)
+
+Copie de la base supprimée, serveurs de test arrêtés, worktree de release retiré.
+
 ## 28/12/2026 — « Trésors » livré : multiplicateur hebdomadaire des pièces des coffres trouvés en minant
 
 ### État réel
@@ -25,7 +121,7 @@ GO du propriétaire du 28/12/2026 (commentaire 8148842219). Il remplace l'option
 | Retour à ×1 à la nouvelle saison | ✅ vérifié par test (saison simulée) et en navigateur |
 | Barème réglable dans le panel existant | ✅ ⬆ Améliorations → Trésors |
 | Phase 1 (bombes et runes des coffres de la boutique) | inchangée |
-| Phase 2 (bombes et runes dans les coffres de la mine) | ⏳ **reste à faire**, autorisée, livrable séparé |
+| Phase 2 (bombes et runes dans les coffres de la mine) | ✅ livrée le même jour, section ci-dessus |
 
 ### Grille retenue
 
