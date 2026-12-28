@@ -1,7 +1,70 @@
 # Ticket #182 — Atelier d'artisanat et clés des coffres de la mine
 
 - Ticket : #182 « [P2][Village] Atelier d'artisanat — fabriquer des clés spécifiques aux coffres de la mine » — https://github.com/ReC82/Dig/issues/182
-- Session DIGORCH du 26/12/2026.
+- Session DIGORCH du 26/12/2026. Reprise le 28/12/2026.
+
+## Compteur de fabrication à la réouverture — 28/12/2026
+
+### 1. État réel
+
+**EN LIGNE — BÊTA RÉELLE (tous)**, `7844f1e`, déployé le 28/12/2026 à 14:44 (Bruxelles). Déjà livré : atelier et clés, validés par le propriétaire (clé 1 → 0,
+caisse ouverte, 142 pièces) → cette session : le compteur qui repartait à 5 min, et « Vieille caisse ouverte ! ». Classement : **Après lancement**.
+
+### 2. Cause et correction
+
+**Seul l'affichage était faux.** Quand on rouvre un bâtiment depuis la carte, le jeu ne redemande pas le village au serveur. L'écart entre l'horloge de l'appareil
+et celle du serveur était pourtant recalculé à chaque affichage, avec l'heure de l'ancien chargement : le temps déjà passé était annulé.
+
+| Retour à l'Atelier (essai Chromium, clé de 5 min) | Temps réel restant (serveur) | Affiché avant | Affiché après |
+|---|---|---|---|
+| Au lancement | 299,9 s | 300 s | 300 s |
+| 1er retour | 296 s | 300 s | 297 s |
+| 2e retour | 293 s | 300 s | 293 s |
+| 3e retour | 289 s | 300 s | 290 s |
+
+- `public/js/village.js` : l'écart d'horloge est mesuré une fois, à la réception des données. Le temps restant vient toujours de l'échéance du serveur. Une
+  réponse réseau lente ne fait plus remonter le compteur.
+- Tous les comptes à rebours affichés dans les bâtiments du village utilisaient la même fonction : clés, planches, fonte, maroquinerie, camp d'entraînement, travaux
+  et améliorations sont corrigés ensemble.
+- `public/js/main.js` : « Vieille caisse ouverte ! » en français. Autres coffres et autres langues inchangés.
+- Durées, coûts, stocks et travaux en cours : inchangés. Aucun fichier du serveur de jeu ni table modifié.
+
+En production, la clé du propriétaire avait bien une échéance de 5 min exactement ; il l'a récupérée 59 s après la fin.
+
+### 3. Test à faire (1 min)
+
+Recharger le jeu → Village → Atelier d'artisanat → lancer des planches ou une clé → « ← Village » → attendre 10 s → rouvrir l'Atelier.
+**Attendu** : le temps a baissé d'environ 10 s. Inutile d'attendre la fin ni de rouvrir une caisse.
+
+### 4. Vérifications
+
+- **Tests locaux** : profil STANDARD, 165/323 fichiers, 1456/1456 verts en 5 min 44 s (arbre `ea8c472ff32a`). Preuve réutilisée pour develop et la release,
+  au contenu identique.
+- **Nouveau test** `test/countdown-reopen-182.test.js` (7) : réouvertures, horloge décalée de ± 3 h, réponse lente, jamais « prêt » avant le serveur.
+- **Parcours Chromium** `test/e2e/countdown-reopen-182.e2e.js`, 24/24 : défaut reproduit avec l'ancien fichier, puis corrigé, pour la clé **et** les planches ;
+  trois allers-retours, F5, second appareil, retour après la fin (« prêt » tout de suite), double clic (un débit), deux appareils (une récupération).
+- **GitHub Actions** : branche `23119d8` success (https://github.com/ReC82/Dig/actions/runs/52306316417) ; develop `7844f1e` success
+  (https://github.com/ReC82/Dig/actions/runs/52307317339).
+- **Non fait** : essai sur téléphone réel ; attente réelle de 5 min (fin simulée en avançant l'heure dans la base de test). L'essai accéléré #219 n'existe pas encore.
+
+### 5. Déploiement et données des joueurs
+
+- `148a968` → `7844f1e` par `scripts/deploy.sh`. Copie de la base de production : démarrage sain, empreintes identiques. Sauvegarde vérifiée :
+  `dig-20261228-144445-pre-deploy-7844f1e.sqlite`.
+- Version servie `1.0.0+7844f1e` sur les deux domaines (200), `quick_check` ok ; comptes, sauvegardes, saisons, classements, clés, fabrications, inventaires et
+  bâtiments identiques à la sauvegarde.
+- **Retour arrière** : `git -C /home/ubuntu/Dig reset --keep 148a968` puis `sudo systemctl restart dig`. Aucun effet sur les données.
+- **Drapeaux** : aucun changement. **Changelog joueur** : `2026-12-28-atelier-compteur` (correction, mineure). **Bientôt** : sans objet, c'est une correction.
+
+### 6. Choix, décisions, reste à faire
+
+- Choix fait seul : corriger la fonction commune plutôt que le seul Atelier, car le même défaut touchait les autres bâtiments.
+- Aucune décision utilisateur nécessaire. Reste : l'essai ci-dessus.
+
+### 7. API IA et Recette UX
+
+Aucun appel IA. Captures 320 / 390 / PC sans débordement ; aucun élément ajouté à l'écran (U13 et U14 sans objet). Non parfait, déjà connu : le titre
+« Atelier d'artisanat » reste tronqué à 320 et 390 px.
 
 ## Ouverture publique du 26/12/2026 — clés par niveau d'atelier, fonte et clés pour tous (#181 + #182)
 
