@@ -47,14 +47,21 @@ jobs:
         env:
           SIMULATED: ${{ matrix.date }}
         run: |
-          files=$(node scripts/test-plan.js --shard ${{ matrix.shard }}/4)
+          all=$(node scripts/test-plan.js --shard ${{ matrix.shard }}/4)
+          # Seul fichier non rejoué ici : le nettoyage du disque compare l'heure aux dates posées par le noyau, impossibles à
+          # décaler ; il ne contient aucune date du calendrier et reste dans la CI ordinaire.
+          # smtp-config (terminal interactif) bloque sous préchargement global : lancé à part, par LD_PRELOAD.
+          files=$(echo "$all" | grep -v 'test-storage-hygiene-138\|smtp-config')
           lib=$(dpkg -L libfaketime | grep '/libfaketime\.so\.1$')
           # Décalage relatif : tests et serveurs enfants partagent la même horloge, qui avance normalement.
           offset=$(( $(date -ud "$SIMULATED" +%s) - $(date +%s) ))
           # Préchargement au niveau du runner jetable (et non LD_PRELOAD) : plusieurs tests lancent leur serveur avec
           # un environnement réduit, qui garderait l'heure réelle. Les processus du runner déjà lancés ne changent pas.
           printf '%+ds\n' "$offset" | sudo tee /etc/faketimerc
-          export FAKETIME_DONT_FAKE_MONOTONIC=1 FAKE_UTIME=1
+          export FAKETIME_DONT_FAKE_MONOTONIC=1
+          if echo "$all" | grep -q smtp-config; then
+            LD_PRELOAD="$lib" FAKETIME="$(cat /etc/faketimerc)" node scripts/run-tests.js test/smtp-config.test.js
+          fi
           restore() { sudo rm -f /etc/ld.so.preload; }
           trap restore EXIT
           echo "$lib" | sudo tee /etc/ld.so.preload
