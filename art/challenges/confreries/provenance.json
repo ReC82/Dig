@@ -1,0 +1,130 @@
+{
+ "ticket": 248,
+ "authorization": "ticket #248 du propriétaire (29/12/2026) + politique #154",
+ "calls": [
+  {
+   "at": "2026-12-29T18:56:17.372Z",
+   "source": "confreries-248",
+   "target": "filon:confrerie",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "confrerie-20261229T185617.webp",
+   "cost_usd": 0.071,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 37745,
+   "usage": {
+    "input_tokens": 151,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 151
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1907
+   },
+   "prompt": "For a cozy mobile mining game, stylized softly faceted low-poly illustration, chunky simple shapes that stay readable at 44 pixels, crisp facets, soft warm light from the upper left, centred. No creature, no person, no hand, no text, no letters, no numbers, no symbols, no frame. An original design, not resembling any existing game. True transparent alpha background, no floor, no cast shadow. ONE single big sturdy miner's lantern of riveted bronze with a brilliant amber crystal glowing inside, seen from the front, with three short crossed pickaxes of different coloured handles (red, teal, yellow) fanned behind it. Big simple shapes, filling about 90 percent of the square."
+  },
+  {
+   "at": "2026-12-29T18:56:55.226Z",
+   "source": "confreries-248",
+   "target": "filon:chantier-1",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "chantier-1-20261229T185655.webp",
+   "cost_usd": 0.0711,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 38122,
+   "usage": {
+    "input_tokens": 169,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 169
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1925
+   },
+   "prompt": "For a cozy mobile mining game, stylized softly faceted low-poly illustration, chunky simple shapes that stay readable at 44 pixels, crisp facets, soft warm light from the upper left, centred. No creature, no person, no hand, no text, no letters, no numbers, no symbols, no frame. An original design, not resembling any existing game. True transparent alpha background, no cast shadow outside the base. A small round island of dark slate rock seen from the front at a slight high angle, filling about 92 percent of the square. On it, only a first step of a building site: two short wooden posts each carrying a small lit amber lantern, a neat little pile of cut stones and a few wooden planks lying in the middle. The rest of the rock is empty."
+  },
+  {
+   "at": "2026-12-29T18:57:33.461Z",
+   "source": "confreries-248",
+   "target": "filon:chantier-2",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "chantier-2-20261229T185733.webp",
+   "cost_usd": 0.0711,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 47073,
+   "usage": {
+    "input_tokens": 175,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 175
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1931
+   },
+   "prompt": "For a cozy mobile mining game, stylized softly faceted low-poly illustration, chunky simple shapes that stay readable at 44 pixels, crisp facets, soft warm light from the upper left, centred. No creature, no person, no hand, no text, no letters, no numbers, no symbols, no frame. An original design, not resembling any existing game. True transparent alpha background, no cast shadow outside the base. A small round island of dark slate rock seen from the front at a slight high angle, filling about 92 percent of the square. On it, a cozy small miners' camp around a half-finished stone pedestal: one teal canvas tent on the left, a small campfire, a wooden scaffold around a waist-high round stone pedestal in the centre, two posts with small lit amber lanterns, a crate."
+  },
+  {
+   "at": "2026-12-29T18:58:20.686Z",
+   "source": "confreries-248",
+   "target": "filon:chantier-3",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "chantier-3-20261229T185820.webp",
+   "cost_usd": 0.0712,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 39183,
+   "usage": {
+    "input_tokens": 184,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 184
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1940
+   },
+   "prompt": "For a cozy mobile mining game, stylized softly faceted low-poly illustration, chunky simple shapes that stay readable at 44 pixels, crisp facets, soft warm light from the upper left, centred. No creature, no person, no hand, no text, no letters, no numbers, no symbols, no frame. An original design, not resembling any existing game. True transparent alpha background, no cast shadow outside the base. A small round island of dark slate rock seen from the front at a slight high angle, filling about 92 percent of the square. On it, the finished monument: a tall giant bronze and stone lantern on a round carved stone pedestal in the centre, with a huge brilliant amber crystal shining warmly inside, a teal canvas tent on the left, two posts with small lit amber lanterns joined to it by a string of little triangular red and yellow pennants."
+  }
+ ]
+}

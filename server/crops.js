@@ -344,6 +344,7 @@ function harvest(userId, body = {}, opts = {}) {
       if (n) move(scope, userId, r.seed, n, 'crop_seed_back', `crop:${r.id}`);
       seed = { seed: r.seed, seedQty: n };
     }
+    if (scope === 'real') require('./brotherhoods').credit(userId, 'harvest', now);   // #248 : chantier de confrérie
     const out = { cropId: r.id, item: r.harvest, qty: r.yield_qty, ...seed };
     return { payload: { ...out, plant: r.plant, ..._t(scope) }, result: out };
   });

@@ -117,6 +117,10 @@ const FEATURES = [
   { key: 'friends', since: '2026-12-29', minBlocks: 100, label: 'Village › Amis',
     gate: uid => { try { return require('./friends').isPublic() && _villageReal(uid); } catch (_) { return false; } },
     evidence: 'SELECT 1 FROM friend_requests WHERE user_id = ? LIMIT 1' },
+  // #248 (29/12) : confréries et chantier hebdomadaire, dans le Profil
+  { key: 'brotherhoods', since: '2026-12-29', minBlocks: 60, label: 'Profil › Ma confrérie',
+    gate: () => { try { return require('./brotherhoods').isPublic(); } catch (_) { return false; } },
+    evidence: 'SELECT 1 FROM brotherhood_plays WHERE user_id = ? UNION SELECT 1 FROM brotherhood_members WHERE user_id = ? LIMIT 1' },
   // #159 (29/12) : page Épreuves, dès l'inscription
   { key: 'challenges', since: '2026-12-29', minBlocks: 15, label: 'Mine › Épreuves',
     gate: uid => { try { return require('./filons').isPublic() && require('./filons').open(uid); } catch (_) { return false; } },

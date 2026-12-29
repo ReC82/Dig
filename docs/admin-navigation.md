@@ -93,6 +93,7 @@ Regroupement par **domaines** (#162, recette du 24/12) : une seule catégorie ou
     - Journaux (`#creatures/logs`)
   - 🎅 Monuments (`#monuments`) — #132 : monuments communautaires seuls (#162) ; « ＋ Ajouter » / « ✎ Modifier » ouvrent la fiche dédiée (dates, recette, stades illustrés, état, visibilité public = GO, récompense affichée sans bonus) ; image IA unique facultative (une par clic, sans plafond obligatoire depuis #154 du 24/12 ; plafond ⚙ Config → Budget IA appliqué seulement s'il est activé) puis validation ; progression TEST et RÉELLE séparées ; suppression seulement sans don réel ; journal replié ; #210 : 🧮 simulateur de taille (calcul seul), chantier à participations (parts, budget, recettes par rang), « 🚧 Valider et ouvrir le chantier » (GO, règles figées), interrupteur des bonus de récolte
   - 🤝 Amis et coups de main (`#friends`) — état, limites, gain, types de chantiers aidables (#247), 50 dernières aides, signal « même adresse », journal ; ouverture dans 🧪 Accès aux fonctions
+  - 🏮 Confréries (`#brotherhoods`) — état, barème borné du chantier hebdomadaire (#248), simulation d'une semaine, groupes (renommer, dissoudre), lots remis, signal « même adresse », journal ; ouverture dans 🧪 Accès aux fonctions
 - **💰 Économie & boutique**
   - 💰 Économie (`#economy`)
     - Gains (prix des coffres en lecture) (`#economy/gains`)

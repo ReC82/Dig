@@ -683,6 +683,7 @@ function claim(userId, body = {}) {
     if (nowMs < e.ends_ms) throw new ExploreError(409, 'Ta créature n\'est pas encore rentrée.', 'not_back', { backInMs: e.ends_ms - nowMs });
     const r = conn().prepare("UPDATE creature_explorations SET status = 'claimed', claimed_ms = ? WHERE id = ? AND status = 'away'").run(nowMs, e.id);
     if (r.changes !== 1) throw new ExploreError(409, 'Aucun butin à récupérer.', 'nothing_to_claim');
+    if (!e.test) require('./brotherhoods').credit(userId, 'trip', nowMs);   // #248 : chantier de confrérie
     if (e.kind === 'adventure') {   // #188 : le lieu réservé au départ devient connu, une seule fois ; aucun butin ni XP
       const place = require('./adventures').discover(userId, e, nowMs);
       return { payload: { exploration: e.uuid, adventure: true, place: e.zone_id }, result: { exploration: e.uuid, adventure: true, place, loot: {}, credited: false } };

@@ -363,6 +363,23 @@ const FEATURES = {
     ownEntry: true,
     description: 'Profil → Amis et bulle du village : invitations par pseudo, visite du village d\'un ami en lecture seule, coup de main gratuit qui raccourcit un de ses chantiers. Limites et journaux : 🤝 Amis. OFF : tout disparaît, amis et journal conservés, aucune minute déjà donnée n\'est reprise. Privé/pilote : RÉEL pour les comptes listés.',
   },
+  brotherhoods: {
+    label: 'Confréries (groupes et chantier hebdomadaire)',
+    ticket: 248,
+    beta: true,
+    items: 'none',
+    ownEntry: true,
+    description: 'Profil → Ma confrérie : groupe de 2 à 6 sur invitation, chantier de la semaine avancé par des actions ordinaires, voie seule équivalente, lots de matériaux ordinaires. Barème et journaux : 🏮 Confréries. OFF : tout disparaît et plus aucun point ; groupes, points et lots dus conservés. Privé/pilote : RÉEL pour les comptes listés.',
+  },
+  brotherhoods_trial: {
+    label: 'Confréries (essai rapide)',
+    ticket: 248,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Essai rapide (#248) : TEST gratuit seulement. Les vraies confréries ont leur propre drapeau, brotherhoods.',
+    description: 'Paramètres → Bêta : une semaine de chantier en une minute, seul, à 2 ou à 4 avec des membres simulés. Mêmes règles que le vrai jeu. TEST : aucun groupe, point ni matériau réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    testReady: 'test/brotherhoods-248.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
+  },
   friends_trial: {
     label: 'Amis (essai rapide)',
     ticket: 247,

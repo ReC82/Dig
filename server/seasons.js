@@ -1123,6 +1123,11 @@ function syncPlayerRanking(userId, seasonStats, { telemetry = null, ip = null, s
     const season = getActiveSeason();
     if (season && season.id === seasonStats.seasonId) require('./companies').onProgress(userId, season.id, { nowMs });
   } catch (err) { console.error('[companies] crédit des blocs', err.message); }
+  // Confréries (#248) : mêmes blocs validés → objectif du jour du chantier choisi ; aucun effet sur le classement ni sur la Compagnie
+  try {
+    const season = getActiveSeason();
+    if (season && season.id === seasonStats.seasonId) require('./brotherhoods').onProgress(userId, season.id, { nowMs });
+  } catch (err) { console.error('[confréries] crédit des blocs', err.message); }
   return out;
 }
 

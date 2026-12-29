@@ -756,6 +756,7 @@ encore en place ; #269 les déplace dans Paramètres → Bêta et met ce tableau
 | Épreuve des profondeurs : vagues, choix, défaite, record (#245) | sans attente, plusieurs minutes | ≈ 1 à 2 min | Collection → Diglings → Survie → « Essayer gratuitement » | `survival_trial` |
 | Tour des mineurs : réussite, échec, nouvelle tentative, étage suivant (#246) | 30 s à 2 min par étage | ≈ 40 s | Dig → Épreuves → Tour des mineurs → « Essayer gratuitement » | `tower_trial` |
 | Coups de main entre amis : aider, puis être aidé (#247) | 6 h | 2 min au plus, ≈ 20 s de gestes | Paramètres → Bêta → « Essayer les coups de main » (même sans village) | `friends_trial` |
+| Semaine de confrérie, seul, à 2 ou à 4 (#248) | 7 jours | ≈ 10 s à 1 min | Paramètres → Bêta → « Essayer une semaine de confrérie » (même sans village) | `brotherhoods_trial` |
 | Aventure, lieu découvert, alchimie (#188) | 2 h 30 | ≈ 15 s | Collection → Diglings → Aventures, ou Atelier d'alchimie | `adventure_trial` |
 
 Sans essai, volontairement : Atelier (#182) et grottes (#184), cycles validés par le propriétaire le 28/12/2026.
@@ -768,6 +769,12 @@ retour arrière du code, mettre le drapeau `adventures` sur OFF ; une aventure r
 🤝 Amis et coups de main (`friend_settings`) ; ouverture : drapeau `friends`. Une aide avance l'échéance enregistrée du chantier (`village.shorten`) : couper
 la fonction ou revenir au code précédent ne reprend rien. Seule exception au retour arrière du code : la construction du Camp d'entraînement, dont le temps
 gagné est dans `village_buildings.build_cut_ms`, colonne ignorée par l'ancien code (le camp encore en construction reprend sa durée normale).
+
+**Confréries (#248)** : règles pures dans `server/brotherhoodCore.js`, groupes, points et lots dans `server/brotherhoods.js` (tables `brotherhood*`, journal en
+ajout seul). Réglages bornés et simulation : panel → 🏮 Confréries ; un chantier lancé garde le barème figé à son lancement. Semaine du lundi 00:00 au dimanche
+24:00 (Bruxelles), sans tâche planifiée : tout est réglé à la lecture. Les lots dus se calculent depuis les points enregistrés et une ligne unique par compte,
+semaine et palier empêche tout double lot. Ouverture : drapeau `brotherhoods` (OFF = écran masqué, plus aucun point, données conservées). Avant tout retour
+arrière du code, mettre `brotherhoods` sur OFF. Aucun effet sur les classements ni sur les Compagnies (#82).
 
 **Ajouter un essai**
 

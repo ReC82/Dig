@@ -213,6 +213,7 @@ function solve(userId, body = {}) {
     if (done) { conn().prepare('UPDATE filon_solves SET replays = replays + 1 WHERE user_id = ? AND slot = ?').run(userId, p.slot); return { first: false, slot: p.slot, reward: [] }; }
     const reward = _pay(userId, p.reward, `filons:${userId}:${p.slot}`);
     conn().prepare('INSERT INTO filon_solves (user_id, slot, version, reward, request_id, first_ms) VALUES (?, ?, ?, ?, ?, ?)').run(userId, p.slot, p.version, JSON.stringify(reward), req, _now());
+    require('./brotherhoods').credit(userId, 'challenge', _now());   // #248 : chantier de confrérie
     try { db.logUserEvent(userId, 'filon_solved', { slot: p.slot, reward }); } catch (_) { /* journal facultatif */ }
     return { first: true, slot: p.slot, reward };
   });
