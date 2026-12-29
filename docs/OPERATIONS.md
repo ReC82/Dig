@@ -707,6 +707,8 @@ entrée (salles enfouies) utilise `available` et `play`, sans second moteur ni s
 - **Où** : Dig → Épreuves → Tour des mineurs, et bouton « Défi solo » de la fenêtre des duels. Drapeau `tower` (bêta réelle), essai isolé `tower_trial`.
 - **Code** : règles pures `server/towerCore.js`, étages et versements `server/tower.js`, essai `server/towerTrial.js`, écran `public/js/tower.js`. Le recomptage
   des frappes est `pvpDuels.scoreTaps`, avec les seuils anti-triche des duels : les changer dans ⚔ Duels PvP vaut aussi pour les départs suivants de la Tour.
+- **Arrêt à l'objectif** (retour du propriétaire du 29/12/2026) : la frappe valide qui atteint l'objectif ferme la partie, dans le navigateur comme au serveur ; tout
+  surplus est ignoré. Record = meilleur temps (`best_ms`) ; `best_score` garde les anciens records en frappes, plus affichés.
 - **Barème** : panel → 🧩 Épreuves → « Tour des mineurs ». Versionné, figé au départ de chaque essai. Un objectif ou une durée modifiés ouvrent un nouveau record.
 - **Règles d'intégrité** : un essai en cours par compte ; journal recompté par le serveur, envoi unique, possible 2 h après la fin ; réussite et versement dans
   une seule transaction, une fois par étage et par jour de Bruxelles (`tower_clears`), `kind = 'tower'` et `ref = tower:<compte>:e<étage>` dans `inventory_ledger`.

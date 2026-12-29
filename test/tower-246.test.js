@@ -86,6 +86,20 @@ test('jugement : seuil exact, fenêtre stricte, rebond, réussite dès l\'object
   assert.strictEqual(j([]).status, 'lost');
 });
 
+test('arrêt à l\'objectif : exactement 160, frappes suivantes ignorées, envoi accepté dès la 160e, jamais avant', () => {
+  const rules = { target: 160, seconds: 75, ...Core.guard() }, taps = human(200, 170), at = taps[159], j = (t, now = 1e9) => Core.judge(t, rules, 0, now);
+  for (const t of [taps.slice(0, 160), taps.slice(0, 173), taps]) assert.deepStrictEqual((({ status, score, reachedMs }) => [status, score, reachedMs])(j(t)), ['won', 160, at], String(t.length));
+  assert.strictEqual(j(taps, 3000 + at).status, 'won', 'surplus d\'une page ancienne : jugé à la 160e frappe'); assert.deepStrictEqual(j(taps.slice(0, 160), 3000 + at - Core.TOLERANCE_MS - 1), { early: true });
+  const fake = [...taps.slice(0, 159), taps[158] + 10]; assert.deepStrictEqual([j(fake).status, j(fake).score], ['lost', 159], '160 envoyées, 159 valides : score corrigé');
+  assert.strictEqual(j([...taps.slice(0, 159), 75_001, 75_050]).status, 'lost', 'fin du temps sans l\'objectif');
+});
+
+test('records d\'avant l\'arrêt à l\'objectif : frappes gardées en base, seul le temps mesuré compte, colonne ajoutée sans perte', () => {
+  const u = newUser(); c().prepare("INSERT INTO tower_records (user_id, slot, rule, best_score, best_ms, last_score) VALUES (?, 'e1', '30/30', 43, 6000, 43)").run(u); const row = () => c().prepare('SELECT * FROM tower_records WHERE user_id = ?').get(u), was = row();
+  c().exec('ALTER TABLE tower_records DROP COLUMN last_ms'); tower.init(); tower.init(); assert.deepStrictEqual(row(), was); assert.deepStrictEqual(tower.playerView(u).stages[0].record, { score: 43, ms: 6000, last: 43, lastMs: null });
+  assert.strictEqual(play(u, 'e1', human(30, 210)).isRecord, false, 'plus lent'); assert.strictEqual(row().best_ms, 6000); assert.strictEqual(play(u, 'e1', human(30, 130)).isRecord, true); assert.deepStrictEqual([row().best_score, row().best_ms, row().last_ms], [43, human(30, 130)[29], human(30, 130)[29]]);
+});
+
 test('anti-triche : mêmes refus que les duels, sans sanction ni seuil révélé', () => {
   const rules = { target: 100, seconds: 60, ...Core.guard() }, j = taps => Core.judge(taps, rules, 0, 1e9);
   const cases = { machine: Array.from({ length: 200 }, (_, i) => i * 120), rafale: Array.from({ length: 150 }, (_, i) => i * 40 + (i % 3)), desordre: [500, 400], texte: ['1', '2'], nul: null, objet: [{}], decimal: [1.5] };
@@ -97,10 +111,10 @@ test('anti-triche : mêmes refus que les duels, sans sanction ni seuil révélé
 
 test('parcours : étages dans l\'ordre, récompense une fois par étage, rejouer pour le record', () => {
   const u = newUser(), save0 = db.getUserSave(u).data; err(() => tower.start(u, { slot: 'e2', requestId: rid() }), 'locked'); err(() => tower.start(u, { slot: 'e7', requestId: rid() }), 'bad_slot'); err(() => tower.start(u, { slot: 'e1', requestId: 'x' }), 'bad_request_id');
-  const lost = play(u, 'e1', human(12)); assert.deepStrictEqual([lost.status, lost.score, lost.first, lost.reward, lost.isRecord], ['lost', 12, false, [], true]); err(() => tower.start(u, { slot: 'e2', requestId: rid() }), 'locked');
-  const first = play(u, 'e1', human(34)); assert.deepStrictEqual([first.first, first.score, first.isRecord], [true, 34, true]); assert.deepStrictEqual(stock(u), { bois: 2, pierre: 5 });
-  const again = play(u, 'e1', human(31)); assert.deepStrictEqual([again.status, again.first, again.reward, again.isRecord, again.record.score], ['won', false, [], false, 34]); assert.deepStrictEqual(stock(u), { bois: 2, pierre: 5 });
-  assert.strictEqual(play(u, 'e1', human(34, 120)).isRecord, true, 'autant de frappes, objectif atteint plus tôt'); const s = tower.playerView(u).stages[0]; assert.deepStrictEqual([s.record.score, s.record.last, s.cleared], [34, 34, true]);
+  const lost = play(u, 'e1', human(12)); assert.deepStrictEqual([lost.status, lost.score, lost.first, lost.reward, lost.isRecord], ['lost', 12, false, [], false]); assert.deepStrictEqual(tower.playerView(u).stages[0].record, { score: 12, ms: null, last: 12, lastMs: null }); err(() => tower.start(u, { slot: 'e2', requestId: rid() }), 'locked');
+  const first = play(u, 'e1', human(34)); assert.deepStrictEqual([first.first, first.score, first.isRecord, first.record], [true, 30, true, { score: 30, ms: human(30)[29] }]); assert.deepStrictEqual(stock(u), { bois: 2, pierre: 5 });
+  const again = play(u, 'e1', human(60, 171)); assert.deepStrictEqual([again.status, again.score, again.first, again.reward, again.isRecord, again.record.ms], ['won', 30, false, [], false, human(30)[29]], 'plus de frappes : aucun record'); assert.deepStrictEqual(stock(u), { bois: 2, pierre: 5 });
+  assert.strictEqual(play(u, 'e1', human(30, 120)).isRecord, true, 'objectif atteint plus tôt'); assert.strictEqual(play(u, 'e1', human(29, 110)).isRecord, false, 'un échec ne bat rien'); const s = tower.playerView(u).stages[0]; assert.deepStrictEqual([s.record, s.cleared], [{ score: 30, ms: human(30, 120)[29], last: 29, lastMs: null }, true]);
   for (let i = 2; i <= 6; i++) play(u, `e${i}`, human(Core.STAGES[i - 1].target, 180));
   const v = tower.playerView(u); assert.strictEqual(v.done, 6); assert.deepStrictEqual(stock(u), { baies: 2, bois: 33, herbes: 13, pierre: 15 }, 'sans rune utilisable : du bois à la place');
   assert.strictEqual(db.getUserSave(u).data, save0, 'la sauvegarde de minage n\'est jamais écrite');
@@ -167,7 +181,7 @@ test('essai : réussite, échec, nouvelle tentative, récompense simulée unique
   for (const u of [newUser('voisin'), newUser('lody')]) {
     run('reset', u); const before = fingerprint(), t0 = clock, go = (slot, n) => { const { started: a } = run('start', u, { slot }); clock += 13_000; return run('submit', u, { id: a.id, taps: human(n, 160) }).ended; };
     err(() => run('start', u, { slot: 'e2' }), 'locked'); const w = go('e1', 16); assert.deepStrictEqual([w.status, w.first, w.reward], ['won', true, [{ item: 'bois', qty: 2 }, { item: 'pierre', qty: 5 }]]); assert.strictEqual(T.view(u).stages[1].unlocked, true);
-    assert.strictEqual(go('e2', 10).status, 'lost'); assert.strictEqual(go('e2', 26).first, true); const again = go('e1', 17); assert.deepStrictEqual([again.first, again.reward, again.isRecord], [false, [], true]); assert.strictEqual(T.view(u).done, 2);
+    assert.strictEqual(go('e2', 10).status, 'lost'); assert.strictEqual(go('e2', 26).first, true); const again = go('e1', 17); assert.deepStrictEqual([again.first, again.reward, again.isRecord], [false, [], false]); assert.strictEqual(again.score, 15); assert.strictEqual(T.view(u).done, 2);
     assert.ok(clock - t0 <= 60_000, 'moins d\'une minute de jeu'); const { started: a } = run('start', u, { slot: 'e1' }); err(() => run('submit', u, { id: a.id, taps: human(16, 160) }), 'too_early'); run('quit', u); err(() => run('submit', u, { id: a.id, taps: [] }), 'stale');
     assert.deepStrictEqual(fingerprint(), before);
   }
@@ -177,6 +191,7 @@ test('écran : cinq langues complètes, sans mot de bêta, frappe jugée comme a
   const X = UI._txt, keys = Object.keys(X.fr).sort();
   for (const l of ['fr', 'en', 'nl', 'es', 'it']) { assert.deepStrictEqual(Object.keys(X[l]).sort(), keys, l); for (const k of keys) { assert.ok(!/\bb[êe]ta\b|pilote/i.test(X[l][k]), k); assert.deepStrictEqual((X[l][k].match(/\{\w+\}/g) || []).sort(), (X.fr[k].match(/\{\w+\}/g) || []).sort(), `${l}.${k}`); } }
   const rule = { seconds: 30, minIntervalMs: Core.MIN_INTERVAL_MS }, taps = []; for (const [t, ok] of [[-1, false], [0, true], [34, false], [35, true], [30_000, true], [30_001, false]]) assert.strictEqual(UI.hit(taps, t, rule), ok, String(t));
+  const full = []; for (let i = 0; i < 200; i++) UI.hit(full, i * 90, { ...rule, target: 160 }); assert.strictEqual(full.length, 160, 'aucune frappe après l\'objectif');
   assert.strictEqual(Core.judge(taps, { target: 3, seconds: 30, ...Core.guard() }, 0, 1e9).score, taps.length);
   for (const f of ['tour', 'tour-cible', 'tour-maitre']) assert.ok(fs.statSync(path.join(PUB, 'assets/challenges/v1', `${f}.webp`)).size < 40_000, f);
   const html = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8'); assert.ok(html.indexOf('js/tower.js') > html.indexOf('js/challenges.js')); assert.strictEqual(UI.FLOORS.length, Core.STAGES.length);
