@@ -20,11 +20,17 @@ const DigCombatArena = (() => {
     gather: { kind: 'gather', ms: 560 },
     guard:  { kind: 'stance', ms: 240 },
     shell:  { kind: 'stance', ms: 300 },
+    heal:   { kind: 'heal', ms: 620 },     // #232 : soin sur soi
+    thorns: { kind: 'thorns', ms: 120 },   // #232 : coup rendu, sans geste
   };
   /** Compétences au contact, d'après leur nom ; toutes les autres partent en projectile. */
-  const MELEE = { roulade_mousse: 'roll', roulade_carapace: 'roll', roulade_basalte: 'roll', charge_argile: 'charge', morsure_givre: 'charge' };
+  const MELEE = { roulade_mousse: 'roll', roulade_carapace: 'roll', roulade_basalte: 'roll', charge_argile: 'charge', morsure_givre: 'charge',
+    frappe_fissurante: 'charge', voile_mineral: 'charge', rempart_astral: 'charge' };   // #232 : compétences apprises
+  /** Compétences qui protègent (#232) : le dôme de la garde s'affiche pendant leur tour. */
+  const WARDS = ['voile_mineral', 'rempart_astral'];
   /** Projectile par compétence : cœur, corps, halo. Compétence absente : couleur de l'espèce. */
-  const ORBS = { boule_opale: ['#ffffff', 'conic-gradient(#bff6ff, #e6c9ff, #fff3c4, #bdf5d8, #bff6ff)', '#d9c8ff'] };
+  const ORBS = { boule_opale: ['#ffffff', 'conic-gradient(#bff6ff, #e6c9ff, #fff3c4, #bdf5d8, #bff6ff)', '#d9c8ff'],
+    ronce_vive: ['#f3ffd6', 'repeating-conic-gradient(#3f7d33 0 30deg, #8ed06f 30deg 60deg)', '#8ed06f'], elan_cristallin: ['#ffffff', 'conic-gradient(#ff9df5, #a35bff, #ffd6fb, #7d3fe0, #ff9df5)', '#e29bff'] };
   const FEET = { foot: 0.875, cx: 0.5, width: 0.56, top: 0.12 };   // cadrage habituel des illustrations, avant lecture de l'image
   const feet = new Map();
 
@@ -136,24 +142,37 @@ const DigCombatArena = (() => {
     }
 
     /** Rejoue un tour. `alive` : false dès que la scène n'est plus celle du joueur ; `onHit(camp touché, événement)` met les jauges à jour. */
-    async function play({ events, intent, action, alive, onHit }) {
+    async function play({ events, intent, action, alive, onHit, onHeal }) {
+      const covered = action === 'guard' || (action === 'skill' && events.some(e => WARDS.includes(e.ability)));
       const wait = ms => new Promise(res => {
         const end = performance.now() + ms;
         (function tick() { const left = end - performance.now(); if (left <= 0 || document.hidden || !alive()) res(); else setTimeout(tick, Math.min(left, 100)); })();
       });
       const stance = (a, on) => { a.root.classList.toggle(a.side === 'me' ? 'is-guard' : 'is-ball', on); if (!calm()) run(a.body, on ? [{ transform: 'scale(1.08, 0.8)' }, { transform: 'scale(0.97, 1.04)', offset: 0.6 }, { transform: 'none' }] : [{ transform: 'scale(1.06, 0.84)' }, { transform: 'none' }], { duration: 200 }); };
       // Postures d'abord : elles réduisent les dégâts du tour entier, quel que soit l'ordre des gestes.
-      if (action === 'guard') stance(who.me, true);
+      if (covered) stance(who.me, true);
       if (intent === 'shell') stance(who.foe, true);
-      if (action === 'guard' || intent === 'shell') await wait(200);
+      if (covered || intent === 'shell') await wait(200);
       for (const e of events) {
         if (!alive()) return;
-        const a = who[e.who], b = who[e.who === 'me' ? 'foe' : 'me'], spec = a.side === 'me' ? o.me : o.foe, g = GESTURES[(e.act === 'skill' && MELEE[spec.skillId]) || e.act] || GESTURES.strike, still = calm();
-        const [ax, ay] = point(a, 0), [bx, by] = point(b, 0), dx = bx - ax, dy = by - ay, dir = Math.sign(dx), hits = e.damage !== undefined;
+        const a = who[e.who], b = who[e.who === 'me' ? 'foe' : 'me'], spec = a.side === 'me' ? o.me : o.foe, hits = e.damage !== undefined, g = (e.heal !== undefined && !hits && GESTURES.heal) || GESTURES[(e.act === 'skill' && MELEE[spec.skillId]) || e.act] || GESTURES.strike, still = calm();
+        const [ax, ay] = point(a, 0), [bx, by] = point(b, 0), dx = bx - ax, dy = by - ay, dir = Math.sign(dx);
         let rest = 0;
         if (g.kind === 'stance') {
           if (!still) run(a.root.querySelector('.ca-dome'), [{ transform: 'scale(1)' }, { transform: 'scale(1.07)', offset: 0.5 }, { transform: 'scale(1)' }], { duration: g.ms });
           rest = g.ms;
+        } else if (g.kind === 'heal') {
+          const [x, y] = point(a, 0.6), sz = a.body.offsetWidth;
+          if (onHeal) onHeal(a.side, e);
+          fx('wc-dmg wc-heal', point(a, 0.95), [{ opacity: 0, transform: 'translate(-50%, 0) scale(0.8)' }, { opacity: 1, transform: 'translate(-50%, -60%)', offset: 0.3 }, { opacity: 0, transform: 'translate(-50%, -130%)' }], 900).textContent = `+${e.heal}`;
+          if (!still) {
+            run(a.body, [{ transform: 'none' }, { transform: 'scale(0.96, 1.06)', offset: 0.4 }, { transform: 'none' }], { duration: g.ms });
+            for (let i = 0; i < 6; i++) fx('ca-mote', [x + (i - 2.5) * sz * 0.13, y + sz * 0.3], [{ opacity: 0, transform: 'translate(-50%, 0) scale(0.5)' }, { opacity: 0.95, transform: 'translate(-50%, -60%) scale(1)', offset: 0.35 }, { opacity: 0, transform: `translate(-50%, -${260 + i % 3 * 90}%) scale(0.6)` }], g.ms, { size: sz * 0.1, delay: i * 45 });
+          }
+          rest = g.ms + 160;
+        } else if (g.kind === 'thorns') {
+          if (hits) { onHit(b.side, e); impact(b, e, false, '#8ed06f'); }
+          rest = still ? 480 : 420;
         } else if (g.kind === 'gather') {
           a.root.classList.add('is-charge');
           if (!still) {
@@ -201,7 +220,7 @@ const DigCombatArena = (() => {
       if (!alive()) return;
       if (who.me.root.classList.contains('is-guard')) stance(who.me, false);
       if (who.foe.root.classList.contains('is-ball') && !who.foe.root.classList.contains('is-down')) stance(who.foe, false);
-      if (action === 'guard' || intent === 'shell') await wait(160);
+      if (covered || intent === 'shell') await wait(160);
     }
     return { node: scene, play };
   }

@@ -695,6 +695,7 @@ Règle : `CLAUDE.md`, « Essais accélérés obligatoires ». Le propriétaire n
 | Digling événementiel et son monde exclusif (#229) | 1 h 30 | ≈ 15 s | Fiche de Niviko → Monde de Niviko, ou Collection → Diglings (œufs de progression) | `world_trial` |
 | Œuf de Glace et chasse du carnivore (#224) | 3 h 30 | ≈ 20 s | Collection → Diglings (œufs de progression), ou Incubateur | `hunt_trial` |
 | Œuf caché, éclosion et chasse (#225) | 12 h 30 | ≈ 1 min | Objets spéciaux, ou Bestiaire → Cachés | `hidden_trial` |
+| Sceau trouvé, appris, puis deux combats comparés (#232) | trouvaille au hasard | ≈ 1 min | Collection → Diglings → Sceaux de maîtrise | `seals_trial` |
 | Aventure, lieu découvert, alchimie (#188) | 2 h 30 | ≈ 15 s | Collection → Diglings → Aventures, ou Atelier d'alchimie | `adventure_trial` |
 
 Sans essai, volontairement : Atelier (#182) et grottes (#184), cycles validés par le propriétaire le 28/12/2026.

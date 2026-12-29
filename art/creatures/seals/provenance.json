@@ -1,0 +1,192 @@
+{
+ "ticket": 232,
+ "authorization": "ticket #232 du propriétaire (29/12/2026) + politique #154",
+ "calls": [
+  {
+   "at": "2026-12-29T11:56:36.711Z",
+   "source": "seals-232",
+   "target": "seal:frappe_fissurante",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "frappe_fissurante-20261229T115636.webp",
+   "cost_usd": 0.0712,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 37330,
+   "usage": {
+    "input_tokens": 187,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 187
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1943
+   },
+   "prompt": "A single ancient mastery medallion for a cozy mobile mining game, stylized softly faceted low-poly illustration, one thick round disc seen from the front and slightly from above, with a wide bevelled rim, a small loop of braided leather cord at the top, and ONE bold raised emblem filling its centre, chunky simple shapes that stay readable at 48 pixels, crisp facets, soft warm light from the upper left, rich colours, centred, filling about 85 percent of the frame. True transparent alpha background. No creature, no person, no hand, no text, no letters, no numbers, no runes, no frame, no floor, no cast shadow. An original object, not resembling any existing franchise item. The disc is grey slate with a dull copper rim. Emblem: a sharp copper wedge driving down into the stone, with three glowing amber cracks spreading from its tip."
+  },
+  {
+   "at": "2026-12-29T11:57:14.147Z",
+   "source": "seals-232",
+   "target": "seal:voile_mineral",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "voile_mineral-20261229T115714.webp",
+   "cost_usd": 0.0712,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 42969,
+   "usage": {
+    "input_tokens": 188,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 188
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1944
+   },
+   "prompt": "A single ancient mastery medallion for a cozy mobile mining game, stylized softly faceted low-poly illustration, one thick round disc seen from the front and slightly from above, with a wide bevelled rim, a small loop of braided leather cord at the top, and ONE bold raised emblem filling its centre, chunky simple shapes that stay readable at 48 pixels, crisp facets, soft warm light from the upper left, rich colours, centred, filling about 85 percent of the frame. True transparent alpha background. No creature, no person, no hand, no text, no letters, no numbers, no runes, no frame, no floor, no cast shadow. An original object, not resembling any existing franchise item. The disc is sandy limestone with a polished green malachite rim. Emblem: a curved half-shell of layered green malachite plates protecting a small cream stone claw."
+  },
+  {
+   "at": "2026-12-29T11:57:57.294Z",
+   "source": "seals-232",
+   "target": "seal:ronce_vive",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "ronce_vive-20261229T115757.webp",
+   "cost_usd": 0.0712,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 37174,
+   "usage": {
+    "input_tokens": 188,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 188
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1944
+   },
+   "prompt": "A single ancient mastery medallion for a cozy mobile mining game, stylized softly faceted low-poly illustration, one thick round disc seen from the front and slightly from above, with a wide bevelled rim, a small loop of braided leather cord at the top, and ONE bold raised emblem filling its centre, chunky simple shapes that stay readable at 48 pixels, crisp facets, soft warm light from the upper left, rich colours, centred, filling about 85 percent of the frame. True transparent alpha background. No creature, no person, no hand, no text, no letters, no numbers, no runes, no frame, no floor, no cast shadow. An original object, not resembling any existing franchise item. The disc is dark brown wood-like stone with a mossy bronze rim. Emblem: a thick spiral of living green bramble with large ivory thorns pointing outwards."
+  },
+  {
+   "at": "2026-12-29T11:58:34.577Z",
+   "source": "seals-232",
+   "target": "seal:second_souffle",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "second_souffle-20261229T115834.webp",
+   "cost_usd": 0.0712,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 41611,
+   "usage": {
+    "input_tokens": 188,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 188
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1944
+   },
+   "prompt": "A single ancient mastery medallion for a cozy mobile mining game, stylized softly faceted low-poly illustration, one thick round disc seen from the front and slightly from above, with a wide bevelled rim, a small loop of braided leather cord at the top, and ONE bold raised emblem filling its centre, chunky simple shapes that stay readable at 48 pixels, crisp facets, soft warm light from the upper left, rich colours, centred, filling about 85 percent of the frame. True transparent alpha background. No creature, no person, no hand, no text, no letters, no numbers, no runes, no frame, no floor, no cast shadow. An original object, not resembling any existing franchise item. The disc is pale blue-white stone with a silver rim. Emblem: a plump glowing coral-pink heart-shaped ember, wrapped by one swirling breath of turquoise light."
+  },
+  {
+   "at": "2026-12-29T11:59:16.298Z",
+   "source": "seals-232",
+   "target": "seal:elan_cristallin",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "elan_cristallin-20261229T115916.webp",
+   "cost_usd": 0.0712,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 39072,
+   "usage": {
+    "input_tokens": 193,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 193
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1949
+   },
+   "prompt": "A single ancient mastery medallion for a cozy mobile mining game, stylized softly faceted low-poly illustration, one thick round disc seen from the front and slightly from above, with a wide bevelled rim, a small loop of braided leather cord at the top, and ONE bold raised emblem filling its centre, chunky simple shapes that stay readable at 48 pixels, crisp facets, soft warm light from the upper left, rich colours, centred, filling about 85 percent of the frame. True transparent alpha background. No creature, no person, no hand, no text, no letters, no numbers, no runes, no frame, no floor, no cast shadow. An original object, not resembling any existing franchise item. The disc is deep violet stone with a bright silver rim. Emblem: one huge faceted magenta and lavender crystal spear rushing diagonally up to the right, with small crystal shards trailing behind."
+  },
+  {
+   "at": "2026-12-29T11:59:55.478Z",
+   "source": "seals-232",
+   "target": "seal:rempart_astral",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "rempart_astral-20261229T115955.webp",
+   "cost_usd": 0.0712,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 40085,
+   "usage": {
+    "input_tokens": 196,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 196
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1952
+   },
+   "prompt": "A single ancient mastery medallion for a cozy mobile mining game, stylized softly faceted low-poly illustration, one thick round disc seen from the front and slightly from above, with a wide bevelled rim, a small loop of braided leather cord at the top, and ONE bold raised emblem filling its centre, chunky simple shapes that stay readable at 48 pixels, crisp facets, soft warm light from the upper left, rich colours, centred, filling about 85 percent of the frame. True transparent alpha background. No creature, no person, no hand, no text, no letters, no numbers, no runes, no frame, no floor, no cast shadow. An original object, not resembling any existing franchise item. The disc is midnight blue stone sprinkled with tiny golden specks, with a radiant gold rim. Emblem: a tall golden crenellated rampart under a domed arc of glowing pale blue starlight."
+  }
+ ]
+}

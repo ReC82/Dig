@@ -738,6 +738,10 @@ app.post('/api/me/save', limit.save, (req, res) => {
     // Œufs cachés (#225) : blocs ordinaires seulement, jamais en même temps qu'un autre œuf (blocs reportés à la sauvegarde suivante)
     try { if (!creatureFind && !progressEggs.length) creatureFind = creatures.processHidden(req.session.userId, { seasonStats: data.seasonStats }); }
     catch (err) { console.error('[POST /api/me/save] œufs cachés', err.message); }
+    // Sceaux de maîtrise (#232) : tirage indépendant, curseur propre, sans effet sur les œufs ci-dessus
+    let sealFinds = [];
+    try { sealFinds = require('./seals').onSave(req.session.userId, { seasonStats: data.seasonStats }); }
+    catch (err) { console.error('[POST /api/me/save] sceaux', err.message); }
     // Registre de gemmes (#49) : observation après validation des blocs (badges) ; sauvegarde jamais modifiée.
     // `gems` n'est renvoyé qu'en mode `enforce` (activation réservée au propriétaire).
     // Pioche à charges (#71) : contrôle anti-fraude en observation (temps serveur), sauvegarde jamais modifiée
@@ -758,7 +762,7 @@ app.post('/api/me/save', limit.save, (req, res) => {
     catch (err) { console.error('[POST /api/me/save] gemmes', err.message); }
     res.json({ ok: true, revision: version, version, ...(badgesEarned.length ? { badgesEarned } : {}), ...(eventFinds.length ? { eventFinds } : {}),
       ...(collectionFinds.length ? { collectionFinds } : {}), ...(weeklyTrophiesEarned.length ? { weeklyTrophies: weeklyTrophiesEarned } : {}),
-      ...(festiveSpawn ? { festiveSpawn } : {}), ...(creatureFind ? { creatureFind } : {}), ...(progressEggs.length ? { progressEggs } : {}), ...(pioneerNew ? { pioneer: pioneerNew } : {}),
+      ...(festiveSpawn ? { festiveSpawn } : {}), ...(creatureFind ? { creatureFind } : {}), ...(progressEggs.length ? { progressEggs } : {}), ...(sealFinds.length ? { sealFinds } : {}), ...(pioneerNew ? { pioneer: pioneerNew } : {}),
       ...(gemsAuthoritative !== null ? { gems: gemsAuthoritative } : {}), ...(runeState ? { runes: runeState } : {}), ...(rageState ? { rage: rageState } : {}),
       antibot: antibotState, ...(antibotRecipe ? { antibotRecipe: true } : {}) });
   } catch (err) {
@@ -3251,6 +3255,7 @@ require('./collectionCards').register(app, { limit });   // fiches de collection
 require('./villageRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });
 require('./creatureRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
 require('./wildCaveRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
+require('./sealRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // sceaux de maîtrise (#232)
 require('./adventureRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
 require('./foundryRoutes').register(app, { limit });   // essai gratuit de la Fonderie (#203)
 require('./forgePower').register(app, { limit });   // essai rapide du +1 dégât de la Forge (#180)
@@ -3930,6 +3935,8 @@ creatures.init();                // Œufs fossilisés, incubateur, éclosion (#1
 require('./creatureExplore').init();   // #158 : exploration des créatures (ajout seul) ; recette OFF jusqu'au GO éclosion
 // GO conjoint du propriétaire du 26/12/2026 (#170, #171, #172) : cultures + puits + butins naturels, une fois, après les réglages d'exploration
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./crops').applyOpening();
+require('./seals').init();       // Sceaux de maîtrise (#232) : tables en ajout seul ; bêta réelle et essai rapide ouverts une fois (GO du 29/12)
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./seals').applyOpening(); require('./sealTrial').applyOpening(); }
 require('./wildCave').init();    // Grottes sauvages (#184) : tables en ajout seul ; essai gratuit (GO du 26/12), puis progression réelle pour tous (GO du 27/12), une fois chacun
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./wildCave').applyOwnerDecisions(); require('./wildCave').applyTrialOpening(); require('./wildCave').applyRealOpening(); }
 require('./adventures').init();  // Aventures de découverte (#188) : réelles pour tous (GO du 27/12), une fois ; après creatureExplore (colonne `kind`)

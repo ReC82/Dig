@@ -6,7 +6,7 @@
 const DigWildCave = (() => {
   'use strict';
   const TXT = {
-    fr: { yes_r: 'Cette étape sera à refaire. L\'énergie dépensée n\'est pas rendue.', spend: 'Énergie de {n} : {a} → {b}', camp: 'Au camp : {t}', e_in_training: 'Ton {DIGLING} s\'entraîne au camp.', xp: '+{n} XP', xp_lvl: '+{n} XP · niveau {l}\u00a0!', go_next: 'Entrer dans la grotte niveau {n}', h5: 'L\'œuf est exclusif à cette grotte : un seul par compte. Le recueillir ouvre la grotte suivante. Tant qu\'un combat n\'est pas fini, ton {DIGLING} ne part pas en expédition.', close: 'Fermer', loading: 'Chargement…', net: 'Pas de réseau : réessaie.', cave_level: 'Grotte niveau {n}', step: 'Étape {n}', level: 'Niveau {n}', guardian: 'Gardienne', pct: 'Conquête : {p} %', won: 'Gagnée', locked: 'Verrouillée', open: 'À conquérir',
+    fr: { yes_r: 'Cette étape sera à refaire. L\'énergie dépensée n\'est pas rendue.', spend: 'Énergie de {n} : {a} → {b}', camp: 'Au camp : {t}', e_in_training: 'Ton {DIGLING} s\'entraîne au camp.', xp: '+{n} XP', xp_lvl: '+{n} XP · niveau {l}\u00a0!', go_next: 'Entrer dans la grotte niveau {n}', h5: 'L\'œuf est exclusif à cette grotte : un seul par compte. Le recueillir ouvre la grotte suivante. Tant qu\'un combat n\'est pas fini, ton {DIGLING} ne part pas en expédition.', swap: 'Changer', spent: 'Déjà utilisé', hp_up: '+{n} PV', thorn: 'épines {n}', st_ward: 'Protégé, encore {n} tour(s)', st_thorns: 'Épines, encore {n} tour(s)', close: 'Fermer', loading: 'Chargement…', net: 'Pas de réseau : réessaie.', cave_level: 'Grotte niveau {n}', step: 'Étape {n}', level: 'Niveau {n}', guardian: 'Gardienne', pct: 'Conquête : {p} %', won: 'Gagnée', locked: 'Verrouillée', open: 'À conquérir',
       fight: 'Combattre', resume: 'Reprendre le combat', tired: 'Repos : {t}', away: 'En expédition : {t}', none: 'Il te faut un {DIGLING} pour entrer. Casse des blocs à la main jusqu\'à ton premier œuf, puis fais-le éclore dans un incubateur du village.', who: 'Qui entre ?',
       attack: 'Attaquer', guard: 'Se protéger', skill: 'Compétence', wait: 'Dans {n} tours', wait1: 'Dans 1 tour', turn: 'Tour {n}', dmg: '{n} dégâts', dmg1: '1 dégât', parry: '{a} → {b} dégâts', parry0: 'Rien à parer', parry_aria: '{b} dégâts reçus au lieu de {a}', leave: 'Quitter', leave_q: 'Quitter le combat\u00a0?', pause: 'Faire une pause', pause_t: 'Tu reprendras à ce tour.', yes: 'Abandonner', yes_t: 'Cette étape sera à refaire.', no: 'Rester',
       i_strike: '{n} va attaquer', i_gather: '{n} prend son élan', i_smash: '{n} prépare un coup puissant', i_shell: '{n} se met en boule', shield: 'bouclier {n}',
@@ -16,7 +16,7 @@ const DigWildCave = (() => {
       tile: 'Grottes sauvages', t_battle: 'Combat en cours', t_ready: 'Une étape t\'attend', t_egg: 'Un œuf t\'attend', t_done: 'Conquise',
       e_tired: 'Ton {DIGLING} doit se reposer.', e_already_away: 'Ton {DIGLING} est en expédition.', e_stale_turn: 'Tour déjà joué.', e_rate: 'Doucement : réessaie dans un instant.', err: 'Action impossible pour le moment.',
       resting: 'La colonie se repose. Prochaine étape dans', h1: 'Gagne chaque étape pour atteindre le nid et son œuf. Entre deux étapes gagnées, la colonie se repose : {w} dans cette grotte.', h3: 'Un combat coûte {c} d\'énergie. Une défaite ne retire rien, tu peux retenter aussitôt et ton {DIGLING} ne risque rien.', h4: 'Tu joues avec une copie de tes {DIGLINGS} : leur énergie, leurs sorties et ton inventaire ne changent pas. L\'œuf et la créature d\'essai restent ici.', t_wait: 'Prochaine étape dans {t}', free: 'Essai gratuit, aucun gain réel', loan: 'Prêté pour l\'essai', loan_t: 'Tu n\'as pas encore de {DIGLING} : en voici un pour l\'essai. Pour avoir le tien, casse des blocs à la main jusqu\'à ton premier œuf, puis fais-le éclore.', e_resting: 'La colonie se repose encore un peu.', e_level_locked: 'Termine d\'abord le niveau précédent.', egg_t: 'Œuf d\'essai recueilli', hatch: 'Faire éclore l\'œuf d\'essai', born: 'Un {n} est né\u00a0!', born_t: 'C\'était un essai : il reste dans la grotte et ne rejoint pas ta collection.', lvl_done: 'Terminée', lvl_open: 'En cours', lvl_locked: 'Verrouillée', lvl_coming: 'À venir', next_t: 'Grotte niveau {n} débloquée', next_b: 'Elle arrivera plus tard. Attente prévue entre deux étapes : {w}.' },
-    en: { yes_r: 'You\'ll have to redo this stage. Energy already spent isn\'t returned.', spend: '{n}\'s energy: {a} → {b}', camp: 'At the camp: {t}', e_in_training: 'Your {DIGLING} is training at the camp.', xp: '+{n} XP', xp_lvl: '+{n} XP · level {l}!', go_next: 'Enter cave level {n}', h5: 'The egg is exclusive to this cave: only one per account. Collecting it opens the next cave. Until a fight is over, your {DIGLING} can\'t go on an expedition.', close: 'Close', loading: 'Loading…', net: 'No network: try again.', cave_level: 'Cave level {n}', step: 'Stage {n}', level: 'Level {n}', guardian: 'Guardian', pct: 'Conquest: {p}%', won: 'Won', locked: 'Locked', open: 'To conquer',
+    en: { yes_r: 'You\'ll have to redo this stage. Energy already spent isn\'t returned.', spend: '{n}\'s energy: {a} → {b}', camp: 'At the camp: {t}', e_in_training: 'Your {DIGLING} is training at the camp.', xp: '+{n} XP', xp_lvl: '+{n} XP · level {l}!', go_next: 'Enter cave level {n}', h5: 'The egg is exclusive to this cave: only one per account. Collecting it opens the next cave. Until a fight is over, your {DIGLING} can\'t go on an expedition.', swap: 'Change', spent: 'Already used', hp_up: '+{n} HP', thorn: 'thorns {n}', st_ward: 'Protected, {n} turn(s) left', st_thorns: 'Thorns, {n} turn(s) left', close: 'Close', loading: 'Loading…', net: 'No network: try again.', cave_level: 'Cave level {n}', step: 'Stage {n}', level: 'Level {n}', guardian: 'Guardian', pct: 'Conquest: {p}%', won: 'Won', locked: 'Locked', open: 'To conquer',
       fight: 'Fight', resume: 'Resume the fight', tired: 'Resting: {t}', away: 'On an expedition: {t}', none: 'You need a {DIGLING} to enter. Break blocks by hand until you find your first egg, then hatch it in a village incubator.', who: 'Who goes in?',
       attack: 'Attack', guard: 'Guard', skill: 'Skill', wait: 'In {n} turns', wait1: 'In 1 turn', turn: 'Turn {n}', dmg: '{n} damage', dmg1: '1 damage', parry: '{a} → {b} damage', parry0: 'Nothing to block', parry_aria: '{b} damage taken instead of {a}', leave: 'Leave', leave_q: 'Leave the fight?', pause: 'Take a break', pause_t: 'You\'ll resume at this turn.', yes: 'Give up', yes_t: 'You\'ll have to redo this stage.', no: 'Stay',
       i_strike: '{n} is about to attack', i_gather: '{n} is winding up', i_smash: '{n} readies a powerful blow', i_shell: '{n} curls up', shield: 'shield {n}',
@@ -26,7 +26,7 @@ const DigWildCave = (() => {
       tile: 'Wild caves', t_battle: 'Fight in progress', t_ready: 'A stage awaits', t_egg: 'An egg awaits', t_done: 'Conquered',
       e_tired: 'Your {DIGLING} needs rest.', e_already_away: 'Your {DIGLING} is on an expedition.', e_stale_turn: 'Turn already played.', e_rate: 'Easy: try again in a moment.', err: 'Not possible right now.',
       resting: 'The colony is resting. Next stage in', h1: 'Win every stage to reach the nest and its egg. Between two won stages the colony rests: {w} in this cave.', h3: 'A fight costs {c} energy. Losing takes nothing away, you can retry at once and your {DIGLING} is never at risk.', h4: 'You play with a copy of your {DIGLINGS}: their energy, their outings and your inventory don\'t change. The trial egg and creature stay here.', t_wait: 'Next stage in {t}', free: 'Free trial, no real rewards', loan: 'On loan for the trial', loan_t: 'You don\'t have a {DIGLING} yet: here is one for the trial. To get your own, break blocks by hand until you find your first egg, then hatch it.', e_resting: 'The colony needs a little more rest.', e_level_locked: 'Finish the previous level first.', egg_t: 'Trial egg collected', hatch: 'Hatch the trial egg', born: 'A {n} is born!', born_t: 'This was a trial: it stays in the cave and doesn\'t join your collection.', lvl_done: 'Completed', lvl_open: 'In progress', lvl_locked: 'Locked', lvl_coming: 'Coming', next_t: 'Cave level {n} unlocked', next_b: 'It will come later. Planned wait between two stages: {w}.' },
-    nl: { yes_r: 'Je moet deze etappe opnieuw doen. Verbruikte energie krijg je niet terug.', spend: 'Energie van {n}: {a} → {b}', camp: 'In het kamp: {t}', e_in_training: 'Je {DIGLING} traint in het kamp.', xp: '+{n} XP', xp_lvl: '+{n} XP · niveau {l}!', go_next: 'Naar grot niveau {n}', h5: 'Het ei vind je alleen in deze grot: één per account. Als je het meeneemt, gaat de volgende grot open. Zolang een gevecht bezig is, kan je {DIGLING} niet op expeditie.', close: 'Sluiten', loading: 'Laden…', net: 'Geen netwerk: probeer opnieuw.', cave_level: 'Grot niveau {n}', step: 'Etappe {n}', level: 'Niveau {n}', guardian: 'Wachter', pct: 'Verovering: {p} %', won: 'Gewonnen', locked: 'Vergrendeld', open: 'Te veroveren',
+    nl: { yes_r: 'Je moet deze etappe opnieuw doen. Verbruikte energie krijg je niet terug.', spend: 'Energie van {n}: {a} → {b}', camp: 'In het kamp: {t}', e_in_training: 'Je {DIGLING} traint in het kamp.', xp: '+{n} XP', xp_lvl: '+{n} XP · niveau {l}!', go_next: 'Naar grot niveau {n}', h5: 'Het ei vind je alleen in deze grot: één per account. Als je het meeneemt, gaat de volgende grot open. Zolang een gevecht bezig is, kan je {DIGLING} niet op expeditie.', swap: 'Wijzigen', spent: 'Al gebruikt', hp_up: '+{n} LP', thorn: 'doornen {n}', st_ward: 'Beschermd, nog {n} beurt(en)', st_thorns: 'Doornen, nog {n} beurt(en)', close: 'Sluiten', loading: 'Laden…', net: 'Geen netwerk: probeer opnieuw.', cave_level: 'Grot niveau {n}', step: 'Etappe {n}', level: 'Niveau {n}', guardian: 'Wachter', pct: 'Verovering: {p} %', won: 'Gewonnen', locked: 'Vergrendeld', open: 'Te veroveren',
       fight: 'Vechten', resume: 'Gevecht hervatten', tired: 'Rust: {t}', away: 'Op expeditie: {t}', none: 'Je hebt een {DIGLING} nodig. Breek blokken met de hand tot je je eerste ei vindt en broed het uit in een broedmachine in het dorp.', who: 'Wie gaat naar binnen?',
       attack: 'Aanvallen', guard: 'Afweren', skill: 'Vaardigheid', wait: 'Over {n} beurten', wait1: 'Over 1 beurt', turn: 'Beurt {n}', dmg: '{n} schade', dmg1: '1 schade', parry: '{a} → {b} schade', parry0: 'Geen klap', parry_aria: '{b} schade in plaats van {a}', leave: 'Verlaten', leave_q: 'Gevecht verlaten?', pause: 'Even pauzeren', pause_t: 'Je gaat verder bij deze beurt.', yes: 'Opgeven', yes_t: 'Je moet deze etappe opnieuw doen.', no: 'Blijven',
       i_strike: '{n} gaat aanvallen', i_gather: '{n} neemt een aanloop', i_smash: '{n} haalt zwaar uit', i_shell: '{n} rolt zich op', shield: 'schild {n}',
@@ -36,7 +36,7 @@ const DigWildCave = (() => {
       tile: 'Wilde grotten', t_battle: 'Gevecht bezig', t_ready: 'Een etappe wacht', t_egg: 'Een ei wacht', t_done: 'Veroverd',
       e_tired: 'Je {DIGLING} moet rusten.', e_already_away: 'Je {DIGLING} is op expeditie.', e_stale_turn: 'Beurt al gespeeld.', e_rate: 'Rustig: probeer zo opnieuw.', err: 'Nu niet mogelijk.',
       resting: 'De kolonie rust. Volgende etappe over', h1: 'Win elke etappe om het nest en zijn ei te bereiken. Tussen twee gewonnen etappes rust de kolonie: {w} in deze grot.', h3: 'Een gevecht kost {c} energie. Verliezen kost niets, je mag meteen opnieuw proberen en je {DIGLING} loopt geen gevaar.', h4: 'Je speelt met een kopie van je {DIGLINGS}: hun energie, hun uitstappen en je inventaris veranderen niet. Het proefei en het proefwezen blijven hier.', t_wait: 'Volgende etappe over {t}', free: 'Gratis proef, geen echte beloningen', loan: 'Geleend voor de proef', loan_t: 'Je hebt nog geen {DIGLING}: hier is er een voor de proef. Breek blokken met de hand tot je je eerste ei vindt en broed het uit om er zelf een te krijgen.', e_resting: 'De kolonie moet nog even rusten.', e_level_locked: 'Voltooi eerst het vorige niveau.', egg_t: 'Proefei meegenomen', hatch: 'Proefei uitbroeden', born: 'Er is een {n} geboren!', born_t: 'Dit was een proef: hij blijft in de grot en komt niet in je verzameling.', lvl_done: 'Voltooid', lvl_open: 'Bezig', lvl_locked: 'Vergrendeld', lvl_coming: 'Binnenkort', next_t: 'Grot niveau {n} ontgrendeld', next_b: 'Ze komt later. Voorziene wachttijd tussen twee etappes: {w}.' },
-    es: { yes_r: 'Tendrás que repetir esta etapa. La energía gastada no se devuelve.', spend: 'Energía de {n}: {a} → {b}', camp: 'En el campamento: {t}', e_in_training: 'Tu {DIGLING} está entrenando en el campamento.', xp: '+{n} XP', xp_lvl: '+{n} XP · ¡nivel {l}!', go_next: 'Entrar en la cueva nivel {n}', h5: 'El huevo es exclusivo de esta cueva: solo uno por cuenta. Al recogerlo se abre la cueva siguiente. Mientras un combate no termine, tu {DIGLING} no puede ir de expedición.', close: 'Cerrar', loading: 'Cargando…', net: 'Sin red: inténtalo de nuevo.', cave_level: 'Cueva nivel {n}', step: 'Etapa {n}', level: 'Nivel {n}', guardian: 'Guardiana', pct: 'Conquista: {p} %', won: 'Ganada', locked: 'Bloqueada', open: 'Por conquistar',
+    es: { yes_r: 'Tendrás que repetir esta etapa. La energía gastada no se devuelve.', spend: 'Energía de {n}: {a} → {b}', camp: 'En el campamento: {t}', e_in_training: 'Tu {DIGLING} está entrenando en el campamento.', xp: '+{n} XP', xp_lvl: '+{n} XP · ¡nivel {l}!', go_next: 'Entrar en la cueva nivel {n}', h5: 'El huevo es exclusivo de esta cueva: solo uno por cuenta. Al recogerlo se abre la cueva siguiente. Mientras un combate no termine, tu {DIGLING} no puede ir de expedición.', swap: 'Cambiar', spent: 'Ya usado', hp_up: '+{n} PV', thorn: 'espinas {n}', st_ward: 'Protegido, {n} turno(s) más', st_thorns: 'Espinas, {n} turno(s) más', close: 'Cerrar', loading: 'Cargando…', net: 'Sin red: inténtalo de nuevo.', cave_level: 'Cueva nivel {n}', step: 'Etapa {n}', level: 'Nivel {n}', guardian: 'Guardiana', pct: 'Conquista: {p} %', won: 'Ganada', locked: 'Bloqueada', open: 'Por conquistar',
       fight: 'Combatir', resume: 'Seguir el combate', tired: 'Descanso: {t}', away: 'De expedición: {t}', none: 'Necesitas un {DIGLING} para entrar. Rompe bloques a mano hasta encontrar tu primer huevo y haz que nazca en una incubadora de la aldea.', who: '¿Quién entra?',
       attack: 'Atacar', guard: 'Protegerse', skill: 'Habilidad', wait: 'En {n} turnos', wait1: 'En 1 turno', turn: 'Turno {n}', dmg: '{n} de daño', dmg1: '1 de daño', parry: '{a} → {b} de daño', parry0: 'Nada que parar', parry_aria: '{b} de daño en vez de {a}', leave: 'Salir', leave_q: '¿Salir del combate?', pause: 'Hacer una pausa', pause_t: 'Seguirás en este turno.', yes: 'Abandonar', yes_t: 'Tendrás que repetir esta etapa.', no: 'Quedarme',
       i_strike: '{n} va a atacar', i_gather: '{n} toma impulso', i_smash: '{n} prepara un golpe potente', i_shell: '{n} se hace una bola', shield: 'escudo {n}',
@@ -272,10 +272,20 @@ const DigWildCave = (() => {
       i.appendChild(el('small', null, f.state === 'ready' ? `⚡ ${f.stamina} / ${f.staminaMax}` : tr(f.camp ? 'camp' : f.state, { t: dur(f.readyInMs) }))); o.appendChild(i); row.appendChild(o);
     }
     card.appendChild(row);
+    const sk = skillRow(sel); if (sk) card.appendChild(sk);   // #232
     const go = btn('btn btn-primary wc-go', `${tr('fight')} · ⚡ ${data.staminaCost}`, () => fight(s.id, sel.uuid)); go.dataset.k = 'main'; go.disabled = sel.state !== 'ready'; card.appendChild(go);
     if (!data.test && sel.state === 'ready') card.appendChild(el('p', 'wc-note wc-spend', tr('spend', { n: loc(sel.names), a: sel.stamina, b: sel.stamina - data.staminaCost })));
     if (sel.loan) card.appendChild(el('p', 'wc-note is-loan', tr('loan_t')));
     body.appendChild(card);
+  }
+  /** #232 : capacité que ce Digling jouera, avec l'accès au choix s'il connaît une compétence ou si un sceau attend. */
+  function skillRow(f) {
+    const v = data.seals, mine = v && v.creatures[f.uuid], name = f.ability ? f.ability.names : f.skill;
+    if (!mine || !name || typeof DigSeals === 'undefined') return null;
+    const p = el('div', 'wc-skill'), i = el('img'); i.alt = ''; i.src = f.ability ? f.ability.image : ACT_IMG('skill');
+    p.append(i, el('b', null, loc(name)));
+    if (mine.learned.length || v.list.some(x => x.qty > 0)) { const b = btn('btn btn-secondary', tr('swap'), () => DigSeals.open({ uuid: f.uuid, done: () => { touched = true; load(); } })); b.dataset.k = 'swap'; b.setAttribute('aria-label', `${tr('swap')} — ${loc(name)}`); p.appendChild(b); }
+    return p;
   }
   function drawNest(c) {
     const card = el('section', 'wc-card wc-nest'), trial = data.test && c.nest.claimed, main = (label, fn) => { const b = btn('btn btn-primary wc-go', label, fn); b.dataset.k = 'main'; card.appendChild(b); };
@@ -303,25 +313,47 @@ const DigWildCave = (() => {
     g.append(meter(100 * f.left / f.hp, 'is-hp'), el('span', 'wc-hp-n', `${f.left} / ${f.hp}`)); setShield(sh, f.shieldLeft);
     line.append(g, sh); info.append(t, line); w.append(info); return w;
   }
-  function drawBattle(b, m) {
-    const c = cave(), s = c.stages.find(x => x.id === b.stageId), f = b.forecast, ar = el('div', `wc-arena${s.guardian ? ' is-boss' : ''}`);
+  function drawBattle(b, m) { const n = fightNodes(b, cave(), play); body.append(n.arena, m, n.acts); }
+  /** Protections en cours sur mon Digling (#232). */
+  function statusOf(b) {
+    const w = el('span', 'wc-status');
+    for (const [k, ico] of [['ward', '🛡'], ['thorns', '🌿']]) { const n = b.status ? b.status[k] : 0; if (n > 0) w.append(el('span', 'sr-only', tr(`st_${k}`, { n })), aria(el('span', `is-${k}`, `${ico} ${n}`))); }
+    return w.childNodes.length ? w : null;
+  }
+  /** Ce que fera la capacité apprise ce tour (#232), en une ou deux lignes courtes. */
+  function abilityLines(b) {
+    const f = b.forecast, a = f.ability;
+    if (a.left === 0) return [tr('spent')];
+    if (b.cooldown > 0) return [turns(b.cooldown)];
+    const out = [];
+    if (f.skill) out.push(dmg(f.skill));
+    if (a.heal) out.push(tr('hp_up', { n: a.heal }));
+    if (a.incoming < f.incoming) out.push(`🛡 ${f.incoming} → ${a.incoming}`);
+    if (a.thorns) out.push(tr('thorn', { n: a.thorns }));
+    return out.length ? out : [tr('hp_up', { n: 0 })];
+  }
+  /** Scène, jauges et trois commandes d'un combat ; partagé avec l'essai des sceaux (#232). `onAct(action)`. */
+  function fightNodes(b, c, onAct) {
+    const s = c.stages.find(x => x.id === b.stageId), f = b.forecast, ar = el('div', `wc-arena${s.guardian ? ' is-boss' : ''}`);
     if (!arena || arena.of !== `${b.uuid}:${DigCombatArena.calm()}`) {   // même combat : même scène, sinon les images clignotent à chaque tour
       arena = DigCombatArena.build({ image: c.images.arena, ground: GROUND[c.id], me: b.me, foe: c.colony, boss: !!s.guardian, shieldIcon: () => icon('guard') }); arena.of = `${b.uuid}:${DigCombatArena.calm()}`;
     }
     const foe = plate('foe', { ...c.colony, ...b.foe }, s.guardian ? tr('guardian') : loc(c.colony.names), tr('step', { n: s.level }));
     const say = el('p', `wc-intent is-${f.intent}`), gem = el('span', 'wc-gem'); gem.appendChild(icon(f.intent));
     say.append(gem, el('span', null, tr(`i_${f.intent}`, { n: loc(c.colony.names) }))); if (f.incoming) say.appendChild(el('b', null, `−${f.incoming}`)); foe.appendChild(say);
-    ar.append(arena.node, foe, plate('me', b.me, loc(b.me.names)), el('span', 'wc-turn', tr('turn', { n: b.turn }))); body.append(ar, m);
+    const me = plate('me', b.me, loc(b.me.names)), st = statusOf(b); if (st) me.querySelector('.wc-hp-top').appendChild(st);
+    ar.append(arena.node, foe, me, el('span', 'wc-turn', tr('turn', { n: b.turn })));
     const row = el('div', 'wc-acts');
-    const add = (k, label, sub, cooling) => {
-      const x = btn(`wc-act is-${k}${cooling ? ' is-cooling' : ''}`, null, () => play(k)), i = el('img', 'wc-act-pic'); x.dataset.k = k === 'attack' ? 'main' : k; x.disabled = !!cooling;
-      i.src = ACT_IMG(k); i.alt = ''; i.decoding = 'sync'; x.append(i, el('b', null, label), el('small', null, sub)); row.appendChild(x); return x;
+    const add = (k, label, subs, cooling, image) => {
+      const x = btn(`wc-act is-${k}${cooling ? ' is-cooling' : ''}`, null, () => onAct(k)), i = el('img', 'wc-act-pic'); x.dataset.k = k === 'attack' ? 'main' : k; x.disabled = !!cooling;
+      i.src = image || ACT_IMG(k); i.alt = ''; i.decoding = 'sync'; x.append(i, el('b', null, label), ...[].concat(subs).map(t => el('small', null, t))); row.appendChild(x); return x;
     };
     add('attack', tr('attack'), dmg(f.attack));
     const g = add('guard', tr('guard'), f.incoming ? tr('parry', { a: f.incoming, b: f.guarded }) : tr('parry0'));
     if (f.incoming) g.setAttribute('aria-label', `${tr('guard')}, ${tr('parry_aria', { a: f.incoming, b: f.guarded })}`);
-    add('skill', b.me.skill ? loc(b.me.skill) : tr('skill'), b.cooldown > 0 ? turns(b.cooldown) : dmg(f.skill), b.cooldown > 0);
-    body.appendChild(row);
+    const learned = b.me.ability && f.ability;
+    add('skill', b.me.skill ? loc(b.me.skill) : tr('skill'), learned ? abilityLines(b) : b.cooldown > 0 ? turns(b.cooldown) : dmg(f.skill), b.cooldown > 0 || (learned && f.ability.left === 0), learned ? b.me.ability.image : null);
+    return { arena: ar, acts: row };
   }
   /** Sortie du combat. Pendant une animation, le choix s'affiche par-dessus sans redessiner : le tour continue. */
   function ask(on) {
@@ -356,15 +388,15 @@ const DigWildCave = (() => {
   }
 
   /** Rejoue le tour renvoyé par le serveur ; les jauges bougent à l'impact. Grotte fermée entre-temps : la suite est abandonnée. */
-  async function animate(b, events, action) {
-    const mine = root, view = arena, side = { me: body.querySelector('.wc-f.is-me'), foe: body.querySelector('.wc-f.is-foe') };
+  const animate = (b, events, action) => { const mine = root; return replay(body, b, events, action, () => root === mine); };
+  async function replay(host, b, events, action, alive) {
+    const view = arena, side = { me: host.querySelector('.wc-f.is-me'), foe: host.querySelector('.wc-f.is-foe') };
     if (!view || !side.me) return;
     const intent = side.foe.querySelector('.wc-intent'); if (intent) intent.style.visibility = 'hidden';
     const shield = { me: b.me.shieldLeft, foe: b.foe.shieldLeft };
-    await view.play({ events, intent: b.forecast.intent, action, alive: () => root === mine && arena === view, onHit: (who, e) => {
-      const max = b[who].hp; shield[who] -= e.absorbed;
-      side[who].querySelector('.is-hp > span').style.width = `${100 * e.left / max}%`;
-      side[who].querySelector('.wc-hp-n').textContent = `${e.left} / ${max}`;
+    const life = (who, left) => { const max = b[who].hp; side[who].querySelector('.is-hp > span').style.width = `${100 * left / max}%`; side[who].querySelector('.wc-hp-n').textContent = `${left} / ${max}`; };
+    await view.play({ events, intent: b.forecast.intent, action, alive: () => alive() && arena === view, onHeal: (who, e) => life(who, e.hp), onHit: (who, e) => {
+      shield[who] -= e.absorbed; life(who, e.left);
       setShield(side[who].querySelector('.wc-shield'), shield[who]);
     } });
   }
@@ -383,6 +415,6 @@ const DigWildCave = (() => {
     if (typeof DigDiscover !== 'undefined') setTimeout(() => DigDiscover.render(), 0);
     b.append(t, el('span', 'wc-tile-chev', '›')); return b;
   }
-  return { open, close, tile, _txt: TXT, _spots: SPOTS, _ground: GROUND };
+  return { open, close, tile, fight: { nodes: fightNodes, replay }, _txt: TXT, _spots: SPOTS, _ground: GROUND };
 })();
 if (typeof module !== 'undefined') module.exports = DigWildCave;
