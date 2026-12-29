@@ -273,6 +273,24 @@ const FEATURES = {
     ownEntry: true,
     description: 'Dig → Épreuves : six niveaux permanents et un filon du jour, sans chronomètre ni coût. Une récompense par niveau et par jour, en ressources ordinaires, versée dans l\'inventaire réel. OFF : l\'épreuve disparaît des Épreuves (et leur bouton, si c\'est la seule) ; réussites et grilles commencées conservées. Barème : 🧩 Épreuves. Privé/pilote : RÉEL pour les comptes listés.',
   },
+  // #251 : Les Galeries oubliées, BÊTA réelle pour tous (GO du propriétaire du 29/12/2026). Comme `leather` : en privé/pilote, RÉEL pour les comptes listés.
+  galleries: {
+    label: 'Les Galeries oubliées (parcours logique)',
+    ticket: 251,
+    beta: true,
+    items: 'none',
+    ownEntry: true,
+    description: 'Dig → Épreuves : six niveaux permanents et une galerie du jour, sans chronomètre ni coût : un chemin à tracer de l\'entrée à la sortie, balises dans l\'ordre, nombre de pas exact. Une récompense par niveau et par jour, en ressources ordinaires, versée dans l\'inventaire réel. OFF : épreuve et salle enfouie « Galerie des balises » absentes ; réussites et chemins commencés conservés. Barème : 🧩 Épreuves. Privé/pilote : RÉEL pour les comptes listés.',
+  },
+  galleries_trial: {
+    label: 'Les Galeries oubliées (essai rapide)',
+    ticket: 251,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Essai rapide (#251) : TEST gratuit seulement. Le vrai jeu a son propre drapeau, galleries.',
+    description: 'Paramètres → Bêta : les deux premières grilles, mêmes règles que le vrai jeu, récompense simulée. TEST : aucun gain, brouillon ni réussite réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    testReady: 'test/galleries-251.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
+  },
   // #245 : Épreuve des profondeurs, BÊTA réelle pour tous (GO du propriétaire du 29/12/2026). Comme `leather` : en privé/pilote, RÉEL pour les comptes listés.
   survival: {
     label: 'Épreuve des profondeurs (Survie par vagues)',

@@ -125,6 +125,10 @@ const FEATURES = [
   { key: 'challenges', since: '2026-12-29', minBlocks: 15, label: 'Mine › Épreuves',
     gate: uid => { try { return require('./filons').isPublic() && require('./filons').open(uid); } catch (_) { return false; } },
     evidence: 'SELECT 1 FROM filon_drafts WHERE user_id = ? UNION SELECT 1 FROM filon_solves WHERE user_id = ? LIMIT 1' },
+  // #251 (29/12) : Les Galeries oubliées, dans la page Épreuves
+  { key: 'galleries', since: '2026-12-29', minBlocks: 15, label: 'Mine › Épreuves › Les Galeries oubliées',
+    gate: uid => { try { return require('./galleries').isPublic() && require('./galleries').open(uid); } catch (_) { return false; } },
+    evidence: 'SELECT 1 FROM gallery_drafts WHERE user_id = ? UNION SELECT 1 FROM gallery_solves WHERE user_id = ? LIMIT 1' },
   // #246 (29/12) : Tour des mineurs, dans la page Épreuves
   { key: 'tower', since: '2026-12-29', minBlocks: 15, label: 'Mine › Épreuves › Tour des mineurs',
     gate: uid => { try { return require('./tower').isPublic() && require('./tower').open(uid); } catch (_) { return false; } },

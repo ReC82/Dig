@@ -8,10 +8,10 @@
  *
  * Joueur (401 invité) :
  *   GET  /api/challenges                 { modes: [{ id, …résumé }], rooms: { doors, rooms, needDigling } | null }
- *   GET  /api/challenges/filons          vue complète ; 404 fermé
- *   POST /api/challenges/filons/save     { slot, cells, rev }
- *   POST /api/challenges/filons/hint     { slot, cells }
- *   POST /api/challenges/filons/solve    { slot, cells, requestId }
+ *   GET  /api/challenges/<jeu>           `filons` (#159) ou `galleries` (#251) : vue complète ; 404 fermé
+ *   POST /api/challenges/<jeu>/save      { slot, cells, rev }
+ *   POST /api/challenges/<jeu>/hint      { slot, cells }
+ *   POST /api/challenges/<jeu>/solve     { slot, cells, requestId }
  * GET  /api/challenges/survival        vue de l'Épreuve des profondeurs (#245) ; 404 fermé
  *   POST /api/challenges/survival/start  { creatureUuid, requestId }
  *   POST /api/challenges/survival/turn   { runUuid, wave, turn, action: attack | guard | skill }
@@ -19,16 +19,17 @@
  *   POST /api/challenges/survival/end    { runUuid }
  *   GET  /api/challenges/tower           vue de la Tour des mineurs (#246) ; 404 fermé
  *   POST /api/challenges/tower/start     { slot, requestId } ; /submit { id, taps[], input } ; /quit { id }
- * Admin : GET/PUT /api/admin/challenges/filons     barème { levels, daily }
+ * Admin : GET/PUT /api/admin/challenges/<jeu>      barème { levels, daily }
  *         GET/PUT /api/admin/challenges/survival   barème { staminaCost, rules, tiers, firsts }
  *         GET/PUT /api/admin/challenges/tower      barème { stages, daily }
  */
 const filons   = require('./filons');
+const galleries = require('./galleries');
 const survival = require('./survival');
 const tower    = require('./tower');
 const { ExploreError } = require('./creatureExplore');
 
-const MODES = [{ id: 'filons', open: filons.open, summary: filons.summary }, { id: 'survival', open: survival.open, summary: survival.summary }, { id: 'tower', open: tower.open, summary: tower.summary }];
+const MODES = [{ id: 'filons', open: filons.open, summary: filons.summary }, { id: 'galleries', open: galleries.open, summary: galleries.summary }, { id: 'survival', open: survival.open, summary: survival.summary }, { id: 'tower', open: tower.open, summary: tower.summary }];
 
 /** Épreuves ouvertes à ce compte, avec leur résumé. */
 function available(userId) {
@@ -50,12 +51,14 @@ function register(app, { limit, requireAdmin, actorOf }) {
     if (!req.session.userId) return res.status(401).json({ error: 'Non connecté.', code: 'no_session' });
     try { return res.json(fn(req.session.userId, req.body ?? {})); } catch (err) { return fail(res, err, `${method.toUpperCase()} ${path}`); }
   });
-  const view = uid => { const v = filons.playerView(uid); if (!v) throw new filons.FilonError(404, 'Fonctionnalité indisponible.', 'preview_off'); return v; };
   player('get', '/api/challenges', limit.profile, uid => ({ modes: available(uid), rooms: rooms(uid) }));   // rooms : portes et salles enfouies (#249), null = fermé
-  player('get', '/api/challenges/filons', limit.challenges, view);
-  player('post', '/api/challenges/filons/save', limit.challenges, (uid, b) => ({ ok: true, ...filons.save(uid, b) }));
-  player('post', '/api/challenges/filons/hint', limit.challenges, (uid, b) => ({ ok: true, ...filons.hint(uid, b) }));
-  player('post', '/api/challenges/filons/solve', limit.challenges, (uid, b) => ({ ok: true, ...filons.solve(uid, b), view: view(uid) }));
+  for (const [id, mod] of [['filons', filons], ['galleries', galleries]]) {   // jeux de réflexion : logicGame.js
+    const view = uid => { const v = mod.playerView(uid); if (!v) throw new filons.FilonError(404, 'Fonctionnalité indisponible.', 'preview_off'); return v; };
+    player('get', `/api/challenges/${id}`, limit.challenges, view);
+    player('post', `/api/challenges/${id}/save`, limit.challenges, (uid, b) => ({ ok: true, ...mod.save(uid, b) }));
+    player('post', `/api/challenges/${id}/hint`, limit.challenges, (uid, b) => ({ ok: true, ...mod.hint(uid, b) }));
+    player('post', `/api/challenges/${id}/solve`, limit.challenges, (uid, b) => ({ ok: true, ...mod.solve(uid, b), view: view(uid) }));
+  }
 
   // #245, #246 : chaque réponse, refus 409 compris, porte la vue à jour
   for (const [id, mod, kinds] of [['survival', survival, ['start', 'turn', 'next', 'end']], ['tower', tower, ['start', 'submit', 'quit']]]) {
@@ -73,12 +76,13 @@ function register(app, { limit, requireAdmin, actorOf }) {
   }
   require('./survivalTrial').register(app, { limit });
   require('./towerTrial').register(app, { limit });
+  require('./galleryTrial').register(app, { limit });
 
   const admin = (method, id, mod, fn) => app[method](`/api/admin/challenges/${id}`, requireAdmin, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     try { res.json({ ...fn(req), ...mod.adminView() }); } catch (err) { fail(res, err, `${method.toUpperCase()} /api/admin/challenges/${id}`); }
   });
-  for (const [id, mod] of [['filons', filons], ['survival', survival], ['tower', tower]]) {
+  for (const [id, mod] of [['filons', filons], ['galleries', galleries], ['survival', survival], ['tower', tower]]) {
     admin('get', id, mod, () => ({}));
     admin('put', id, mod, req => mod.updateSettings(req.body ?? {}, { actor: actorOf(req) }));
   }

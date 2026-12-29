@@ -250,6 +250,10 @@ const DigBeta = (() => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'beta-ghost-btn'; b.id = 'btn-trial-rooms'; b.textContent = `🚪 ${DigRooms.trialText()}`;
       b.addEventListener('click', () => DigRooms.openTrial()); trials.appendChild(b);
     }
+    if (trials && loggedIn && typeof DigGalleries !== 'undefined') {   // #251
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'beta-ghost-btn'; b.id = 'btn-trial-galleries'; b.textContent = `🧭 ${DigGalleries.trialText()}`;
+      b.addEventListener('click', () => DigGalleries.openTrial()); trials.appendChild(b);
+    }
     _loadMine(loggedIn);
   }
 

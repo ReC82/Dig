@@ -138,3 +138,31 @@ p.fil-left.fil-left { align-self: center; width: 100%; max-width: 430px; box-siz
 @media (prefers-reduced-motion: reduce) { .tw-hit.is-hit img, .tw-end.is-won .tw-end-pic { animation: none; } }
 @media (max-width: 359px) { .tw-tower .tw-mat { width: 26px; height: 26px; } .tw-tower .fil-row-t small { font-size: 0.78rem; } }
 @media (max-width: 480px) { .tw-tower .fil-n { display: none; } .tw-tower > li + li::before { left: 26px; } }
+
+/* #251 — Les Galeries oubliées. Liste, boutons et victoire : styles des Filons ci-dessus. */
+.fil-note.gal-note { box-sizing: border-box; width: 100%; max-width: 430px; min-height: 3.1em; margin: 0 auto; padding: 2px 8px; border-radius: 10px; border: 2px solid transparent; }
+.fil-note.gal-note.is-empty, .gal-hud.is-over { display: none; }
+.gal-note.is-warn { border-color: #ffcf7a; background: #3a3018; color: #fff1d2; }
+.gal-hud { display: flex; justify-content: center; gap: 8px; }
+.gal-stat { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 6px; border-radius: 10px; background: rgba(255, 255, 255, 0.07); font-size: 0.86rem; color: #d8dcea; white-space: nowrap; }
+.gal-stat img { width: 24px; height: 24px; object-fit: contain; } .gal-stat b { font-size: 1rem; color: #fff; font-variant-numeric: tabular-nums; }
+.gal-stat.is-ok { background: rgba(70, 160, 100, 0.32); } .gal-stat.is-ok b { color: #b9f0b9; }
+.fil-board.gal-board { --gap: 6px; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); max-width: 264px; }
+.fil-board.gal-board.is-4 { max-width: 320px; } .fil-board.gal-board.is-5 { max-width: 370px; --gap: 5px; }
+.gal-cell { border-color: rgba(255, 255, 255, 0.14); }
+.gal-cell.is-rock { background: #171b29; border-style: dashed; cursor: default; }
+.gal-cell.is-bridge { background: #1a1f31; }
+.gal-cell.is-path { background: #4a3d1f; border-color: #a58a4a; }
+.gal-cell.is-next { border-color: #7ff0df; background: #2b3f57; } .gal-cell.is-next.is-free::after { content: ''; position: absolute; inset: 40%; border-radius: 50%; background: #7ff0df; }
+.gal-cell.is-here { border-color: #ffcf7a; }
+.gal-segs i { position: absolute; background: #ffcf7a; box-shadow: 0 0 6px rgba(255, 207, 122, 0.5); pointer-events: none; }
+.gal-segs i.is-e, .gal-segs i.is-w { top: calc(50% - 4px); height: 8px; width: calc(50% + 6px + var(--gap) / 2); } .gal-segs i.is-n, .gal-segs i.is-s { left: calc(50% - 4px); width: 8px; height: calc(50% + 6px + var(--gap) / 2); }
+.gal-segs i.is-e { left: calc(50% - 4px); } .gal-segs i.is-w { right: calc(50% - 4px); } .gal-segs i.is-s { top: calc(50% - 4px); } .gal-segs i.is-n { bottom: calc(50% - 4px); }
+.gal-cell.is-lit::before { content: '✓'; position: absolute; z-index: 2; top: 2px; right: 2px; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: #2c6a46; color: #fff; font-size: 0.72rem; font-weight: 900; }
+.fil-cell > img.gal-miner { z-index: 1; inset: 6% 10% 2%; width: 80%; height: 92%; animation: gal-in 0.18s ease-out; }
+.gal-cell.is-here > img:not(.gal-miner) { opacity: 0.35; } .gal-cell.is-here.is-beacon > b { z-index: 2; left: 20%; top: 22%; font-size: 1rem; }
+.gal-cell.is-no { border-color: #ff9c8a; } .gal-cell.is-no::after { content: '✕'; position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; background: rgba(120, 30, 20, 0.55); border-radius: 10px; color: #fff; font-size: 1.7rem; font-weight: 900; }
+.gal-board.is-won .gal-cell:not(.is-path) { border-color: rgba(255, 255, 255, 0.14); opacity: 0.55; } .gal-board.is-won .gal-cell.is-path { animation: gal-win 0.5s ease-out var(--d, 0ms) both; } .fil-board.gal-board.is-won .fil-cell > img { animation: none; }
+@keyframes gal-in { from { transform: scale(0.7); } } @keyframes gal-win { 45% { background: #a8842e; border-color: #ffe3b0; transform: scale(1.06); } }
+@media (max-width: 359px) { .fil-board.gal-board.is-5 { --gap: 4px; } .fil-note.gal-note { min-height: 4.7em; font-size: 0.86rem; } }
+@media (prefers-reduced-motion: reduce) { .fil-cell > img.gal-miner, .gal-board.is-won .gal-cell.is-path { animation: none; } }

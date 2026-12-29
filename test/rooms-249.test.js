@@ -178,7 +178,7 @@ test('modes : fermé ou en panne → ni porte ni salle, minage intact ; arène s
 test('réglages : bornes, version, vue du panel', () => {
   for (const bad of [{ odds: 1 }, { pity: 1.5 }, { taps: 2 }, { taps: 11 }, { dailyMax: -1 }, { introMin: 30, introMax: 20 }, { rooms: { nope: true } }, { rooms: { veins: 1 } }]) err(() => rooms.updateSettings(bad), 'bad_setting');
   const v = rooms.settings().version; assert.strictEqual(rooms.updateSettings({ odds: 120 }).changed, true); assert.strictEqual(rooms.updateSettings({ odds: 120 }).changed, false); assert.strictEqual(rooms.settings().version, v + 1); rooms.updateSettings({ odds: 100 });
-  const a = rooms.adminView(); assert.strictEqual(a.feature, 'public'); assert.strictEqual(a.rooms.length, 3); assert.ok(a.recent.length && a.sources.length);
+  const a = rooms.adminView(); assert.strictEqual(a.feature, 'public'); assert.strictEqual(a.rooms.length, 4); assert.ok(a.recent.length && a.sources.length);
 });
 
 test('essai : parcours complet, renvoi, remise à zéro ; aucune donnée réelle, compte standard et lody', () => {

@@ -2659,6 +2659,18 @@
       <details class="mb-fold"><summary>Solutions (réservées au panel)</summary><div id="fil-solutions" style="display:flex;flex-wrap:wrap;gap:18px;padding:8px 0"></div></details>
       <details class="mb-fold"><summary>Filons des derniers jours</summary><div style="overflow-x:auto"><table><thead><tr><th>Jour</th><th>Difficulté</th><th>Origine</th><th>Réussites</th></tr></thead><tbody id="fil-days"></tbody></table></div></details>
     </div>
+    <!-- #251 : Les Galeries oubliées — barème, suivi, chemins -->
+    <div class="overview-card" id="gal-card">
+      <h4 style="margin-top:0">Les Galeries oubliées</h4>
+      <p id="gal-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Une récompense par joueur et par niveau, une par jour pour la galerie du jour ; rejouer ne rapporte rien. Un nouveau barème vaut pour les réussites suivantes. Solutions : chaque nombre est le numéro du pas (0 = entrée), (1) (2) (3) = balises, = passerelle, ■ rocher. Pour fermer l'épreuve et sa salle enfouie : 🧪 Avant-premières → galleries → OFF (réussites et chemins commencés conservés).</p></div></details>
+      <div style="overflow-x:auto"><table><thead><tr id="gal-head"></tr></thead><tbody id="gal-rows"></tbody></table></div>
+      <label style="display:block;margin:8px 0"><input type="checkbox" id="gal-daily"> Galerie du jour ouverte</label>
+      <button type="button" class="btn btn-primary" id="gal-save">Enregistrer le barème</button>
+      <p id="gal-msg" class="hidden"></p>
+      <details class="mb-fold"><summary>Solutions (réservées au panel)</summary><div id="gal-solutions" style="display:flex;flex-wrap:wrap;gap:18px;padding:8px 0"></div></details>
+      <details class="mb-fold"><summary>Galeries des derniers jours</summary><div style="overflow-x:auto"><table><thead><tr><th>Jour</th><th>Difficulté</th><th>Origine</th><th>Réussites</th></tr></thead><tbody id="gal-days"></tbody></table></div></details>
+    </div>
     <!-- #245 : Épreuve des profondeurs — barème, suivi -->
     <div class="overview-card" id="svv-card">
       <h4 style="margin-top:0">Épreuve des profondeurs (Survie)</h4>

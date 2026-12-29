@@ -3264,7 +3264,7 @@ require('./friends').register(app, { limit, requireAdmin, actorOf: req => `admin
 require('./friendsTrial').register(app, { limit });
 require('./brotherhoods').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Confréries et chantier hebdomadaire (#248)
 require('./brotherhoodTrial').register(app, { limit });
-require('./challenges').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Épreuves : Résonance des filons (#159), Épreuve des profondeurs (#245), Tour des mineurs (#246)
+require('./challenges').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Épreuves : Résonance des filons (#159), Les Galeries oubliées (#251), Épreuve des profondeurs (#245), Tour des mineurs (#246)
 require('./rooms').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Salles enfouies (#249) : portes trouvées en minant, vers les Épreuves
 require('./roomsTrial').register(app, { limit });
 require('./adventureRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
@@ -3950,6 +3950,8 @@ require('./seals').init();       // Sceaux de maîtrise (#232) : tables en ajout
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./seals').applyOpening(); require('./sealTrial').applyOpening(); }
 require('./filons').init();      // Résonance des filons (#159) : tables en ajout seul ; bêta réelle ouverte une fois (GO du 29/12)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./filons').applyOpening();
+require('./galleries').init();   // Les Galeries oubliées (#251) : tables en ajout seul ; bêta réelle et essai rapide ouverts une fois (GO du 29/12)
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./galleries').applyOpening(); require('./galleryTrial').applyOpening(); }
 require('./survival').init();    // Épreuve des profondeurs (#245) : tables en ajout seul ; bêta réelle et essai rapide ouverts une fois (GO du 29/12)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./survival').applyOpening(); require('./survivalTrial').applyOpening(); }
 require('./friends').init();     // Amis (#247) : tables en ajout seul ; bêta réelle et essai rapide ouverts une fois (GO du 29/12)

@@ -22,6 +22,7 @@ const KEY = 'buried_rooms';
 const ROOMS = [
   { id: 'veins', mode: 'filons', label: 'Sanctuaire des filons' },
   { id: 'echoes', mode: 'tower', label: 'Galerie des échos' },
+  { id: 'beacons', mode: 'galleries', label: 'Galerie des balises' },   // #251
   { id: 'depths', mode: 'survival', label: 'Arène des profondeurs', last: true, ready: uid => require('./survival').summary(uid).eligible },
 ];
 const BY_ID = new Map(ROOMS.map(r => [r.id, r]));

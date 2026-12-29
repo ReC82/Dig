@@ -688,6 +688,18 @@ entrée (salles enfouies) utilise `available` et `play`, sans second moteur ni s
 - **Récompenses** : une fois par niveau et par jour (`filon_solves`, clé primaire compte + grille), écrites dans `inventory_ledger` (`kind = 'filons'`).
 - **Couper** : 🧪 Avant-premières → `filons` → OFF. Réussites et grilles commencées sont conservées. **Retour arrière du code** : les tables `filon_*` sont ignorées.
 - **Changer une grille permanente** : nouvelle grille et `version` + 1 dans `filonData.js` ; les tests refusent une grille ambiguë ou à deviner.
+- **Socle des jeux de réflexion** : `server/logicGame.js` (tables, brouillons, jeu du jour, récompense unique, barème, panel) et `public/js/logicGame.js` (liste,
+  enregistrement, indice, victoire). Un nouveau jeu fournit ses règles, ses grilles, ses textes et son plateau.
+
+### Les Galeries oubliées (ticket #251)
+
+- **Où** : Dig → Épreuves ; salle enfouie « Galerie des balises » (`beacons` dans `server/rooms.js`), même progression. Drapeau `galleries` (bêta réelle),
+  essai isolé `galleries_trial` (Paramètres → Bêta).
+- **Règles** : `public/js/galleryRules.js`, un seul fichier pour l'écran et le serveur. Solveur, indice et générateur : `server/galleryLogic.js` ; grilles et barème :
+  `server/galleryData.js` ; tables `gallery_*` (`kind = 'galleries'` dans `inventory_ledger`). Chaque grille a un seul chemin gagnant, prouvé.
+- **Difficulté** : `SPECS` borne `look` (pas à imaginer pour écarter une mauvaise direction) et `choices` (carrefours). Changer une grille : `version` + 1.
+- **Réglages et solutions** : panel → 🧩 Épreuves → Les Galeries oubliées.
+- **Retour arrière** : `galleries` et `galleries_trial` sur OFF, puis le code. Les tables `gallery_*` et les portes `beacons` sont ignorées, rien n'est perdu.
 
 ## Épreuve des profondeurs, mode Survie (ticket #245)
 
@@ -757,6 +769,7 @@ encore en place ; #269 les déplace dans Paramètres → Bêta et met ce tableau
 | Tour des mineurs : réussite, échec, nouvelle tentative, étage suivant (#246) | 30 s à 2 min par étage | ≈ 40 s | Dig → Épreuves → Tour des mineurs → « Essayer gratuitement » | `tower_trial` |
 | Coups de main entre amis : aider, puis être aidé (#247) | 6 h | 2 min au plus, ≈ 20 s de gestes | Paramètres → Bêta → « Essayer les coups de main » (même sans village) | `friends_trial` |
 | Semaine de confrérie, seul, à 2 ou à 4 (#248) | 7 jours | ≈ 10 s à 1 min | Paramètres → Bêta → « Essayer une semaine de confrérie » (même sans village) | `brotherhoods_trial` |
+| Les Galeries oubliées : deux grilles, indice, réussite, récompense simulée (#251) | sans attente | ≈ 1 min | Paramètres → Bêta → « Essayer Les Galeries oubliées » | `galleries_trial` |
 | Salle enfouie : trois blocs, une porte, six coups, une épreuve (#249) | 10 à 20 blocs, puis au hasard | ≈ 15 s, puis ≈ 40 s de Tour | Paramètres → Bêta → « Essayer les salles enfouies » | `buried_rooms_trial`, puis `tower_trial` |
 | Aventure, lieu découvert, alchimie (#188) | 2 h 30 | ≈ 15 s | Collection → Diglings → Aventures, ou Atelier d'alchimie | `adventure_trial` |
 
