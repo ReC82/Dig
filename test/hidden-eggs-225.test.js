@@ -182,6 +182,6 @@ test('couverture : 45 cases, communs et légendaires complets, états exacts, é
   c().prepare("UPDATE creature_edition_channels SET issued = quota WHERE edition_id = 'fossile_air' AND channel = 'mining'").run();
   assert.strictEqual(creatures.coverage().cells.find(x => x.typeId === 'air' && x.rarity === 'legendaire').species[0].state, 'sold_out');
   const cfg = forage.publicCfg(explore.settings().forage), items = id => forage.preview(cfg, 'lisiere', forage.dietKey(creatures.speciesDiet(id))).items.map(x => x.item);
-  for (const s of H.SPECIES_225) assert.strictEqual(['viande', 'cuir'].every(k => items(s.id).includes(k)), s.diet === 'carnivore' && !s.dietDetail, s.id);
+  for (const s of H.SPECIES_225) assert.strictEqual(['viande', 'cuir', 'croc', 'corne'].every(k => items(s.id).includes(k)), s.diet === 'carnivore' && !s.dietDetail, s.id);
   assert.ok(creatures.adminView().coverage && creatures.adminView().hiddenStats.editions.length);
 });

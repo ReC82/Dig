@@ -64,7 +64,7 @@ test.before(() => {
 test.after(() => { Date.now = realNow; });
 
 test('catalogue : ids stables, textes, visuels, rien de minable ni d\'exclusif à Niviko, contrat des graines', () => {
-  assert.deepStrictEqual(forage.RESOURCES.map(r => r.id), ['baies', 'herbes', 'roseau', 'insectes', 'soie', 'poisson', 'viande', 'cuir', 'graine_roncier', 'graine_roseau',
+  assert.deepStrictEqual(forage.RESOURCES.map(r => r.id), ['baies', 'herbes', 'roseau', 'insectes', 'soie', 'poisson', 'viande', 'cuir', 'croc', 'corne', 'graine_roncier', 'graine_roseau',
     'graine_ble', 'ble', 'graine_lampiole', 'lampiole', ...require('../server/adventureData').RESOURCES.map(r => r.id)], 'puis cultures (#171) et lieux découverts (#188)');
   const ADV = {}; for (const p of require('../server/adventureData').PLACES) for (const e of p.table) if (e.item.startsWith('graine_')) (ADV[e.item] ??= []).push(p.id);
   const reserved = new Set(explore.HOLIDAY_RESOURCES.map(r => r.id));
@@ -182,8 +182,8 @@ test('recette : figé au départ, retour hors ligne, une seule récupération, i
   assert.strictEqual(state(owner, testCr).testLootLegacy, null, 'jamais classé « ancienne ressource de mine »');
   assert.strictEqual(stockAll(owner), stock);
   assert.strictEqual(db.getDb().prepare('SELECT COUNT(*) n FROM inventory_ledger WHERE user_id = ?').get(owner).n, ledger);
-  // Piscivore en forêt : le bois du lieu seulement
-  explore.updateSettings({ forage: { simulateDiet: 'carnivore/piscivore' } });
+  // Piscivore en forêt : le bois du lieu seulement (une graine reste possible pour tous les régimes depuis #227 : 5 % au hasard, exclue ici)
+  explore.updateSettings({ forage: { simulateDiet: 'carnivore/piscivore', seedChancePct: 0 } });
   rest(testCr);
   explore.depart(owner, { creatureUuid: testCr, zoneId: 'lisiere', requestId: rid() });
   travel(31 * MIN);

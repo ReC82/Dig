@@ -1,6 +1,6 @@
 {
   "version": "v1",
-  "ticket": "158, 170, 171, 188",
+  "ticket": "158, 170, 171, 188, 228",
   "materials": {
     "bois": {
       "subject": "A small bundle of three freshly cut wooden logs, firewood gathered at the edge of a forest",
@@ -146,6 +146,18 @@
       "subject": "One rare magical frost berry seed",
       "details": "A single round ruby-red seed with a pale frosty cap and one tiny dark green two-leaf sprout, a faint cool glow; it must read as a seed, not a gem. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem.",
       "palette": "Palette: deep ruby shell, pale icy white cap, dark green sprout."
+    },
+    "croc": {
+      "template": "object",
+      "subject": "Two large curved animal fangs",
+      "details": "Two clean, thick, gently curved ivory fangs side by side, one bigger than the other, smooth pointed tips and slightly ridged darker roots, tied together at the root by a thin leather cord, no jaw, no skull, no blood. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: creamy ivory and warm white fangs, honey-brown roots, saddle-brown leather cord."
+    },
+    "corne": {
+      "template": "object",
+      "subject": "One single spiral animal horn",
+      "details": "One chunky curved ram-like horn, wide ringed base tapering to a rounded tip, clearly visible growth ridges, lying alone, no head, no skull, no animal, no blood. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: warm amber-brown horn, darker chocolate ridges, pale honey highlight near the tip."
     }
   }
 }

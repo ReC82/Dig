@@ -51,7 +51,7 @@ test('classement : chaque objet suit la table qui le produit, plusieurs provenan
   is('lingot_fer', ['crafting']); is('planche_bois', ['crafting']); is('affinite_pierre', ['crafting']);
   for (const i of keys.ITEMS) is(i.id, ['crafting']);
   is('sacoche_recolte', ['crafting']);
-  for (const id of ['bois', 'viande', 'cuir', 'glace_antique']) is(id, ['expedition']);
+  for (const id of ['bois', 'viande', 'cuir', 'croc', 'corne', 'glace_antique']) is(id, ['expedition']);
   for (const id of ['graine_ble', 'graine_lampiole']) is(id, ['expedition', 'crops']);   // #227 : retrouvée à la récolte
   is('ble', ['crops']); is('lampiole', ['crops']);
   is('roseau', ['expedition', 'crops']); is('baies', ['expedition', 'crops']); is('pomme', ['expedition', 'crops']);

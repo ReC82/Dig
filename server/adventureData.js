@@ -9,6 +9,7 @@
  *   - `carriere` reprend l'identifiant de la Vieille carrière retirée le 25/12 (#158) : la nature l'a reprise.
  *   - RESSOURCES : naturelles, jamais minables, jamais exclusives à Niviko. Graine = { plantId, harvest, zoneId } (#170/#171). Chacune a un usage :
  *     les graines se plantent (crops.js), les autres entrent dans les recettes naturelles de catalyseurs (alchemy.js).
+ *   - Croc et corne (#228, potions de Rage) : aussi en Lisière ; la corne est moins rare dans les Hautes terres gelées (4e valeur = rareté du lieu).
  *   - `build` : matériau de construction courant de chaque sortie (#205), même volume que dans les lieux de départ.
  */
 const CONTRACT_VERSION = 2;
@@ -31,9 +32,9 @@ const RESOURCES = [
   R('graine_airelle', 'seed', 'rare', '🌱', '#8c3a48', N('Graine d\'airelle', 'Lingonberry seed', 'Rodebosbeszaad', 'Semilla de arándano rojo', 'Seme di mirtillo rosso'), { plantId: 'airelle', harvest: 'airelle', zoneId: 'hautes_terres' }),
 ];
 const ZONES = '/assets/creatures/zones/v1/';
-/** `loot` : [ressource, min, max] par trouvaille. Le lieu fixe ce qui s'y trouve, le régime de l'espèce filtre ce qu'elle rapporte (#170). */
+/** `loot` : [ressource, min, max, rareté propre au lieu ?] par trouvaille. Le lieu fixe ce qui s'y trouve, le régime de l'espèce filtre ce qu'elle rapporte (#170). */
 const place = (id, img, icon, names, descriptions, loot, build) => ({ id, status: 'active', order: 100, icon, image: `${ZONES}${img}-640.webp`, thumb: `${ZONES}${img}-320.webp`, names, descriptions, rewards: [],
-  table: loot.map(([item, min, max]) => ({ item, min, max })), build: build.map(item => ({ item, min: 1, max: 2 })) });
+  table: loot.map(([item, min, max, rarity]) => ({ item, min, max, ...(rarity ? { rarity } : {}) })), build: build.map(item => ({ item, min: 1, max: 2 })) });
 
 const PLACES = [
   place('carriere', 'carriere_verte', '🌸', N('Vieille carrière', 'Old quarry', 'Oude groeve', 'Vieja cantera'),
@@ -48,7 +49,7 @@ const PLACES = [
     [['algues', 1, 2], ['roseau', 1, 1], ['poisson', 1, 2], ['insectes', 1, 2], ['graine_roseau', 1, 1]], ['argile', 'pierre']),
   place('foret_brumes', 'foret_brumes', '🌫️', N('Forêt des brumes', 'Misty forest', 'Nevelwoud', 'Bosque de las brumas'),
     N('De très vieux arbres, et des champignons bleus qui poussent dans le brouillard.', 'Very old trees, and blue mushrooms growing in the fog.', 'Heel oude bomen, en blauwe paddenstoelen die in de mist groeien.', 'Árboles muy viejos y setas azules que crecen en la niebla.'),
-    [['champignon', 1, 2], ['soie', 1, 1], ['viande', 1, 2], ['cuir', 1, 1], ['graine_champignon', 1, 1]], ['pierre', 'granite']),
+    [['champignon', 1, 2], ['soie', 1, 1], ['viande', 1, 2], ['cuir', 1, 1], ['croc', 1, 1], ['graine_champignon', 1, 1]], ['pierre', 'granite']),
   place('vallon_lucioles', 'vallon_lucioles', '✨', N('Vallon des lucioles', 'Firefly dell', 'Vuurvliegendal', 'Valle de las luciérnagas'),
     N('La nuit, des milliers de lueurs dansent au-dessus de l\'herbe.', 'At night, thousands of lights dance above the grass.', '\'s Nachts dansen duizenden lichtjes boven het gras.', 'De noche, miles de luces bailan sobre la hierba.'),
     [['luciole', 1, 2], ['herbes', 1, 2], ['soie', 1, 1], ['graine_lampiole', 1, 1]], ['pierre', 'gres']),
@@ -60,7 +61,7 @@ const PLACES = [
     [['racine_doree', 1, 2], ['insectes', 1, 2], ['cuir', 1, 1], ['graine_racine_doree', 1, 1]], ['granite', 'argile']),
   place('hautes_terres', 'hautes_terres', '🏔️', N('Hautes terres gelées', 'Frozen highlands', 'Bevroren hoogland', 'Tierras altas heladas'),
     N('Un plateau glacé où des baies rouges tiennent tête au gel.', 'An icy plateau where red berries stand up to the frost.', 'Een ijzige hoogvlakte waar rode bessen de vorst trotseren.', 'Una meseta helada donde las bayas rojas desafían la escarcha.'),
-    [['airelle', 1, 2], ['viande', 1, 2], ['cuir', 1, 1], ['plume', 1, 1], ['graine_airelle', 1, 1]], ['granite', 'gres']),
+    [['airelle', 1, 2], ['viande', 1, 2], ['cuir', 1, 1], ['plume', 1, 1], ['corne', 1, 1, 'peu-commun'], ['graine_airelle', 1, 1]], ['granite', 'gres']),
 ];
 
 /** Aventure en cours : destination encore inconnue. */
