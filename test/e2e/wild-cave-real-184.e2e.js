@@ -53,7 +53,8 @@ const { CAVES } = require('../../server/wildCaveData');
     }
     await p.setViewportSize({ width: 390, height: 844 }); await pause(120);
   };
-  const diglings = async (p = page) => { await p.goto(`${BASE}/`); await p.waitForSelector('#block-name:not(:empty)'); await p.waitForFunction(() => typeof _account !== 'undefined' && _account && _cloudReady && _invAccess.creatures).catch(() => {}); await pause(500); await p.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); switchView('collection'); _setCollectionTab('creatures', { focus: true }); }); await p.waitForSelector('[data-disc-node="cre:caves"]'); await pause(300); };
+  const diglings = async (p = page) => { db.prepare("UPDATE creature_eggs SET seen_at = datetime('now') WHERE edition_id = 'noel_2026' AND seen_at IS NULL").run();   // cadeau du 25 au 31/12 : pas de fenêtre par-dessus la grotte
+    await p.goto(`${BASE}/`); await p.waitForSelector('#block-name:not(:empty)'); await p.waitForFunction(() => typeof _account !== 'undefined' && _account && _cloudReady && _invAccess.creatures).catch(() => {}); await pause(500); await p.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); switchView('collection'); _setCollectionTab('creatures', { focus: true }); }); await p.waitForSelector('[data-disc-node="cre:caves"]'); await pause(300); };
   const enter = async (p = page) => { await diglings(p); await p.locator('[data-disc-node="cre:caves"]').dispatchEvent('click'); await p.waitForSelector('#wild-cave-modal .wc-pct, #wild-cave-modal .wc-arena'); await pause(250); };
   async function win() {
     let ball = false;

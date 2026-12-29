@@ -26,9 +26,9 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
   const page = await device(), me = await join(page), uid = me.id;
   let serial = 90000 + uid * 10;
   const ins = (species, edition) => { const cu = crypto.randomUUID(), egg = crypto.randomUUID(), n = ++serial;
-    db.prepare(`INSERT INTO creature_eggs (uuid, scope, synthetic, edition_id, species_id, serial, channel, owner_id, original_owner_id, status, creature_uuid) VALUES (?, 'real', 1, ?, ?, ?, 'admin', ?, ?, 'hatched', ?)`).run(egg, edition, species, n, uid, uid, cu);
+    db.prepare(`INSERT INTO creature_eggs (uuid, scope, synthetic, edition_id, species_id, serial, channel, owner_id, original_owner_id, status, creature_uuid) VALUES (?, 'real', 0, ?, ?, ?, 'admin', ?, ?, 'hatched', ?)`).run(egg, edition, species, n, uid, uid, cu);
     db.prepare(`INSERT INTO creatures (uuid, scope, synthetic, egg_uuid, edition_id, species_id, serial, owner_id, original_owner_id, sex, rarity, variant, birth_stats, skills, stamina, stamina_max)
-      VALUES (?, 'real', 1, ?, ?, ?, ?, ?, ?, 'f', 'commun', 'normal', '{"hp":100,"atk":8,"def":18,"shield":14,"speed":9}', '{"active":[],"passive":[]}', 100, 100)`).run(cu, egg, edition, species, n, uid, uid); return cu; };
+      VALUES (?, 'real', 0, ?, ?, ?, ?, ?, ?, 'f', 'commun', 'normal', '{"hp":100,"atk":8,"def":18,"shield":14,"speed":9}', '{"active":[],"passive":[]}', 100, 100)`).run(cu, egg, edition, species, n, uid, uid); return cu; };
   const moss = ins('mousselin', 'parrains'), lith = ins('lithor', 'parrains'), nivi = ins('givrelutin', 'noel_2026');
   const at = m => `datetime('now', '-${m} minutes')`;
   const lvl = x => { let l = 1; while (l < 10 && x >= l * 20 + 5 * l * (l - 1)) l++; return l; };
@@ -42,14 +42,15 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
   camp(moss, 'court', 10, 10, 1500); camp(moss, 'long', 40, 40, 700); cave(moss, 'salle', 30);
   db.prepare('UPDATE creatures SET xp = 535, level = 9 WHERE uuid = ?').run(lith); camp(lith, 'long', 40, 5, 60);
 
-  const open = async p => { await p.goto(BASE + '/'); await p.waitForSelector('#block-name:not(:empty)'); await pause(500); await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
-    await p.evaluate(() => { switchView('collection'); }); await p.locator('#view-collection [role="tab"]:visible', { hasText: 'Diglings' }).first().click(); await p.locator('.dgc').first().click(); await p.waitForSelector('.cr-creature .cr-xh-btn').catch(async e => { await p.screenshot({ path: `${SHOTS}/xp222-echec.png` }); throw e; }); await pause(300); };
+  // Une fiche à la fois depuis #252 : `who` = Digling ouvert depuis sa carte.
+  const open = async (p, who = moss) => { await p.goto(BASE + '/'); await p.waitForSelector('#block-name:not(:empty)'); await pause(500); await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+    await p.evaluate(() => { switchView('collection'); }); await p.locator('#view-collection [role="tab"]:visible', { hasText: 'Diglings' }).first().click(); await p.locator(`.dgc[data-uuid="${who}"]`).click(); await p.waitForSelector('.cr-creature .cr-xh-btn').catch(async e => { await p.screenshot({ path: `${SHOTS}/xp222-echec.png` }); throw e; }); await pause(300); };
   const btn = (p, cu) => p.locator(`[aria-controls="cr-xh-${cu}"]`).first(), pan = cu => `.cr-xh[data-uuid="${cu}"]`;
   const rows = (p, cu) => p.locator(`${pan(cu)} .cr-xh-row`).allInnerTexts();
   await open(page);
   check('replié par défaut, bouton nommé, ≥ 44 px', await btn(page, moss).getAttribute('aria-expanded') === 'false' && !await page.locator(pan(moss)).isVisible() && (await btn(page, moss).boundingBox()).height >= 44 && /Historique d'XP/.test(await btn(page, moss).getAttribute('aria-label')));
-  const never = await page.locator('.cr-noxp').allInnerTexts();
-  check('Niviko : niveau et historique comme les autres (#229)', never.length === 0 && await btn(page, nivi).count() === 1, never);
+  await open(page, nivi); const never = await page.locator('.cr-noxp').allInnerTexts();
+  check('Niviko : niveau et historique comme les autres (#229)', never.length === 0 && await btn(page, nivi).count() === 1, never); await open(page);
   await btn(page, moss).click(); await page.waitForSelector(`${pan(moss)} .cr-xh-row`);
   let r = await rows(page, moss);
   check('8 lignes, la plus récente en haut : grotte et étape, +10 XP', r.length === 8 && /Victoire en grotte\nGrotte des Karstos · Salle des piliers/.test(r[0]) && /\+10 XP/.test(r[0]), r);
@@ -69,10 +70,10 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     await page.screenshot({ path: `${SHOTS}/xp222-${tag}.png` });
   }
   await page.setViewportSize({ width: 390, height: 844 });
-  await btn(page, lith).click(); await page.waitForSelector(`${pan(lith)} .cr-xh-row`); const mx = await page.locator(pan(lith)).innerText();
+  await open(page, lith); await btn(page, lith).click(); await page.waitForSelector(`${pan(lith)} .cr-xh-row`); const mx = await page.locator(pan(lith)).innerText();
   check('niveau maximum : dit, gain plafonné signalé, historique partiel daté', /ne gagne plus d'XP/.test(mx) && /\+5 XP/.test(mx) && /limité par le niveau maximum/.test(mx) && /disponible à partir du/.test(mx), mx);
   await btn(page, lith).evaluate(e => e.closest('.cr-card').scrollIntoView({ block: 'start' })); await page.screenshot({ path: `${SHOTS}/xp222-max.png` });
-  await btn(page, moss).click(); check('replié au second toucher', !await page.locator(pan(moss)).isVisible());
+  await open(page); await btn(page, moss).click(); await page.waitForSelector(`${pan(moss)} .cr-xh-row`); await btn(page, moss).click(); check('replié au second toucher', !await page.locator(pan(moss)).isVisible());
   trip(moss, 'lisiere', 0); await btn(page, moss).click(); await page.waitForFunction(s => /Expédition/.test(document.querySelector(`${s} .cr-xh-row`)?.innerText), pan(moss));
   check('réouverture : nouveau gain en haut', /Expédition/.test((await rows(page, moss))[0]));
   // Second appareil, puis un autre joueur

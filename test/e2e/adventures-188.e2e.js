@@ -93,7 +93,7 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']], MIN = 6
     shift(31 * MIN); await wake(); await page.waitForSelector('.adv-run .wc-go'); await page.locator('.adv-run .wc-go').dblclick().catch(() => {}); await page.waitForSelector('.adv-got'); await pause(500);
     check('butin réel rangé dans l\'inventaire', /Ajouté à ton inventaire/.test(await text()) && db.prepare("SELECT qty FROM inventory_stock WHERE user_id = ? AND item = 'bois'").get(uid)?.qty >= 2); await shots('butin');
     await page.keyboard.press('Escape'); await pause(300); check('Échap ferme', await page.locator(M).count() === 0);
-    rest(); await diglings(); await page.locator('.adv-short').first().scrollIntoViewIfNeeded(); await shots('fiche'); await page.locator('.adv-short').first().click(); await page.waitForSelector('.adv-team'); check('fiche : ce Digling est choisi', await page.locator('.adv-dig.is-on').count() === 1);
+    rest(); await diglings(); await page.locator('.dgc').first().click(); await page.locator('.adv-short').first().scrollIntoViewIfNeeded(); await shots('fiche'); await page.locator('.adv-short').first().click(); await page.waitForSelector('.adv-team'); check('fiche : ce Digling est choisi', await page.locator('.adv-dig.is-on').count() === 1);
     // Essai rapide : aventure, expédition, alchimie, chronométré
     const t0 = Date.now(), T = '#trial-adventure-modal', before = JSON.stringify([runs(), db.prepare('SELECT * FROM inventory_stock WHERE user_id = ?').all(uid)]);
     await page.locator('[data-k="trial"]').click(); await page.waitForSelector(`${T} .wc-go`); await page.screenshot({ path: `${SHOTS}/aventure188-essai-390.png` });
