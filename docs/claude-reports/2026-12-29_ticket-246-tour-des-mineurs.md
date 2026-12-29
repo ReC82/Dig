@@ -91,4 +91,10 @@ Trois appels image (`gpt-image-2.5-flare`), environ 0,21 USD, aucun échec : l'i
 
 ## Nettoyage
 
-Bilan ajouté après le nettoyage.
+Serveurs de test arrêtés, copie de la base supprimée. Bilan de l'outil :
+
+**Nettoyage fin de ticket #246** : 4 élément(s) supprimé(s) (703.8 Mo) · libre 19.76 Go → 20.44 Go · conservés 0 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-246-b1jfiM (13.5 Mo)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-246/server/data/e2e-246.sqlite (9.0 Mo)
+- supprimé : worktree de release /home/ubuntu/dig-worktrees/release-84f10f7 (340.6 Mo)
+- supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-246 (340.7 Mo)
