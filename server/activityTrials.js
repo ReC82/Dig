@@ -13,6 +13,7 @@
  *   - `farm_trial` (#227) : construire la Ferme, passer au niveau 2, planter, récolter : la chance de graine monte à chaque étape.
  *   - `world_trial` (#229) : un Digling événementiel part en expédition ordinaire (XP, niveau), fait ses sorties du jour dans son monde, puis repart en ordinaire.
  *   - `parcels_trial` (#233) : aménager trois parcelles en même temps, chacune au prix de son rang et avec son propre compte à rebours.
+ *   - `places_trial` (#253) : deux Diglings prêtés de régimes différents, deux lieux ; on compare les chances affichées et ce qui revient.
  * Moteurs partagés : village.parcelRules (rang, prix, positions des extensions), creatureExplore.trialTrip (tirage d'une sortie), leather.sourceOf, training.preview / sourceOf, crops.yieldOf / watered,
  * villageGrid.cropState / wellState. Digling prêté : Mousselin, jamais une créature du joueur (#224 : le Digling de Glace, en silhouette tant que
  * le vrai n'a pas éclos).
@@ -345,6 +346,28 @@ function parcelsView(userId) {
     steps: next ? { start: stepView(next.recipe, next.durationSec) } : {}, items: Object.fromEntries(REFINED.filter(i => next?.recipe.materials[i.id]).map(i => [i.id, { names: i.names, image: i.image, icon: i.icon }])) };
 }
 
+// ── Expéditions par destination (#253) : deux régimes, deux lieux, le même tirage qu'en vrai ──
+const PAIR = [SPECIES, HUNTER], pairPlaces = () => explore.startZones().slice(0, 2);
+const where = Quick.create({
+  key: 'places_trial',
+  fresh: () => ({ stock: kit(), job: null, trips: [] }),
+  actions: {
+    depart(s, now, body) {
+      free(s); const who = Number(body.who), place = pairPlaces().find(p => p.id === body.place);
+      if (!PAIR[who] || !place) throw new village.VillageError(400, 'Choix inconnu.', 'bad_zone');
+      leave(s, now, [], { who, place: place.id }, PAIR[who], place.id);
+    },
+    claim(s, now) { const j = comeBack(s, now); s.trips = [{ who: j.who, place: j.place, loot: j.loot }, ...s.trips].slice(0, 6); },
+  },
+});
+function placesView(userId) {
+  const s = where.read(userId), types = creatures.types();
+  const who = PAIR.map((id, i) => { const sp = creatures.speciesView(id, false), t = types.find(x => x.id === sp.typeId), known = !i || creatures.hasHatched(userId, id); return { names: known ? sp.names : null, type: t && { icon: t.icon, names: t.names }, image: known ? sp.image : creatures.silhouetteUrl(sp.image), diet: sp.diet }; });
+  const places = pairPlaces().map(p => ({ id: p.id, names: p.names, image: p.thumb ?? p.image, loot: PAIR.map(id => { const l = explore.trialLoot(id, p.id), f = l.forage; return [...(f ? [...f.items, ...f.seeds] : [])].map(e => ({ item: e.item, min: e.min, max: e.max, pct: e.pct })); }) }));
+  return { ...base(where, userId, s), step: s.job ? 'trip' : s.trips.length ? 'done' : 'start', away: s.job && { who: s.job.who, place: s.job.place }, who, places, trips: s.trips,
+    steps: { start: stepView({}, tripSec()) }, items: itemsOf(explore.WOOD.id, places.flatMap(p => p.loot.flat().map(e => e.item)), s.trips.flatMap(t => Object.keys(t.loot))) };
+}
+
 // ── Accès, ouverture, routes ──
 const TRIALS = { satchel: { trial: satchel, view: satchelView }, camp: { trial: camp, view: campView }, crops: { trial: field, view: cropsView }, farm: { trial: farming, view: farmView, opening: {
   id: 'issue227-farm-free-test-2026-12-29', note: 'GO écrit du propriétaire du 28/12/2026 (#227) : essai public isolé de 1 à 3 minutes de la Ferme, TEST gratuit pour tous les inscrits' } }, hunt: { trial: hunt, view: huntView, opening: {
@@ -353,7 +376,8 @@ const TRIALS = { satchel: { trial: satchel, view: satchelView }, camp: { trial: 
   id: 'issue188-adventure-quick-trial-2026-12-28', note: 'Règle permanente du propriétaire du 28/12/2026 (#219) et GO du 27/12/2026 (#188) : essai rapide isolé des aventures, TEST gratuit pour tous les inscrits' } }, potion: { trial: potion, view: potionView, opening: {
   id: 'issue228-potion-free-test-2026-12-29', note: 'GO écrit du propriétaire du 28/12/2026 (#228) : essai public isolé de 1 à 3 minutes de la fabrication des potions de Rage, TEST gratuit pour tous les inscrits' } }, world: { trial: event, view: eventView, opening: {
   id: 'issue229-world-free-test-2026-12-29', note: 'GO écrit du propriétaire du 28/12/2026 (#229) : essais publics isolés de 1 à 3 minutes du Digling événementiel (expédition ordinaire, monde exclusif, limite du jour), TEST gratuit pour tous les inscrits' } }, parcels: { trial: parcels, view: parcelsView, opening: {
-  id: 'issue233-parcels-free-test-2026-12-29', note: 'GO écrit du propriétaire du 28/12/2026 (#233) : essai public isolé de 1 à 3 minutes de plusieurs extensions de parcelles en même temps, TEST gratuit pour tous les inscrits' } } };
+  id: 'issue233-parcels-free-test-2026-12-29', note: 'GO écrit du propriétaire du 28/12/2026 (#233) : essai public isolé de 1 à 3 minutes de plusieurs extensions de parcelles en même temps, TEST gratuit pour tous les inscrits' } }, places: { trial: where, view: placesView, opening: {
+  id: 'issue253-places-free-test-2026-12-29', note: 'GO écrit du propriétaire du 29/12/2026 (#253) : essai public isolé de 1 à 3 minutes des expéditions par destination (deux régimes, deux lieux), TEST gratuit pour tous les inscrits' } } };
 /** Essais ouverts à ce compte, pour les entrées du village ; null = aucun. */
 function summary(userId) {
   const on = Object.keys(TRIALS).filter(k => TRIALS[k].trial.allowed(userId));

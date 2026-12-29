@@ -27,7 +27,7 @@ const PUB = path.join(__dirname, '..', 'public');
 const c = () => db.getDb(), rid = () => crypto.randomBytes(8).toString('hex');
 const err = (fn, code) => assert.throws(fn, e => e.code === code, code);
 const view = (k, u) => T.TRIALS[k].view(u), run = (k, a, u, requestId = rid()) => T.TRIALS[k].trial.run(a, u, { requestId });
-const FLAGS = ['satchel_trial', 'camp_trial', 'crops_trial', 'farm_trial', 'hunt_trial', 'hidden_trial', 'adventure_trial', 'potion_trial', 'world_trial', 'parcels_trial'], KINDS = Object.keys(T.TRIALS);
+const FLAGS = ['satchel_trial', 'camp_trial', 'crops_trial', 'farm_trial', 'hunt_trial', 'hidden_trial', 'adventure_trial', 'potion_trial', 'world_trial', 'parcels_trial', 'places_trial'], KINDS = Object.keys(T.TRIALS);
 let clock = Date.parse('2026-12-28T17:00:00Z'), lody, other, novice;
 
 function newUser(name, full) {
@@ -67,6 +67,7 @@ const CYCLE = {
   adventure(u) { run('adventure', 'explore', u); until('adventure', u, 'discover'); run('adventure', 'depart', u); until('adventure', u, 'claim'); run('adventure', 'craft', u); },
   world(u) { for (const a of ['depart', 'special', 'special', 'depart']) { run('world', a, u); until('world', u, 'claim'); } },
   parcels(u) { for (let i = 0; i < 3; i++) { const v = view('parcels', u), { px, py } = v.open[0]; T.TRIALS.parcels.trial.run('prepare', u, { px, py, requestId: rid() }); clock += 2000; } clock = Math.max(...view('parcels', u).works.map(w => w.endsAt)); },
+  places(u) { for (const [who, place] of [[0, 'lisiere'], [1, 'lisiere'], [1, 'rives_lac']]) { T.TRIALS.places.trial.run('depart', u, { who, place, requestId: rid() }); until('places', u, 'claim'); } },
   potion(u) { for (let i = 0; i < 3; i++) { run('potion', 'brew', u); until('potion', u, 'collect'); } },
 };
 
@@ -90,7 +91,7 @@ test('ouverture : fermé, puis TEST pour tous une seule fois ; OFF du panel resp
   assert.deepStrictEqual(T.applyTrialOpenings().map(r => Object.values(r.done)[0]), KINDS.map(() => 'test')); assert.deepStrictEqual(T.applyTrialOpenings(), []);
   for (const u of [lody, other, novice]) assert.deepStrictEqual(village.playerView(u).quickTrials, KINDS);
   previews.updateSettings('camp_trial', { mode: 'off' });
-  assert.deepStrictEqual(T.applyTrialOpenings(), []); assert.deepStrictEqual(village.playerView(other).quickTrials, ['satchel', 'crops', 'farm', 'hunt', 'hidden', 'adventure', 'potion', 'world', 'parcels']); err(() => run('camp', 'build', other), 'preview_off');
+  assert.deepStrictEqual(T.applyTrialOpenings(), []); assert.deepStrictEqual(village.playerView(other).quickTrials, ['satchel', 'crops', 'farm', 'hunt', 'hidden', 'adventure', 'potion', 'world', 'parcels', 'places']); err(() => run('camp', 'build', other), 'preview_off');
   previews.updateSettings('camp_trial', { mode: 'test', note: 'test 219' });
   for (const f of FLAGS) {
     err(() => previews.updateSettings(f, { mode: 'public', go: 'GO', note: 'essai' }), 'public_locked');
@@ -212,6 +213,15 @@ test('écran : quatre langues complètes, images présentes, module chargé, ent
   assert.doesNotMatch(V, /foot\.appendChild\(_(quick|foundry|power)Btn/); assert.doesNotMatch(V, /(_sheet|box|card)\.appendChild\(_(quick|power)Btn\((?!\))/);
   for (const [f, cls] of [['adventures.js', 'adv-short'], ['creatures.js', 'crx-trial']]) assert.match(src(f).split('\n').find(l => l.includes(cls)), /DigQuickTrial\.strip\(b\)/, f);
   for (const [l, re] of Object.entries({ fr: /vraie durée ne change pas/, en: /real duration stays the same/, nl: /echte duur blijft gelijk/, es: /duración real no cambia/ })) assert.match(Q[l].apart, re);
+});
+
+test('destinations (#253) : chances du vrai lieu pour deux régimes, même graine pour les deux, choix inconnu refusé, retours gardés pour comparer', () => {
+  run('places', 'reset', other); const V = () => view('places', other), cfg = require('../server/creatureForage').publicCfg(explore.settings().forage), F = require('../server/creatureForage');
+  const v = V(); assert.deepStrictEqual(v.places.map(p => p.id), ['lisiere', 'rives_lac']); assert.strictEqual(v.who[1].names, null, 'jamais éclos : ni nom ni identifiant'); assert.ok(!/sleeto/i.test(JSON.stringify(v)));
+  ['mousselin', 'sleeto'].forEach((sp, i) => v.places.forEach(p => { const x = F.preview(cfg, p.id, F.dietKey(creatures.speciesDiet(sp))); assert.deepStrictEqual(p.loot[i].map(e => [e.item, e.pct]), [...x.items, ...x.seeds].map(e => [e.item, e.pct])); }));
+  const seeds = l => l.filter(e => e.item.startsWith('graine_')); for (const p of v.places) assert.deepStrictEqual(seeds(p.loot[0]), seeds(p.loot[1]));
+  for (const b of [{ who: 2, place: 'lisiere' }, { who: 0, place: 'verger_oublie' }, {}]) err(() => T.TRIALS.places.trial.run('depart', other, { ...b, requestId: rid() }), 'bad_zone');
+  CYCLE.places(other); assert.deepStrictEqual(V().trips.map(t => [t.who, t.place]), [[1, 'rives_lac'], [1, 'lisiere'], [0, 'lisiere']]); for (const t of V().trips) assert.ok(t.loot.bois >= 2);
 });
 
 test('règle permanente inscrite : CLAUDE.md, critère U17, mode d\'emploi avec chaque essai', () => {

@@ -1512,6 +1512,7 @@ function playerView(userId) {
     smelting: (() => { try { return require('./smelting').villageView(userId, a.scope, s.buildings, now); } catch (_) { return null; } })(),   // #181 : null = fonte fermée
     chestKeys: (() => { try { return require('./chestKeys').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #182 : null = clés fermées
     lithomancy: (() => { try { return require('./lithomancy').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #183 : null = sanctuaire fermé
+    findable: (() => { try { return a.scope === 'real' ? require('./adventures').findable(userId) : null; } catch (_) { return null; } })(),   // #253 : ressources à aller chercher en expédition, null = Exploration fermée
     leather: (() => { try { return require('./leather').villageView(userId); } catch (_) { return null; } })(),   // #213 : null = maroquinerie fermée
     training: (() => { try { return a.scope === 'real' ? require('./training').villageView(userId, s.buildings, now) : null; } catch (err) { console.error('[village] camp', err.message); return null; } })(),   // #214 : null = camp fermé
     foundry: (() => { try { return require('./foundry').summary(userId); } catch (_) { return null; } })(),   // #203 : essai gratuit de la Fonderie, null = fermé

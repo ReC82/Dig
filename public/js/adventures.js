@@ -1,18 +1,114 @@
 /**
- * adventures.js — Aventures de découverte (#188), avec les vrais Diglings. Fenêtre plein écran ouverte depuis la page des Diglings, la maison du
- * village ou la fiche d'un Digling : on choisit qui part, puis « à l'aventure » (lieu inconnu) ou « en expédition » (lieu connu, même moteur que
- * la fiche). Tout vient du serveur (GET /api/adventures) ; scène de trajet, butins possibles et rapport : creatures.js. Une découverte s'affiche
- * jusqu'à ce qu'elle soit lue.
+ * adventures.js — « Exploration » (#253, d'abord Aventures #188) : on choisit un LIEU, on voit ce qu'on y trouve et les vraies chances, puis qui envoyer.
+ * Fenêtre plein écran ouverte depuis Mes Diglings, la fiche d'un Digling ou un atelier du village (ressource manquante). Trois onglets : expéditions (lieux
+ * connus), aventures (lieu inconnu) et sorties en cours. Tout vient du serveur (GET /api/adventures) : tables des lieux et butin par régime sont celles du
+ * tirage, jamais recalculés ici ; scène de trajet et rapport de retour : creatures.js. Une découverte s'affiche jusqu'à ce qu'elle soit lue.
  */
 const DigAdventures = (() => {
   'use strict';
   const TXT = {
-    fr: { title: 'Aventures', close: 'Fermer', loading: 'Chargement…', net: 'Pas de réseau : réessaie.', who: 'Qui part ?', count: 'Lieux découverts', away: '🧺 En expédition · {t}', away_adv: '🧭 En aventure · {t}', back: '🎒 Butin prêt', back_adv: '🗺️ Lieu découvert', k_exp: 'Expédition', k_adv: 'Aventure', k_new: 'Nouveau lieu', rest: 'Repos · {t}', camp: 'Au camp · {t}', none: 'Fais éclore un œuf : ton premier {DIGLING} pourra partir à l\'aventure.', adv: 'Partir à l\'aventure', adv_t: 'Découvre un lieu inconnu, garanti.', exp: 'Partir en expédition', go: '{t} · ⚡{c}', wait: 'Repos : {t}', all_discovered: 'Tous les lieux sont découverts.', all_reserved: 'Tes aventures en cours visent déjà les derniers lieux.', w_out: 'En route vers l\'inconnu', w_there: 'Explore les environs', w_home: 'Sur le chemin du retour', e_out: 'En route : {p}', e_there: 'Récolte : {p}', e_home: 'Sur le retour : {p}', left: 'Retour dans {t}', discover: 'Découvrir le lieu', claim: 'Récupérer le butin', got: 'Ajouté à ton inventaire :', mystery: 'Lieu à découvrir', closed: 'Fermé pour le moment', event: 'Ses expéditions partent depuis sa fiche.', found: 'Nouveau lieu découvert !', found_go: 'Voir ses butins', help: 'Règles', h1: 'Une aventure dure {a}, coûte ⚡{c} et révèle un lieu que tu ne connais pas : ni butin, ni XP. Une expédition dure {e} et rapporte les ressources d\'un lieu connu. L\'énergie revient au repos. Tes découvertes sont définitives et valent pour tous tes {DIGLINGS}.', t_found: 'Nouveau lieu découvert !', t_back: 'Un {DIGLING} a trouvé un lieu', t_away: 'Retour dans {t}', t_open: 'Des lieux restent à découvrir', places: '{k}/{n} lieux' },
-    en: { title: 'Adventures', close: 'Close', loading: 'Loading…', net: 'No connection: try again.', who: 'Who\'s going?', count: 'Places discovered', away: '🧺 On an expedition · {t}', away_adv: '🧭 On an adventure · {t}', back: '🎒 Loot ready', back_adv: '🗺️ Place discovered', k_exp: 'Expedition', k_adv: 'Adventure', k_new: 'New place', rest: 'Resting · {t}', camp: 'At camp · {t}', none: 'Hatch an egg: your first {DIGLING} can then go on an adventure.', adv: 'Go on an adventure', adv_t: 'Discover an unknown place, guaranteed.', exp: 'Go on an expedition', go: '{t} · ⚡{c}', wait: 'Resting: {t}', all_discovered: 'Every place has been discovered.', all_reserved: 'Your current adventures are already heading for the last places.', w_out: 'Heading into the unknown', w_there: 'Exploring the area', w_home: 'On the way home', e_out: 'On the way: {p}', e_there: 'Gathering: {p}', e_home: 'Coming back: {p}', left: 'Back in {t}', discover: 'Reveal the place', claim: 'Collect the loot', got: 'Added to your inventory:', mystery: 'Place to discover', closed: 'Closed for now', event: 'Its expeditions start from its own page.', found: 'New place discovered!', found_go: 'See its loot', help: 'Rules', h1: 'An adventure lasts {a}, costs ⚡{c} and reveals a place you don\'t know: no loot, no XP. An expedition lasts {e} and brings back resources from a known place. Energy returns at rest. Your discoveries are permanent and count for all your {DIGLINGS}.', t_found: 'New place discovered!', t_back: 'A {DIGLING} has found a place', t_away: 'Back in {t}', t_open: 'There are places left to discover', places: '{k}/{n} places' },
-    nl: { title: 'Avonturen', close: 'Sluiten', loading: 'Laden…', net: 'Geen verbinding: probeer opnieuw.', who: 'Wie vertrekt?', count: 'Ontdekte plekken', away: '🧺 Op expeditie · {t}', away_adv: '🧭 Op avontuur · {t}', back: '🎒 Buit klaar', back_adv: '🗺️ Plek ontdekt', k_exp: 'Expeditie', k_adv: 'Avontuur', k_new: 'Nieuwe plek', rest: 'Rust · {t}', camp: 'In het kamp · {t}', none: 'Laat een ei uitkomen: je eerste {DIGLING} kan dan op avontuur.', adv: 'Op avontuur gaan', adv_t: 'Ontdek gegarandeerd een onbekende plek.', exp: 'Op expeditie gaan', go: '{t} · ⚡{c}', wait: 'Rust: {t}', all_discovered: 'Alle plekken zijn ontdekt.', all_reserved: 'Je lopende avonturen gaan al naar de laatste plekken.', w_out: 'Op weg naar het onbekende', w_there: 'Verkent de omgeving', w_home: 'Op weg naar huis', e_out: 'Onderweg: {p}', e_there: 'Verzamelt: {p}', e_home: 'Op de terugweg: {p}', left: 'Terug over {t}', discover: 'Plek onthullen', claim: 'Buit ophalen', got: 'Toegevoegd aan je inventaris:', mystery: 'Nog te ontdekken', closed: 'Voorlopig gesloten', event: 'Zijn expedities starten vanaf zijn eigen fiche.', found: 'Nieuwe plek ontdekt!', found_go: 'Bekijk de buit', help: 'Regels', h1: 'Een avontuur duurt {a}, kost ⚡{c} en onthult een plek die je nog niet kent: geen buit, geen XP. Een expeditie duurt {e} en levert grondstoffen van een bekende plek op. Energie komt terug tijdens rust. Je ontdekkingen zijn blijvend en gelden voor al je {DIGLINGS}.', t_found: 'Nieuwe plek ontdekt!', t_back: 'Een {DIGLING} heeft een plek gevonden', t_away: 'Terug over {t}', t_open: 'Er zijn nog plekken te ontdekken', places: '{k}/{n} plekken' },
-    es: { title: 'Aventuras', close: 'Cerrar', loading: 'Cargando…', net: 'Sin conexión: inténtalo de nuevo.', who: '¿Quién va?', count: 'Lugares descubiertos', away: '🧺 De expedición · {t}', away_adv: '🧭 De aventura · {t}', back: '🎒 Botín listo', back_adv: '🗺️ Lugar descubierto', k_exp: 'Expedición', k_adv: 'Aventura', k_new: 'Lugar nuevo', rest: 'Descanso · {t}', camp: 'En el campo · {t}', none: 'Haz nacer un huevo: tu primer {DIGLING} podrá ir de aventura.', adv: 'Ir de aventura', adv_t: 'Descubre un lugar desconocido, garantizado.', exp: 'Ir de expedición', go: '{t} · ⚡{c}', wait: 'Descanso: {t}', all_discovered: 'Todos los lugares están descubiertos.', all_reserved: 'Tus aventuras en curso ya van a los últimos lugares.', w_out: 'Rumbo a lo desconocido', w_there: 'Explora los alrededores', w_home: 'De camino a casa', e_out: 'En camino: {p}', e_there: 'Recolecta: {p}', e_home: 'De regreso: {p}', left: 'Vuelve en {t}', discover: 'Descubrir el lugar', claim: 'Recoger el botín', got: 'Añadido a tu inventario:', mystery: 'Lugar por descubrir', closed: 'Cerrado por ahora', event: 'Sus expediciones salen desde su ficha.', found: '¡Nuevo lugar descubierto!', found_go: 'Ver su botín', help: 'Reglas', h1: 'Una aventura dura {a}, cuesta ⚡{c} y revela un lugar que no conoces: ni botín ni XP. Una expedición dura {e} y trae recursos de un lugar conocido. La energía vuelve con el descanso. Tus descubrimientos son permanentes y valen para todos tus {DIGLINGS}.', t_found: '¡Nuevo lugar descubierto!', t_back: 'Un {DIGLING} ha encontrado un lugar', t_away: 'Vuelve en {t}', t_open: 'Quedan lugares por descubrir', places: '{k}/{n} lugares' },
+    fr: {
+      adv: 'Partir à l\'aventure', adv_t: 'Découvre un lieu inconnu, garanti.', all_discovered: 'Tous les lieux sont découverts.', all_free: 'Tous les disponibles ({n})', all_res: 'Toutes les ressources',
+      all_reserved: 'Tes aventures en cours visent déjà les derniers lieux.', any: 'Tous', any_seed: 'N\'importe quelle graine', back_nav: 'Retour', busy_one: 'Une sortie est déjà en cours dans ces lieux.', by_base: 'Ordre habituel',
+      by_bonus: 'Bonus de bois', by_chance: 'Meilleure chance', by_level: 'Niveau', by_name: 'Nom', by_new: 'Découverts récemment', by_stamina: 'Énergie', camp: 'Au camp · {t}', choose: 'Choisir un {DIGLING}', claim: 'Récupérer le butin',
+      claim_all: 'Tout récupérer ({n})', claim_s: 'Récupérer', clear: 'Tout désélectionner', close: 'Fermer', closed: 'Fermé pour le moment', confirm: 'Envoyer · {t} · ⚡{c}', confirm_n: 'Envoyer les {n} · {t} · ⚡{c} chacun',
+      count: 'Lieux découverts', daily: '{u}/{m} aujourd\'hui', daily_done: 'Plus de sortie ici aujourd\'hui. Retour possible dans {t}.', diet: 'Régime', discover: 'Découvrir le lieu', e_home: 'Sur le retour : {p}',
+      e_out: 'En route : {p}', e_there: 'Récolte : {p}', everyone: 'Tous les {DIGLINGS}', exclusive: 'Lieux exclusifs · {w}', fav_add: 'Ajouter aux favoris', fav_del: 'Retirer des favoris', filters: 'Rechercher, trier, filtrer',
+      found: 'Nouveau lieu découvert !', found_go: 'Voir ses butins', free_n: '{n} disponibles', g_build: 'Construction', g_hunt: 'Chasse et pêche', g_plant: 'Récoltes', g_seed: 'Graines', g_sure: 'Toujours', go: '{t} · ⚡{c}',
+      got: 'Ajouté à ton inventaire :', got_n: '{n} retours récupérés',
+      h1: 'Expédition ({e}, ⚡{x}) : rapporte les ressources du lieu choisi. Aventure ({a}, ⚡{c}) : révèle un lieu inconnu, sans butin ni XP. Le lieu décide de ce qu\'on trouve ; le régime compte seulement pour ce qui se mange ou se chasse. Les chances affichées sont celles d\'en rapporter au moins un. L\'énergie revient au repos.',
+      help: 'Règles', here: 'Dans ce lieu', k_adv: 'Aventure', k_exp: 'Expédition', k_new: 'Nouveau lieu', left: 'Retour dans {t}', level: 'Niv. {n}', loading: 'Chargement…', loot_h: 'Ce qu\'on y trouve', maybe: 'Butin possible',
+      maybe_n: 'Butin possible des {n} réunis', mine_0: 'Aucun des tiens', mine_n: '{n} des tiens', more: 'Voir la suite ({n})', mystery: 'Lieu à découvrir', n_build: 'un seul par sortie', n_finds: '{n} trouvailles par sortie',
+      n_seed: 'une au plus par sortie', name: 'Nom ou numéro', need: 'Il faut : {d}', net: 'Pas de réseau : réessaie.', no_runs: 'Personne n\'est en route.', nobody: 'Aucun {DIGLING} ne correspond.',
+      none: 'Fais éclore un œuf : ton premier {DIGLING} pourra partir à l\'aventure.', not_sent: '{d} n\'est pas parti : {r}', nowhere: 'Dans aucun lieu connu. Pars à l\'aventure pour en découvrir d\'autres.', places: '{k}/{n} lieux',
+      ready_n: '{n} de retour', rest: 'Repos · {t}', s_adv: 'En aventure', s_cave: 'Au combat', s_exp: 'En expédition', s_found: 'Lieu découvert', s_loot: 'Butin prêt', search: 'Que cherches-tu ?',
+      seed_up: 'Le niveau du {DIGLING} ajoute un peu de chance de graine.', seed_why: 'Graine : {b} % dans ce lieu, +{l} point(s) grâce au niveau.', send_one: 'Envoyer {d}', sent_1: '{d} est en route.',
+      sent_n: '{n} {DIGLINGS} sont en route.', sort: 'Trier', special: 'Spécialité du lieu', t_away: 'Retour dans {t}', t_back: 'Un {DIGLING} a trouvé un lieu', t_found: 'Nouveau lieu découvert !', t_open: 'Des lieux restent à découvrir',
+      tab_adv: 'Aventures', tab_exp: 'Expéditions', tab_runs: 'En cours', there: '{n} sur place', title: 'Exploration', type: 'Type', w_home: 'Sur le chemin du retour', w_out: 'En route vers l\'inconnu', w_there: 'Explore les environs',
+      wait: 'Repos : {t}', who_adv: 'Qui part à l\'aventure ?', who_exp: 'Qui part en expédition ?'
+    },
+    en: {
+      adv: 'Go on an adventure', adv_t: 'Discover an unknown place, guaranteed.', all_discovered: 'Every place has been discovered.', all_free: 'All available ({n})', all_res: 'All resources',
+      all_reserved: 'Your current adventures are already heading for the last places.', any: 'All', any_seed: 'Any seed', back_nav: 'Back', busy_one: 'A trip to these places is already under way.', by_base: 'Usual order',
+      by_bonus: 'Wood bonus', by_chance: 'Best chance', by_level: 'Level', by_name: 'Name', by_new: 'Recently discovered', by_stamina: 'Energy', camp: 'At camp · {t}', choose: 'Choose a {DIGLING}', claim: 'Collect the loot',
+      claim_all: 'Collect all ({n})', claim_s: 'Collect', clear: 'Clear selection', close: 'Close', closed: 'Closed for now', confirm: 'Send · {t} · ⚡{c}', confirm_n: 'Send all {n} · {t} · ⚡{c} each', count: 'Places discovered',
+      daily: '{u}/{m} today', daily_done: 'No more trips here today. Possible again in {t}.', diet: 'Diet', discover: 'Reveal the place', e_home: 'Coming back: {p}', e_out: 'On the way: {p}', e_there: 'Gathering: {p}',
+      everyone: 'All {DIGLINGS}', exclusive: 'Exclusive places · {w}', fav_add: 'Add to favourites', fav_del: 'Remove from favourites', filters: 'Search, sort, filter', found: 'New place discovered!', found_go: 'See its loot',
+      free_n: '{n} available', g_build: 'Building', g_hunt: 'Hunting and fishing', g_plant: 'Gathering', g_seed: 'Seeds', g_sure: 'Always', go: '{t} · ⚡{c}', got: 'Added to your inventory:', got_n: '{n} returns collected',
+      h1: 'Expedition ({e}, ⚡{x}): brings back resources from the place you choose. Adventure ({a}, ⚡{c}): reveals an unknown place, no loot or XP. The place decides what can be found; diet only matters for what is eaten or hunted. The chances shown are for bringing back at least one. Energy returns at rest.',
+      help: 'Rules', here: 'In this place', k_adv: 'Adventure', k_exp: 'Expedition', k_new: 'New place', left: 'Back in {t}', level: 'Lv. {n}', loading: 'Loading…', loot_h: 'What you can find', maybe: 'Possible loot',
+      maybe_n: 'Possible loot of all {n} together', mine_0: 'None of yours', mine_n: '{n} of yours', more: 'Show more ({n})', mystery: 'Place to discover', n_build: 'one per trip', n_finds: '{n} finds per trip',
+      n_seed: 'one at most per trip', name: 'Name or number', need: 'You need: {d}', net: 'No connection: try again.', no_runs: 'Nobody is out.', nobody: 'No {DIGLING} matches.',
+      none: 'Hatch an egg: your first {DIGLING} can then go on an adventure.', not_sent: '{d} did not leave: {r}', nowhere: 'In none of your known places. Go on an adventure to discover more.', places: '{k}/{n} places',
+      ready_n: '{n} back', rest: 'Resting · {t}', s_adv: 'On an adventure', s_cave: 'In a fight', s_exp: 'On an expedition', s_found: 'Place discovered', s_loot: 'Loot ready', search: 'What are you looking for?',
+      seed_up: 'The {DIGLING}\'s level adds a little seed chance.', seed_why: 'Seed: {b}% in this place, +{l} point(s) from its level.', send_one: 'Send {d}', sent_1: '{d} is on the way.', sent_n: '{n} {DIGLINGS} are on the way.',
+      sort: 'Sort', special: 'Local speciality', t_away: 'Back in {t}', t_back: 'A {DIGLING} has found a place', t_found: 'New place discovered!', t_open: 'There are places left to discover', tab_adv: 'Adventures', tab_exp: 'Expeditions',
+      tab_runs: 'Under way', there: '{n} there now', title: 'Exploration', type: 'Type', w_home: 'On the way home', w_out: 'Heading into the unknown', w_there: 'Exploring the area', wait: 'Resting: {t}',
+      who_adv: 'Who is going on the adventure?', who_exp: 'Who is going on the expedition?'
+    },
+    nl: {
+      adv: 'Op avontuur gaan', adv_t: 'Ontdek gegarandeerd een onbekende plek.', all_discovered: 'Alle plekken zijn ontdekt.', all_free: 'Alle beschikbare ({n})', all_res: 'Alle grondstoffen',
+      all_reserved: 'Je lopende avonturen gaan al naar de laatste plekken.', any: 'Alle', any_seed: 'Eender welk zaad', back_nav: 'Terug', busy_one: 'Er is al een tocht naar deze plekken bezig.', by_base: 'Gewone volgorde',
+      by_bonus: 'Houtbonus', by_chance: 'Beste kans', by_level: 'Niveau', by_name: 'Naam', by_new: 'Onlangs ontdekt', by_stamina: 'Energie', camp: 'In het kamp · {t}', choose: 'Kies een {DIGLING}', claim: 'Buit ophalen',
+      claim_all: 'Alles ophalen ({n})', claim_s: 'Ophalen', clear: 'Selectie wissen', close: 'Sluiten', closed: 'Voorlopig gesloten', confirm: 'Sturen · {t} · ⚡{c}', confirm_n: 'Alle {n} sturen · {t} · ⚡{c} elk',
+      count: 'Ontdekte plekken', daily: '{u}/{m} vandaag', daily_done: 'Vandaag geen tochten meer. Weer mogelijk over {t}.', diet: 'Dieet', discover: 'Plek onthullen', e_home: 'Op de terugweg: {p}', e_out: 'Onderweg: {p}',
+      e_there: 'Verzamelt: {p}', everyone: 'Alle {DIGLINGS}', exclusive: 'Exclusieve plekken · {w}', fav_add: 'Toevoegen aan favorieten', fav_del: 'Uit favorieten halen', filters: 'Zoeken, sorteren, filteren',
+      found: 'Nieuwe plek ontdekt!', found_go: 'Bekijk de buit', free_n: '{n} beschikbaar', g_build: 'Bouw', g_hunt: 'Jacht en visvangst', g_plant: 'Oogst', g_seed: 'Zaden', g_sure: 'Altijd', go: '{t} · ⚡{c}',
+      got: 'Toegevoegd aan je inventaris:', got_n: '{n} terugkeren opgehaald',
+      h1: 'Expeditie ({e}, ⚡{x}): brengt grondstoffen mee van de gekozen plek. Avontuur ({a}, ⚡{c}): onthult een onbekende plek, zonder buit of XP. De plek bepaalt wat je vindt; het dieet telt alleen voor wat gegeten of gejaagd wordt. De getoonde kansen gelden voor minstens één stuk. Energie komt terug tijdens rust.',
+      help: 'Regels', here: 'Op deze plek', k_adv: 'Avontuur', k_exp: 'Expeditie', k_new: 'Nieuwe plek', left: 'Terug over {t}', level: 'Niv. {n}', loading: 'Laden…', loot_h: 'Wat je er vindt', maybe: 'Mogelijke buit',
+      maybe_n: 'Mogelijke buit van alle {n} samen', mine_0: 'Geen van jou', mine_n: '{n} van jou', more: 'Meer tonen ({n})', mystery: 'Nog te ontdekken', n_build: 'één per tocht', n_finds: '{n} vondsten per tocht',
+      n_seed: 'hoogstens één per tocht', name: 'Naam of nummer', need: 'Nodig: {d}', net: 'Geen verbinding: probeer opnieuw.', no_runs: 'Niemand is onderweg.', nobody: 'Geen enkele {DIGLING} komt overeen.',
+      none: 'Laat een ei uitkomen: je eerste {DIGLING} kan dan op avontuur.', not_sent: '{d} is niet vertrokken: {r}', nowhere: 'In geen enkele bekende plek. Ga op avontuur om er meer te ontdekken.', places: '{k}/{n} plekken',
+      ready_n: '{n} terug', rest: 'Rust · {t}', s_adv: 'Op avontuur', s_cave: 'In gevecht', s_exp: 'Op expeditie', s_found: 'Plek ontdekt', s_loot: 'Buit klaar', search: 'Wat zoek je?',
+      seed_up: 'Het niveau van de {DIGLING} geeft iets meer kans op zaad.', seed_why: 'Zaad: {b}% op deze plek, +{l} punt(en) door het niveau.', send_one: 'Stuur {d}', sent_1: '{d} is onderweg.', sent_n: '{n} {DIGLINGS} zijn onderweg.',
+      sort: 'Sorteren', special: 'Specialiteit van de plek', t_away: 'Terug over {t}', t_back: 'Een {DIGLING} heeft een plek gevonden', t_found: 'Nieuwe plek ontdekt!', t_open: 'Er zijn nog plekken te ontdekken', tab_adv: 'Avonturen',
+      tab_exp: 'Expedities', tab_runs: 'Onderweg', there: '{n} ter plaatse', title: 'Verkenning', type: 'Type', w_home: 'Op weg naar huis', w_out: 'Op weg naar het onbekende', w_there: 'Verkent de omgeving', wait: 'Rust: {t}',
+      who_adv: 'Wie gaat op avontuur?', who_exp: 'Wie gaat op expeditie?'
+    },
+    es: {
+      adv: 'Ir de aventura', adv_t: 'Descubre un lugar desconocido, garantizado.', all_discovered: 'Todos los lugares están descubiertos.', all_free: 'Todos los disponibles ({n})', all_res: 'Todos los recursos',
+      all_reserved: 'Tus aventuras en curso ya van a los últimos lugares.', any: 'Todos', any_seed: 'Cualquier semilla', back_nav: 'Volver', busy_one: 'Ya hay una salida en curso en estos lugares.', by_base: 'Orden habitual',
+      by_bonus: 'Bono de madera', by_chance: 'Mejor probabilidad', by_level: 'Nivel', by_name: 'Nombre', by_new: 'Descubiertos hace poco', by_stamina: 'Energía', camp: 'En el campo · {t}', choose: 'Elegir un {DIGLING}',
+      claim: 'Recoger el botín', claim_all: 'Recoger todo ({n})', claim_s: 'Recoger', clear: 'Quitar selección', close: 'Cerrar', closed: 'Cerrado por ahora', confirm: 'Enviar · {t} · ⚡{c}',
+      confirm_n: 'Enviar a los {n} · {t} · ⚡{c} cada uno', count: 'Lugares descubiertos', daily: '{u}/{m} hoy', daily_done: 'No quedan salidas aquí hoy. De nuevo en {t}.', diet: 'Dieta', discover: 'Descubrir el lugar',
+      e_home: 'De regreso: {p}', e_out: 'En camino: {p}', e_there: 'Recolecta: {p}', everyone: 'Todos los {DIGLINGS}', exclusive: 'Lugares exclusivos · {w}', fav_add: 'Añadir a favoritos', fav_del: 'Quitar de favoritos',
+      filters: 'Buscar, ordenar, filtrar', found: '¡Nuevo lugar descubierto!', found_go: 'Ver su botín', free_n: '{n} disponibles', g_build: 'Construcción', g_hunt: 'Caza y pesca', g_plant: 'Recolección', g_seed: 'Semillas',
+      g_sure: 'Siempre', go: '{t} · ⚡{c}', got: 'Añadido a tu inventario:', got_n: '{n} regresos recogidos',
+      h1: 'Expedición ({e}, ⚡{x}): trae recursos del lugar elegido. Aventura ({a}, ⚡{c}): revela un lugar desconocido, sin botín ni XP. El lugar decide qué se encuentra; la dieta solo cuenta para lo que se come o se caza. Las probabilidades mostradas son de traer al menos uno. La energía vuelve con el descanso.',
+      help: 'Reglas', here: 'En este lugar', k_adv: 'Aventura', k_exp: 'Expedición', k_new: 'Lugar nuevo', left: 'Vuelve en {t}', level: 'Niv. {n}', loading: 'Cargando…', loot_h: 'Qué se encuentra', maybe: 'Botín posible',
+      maybe_n: 'Botín posible de los {n} juntos', mine_0: 'Ninguno de los tuyos', mine_n: '{n} de los tuyos', more: 'Ver más ({n})', mystery: 'Lugar por descubrir', n_build: 'uno por salida', n_finds: '{n} hallazgos por salida',
+      n_seed: 'una como máximo por salida', name: 'Nombre o número', need: 'Hace falta: {d}', net: 'Sin conexión: inténtalo de nuevo.', no_runs: 'Nadie está en camino.', nobody: 'Ningún {DIGLING} coincide.',
+      none: 'Haz nacer un huevo: tu primer {DIGLING} podrá ir de aventura.', not_sent: '{d} no ha salido: {r}', nowhere: 'En ningún lugar conocido. Ve de aventura para descubrir más.', places: '{k}/{n} lugares', ready_n: '{n} de vuelta',
+      rest: 'Descanso · {t}', s_adv: 'De aventura', s_cave: 'En combate', s_exp: 'De expedición', s_found: 'Lugar descubierto', s_loot: 'Botín listo', search: '¿Qué buscas?',
+      seed_up: 'El nivel del {DIGLING} añade un poco de probabilidad de semilla.', seed_why: 'Semilla: {b} % en este lugar, +{l} punto(s) por el nivel.', send_one: 'Enviar a {d}', sent_1: '{d} está en camino.',
+      sent_n: '{n} {DIGLINGS} están en camino.', sort: 'Ordenar', special: 'Especialidad del lugar', t_away: 'Vuelve en {t}', t_back: 'Un {DIGLING} ha encontrado un lugar', t_found: '¡Nuevo lugar descubierto!',
+      t_open: 'Quedan lugares por descubrir', tab_adv: 'Aventuras', tab_exp: 'Expediciones', tab_runs: 'En curso', there: '{n} en el lugar', title: 'Exploración', type: 'Tipo', w_home: 'De camino a casa', w_out: 'Rumbo a lo desconocido',
+      w_there: 'Explora los alrededores', wait: 'Descanso: {t}', who_adv: '¿Quién va de aventura?', who_exp: '¿Quién va de expedición?'
+    },
+    it: {
+      adv: 'Partire all\'avventura', adv_t: 'Scopri un luogo sconosciuto, garantito.', all_discovered: 'Tutti i luoghi sono scoperti.', all_free: 'Tutti i disponibili ({n})', all_res: 'Tutte le risorse',
+      all_reserved: 'Le tue avventure in corso puntano già agli ultimi luoghi.', any: 'Tutti', any_seed: 'Qualsiasi seme', back_nav: 'Indietro', busy_one: 'C\'è già un\'uscita in corso in questi luoghi.', by_base: 'Ordine abituale',
+      by_bonus: 'Bonus legno', by_chance: 'Probabilità migliore', by_level: 'Livello', by_name: 'Nome', by_new: 'Scoperti di recente', by_stamina: 'Energia', camp: 'Al campo · {t}', choose: 'Scegli un {DIGLING}',
+      claim: 'Ritira il bottino', claim_all: 'Ritira tutto ({n})', claim_s: 'Ritira', clear: 'Deseleziona tutto', close: 'Chiudi', closed: 'Chiuso per il momento', confirm: 'Manda · {t} · ⚡{c}',
+      confirm_n: 'Manda tutti e {n} · {t} · ⚡{c} ciascuno', count: 'Luoghi scoperti', daily: '{u}/{m} oggi', daily_done: 'Niente più uscite qui oggi. Di nuovo tra {t}.', diet: 'Dieta', discover: 'Scopri il luogo',
+      e_home: 'Sulla via del ritorno: {p}', e_out: 'In viaggio: {p}', e_there: 'Raccolta: {p}', everyone: 'Tutti i {DIGLINGS}', exclusive: 'Luoghi esclusivi · {w}', fav_add: 'Aggiungi ai preferiti', fav_del: 'Togli dai preferiti',
+      filters: 'Cerca, ordina, filtra', found: 'Nuovo luogo scoperto!', found_go: 'Vedi il bottino', free_n: '{n} disponibili', g_build: 'Costruzione', g_hunt: 'Caccia e pesca', g_plant: 'Raccolta', g_seed: 'Semi', g_sure: 'Sempre',
+      go: '{t} · ⚡{c}', got: 'Aggiunto al tuo inventario:', got_n: '{n} ritorni ritirati',
+      h1: 'Spedizione ({e}, ⚡{x}): porta risorse dal luogo scelto. Avventura ({a}, ⚡{c}): rivela un luogo sconosciuto, senza bottino né XP. Il luogo decide che cosa si trova; la dieta conta solo per ciò che si mangia o si caccia. Le probabilità mostrate sono di portarne almeno uno. L\'energia torna con il riposo.',
+      help: 'Regole', here: 'In questo luogo', k_adv: 'Avventura', k_exp: 'Spedizione', k_new: 'Luogo nuovo', left: 'Torna tra {t}', level: 'Liv. {n}', loading: 'Caricamento…', loot_h: 'Che cosa si trova', maybe: 'Bottino possibile',
+      maybe_n: 'Bottino possibile di tutti e {n}', mine_0: 'Nessuno dei tuoi', mine_n: '{n} dei tuoi', more: 'Mostra altri ({n})', mystery: 'Luogo da scoprire', n_build: 'uno per uscita', n_finds: '{n} ritrovamenti per uscita',
+      n_seed: 'al massimo uno per uscita', name: 'Nome o numero', need: 'Serve: {d}', net: 'Nessuna connessione: riprova.', no_runs: 'Nessuno è in viaggio.', nobody: 'Nessun {DIGLING} corrisponde.',
+      none: 'Fai schiudere un uovo: il tuo primo {DIGLING} potrà esplorare.', not_sent: '{d} non è partito: {r}', nowhere: 'In nessun luogo conosciuto. Parti all\'avventura per scoprirne altri.', places: '{k}/{n} luoghi',
+      ready_n: '{n} di ritorno', rest: 'A riposo · {t}', s_adv: 'In avventura', s_cave: 'In combattimento', s_exp: 'In spedizione', s_found: 'Luogo scoperto', s_loot: 'Bottino pronto', search: 'Che cosa cerchi?',
+      seed_up: 'Il livello del {DIGLING} aggiunge un po\' di probabilità di seme.', seed_why: 'Seme: {b}% in questo luogo, +{l} punto/i grazie al livello.', send_one: 'Manda {d}', sent_1: '{d} è in viaggio.',
+      sent_n: '{n} {DIGLINGS} sono in viaggio.', sort: 'Ordina', special: 'Specialità del luogo', t_away: 'Torna tra {t}', t_back: 'Un {DIGLING} ha trovato un luogo', t_found: 'Nuovo luogo scoperto!', t_open: 'Restano luoghi da scoprire',
+      tab_adv: 'Avventure', tab_exp: 'Spedizioni', tab_runs: 'In corso', there: '{n} sul posto', title: 'Esplorazione', type: 'Tipo', w_home: 'Sulla via del ritorno', w_out: 'Verso l\'ignoto', w_there: 'Esplora i dintorni',
+      wait: 'Riposo: {t}', who_adv: 'Chi parte all\'avventura?', who_exp: 'Chi parte in spedizione?'
+    },
   };
   const ERRORS = ['all_discovered', 'all_reserved'];
+  const LOT = 24, MAX_SEND = 60, SEEDS = 'seeds';
 
   const lang = () => { try { return I18n.getCurrent(); } catch (_) { return 'fr'; } };
   function tr(k, v = {}) {
@@ -21,49 +117,110 @@ const DigAdventures = (() => {
     return s.replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
   }
   const loc = o => (o && (o[lang()] || o.en || o.fr)) || '';
+  const num = (n, d = 0) => Number(n || 0).toLocaleString(lang(), { maximumFractionDigits: d });
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-  const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
+  const btn = (cls, text, fn, k) => { const b = el('button', cls, text); b.type = 'button'; if (fn) b.addEventListener('click', fn); if (k) b.dataset.k = k; return b; };
+  const hide = n => { n.setAttribute('aria-hidden', 'true'); return n; };
   const dur = ms => DigCreatures.dur(ms);
+  const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   const reqId = () => { try { return crypto.randomUUID().replace(/-/g, ''); } catch (_) { return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`; } };
-  const pic = (x, cls) => { const s = el('span', cls); s.setAttribute('aria-hidden', 'true'); if (x.image) { const i = el('img'); i.src = x.image; i.alt = ''; i.onerror = () => i.replaceWith(x.icon || ''); s.appendChild(i); } else s.textContent = x.icon || ''; return s; };
+  const pic = (x, cls) => { const s = hide(el('span', cls)); if (x.image) { const i = el('img'); i.src = x.image; i.alt = ''; i.loading = 'lazy'; i.onerror = () => i.replaceWith(x.icon || ''); s.appendChild(i); } else s.textContent = x.icon || ''; return s; };
+  const _get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } };
+  const _put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) { /* stockage refusé : gardé pour la session */ } };
 
-  let root = null, body = null, opener = null, onClose = null, data = null, seenAt = 0, busy = false, msg = null, report = null, who = null, placeId = null, key = null, touched = false, clock = null;
+  let root = null, body = null, opener = null, onClose = null, data = null, seenAt = 0, busy = false, msg = null, report = null, key = null, touched = false, clock = null;
+  /** Où l'on est : onglet, puis pile d'écrans ({ k: 'place' | 'pick' | 'run', … }) ; un niveau de Retour chacun. `with_` : Digling choisi à l'ouverture (fiche). */
+  let tab = 'exp', nav = [], with_ = null, want = '', sort = 'base', pick = null;
   /** Vue du serveur : les durées sont décomptées depuis cet instant, sans lire l'heure du téléphone. */
   function take(d) { data = d; seenAt = performance.now(); }
   const since = () => performance.now() - seenAt;
   const leftOf = r => Math.max(0, r.leftMs - since());
-  const runs = () => data.diglings.map(d => d.run).filter(Boolean);
-  const current = () => data.diglings.find(d => d.id === who) || data.diglings.find(d => d.run && leftOf(d.run) <= 0) || data.diglings.find(d => !d.run) || data.diglings[0] || null;
-  const place = id => data.places.find(p => p.id === id) || null;
+  const outs = () => data.diglings.filter(d => d.run);
+  const dig = id => data.diglings.find(d => d.id === id) || null;
+  const nameOf = d => loc(d.names);
+  const top = () => nav[nav.length - 1] || null;
 
-  /** `uuid` : Digling choisi à l'ouverture (fiche). */
-  async function open(done, uuid = null) {
+  // ── Lieux : connus, puis exclusifs (monde d'un Digling événementiel) ; mêmes champs pour l'écran ──
+  const worldOf = id => data.worlds.find(w => w.zones.some(z => z.id === id)) || null;
+  function place(id) {
+    const p = data.places.find(x => x.id === id); if (p) return p;
+    const w = worldOf(id), z = w && w.zones.find(x => x.id === id);
+    return z ? { ...z, world: w, table: { rewards: z.rewards } } : null;
+  }
+  const rulesOf = p => (p.world ? { ms: p.world.rules.durationMinutes * 60_000, cost: p.world.rules.staminaCost } : { ms: data.rules.expeditionMs, cost: data.rules.expeditionCost });
+  const at = id => outs().filter(d => d.run.kind !== 'adventure' && d.run.placeId === id);
+  /** Ce que CE Digling peut rapporter de ce lieu : calculé par le serveur avec les règles du tirage. */
+  const lootOf = (d, p) => (p.world ? p.table : (data.finds[d.diet] || {})[p.id] || null);
+
+  // ── Ressources ──
+  function iname(id) {
+    try { const t = typeof Blocks !== 'undefined' ? Blocks.byId(id) : null; if (t) return Blocks.displayName(t); } catch (_) {}
+    return loc((data.items[id] || {}).names) || id;
+  }
+  function iicon(id) {
+    const it = data.items[id] || {};
+    if (it.image) return pic(it, 'dst-ico');
+    const s = hide(el('span', 'dst-ico'));
+    try { const t = Blocks.byId(id); if (t && typeof IconLibrary !== 'undefined') { IconLibrary.render(s, t); return s; } } catch (_) {}
+    s.textContent = it.icon || '•'; return s;
+  }
+  const qty = (a, b) => (a === b ? num(b) : `${num(a)}–${num(b)}`);
+  const pct = (a, b = a, d = 1) => { const x = num(a, d), y = num(b, d); return `${x === y ? x : `${x}–${y}`}\u00a0%`; };
+  /** Contenu d'un lieu en lignes : { g, item, min, max, lo, hi, diets?, only? } ; `lo`–`hi` = vraie chance (%). `t` : table du lieu, ou butin d'un Digling. */
+  function lines(t) {
+    if (!t) return [];
+    const out = t.rewards.map(r => ({ g: 'sure', item: r.item, min: r.min, max: r.max, lo: 100, hi: 100 })), b = t.build, f = t.forage;
+    if (b) for (const e of b.items) out.push({ g: 'build', item: e.item, min: e.min, max: e.max, lo: b.chancePct / b.items.length, hi: b.chancePct / b.items.length });
+    if (f) {
+      for (const e of f.items) { const n = { g: (e.food || foodOf(e.item)) === 'plant' ? 'plant' : 'hunt', item: e.item, min: e.min, max: e.max, lo: e.pctMin ?? e.pct, hi: e.pctMax ?? e.pct, diets: e.diets || null, only: e.only }; out.push(n); }
+      for (const e of f.seeds) out.push({ g: 'seed', item: e.item, min: e.min, max: e.max, lo: e.pct, hi: e.pct, only: e.only });
+    }
+    return out;
+  }
+  const foodOf = item => { for (const p of data.places) { const e = p.table && p.table.forage && p.table.forage.items.find(x => x.item === item); if (e) return e.food; } return 'plant'; };
+  const GROUPS = ['sure', 'build', 'plant', 'hunt', 'seed'];
+  /** Ligne(s) d'une ressource cherchée ; « n'importe quelle graine » : le jet est unique, les chances s'additionnent. */
+  function found(t, item) {
+    const l = lines(t);
+    if (item !== SEEDS) return l.find(x => x.item === item) || null;
+    const s = l.filter(x => x.g === 'seed'); return s.length ? { g: 'seed', item, lo: s.reduce((a, x) => a + x.lo, 0), hi: s.reduce((a, x) => a + x.hi, 0) } : null;
+  }
+  const able = (p, item) => data.diglings.filter(d => (p.world ? d.world === p.world.id : d.ordinary) && found(lootOf(d, p), item));
+  const dietText = keys => data.diets.filter(x => keys.includes(x.key)).map(x => `${x.icon}\u00a0${loc(x.names)}`).join(', ');
+
+  // ── Ouverture, chargement, fermeture ──
+  /** `uuid` : Digling choisi à l'ouverture (fiche) ; `item` : ressource à chercher (id, ou « seeds »). */
+  async function open(done, uuid = null, { item = '', tab: first = 'exp' } = {}) {
     if (root) return;
     opener = document.activeElement; onClose = done || null;
-    data = null; msg = null; report = null; key = null; placeId = null; touched = false; who = uuid;
+    data = null; msg = null; report = null; key = null; touched = false; pick = null; nav = []; tab = first; want = item; with_ = uuid; sort = _get('dig_places_sort', 'base');
     root = el('div', 'wc-modal adv-modal'); root.id = 'adventures-modal';
     root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-labelledby', 'adv-title');
     root.addEventListener('keydown', _keys);
     body = el('div', 'wc-box adv-box'); root.appendChild(body); document.body.appendChild(root);
     document.addEventListener('visibilitychange', _wake);
     draw();
-    await load();
+    await Promise.all([load(true), DigCreatures.available() ? null : DigCreatures.load()]);
   }
   function _wake() { if (!document.hidden && root && data && !busy) load(); }
-  async function load() {
+  async function load(first = false) {
     let r = null;
     try { r = await _apiFetch('GET', '/api/adventures'); } catch (_) { r = null; }
     if (!root || busy) return;   // une action est partie entre-temps : sa réponse est plus récente
-    if (r && r.ok) { take(r.data); msg = null; if (typeof DigDiscover !== 'undefined') DigDiscover.visit('cre:adventures'); } else {
+    if (r && r.ok) {
+      take(r.data); msg = null; if (typeof DigDiscover !== 'undefined') DigDiscover.visit('cre:adventures');
+      if (first && with_) { const d = dig(with_); if (!d) with_ = null; else if (d.run) { tab = 'runs'; nav = [{ k: 'run', id: d.id }]; with_ = null; } }
+    } else {
       msg = tr('net');
-      if (data) { for (const x of runs()) x.leftMs = x.leftMs > 0 ? Math.max(leftOf(x), 5000) : 0; seenAt = performance.now(); }   // retour sans réseau : nouvel essai dans 5 s
+      if (data) { for (const { run } of outs()) run.leftMs = run.leftMs > 0 ? Math.max(leftOf(run), 5000) : 0; seenAt = performance.now(); }   // retour sans réseau : nouvel essai dans 5 s
     }
     draw();
   }
+  function up() { nav.pop(); msg = null; pick = null; draw(true); }
   function _keys(e) {
-    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); if (nav.length && data && !busy) up(); else close(); return; }
     if (e.key !== 'Tab') return;
-    const f = [...root.querySelectorAll('button:not(:disabled), summary')].filter(x => x.getClientRects().length), a = f[0], z = f[f.length - 1];
+    const f = [...root.querySelectorAll('button:not(:disabled), summary, select, input')].filter(x => x.getClientRects().length), a = f[0], z = f[f.length - 1];
     if (!a) return;
     if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
   }
@@ -76,6 +233,7 @@ const DigAdventures = (() => {
     if (touched && onClose) onClose();
   }
 
+  // ── Actions : tout est décidé par le serveur ──
   /** Une action à la fois. Renvoie la réponse, ou null après avoir préparé le message d'erreur. */
   async function act(kind, payload) {
     if (busy || !root) return null;
@@ -86,137 +244,347 @@ const DigAdventures = (() => {
     busy = false;
     if (r && r.data && r.data.adventures) take(r.data.adventures);
     if (r && r.ok) return r.data;
-    const code = r && r.data && r.data.code;
-    msg = !r || !r.data ? tr('net') : ERRORS.includes(code) ? tr(code) : DigCreatures.errorText(code) || r.data.error || tr('net');
+    msg = !r || !r.data ? tr('net') : why(r.data);
     if (r) key = null;   // refusé : la prochaine demande est nouvelle ; sans réponse, la même clé évite un double départ
     draw();
     return null;
   }
-  /** `kind` : depart | expedition | claim. Même clé tant que la même demande n'a pas eu de réponse : rien n'est joué deux fois. */
-  async function go(kind, d, zoneId) {
-    const id = `${kind}:${d.id}:${zoneId || ''}`;
-    if (!key || key.id !== id) key = { id, req: reqId() };
-    const r = await act(kind, { creatureUuid: d.id, requestId: key.req, ...(zoneId ? { zoneId } : {}) });
-    if (!r) return;
-    key = null;
-    if (kind === 'claim' && !r.result.adventure) {
-      report = r.result;
-      try { if (typeof DigMonuments !== 'undefined' && DigMonuments.load) DigMonuments.load(); } catch (_) {}
-    }
-    draw(); root.scrollTop = 0;
+  const why = x => (ERRORS.includes(x.code) ? tr(x.code) : DigCreatures.errorText(x.code) || x.error || tr('net'));
+  /** Même clé tant que la même demande n'a pas eu de réponse : rien n'est joué deux fois. */
+  async function go(kind, id, payload) {
+    const k = `${kind}:${id}`;
+    if (!key || key.id !== k) key = { id: k, req: reqId() };
+    const r = await act(kind, { ...payload, requestId: key.req });
+    if (r) key = null;
+    return r;
   }
-  async function read(p) { const r = await act('seen', { placeId: p.id }); if (r) { placeId = p.id; draw(); } }
+  const _stock = () => { try { if (typeof DigMonuments !== 'undefined' && DigMonuments.load) DigMonuments.load(); } catch (_) {} };
+  async function claim(d) {
+    const r = await go('claim', d.id, { creatureUuid: d.id }); if (!r) return;
+    if (!r.result.adventure) { report = { ...r.result, who: nameOf(d) }; _stock(); }
+    if (top() && top().k === 'run') nav.pop();
+    draw(true);
+  }
+  async function claimAll(zoneId) {
+    const r = await go('claim-all', zoneId || '', zoneId ? { zoneId } : {}); if (!r) return;
+    report = { loot: r.result.loot, who: tr('got_n', { n: num(r.result.count) }) }; _stock(); draw(true);
+  }
+  async function send() {
+    const { kind, placeId, sel } = pick, ids = [...sel];
+    if (kind === 'adv') { const r = await go('depart', ids[0], { creatureUuid: ids[0] }); if (!r) return; report = { sent: [ids[0]], refused: [] }; nav.pop(); }
+    else { const r = await go('send', `${placeId}:${ids.join()}`, { creatureUuids: ids, zoneId: placeId }); if (!r) return; report = { sent: r.result.sent.map(x => x.creatureUuid), refused: r.result.refused }; nav.pop(); }
+    pick = null; with_ = null; draw(true);
+  }
+  async function read(p) { const r = await act('seen', { placeId: p.id }); if (r) { tab = 'exp'; nav = [{ k: 'place', id: p.id }]; draw(true); } }
 
   // ── Dessin ──
-  function draw() {
+  function draw(fresh = false) {
     if (!root) return;
-    const kept = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null;
+    const kept = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null, y = fresh ? 0 : root.scrollTop;
     body.textContent = ''; clearInterval(clock);
-    const head = el('header', 'wc-head'), h = el('h2', null, tr('title')), x = btn('wc-close', '✕', close);
-    h.id = 'adv-title'; x.setAttribute('aria-label', tr('close')); x.dataset.k = 'close'; head.append(h, x); body.appendChild(head);
+    const head = el('header', 'wc-head'), s = top(), x = btn('wc-close', '✕', close, 'close');
+    x.setAttribute('aria-label', tr('close'));
+    if (data && s) { const b = btn('dst-back', '‹', up, 'back'); b.setAttribute('aria-label', tr('back_nav')); head.appendChild(b); }
+    const h = el('h2', null, !data || !s ? tr('title') : s.k === 'place' ? loc(place(s.id).names) : s.k === 'run' ? nameOf(dig(s.id)) : tr(`who_${s.kind}`));
+    h.id = 'adv-title'; head.append(h); if (data && s && s.k === 'place' && !place(s.id).world) head.appendChild(favButton(s.id)); head.append(x); body.appendChild(head);
     if (data) { const mb = DigModeBadge.node(data.mode, lang()); if (mb) body.appendChild(mb); }
     const m = el('p', `wc-msg${msg ? '' : ' is-empty'}`, msg || ''); m.setAttribute('role', 'status');
-    const fresh = data && data.places.find(p => p.isNew);
-    if (!data) { body.append(msg ? m : el('p', 'wc-note', tr('loading'))); if (msg) body.appendChild(btn('btn btn-primary wc-go', '↻', () => { msg = null; draw(); load(); })); }
-    else if (fresh) { body.appendChild(m); drawFound(fresh); }
-    else { body.appendChild(m); drawMain(); }
-    (body.querySelector(`[data-k="${kept || 'main'}"]:not(:disabled)`) || body.querySelector('[data-k="main"]:not(:disabled)') || x).focus({ preventScroll: true });
+    const news = data && data.places.find(p => p.isNew);
+    root.dataset.backDepth = String(1 + (data && !news ? nav.length : 0));   // #196 : un Retour par écran ouvert
+    if (!data) { body.append(msg ? m : el('p', 'wc-note', tr('loading'))); if (msg) body.appendChild(btn('btn btn-primary wc-go', '↻', () => { msg = null; draw(); load(true); })); }
+    else {
+      body.appendChild(m);
+      if (news) drawFound(news); else if (s) ({ place: drawPlace, pick: drawPick, run: drawRun })[s.k](s); else drawHome();
+      if (!news) clock = setInterval(tick, 1000);
+    }
+    root.scrollTop = y;
+    (body.querySelector(`[data-k="${kept || 'main'}"]:not(:disabled)`) || body.querySelector('[data-k="back"]') || body.querySelector('[data-k="main"]:not(:disabled)') || x).focus({ preventScroll: true });
     if (typeof DigBack !== 'undefined' && DigBack.sync) DigBack.sync();
   }
   function drawFound(p) {
-    const c = el('section', 'adv-found'), im = el('div', 'adv-found-pic'); im.style.backgroundImage = `url("${p.image}")`; im.setAttribute('aria-hidden', 'true');
-    const go = btn('btn btn-primary wc-go', tr('found_go'), () => read(p)); go.dataset.k = 'main';
-    c.append(el('p', 'adv-found-kicker', tr('found')), im, el('h3', null, loc(p.names)), el('p', 'wc-note', loc(p.descriptions)), go);
+    const c = el('section', 'adv-found'), im = hide(el('div', 'adv-found-pic')); im.style.backgroundImage = `url("${p.image}")`;
+    c.append(el('p', 'adv-found-kicker', tr('found')), im, el('h3', null, loc(p.names)), el('p', 'wc-note', loc(p.descriptions)), btn('btn btn-primary wc-go', tr('found_go'), () => read(p), 'main'));
     body.appendChild(c);
   }
-  function state(d) {
-    if (d.run) { const x = d.run.kind === 'adventure' ? '_adv' : ''; return leftOf(d.run) > 0 ? tr(`away${x}`, { t: dur(leftOf(d.run)) }) : tr(`back${x}`); }   // #252 : type donné par le serveur
-    const camp = d.campMs - since(), rest = Math.min(d.adventureInMs, d.ordinary ? d.expeditionInMs : Infinity) - since();
-    return camp > 0 ? tr('camp', { t: dur(camp) }) : rest > 0 ? tr('rest', { t: dur(rest) }) : `⚡${d.stamina}/${d.staminaMax}`;
+  /** Compte rendu du dernier geste : départs (et refus, un par un), ou butin réellement reçu. */
+  function drawReport() {
+    if (!report) return;
+    const g = el('section', 'wc-card adv-got'); g.setAttribute('role', 'status');
+    if (report.sent) {
+      const n = report.sent.length, d = n === 1 && dig(report.sent[0]);
+      g.appendChild(el('p', 'dst-sent', `✓ ${d ? tr('sent_1', { d: nameOf(d) }) : tr('sent_n', { n: num(n) })}`));
+      for (const r of report.refused) { const q = dig(r.creatureUuid); g.appendChild(el('p', 'wc-note', tr('not_sent', { d: q ? nameOf(q) : '?', r: why(r) }))); }
+    } else { if (report.who) g.appendChild(el('strong', null, report.who)); g.append(el('p', 'wc-note', tr('got')), ...DigCreatures.tripReport(report)); }
+    body.appendChild(g);
   }
-  function quick() {
-    if (!data.quickTrial || typeof DigActivityTrials === 'undefined') return;
-    const b = btn('btn btn-secondary adv-short', DigActivityTrials.tr('try_adventure'), () => DigActivityTrials.open('adventure')); b.dataset.k = 'trial'; body.appendChild(DigQuickTrial.strip(b));
+  function rules() {
+    const r = data.rules, h = el('details', 'cri-rules');
+    h.append(el('summary', null, `ⓘ ${tr('help')}`), el('p', 'cri-muted', tr('h1', { a: dur(r.adventureMs), c: r.adventureCost, e: dur(r.expeditionMs), x: r.expeditionCost }))); body.appendChild(h);
   }
-  function drawMain() {
-    const d = current(), r = data.rules;
-    if (d) {
-      who = d.id;
-      const team = el('div', 'adv-team'); team.setAttribute('role', 'group'); team.setAttribute('aria-label', tr('who'));
-      for (const x of data.diglings) {
-        const b = btn(`adv-dig${x.id === d.id ? ' is-on' : ''}`, null, () => { who = x.id; msg = null; report = null; draw(); }), t = el('span', 'adv-dig-txt'), s = el('small', null, state(x));
-        b.dataset.k = `dig-${x.id}`; b.setAttribute('aria-pressed', String(x.id === d.id)); s.dataset.state = x.id;
-        t.append(el('b', null, loc(x.names)), s); b.append(pic(x, 'adv-dig-pic'), t); team.appendChild(b);
-      }
-      body.appendChild(team);
-      if (report) { const g = el('section', 'wc-card adv-got'); g.append(el('p', 'wc-note', tr('got')), ...DigCreatures.tripReport(report)); g.setAttribute('role', 'status'); body.appendChild(g); }
-      quick();   // #219 : avant le départ réel
-      if (d.run) drawRun(d, d.run); else drawAdventure(d);
-    } else { body.appendChild(el('p', 'wc-card adv-none', tr('none'))); quick(); }
-    drawPlaces(d);
-    const h = el('details', 'cri-rules'); h.append(el('summary', null, `ⓘ ${tr('help')}`), el('p', 'cri-muted', tr('h1', { a: dur(r.adventureMs), c: r.adventureCost, e: dur(r.expeditionMs) }))); body.appendChild(h);
-    clock = setInterval(tick, 1000);
+
+  // ── Accueil : trois onglets ──
+  function drawHome() {
+    const t = el('div', 'dst-tabs'), n = outs().length, back = outs().filter(d => leftOf(d.run) <= 0).length; t.setAttribute('role', 'tablist');
+    for (const [k, i] of [['exp', '🧺'], ['adv', '🧭'], ['runs', '⏱️']]) {
+      const b = btn(`dst-tab${tab === k ? ' is-on' : ''}`, null, () => { tab = k; msg = null; report = null; draw(true); }, `tab-${k}`);
+      b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(tab === k)); b.append(hide(el('span', null, i)), el('b', null, tr(`tab_${k}`)));
+      if (k === 'runs' && n) { const c = el('span', `dst-count${back ? ' is-ready' : ''}`, num(n)); b.appendChild(c); if (back) b.setAttribute('aria-label', `${tr('tab_runs')} : ${num(n)}, ${tr('ready_n', { n: num(back) })}`); }
+      t.appendChild(b);
+    }
+    body.appendChild(t);
+    if (with_ && tab !== 'runs') { const d = dig(with_), b = btn('dst-with', null, () => { with_ = null; draw(); }, 'with'); b.append(pic(d, 'dst-with-pic'), el('span', null, nameOf(d)), hide(el('span', null, '✕'))); b.setAttribute('aria-label', `${nameOf(d)} — ${tr('clear')}`); body.appendChild(b); }
+    drawReport();
+    if (!data.diglings.length && tab !== 'exp') body.appendChild(el('p', 'wc-card adv-none', tr('none')));
+    ({ exp: drawPlaces, adv: drawAdventure, runs: drawRuns })[tab]();
+    rules();
   }
-  /** Bouton de départ : durée et énergie, sinon le repos restant. */
-  function goButton(cls, d, ms, cost, readyIn, blocked, fn) {
-    const rest = Math.max(readyIn, d.campMs) - since(), b = btn(`btn btn-primary wc-go ${cls}`, rest > 0 && !blocked ? tr('wait', { t: dur(rest) }) : tr('go', { t: dur(ms), c: cost }), fn);
-    b.disabled = busy || blocked || rest > 0 || d.inCave; if (rest > 0 && !blocked) b.dataset.rest = String(Math.max(readyIn, d.campMs));
+  const favs = () => [].concat(_get('dig_place_favs', []));
+  function favButton(id) {
+    const on = favs().includes(id), b = btn('dst-fav', on ? '★' : '☆', () => { const f = favs(); _put('dig_place_favs', f.includes(id) ? f.filter(x => x !== id) : [...f, id]); draw(); }, 'fav');
+    b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', tr(on ? 'fav_del' : 'fav_add')); return b;
+  }
+  function select(cls, label, value, opts, fn, k) {
+    const s = el('select', cls); s.setAttribute('aria-label', label); s.dataset.k = k;
+    for (const [v, t, group] of opts) { let into = s; if (group) { into = [...s.children].find(g => g.label === group); if (!into) { into = document.createElement('optgroup'); into.label = group; s.appendChild(into); } } const o = el('option', null, t); o.value = v; into.appendChild(o); }
+    s.value = value; s.addEventListener('change', () => fn(s.value)); return s;
+  }
+  /** Lieux connus : recherche par ressource, tri, puis une carte par lieu. */
+  function drawPlaces() {
+    const all = data.places, has = new Map(), bar = el('div', 'dst-bar');
+    for (const p of [...all, ...data.worlds.flatMap(w => w.zones.map(z => place(z.id)))]) for (const l of lines(p.table)) if (!has.has(l.item)) has.set(l.item, l.g);
+    const opts = [['', tr('all_res')]];
+    for (const g of GROUPS) { const list = [...has].filter(x => x[1] === g).map(x => [x[0], iname(x[0]), tr(`g_${g}`)]).sort((a, b) => a[1].localeCompare(b[1])); if (g === 'seed' && list.length > 1) list.unshift([SEEDS, tr('any_seed'), tr('g_seed')]); opts.push(...list); }
+    const gone = want && want !== SEEDS && !has.has(want) || want === SEEDS && ![...has.values()].includes('seed');
+    if (gone) opts.push([want, want === SEEDS ? tr('g_seed') : iname(want)]);
+    const lab = el('label', 'dst-find'); lab.append(el('span', null, `🔍 ${tr('search')}`), select('dst-sel', tr('search'), want, opts, v => { want = v; if (!v && sort === 'chance') sort = 'base'; if (v) sort = 'chance'; draw(); }, 'want')); bar.appendChild(lab);
+    if (all.length > 2) { const l = el('label', 'dst-find is-sort'); l.append(el('span', null, tr('sort')), select('dst-sel', tr('sort'), sort, [...(want ? ['chance'] : []), 'base', 'new', 'name'].map(k => [k, tr(`by_${k}`)]), v => { sort = v; if (v !== 'chance') _put('dig_places_sort', v); draw(); }, 'sort')); bar.appendChild(l); }
+    body.appendChild(bar);
+    if (gone) { const p = el('div', 'wc-card'); p.append(el('p', 'wc-note', tr('nowhere')), btn('btn btn-secondary wc-go', `🧭 ${tr('tab_adv')}`, () => { tab = 'adv'; draw(true); })); body.appendChild(p); return; }
+    const f = favs(), i = new Map(all.map((p, n) => [p.id, n])), chance = p => (found(p.table, want) || { hi: 0 }).hi;
+    const cmp = { base: () => 0, chance: (a, b) => chance(b) - chance(a), new: (a, b) => (b.discoveredMs || 0) - (a.discoveredMs || 0), name: (a, b) => loc(a.names).localeCompare(loc(b.names)) }[sort] || (() => 0);
+    const list = all.filter(p => !want || found(p.table, want)).sort((a, b) => f.includes(b.id) - f.includes(a.id) || cmp(a, b) || i.get(a.id) - i.get(b.id));
+    const g = el('div', 'dst-grid'); list.forEach(p => g.appendChild(placeCard(p, f.includes(p.id)))); body.appendChild(g);
+    for (const w of data.worlds) {
+      const z = w.zones.map(x => place(x.id)).filter(p => !want || found(p.table, want)); if (!z.length) continue;
+      const h = el('h3', 'dst-h is-world', tr('exclusive', { w: loc(w.names) })); h.appendChild(el('small', null, tr('daily', { u: num(w.daily.used), m: num(w.daily.max) })));
+      const gw = el('div', 'dst-grid'); z.forEach(p => gw.appendChild(placeCard(p))); body.append(h, gw);
+    }
+    body.appendChild(el('p', 'dst-known', `${tr('count')} : ${num(data.known)}/${num(data.total)}`));
+  }
+  function placeCard(p, fav = false) {
+    const b = btn(`dst-card${p.closed ? ' is-closed' : ''}${p.world ? ' is-world' : ''}`, null, () => { nav.push({ k: 'place', id: p.id }); msg = null; report = null; draw(true); }, `place-${p.id}`);
+    const im = hide(el('span', 'dst-pic')), r = rulesOf(p), here = at(p.id), back = here.filter(d => leftOf(d.run) <= 0).length, foot = el('span', 'dst-foot');
+    im.style.backgroundImage = `url("${p.thumb}")`; if (fav) im.appendChild(el('span', 'dst-star', '★'));
+    b.append(im, el('strong', null, loc(p.names)));
+    if (p.closed) b.appendChild(el('small', null, tr('closed')));
+    else if (want) { const l = found(p.table, want), n = able(p, want).length; b.append(el('b', 'dst-chance', l.g === 'sure' ? `${tr('g_sure')} · ${qty(l.min, l.max)}` : pct(l.lo, l.hi, l.g === 'seed' ? 2 : 1)), el('small', n ? null : 'is-warn', n ? tr('mine_n', { n: num(n) }) : l.diets ? tr('need', { d: dietText(l.diets) }) : tr('mine_0'))); }
+    else {
+      const l = lines(p.table), own = l.filter(x => x.only || p.world), rest = l.filter(x => !own.includes(x) && x.g !== 'build'), pics = hide(el('span', 'dst-icos')), show = [...own, ...rest].slice(0, 5);
+      show.forEach(x => pics.appendChild(iicon(x.item))); if (l.length > show.length) pics.appendChild(el('small', null, `+${num(l.length - show.length)}`));
+      b.append(pics, el('small', null, tr('go', { t: dur(r.ms), c: r.cost })));
+    }
+    if (back) foot.appendChild(el('span', 'dst-tag is-ready', `🎒 ${tr('ready_n', { n: num(back) })}`));
+    if (here.length - back) foot.appendChild(el('span', 'dst-tag', `🧺 ${tr('there', { n: num(here.length - back) })}`));
+    if (foot.childElementCount) b.appendChild(foot);
     return b;
   }
-  function drawAdventure(d) {
-    const c = el('section', `adv-hero${data.blocked ? ' is-off' : ''}`), t = el('div', 'adv-hero-txt'), r = data.rules;
+
+  // ── Fiche d'un lieu ──
+  /** Pourquoi ce lieu n'accepte personne maintenant (monde exclusif, fermeture) ; '' = ouvert. */
+  function shut(p) {
+    if (p.closed) return tr('closed');
+    if (!p.world) return '';
+    const d = p.world.daily; if (d.used >= d.max) return tr('daily_done', { t: dur(Math.max(0, d.resetInMs - since())) });
+    return outs().some(x => x.run.placeId && worldOf(x.run.placeId) === p.world) ? tr('busy_one') : '';
+  }
+  const canGo = (d, p) => !stateOf(d, p) && (p.world ? d.world === p.world.id : d.ordinary && !!lootOf(d, p));
+  function drawPlace(s) {
+    const p = place(s.id), r = rulesOf(p), hero = el('div', 'dst-hero'), t = el('div', 'dst-hero-txt'), no = shut(p), n = data.diglings.filter(d => canGo(d, p)).length, w = with_ && dig(with_);
+    hero.style.backgroundImage = `linear-gradient(180deg, rgba(16, 20, 32, 0) 20%, rgba(16, 20, 32, 0.92) 85%), url("${p.image}")`;
+    t.append(el('p', null, loc(p.descriptions)), el('b', null, [tr('go', { t: dur(r.ms), c: r.cost }), p.world ? tr('daily', { u: num(p.world.daily.used), m: num(p.world.daily.max) }) : ''].filter(Boolean).join(' · '))); hero.appendChild(t); body.appendChild(hero);
+    drawReport();
+    if (no) body.appendChild(el('p', 'wc-note is-warn', no));
+    else if (!data.diglings.length) body.appendChild(el('p', 'wc-card adv-none', tr('none')));
+    else {
+      const mine = w && canGo(w, p), b = btn('btn btn-primary wc-go dst-choose', mine ? tr('send_one', { d: nameOf(w) }) : tr('choose'), () => openPick('exp', p.id, mine ? w.id : null), 'main');
+      b.appendChild(el('small', null, tr('free_n', { n: num(n) }))); body.appendChild(b);
+    }
+    const here = at(p.id).sort((a, b) => leftOf(a.run) - leftOf(b.run));
+    if (here.length) { body.appendChild(el('h3', 'dst-h', tr('here'))); runList(here, p.id); }
+    body.appendChild(el('h3', 'dst-h', tr('loot_h')));
+    const all = lines(p.table), f = p.table && p.table.forage;
+    for (const g of GROUPS) {
+      const l = all.filter(x => x.g === g); if (!l.length) continue;
+      const box = el('section', `dst-loot is-${g}`), h = el('h4', null, tr(`g_${g}`)), note = g === 'build' ? tr('n_build') : g === 'seed' ? tr('n_seed') : g === 'plant' || g === 'hunt' ? tr('n_finds', { n: qty(f.findsMin, f.finds) }) : '';
+      if (note) h.appendChild(el('small', null, note)); box.appendChild(h);
+      const ul = el('ul'); l.forEach(x => ul.appendChild(lootRow(p, x))); box.appendChild(ul);
+      if (g === 'seed') box.appendChild(el('p', 'dst-hint', tr('seed_up')));
+      body.appendChild(box);
+    }
+  }
+  function lootRow(p, x) {
+    const li = el('li', x.item === want ? 'is-want' : null), t = el('span', 'dst-lt'), who = el('small'), n = able(p, x.item).length;
+    t.appendChild(el('b', null, iname(x.item)));
+    if (x.g === 'plant' || x.g === 'hunt') who.textContent = x.diets ? dietText(x.diets) : tr('everyone');
+    if (x.only) who.textContent = [tr('special'), who.textContent].filter(Boolean).join(' · ');
+    if (who.textContent) t.appendChild(who);
+    if (x.diets && data.diglings.length) t.appendChild(el('small', n ? 'is-ok' : 'is-warn', n ? `✓ ${tr('mine_n', { n: num(n) })}` : tr('mine_0')));
+    li.append(iicon(x.item), t, el('span', 'dst-q', qty(x.min, x.max)), el('b', 'dst-p', x.g === 'sure' ? '100\u00a0%' : pct(x.lo, x.hi, x.g === 'seed' ? 2 : 1)));
+    return li;
+  }
+
+  // ── Choix des Diglings ──
+  /** Raison d'indisponibilité pour ce départ, ou null. `p` = lieu, null = aventure. */
+  function stateOf(d, p) {
+    if (d.run) { const a = d.run.kind === 'adventure', l = leftOf(d.run); return l > 0 ? { i: a ? '🧭' : '🧺', t: `${tr(a ? 's_adv' : 's_exp')} · ${dur(l)}` } : { i: a ? '🗺️' : '🎒', t: tr(a ? 's_found' : 's_loot') }; }
+    const camp = d.campMs - since(), rest = (p ? (p.world ? d.worldInMs || 0 : d.expeditionInMs) : d.adventureInMs) - since();
+    return camp > 0 ? { i: '🎯', t: tr('camp', { t: dur(camp) }) } : d.inCave ? { i: '⚔️', t: tr('s_cave') } : rest > 0 ? { i: '💤', t: tr('rest', { t: dur(rest) }) } : null;
+  }
+  function openPick(kind, placeId, uuid) {
+    pick = { kind, placeId, sel: new Set(uuid ? [uuid] : []), q: '', type: '', diet: '', sort: want && placeId ? 'chance' : 'stamina', open: false, shown: LOT };
+    nav.push({ k: 'pick', kind, id: placeId }); msg = null; report = null; draw(true);
+  }
+  function drawPick() {
+    const { kind, placeId } = pick, p = placeId ? place(placeId) : null, many = kind === 'exp' && !p.world, item = p && want && found(p.table, want) ? want : '';
+    const pool = data.diglings.filter(d => (p && p.world ? d.world === p.world.id : p ? d.ordinary : true));
+    for (const id of [...pick.sel]) { const d = pool.find(x => x.id === id); if (!d || stateOf(d, p)) pick.sel.delete(id); }
+    const wood = d => Object.values(d.bonus || {}).reduce((a, q) => a + q, 0), chance = d => { const l = item && found(lootOf(d, p), item); return l ? l.hi : 0; };
+    if (p) { const l = el('p', 'dst-to', null); const im = hide(el('span', 'dst-to-pic')); im.style.backgroundImage = `url("${p.thumb}")`; l.append(im, el('b', null, loc(p.names))); if (item) l.appendChild(el('span', null, `🔍 ${item === SEEDS ? tr('g_seed') : iname(item)}`)); body.appendChild(l); }
+    else body.appendChild(el('p', 'wc-note', tr('adv_t')));
+    const tools = el('div', 'dst-tools'), panel = el('div', 'dgg-panel'), list = el('div', 'dst-list'), foot = el('div', 'dst-foot-bar');
+    if (pool.length > 6) {
+      const more = btn('dgg-more', '🔍', () => { pick.open = !pick.open; panel.hidden = !pick.open; more.setAttribute('aria-expanded', String(pick.open)); if (pick.open) q.focus({ preventScroll: true }); }, 'filters'), q = el('input', 'dgg-q');
+      more.setAttribute('aria-label', tr('filters')); more.setAttribute('aria-expanded', String(pick.open)); panel.hidden = !pick.open;
+      q.type = 'search'; q.value = pick.q; q.placeholder = tr('name'); q.maxLength = 40; q.autocomplete = 'off'; q.setAttribute('aria-label', tr('name')); q.dataset.k = 'q'; q.addEventListener('input', () => { pick.q = q.value; again(); });
+      const f = (label, value, opts, fn, k) => { const l = el('label', 'dgg-f', label); l.appendChild(select('', label, value, opts, v => { fn(v); again(); }, k)); return l; }, dietsIn = new Set(pool.map(x => loc(x.dietNames)).filter(Boolean));
+      panel.append(q, f(tr('sort'), pick.sort, [...(item ? ['chance'] : []), 'stamina', 'level', ...(p && !p.world ? ['bonus'] : []), 'name'].map(k => [k, tr(`by_${k}`)]), v => { pick.sort = v; }, 'psort'),
+        f(tr('type'), pick.type, [['', tr('any')], ...data.types.map(t => [t.id, `${t.icon || ''} ${loc(t.names)}`.trim()])], v => { pick.type = v; }, 'ptype'), f(tr('diet'), pick.diet, [['', tr('any')], ...[...dietsIn].sort().map(x => [x, x])], v => { pick.diet = v; }, 'pdiet'));
+      tools.appendChild(more);
+    }
+    const all = btn('btn btn-secondary dst-all', '', () => { if (pick.sel.size) pick.sel.clear(); else free().slice(0, MAX_SEND).forEach(d => pick.sel.add(d.id)); paint(); }, 'all'); if (many) tools.appendChild(all);
+    if (tools.childElementCount) body.append(tools, panel);
+    body.append(list, foot);
+    const cmp = { chance: (a, b) => chance(b) - chance(a), stamina: (a, b) => b.stamina - a.stamina, level: (a, b) => b.level - a.level, bonus: (a, b) => wood(b) - wood(a), name: () => 0 };
+    const shown = () => { const q = norm(pick.q); return pool.filter(d => (!q || norm(nameOf(d)).includes(q) || norm(loc(d.species)).includes(q) || norm(d.no).includes(q)) && (!pick.type || d.type === pick.type) && (!pick.diet || loc(d.dietNames) === pick.diet))
+      .map(d => [d, !!stateOf(d, p)]).sort((a, b) => a[1] - b[1] || cmp[pick.sort](a[0], b[0]) || nameOf(a[0]).localeCompare(nameOf(b[0])) || a[0].no.localeCompare(b[0].no, 'en', { numeric: true })).map(x => x[0]); };
+    const free = () => shown().filter(d => canGo(d, p) || (!p && !stateOf(d, p)));
+    const again = () => { pick.shown = LOT; paint(); };
+    function paint() {
+      const rows = shown(), k = document.activeElement && list.contains(document.activeElement) ? document.activeElement.dataset.k : null; list.replaceChildren();
+      if (!rows.length) list.appendChild(el('p', 'wc-note', tr('nobody')));
+      for (const d of rows.slice(0, pick.shown)) list.appendChild(row(d));
+      if (rows.length > pick.shown) list.appendChild(btn('btn dst-more', tr('more', { n: num(rows.length - pick.shown) }), () => { pick.shown += LOT; paint(); }));
+      if (k) { const b = [...list.children].find(x => x.dataset.k === k); if (b) b.focus({ preventScroll: true }); }
+      const n = Math.min(MAX_SEND, free().length); all.textContent = pick.sel.size ? tr('clear') : tr('all_free', { n: num(n) }); all.disabled = !pick.sel.size && !n;
+      footer();
+    }
+    function row(d) {
+      const no = stateOf(d, p), on = pick.sel.has(d.id), b = btn(`dst-dig${on ? ' is-on' : ''}${no ? ' is-off' : ''}`, null, () => {
+        if (on) pick.sel.delete(d.id); else { if (!many) pick.sel.clear(); if (pick.sel.size < MAX_SEND) pick.sel.add(d.id); }
+        paint();
+      }, `dig-${d.id}`), t = el('span', 'dst-dig-txt'), type = data.types.find(x => x.id === d.type), info = [tr('level', { n: num(d.level) }), type && type.icon, `⚡${num(d.stamina)}`].filter(Boolean).join(' · ');
+      b.disabled = !!no; b.setAttribute('aria-pressed', String(on));
+      t.append(el('b', null, nameOf(d)), el('small', null, `${d.no} · ${info}`));
+      if (no) { const s = el('small', 'dst-no', `${no.i} ${no.t}`); s.dataset.why = d.id; t.appendChild(s); }
+      else if (p) {
+        const l = item && found(lootOf(d, p), item), x = p.world ? [] : Object.entries(d.bonus || {}).map(([i, q]) => `+${num(q)} ${iname(i).toLowerCase()}`);
+        t.appendChild(el('small', 'dst-yes', [dur(p.world ? rulesOf(p).ms : d.tripMs), ...x].join(' · ')));
+        if (item) t.appendChild(el('small', l ? 'dst-chance' : 'dst-no', l ? (l.g === 'sure' ? tr('g_sure') : pct(l.lo, l.hi, l.g === 'seed' ? 2 : 1)) : '0\u00a0%'));
+      }
+      b.append(pic(d, 'dst-dig-pic'), t, hide(el('span', 'dst-check', on ? '✓' : ''))); return b;
+    }
+    /** Ce que la sélection peut rapporter, puis la confirmation : rien ne part sans ce bouton. */
+    function footer() {
+      foot.replaceChildren(); const sel = [...pick.sel].map(dig).filter(Boolean); foot.hidden = !sel.length; if (!sel.length) return;
+      const n = sel.length;
+      if (p) foot.appendChild(expected(sel, p));
+      const ms = p ? sel.map(d => (p.world ? rulesOf(p).ms : d.tripMs)) : [data.rules.adventureMs], lo = Math.min(...ms), hi = Math.max(...ms), v = { n: num(n), t: lo === hi ? dur(lo) : `${dur(lo)}–${dur(hi)}`, c: p ? rulesOf(p).cost : data.rules.adventureCost };
+      const b = btn('btn btn-primary wc-go', tr(n > 1 ? 'confirm_n' : 'confirm', v), send, 'send'); b.disabled = busy; foot.appendChild(b);
+    }
+    paint();
+  }
+  /** Butin possible d'une sélection : garanties additionnées (bonus compris), chance réunie d'en rapporter au moins un. */
+  function expected(sel, p) {
+    const box = el('details', 'dst-exp'), sum = new Map(), n = sel.length; box.open = pick.exp !== false; box.addEventListener('toggle', () => { if (pick) pick.exp = box.open; });
+    for (const d of sel) for (const x of lines(lootOf(d, p))) { const s = sum.get(x.item) || { g: x.g, item: x.item, min: 0, max: 0, miss: 1 }, plus = p.world ? 0 : (d.bonus || {})[x.item] || 0; if (x.g === 'sure') { s.min += x.min + plus; s.max += x.max + plus; } s.miss *= 1 - x.lo / 100; sum.set(x.item, s); }
+    const ul = el('ul', 'dst-chips'); for (const s of [...sum.values()].sort((a, b) => GROUPS.indexOf(a.g) - GROUPS.indexOf(b.g))) { const li = el('li', `is-${s.g}`); li.append(iicon(s.item), el('span', null, `${iname(s.item)} `), el('b', null, s.g === 'sure' ? qty(s.min, s.max) : pct(100 * (1 - s.miss), undefined, s.g === 'seed' ? 2 : 1))); ul.appendChild(li); }
+    box.append(el('summary', null, n > 1 ? tr('maybe_n', { n: num(n) }) : tr('maybe')), ul);
+    const f = n === 1 && (lootOf(sel[0], p) || {}).forage, xp = sel.reduce((a, d) => a + (p.world ? d.worldXp || 0 : d.xp || 0), 0);
+    if (f && f.seedBonus && f.seeds.length) box.appendChild(el('p', 'dst-hint', tr('seed_why', { b: num(f.seedChancePct - f.seedBonus, 2), l: num(f.seedBonus, 2) })));
+    if (xp) box.appendChild(el('p', 'dst-hint', `+${num(xp)} XP`));
+    return box;
+  }
+
+  // ── Aventures ──
+  function quick() {
+    if (!data.quickTrial || typeof DigActivityTrials === 'undefined') return;
+    const b = btn('btn btn-secondary adv-short', DigActivityTrials.tr('try_adventure'), () => DigActivityTrials.open('adventure'), 'trial'); body.appendChild(DigQuickTrial.strip(b));
+  }
+  function drawAdventure() {
+    const c = el('section', `adv-hero${data.blocked ? ' is-off' : ''}`), t = el('div', 'adv-hero-txt'), r = data.rules, w = with_ && dig(with_), out = outs().filter(d => d.run.kind === 'adventure').sort((a, b) => leftOf(a.run) - leftOf(b.run));
     c.style.backgroundImage = `linear-gradient(180deg, rgba(16, 20, 32, 0) 15%, rgba(16, 20, 32, 0.78) 50%, rgba(16, 20, 32, 0.94)), url("${data.unknown.image}")`;
     t.append(el('h3', null, tr('adv')), el('p', null, tr(data.blocked || 'adv_t')));
-    if (!data.blocked) { const b = goButton('adv-go', d, r.adventureMs, r.adventureCost, d.adventureInMs, false, () => go('depart', d)); b.dataset.k = 'main'; b.setAttribute('aria-label', `${tr('adv')} · ${b.textContent}`); t.appendChild(b); }
+    if (!data.blocked && data.diglings.length) { const mine = w && !stateOf(w, null), b = btn('btn btn-primary wc-go adv-go', mine ? tr('send_one', { d: nameOf(w) }) : tr('choose'), () => openPick('adv', null, mine ? w.id : null), 'main'); b.appendChild(el('small', null, tr('go', { t: dur(r.adventureMs), c: r.adventureCost }))); t.appendChild(b); }
     c.appendChild(t); body.appendChild(c);
+    if (out.length) runList(out);
+    const g = el('div', 'adv-grid'); body.append(el('p', 'dst-known', `${tr('count')} : ${num(data.known)}/${num(data.total)}`), g);
+    for (const p of data.places) { const b = btn('adv-tilep', null, () => { tab = 'exp'; nav = [{ k: 'place', id: p.id }]; draw(true); }, `known-${p.id}`); b.style.backgroundImage = `linear-gradient(180deg, transparent 40%, rgba(12, 15, 25, 0.9)), url("${p.thumb}")`; b.appendChild(el('span', null, loc(p.names))); g.appendChild(b); }
+    for (let i = data.known; i < data.total; i++) { const q = el('span', 'adv-tilep is-unknown', '?'); q.setAttribute('role', 'img'); q.setAttribute('aria-label', tr('mystery')); g.appendChild(q); }
+    quick();
   }
-  /** Lieu d'une sortie : connu, ou décrit par le serveur (monde exclusif d'un Digling événementiel, #229) ; null = aventure. */
+
+  // ── Sorties en cours ──
+  function drawRuns() {
+    const l = outs().sort((a, b) => leftOf(a.run) - leftOf(b.run));
+    if (l.length) runList(l); else if (data.diglings.length) body.appendChild(el('p', 'wc-note', tr('no_runs')));
+  }
+  let runsShown = LOT;
+  function runList(list, zoneId = null) {
+    const due = list.filter(d => d.run.kind !== 'adventure' && leftOf(d.run) <= 0).length, ul = el('ul', 'dst-runs');
+    if (due > 1) body.appendChild(btn('btn btn-primary wc-go', `🎒 ${tr('claim_all', { n: num(due) })}`, () => claimAll(zoneId), 'claim-all'));
+    for (const d of list.slice(0, runsShown)) {
+      const adv = d.run.kind === 'adventure', p = _runPlace(d.run), li = el('li', `is-${adv ? 'adv' : 'exp'}`), b = btn('dst-run', null, () => { nav.push({ k: 'run', id: d.id }); msg = null; report = null; draw(true); }, `run-${d.id}`), t = el('span', 'dst-dig-txt'), bar = el('span', 'cr-bar');
+      bar.appendChild(el('span')); hide(bar);
+      const s = el('small'); s.dataset.run = d.run.uuid; t.append(el('b', null, nameOf(d)), el('small', 'dst-kind', `${adv ? '🧭' : '🧺'} ${tr(adv ? 's_adv' : 's_exp')} · ${adv ? tr('k_new') : p ? loc(p.names) : ''}`), s, bar); b.append(pic(d, 'dst-dig-pic'), t); li.appendChild(b);
+      if (leftOf(d.run) <= 0) { const g = btn('btn btn-primary dst-claim', tr(adv ? 'discover' : 'claim_s'), () => claim(d), `claim-${d.id}`); g.setAttribute('aria-label', `${g.textContent} — ${nameOf(d)}`); li.appendChild(g); }
+      ul.appendChild(li); live(s, d.run);
+    }
+    body.appendChild(ul);
+    if (list.length > runsShown) body.appendChild(btn('btn dst-more', tr('more', { n: num(list.length - runsShown) }), () => { runsShown += LOT; draw(); }));
+  }
+  function live(s, run) {
+    const l = leftOf(run), adv = run.kind === 'adventure'; s.textContent = l > 0 ? tr('left', { t: dur(l) }) : tr(adv ? 's_found' : 's_loot'); s.classList.toggle('dst-ready', l <= 0);
+    const f = s.parentNode && s.parentNode.querySelector('.cr-bar > span'); if (f) f.style.width = `${(Math.min(1, 1 - l / Math.max(1, run.durationMs)) * 100).toFixed(1)}%`;
+  }
+  /** Lieu d'une sortie : connu, ou décrit par le serveur (monde exclusif, #229) ; null = aventure. */
   const _runPlace = run => (run.placeId ? place(run.placeId) || run.place || null : null);
-  function drawRun(d, run) {
-    const left = leftOf(run), p = _runPlace(run), c = el('section', 'wc-card adv-run');
+  function drawRun(s) {
+    const d = dig(s.id), run = d && d.run; if (!run) { nav.pop(); draw(true); return; }
+    const left = leftOf(run), p = _runPlace(run), c = el('section', 'wc-card adv-run'), adv = run.kind === 'adventure', kind = el('p', `adv-kind is-${adv ? 'adv' : 'exp'}`);
     c.dataset.run = run.uuid;
     const sc = DigCreatures.scene(p || data.unknown, { variant: d.variant, resonance: d.resonance, species: { image: d.image, icon: d.icon, facing: d.facing } }), row = el('div', 'crx-row'), bar = el('div', 'cr-bar crx-bar');
-    row.append(el('span', 'crx-state'), el('span', 'crx-left')); bar.appendChild(el('span')); const adv = run.kind === 'adventure', kind = el('p', `adv-kind is-${adv ? 'adv' : 'exp'}`); kind.append(el('b', null, `${adv ? '🧭' : '🧺'} ${tr(adv ? 'k_adv' : 'k_exp')}`), el('span', null, adv ? tr('k_new') : p ? loc(p.names) : ''));   // #252 : le lieu d'une aventure reste inconnu
+    row.append(el('span', 'crx-state'), el('span', 'crx-left')); bar.appendChild(el('span'));
+    kind.append(el('b', null, `${adv ? '🧭' : '🧺'} ${tr(adv ? 'k_adv' : 'k_exp')}`), el('span', null, adv ? tr('k_new') : p ? loc(p.names) : ''));   // #252 : le lieu d'une aventure reste inconnu
     c.append(kind, sc, row, bar);
-    if (left <= 0) { const b = btn('btn btn-primary wc-go', tr(run.kind === 'adventure' ? 'discover' : 'claim'), () => go('claim', d)); b.dataset.k = 'main'; c.appendChild(b); }
+    if (left <= 0) c.appendChild(btn('btn btn-primary wc-go', tr(adv ? 'discover' : 'claim'), () => claim(d), 'main'));
     body.appendChild(c); stage(c, run);
   }
   function stage(c, run) {
     const left = leftOf(run), f = Math.min(1, 1 - left / Math.max(1, run.durationMs)), ph = DigCreatures.sceneAt(c.querySelector('.crx-scene'), f), p = _runPlace(run);
-    c.querySelector('.crx-state').textContent = ph === 'back' ? tr(run.kind === 'adventure' ? 'back_adv' : 'back') : tr(`${p ? 'e' : 'w'}_${{ depart: 'out', explore: 'there', return: 'home' }[ph]}`, { p: p ? loc(p.names) : '' });
+    c.querySelector('.crx-state').textContent = ph === 'back' ? tr(run.kind === 'adventure' ? 's_found' : 's_loot') : tr(`${p ? 'e' : 'w'}_${{ depart: 'out', explore: 'there', return: 'home' }[ph]}`, { p: p ? loc(p.names) : '' });
     c.querySelector('.crx-left').textContent = left > 0 ? tr('left', { t: dur(left) }) : '';
     c.querySelector('.crx-bar > span').style.width = `${(f * 100).toFixed(2)}%`;
   }
-  /** Carte des lieux : connus illustrés, inconnus en « ? » sans aucun indice ; le lieu choisi montre ses butins et son départ. */
-  function drawPlaces(d) {
-    const box = el('section', 'adv-places'), top = el('div', 'adv-count'), canGo = d && !d.run && d.ordinary, finds = (d && data.finds[d.diet]) || {};
-    top.append(el('h3', null, tr('exp')), el('span', null, `${tr('count')} : ${data.known}/${data.total}`)); box.append(top);
-    if (d && !d.ordinary) box.appendChild(el('p', 'wc-note', tr('event')));
-    const sel = place(placeId) || (canGo ? data.places.find(p => !p.closed) : null);
-    if (sel) {
-      const f = finds[sel.id], c = el('div', 'wc-card adv-place'), h = el('div', 'adv-place-head'), th = el('span', 'adv-place-pic'), t = el('div'), r = data.rules;
-      th.style.backgroundImage = `url("${sel.thumb}")`; th.setAttribute('aria-hidden', 'true');
-      t.append(el('b', null, loc(sel.names)), el('small', null, loc(sel.descriptions))); h.append(th, t); c.appendChild(h);
-      if (sel.closed) c.appendChild(el('p', 'wc-note', tr('closed'))); else if (f) c.append(...DigCreatures.zoneLoot(f, { forage: { diet: { names: d.dietNames } } }));
-      if (canGo) { const b = goButton('adv-exp', d, r.expeditionMs, r.expeditionCost, d.expeditionInMs, sel.closed || !f, () => go('expedition', d, sel.id)); b.dataset.k = 'exp'; b.setAttribute('aria-label', `${tr('exp')} : ${loc(sel.names)} · ${b.textContent}`); c.appendChild(b); }
-      box.appendChild(c);
-    }
-    const g = el('div', 'adv-grid');
-    for (const p of data.places) {
-      const b = btn(`adv-tilep${sel && sel.id === p.id ? ' is-on' : ''}${p.closed ? ' is-closed' : ''}`, null, () => { placeId = p.id; msg = null; draw(); body.querySelector('.adv-places').scrollIntoView({ block: 'nearest' }); });
-      b.style.backgroundImage = `linear-gradient(180deg, transparent 40%, rgba(12, 15, 25, 0.9)), url("${p.thumb}")`; b.dataset.k = `place-${p.id}`; b.setAttribute('aria-pressed', String(!!sel && sel.id === p.id));
-      b.appendChild(el('span', null, loc(p.names))); g.appendChild(b);
-    }
-    for (let i = data.known; i < data.total; i++) { const q = el('span', 'adv-tilep is-unknown', '?'); q.setAttribute('role', 'img'); q.setAttribute('aria-label', tr('mystery')); g.appendChild(q); }
-    box.appendChild(g); body.appendChild(box);
-  }
+  /** Chaque seconde : comptes à rebours ; à un retour ou à une fin de repos, UNE relecture du serveur (sans déranger une saisie). */
   function tick() {
     if (!root || busy || !data) return;
-    const due = runs().some(r => r.leftMs > 0 && leftOf(r) <= 0) || [...body.querySelectorAll('[data-rest]')].some(b => Number(b.dataset.rest) - since() <= 0);
-    if (due) { clearInterval(clock); load(); return; }
-    body.querySelectorAll('[data-state]').forEach(s => { const d = data.diglings.find(x => x.id === s.dataset.state); if (d) s.textContent = state(d); });
-    body.querySelectorAll('[data-rest]').forEach(b => { b.textContent = tr('wait', { t: dur(Number(b.dataset.rest) - since()) }); });
-    const c = body.querySelector('.adv-run'), run = c && runs().find(r => r.uuid === c.dataset.run); if (run) stage(c, run);
+    const s = top(), waits = s && s.k === 'pick' ? data.diglings.filter(d => !d.run).flatMap(d => [d.campMs, s.id && worldOf(s.id) ? d.worldInMs || 0 : s.id ? d.expeditionInMs : d.adventureInMs]).filter(x => x > 0) : [];
+    const due = outs().some(d => d.run.leftMs > 0 && leftOf(d.run) <= 0) || waits.some(x => x - since() <= 0), a = document.activeElement;
+    if (due && !(a && /^(INPUT|SELECT)$/.test(a.tagName) && body.contains(a))) { clearInterval(clock); load(); return; }
+    const runs = new Map(outs().map(d => [d.run.uuid, d.run]));
+    body.querySelectorAll('small[data-run]').forEach(n => { const r = runs.get(n.dataset.run); if (r) live(n, r); });
+    body.querySelectorAll('[data-why]').forEach(n => { const d = dig(n.dataset.why), no = d && stateOf(d, s && s.id ? place(s.id) : null); if (no) n.textContent = `${no.i} ${no.t}`; });
+    const c = body.querySelector('.adv-run'), run = c && runs.get(c.dataset.run); if (run) stage(c, run);
   }
 
   /** Entrée des pages Diglings et Maison ; `s` = résumé du serveur, null si fermé pour ce compte. */
@@ -230,7 +598,7 @@ const DigAdventures = (() => {
     b.append(t, el('span', 'adv-tile-chev', '›')); return b;
   }
   /** Raccourci de la fiche d'un Digling. */
-  function shortcut(s, uuid, done) { return s ? btn('btn btn-secondary adv-short', `🧭 ${tr('adv')}`, () => open(done, uuid)) : null; }
+  function shortcut(s, uuid, done) { return s ? btn('btn btn-secondary adv-short', `🧭 ${tr('adv')}`, () => open(done, uuid, { tab: 'adv' })) : null; }
   return { open, close, tile, shortcut, _txt: TXT };
 })();
 if (typeof module !== 'undefined') module.exports = DigAdventures;

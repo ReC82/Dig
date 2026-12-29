@@ -4362,6 +4362,9 @@
           </div>
           <details class="mb-fold"><summary>Matériaux de construction par lieu (JSON : pierre, gres, argile, granite)</summary><textarea id="cre-hv-tables" rows="8" style="width:100%;font-family:monospace;font-size:0.8rem"></textarea></details>
           <details class="mb-fold"><summary>Butins publics par lieu (JSON)</summary><textarea id="cre-fo-ptables" rows="12" style="width:100%;font-family:monospace;font-size:0.8rem"></textarea></details>
+          <h5 style="margin:12px 0 4px">🗺️ Chaque lieu : graine et butin réel (#253)</h5>
+          <p class="muted" style="font-size:0.8rem">Chance de graine de base du lieu, la même pour tous les régimes (le niveau du Digling s'y ajoute). Vide = taux commun ci-dessus. Pour chaque ressource : vraie chance d'en rapporter au moins une, du régime le moins au plus favorable.</p>
+          <div style="overflow-x:auto"><table><thead><tr><th>Lieu</th><th>Graine (%)</th><th>Ce que le lieu rapporte</th></tr></thead><tbody id="cre-fo-places"></tbody></table></div>
           <button type="button" class="btn btn-primary" id="cre-fo-save">Enregistrer les butins naturels</button>
           <div style="overflow-x:auto"><table><thead><tr><th>Espèce</th><th>Régime</th><th>Recette : Lisière</th><th>Recette : Rives du lac</th><th>Public : Lisière</th><th>Public : Rives du lac</th></tr></thead><tbody id="cre-fo-rows"></tbody></table></div>
         </details>

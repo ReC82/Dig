@@ -120,7 +120,7 @@ test('compatibilité régime × lieu, volume égal, quantités bornées, graine 
   assert.deepStrictEqual(foods(c, 'lisiere', 'carnivore/insectivore'), ['graine_roncier', 'insectes', 'soie']);
   assert.deepStrictEqual(foods(c, 'lisiere', 'carnivore/piscivore'), ['graine_roncier'], 'pas de poisson en forêt');
   assert.deepStrictEqual(foods(c, 'lisiere', 'omnivore'), ['baies', 'graine_roncier', 'herbes', 'insectes', 'soie']);
-  assert.deepStrictEqual(foods(c, 'rives_lac', 'carnivore/piscivore'), ['graine_roseau', 'poisson']);
+  assert.deepStrictEqual(foods(c, 'rives_lac', 'carnivore/piscivore'), ['graine_roseau', 'poisson', 'roseau'], 'roseaux pour tous les régimes (#253)');
   assert.deepStrictEqual(foods(c, 'rives_lac', 'herbivore'), ['graine_roseau', 'herbes', 'roseau']);
   assert.deepStrictEqual(foods(c, 'lisiere', null), ['graine_roncier']);
   let s = 170;   // générateur déterministe
@@ -228,7 +228,7 @@ test('panel : réglages bornés, rien de minable ni d\'exclusif, OFF respecté, 
   assert.deepStrictEqual(cfg().tables.lisiere, [{ item: 'baies', min: 1, max: 1, rarity: 'rare' }]);
   assert.strictEqual(cfg().tables.rives_lac.length, 5, 'autre lieu conservé');
   const a = explore.adminView();
-  assert.deepStrictEqual(a.forage.species.find(s => s.id === 'nacrelle').zones.rives_lac.items.map(i => i.item), ['poisson']);
+  assert.deepStrictEqual(a.forage.species.find(s => s.id === 'nacrelle').zones.rives_lac.items.map(i => i.item), ['roseau', 'poisson']);
   explore.updateSettings({ forage: { enabled: false } });
   db.getDb().prepare("DELETE FROM admin_config_decisions WHERE id LIKE 'issue170-forage%'").run();
   assert.match(JSON.stringify(explore.applyOwnerDecisions(DEC())[0].done), /réglé dans le panel/);
@@ -263,7 +263,7 @@ test('public : 2 h, butin selon le régime et le lieu, crédité une seule fois 
   const x = state(pub, pubCr);
   assert.deepStrictEqual([x.mode, x.rules.durationMinutes, x.zones.map(z => z.id), x.forage.diet.id, x.forage.simulated], ['normal', 120, ['lisiere', 'rives_lac'], 'herbivore', false]);
   assert.deepStrictEqual(x.zones.map(z => z.forage.seeds.map(i => i.item)), [['graine_roncier', 'graine_ble'], ['graine_lampiole', 'graine_ble']]);
-  assert.ok(x.zones.every(z => z.forage.seeds.every(i => i.pct === 12.5)), 'chance affichée = chance de chaque graine');
+  assert.deepStrictEqual(x.zones.map(z => z.forage.seeds.map(i => i.pct)), [[12.5, 12.5], [6.25, 18.75]], 'chance affichée = chance de chaque graine ; graine rare trois fois moins fréquente (#253)');
   const stock = () => Object.fromEntries(JSON.parse(stockAll(pub)).map(r => [r.item, r.qty]));
   for (const zone of ['lisiere', 'rives_lac']) {
     rest(pubCr);

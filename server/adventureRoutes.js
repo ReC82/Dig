@@ -7,6 +7,8 @@
  *   POST /api/adventures/depart      { creatureUuid, requestId } vers un lieu inconnu
  *   POST /api/adventures/expedition  { creatureUuid, zoneId, requestId } expédition ordinaire (même moteur que la fiche)
  *   POST /api/adventures/claim       { creatureUuid, requestId } sortie rentrée : lieu découvert, ou butin crédité
+ *   POST /api/adventures/send        { creatureUuids, zoneId, requestId } plusieurs Diglings vers un lieu connu (#253) : résultat de chacun
+ *   POST /api/adventures/claim-all   { zoneId?, requestId } expéditions rentrées, d'un lieu ou de tous (#253 ; aventures à part)
  *   POST /api/adventures/seen        { placeId } fenêtre de découverte lue
  * Admin : GET/PUT /api/admin/adventures  durée, stamina, lieux fermés ; dernières aventures
  */
@@ -32,7 +34,8 @@ function register(app, { limit, requireAdmin, actorOf }) {
   });
   player('get', '/api/adventures', limit.profile, uid => adventures.playerView(uid));
   const gate = uid => { if (!adventures.allowed(uid)) throw new explore.ExploreError(404, 'Fonctionnalité indisponible.', 'preview_off'); };
-  const ACTIONS = { depart: adventures.depart, seen: adventures.seen, expedition: (uid, b) => { gate(uid); return explore.depart(uid, b); }, claim: (uid, b) => { gate(uid); return explore.claim(uid, b); } };
+  const ACTIONS = { depart: adventures.depart, seen: adventures.seen, expedition: (uid, b) => { gate(uid); return explore.depart(uid, b); }, claim: (uid, b) => { gate(uid); return explore.claim(uid, b); },
+    send: (uid, b) => { gate(uid); return explore.departMany(uid, b); }, 'claim-all': (uid, b) => { gate(uid); return explore.claimAll(uid, b); } };
   for (const [k, fn] of Object.entries(ACTIONS)) player('post', `/api/adventures/${k}`, limit.creatures, (uid, b) => ({ ok: true, ...fn(uid, b), adventures: adventures.playerView(uid) }));
 
   const admin = (method, fn) => app[method]('/api/admin/adventures', requireAdmin, (req, res) => {

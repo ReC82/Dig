@@ -46,10 +46,11 @@ test('décision #158 : recette ouverte une fois, barème inchangé, OFF du panel
   assert.strictEqual(explore.settings().test.enabled, false, 'OFF du panel respecté');
 });
 
-test('décisions #158 : recette, givre #168, sans mine, ouverture publique 2 h (GO du 25/12), butins naturels, 30 min (#205), puis croc et corne (#228) — dans cet ordre', () => {
+test('décisions #158 : recette, givre #168, sans mine, ouverture publique 2 h (GO du 25/12), butins naturels, 30 min (#205), puis croc et corne (#228), graines par lieu (#253) — dans cet ordre', () => {
   assert.deepStrictEqual(explore.OWNER_DECISIONS.map(d => [d.id, d.kind]), [[ID, 'openTest'], ['issue168-givre-expeditions-2026-12-25', 'openGivre'],
     ['issue158-no-mining-loot-2026-12-25', 'noMiningLoot'], ['issue158-public-open-2026-12-25', 'openPublic'], ['issue170-forage-test-open-2026-12-26', 'openForage'],
-    ['issue205-harvest-30min-2026-12-27', 'harvest205'], ['issue228-fang-horn-loot-2026-12-29', 'loot228']]);
+    ['issue205-harvest-30min-2026-12-27', 'harvest205'], ['issue228-fang-horn-loot-2026-12-29', 'loot228'],
+    ['issue253-seed-by-place-2026-12-30', 'seeds253']]);
   assert.match(explore.OWNER_DECISIONS[3].note, /8075943383/);
   assert.match(explore.OWNER_DECISIONS[0].note, /8035052225/);
   assert.match(explore.OWNER_DECISIONS[0].note, /publique non ouverte/);

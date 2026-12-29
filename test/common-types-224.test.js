@@ -112,7 +112,7 @@ test('Glace : 3 h exactement avec 3 charbons, éclosion ordinaire, vraie sortie 
   // Barème réel : ce que chaque espèce peut trouver, sans avoir touché aux tables
   const cfg = forage.publicCfg(explore.settings().forage), items = (z, sp) => { const p = forage.preview(cfg, z, forage.dietKey(creatures.speciesDiet(sp))); return p.items.map(x => x.item); };
   assert.deepStrictEqual(cfg.tables, forage.DEFAULT_PUBLIC.tables);
-  assert.deepStrictEqual(items('lisiere', 'sleeto'), ['insectes', 'soie', 'viande', 'cuir', 'croc', 'corne']); assert.deepStrictEqual(items('rives_lac', 'sleeto'), ['insectes', 'poisson']);
+  assert.deepStrictEqual(items('lisiere', 'sleeto'), ['insectes', 'soie', 'viande', 'cuir', 'croc', 'corne']); assert.deepStrictEqual(items('rives_lac', 'sleeto'), ['roseau', 'insectes', 'poisson']);
   for (const id of ['wafto', 'rumblo', 'embrik', 'ripplo']) assert.ok(!items('lisiere', id).some(k => ['viande', 'cuir', 'croc', 'corne'].includes(k)), id);
   assert.deepStrictEqual(items('lisiere', 'wafto'), ['baies', 'herbes']); assert.deepStrictEqual(items('lisiere', 'rumblo'), ['baies', 'herbes', 'insectes', 'soie']);
 });
