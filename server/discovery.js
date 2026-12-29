@@ -63,6 +63,10 @@ const FEATURES = [
   { key: 'foundry', since: '2026-12-28', minBlocks: 300, label: 'Village › Fonderie',
     gate: uid => { try { return require('./foundryBuilding').isPublic() && _villageReal(uid) && _building('fonderie', uid); } catch (_) { return false; } },
     evidence: "SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'fonderie' AND state IS NULL LIMIT 1" },
+  // #227 (29/12) : Ferme (graines retrouvées à la récolte)
+  { key: 'farm', since: '2026-12-29', minBlocks: 300, label: 'Village › Ferme',
+    gate: uid => { try { return require('./farm').isPublic() && _villageReal(uid) && _building('ferme', uid); } catch (_) { return false; } },
+    evidence: "SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'ferme' AND state IS NULL LIMIT 1" },
   // #181/#182 (26/12) : atelier d'artisanat (clés de coffre) et onglet Fonte de la Forge, seulement si leurs drapeaux sont PUBLICS
   { key: 'craft_workshop', since: '2026-12-26', minBlocks: 300, label: 'Village › Atelier d\'artisanat',
     gate: uid => { try { return require('./chestKeys').isPublic() && _villageReal(uid) && _building('artisanat', uid); } catch (_) { return false; } },

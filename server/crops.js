@@ -300,7 +300,7 @@ function plant(userId, body = {}, opts = {}) {
     const harvest = forage.resource(p.seed).seed.harvest;
     const duration = durationOf(c.minutes, scope, s);
     const qty = yieldOf(c);   // figé à la plantation : identique sur tous les appareils
-    const pct = seedChance(c);   // #227 : figée elle aussi
+    const pct = seedChance(c, require('./farm').bonusOf(userId, state.buildings));   // #227 : figée elle aussi, Ferme comprise
     const id = Number(conn().prepare(`INSERT INTO village_crops (scope, user_id, px, py, plant, seed, harvest, yield_qty, duration_ms, water_needed, since_ms, planted_ms, seed_pct)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(scope, userId, at.px, at.py, p.id, p.seed, harvest, qty, duration, c.water, now, now, pct).lastInsertRowid);
     return { payload: { ...at, plant: p.id, seedPct: pct, ..._t(scope) }, result: { cropId: id, ...at, plant: p.id } };
@@ -390,18 +390,20 @@ function seedTrip() {
 }
 
 /** Bloc `crops` de la vue du village ; null = fermé pour ce compte (aucun indice). */
-function villageView(userId, villageScope) {
+function villageView(userId, villageScope, buildings = []) {
   const scope = scopeOf(userId, villageScope);
   if (!scope) return null;
   const s = settings();
   const items = { [WATER]: WATER_ITEM };
   for (const id of ITEM_IDS) { const r = forage.resource(id); if (r) items[id] = { id, icon: r.icon, image: r.image, names: r.names, rarity: r.rarity }; }
+  const farm = require('./farm').bonusOf(userId, buildings);
   const own = stockOf(scope, userId), sources = scope === 'real' ? seedSources(userId) : {}, plots = active(scope, userId);
   const shown = p => scope === 'sandbox' || !DISCOVERED.has(p.id) || own[p.seed] > 0 || !!sources[p.seed] || plots.some(r => r.plant === p.id);
   return { test: scope === 'sandbox', version: s.version, speed: scope === 'sandbox' ? s.speed : 1, water: WATER,
     stock: Object.fromEntries(ITEM_IDS.filter(id => own[id] > 0).map(id => [id, own[id]])), items,
     plants: PLANTS.filter(shown).map(p => ({ id: p.id, seed: p.seed, harvest: forage.resource(p.seed).seed.harvest, names: p.names, ...s.plants[p.id],
-      durationMs: durationOf(s.plants[p.id].minutes, scope, s), sources: sources[p.seed] ?? [], chancePct: seedChance(s.plants[p.id]) })),
+      durationMs: durationOf(s.plants[p.id].minutes, scope, s), sources: sources[p.seed] ?? [], chancePct: seedChance(s.plants[p.id], farm) })),
+    farmBonus: farm,   // #227 : points de la Ferme, déjà comptés dans chancePct
     seedTrip: scope === 'real' ? seedTrip() : null,
     plots: plots.map(_pub), well: require('./well').villageView(userId, scope) };
 }

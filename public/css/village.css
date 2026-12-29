@@ -549,3 +549,15 @@ button.vil-tab { min-height: 44px; border: 1px solid transparent; color: inherit
 .vil-tn-stop { min-height: 44px; }
 .vil-tn-gain { animation: vil-smelt-pop 0.7s ease-out; }
 @media (prefers-reduced-motion: reduce) { .vil-tn-gain { animation: none; } }
+
+/* ── Ferme (#227) : chance de graine par plante, aujourd'hui → niveau suivant ── */
+.vil-farm-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 6px; }
+.vil-farm-row { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); }
+.vil-farm-row img { width: 34px; height: 34px; object-fit: contain; flex: none; }
+.vil-farm-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.vil-farm-val { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 0 6px; font-variant-numeric: tabular-nums; }
+.vil-farm-val.is-max { flex-direction: column; align-items: flex-end; line-height: 1.15; }
+.vil-farm-val b { font-size: 1.05rem; }
+.vil-farm-next { color: #9be28f; font-weight: 600; }
+.vil-farm-next.is-max { color: inherit; opacity: 0.75; font-size: 0.8rem; font-weight: 400; }
+.vil-farm-crops { margin-top: 10px; }

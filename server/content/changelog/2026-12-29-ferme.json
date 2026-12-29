@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-29-ferme",
+  "ticket": 227,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🌾",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "🌾 Construis ta Ferme",
+    "en": "🌾 Build your Farm",
+    "nl": "🌾 Bouw je Boerderij",
+    "es": "🌾 Construye tu Granja"
+  },
+  "summaries": {
+    "fr": "Un nouveau bâtiment t'attend dans ton village, rayon Cultures. La Ferme augmente ta chance de retrouver la graine à chaque récolte, un peu plus à chaque niveau. Tu peux aussi l'essayer gratuitement en une minute.",
+    "en": "A new building awaits in your village, under Crops. The Farm raises your chance to get the seed back at every harvest, a little more with each level. You can also try it for free in one minute.",
+    "nl": "Er wacht een nieuw gebouw in je dorp, bij Gewassen. De Boerderij vergroot je kans om bij elke oogst het zaad terug te krijgen, iets meer met elk niveau. Je kunt haar ook gratis uitproberen in één minuut.",
+    "es": "Un nuevo edificio te espera en tu aldea, en Cultivos. La Granja aumenta la probabilidad de recuperar la semilla en cada cosecha, un poco más con cada nivel. También puedes probarla gratis en un minuto."
+  }
+}

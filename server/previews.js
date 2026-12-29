@@ -274,6 +274,24 @@ const FEATURES = {
     ownEntry: true,
     description: 'Mon village → Construire → Artisanat : la Fonderie 2×2 reprend la fonte de la Forge (même file, même stock) et s\'améliore (stock de lingots prêts, durée). Offerte une fois à qui a une Forge, sinon prix du catalogue. Tant qu\'elle n\'est pas posée, la fonte reste dans la Forge. OFF : plus de nouvelle pose ; Fonderies posées, niveaux, stocks et lots en cours continuent. Fonte elle-même : drapeau `smelting`. Coûts et niveaux : 🏡 Mon village. Privé/pilote : RÉEL pour les comptes listés.',
   },
+  // #227 : Ferme améliorable (GO du propriétaire du 28/12/2026). Comme `leather` : en privé/pilote, RÉEL pour les comptes listés.
+  farm: {
+    label: 'Ferme du village (graines retrouvées à la récolte)',
+    ticket: 227,
+    beta: true,
+    items: 'none',
+    ownEntry: true,
+    description: 'Mon village → Construire → Cultures : la Ferme 2×2 ajoute des points à la chance de retrouver la graine à chaque récolte (+5 par niveau, plafond de chaque plante). Niveaux et coûts : 🏡 Mon village ; chance de base et plafond : réglages des cultures. OFF : plus de construction ni de bonus pour les NOUVELLES plantations ; fermes, niveaux et cultures déjà semées conservés.',
+  },
+  farm_trial: {
+    label: 'Ferme (essai rapide)',
+    ticket: 227,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Essai rapide (#227) : TEST gratuit seulement. La vraie Ferme a son propre drapeau, farm.',
+    description: 'Mon village → Ferme : construire la Ferme, l\'améliorer, puis planter et récolter en voyant la chance de graine monter. Règles et barèmes du vrai jeu, durées ÷ 720 (3 à 30 s). TEST : aucun débit, gain, bâtiment ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
+  },
   // #203 : essai accéléré et isolé de la Fonderie, TEST gratuit pour tous. `publicLocked` : le réel est `foundry_building`.
   foundry: {
     label: 'Fonderie (essai accéléré isolé)',

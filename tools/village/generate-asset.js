@@ -359,6 +359,21 @@ PROMPTS['training-1'] = {
     'square. Fully transparent background: no ground outside the fence, no grass, no terrain, no cast shadow on the ground, no smoke, no text, no ' +
     'icon, no emoji, no border, no frame.',
 };
+// #227 (GO du propriétaire du 28/12/2026 + politique #154) : Ferme niveau 1 (emprise 2×2).
+PROMPTS['farm-1'] = {
+  kind: 'building', ref: 'incubator-1',
+  prompt: 'Original game asset in the exact same style as the reference image (same stylized low-poly rendering, same high ' +
+    'top-down camera at about 65 degrees, orthographic, same soft daylight from the top-left, same materials and scale logic). ' +
+    'Do NOT copy the incubator: create a different building, a small level-1 farmhouse and seed barn for a cozy village-builder game, compact, ' +
+    'whose footprint reads as a square that fits a square grid of 2 by 2 tiles. Exactly the same viewing direction as the reference: perfectly ' +
+    'frontal, front side parallel to the bottom edge, left-right symmetric framing, no three-quarter or isometric rotation. A little barn with ' +
+    'warm red-ochre timber walls, cream wooden trim and a rounded golden thatched roof with a small wooden dormer, on a low pale-stone base; the ' +
+    'wide front (bottom) double door stands open on wooden shelves full of seed jars and cloth seed sacks with a few golden grains; on the left a ' +
+    'round wicker basket of green sprouts, on the right a small stack of two golden straw bales with a wooden rake leaning on it. ' +
+    'No crop field, no tilled soil, no well, no animal, no person, no windmill, no egg, no fire. Centered, the building fills about 90% of the ' +
+    'square. Fully transparent background: no ground, no grass, no terrain, no cast shadow on the ground, no smoke, no text, no icon, no ' +
+    'emoji, no border, no frame.',
+};
 // #203 (demande du propriétaire du 27/12/2026 + politique #154) : Fonderie niveau 1 (emprise 2×2), autour du fourneau de la Fonte (#181).
 PROMPTS['foundry-1'] = {
   kind: 'building', ref: 'furnace-on',

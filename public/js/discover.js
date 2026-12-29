@@ -26,6 +26,7 @@ const DigDiscover = (() => {
     leather_workshop: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:maroquinerie'] },   // #213
     training_camp: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:camp_entrainement'] },   // #214
     foundry: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:fonderie'] },   // #203
+    farm: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:ferme'] },   // #227
     craft_workshop: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:artisanat'] },   // #182
     smelting: { path: ['nav:village', 'vil:smelt'], leaves: ['vil:smelt'] },   // #181 : écran Fonte (Forge, puis Fonderie #203)
     crops: { path: ['nav:village', 'vil:crops'], leaves: ['vil:crops'] },   // #171
