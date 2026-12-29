@@ -681,6 +681,7 @@ Règle : `CLAUDE.md`, « Essais accélérés obligatoires ». Le propriétaire n
 | Camp d'entraînement (#214) | 1 h 40 | ≈ 15 s | Camp d'entraînement | `camp_trial` |
 | Puits et cultures (#171, #172) | 4 h 30 | ≈ 25 s | Cultures, ou Puits | `crops_trial` |
 | Ferme (#227) | 4 h 30 | ≈ 25 s | Ferme | `farm_trial` |
+| Potions de Rage I, II, III (#228) | 1 h 10 | ≈ 15 s | Atelier d'alchimie → Potions de Rage | `potion_trial` |
 | Œuf de Glace et chasse du carnivore (#224) | 3 h 30 | ≈ 20 s | Collection → Diglings (œufs de progression), ou Incubateur | `hunt_trial` |
 | Œuf caché, éclosion et chasse (#225) | 12 h 30 | ≈ 1 min | Objets spéciaux, ou Bestiaire → Cachés | `hidden_trial` |
 | Aventure, lieu découvert, alchimie (#188) | 2 h 30 | ≈ 15 s | Collection → Diglings → Aventures, ou Atelier d'alchimie | `adventure_trial` |

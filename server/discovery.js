@@ -74,6 +74,10 @@ const FEATURES = [
   { key: 'smelting', since: '2026-12-26', minBlocks: 300, label: 'Village › Fonte',
     gate: uid => { try { return require('./smelting').isPublic() && _villageReal(uid) && _hasSmelter(uid); } catch (_) { return false; } },
     evidence: "SELECT 1 FROM village_smelts WHERE scope = 'real' AND user_id = ? LIMIT 1" },
+  // #228 (29/12) : onglet Potions de Rage, pour qui a déjà l'atelier d'alchimie (sans atelier : point « alchemy » du catalogue)
+  { key: 'rage_potions', since: '2026-12-29', minBlocks: 300, label: 'Village › Alchimie › Potions de Rage',
+    gate: uid => { try { return require('./ragePotionCraft').isPublic() && _villageReal(uid) && !!db.getDb().prepare("SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'alchimie' LIMIT 1").get(uid); } catch (_) { return false; } },
+    evidence: 'SELECT 1 FROM potion_crafts WHERE user_id = ? LIMIT 1' },
   // #171/#172 (26/12) : cultures (bouton de la carte, une fois la maison posée) et puits, seulement si le drapeau est PUBLIC
   { key: 'crops', since: '2026-12-26', minBlocks: 200, label: 'Village › Cultures',
     gate: uid => { try { return require('./crops').isPublic() && _villageReal(uid) && _building('puits', uid); } catch (_) { return false; } },

@@ -8,6 +8,7 @@
  *   - `crops_trial` (#171/#172) : planter, tirer un seau du puits, arroser, récolter, retrouver sa graine (assurée ici, chance réelle affichée, #227) et replanter.
  *   - `hunt_trial` (#224) : couver l'œuf de Glace, éclosion, puis expéditions en Lisière d'un carnivore généraliste (viande sauvage, cuir).
  *   - `hidden_trial` (#225) : miner des blocs ordinaires jusqu'à l'œuf caché (vrai barème, garantie comprise), l'éclosion, puis la chasse d'un carnivore peu commun.
+ *   - `potion_trial` (#228) : préparer puis récupérer les potions de Rage I, II et III, avec leurs vraies recettes.
  *   - `adventure_trial` (#188) : partir à l'aventure, découvrir un lieu, y faire une expédition, puis fabriquer un catalyseur avec ses ressources.
  *   - `farm_trial` (#227) : construire la Ferme, passer au niveau 2, planter, récolter : la chance de graine monte à chaque étape.
  * Moteurs partagés : creatureExplore.trialTrip (tirage d'une sortie), leather.sourceOf, training.preview / sourceOf, crops.yieldOf / watered,
@@ -27,6 +28,8 @@ const explore   = require('./creatureExplore');
 const creatures = require('./creatures');
 const alchemy   = require('./alchemy');
 const adventures = require('./adventures');
+const potions   = require('./ragePotionCraft');
+const rage      = require('./rage');
 const { byId, UNKNOWN } = require('./adventureData');
 const Grid      = require('../public/js/villageGrid');
 
@@ -258,12 +261,30 @@ function adventureView(userId) {
     items: { ...itemsOf(explore.WOOD.id, Object.keys(b.recipe.materials), Object.keys(s.trip?.loot ?? {})), [BREW]: { names: item.names, image: item.image, icon: item.icon } } };
 }
 
+// ── Potions de Rage (#228) : les trois recettes, l'une après l'autre ──
+const potionRecipe = id => { const r = potions.settings().recipes[id]; return { minutes: r.minutes, recipe: { materials: r.materials } }; };
+const potion = Quick.create({
+  key: 'potion_trial',
+  fresh: () => ({ stock: kit(...rage.POTIONS.map(p => potionRecipe(p.id).recipe)), job: null, made: 0 }),
+  actions: {
+    brew(s, now) { free(s); const p = rage.POTIONS[s.made]; must(p); const r = potionRecipe(p.id); pay(s, r.recipe); begin(s, 'brew', r.minutes * 60, now); },
+    collect(s, now) { finish(s, 'brew', now); s.made++; },
+  },
+});
+function potionView(userId) {
+  const s = potion.read(userId), p = rage.POTIONS[s.made], r = p && potionRecipe(p.id), secs = rage.settings(), last = rage.POTIONS[s.made - 1];
+  return { ...base(potion, userId, s), step: s.job ? s.job.kind : p ? 'start' : 'done', made: s.made, potion: p?.id ?? null, last: last?.id ?? null, secs: Object.fromEntries(rage.POTIONS.map(x => [x.id, secs[`potion${x.tier}Secs`]])),
+    steps: p ? { start: stepView(r.recipe, r.minutes * 60) } : {},
+    items: { ...itemsOf(rage.POTIONS.flatMap(x => Object.keys(potionRecipe(x.id).recipe.materials))), ...Object.fromEntries(rage.POTIONS.map(x => [x.id, { names: x.names, image: `/assets/rage/${x.id}-128.webp`, icon: x.icon }])) } };
+}
+
 // ── Accès, ouverture, routes ──
 const TRIALS = { satchel: { trial: satchel, view: satchelView }, camp: { trial: camp, view: campView }, crops: { trial: field, view: cropsView }, farm: { trial: farming, view: farmView, opening: {
   id: 'issue227-farm-free-test-2026-12-29', note: 'GO écrit du propriétaire du 28/12/2026 (#227) : essai public isolé de 1 à 3 minutes de la Ferme, TEST gratuit pour tous les inscrits' } }, hunt: { trial: hunt, view: huntView, opening: {
   id: 'issue224-hunt-free-test-2026-12-28', note: 'GO écrit du propriétaire du 28/12/2026 (#224) : recette accélérée publique isolée du carnivore de Glace (incubation, éclosion, chasse en Lisière), TEST gratuit pour tous les inscrits' } }, hidden: { trial: seek, view: hiddenView, opening: {
   id: 'issue225-hidden-free-test-2026-12-28', note: 'Ticket #225 du propriétaire (28/12/2026) : acquisition, incubation et chasse testables en 1 à 3 minutes dans le bac à sable public isolé, TEST gratuit pour tous les inscrits' } }, adventure: { trial: adventure, view: adventureView, opening: {
-  id: 'issue188-adventure-quick-trial-2026-12-28', note: 'Règle permanente du propriétaire du 28/12/2026 (#219) et GO du 27/12/2026 (#188) : essai rapide isolé des aventures, TEST gratuit pour tous les inscrits' } } };
+  id: 'issue188-adventure-quick-trial-2026-12-28', note: 'Règle permanente du propriétaire du 28/12/2026 (#219) et GO du 27/12/2026 (#188) : essai rapide isolé des aventures, TEST gratuit pour tous les inscrits' } }, potion: { trial: potion, view: potionView, opening: {
+  id: 'issue228-potion-free-test-2026-12-29', note: 'GO écrit du propriétaire du 28/12/2026 (#228) : essai public isolé de 1 à 3 minutes de la fabrication des potions de Rage, TEST gratuit pour tous les inscrits' } } };
 /** Essais ouverts à ce compte, pour les entrées du village ; null = aucun. */
 function summary(userId) {
   const on = Object.keys(TRIALS).filter(k => TRIALS[k].trial.allowed(userId));

@@ -1,12 +1,13 @@
 /**
  * alchemy-admin.js — Carte « ⚗️ Alchimie » de la rubrique 🏡 Mon village (#169) : recettes, minutes et ouverture des
- * catalyseurs d'éclosion, stocks, journal. Utilise api(), adMessage(), mbCell(), vilRecipeText(), vilParseRecipe().
+ * catalyseurs d'éclosion, stocks, journal ; carte « 🧪 potions de Rage » (#228). Utilise api(), adMessage(), mbCell(), vilRecipeText(), vilParseRecipe().
  */
 'use strict';
 
 const _alcZone = typeof admZone === 'function' ? admZone(document.getElementById('alc-card')) : null;   // saisie protégée (#61)
 
 async function alchemyAdminLoad() {
+  potionAdminLoad();
   if (!document.getElementById('alc-rows')) return;
   const r = await api('GET', '/api/admin/alchemy');
   if (!r.ok) { adMessage('alc-msg', r.data?.error || 'Erreur de chargement.', false); return; }
@@ -75,4 +76,69 @@ document.getElementById('alc-save')?.addEventListener('click', async () => {
   if (!r.ok) { adMessage('alc-msg', r.data?.error || 'Erreur.', false); return; }
   adMessage('alc-msg', r.data.changed ? 'Réglages enregistrés.' : 'Aucun changement.', true);
   renderAlchemyAdmin(r.data);
+});
+
+// ── Potions de Rage fabriquées (#228) ───────────────────────────────────────────
+const _potZone = typeof admZone === 'function' ? admZone(document.getElementById('pot-card')) : null;
+const POT_GLOBALS = ['maxQty', 'maxOwned', 'dailyMax'];
+
+async function potionAdminLoad() {
+  if (!document.getElementById('pot-rows')) return;
+  const r = await api('GET', '/api/admin/potions');
+  if (!r.ok) { adMessage('pot-msg', r.data?.error || 'Erreur de chargement.', false); return; }
+  renderPotionAdmin(r.data, !(_potZone && admZoneDirty(_potZone)));
+}
+
+function renderPotionAdmin(d, form = true) {
+  const name = id => d.potions.find(p => p.id === id)?.name ?? id, utc = ms => ms ? new Date(ms).toISOString().slice(0, 16).replace('T', ' ') : '—';
+  document.getElementById('pot-status').textContent = `Drapeaux « rage » : ${String(d.feature.rage).toUpperCase()} · « rage_potions » : ${String(d.feature.potions).toUpperCase()} (🧪 Avant-premières ; OFF = ni fabrication ni utilisation, lots et potions conservés).`;
+  document.getElementById('pot-ingredients').textContent = d.ingredients.map(i => i.id).join(', ') + '.';
+  if (form) {
+    for (const k of POT_GLOBALS) document.getElementById(`pot-${k}`).value = String(d.settings[k]);
+    const tb = document.getElementById('pot-rows');
+    tb.textContent = '';
+    for (const p of d.potions) {
+      const s = d.settings.recipes[p.id], tr = document.createElement('tr');
+      tr.dataset.item = p.id;
+      mbCell(tr, p.name);
+      const input = (type, cls, label, width) => {
+        const i = document.createElement('input'), td = document.createElement('td');
+        i.type = type; i.className = cls; if (width) i.style.width = width; i.setAttribute('aria-label', `${p.name} : ${label}`);
+        td.appendChild(i); tr.appendChild(td); return i;
+      };
+      const min = input('number', 'pot-min', 'minutes', '5em'); min.min = '1'; min.max = '1440'; min.value = String(s.minutes);
+      input('text', 'pot-recipe', 'recette', '18em').value = vilRecipeText({ materials: s.materials }).replace('coins=0; ', '');
+      input('checkbox', 'pot-on', 'fabrication ouverte').checked = s.enabled;
+      tr.appendChild(document.createElement('td')).className = 'pot-stats';
+      tb.appendChild(tr);
+    }
+    if (_potZone) admZoneClean(_potZone);
+  }
+  for (const tr of document.querySelectorAll('#pot-rows tr')) {
+    const s = d.stats.find(x => x.item === tr.dataset.item);
+    tr.querySelector('.pot-stats').textContent = `${s?.made ?? 0} / ${s?.players ?? 0} / ${s?.running ?? 0}`;
+  }
+  const tb = document.getElementById('pot-recent');
+  tb.textContent = '';
+  for (const r of d.recent) {
+    const tr = document.createElement('tr');
+    for (const c of [utc(r.startedAt), r.username, `${name(r.item)} ×${r.qty}`, vilRecipeText({ materials: r.cost || {} }).replace('coins=0; ', ''), utc(r.readyAt), utc(r.collectedAt)]) mbCell(tr, c);
+    tb.appendChild(tr);
+  }
+}
+
+document.getElementById('pot-save')?.addEventListener('click', async () => {
+  const body = { recipes: {} };
+  try {
+    for (const k of POT_GLOBALS) body[k] = Number(document.getElementById(`pot-${k}`).value);
+    for (const tr of document.querySelectorAll('#pot-rows tr')) {
+      const { materials = {}, ...money } = vilParseRecipe(tr.querySelector('.pot-recipe').value);
+      if (Object.values(money).some(v => v)) throw new Error('Une potion ne coûte ni pièces, ni gemmes, ni fragments.');
+      body.recipes[tr.dataset.item] = { minutes: Number(tr.querySelector('.pot-min').value), enabled: tr.querySelector('.pot-on').checked, materials };
+    }
+  } catch (e) { adMessage('pot-msg', e.message, false); return; }
+  const r = await api('PUT', '/api/admin/potions', body);
+  if (!r.ok) { adMessage('pot-msg', r.data?.error || 'Erreur.', false); return; }
+  adMessage('pot-msg', r.data.changed ? 'Réglages enregistrés.' : 'Aucun changement.', true);
+  renderPotionAdmin(r.data);
 });

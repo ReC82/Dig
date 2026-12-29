@@ -152,7 +152,7 @@ const FEATURES = {
     description: 'Collection : toucher un objet (semaine, souvenir du mois, archives) ouvre une carte à collectionner (cadre de rareté, n°, histoire, effets exacts, exemplaires). Affichage seul. Off = ancienne fiche ; invités : ancienne fiche.',
   },
   // #166 : Rage naturelle (`rage`, publique depuis le GO du propriétaire du 26/12/2026) et potions (`rage_potions`, essai gratuit pour
-  // tous depuis la décision du même jour, #139) séparées. Exception à la règle du bac à sable (comme souvenir_trades) : en private/pilot, RÉEL pour les comptes listés seulement.
+  // tous le même jour, #139 ; RÉELLES et publiques depuis #228, GO du 28/12/2026) séparées. Exception à la règle du bac à sable (comme souvenir_trades) : en private/pilot, RÉEL pour les comptes listés seulement.
   rage: {
     label: 'Mode Rage naturelle',
     ticket: 166,
@@ -165,7 +165,7 @@ const FEATURES = {
     ticket: 166,
     items: 'none',
     ownEntry: true,
-    description: 'Potions Rage I/II/III données aux paliers de 100/250/500 m (rétroactifs, une fois) : même Rage sans vider la jauge, blocs classés, jamais d\'œuf fossile. Exige aussi le mode Rage. TEST : mine d\'essai gratuite pour tous (potions, blocs et durée de test ; aucun débit ni gain), potions réelles fermées et conservées. OFF : potions masquées et inutilisables, stocks conservés. Privé/pilote : RÉEL pour les comptes listés seulement.',
+    description: 'Potions Rage I/II/III fabriquées à l\'Atelier d\'alchimie (#228, recettes 🏡 Mon village → ⚗️ Alchimie) et données aux paliers de 100/250/500 m (rétroactifs, une fois) : même Rage sans vider la jauge, blocs classés, jamais d\'œuf fossile. Exige aussi le mode Rage. TEST : mine d\'essai gratuite pour tous (potions, blocs et durée de test ; aucun débit ni gain), potions réelles fermées et conservées. OFF : potions masquées et inutilisables, stocks conservés. Privé/pilote : RÉEL pour les comptes listés seulement.',
     testReady: 'test/rage-potions-test-166.test.js : base entière comparée avant / après un essai complet, compte standard et lody',
   },
   // #169 : Atelier d'alchimie (GO du propriétaire du 25/12/2026). Comme `rage` : en private/pilot, RÉEL pour les comptes listés.
@@ -339,6 +339,16 @@ const FEATURES = {
     ownEntry: true,
     publicLocked: 'Essai rapide (#219) : TEST gratuit seulement. Le vrai camp a son propre drapeau, training.',
     description: 'Mon village → Camp d\'entraînement : construire le camp, une séance, un niveau gagné par un Digling prêté, puis une expédition. Règles et barèmes du vrai jeu, durées ÷ 720 (3 à 30 s). TEST : aucun débit, gain, créature ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
+  },
+  // #228/#219 : préparer les trois potions en moins d'une minute, isolé. `publicLocked` : le réel est `rage_potions`.
+  potion_trial: {
+    label: 'Potions de Rage (essai rapide)',
+    ticket: 228,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Essai rapide (#228) : TEST gratuit seulement. Les vraies potions ont leur propre drapeau, rage_potions.',
+    description: 'Mon village → Atelier d\'alchimie → Potions : préparer puis récupérer Rage I, II et III. Recettes et durées du vrai jeu, durées ÷ 720 (3 à 30 s). TEST : aucun débit, potion, bloc ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
   },
   crops_trial: {

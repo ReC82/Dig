@@ -3895,7 +3895,7 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0
 require('./bombs').init();          // bombes spécialisées (#146) : tables en ajout seul, barème provisoire
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./bombs').applyOwnerDecisions();
 require('./rage').init();           // mode Rage + potions (#166) : tables en ajout seul, barème de recette réglable
-if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./rage').applyOwnerDecisions(); require('./rage').applyOpening(); require('./rage').applyPotionTest(); require('./rage').applyThresholdCut(); }
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./rage').applyOwnerDecisions(); require('./rage').applyOpening(); require('./rage').applyPotionTest(); require('./rage').applyPotionOpening(); require('./rage').applyThresholdCut(); }
 treasure.init();                  // Trésors (#147) : achats et bonus, tables en ajout seul
 mineLoot.init();                  // réclamations des coffres de la mine (#147), ajout seul
 require('./chestLoot').init();      // consommables rares des coffres (#147) : journal en ajout seul
@@ -3921,6 +3921,7 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0
 require('./lithomancy').init();  // Sanctuaire de lithomancie (#183) : tables en ajout seul ; ouvert à tous avec la Forge v3 et ses paliers (GO du 26/12, #180), une fois
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./lithomancy').applyOwnerDecisions(); require('./lithomancy').applyOpening(); }
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') village.applyParcelWorks();   // #199 : barème des extensions par rang et travaux, une fois, après fonte et artisanat
+require('./ragePotionCraft').init();   // Potions de Rage fabriquées à l'Atelier d'alchimie (#228) : tables en ajout seul, recettes réglables
 require('./leather').init();     // Maroquinerie et sacoches des Diglings (#213) : tables en ajout seul ; ouverte à tous (GO du 27/12), une fois
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./leather').applyOwnerDecisions();
 require('./training').init();     // Niveaux des Diglings et camp d'entraînement (#214) : tables en ajout seul ; ouvert à tous (GO du 27/12), une fois

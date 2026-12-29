@@ -68,6 +68,10 @@ const DigVillage = (() => {
       al_owned: 'En stock : {n}', al_minus: 'Un de moins', al_plus: 'Un de plus', al_go: 'Fabriquer ×{n}', al_off: 'Fabrication en pause. Ton stock est conservé.', al_paused: 'En pause',
       al_confirm: 'Fabriquer {n} × {item} (−{m} min chacun) pour {cost} ?', al_ok: 'C\'est prêt : {n} × {item} !',
       al_use: 'À utiliser dans l\'écran de ton incubateur, sur un œuf au chaud et caressé.', al_help: 'Comment ça marche ?',
+      // #228 — potions de Rage
+      po_tab_cat: 'Catalyseurs', po_tab: 'Potions de Rage', po_tabs: 'Que préparer ?', po_pick: 'Choisis une potion', po_eff: '🔥 Rage de {s} s · en stock : {n}', po_go: 'Préparer ×{n}', po_confirm: 'Préparer {n} × {item} pour {cost} ? Durée : {t}.', po_works: 'En préparation : {t}', po_ready: 'Potion prête !', po_collect: 'Récupérer ×{n}', po_full: 'Tu as déjà {m} potions de cette sorte : bois-en une.', po_today: 'Tu as préparé tes {m} potions du jour. Reviens demain !', po_crops: 'Mes cultures', po_find: '🌲 Envoyer un Digling en chercher', po_grow: '🌱 Ouvrir mes cultures',
+      po_help: 'Bois ta potion sur l\'écran Dig : pendant la Rage, maintiens 3 s sur un bloc pour le détruire. Ces blocs comptent au classement, mais ne donnent jamais d\'œuf fossile. Un lot à la fois, il continue quand tu ne joues pas. {m} potions de chaque sorte au plus, {d} par jour. Le croc et la corne viennent des expéditions d\'un Digling carnivore, le blé de tes cultures. Une potion ne s\'achète pas.',
+      e_potion_busy: 'Une potion est déjà en préparation. Rien n\'a été débité.', e_potion_empty: 'Ce lot a déjà été récupéré.', e_potion_wait: 'La potion n\'est pas encore terminée.', e_potion_full: 'Tu as déjà le maximum de potions de cette sorte. Rien n\'a été débité.', e_potion_daily: 'Tu as atteint le maximum de potions du jour. Rien n\'a été débité.',
       al_help_txt: 'Un catalyseur retire une seule fois du temps d\'incubation restant. Le coût suit exactement les minutes gagnées : un grand flacon n\'est pas plus avantageux. Ton stock reste à toi d\'une saison à l\'autre. Rien n\'est obligatoire : tous les œufs éclosent aussi sans catalyseur.',
       e_recipe_changed: 'La recette vient de changer : vérifie le nouveau coût. Rien n\'a été débité.', e_recipe_off: 'Cette recette est en pause. Rien n\'a été débité.', e_alchemy_required: 'Construis d\'abord ton Atelier d\'alchimie.',
       scr_lvl_badge: 'Niv. {n}', scr_sec_up: 'Amélioration', scr_up_soon: 'Niveau {n} — bientôt', scr_up_soon_txt: 'Coût et durée annoncés à l\'ouverture des améliorations.', scr_unlocks: 'Débloque : {e}', eff_ring: 'de nouvelles parcelles', house_grow: 'Améliore ta maison pour agrandir ton village.', go_mine: 'Aller à la mine', parcel_need_lvl: 'Améliore ta maison au niveau {n} pour débloquer cette parcelle.', parcel_need_work: 'Ta maison passe au niveau {n} : cette parcelle se débloquera à la fin des travaux.', parcel_need_near: 'Il te faudra aussi une parcelle voisine.', parcel_future: 'Cette parcelle sera disponible lors d\'une future amélioration de la maison.', parcel_go_up: '⬆️ Améliorer la maison', parcel_go_see: '🏠 Voir la maison', e_forge_busy: 'La Forge travaille déjà : attends la fin du travail en cours.', e_forge_required: 'Construis d\'abord ta Fonderie ou ta Forge.', f_intro: 'Renforce ta pioche pour un matériau : chaque niveau ajoute des dégâts à tes coups à la main sur ce matériau.', f_rules: 'Coups à la main seulement · pas l\'Auto-Dig · pas la pioche émoussée.', f_lv: 'Niv. {n} / {m}', f_next: 'Niveau {n} : +{d} dégât(s) par coup', f_go: '🔨 Forger le niveau {n}', f_works: '🔥 Forge en cours : niveau {n} dans {t}', f_busy: 'La Forge travaille déjà : {mat}.', f_max: 'Niveau maximum atteint.', f_soon: 'Améliorations de la Forge : bientôt.', ok_forge: 'La Forge est au travail !', f_tier_eff: 'ouvre les matériaux : {r}', f_locked: '🔒 Forge niveau {n}', f_locked_none: '🔒 Pas encore ouvert', rar_commun: 'communes', rar_peu_commun: 'peu communes', rar_rare: 'rares', rar_epique: 'épiques', rar_legendaire: 'légendaires', r1_commun: 'Commun', r1_peu_commun: 'Peu commun', r1_rare: 'Rare', r1_epique: 'Épique', r1_legendaire: 'Légendaire', e_forge_tier: 'Améliore d\'abord ta Forge pour ouvrir ce matériau.',
@@ -148,6 +152,9 @@ const DigVillage = (() => {
       al_owned: 'In stock: {n}', al_minus: 'One less', al_plus: 'One more', al_go: 'Craft ×{n}', al_off: 'Crafting is paused. Your stock is kept.', al_paused: 'Paused',
       al_confirm: 'Craft {n} × {item} (−{m} min each) for {cost}?', al_ok: 'Ready: {n} × {item}!',
       al_use: 'Use them on your incubator screen, on an egg that is warm and petted.', al_help: 'How does it work?',
+      po_tab_cat: 'Catalysts', po_tab: 'Rage potions', po_tabs: 'What to prepare?', po_pick: 'Pick a potion', po_eff: '🔥 {s} s of Rage · in stock: {n}', po_go: 'Brew ×{n}', po_confirm: 'Brew {n} × {item} for {cost}? Time: {t}.', po_works: 'Brewing: {t}', po_ready: 'Potion ready!', po_collect: 'Collect ×{n}', po_full: 'You already have {m} potions of this kind: drink one.', po_today: 'You brewed your {m} potions for today. Come back tomorrow!', po_crops: 'My crops', po_find: '🌲 Send a Digling to find some', po_grow: '🌱 Open my crops',
+      po_help: 'Drink your potion on the Dig screen: during Rage, hold a block for 3 s to destroy it. These blocks count for the ranking but never give a fossil egg. One batch at a time, and it goes on while you are away. {m} potions of each kind at most, {d} per day. Fangs and horns come from the expeditions of a carnivorous Digling, wheat from your crops. Potions cannot be bought.',
+      e_potion_busy: 'A potion is already brewing. Nothing was charged.', e_potion_empty: 'This batch was already collected.', e_potion_wait: 'The potion is not finished yet.', e_potion_full: 'You already have the maximum of this potion. Nothing was charged.', e_potion_daily: 'You reached today\'s potion limit. Nothing was charged.',
       al_help_txt: 'A catalyst removes some of the remaining incubation time, once. The cost exactly follows the minutes gained: a bigger flask is no better deal. Your stock stays yours from one season to the next. Nothing is mandatory: every egg also hatches without catalysts.',
       e_recipe_changed: 'The recipe has just changed: check the new cost. Nothing was charged.', e_recipe_off: 'This recipe is paused. Nothing was charged.', e_alchemy_required: 'Build your Alchemy workshop first.',
       scr_lvl_badge: 'Lv. {n}', scr_sec_up: 'Upgrade', scr_up_soon: 'Level {n} — coming soon', scr_up_soon_txt: 'Cost and duration will be announced when upgrades open.', scr_unlocks: 'Unlocks: {e}', eff_ring: 'new plots', house_grow: 'Upgrade your house to expand your village.', go_mine: 'Go to the mine', parcel_need_lvl: 'Upgrade your house to level {n} to unlock this plot.', parcel_need_work: 'Your house is being upgraded to level {n}: this plot unlocks when the work is done.', parcel_need_near: 'You will also need a neighbouring plot.', parcel_future: 'This plot will become available with a future house upgrade.', parcel_go_up: '⬆️ Upgrade the house', parcel_go_see: '🏠 See the house', e_forge_busy: 'The Forge is already working: wait until the current job ends.', e_forge_required: 'Build your Foundry or your Forge first.', f_intro: 'Strengthen your pickaxe for one material: each level adds damage to your manual hits on that material.', f_rules: 'Manual hits only · not Auto-Dig · not a blunt pickaxe.', f_lv: 'Lv. {n} / {m}', f_next: 'Level {n}: +{d} damage per hit', f_go: '🔨 Forge level {n}', f_works: '🔥 Forging: level {n} in {t}', f_busy: 'The Forge is already working on: {mat}.', f_max: 'Maximum level reached.', f_soon: 'Forge upgrades: coming soon.', ok_forge: 'The Forge is at work!', f_tier_eff: 'opens materials: {r}', f_locked: '🔒 Forge level {n}', f_locked_none: '🔒 Not open yet', rar_commun: 'common', rar_peu_commun: 'uncommon', rar_rare: 'rare', rar_epique: 'epic', rar_legendaire: 'legendary', r1_commun: 'Common', r1_peu_commun: 'Uncommon', r1_rare: 'Rare', r1_epique: 'Epic', r1_legendaire: 'Legendary', e_forge_tier: 'Upgrade your Forge first to open this material.',
@@ -228,6 +235,9 @@ const DigVillage = (() => {
       al_owned: 'In voorraad: {n}', al_minus: 'Eén minder', al_plus: 'Eén meer', al_go: 'Maak ×{n}', al_off: 'Het maken is gepauzeerd. Je voorraad blijft bewaard.', al_paused: 'Gepauzeerd',
       al_confirm: '{n} × {item} (elk −{m} min) maken voor {cost}?', al_ok: 'Klaar: {n} × {item}!',
       al_use: 'Gebruik ze in het scherm van je broedmachine, op een ei dat warm en geaaid is.', al_help: 'Hoe werkt het?',
+      po_tab_cat: 'Katalysatoren', po_tab: 'Woededranken', po_tabs: 'Wat wil je maken?', po_pick: 'Kies een drank', po_eff: '🔥 {s} s Woede · in voorraad: {n}', po_go: 'Brouwen ×{n}', po_confirm: '{n} × {item} brouwen voor {cost}? Duur: {t}.', po_works: 'Wordt gebrouwen: {t}', po_ready: 'Drank klaar!', po_collect: 'Ophalen ×{n}', po_full: 'Je hebt al {m} dranken van deze soort: drink er een.', po_today: 'Je hebt je {m} dranken van vandaag gebrouwen. Kom morgen terug!', po_crops: 'Mijn gewassen', po_find: '🌲 Een Digling laten zoeken', po_grow: '🌱 Mijn gewassen openen',
+      po_help: 'Drink je drank op het Dig-scherm: houd tijdens de Woede een blok 3 s ingedrukt om het te vernietigen. Die blokken tellen voor het klassement, maar geven nooit een fossiel ei. Eén partij tegelijk, ze gaat door als je niet speelt. Hoogstens {m} dranken van elke soort, {d} per dag. Slagtanden en hoorns komen van de expedities van een vleesetende Digling, tarwe van je gewassen. Dranken zijn niet te koop.',
+      e_potion_busy: 'Er wordt al een drank gebrouwen. Er is niets aangerekend.', e_potion_empty: 'Deze partij is al opgehaald.', e_potion_wait: 'De drank is nog niet klaar.', e_potion_full: 'Je hebt al het maximum van deze drank. Er is niets aangerekend.', e_potion_daily: 'Je hebt het maximum aan dranken van vandaag bereikt. Er is niets aangerekend.',
       al_help_txt: 'Een katalysator haalt één keer tijd van de resterende broedtijd af. De kosten volgen precies de gewonnen minuten: een grotere fles is niet voordeliger. Je voorraad blijft van jou, seizoen na seizoen. Niets is verplicht: elk ei komt ook zonder katalysator uit.',
       e_recipe_changed: 'Het recept is net gewijzigd: controleer de nieuwe kosten. Er is niets aangerekend.', e_recipe_off: 'Dit recept is gepauzeerd. Er is niets aangerekend.', e_alchemy_required: 'Bouw eerst je Alchemistenwerkplaats.',
       scr_lvl_badge: 'Niv. {n}', scr_sec_up: 'Verbetering', scr_up_soon: 'Niveau {n} — binnenkort', scr_up_soon_txt: 'Kosten en duur worden bekendgemaakt als de verbeteringen opengaan.', scr_unlocks: 'Ontgrendelt: {e}', eff_ring: 'nieuwe percelen', house_grow: 'Verbeter je huis om je dorp uit te breiden.', go_mine: 'Naar de mijn', parcel_need_lvl: 'Verbeter je huis naar niveau {n} om dit perceel te ontgrendelen.', parcel_need_work: 'Je huis gaat naar niveau {n}: dit perceel komt vrij zodra de werken klaar zijn.', parcel_need_near: 'Je hebt ook een aangrenzend perceel nodig.', parcel_future: 'Dit perceel komt beschikbaar bij een toekomstige verbetering van het huis.', parcel_go_up: '⬆️ Huis verbeteren', parcel_go_see: '🏠 Huis bekijken', e_forge_busy: 'De smidse is al bezig: wacht tot het huidige werk klaar is.', e_forge_required: 'Bouw eerst je Gieterij of je Smederij.', f_intro: 'Versterk je houweel voor één materiaal: elk niveau geeft extra schade bij je handmatige slagen op dat materiaal.', f_rules: 'Alleen handmatige slagen · niet Auto-Dig · niet met een botte houweel.', f_lv: 'Niv. {n} / {m}', f_next: 'Niveau {n}: +{d} schade per slag', f_go: '🔨 Niveau {n} smeden', f_works: '🔥 Smeden bezig: niveau {n} over {t}', f_busy: 'De smidse werkt al aan: {mat}.', f_max: 'Maximumniveau bereikt.', f_soon: 'Verbeteringen van de smidse: binnenkort.', ok_forge: 'De smidse is aan het werk!', f_tier_eff: 'opent materialen: {r}', f_locked: '🔒 Smidse niveau {n}', f_locked_none: '🔒 Nog niet open', rar_commun: 'gewone', rar_peu_commun: 'ongewone', rar_rare: 'zeldzame', rar_epique: 'epische', rar_legendaire: 'legendarische', r1_commun: 'Gewoon', r1_peu_commun: 'Ongewoon', r1_rare: 'Zeldzaam', r1_epique: 'Episch', r1_legendaire: 'Legendarisch', e_forge_tier: 'Verbeter eerst je smidse om dit materiaal te openen.',
@@ -308,6 +318,9 @@ const DigVillage = (() => {
       al_owned: 'En reserva: {n}', al_minus: 'Uno menos', al_plus: 'Uno más', al_go: 'Fabricar ×{n}', al_off: 'Fabricación en pausa. Tu reserva se conserva.', al_paused: 'En pausa',
       al_confirm: '¿Fabricar {n} × {item} (−{m} min cada uno) por {cost}?', al_ok: '¡Listo: {n} × {item}!',
       al_use: 'Úsalos en la pantalla de tu incubadora, con un huevo caliente y acariciado.', al_help: '¿Cómo funciona?',
+      po_tab_cat: 'Catalizadores', po_tab: 'Pociones de Furia', po_tabs: '¿Qué preparar?', po_pick: 'Elige una poción', po_eff: '🔥 {s} s de Furia · en reserva: {n}', po_go: 'Preparar ×{n}', po_confirm: '¿Preparar {n} × {item} por {cost}? Duración: {t}.', po_works: 'En preparación: {t}', po_ready: '¡Poción lista!', po_collect: 'Recoger ×{n}', po_full: 'Ya tienes {m} pociones de este tipo: bebe una.', po_today: 'Ya preparaste tus {m} pociones de hoy. ¡Vuelve mañana!', po_crops: 'Mis cultivos', po_find: '🌲 Enviar un Digling a buscar', po_grow: '🌱 Abrir mis cultivos',
+      po_help: 'Bebe tu poción en la pantalla Dig: durante la Furia, mantén pulsado un bloque 3 s para destruirlo. Esos bloques cuentan para la clasificación, pero nunca dan un huevo fósil. Un lote a la vez, y sigue cuando no juegas. Como máximo {m} pociones de cada tipo y {d} al día. Los colmillos y cuernos vienen de las expediciones de un Digling carnívoro, el trigo de tus cultivos. Las pociones no se compran.',
+      e_potion_busy: 'Ya hay una poción en preparación. No se ha cobrado nada.', e_potion_empty: 'Este lote ya se recogió.', e_potion_wait: 'La poción aún no está lista.', e_potion_full: 'Ya tienes el máximo de esta poción. No se ha cobrado nada.', e_potion_daily: 'Has alcanzado el máximo de pociones de hoy. No se ha cobrado nada.',
       al_help_txt: 'Un catalizador quita una sola vez parte del tiempo de incubación restante. El coste sigue exactamente los minutos ganados: un frasco grande no sale más a cuenta. Tu reserva es tuya de una temporada a otra. Nada es obligatorio: todos los huevos eclosionan también sin catalizador.',
       e_recipe_changed: 'La receta acaba de cambiar: comprueba el nuevo coste. No se ha cobrado nada.', e_recipe_off: 'Esta receta está en pausa. No se ha cobrado nada.', e_alchemy_required: 'Construye primero tu Taller de alquimia.',
       scr_lvl_badge: 'Niv. {n}', scr_sec_up: 'Mejora', scr_up_soon: 'Nivel {n} — próximamente', scr_up_soon_txt: 'El coste y la duración se anunciarán cuando se abran las mejoras.', scr_unlocks: 'Desbloquea: {e}', eff_ring: 'nuevas parcelas', house_grow: 'Mejora tu casa para ampliar tu aldea.', go_mine: 'Ir a la mina', parcel_need_lvl: 'Mejora tu casa al nivel {n} para desbloquear esta parcela.', parcel_need_work: 'Tu casa está subiendo al nivel {n}: esta parcela se desbloqueará al terminar las obras.', parcel_need_near: 'También necesitarás una parcela vecina.', parcel_future: 'Esta parcela estará disponible con una futura mejora de la casa.', parcel_go_up: '⬆️ Mejorar la casa', parcel_go_see: '🏠 Ver la casa', e_forge_busy: 'La forja ya está trabajando: espera a que termine el trabajo actual.', e_forge_required: 'Construye primero tu taller de fundición o tu Forja.', f_intro: 'Refuerza tu pico para un material: cada nivel añade daño a tus golpes manuales sobre ese material.', f_rules: 'Solo golpes manuales · no el Auto-Dig · no con el pico desafilado.', f_lv: 'Niv. {n} / {m}', f_next: 'Nivel {n}: +{d} de daño por golpe', f_go: '🔨 Forjar el nivel {n}', f_works: '🔥 Forjando: nivel {n} en {t}', f_busy: 'La forja ya trabaja en: {mat}.', f_max: 'Nivel máximo alcanzado.', f_soon: 'Mejoras de la forja: próximamente.', ok_forge: '¡La forja está trabajando!', f_tier_eff: 'abre materiales: {r}', f_locked: '🔒 Forja de nivel {n}', f_locked_none: '🔒 Aún no abierto', rar_commun: 'comunes', rar_peu_commun: 'poco comunes', rar_rare: 'raras', rar_epique: 'épicas', rar_legendaire: 'legendarias', r1_commun: 'Común', r1_peu_commun: 'Poco común', r1_rare: 'Raro', r1_epique: 'Épico', r1_legendaire: 'Legendario', e_forge_tier: 'Mejora primero tu forja para abrir este material.',
@@ -1079,6 +1092,7 @@ const DigVillage = (() => {
     foot.append(st, go); box.appendChild(foot);
     if (c.kind === 'foundry' && _foundry()) box.appendChild(_foundryBtn('vil-btn-wide', 'try_it'));   // #203 : essai accéléré
     if (_quickOn(QUICK_OF[c.kind])) box.appendChild(_quickBtn(QUICK_OF[c.kind]));   // #219
+    if (c.kind === 'alchemy' && _quickOn('potion')) box.appendChild(_quickBtn('potion'));   // #228
     return box;
   }
   /** Bâtiment posé à améliorer : niveau actuel → suivant et état ; la fiche du bâtiment garde coût, durée et confirmation. */
@@ -1106,7 +1120,7 @@ const DigVillage = (() => {
   const _quickOn = k => !!k && typeof DigActivityTrials !== 'undefined' && !!_data && (_data.quickTrials || []).includes(k);
   const _quickBtn = (k, cls = 'vil-btn-wide') => { const b = btn(DigActivityTrials.tr(`try_${k}`), `vil-btn ${cls} vil-quick-go`, () => DigActivityTrials.open(k)); b.dataset.trial = k; return b; };
   function _quickAll() {   // sans village : une ligne repliée
-    const on = ['satchel', 'camp', 'crops', 'farm', 'hunt', 'adventure'].filter(_quickOn);
+    const on = ['satchel', 'camp', 'crops', 'farm', 'hunt', 'adventure', 'potion'].filter(_quickOn);
     if (!on.length) return null;
     const d = el('details', 'vil-alch-help vil-quick-all'); d.appendChild(el('summary', null, DigActivityTrials.tr('more')));
     for (const k of on) d.appendChild(_quickBtn(k));
@@ -1723,6 +1737,7 @@ const DigVillage = (() => {
   // La carte n'est pas détruite : elle est cachée, sa caméra et son zoom sont retrouvés tels quels au retour.
   function _stopTick() { if (_tick) { clearInterval(_tick); _tick = 0; } _tickers = []; }
   function _openScreen(id, ret = null) {
+    _alTab = null;   // #228
     _scrRet = ret; _screen = id; _sel = null; _msg = null; _confirm = null; _pending = null; _crReset(); _crLoaded = false; _forgeTab = _data && _data.forgeTrial && !(_smeltReady() && !_trialReady()) ? 'trial' : _smeltReady() && !ret && !_foundryB() ? 'smelt' : 'pick'; _smQty = 1;
     render();
     try { const b = _data && (_data.buildings || []).find(x => x.id === id); if (b && typeof DigDiscover !== 'undefined') DigDiscover.visit(`vil:b:${b.type}`); } catch (_) {}
@@ -2517,6 +2532,19 @@ const DigVillage = (() => {
   _screens.alchemy = (box) => {
     const al = _data.alchemy;
     if (!al) { box.appendChild(el('p', 'vil-soon-note', tr('al_off'))); return; }
+    if (al.potions) {   // #228 : deux produits, un seul atelier ; une potion en cours ouvre son onglet
+      if (_alTab == null) _alTab = al.potions.job ? 'potions' : 'catalysts';
+      const g = el('div', 'vil-row vil-alch-kind vil-alch-tabs'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', tr('po_tabs'));
+      for (const [k, t] of [['catalysts', 'po_tab_cat'], ['potions', 'po_tab']]) {
+        const b = btn(tr(t), `vil-btn${_alTab === k ? ' is-on' : ''}`, () => { _alTab = k; _msg = null; render(); });
+        b.setAttribute('aria-pressed', String(_alTab === k)); b.dataset.tab = k; b.disabled = _busy || !!_confirm;
+        if (k === 'potions') b.dataset.discNode = 'vil:potions';   // #164
+        g.appendChild(b);
+      }
+      box.appendChild(g);
+      if (typeof DigDiscover !== 'undefined') setTimeout(() => DigDiscover.render(), 0);
+      if (_alTab === 'potions') { _potionScreen(box, al.potions); return; }
+    }
     box.appendChild(el('p', 'vil-muted', tr('al_use')));
     for (const it of al.items) {
       const name = loc(it.names);
@@ -2566,6 +2594,73 @@ const DigVillage = (() => {
     help.appendChild(el('p', 'vil-muted', tr('al_help_txt')));
     box.appendChild(help);
   };
+  // ── Potions de Rage (#228) : un lot à la fois, tout vient du serveur ; la potion se boit sur l'écran Dig ──
+  const _potionReady = () => { const j = _data && _data.alchemy && _data.alchemy.potions && _data.alchemy.potions.job; return !!j && j.endsAt <= _srvNow(); };
+  let _alTab = null, _poItem = null, _poQty = 1, _poNew = null;   // onglet ; potion et quantité choisies ; potion qui vient d'être récupérée (animation, une fois)
+  function _potionScreen(box, po) {
+    if (typeof DigDiscover !== 'undefined') DigDiscover.visit('vil:potions');
+    const job = po.job, ready = _potionReady(), fresh = _poNew, lock = _busy || !!_confirm; _poNew = null;
+    if (job) _poItem = job.item;
+    const it = po.items.find(i => i.id === _poItem) || po.items[0], name = loc(it.names);
+    const row = el('div', 'vil-keys vil-potions'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', tr('po_pick'));
+    for (const k of po.items) {
+      const on = k.id === it.id;
+      const b = btn('', `vil-key${on ? ' is-on' : ''}${fresh === k.id ? ' is-new' : ''}`, () => { _poItem = k.id; _poQty = 1; _msg = null; render(); }, `${loc(k.names)} — ${tr('ky_owned', { n: num(k.owned) })}`);
+      b.setAttribute('aria-pressed', String(on)); b.disabled = lock || !!job;
+      const im = el('img'); im.src = k.image; im.alt = ''; im.decoding = 'async';
+      b.append(im, el('b', 'vil-key-n', num(k.owned)));
+      row.appendChild(b);
+    }
+    box.appendChild(row);
+    const info = el('div', 'vil-smelt-info');
+    info.append(el('b', null, name), el('span', 'vil-muted', tr('po_eff', { s: num(it.secs), n: num(it.owned) })));
+    box.appendChild(info);
+    if (ready) {
+      const p = el('p', 'vil-smelt-gives vil-smelt-ready', tr('po_ready')); p.setAttribute('role', 'status'); box.appendChild(p);
+      const go = btn(tr('po_collect', { n: num(job.qty) }), 'vil-btn vil-btn-primary vil-btn-wide vil-po-act', () => {
+        _msg = null;
+        _pending = { path: '/api/village/potions/collect', body: { craftId: job.id, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true,
+          ok: () => '', done: d => { _poNew = d.result.item; if (typeof DigRage !== 'undefined') DigRage.load().catch(() => {}); } };   // bouton des potions de l'écran Dig
+        _send();
+      });
+      go.disabled = _busy; box.appendChild(go);
+    } else if (job) box.appendChild(_countdown(job, t => `×${num(job.qty)} · ${tr('po_works', { t })}`));
+    else if (!it.enabled) box.appendChild(el('p', 'vil-muted', tr('al_paused')));
+    else _potionForm(box, po, it, name, lock);
+    const h = el('details', 'vil-alch-help');
+    h.append(el('summary', null, `ⓘ ${tr('al_help')}`), el('p', 'vil-muted', tr('po_help', { m: num(po.maxOwned), d: num(po.dailyMax) })));
+    box.appendChild(h);
+  }
+  function _potionForm(box, po, it, name, lock) {
+    const room = Math.min(po.maxOwned - it.owned, po.dailyMax - po.today), max = Math.max(1, Math.min(po.maxQty, room)), n = _poQty = Math.max(1, Math.min(max, _poQty));
+    const cost = _timesRecipe({ coins: 0, gems: 0, fragments: 0, materials: it.materials }, n), time = _dur(it.minutes * 60 * n).replace(/ 00 s$/, '');
+    const { box: rb, ok } = _recipeBox(cost, _data.have.materials);
+    rb.classList.add('vil-recipe-compact'); box.appendChild(rb);
+    if (room < 1) { box.appendChild(el('p', 'vil-muted vil-po-full', it.owned >= po.maxOwned ? tr('po_full', { m: num(po.maxOwned) }) : tr('po_today', { m: num(po.dailyMax) }))); return; }
+    box.appendChild(el('p', 'vil-smelt-gives', `→ ${num(n)} × ${name} · ⏱\u00a0${time.replace(/ /g, '\u00a0')}`));
+    const row = el('div', 'vil-row vil-alch-row');
+    const step = (txt, to, aria, off) => { const b = btn(txt, 'vil-btn vil-alch-step', () => { _poQty = to; _msg = null; render(); }, aria); b.disabled = off || lock; return b; };
+    const go = btn(tr('po_go', { n: num(n) }), 'vil-btn vil-btn-primary vil-alch-go vil-po-act', () => {
+      _msg = null;
+      _pending = { path: '/api/village/potions/start', body: { item: it.id, qty: n, version: po.version, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true, ok: () => '', done: () => { _poQty = 1; } };
+      _confirm = { text: tr('po_confirm', { n: num(n), item: name, cost: _costText(cost), t: time }), run: () => _send() };
+      render();
+    });
+    go.disabled = !ok || lock;
+    row.append(step('−', n - 1, tr('al_minus'), n <= 1), step('+', n + 1, tr('al_plus'), n >= max), go);
+    box.appendChild(row);
+    // Ce qui manque : où le trouver, d'après les vraies tables et les lieux ouverts à ce joueur
+    let trip = false, grow = false;
+    for (const [id, q] of Object.entries(cost.materials)) {
+      const src = po.sources[id]; if (!src || (_data.have.materials[id] || 0) >= q) continue;
+      const diets = new Map(src.places.flatMap(z => z.diets).map(d => [d.id, `${d.icon} ${loc(d.names)}`])), parts = [];
+      if (src.places.length) { trip = true; parts.push([...diets.values()].join(', '), src.places.slice(0, 3).map(z => loc(z.names)).join(', ')); }
+      else if (src.crops) { grow = true; parts.push(`🌱 ${tr('po_crops')}`); }
+      if (parts.length) box.appendChild(el('p', 'vil-muted vil-mq-src', `${_matName(id)} : ${parts.join(' · ')}`));
+    }
+    if (trip) _toDiglings(box, 'po_find', lock);
+    if (grow && _data.crops) { const f = btn(tr('po_grow'), 'vil-btn vil-btn-wide vil-to-grow', () => { _closeScreen(false); _sel = { kind: 'crops' }; _msg = null; render(); }); f.disabled = lock; box.appendChild(f); }
+  }
   const _timesRecipe = (r, n) => ({ coins: r.coins * n, gems: r.gems * n, fragments: r.fragments * n, materials: Object.fromEntries(Object.entries(r.materials || {}).map(([k, q]) => [k, q * n])) });
   /** Secondes restantes d'après l'échéance du serveur : la même valeur quel que soit le moment où l'écran est rouvert (#182). */
   const _secLeft = work => Math.ceil((work.endsAt - _srvNow()) / 1000);
@@ -2651,7 +2746,7 @@ const DigVillage = (() => {
     if (b.kind === 'house') { if (b.next) cap.appendChild(el('p', 'vil-desc', tr('house_grow'))); }   // #193
     else if (c && loc(c.descriptions) && b.kind !== 'incubator' && !(b.kind === 'forge' && _onTrial())) cap.appendChild(el('p', 'vil-desc', loc(c.descriptions)));
     hero.appendChild(cap);
-    if (!(b.kind === 'forge' && !_onTrial()) && !(b.kind === 'sanctuary' && _data.lithomancy) && !(b.kind === 'foundry' && _data.smelting)) scr.appendChild(hero);   // #181/#202 : Forge et Fonte ont leur propre en-tête
+    if (!(b.kind === 'forge' && !_onTrial()) && !(b.kind === 'sanctuary' && _data.lithomancy) && !(b.kind === 'foundry' && _data.smelting) && !(b.kind === 'alchemy' && _data.alchemy && _data.alchemy.potions)) scr.appendChild(hero);   // #181/#202/#228 : ces ateliers montrent d'abord leurs produits
     const m = _confirm && _confirm.modal ? null : _msgEl(); if (m) scr.appendChild(m);
     if (_confirm && !_confirm.modal) scr.appendChild(_confirmBox());
     _modeBadge(scr, { sanctuary: 'lithomancy', alchemy: 'alchemy', crafting: 'chest_keys', leather: 'leather', training: 'training', well: 'crops', farm: 'farm', foundry: 'smelting', forge: _onSmelt() ? 'smelting' : null }[b.kind]);
@@ -2671,7 +2766,8 @@ const DigVillage = (() => {
       scr.appendChild(foot); scr.scrollTop = keepScroll; return;
     }
     if (b.kind === 'foundry' && _foundry()) foot.appendChild(_foundryBtn('', 'try_it'));   // #203
-    if (_quickOn(QUICK_OF[b.kind])) foot.appendChild(_quickBtn(QUICK_OF[b.kind], ''));   // #219
+    const quick = b.kind === 'alchemy' && _alTab === 'potions' ? 'potion' : QUICK_OF[b.kind];   // #228 : l'essai de l'onglet ouvert
+    if (_quickOn(quick)) foot.appendChild(_quickBtn(quick, ''));   // #219
     foot.appendChild(btn(tr('scr_move'), 'vil-btn', () => { _closeScreen(false); _startMove(b); }));
     scr.appendChild(foot);
     let d = b.builtAt;
@@ -2820,7 +2916,7 @@ const DigVillage = (() => {
     else if (code === 'no_save') _msg = { text: tr('e_no_save'), kind: 'err' };
     else if (code === 'max_parcels') _msg = { text: tr('parcel_max'), kind: 'err' };
     else if (['already_placed', 'house_level', 'parcel_busy', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required', 'forge_tier', 'recipe_changed', 'recipe_off', 'alchemy_required',
-      'crop_gone', 'crop_here', 'crop_changed', 'crop_paused', 'crop_full', 'crop_ripe', 'not_ripe', 'no_seed', 'no_water', 'parcel_built', 'well_gone', 'well_busy', 'well_paused', 'well_empty', 'well_wait', 'smelt_busy', 'smelt_empty', 'smelt_wait', 'key_locked', 'key_busy', 'key_empty', 'key_wait', 'key_full', 'craft_required', 'train_required', 'train_site', 'train_busy', 'train_max', 'train_away', 'train_empty', 'train_wait', 'train_ready', 'incant_busy', 'incant_empty', 'incant_wait', 'stone_locked', 'sanctuary_required', 'trial_empty', 'trial_wait'].includes(code)) _msg = { text: tr(`e_${code}`), kind: 'err' };
+      'crop_gone', 'crop_here', 'crop_changed', 'crop_paused', 'crop_full', 'crop_ripe', 'not_ripe', 'no_seed', 'no_water', 'parcel_built', 'well_gone', 'well_busy', 'well_paused', 'well_empty', 'well_wait', 'smelt_busy', 'smelt_empty', 'smelt_wait', 'key_locked', 'key_busy', 'key_empty', 'key_wait', 'key_full', 'craft_required', 'train_required', 'train_site', 'train_busy', 'train_max', 'train_away', 'train_empty', 'train_wait', 'train_ready', 'incant_busy', 'incant_empty', 'incant_wait', 'stone_locked', 'sanctuary_required', 'trial_empty', 'trial_wait', 'potion_busy', 'potion_empty', 'potion_wait', 'potion_full', 'potion_daily'].includes(code)) _msg = { text: tr(`e_${code}`), kind: 'err' };
     else if (SPOT_TXT[code]) _msg = { text: tr(SPOT_TXT[code]), kind: 'err' };
     else _msg = { text: tr('e_generic', { msg: d.error || r.status }), kind: 'err' };
     if (r.status === 404 && code === 'preview_off') { _setAllowed(false); return; }
@@ -3076,6 +3172,8 @@ const DigVillage = (() => {
       else if (smelter && _data.smelting && typeof DigDiscover !== 'undefined' && DigDiscover.pending().includes('smelting')) _mark(ctx, '🔥', (b.x + b.w) * T, b.y * T, b.w * T, '#ff5252', lw);   // #164 : fonte jamais ouverte
       if (b.kind === 'crafting' && _keysReady()) _mark(ctx, (_data.chestKeys.planks || []).some(i => i.id === _data.chestKeys.job.item) ? '🪵' : '🗝️', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #182 : clés prêtes
       if (b.kind === 'leather' && _satchelReady()) _mark(ctx, '👜', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #213 : sacoche terminée
+      if (b.kind === 'alchemy' && _potionReady()) _mark(ctx, '🧪', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #228 : potion prête
+      else if (b.kind === 'alchemy' && _data.alchemy && _data.alchemy.potions && typeof DigDiscover !== 'undefined' && DigDiscover.pending().includes('rage_potions')) _mark(ctx, '🧪', (b.x + b.w) * T, b.y * T, b.w * T, '#ff5252', lw);   // #164 : jamais consulté
       if (b.kind === 'training' && _data.training) {   // #214 : chantier, puis séance terminée
         if (_data.training.site && _data.training.site.endsAt > _srvNow()) _mark(ctx, '🚧', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);
         else if (_trainReady()) _mark(ctx, '⭐', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);

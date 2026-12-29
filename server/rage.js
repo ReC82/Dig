@@ -16,7 +16,8 @@
  *     jauge n'est pas touchée, destructions classées (propriétaire, 26/12/2026) mais jamais d'œuf fossile. Jamais deux Rages en
  *     même temps (rien n'est consommé si une Rage est active), pas de cumul ni de renouvellement automatique.
  *     Potions JAMAIS achetables (propriétaire, 25/12/2026 : ni pièces, gemmes, fragments, argent réel, boutique ou VIP) :
- *     seules origines = palier de profondeur ou outil de recette admin (contrainte CHECK de potion_ledger.kind).
+ *     origines = palier de profondeur, outil de recette admin (contrainte CHECK de potion_ledger.kind), ou fabrication à l'Atelier
+ *     d'alchimie avec des ressources d'expédition et de culture (#228, ragePotionCraft.js, journal potion_crafts).
  *   - DESTRUCTION : pendant la Rage, maintien continu de 3 s sur le bloc courant (coffres compris). Le serveur
  *     horodate le début du maintien (/hold) et refuse la destruction (/break) avant 3 s réelles, après l'expiration,
  *     sur un autre bloc, sur un bloc déjà détruit (bombe ou Rage : index unique), pendant un duel ou une vérification
@@ -35,7 +36,7 @@
  *   - PORTÉES (#131), deux drapeaux depuis le GO du 26/12/2026 : `rage` = Rage naturelle, publique (tous les inscrits) ;
  *     `rage_potions` = potions et paliers. `rage` OFF ferme tout ; `rage_potions` fermé : ni potion affichée, ni palier attribué, ni
  *     activation (stocks conservés). Depuis le 26/12/2026 (#139) : mode `test` = mine d'essai gratuite pour tous (ragePotionTest.js),
- *     potions RÉELLES fermées à tous, lody compris, stocks conservés. Privé/pilote : RÉEL pour les comptes listés. Invités : jamais.
+ *     potions RÉELLES fermées à tous, lody compris, stocks conservés ; public depuis #228 (GO du 28/12/2026). Privé/pilote : RÉEL pour les comptes listés. Invités : jamais.
  */
 
 const db       = require('./db');
@@ -289,6 +290,17 @@ function _adjust(userId, item, delta, { kind, ref }) {
   conn().prepare('INSERT INTO potion_ledger (user_id, item, delta, qty_after, kind, ref) VALUES (?, ?, ?, ?, ?, ?)')
     .run(userId, item, delta, qty, kind, ref);
   return qty;
+}
+
+/**
+ * #228 — potions fabriquées ajoutées au stock, DANS la transaction de leur récupération (ragePotionCraft.collect, seul appelant) : le lot conclu
+ * dans `potion_crafts` en est le journal. Rend le stock obtenu.
+ */
+function addCrafted(userId, item, qty) {
+  if (!POTION_BY_ID.has(item) || !Number.isSafeInteger(qty) || qty < 1) throw new RageError(400, 'Potion inconnue.', 'not_potion');
+  conn().prepare(`INSERT INTO potion_stock (user_id, item, qty) VALUES (?, ?, ?)
+    ON CONFLICT(user_id, item) DO UPDATE SET qty = qty + excluded.qty, updated_at = datetime('now')`).run(userId, item, qty);
+  return stockOf(userId)[item];
 }
 
 // ── Sauvegarde / bloc courant ───────────────────────────────────────────────────
@@ -761,6 +773,37 @@ function applyPotionTest(d = POTION_TEST) {
 }
 
 /**
+ * GO du propriétaire du 28/12/2026 (#228) : vraies potions ouvertes à tous les inscrits (fabrication à l'Atelier d'alchimie, paliers déjà prévus),
+ * une seule fois. Règles, durées et stocks inchangés. Un OFF fait au panel est respecté.
+ */
+const POTION_OPENING = { id: 'issue228-rage-potions-public-2026-12-29',
+  note: 'GO du propriétaire du 28/12/2026 (#228) : vraies potions de Rage I/II/III ouvertes à tous les inscrits, fabriquées à l\'Atelier d\'alchimie ; classées, '
+    + 'jamais d\'œuf fossile, jamais achetables' };
+
+function applyPotionOpening(d = POTION_OPENING) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return null; }
+  try {
+    const done = db.runTransaction(() => {
+      if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+      const actor = `décision ${d.id}`, p = previews.settings(POTIONS_KEY);
+      const open = p.mode === 'test' || p.mode === 'private' || p.mode === 'pilot' || (p.mode === 'off' && p.updatedAt == null);
+      if (open) previews.updateSettings(POTIONS_KEY, { mode: 'public', go: 'GO', note: d.note }, { actor });
+      const out = { [POTIONS_KEY]: open ? 'public' : `inchangé (${p.mode})` };
+      c.prepare('INSERT INTO rage_audit (action, details, actor) VALUES (?, ?, ?)').run('owner_decision', JSON.stringify({ id: d.id, old: p.mode, done: out }), actor);
+      c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+        .run(d.id, 'previews_rage_potions', JSON.stringify({ [POTIONS_KEY]: p.mode }), JSON.stringify(out), open ? 'applied' : 'skipped');
+      return out;
+    });
+    if (done) console.log(`[rage] Décision ${d.id} : ${JSON.stringify(done)}`);
+    return done && { id: d.id, done };
+  } catch (err) {
+    console.warn(`[rage] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`);
+    return { id: d.id, error: err.message };
+  }
+}
+
+/**
  * Demande du propriétaire du 27/12/2026 (#207) : jauge remplie 20 % plus vite (500 → 400 frappes), une seule fois. Un seuil déjà réglé
  * autrement au panel est réduit de 20 % lui aussi. Drapeaux et jauges : non touchés (la jauge est stockée en frappes, tout est gardé).
  */
@@ -791,7 +834,7 @@ function applyThresholdCut(d = THRESHOLD_CUT) {
 }
 
 module.exports = {
-  KEY, POTIONS_KEY, POTIONS, DEFAULTS, RageError, OWNER_DECISIONS, OPENING, POTION_TEST, THRESHOLD_CUT, init, applyOwnerDecisions, applyOpening, applyPotionTest, applyThresholdCut, settings, updateSettings, access, potionAccess, potionTestAccess, stockOf,
+  KEY, POTIONS_KEY, POTIONS, DEFAULTS, RageError, OWNER_DECISIONS, OPENING, POTION_TEST, POTION_OPENING, THRESHOLD_CUT, init, applyOwnerDecisions, applyOpening, applyPotionTest, applyPotionOpening, addCrafted, applyThresholdCut, settings, updateSettings, access, potionAccess, potionTestAccess, stockOf,
   onSave, provenDepth, grantMilestones, playerView, markSeen, activate, holdStart, holdCancel, breakBlock, activeSession,
   depthCredit, rankCredit, adminView, adminGrant,
 };
