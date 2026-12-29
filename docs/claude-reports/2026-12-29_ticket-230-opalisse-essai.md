@@ -58,3 +58,6 @@ Aucune décision utilisateur nécessaire.
 
 ## Reste à réaliser
 Rien dans ce ticket. Une vraie Opalisse s'affiche en image fixe, comme les autres Diglings : ouvrir les animations hors de l'essai dépend de ton avis sur #185.
+
+## Nettoyage
+Dossier de session (25,7 Mo), worktree du ticket (335,1 Mo), version de contrôle et copies de base supprimés. Aucun échec.
