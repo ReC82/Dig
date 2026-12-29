@@ -292,6 +292,15 @@ const FEATURES = {
     description: 'Mon village → Ferme : construire la Ferme, l\'améliorer, puis planter et récolter en voyant la chance de graine monter. Règles et barèmes du vrai jeu, durées ÷ 720 (3 à 30 s). TEST : aucun débit, gain, bâtiment ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
   },
+  parcels_trial: {
+    label: 'Extensions simultanées (essai rapide)',
+    ticket: 233,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Essai rapide (#233) : TEST gratuit seulement. Les vraies extensions suivent le drapeau village.',
+    description: 'Mon village → une parcelle à acheter ou en travaux : aménager trois parcelles en même temps, au prix de leur rang, avec trois comptes à rebours. Règles et barèmes du vrai jeu, durées ÷ 720 (3 à 30 s). TEST : aucun débit, gain, parcelle ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
+  },
   // #203 : essai accéléré et isolé de la Fonderie, TEST gratuit pour tous. `publicLocked` : le réel est `foundry_building`.
   foundry: {
     label: 'Fonderie (essai accéléré isolé)',
