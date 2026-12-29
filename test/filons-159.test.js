@@ -172,3 +172,15 @@ test('écran : cinq langues complètes, mêmes règles que le serveur, images pr
   }
   for (const f of ['dormant', 'lueur', 'eclat', 'filons']) { const p = path.join(PUB, 'assets/challenges/v1', `${f}.webp`); assert.ok(fs.existsSync(p) && fs.statSync(p).size < 40_000, f); }
 });
+
+test('conseil « il reste un lien » : seulement quand tous les totaux sont bons, jamais sur une grille finie ou en cours', () => {
+  const left = (g, cells) => UI.linksLeft(g, UI.check(g, cells));
+  for (const l of Data.LEVELS) {
+    const sol = [...answer(l.grid)], near = Logic.count({ ...l.grid, links: [] }, 1).solution.map(String); assert.deepStrictEqual(left(l.grid, sol), []); assert.deepStrictEqual(left(l.grid, l.grid.rows.flatMap(() => l.grid.rows.map(() => '.'))), []);
+    if (near.join('') !== sol.join('')) { assert.ok(left(l.grid, near).length > 0, l.spec); assert.strictEqual(UI.check(l.grid, near).solved, false); assert.deepStrictEqual(left(l.grid, near.map(x => (x === '0' ? '.' : x))), left(l.grid, near), 'une case non touchée compte pour 0'); }
+  }
+  // Premier niveau, comme dans le retour du propriétaire : six totaux bons, un seul lien « = » manqué
+  const g = Data.LEVELS[0].grid; let seen = 0;
+  for (let k = 0; k < 3 ** 9; k++) { const x = [...k.toString(3).padStart(9, '0')], st = UI.check(g, x), sums = [...st.rows, ...st.cols].every(t => t.ok), r = UI.linksLeft(g, st); assert.strictEqual(r.length > 0, sums && !st.solved); if (r.length === 1 && g.links[r[0]][2] === 'same') seen++; }
+  assert.ok(seen > 0);
+});

@@ -53,6 +53,8 @@
 .fil-link.is-v { left: 50%; top: calc(100% + 2px + var(--gap) / 2); transform: translate(-50%, -50%); }
 .fil-link.is-ok { background: #8fe38f; }
 .fil-link.is-bad { background: #ff9c8a; }
+.fil-link.is-left { background: #ff9c8a; min-width: 27px; height: 27px; z-index: 3; border-radius: 6px; font-size: 0.95rem; box-shadow: 0 0 0 3px #fff; animation: fil-left 0.5s ease-out; }
+@keyframes fil-left { 45% { scale: 1.35; } }
 .fil-link.is-hint { box-shadow: 0 0 0 3px #ffcf7a; }
 .fil-sum { align-self: center; justify-self: stretch; display: flex; align-items: center; justify-content: center; gap: 1px; min-height: 28px; border-radius: 8px; border: 1px solid transparent; font-size: 0.88rem; color: #c9cddb; font-variant-numeric: tabular-nums; }
 .fil-sum b { font-size: 1.05rem; color: #fff; }
@@ -63,6 +65,9 @@
 .fil-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin: 2px 0 0; font-size: 0.86rem; color: #d8dcea; }
 .fil-key > span { display: inline-flex; align-items: center; gap: 5px; }
 .fil-key .fil-link { position: static; }
+.fil-key[hidden], .fil-left:empty { display: none; }
+.fil-note.is-quiet { visibility: hidden; }
+.fil-left { width: 100%; max-width: 430px; box-sizing: border-box; margin: 2px auto 0; padding: 7px 10px; border-radius: 10px; border: 2px solid #ffcf7a; background: #3a3018; color: #fff1d2; text-align: center; font-size: 0.9rem; line-height: 1.35; }
 .fil-acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 430px; margin: 0 auto; }
 .fil-acts .btn { min-height: 46px; padding: 0 4px; border-radius: 10px; font-size: 0.86rem; cursor: pointer; }
 .fil-win { align-items: center; text-align: center; border-color: rgba(255, 207, 122, 0.6); }
@@ -80,4 +85,4 @@
   .ch-entry { position: absolute; top: 52px; right: 0; z-index: 2; flex-direction: column; gap: 1px; min-width: 48px; min-height: 46px; padding: 2px 5px; font-size: 0.64rem; line-height: 1.1; }
   .ch-entry img { width: 24px; height: 24px; }
 }
-@media (prefers-reduced-motion: reduce) { .fil-board.is-won .fil-cell > img { animation: none; } .fil-cell:active > img { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .fil-board.is-won .fil-cell > img { animation: none; } .fil-cell:active > img { transform: none; } .fil-link.is-left { animation: none; } }
