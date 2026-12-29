@@ -1,5 +1,5 @@
 /**
- * challenges-admin.js — Rubrique « 🧩 Épreuves » : Résonance des filons (#159) et Épreuve des profondeurs (#245), barèmes et suivi.
+ * challenges-admin.js — Rubrique « 🧩 Épreuves » : Résonance des filons (#159), Épreuve des profondeurs (#245) et Tour des mineurs (#246), barèmes et suivi.
  * Utilise api(), adMessage(), mbCell().
  */
 'use strict';
@@ -94,4 +94,42 @@ document.getElementById('svv-save')?.addEventListener('click', async () => {
   if (!r.ok) { adMessage('svv-msg', r.data?.error || 'Erreur.', false); return; }
   adMessage('svv-msg', r.data.changed ? 'Barème enregistré.' : 'Aucun changement.', true);
   renderSurvivalAdmin(r.data);
+});
+
+// ── Tour des mineurs (#246) ──
+const _towZone = typeof admZone === 'function' ? admZone(document.getElementById('tow-card')) : null;
+const _TOW_STATE = { open: 'en cours ou quitté', won: 'réussi', lost: 'raté', invalid: 'non validé', left: 'abandonné' }, _TOW_INPUT = { touch: 'Doigt', mouse: 'Souris', key: 'Clavier' };
+const _towSlot = s => (s[0] === 'e' ? `Étage ${s.slice(1)}` : `Défi ${s.slice(2)}`);
+
+async function towerAdminLoad() {
+  const r = await api('GET', '/api/admin/challenges/tower');
+  if (!r.ok) { adMessage('tow-msg', r.data?.error || 'Erreur de chargement.', false); return; }
+  renderTowerAdmin(r.data, !(_towZone && admZoneDirty(_towZone)));
+}
+function renderTowerAdmin(d, form = true) {
+  const $ = id => document.getElementById(id), make = (tag, text) => { const e = document.createElement(tag); if (text != null) e.textContent = text; return e; };
+  $('tow-status').textContent = `Drapeau « tower » : ${String(d.feature).toUpperCase()} — ${d.players} joueur(s). Barème version ${d.settings.version}.`;
+  if (form) {
+    $('tow-head').textContent = ''; for (const h of ['Étage', 'Frappes', 'Secondes', ...d.rewardItems.map(k => _FIL_ITEMS[k] || k), 'Joueurs', 'Essais', 'Réussis', 'Frappes par s']) $('tow-head').appendChild(make('th', h));
+    $('tow-rows').textContent = ''; $('tow-daily').checked = d.settings.daily.enabled;
+    for (const x of [...d.settings.stages.map((s, i) => ({ ...s, slot: `e${i + 1}`, label: `Étage ${i + 1}` })), { ...d.settings.daily, slot: 'jour', label: 'Défi du jour' }]) {
+      const tr = make('tr'), st = d.stats[x.slot]; mbCell(tr, x.label);
+      const num = (v, label, set, lo, hi) => { const td = make('td'), i = make('input'); i.type = 'number'; i.min = String(lo); i.max = String(hi); i.step = '1'; i.value = String(v); i.style.width = '5em'; i.setAttribute('aria-label', `${x.label} : ${label}`); Object.assign(i.dataset, set); td.appendChild(i); tr.appendChild(td); };
+      if (x.target) { num(x.target, 'frappes', { f: 'target' }, ...d.limits.target); num(x.seconds, 'secondes', { f: 'seconds' }, ...d.limits.seconds); } else { mbCell(tr, 'selon le joueur'); mbCell(tr, '30 à 60'); }
+      for (const k of d.rewardItems) num(x.reward[k] ?? 0, _FIL_ITEMS[k] || k, { k }, 0, d.maxQty[k]);
+      for (const v of [st?.players ?? 0, st?.attempts ?? 0, st?.won ?? 0, st?.pace ?? '—']) mbCell(tr, String(v));
+      $('tow-rows').appendChild(tr);
+    }
+    if (_towZone) admZoneClean(_towZone);
+  }
+  const fill = (id, rows) => { $(id).textContent = ''; for (const r of rows) { const tr = make('tr'); for (const v of r) mbCell(tr, String(v)); $(id).appendChild(tr); } };
+  fill('tow-inputs', d.inputs.map(x => [_TOW_INPUT[x.input] || 'Inconnu', x.attempts, x.won, x.invalid]));
+  fill('tow-recent', d.recent.map(x => [new Date(x.startedAt).toLocaleString('fr-BE'), x.username ?? '—', _towSlot(x.slot), _TOW_STATE[x.status] || x.status, `${x.score ?? '—'} / ${x.target} en ${x.seconds} s`, x.reachedMs == null ? '—' : `${(x.reachedMs / 1000).toFixed(1)} s`, _TOW_INPUT[x.input] || '—', x.flags.join(', ')]));
+}
+document.getElementById('tow-save')?.addEventListener('click', async () => {
+  const rows = [...document.querySelectorAll('#tow-rows tr')].map(tr => ({ ...Object.fromEntries([...tr.querySelectorAll('[data-f]')].map(i => [i.dataset.f, Number(i.value)])), reward: Object.fromEntries([...tr.querySelectorAll('[data-k]')].map(i => [i.dataset.k, Number(i.value)])) }));
+  const r = await api('PUT', '/api/admin/challenges/tower', { stages: rows.slice(0, -1), daily: { enabled: document.getElementById('tow-daily').checked, reward: rows[rows.length - 1].reward } });
+  if (!r.ok) { adMessage('tow-msg', r.data?.error || 'Erreur.', false); return; }
+  adMessage('tow-msg', r.data.changed ? 'Barème enregistré.' : 'Aucun changement.', true);
+  renderTowerAdmin(r.data);
 });

@@ -190,9 +190,9 @@ function _rewardFor(userId, reward) {
   return !rune || _rune(userId) ? reward : { ...rest, bois: (rest.bois ?? 0) + 5 * rune };
 }
 /** Verse une récompense dans la transaction de l'appelant ; rend ce qui a été donné : [{ item, qty, rune? }]. */
-function _pay(userId, reward, ref) {
+function _pay(userId, reward, ref, kind = KEY) {
   return Object.entries(_rewardFor(userId, reward)).map(([item, qty]) => {
-    if (item !== 'rune') { monuments.adjustStock('real', userId, item, qty, { kind: 'filons', ref }); return { item, qty }; }
+    if (item !== 'rune') { monuments.adjustStock('real', userId, item, qty, { kind, ref }); return { item, qty }; }
     const rune = _rune(userId); require('./runes').grantFromChest(userId, rune, qty, ref);
     return { item: rune, qty, rune: true };
   });
@@ -297,4 +297,5 @@ function applyOpening(d = OPENING) {
   }
 }
 
-module.exports = { KEY, OPENING, FilonError, init, applyOpening, isPublic, open, settings, updateSettings, dayOf, dayEnd, dailyGrid, save, solve, hint, playerView, summary, adminView, _setNow };
+module.exports = { KEY, OPENING, FilonError, init, applyOpening, isPublic, open, settings, updateSettings, dayOf, dayEnd, dailyGrid, save, solve, hint, playerView, summary, adminView, _setNow,
+  checkReward: _checkReward, rewardFor: _rewardFor, pay: _pay, itemsView: _items };   // partagés avec la Tour des mineurs (#246)

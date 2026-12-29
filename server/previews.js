@@ -291,6 +291,24 @@ const FEATURES = {
     description: 'Écran de l\'Épreuve des profondeurs : un Digling prêté affronte des vagues courtes qui durcissent vite, avec un choix, un record et une récompense simulée. Mêmes règles que le vrai mode. TEST : aucun débit, gain, XP, créature ni énergie réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/survival-245.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
   },
+  // #246 : Tour des mineurs, BÊTA réelle pour tous (GO du propriétaire du 29/12/2026). Comme `leather` : en privé/pilote, RÉEL pour les comptes listés.
+  tower: {
+    label: 'Tour des mineurs (défis de frappes en solo)',
+    ticket: 246,
+    beta: true,
+    items: 'none',
+    ownEntry: true,
+    description: 'Dig → Épreuves : six étages (un nombre de frappes dans un temps donné) et un défi du jour, sans adversaire, coût ni quota. Une récompense par étage et par jour, en ressources ordinaires, versée dans l\'inventaire réel. OFF : mode absent des Épreuves ; réussites et records conservés. Barème : 🧩 Épreuves. Privé/pilote : RÉEL pour les comptes listés.',
+  },
+  tower_trial: {
+    label: 'Tour des mineurs (essai rapide)',
+    ticket: 246,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Essai rapide (#246) : TEST gratuit seulement. Le vrai mode a son propre drapeau, tower.',
+    description: 'Écran de la Tour des mineurs : deux étages de 10 s, jugés par les mêmes règles que le vrai mode, avec record et récompense simulée. TEST : aucun débit, gain ni record réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    testReady: 'test/tower-246.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
+  },
   // #188 : aventures de découverte, BÊTA réelle pour tous (GO du propriétaire du 27/12/2026). Comme `leather` : en privé/pilote, RÉEL pour les comptes listés.
   adventures: {
     label: 'Aventures de découverte (nouveaux lieux d\'expédition)',

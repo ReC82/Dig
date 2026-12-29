@@ -5,14 +5,16 @@
  * Crédits prépayés seulement, aucun nouvel essai automatique, au plus 2 essais par visuel. Clé lue par tools/icons/openai-images.js, jamais affichée.
  *
  * Usage : node tools/challenges/generate-filon.js <visuel> [--dry-run]  → art/challenges/filons/source/
- *         node tools/challenges/generate-filon.js --export             → public/assets/challenges/v1/*.webp (sans appel)
+ *         node tools/challenges/generate-filon.js --export [tour]      → public/assets/challenges/v1/*.webp (sans appel)
  */
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path');
 const sharp = require('sharp');
 const oa = require('../icons/openai-images');
-const ROOT = path.resolve(__dirname, '..', '..'), ART = path.join(ROOT, 'art/challenges/filons'), SRC = path.join(ART, 'source'), OUT = path.join(ROOT, 'public/assets/challenges/v1');
-const LOT = process.env.DIG_FILON_LEDGER || path.join(os.homedir(), '.local', 'state', 'dig-icons', 'filons-159.jsonl'), MAX_TRIES = 2;
+const ROOT = path.resolve(__dirname, '..', '..'), LOTS = { filons: 159, tour: 246 }, KIND = ART_KIND(process.argv[2]), ART = path.join(ROOT, 'art/challenges', KIND), SRC = path.join(ART, 'source'), OUT = path.join(ROOT, 'public/assets/challenges/v1');
+/** Lot d'un visuel : la Tour des mineurs (#246) a le sien ; `--export tour` pour ses fichiers. */
+function ART_KIND(id) { return /^tour/.test(id === '--export' ? process.argv[3] || '' : id || '') ? 'tour' : 'filons'; }
+const LOT = process.env.DIG_FILON_LEDGER || path.join(os.homedir(), '.local', 'state', 'dig-icons', `${KIND}-${LOTS[KIND]}.jsonl`), MAX_TRIES = 2;
 
 const STYLE = 'For a cozy mobile mining game, stylized softly faceted low-poly illustration, chunky simple shapes that stay readable at 44 pixels, crisp facets, soft warm light from the upper left, centred. ' +
   'No creature, no person, no hand, no text, no letters, no numbers, no symbols, no frame. An original design, not resembling any existing game. ';
@@ -23,12 +25,17 @@ const ART_LIST = {
   eclat: { size: 160, prompt: GEM + 'The crystal is fully awake: brilliant golden amber, lit from inside up to the tips, with four short chunky light shards around it.' },
   filons: { size: 480, wide: true, prompt: STYLE + 'An ancient underground chamber wall seen from the front: a carved stone panel holding nine round sockets in three rows, each with a crystal, some dull grey, some glowing teal, some brilliant amber, linked by thin glowing mineral veins running through the rock. Dark slate cave around, calm and mysterious, full bleed scene.' },
 };
+Object.assign(ART_LIST, {
+  tour: { size: 480, wide: true, prompt: STYLE + 'A tall ancient miners\' training tower built inside a huge underground cavern, seen from the front at a slight low angle: six stacked round stone storeys joined by wooden ladders and scaffolding, each storey a little narrower, a small warm lantern on every storey, the top storey crowned by a glowing amber crystal. Dark blue-violet cavern around it. The tower stands right of centre, the left third is calm dark rock.' },
+  'tour-cible': { size: 420, prompt: STYLE + 'True transparent alpha background, no floor, no cast shadow. ONE single miner training target seen exactly from the front: a thick round slab of layered stone set in a heavy riveted wooden and iron hoop, with three concentric carved rings of grey stone, teal stone and a brilliant amber crystal bull\'s-eye in the centre, a few small chips on the rim. Filling about 94 percent of the frame.' },
+  'tour-maitre': { size: 160, prompt: STYLE + 'True transparent alpha background, no floor, no cast shadow. ONE single honour medallion seen from the front: a chunky round bronze and gold medallion showing in relief a small six-storey stone tower with an amber crystal at its top, two short crossed pickaxes behind the medallion. Filling about 92 percent of the frame.' },
+});
 const latest = id => fs.readdirSync(SRC).filter(f => f.startsWith(`${id}-2`)).sort().pop();
 
 async function exportAll() {
   fs.mkdirSync(OUT, { recursive: true });
   const clear = { r: 0, g: 0, b: 0, alpha: 0 };
-  for (const [id, a] of Object.entries(ART_LIST)) {
+  for (const [id, a] of Object.entries(ART_LIST).filter(([x]) => ART_KIND(x) === KIND)) {
     const f = latest(id); if (!f) { console.warn(`source absente : ${id}`); continue; }
     const src = path.join(SRC, f), to = path.join(OUT, `${id}.webp`);
     if (a.wide) await sharp(src).resize(a.size, Math.round(a.size * 0.5), { fit: 'cover' }).webp({ quality: 82, effort: 6 }).toFile(to);
@@ -47,7 +54,7 @@ async function main() {
   if (a.wide && req.params.background) req.params.background = 'opaque';
   console.log(`[filon] ${id} : ${req.params.model}, ${req.params.quality}, essai ${tries + 1}/${MAX_TRIES} — lot ${budget.spent.toFixed(4)} USD`);
   if (process.argv.includes('--dry-run')) return;
-  const t0 = Date.now(), base = { at: new Date().toISOString(), source: 'filons-159', target, model: req.params.model, endpoint: 'images/generations', params: { size: req.params.size, quality: req.params.quality, background: req.params.background } };
+  const t0 = Date.now(), base = { at: new Date().toISOString(), source: `${KIND}-${LOTS[KIND]}`, target, model: req.params.model, endpoint: 'images/generations', params: { size: req.params.size, quality: req.params.quality, background: req.params.background } };
   const log = e => { oa.appendLedger(e, LOT); oa.appendLedger(e); };
   let out;
   try { out = await oa.callImages(cfg, req); }
@@ -58,7 +65,7 @@ async function main() {
   const e = { ...base, ok: true, file, cost_usd: cost.cost_usd, cost_basis: cost.basis, duration_ms: Date.now() - t0, usage: out.usage };
   log(e);
   const prov = path.join(ART, 'provenance.json');
-  let p = { ticket: 159, authorization: 'ticket #159 du propriétaire (29/12/2026) + politique #154', calls: [] };
+  let p = { ticket: LOTS[KIND], authorization: `ticket #${LOTS[KIND]} du propriétaire (29/12/2026) + politique #154`, calls: [] };
   try { p = JSON.parse(fs.readFileSync(prov, 'utf8')); } catch (_) { /* premier appel */ }
   p.calls.push({ ...e, prompt: a.prompt }); fs.writeFileSync(prov, JSON.stringify(p, null, 1) + '\n');
   console.log(`[filon] OK → ${file} — ${cost.cost_usd} USD — ${e.duration_ms} ms`);

@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-29-tour-des-mineurs",
+  "ticket": 246,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🗼",
+  "link": "dig",
+  "audience": "registered",
+  "image": "/assets/challenges/v1/tour.webp",
+  "titles": {
+    "fr": "🗼 Tour des mineurs : des défis de frappes en solo",
+    "en": "🗼 Miners' Tower: solo hitting challenges",
+    "nl": "🗼 Mijnwerkerstoren: solo slaguitdagingen",
+    "es": "🗼 Torre de los mineros: retos de golpes en solitario"
+  },
+  "summaries": {
+    "fr": "Dans Épreuves, sous ton bloc, frappe la cible assez vite pour monter six étages, sans attendre d'adversaire. Chaque étage donne une récompense la première fois, et un défi du jour s'ouvre après le deuxième. Les essais sont gratuits et illimités.",
+    "en": "In Challenges, below your block, hit the target fast enough to climb six floors, with no opponent to wait for. Each floor gives a reward the first time, and a daily challenge opens after the second. Attempts are free and unlimited.",
+    "nl": "Sla in Proeven, onder je blok, snel genoeg op het doel om zes etages te beklimmen, zonder op een tegenstander te wachten. Elke etage geeft de eerste keer een beloning, en na de tweede opent een daguitdaging. Pogingen zijn gratis en onbeperkt.",
+    "es": "En Pruebas, bajo tu bloque, golpea la diana lo bastante rápido para subir seis pisos, sin esperar a ningún rival. Cada piso da una recompensa la primera vez, y tras el segundo se abre un reto del día. Los intentos son gratis e ilimitados."
+  }
+}
