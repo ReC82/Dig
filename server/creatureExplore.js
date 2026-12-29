@@ -19,13 +19,15 @@
  *     l'éclosion (#157) ; l'ouvrir exige « GO » + une note dans le panel. Éclosion validée le 24/12 : ouverte une fois par la
  *     décision `issue158-explore-test-open-2026-12-24` (applyOwnerDecisions).
  *   - EXPÉDITIONS PUBLIQUES (GO conditionnel du 25/12/2026, commentaire 8075943383) : 2 h, ⚡40, +20/h, toute créature réelle
- *     éclose hors recette et hors Niviko (#168, périmètre « givre » séparé) ; butin réel crédité UNE fois dans l'inventaire
+ *     éclose hors recette (Niviko compris depuis #229) ; butin réel crédité UNE fois dans l'inventaire
  *     (transition away → claimed conditionnelle + index unique exploration × objet). Ouvertes par la décision unique
  *     `issue158-public-open-2026-12-25` ; interrupteur d'urgence `normal.enabled` dans le panel (OFF : plus de départ, un butin
  *     déjà en route reste récupérable).
  *   - BUTINS NATURELS SELON LE RÉGIME (#170) : catalogue et tirage dans creatureForage.js. Recette : mode `test`, jamais crédité.
  *     Public : mode `normal`, crédité une fois dans l'inventaire réel, FERMÉ jusqu'à openPublicForage() (décision conjointe
- *     #170/#171/#172). Jamais dans une expédition de Niviko.
+ *     #170/#171/#172). Jamais dans une sortie d'un monde exclusif.
+ *   - MONDES EXCLUSIFS (#229) : une espèce événementielle fait tout ce que font les autres ET atteint les lieux de son monde (creatureWorlds.js).
+ *     C'est le lieu choisi, jamais l'espèce, qui décide de la nature de la sortie.
  *   - LIEUX DÉCOUVERTS (#188) : une aventure (adventures.js) est une ligne `kind = 'adventure'` de la même table, donc soumise aux mêmes règles
  *     (une sortie à la fois, stamina, camp, grottes, récupération unique). Les lieux découverts s'ajoutent aux destinations du compte.
  *   - RÉCOLTE DE 30 MIN (#205, 27/12/2026) : bois garanti dans tous les lieux et un matériau de construction par sortie réelle (DEFAULT_HARVEST).
@@ -36,6 +38,7 @@ const db       = require('./db');
 const monuments = require('./monuments');
 const forage    = require('./creatureForage');
 const { PLACES, UNKNOWN } = require('./adventureData');
+const worlds    = require('./creatureWorlds');
 
 const conn = () => db.getDb();
 const HOUR = 3_600_000, MIN = 60_000;
@@ -86,35 +89,6 @@ const DEFAULT_ZONES = [
 const LISIERE_PUBLIC_REWARDS = [{ item: 'bois', min: 4, max: 8 }];
 
 /**
- * #168 — ressources EXCLUSIVES de Niviko (GO du propriétaire du 25/12/2026) : inventaire permanent, aucune recette, aucune
- * vente/achat/échange ni conversion (elles ne sont PAS des matériaux de minage : `monuments.materials()` les ignore, donc ni
- * revente #134, ni runes, ni bombes, ni monuments) ; seules les expéditions « givre » les produisent.
- */
-const HOLIDAY_RESOURCES = [
-  { id: 'glace_antique', icon: '🧊', rarity: 'epique', color: '#6fc6ee', category: 'creature', image: '/assets/creatures/resources/v1/glace_antique-128.webp',
-    names: N('Glace antique', 'Ancient ice', 'Oeroud ijs', 'Hielo antiguo'),
-    descriptions: N('Fragment translucide de glace millénaire aux reflets bleus, rapporté par Niviko.', 'A translucent shard of millennia-old ice with blue glints, brought back by Niviko.',
-      'Doorschijnend scherf van duizenden jaren oud ijs met blauwe glans, meegebracht door Niviko.', 'Fragmento translúcido de hielo milenario con reflejos azules, traído por Niviko.') },
-  { id: 'eclat_etoile_noel', icon: '🌟', rarity: 'epique', color: '#f2c14e', category: 'creature', image: '/assets/creatures/resources/v1/eclat_etoile_noel-128.webp',
-    names: N('Éclat d\'étoile de Noël', 'Christmas star shard', 'Kerstster-scherf', 'Esquirla de estrella de Navidad'),
-    descriptions: N('Pierre cristalline dorée aux reflets irisés, tombée d\'une étoile la nuit de Noël.', 'A golden crystalline stone with iridescent glints, fallen from a star on Christmas night.',
-      'Gouden kristallijne steen met iriserende glans, op kerstnacht van een ster gevallen.', 'Piedra cristalina dorada con reflejos irisados, caída de una estrella la noche de Navidad.') },
-];
-const HOLIDAY_IDS = new Set(HOLIDAY_RESOURCES.map(r => r.id));
-
-/** Destinations hivernales de Niviko : 1 unité de la ressource choisie par sortie réussie (barème prudent #168). */
-const GIVRE_ZONES = [
-  { id: 'grotte_givre', status: 'active', order: 1, icon: '🧊', image: '/assets/creatures/zones/v1/grotte_givre-640.webp', thumb: '/assets/creatures/zones/v1/grotte_givre-320.webp',
-    names: N('Grotte du givre', 'Frost cave', 'Rijpgrot', 'Cueva de escarcha'),
-    descriptions: N('Une caverne de glace où dort la glace millénaire.', 'An ice cavern where millennia-old ice sleeps.', 'Een ijsgrot waar duizenden jaren oud ijs slaapt.', 'Una caverna de hielo donde duerme el hielo milenario.'),
-    rewards: [{ item: 'glace_antique', min: 1, max: 1 }] },
-  { id: 'clairiere_etoiles', status: 'active', order: 2, icon: '🌟', image: '/assets/creatures/zones/v1/clairiere_etoiles-640.webp', thumb: '/assets/creatures/zones/v1/clairiere_etoiles-320.webp',
-    names: N('Clairière des étoiles', 'Starlit clearing', 'Sterrenopen plek', 'Claro de las estrellas'),
-    descriptions: N('Une clairière enneigée où brillent des éclats tombés des étoiles.', 'A snowy clearing where shards fallen from the stars glitter.', 'Een besneeuwde open plek waar scherven van sterren glinsteren.', 'Un claro nevado donde brillan esquirlas caídas de las estrellas.'),
-    rewards: [{ item: 'eclat_etoile_noel', min: 1, max: 1 }] },
-];
-
-/**
  * #205 (demande du propriétaire du 27/12/2026) — récolte des sorties RÉELLES : bois GARANTI dans tous les lieux (Niviko compris, en plus de
  * sa ressource) et UN matériau de construction courant par sortie ordinaire. Exception ciblée à la règle « rien de minable » (#158) :
  * liste fermée BUILD_ITEMS, jamais charbon, minerai, gemme, fragment ni objet fabriqué ; jamais pour Niviko ni pour la recette isolée.
@@ -145,11 +119,9 @@ const DEFAULT_SETTINGS = {
   // défaut ; ouvertes une fois par la décision `issue158-public-open-2026-12-25` (interrupteur d'urgence dans le panel).
   normal: { enabled: false, durationMinutes: 120, staminaCost: 40, staminaRegenPerHour: 20 },
   zones: DEFAULT_ZONES,
-  // #168 — expéditions hivernales EXCLUSIVES de Niviko éclos (périmètre distinct : ni zones normales, ni autres espèces, ni
-  // recette #158). Barème prudent proposé par le propriétaire : 15 min, 1 unité, 2 sorties par compte et par jour de Bruxelles
-  // (toutes destinations), une seule à la fois ; ⚡30 sur 100, +30/h au repos (≈ 1 h), absence sans pénalité. `enabled` =
-  // interrupteur d'urgence (OFF : plus de départ ; un butin déjà en route reste récupérable, rien n'est retiré).
-  givre: { enabled: false, speciesId: 'givrelutin', durationMinutes: 15, staminaCost: 30, staminaRegenPerHour: 30, dailyMax: 2 },
+  // #168/#229 — un groupe par monde exclusif (creatureWorlds.js) : durée, stamina, quota par compte et par jour de Bruxelles. `enabled` = interrupteur
+  // d'urgence (OFF : plus de départ ; un butin déjà en route reste récupérable, rien n'est retiré). Repos : celui de tous les Diglings (`normal`).
+  ...Object.fromEntries(worlds.WORLDS.map(w => [w.id, { ...w.defaults, speciesId: w.speciesId }])),
   harvest: DEFAULT_HARVEST,   // #205 — bois garanti et matériau de construction
   forage: forage.DEFAULT_FORAGE,   // #170 — butins naturels selon le régime : recette, et barème public (fermé)
 };
@@ -210,7 +182,7 @@ function init() {
   conn().exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_creature_expl_reserved ON creature_explorations (user_id, zone_id) WHERE status = 'away' AND kind = 'adventure'");
   conn().prepare('INSERT OR IGNORE INTO creature_explore_settings (id, data, updated_by) VALUES (1, ?, ?)').run(JSON.stringify(DEFAULT_SETTINGS), 'réglages initiaux #158');
   try { monuments.registerResourceSource('exploration', () => [WOOD]); } catch (_) { /* déjà enregistrée */ }
-  try { monuments.registerResourceSource('givrelutin', () => HOLIDAY_RESOURCES); } catch (_) { /* déjà enregistrée */ }   // #168
+  for (const w of worlds.WORLDS) try { monuments.registerResourceSource(w.resourceSource, () => w.resources); } catch (_) { /* déjà enregistrée */ }   // #168
   try { monuments.registerResourceSource('nature', _circulatingNatural); } catch (_) { /* déjà enregistrée */ }   // #170
   require('./resourceOrigins').register('expedition', 'expedition', producedItems);   // #226
 }
@@ -229,7 +201,7 @@ function _circulatingNatural() {
  * réglages en cours. Les butins naturels d'origine restent comptés si le panel les retire : le stock d'un joueur garde sa provenance.
  */
 function producedItems() {
-  const s = settings(), ids = new Set([WOOD.id, ...HOLIDAY_IDS]);
+  const s = settings(), ids = new Set([WOOD.id, ...worlds.RESOURCE_IDS]);
   const add = tables => { for (const list of Object.values(tables)) for (const e of list) ids.add(e.item); };
   for (const z of s.zones) for (const r of z.rewards) ids.add(r.item);
   if (s.harvest.activeAt && s.harvest.build.enabled) add(s.harvest.build.tables);
@@ -251,7 +223,10 @@ function settings() {
   return {
     test: { ...DEFAULT_SETTINGS.test, ...(d.test ?? {}) },
     normal: { ...DEFAULT_SETTINGS.normal, ...(d.normal ?? {}) },
-    givre: { ...DEFAULT_SETTINGS.givre, ...(d.givre ?? {}), zones: GIVRE_ZONES },
+    ...Object.fromEntries(worlds.WORLDS.map(w => {
+      const { staminaRegenPerHour: _old, ...g } = { ...DEFAULT_SETTINGS[w.id], ...(d[w.id] ?? {}) };   // repos propre à Niviko avant #229
+      return [w.id, { ...g, speciesId: w.speciesId, zones: w.zones }];
+    })),
     forage: forage.normalize(d.forage),
     harvest: { ...DEFAULT_HARVEST, ...(d.harvest ?? {}), build: { ...DEFAULT_HARVEST.build, ...(d.harvest?.build ?? {}),
       tables: { ...DEFAULT_HARVEST.build.tables, ...(d.harvest?.build?.tables ?? {}) } } },   // un lieu absent de l'ancien réglage garde son défaut (#188)
@@ -264,7 +239,7 @@ function settings() {
 const _knownItem = id => { try { return monuments.resources().has(id); } catch (_) { return false; } };
 /** Ressource du minage (catalogue des blocs) : jamais rapportée par un Digling (#158, décision du 25/12/2026). */
 // Inconnu = refusé ; catalogue des blocs illisible : seules les ressources hors mine de ce module restent admises (bois, #168).
-const _OWN_NON_MINING = new Set([WOOD.id, ...HOLIDAY_IDS]);
+const _OWN_NON_MINING = new Set([WOOD.id, ...worlds.RESOURCE_IDS]);
 function _isMiningItem(id) {
   try {
     if (monuments.materials().has(id)) return true;
@@ -313,7 +288,7 @@ function _checkZones(list, old) {
       if (forage.isNatural(item)) throw new ExploreError(400, `Zone ${id} : ${item} est un butin naturel : il se règle dans « Butins naturels », selon le régime.`, 'recipe_only');   // #170
       if (!_knownItem(item) || items.has(item)) throw new ExploreError(400, `Zone ${id} : matériau inconnu ou en double (${item}).`, 'bad_material');
       if (_isMiningItem(item)) throw new ExploreError(400, `Zone ${id} : ${item} s'obtient au minage ou par fabrication — les Diglings ne rapportent que des ressources hors mine.`, 'mining_item');   // #158 (25/12)
-      if (HOLIDAY_IDS.has(item)) throw new ExploreError(400, `Zone ${id} : ${item} est exclusif aux expéditions de Niviko.`, 'exclusive_item');   // #168
+      if (worlds.RESOURCE_IDS.has(item)) throw new ExploreError(400, `Zone ${id} : ${item} est exclusif au monde d'un Digling événementiel.`, 'exclusive_item');   // #168
       items.add(item);
       const min = Number(r.min), max = Number(r.max);
       // Quantités MODESTES (ticket) : 0 à 50 par exploration, jamais de pièces / gemmes / œufs (seuls des matériaux sont acceptés)
@@ -365,7 +340,7 @@ function _checkHarvest(input, before, zoneIds) {
  */
 function updateSettings(input = {}, { actor = 'admin' } = {}) {
   const before = settings();
-  const next = { test: { ...before.test }, normal: { ...before.normal }, givre: { ...before.givre }, forage: before.forage, harvest: before.harvest, zones: before.zones };
+  const next = { test: { ...before.test }, normal: { ...before.normal }, ...Object.fromEntries(worlds.WORLDS.map(w => [w.id, { ...before[w.id] }])), forage: before.forage, harvest: before.harvest, zones: before.zones };
   const num = (obj, k, src, min, max) => {
     if (src?.[k] === undefined) return;
     const v = Number(src[k]);
@@ -373,7 +348,7 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     obj[k] = v;
   };
   const grp = (v, label) => { if (v !== undefined && (!v || typeof v !== 'object' || Array.isArray(v))) throw new ExploreError(400, `${label} : réglages invalides.`, 'bad_setting'); return v; };
-  const t = grp(input.test, 'Recette'), n = grp(input.normal, 'Barème normal'), gv = grp(input.givre, 'Expéditions de Niviko');
+  const t = grp(input.test, 'Recette'), n = grp(input.normal, 'Barème normal');
   if (t) {
     num(next.test, 'durationMinutes', t, 1, 24 * 60);
     num(next.test, 'staminaCost', t, 0, 1000);
@@ -386,12 +361,13 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     num(next.normal, 'staminaRegenPerHour', n, 1, 10_000);
     if (n.enabled !== undefined) next.normal.enabled = n.enabled === true;
   }
-  if (gv) {   // #168 — barème réversible du talent de Niviko (zones et ressources fixes, non réglables)
-    num(next.givre, 'durationMinutes', gv, 1, 24 * 60);
-    num(next.givre, 'staminaCost', gv, 0, 1000);
-    num(next.givre, 'staminaRegenPerHour', gv, 1, 10_000);
-    num(next.givre, 'dailyMax', gv, 0, 20);
-    if (gv.enabled !== undefined) next.givre.enabled = gv.enabled === true;
+  for (const w of worlds.WORLDS) {   // #168/#229 — barème réversible d'un monde exclusif (espèce, zones et ressources fixes, non réglables)
+    const g = grp(input[w.id], w.names.fr);
+    if (!g) continue;
+    num(next[w.id], 'durationMinutes', g, 1, 24 * 60);
+    num(next[w.id], 'staminaCost', g, 0, 1000);
+    num(next[w.id], 'dailyMax', g, 0, 20);
+    if (g.enabled !== undefined) next[w.id].enabled = g.enabled === true;
   }
   const fo = grp(input.forage, 'Butins naturels');
   if (fo) next.forage = forage.check(fo, before.forage, (message, code) => { throw new ExploreError(400, message, code); });
@@ -408,15 +384,15 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     if (note.length < 3) throw new ExploreError(400, 'Expéditions publiques : note obligatoire (référence de l\'autorisation du propriétaire).', 'note_required');
   }
   const changes = {};
-  for (const g of ['test', 'normal', 'givre', 'forage', 'harvest']) for (const k of Object.keys(next[g])) {
+  for (const g of ['test', 'normal', ...worlds.WORLDS.map(w => w.id), 'forage', 'harvest']) for (const k of Object.keys(next[g])) {
     if (k === 'zones') continue;
     if (JSON.stringify(next[g][k]) !== JSON.stringify(before[g][k])) changes[`${g}.${k}`] = { from: before[g][k], to: next[g][k] };
   }
   if (JSON.stringify(next.zones) !== JSON.stringify(before.zones)) changes.zones = { from: before.zones.map(z => z.id), to: next.zones.map(z => ({ id: z.id, status: z.status, rewards: z.rewards })) };
   if (Object.keys(changes).length) {
     db.runTransaction(() => {
-      const { zones: _gz, ...givre } = next.givre;
-      conn().prepare("UPDATE creature_explore_settings SET data = ?, updated_at = datetime('now'), updated_by = ? WHERE id = 1").run(JSON.stringify({ ...next, givre }), actor);
+      const stored = Object.fromEntries(worlds.WORLDS.map(w => { const { zones: _z, ...g } = next[w.id]; return [w.id, g]; }));
+      conn().prepare("UPDATE creature_explore_settings SET data = ?, updated_at = datetime('now'), updated_by = ? WHERE id = 1").run(JSON.stringify({ ...next, ...stored }), actor);
       _audit('explore_settings', { ...changes, ...(note ? { note } : {}) }, actor);
     });
   }
@@ -447,28 +423,26 @@ function staminaAt({ stamina, staminaMax, staminaMs }, regenPerHour, nowMs) {
 function _creatureRow(uuid) {
   return conn().prepare('SELECT uuid, scope, owner_id, egg_uuid, test, retired_at, stamina, stamina_max, stamina_ms, species_id FROM creatures WHERE uuid = ?').get(uuid);
 }
-/**
- * Mode d'exploration d'une créature : 'test' (créature de recette, recette ouverte), sinon null avec la raison.
- * L'exploration publique n'est pas branchée (décision du propriétaire après la recette).
- */
+/** Mode des sorties ORDINAIRES d'une créature : 'test' (recette) ou 'normal', sinon null avec la raison. La même règle pour toutes les espèces (#229). */
 function _mode(row, s = settings()) {
   if (!row || row.scope !== 'real' || row.retired_at) return { mode: null, reason: 'not_found' };
   if (row.test) return s.test.enabled ? { mode: 'test', params: s.test } : { mode: null, reason: 'explore_closed' };
-  // #168 — talent exclusif : seul Niviko éclos (créature réelle, publique) part en expédition hivernale
-  if (row.species_id === s.givre.speciesId) return s.givre.enabled ? { mode: 'givre', params: s.givre } : { mode: null, reason: 'givre_off' };
-  // #158 — expéditions publiques (2 h) : toute autre créature réelle éclose, butin réel crédité dans l'inventaire
   return s.normal.enabled ? { mode: 'normal', params: s.normal } : { mode: null, reason: 'explore_soon' };
 }
 
-/** Zones d'un mode : le périmètre « givre » n'a accès qu'à ses deux destinations (jamais aux zones normales, et inversement). */
-/** #170 — barème de butins naturels d'un mode (recette ou public) ; null = aucun (fermé, ou Niviko). */
+/** #229 — monde exclusif de cette créature (réelle, bonne espèce), ouvert ou non : { id, names, icon, zones, …, params }, sinon null. */
+function _worldOf(row, s) {
+  const w = row && row.scope === 'real' && !row.retired_at && !row.test ? worlds.ofSpecies(row.species_id) : null;
+  return w && { ...w, params: s[w.id] };
+}
+/** #170 — barème de butins naturels d'un mode (recette ou public) ; null = aucun (fermé, ou monde exclusif). */
 const _forageOf = (mode, s) => (mode === 'test' && s.forage.enabled ? s.forage : mode === 'normal' && s.forage.public.enabled ? forage.publicCfg(s.forage) : null);
-const _zonesOf = (mode, s = settings(), userId = null) => (mode === 'givre' ? s.givre.zones
-  : _forageOf(mode, s) ? [...s.zones, ...forage.TEST_ZONES.filter(z => !s.zones.some(x => x.id === z.id)), ...(mode === 'normal' ? _discovered(userId) : [])] : s.zones);
+const _zonesOf = (mode, s = settings(), userId = null) => (_forageOf(mode, s)
+  ? [...s.zones, ...forage.TEST_ZONES.filter(z => !s.zones.some(x => x.id === z.id)), ...(mode === 'normal' ? _discovered(userId) : [])] : s.zones);
 /** #188 — lieux découverts en aventure et ouverts, pour ce compte seulement. */
 function _discovered(userId) { try { return userId == null ? [] : require('./adventures').openPlaces(userId); } catch (_) { return []; } }
 /** Tout lieu connu, même fermé ou masqué depuis : nommer une sortie passée (#222). */
-const zoneById = (id, s = settings()) => [...s.zones, ...forage.TEST_ZONES, ...PLACES, ...s.givre.zones, ...DEFAULT_ZONES].find(z => z.id === id) ?? null;
+const zoneById = (id, s = settings()) => [...s.zones, ...forage.TEST_ZONES, ...PLACES, ...worlds.WORLDS.flatMap(w => w.zones), ...DEFAULT_ZONES].find(z => z.id === id) ?? null;
 /** #188 — lieux connus de tous dès le départ (sans découverte). */
 const startZones = (s = settings()) => _zonesOf('normal', s).filter(z => z.status === 'active');
 /** #213 — lieux d'expédition ordinaire ouverts à ce joueur où une ressource naturelle se trouve, avec les régimes principaux qui la rapportent. */
@@ -486,12 +460,13 @@ function _dietKey(row, s) {
 }
 /**
  * #205 — ce qu'un lieu rapporte dans un mode : { rewards, build }. Réel ordinaire : bois garanti partout (il remplace celui de la zone, réglage
- * gardé pour la recette isolée) + un matériau de construction ; Niviko : sa ressource + du bois. Recette, ou avant la décision : la zone telle quelle.
+ * gardé pour la recette isolée) + un matériau de construction ; monde exclusif : sa ressource + du bois. Recette, ou avant la décision : la zone telle quelle.
  */
 function _harvestOf(mode, zone, s) {
   const h = s.harvest;
   if (!h.activeAt || mode === 'test') return { rewards: zone.rewards, build: null };
-  if (mode === 'givre') return { rewards: [...zone.rewards, { item: WOOD.id, ...h.givreWood }], build: null };
+  const w = worlds.byId(mode);
+  if (w) return { rewards: [...zone.rewards, ...(h[w.woodKey] ? [{ item: WOOD.id, ...h[w.woodKey] }] : [])], build: null };
   const items = h.build.enabled && h.build.chancePct > 0 ? (h.build.tables[zone.id] ?? []).filter(e => BUILD_ITEMS.has(e.item) && _knownItem(e.item)) : [];
   return { rewards: [{ item: WOOD.id, ...h.wood }, ...zone.rewards.filter(r => r.item !== WOOD.id)], build: items.length ? { chancePct: h.build.chancePct, items } : null };
 }
@@ -526,7 +501,7 @@ function applyYield(loot, sources, rand = _rand) {
 }
 function _zone(id, s = settings(), mode = 'test', userId = null) { return _zonesOf(mode, s, userId).find(z => z.id === id && z.status === 'active') ?? null; }
 
-// Jour de Bruxelles (quota des expéditions hivernales) : minuit local en ms UTC, et minuit suivant
+// Jour de Bruxelles (quota des mondes exclusifs) : minuit local en ms UTC, et minuit suivant
 const TZ = 'Europe/Brussels';
 function _tzOffset(ms) {
   const p = {};
@@ -539,11 +514,11 @@ function brusselsDay(nowMs = Date.now()) {
   const midnightUtc = d => { const t = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + d); return t - _tzOffset(t - _tzOffset(t)); };
   return { startMs: midnightUtc(0), resetMs: midnightUtc(1) };
 }
-/** Sorties « givre » de ce compte depuis minuit (Bruxelles), toutes destinations et créatures, annulations exclues. */
-function givreUsedToday(userId, nowMs = Date.now()) {
+/** Sorties de ce compte dans un monde exclusif depuis minuit (Bruxelles), toutes destinations et créatures, annulations exclues. */
+function worldUsedToday(userId, worldId, nowMs = Date.now()) {
   const { startMs, resetMs } = brusselsDay(nowMs);
   const used = conn().prepare(`SELECT COUNT(*) n FROM creature_explorations WHERE user_id = ? AND test = 0 AND status != 'cancelled'
-    AND started_ms >= ? AND started_ms < ? AND params LIKE '%"mode":"givre"%'`).get(userId, startMs, resetMs).n;
+    AND started_ms >= ? AND started_ms < ? AND json_extract(params, '$.mode') = ?`).get(userId, startMs, resetMs, worldId).n;
   return { used, startMs, resetMs };
 }
 
@@ -569,7 +544,7 @@ function rollLoot(zone, rand = _rand) {
 /** #214 — temps restant d'une séance au camp d'entraînement (0 = libre). */
 function _campMs(uuid, nowMs) { try { return require('./training').busyMs(uuid, nowMs); } catch (_) { return 0; } }
 function _inCave(uuid) { try { return require('./wildCave').isFighting(uuid); } catch (_) { return false; } }
-const _regenOf = (row, s = settings()) => (row.test ? s.test : row.species_id === s.givre.speciesId ? s.givre : s.normal).staminaRegenPerHour;
+const _regenOf = (row, s = settings()) => (row.test ? s.test : s.normal).staminaRegenPerHour;
 /** Repos d'une créature pour un effort de `cost` : { stamina, staminaMax, state: ready | tired | away, readyInMs }. */
 function restOf(uuid, cost, nowMs = Date.now()) {
   const row = _creatureRow(uuid), regen = _regenOf(row);
@@ -652,30 +627,38 @@ function trialTrip(speciesId, bonus, rand = _rand, zoneId = null, seedPts = 0) {
   if (!zone) throw new ExploreError(409, 'Les explorations sont en pause.', 'explore_closed');
   return { zone: _zonePublic(zone), durationSec: s.normal.durationMinutes * 60, loot: _rollTrip('normal', zone, s, () => _dietKey({ species_id: speciesId }, s), bonus, rand, seedPts).loot };
 }
+/** #229 — la même sortie dans un monde exclusif, pour l'essai rapide ; null = lieu inconnu. Lecture seule. */
+function trialWorldTrip(worldId, zoneId, rand = _rand) {
+  const s = settings(), w = worlds.byId(worldId), zone = w?.zones.find(z => z.id === zoneId);
+  return zone ? { zone: _zonePublic(zone), durationSec: s[w.id].durationMinutes * 60, loot: _rollTrip(w.id, zone, s, () => null, [], rand).loot } : null;
+}
 function depart(userId, body = {}, { rand = _rand } = {}) {
   return _op(userId, 'explore', body, ({ row, nowMs }) => {
     const s = settings();
-    const m = _mode(row, s);
-    if (!m.mode) throw new ExploreError(409, m.reason === 'explore_closed' ? 'L\'exploration de recette n\'est pas encore ouverte.' : m.reason === 'givre_off' ? 'Les expéditions hivernales sont en pause.' : 'Les explorations arrivent bientôt.', m.reason);
-    const zone = _zone(String(body.zoneId ?? ''), s, m.mode, userId);
+    // #229 : le LIEU choisi décide — un lieu de son monde exclusif (quota du jour), sinon une sortie ordinaire comme tout Digling
+    const w = _worldOf(row, s), special = w?.zones.find(z => z.id === String(body.zoneId ?? '')) ?? null;
+    if (special && !w.params.enabled) throw new ExploreError(409, 'Ces expéditions spéciales sont en pause.', 'givre_off');
+    const m = special ? { mode: w.id, params: w.params } : _mode(row, s);
+    if (!m.mode) throw new ExploreError(409, m.reason === 'explore_closed' ? 'L\'exploration de recette n\'est pas encore ouverte.' : 'Les explorations arrivent bientôt.', m.reason);
+    const zone = special ?? _zone(String(body.zoneId ?? ''), s, m.mode, userId);
     if (!zone) throw new ExploreError(404, 'Zone inconnue.', 'bad_zone');
     assertFree(row.uuid, nowMs);
-    const p = m.params;
-    if (m.mode === 'givre') {   // #168 : une seule expédition en cours par compte, et quota journalier (Bruxelles), dans la transaction
-      if (conn().prepare("SELECT 1 FROM creature_explorations WHERE user_id = ? AND status = 'away' AND test = 0 AND params LIKE '%\"mode\":\"givre\"%'").get(userId)) throw new ExploreError(409, 'Une expédition hivernale est déjà en cours.', 'already_away');
-      const d = givreUsedToday(userId, nowMs);
-      if (d.used >= p.dailyMax) throw new ExploreError(409, 'Plus d\'expédition hivernale aujourd\'hui : reviens demain.', 'daily_limit', { used: d.used, max: p.dailyMax, resetInMs: d.resetMs - nowMs });
+    const p = m.params, regen = _regenOf(row, s);
+    if (special) {   // #168 : une seule expédition spéciale en cours par compte, et quota journalier (Bruxelles), dans la transaction
+      if (conn().prepare("SELECT 1 FROM creature_explorations WHERE user_id = ? AND status = 'away' AND test = 0 AND json_extract(params, '$.mode') = ?").get(userId, w.id)) throw new ExploreError(409, 'Une expédition spéciale est déjà en cours.', 'already_away');
+      const d = worldUsedToday(userId, w.id, nowMs);
+      if (d.used >= p.dailyMax) throw new ExploreError(409, 'Plus d\'expédition spéciale aujourd\'hui : reviens demain.', 'daily_limit', { used: d.used, max: p.dailyMax, resetInMs: d.resetMs - nowMs });
     }
     const durationMs = Math.round(p.durationMinutes * MIN);
     const endsMs = nowMs + durationMs;
-    const before = spendForTrip(row, p.staminaCost, nowMs, endsMs, p.staminaRegenPerHour);
+    const before = spendForTrip(row, p.staminaCost, nowMs, endsMs, regen);
     const bonus = yieldSources(row, m.mode, s);
     const { loot, rewards, build, natural } = _rollTrip(m.mode, zone, s, () => _dietKey(row, s), bonus, rand, _seedBonus(row, m.mode, s));
-    const xp = m.mode === 'normal' && s.harvest.activeAt ? require('./training').expeditionXp(row.uuid) : 0;   // #214 : figée, comptée à la récupération
+    const xp = m.mode !== 'test' && s.harvest.activeAt ? require('./training').expeditionXp(row.uuid, special ? w.xpKey : 'expedition') : 0;   // #214/#229 : figée, comptée à la récupération
     const uuid = crypto.randomUUID();
-    const params = { mode: m.mode, durationMinutes: p.durationMinutes, staminaCost: p.staminaCost, staminaRegenPerHour: p.staminaRegenPerHour, rewards,
+    const params = { mode: m.mode, durationMinutes: p.durationMinutes, staminaCost: p.staminaCost, staminaRegenPerHour: regen, rewards,
       ...(s.harvest.activeAt && m.mode !== 'test' ? { rev: HARVEST_REV, ...(build ? { build } : {}), yield: bonus, ...(xp ? { xp } : {}) } : {}),
-      ...(m.mode === 'givre' ? { dailyMax: p.dailyMax } : {}), ...(natural ? { forage: natural } : {}) };
+      ...(special ? { dailyMax: p.dailyMax } : {}), ...(natural ? { forage: natural } : {}) };
     const id = Number(conn().prepare(`INSERT INTO creature_explorations (uuid, user_id, creature_uuid, test, zone_id, started_ms, ends_ms, stamina_cost, loot, params)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(uuid, userId, row.uuid, row.test ? 1 : 0, zone.id, nowMs, endsMs, p.staminaCost, JSON.stringify(loot), JSON.stringify(params)).lastInsertRowid);
     return { payload: { exploration: uuid, zone: zone.id, mode: m.mode, durationMinutes: p.durationMinutes, staminaCost: p.staminaCost, staminaBefore: before },
@@ -733,10 +716,10 @@ function _gearOf(params) {
 }
 /** Expéditions ordinaires de récolte ouvertes à tous (#205) : condition pour vendre un effet de récolte. */
 const harvestOpen = (s = settings()) => s.normal.enabled && !!s.harvest.activeAt;
-/** Créature réelle des expéditions ordinaires : ni recette, ni Niviko (durée et butins d'événement à part). Indépendant des drapeaux. */
-function isOrdinary(c, s = settings()) {
+/** Vrai Digling, qui progresse et part comme les autres : toutes les espèces, événementielles comprises (#229), sauf la recette. Indépendant des drapeaux. */
+function isOrdinary(c) {
   const row = typeof c === 'string' ? _creatureRow(c) : c;
-  return !!row && row.scope === 'real' && !row.retired_at && !row.test && row.species_id !== s.givre.speciesId;
+  return !!row && row.scope === 'real' && !row.retired_at && !row.test;
 }
 /** Sortie en cours et pas encore rentrée. */
 const isAway = (uuid, nowMs = Date.now()) => !!conn().prepare("SELECT 1 FROM creature_explorations WHERE creature_uuid = ? AND status = 'away' AND ends_ms > ?").get(uuid, nowMs);
@@ -779,10 +762,12 @@ function splitLegacy(totals) {
  */
 function creatureState(creature, userId, { nowMs = Date.now(), s = settings() } = {}) {
   const row = _creatureRow(creature.uuid);
-  const m = _mode(row, s);
-  if (!m.mode) return null;
-  const p = m.params;
-  const st = staminaAt({ stamina: row.stamina, staminaMax: row.stamina_max, staminaMs: row.stamina_ms }, p.staminaRegenPerHour, nowMs);
+  const m = _mode(row, s), w = _worldOf(row, s), open = !!w?.params.enabled;
+  if (!m.mode && !open) return null;
+  const p = m.params ?? w.params, regen = _regenOf(row, s);   // expéditions ordinaires en pause : mode « world », son monde exclusif seul
+  const st = staminaAt({ stamina: row.stamina, staminaMax: row.stamina_max, staminaMs: row.stamina_ms }, regen, nowMs);
+  // Délai avant de pouvoir repartir (ancrage éventuellement dans le futur : retour d'une exploration en cours)
+  const readyIn = cost => (st.value >= cost ? 0 : Math.max(0, Math.ceil((cost - st.value) * HOUR / regen) - (nowMs - st.anchorMs)));
   const cur = conn().prepare("SELECT * FROM creature_explorations WHERE creature_uuid = ? AND status = 'away'").get(row.uuid);
   // Dernier butin récupéré : affiché aussi pendant une nouvelle sortie (distinction « dernier butin » / « cumul », #158)
   const last = conn().prepare("SELECT * FROM creature_explorations WHERE creature_uuid = ? AND status = 'claimed' AND kind = 'expedition' ORDER BY id DESC LIMIT 1").get(row.uuid);
@@ -791,16 +776,23 @@ function creatureState(creature, userId, { nowMs = Date.now(), s = settings() } 
   const lastView = _expView(last, nowMs);
   if (lastView && lastView.loot) { const b = _buildIds(_json(last.params, {})); lastView.legacy = Object.keys(splitLegacy(lastView.loot).legacy).filter(i => !b.has(i)); }
   return {
-    mode: m.mode, stamina: st.value, staminaMax: row.stamina_max, staminaFullInMs: st.fullInMs,
-    // Délai avant de pouvoir repartir (ancrage éventuellement dans le futur : retour d'une exploration en cours)
-    staminaReadyInMs: st.value >= p.staminaCost ? 0 : Math.max(0, Math.ceil((p.staminaCost - st.value) * HOUR / p.staminaRegenPerHour) - (nowMs - st.anchorMs)),
-    rules: { durationMinutes: p.durationMinutes, staminaCost: p.staminaCost, staminaRegenPerHour: p.staminaRegenPerHour },
-    zones: _zonesOf(m.mode, s, userId).filter(z => z.status === 'active').map(z => ({ ..._zonePublic(z), ..._harvestView(m.mode, z, s), ...(fc ? { forage: { ...forage.preview(fc, z.id, dk), ...(pts > 0 && fc.seedChancePct > 0 ? { seedBonus: pts } : {}) } } : {}) })),
+    mode: m.mode ?? 'world', stamina: st.value, staminaMax: row.stamina_max, staminaFullInMs: st.fullInMs,
+    staminaReadyInMs: readyIn(p.staminaCost),
+    rules: { durationMinutes: p.durationMinutes, staminaCost: p.staminaCost, staminaRegenPerHour: regen },
+    zones: !m.mode ? [] : _zonesOf(m.mode, s, userId).filter(z => z.status === 'active').map(z => ({ ..._zonePublic(z), ..._harvestView(m.mode, z, s), ...(fc ? { forage: { ...forage.preview(fc, z.id, dk), ...(pts > 0 && fc.seedChancePct > 0 ? { seedBonus: pts } : {}) } } : {}) })),
     ...(fc ? { forage: { diet: forage.dietView(forage.diet(dk) && { diet: forage.diet(dk).id, dietDetail: forage.diet(dk).detail }), simulated: !!row.test && !!s.forage.simulateDiet } } : {}),
-    ...(m.mode === 'givre' ? (() => { const d = givreUsedToday(userId, nowMs); return { daily: { used: d.used, max: p.dailyMax, resetInMs: Math.max(0, d.resetMs - nowMs) } }; })() : {}),
+    ...(open ? { world: _worldView(w, row, userId, nowMs, s, readyIn) } : {}),
     current: _expView(cur, nowMs), last: lastView,
     testLoot: tl ? tl.current : null, testLootLegacy: tl && Object.keys(tl.legacy).length ? tl.legacy : null,
   };
+}
+
+/** #229 — monde exclusif d'un Digling événementiel : destinations, règles, quota du jour du compte et XP du retour. */
+function _worldView(w, row, userId, nowMs, s, readyIn) {
+  const p = w.params, d = worldUsedToday(userId, w.id, nowMs);
+  return { id: w.id, icon: w.icon, names: w.names, rules: { durationMinutes: p.durationMinutes, staminaCost: p.staminaCost }, staminaReadyInMs: readyIn(p.staminaCost),
+    zones: w.zones.map(z => ({ ..._zonePublic(z), ..._harvestView(w.id, z, s) })), xp: s.harvest.activeAt ? require('./training').expeditionXp(row.uuid, w.xpKey) : 0,
+    daily: { used: d.used, max: p.dailyMax, resetInMs: Math.max(0, d.resetMs - nowMs) } };
 }
 
 /** Noms et icônes des objets que les zones peuvent rapporter (affichage du joueur). */
@@ -808,7 +800,7 @@ function itemInfo({ natural = false } = {}) {
   const res = monuments.resources();
   const out = {};
   const s = settings();
-  for (const z of [...s.zones, ...s.givre.zones, ...(s.harvest.activeAt ? [{ rewards: [{ item: WOOD.id }] }] : [])]) for (const r of z.rewards) {
+  for (const z of [...s.zones, ...worlds.WORLDS.flatMap(w => w.zones), ...(s.harvest.activeAt ? [{ rewards: [{ item: WOOD.id }] }] : [])]) for (const r of z.rewards) {
     const x = res.get(r.item);
     out[r.item] = { names: x?.names ?? { fr: r.item }, icon: x?.icon ?? null, image: x?.image ?? null };
   }
@@ -1047,6 +1039,6 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
 module.exports = {
   openPublicForage, ExploreError, DEFAULT_SETTINGS, DEFAULT_ZONES, WOOD, init, settings, updateSettings, staminaAt, rollLoot,
   creatureOp: _op, harvestOpen, sourcesOf, isOrdinary, isAway, inCave: _inCave, trialTrip, trialFinds, depart, claim, creatureState, itemInfo, lootTotals, splitLegacy, LISIERE_PUBLIC_REWARDS, resetTest, retireForCreature, adminView, OWNER_DECISIONS, applyOwnerDecisions,
-  BUILD_ITEMS, DEFAULT_HARVEST, applyYield, HOLIDAY_RESOURCES, GIVRE_ZONES, brusselsDay, givreUsedToday, restOf, spendForCave,
+  BUILD_ITEMS, DEFAULT_HARVEST, applyYield, WORLDS: worlds.WORLDS, trialWorldTrip, brusselsDay, worldUsedToday, restOf, spendForCave,
   startZones, zoneById, assertFree, spendForTrip, modeOf: _mode, creatureRow: _creatureRow,
 };

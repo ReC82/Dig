@@ -160,7 +160,7 @@ test('niveau : +0,25 point par niveau, +2,25 au plus, figé au départ, un seul 
 
 test('Niviko, sorties hivernales : ni graine ni bonus, ressources inchangées', () => {
   const u = player(), n = digling(u, 'givrelutin', 1), v = explore.creatureState({ uuid: n }, u);
-  assert.strictEqual(v.mode, 'givre'); assert.ok(v.zones.every(z => !z.forage));
+  assert.strictEqual(v.world.id, 'givre'); assert.ok(v.world.zones.every(z => !z.forage)); assert.ok(v.zones.some(z => z.forage?.seeds.length), 'graines dans ses expéditions ordinaires (#229)');
   explore.depart(u, { creatureUuid: n, zoneId: 'grotte_givre', requestId: rid() }, { rand: () => 0 });
   assert.deepStrictEqual(Object.keys(JSON.parse(c().prepare('SELECT loot FROM creature_explorations WHERE creature_uuid = ?').get(n).loot)).sort(), ['bois', 'glace_antique']);
 });

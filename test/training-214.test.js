@@ -1,6 +1,6 @@
 /**
  * #214 — Niveaux, XP et camp d'entraînement : courbe, crédit unique par expédition (figé au départ), bonus de bois par palier cumulé avec la
- * sacoche, séances (débit unique, exclusivité, fin serveur, récupération et arrêt uniques, deux appareils), grottes réelles seulement, jamais Niviko,
+ * sacoche, séances (débit unique, exclusivité, fin serveur, récupération et arrêt uniques, deux appareils), grottes réelles seulement, jamais la recette,
  * recette, essai ou abandon ; niveaux conservés à l'arrêt d'urgence, réglages, décision unique, textes et visuels.
  */
 'use strict';
@@ -179,9 +179,9 @@ test('abandon : Digling libre aussitôt, ni XP ni remboursement ; une séance fi
   start(u, a); explore.retireForCreature(a); assert.strictEqual(village.playerView(u).training.job, null); assert.deepStrictEqual(xp(a), [1, 15]);
 });
 
-test('jamais Niviko, la recette ni une grotte d\'essai ; une vraie grotte gagnée compte une fois', () => {
+test('jamais la recette ni une grotte d\'essai ; une vraie grotte gagnée compte une fois', () => {
   const u = player();
-  for (const cu of [digling(u, 'givrelutin'), digling(u, 'opalisse', true)]) {
+  for (const cu of [digling(u, 'opalisse', true)]) {
     assert.strictEqual(training.creatureView(cu), null); refused(u, () => start(u, cu), 'train_unfit');
     depart(u, cu, explore.creatureState({ uuid: cu }, u).zones[0].id); assert.strictEqual(params(cu).xp, undefined);
     travel(31 * MIN); assert.strictEqual(claim(u, cu).result.gain, undefined); assert.deepStrictEqual(xp(cu), [1, 0]);

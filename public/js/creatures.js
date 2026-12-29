@@ -70,7 +70,7 @@ const DigCreatures = (() => {
       xh_btn: 'Historique', xh_title: 'Historique d\'XP', xh_none: 'Aucun gain d\'XP pour l\'instant.', xh_never: 'Ce {DIGLING} ne gagne pas d\'XP.', xh_max: 'Niveau maximum : il ne gagne plus d\'XP.', xh_since: 'Historique disponible à partir du {d}.', xh_partial: 'Les gains plus anciens ne sont pas détaillés.', xh_all: 'Toutes les sources', xh_more: 'Voir plus', xh_err: 'Historique indisponible.', xh_cap: 'limité par le niveau maximum', xh_lvl: 'Niveau {l} atteint', xh_expedition: 'Expédition', xh_training: 'Entraînement', xh_cave: 'Victoire en grotte',
       t_xp: '{a} / {b} XP', t_max: 'Niveau maximum', t_next: 'Niveau {l} : {b} par expédition', t_lvl: 'Niveau {l}', t_line: 'Niveau {l} · {b}', t_ret: '+{n} XP au retour', t_gain: '+{n} XP', t_up: 'Niveau {l} atteint !', t_go: 'S\'entraîner', t_on: 'S\'entraîne au camp : encore {t}', t_done: 'Séance terminée : son XP l\'attend au camp.', t_collect: 'Aller au camp', s_train: 'À l\'entraînement : {t}', s_trained: 'XP à récupérer au camp', vm_train: '{n} à l\'entraînement', e_in_training: 'Ton {DIGLING} s\'entraîne au camp.',
       g_title: 'Sacoche', g_empty: 'Aucune sacoche', g_put: 'Mettre', g_off: 'Retirer', g_on: 'Sacoche équipée · {b}', g_make: 'Fabriquer', g_busy: 'Toutes tes sacoches sont portées', e_gear_away: 'Attends son retour d\'expédition.', e_gear_none: 'Aucune sacoche rangée : retire-la d\'abord à un autre {DIGLING}.', e_gear_same: 'Il porte déjà cette sacoche.', e_gear_unfit: 'Ce {DIGLING} ne peut pas porter de sacoche.',
-      x_title: '🧭 Exploration', x_test: 'Essai gratuit', x_pick: 'Choisis une zone', x_go: 'Partir · {t} · ⚡{c}', x_tired: 'Repos : encore {t}',
+      x_title: '🧭 Expéditions', x_test: 'Essai gratuit', x_pick: 'Choisis une zone', x_go: 'Partir · {t} · ⚡{c}', x_tired: 'Repos : encore {t}',
       xa_depart: '🥾 En route vers l\'inconnu…', xa_explore: '🔎 Explore les environs', xa_back: '🧭 Rentré : il a trouvé un lieu !', xa_claim: '🧭 Découvrir le lieu',   // #188 : aventure
       x_depart: '🥾 En chemin…', x_explore: '🔎 Explore {z}', x_return: '🏃 Sur le retour…', x_back: '🏡 Rentrée avec un butin !', x_left: 'Retour dans {t}',
       x_claim: '🎒 Récupérer le butin', x_got: 'Butin rapporté : {l} — ajouté à ton inventaire', x_got_test: 'Butin d\'essai : {l} (non crédité)', x_nothing: 'rien cette fois',
@@ -112,9 +112,9 @@ const DigCreatures = (() => {
       vm_none: 'Pas encore de {DIGLING}. Casse des blocs à la main : ton premier œuf apparaît au plus tard au {g}e bloc, puis fais-le éclore dans un incubateur.',
       vm_none_egg: 'Pas encore de {DIGLING} : fais éclore ton œuf dans un incubateur.', vm_none_short: 'Pas encore de {DIGLING} : trouve un œuf en minant à la main, puis fais-le éclore dans un incubateur.',
       s_idle: 'Au repos', s_ready: '✅ Prêt à partir', s_away: '🧭 En expédition · {t}', s_back: '🎒 Butin prêt', s_rest: '💤 Repos · {t}', s_done: '🌙 Sorties du jour faites',
-      x_title_givre: '❄️ Expédition hivernale', x_givre_tag: '🎄 Talent unique', x_daily: 'Sorties aujourd\'hui : {u} / {m}', x_daily_done: 'Reviens demain (dans {t}).',
-      x_rules_givre: 'Seul Niviko trouve ces ressources. Une expédition dure {d} et coûte ⚡{c} (+{r} par heure au repos, ton absence ne coûte rien). {m} sorties par jour (minuit, heure de Bruxelles), une à la fois. Chaque sortie rapporte 1 ressource de la destination choisie et du bois, rangés dans ton inventaire.',
-      e_daily_limit: 'Plus d\'expédition aujourd\'hui : reviens demain.', e_givre_off: 'Les expéditions hivernales sont en pause.',
+      x_paused: 'Les expéditions ordinaires sont en pause.', x_daily: 'Sorties aujourd\'hui : {u} / {m}', x_daily_done: 'Reviens demain (dans {t}).',
+      x_rules_givre: 'Lieux réservés à cette espèce, en plus de ses expéditions ordinaires. Une sortie dure {d} et coûte ⚡{c}. {m} sorties par jour pour ton compte, tous lieux confondus (minuit, heure de Bruxelles), une à la fois. Chacune rapporte la ressource du lieu et un peu de bois ; le niveau et la sacoche ne l\'augmentent pas.',
+      e_daily_limit: 'Plus de sortie spéciale aujourd\'hui : reviens demain. Les expéditions ordinaires restent possibles.', e_givre_off: 'Ces expéditions spéciales sont en pause.',
     },
     en: {
       hd_title: '🥚 Hidden eggs', hd_line: 'An ordinary block broken by hand may hide one, from {d} m.', hd_done: 'You found every hidden egg. Well done!', hd_from: 'from {d} m', hd_got: 'found',
@@ -174,7 +174,7 @@ const DigCreatures = (() => {
       xh_btn: 'History', xh_title: 'XP history', xh_none: 'No XP earned yet.', xh_never: 'This {DIGLING} doesn\'t earn XP.', xh_max: 'Maximum level: it no longer earns XP.', xh_since: 'History available from {d}.', xh_partial: 'Older gains are not listed.', xh_all: 'All sources', xh_more: 'Show more', xh_err: 'History unavailable.', xh_cap: 'limited by the maximum level', xh_lvl: 'Level {l} reached', xh_expedition: 'Expedition', xh_training: 'Training', xh_cave: 'Cave victory',
       t_xp: '{a} / {b} XP', t_max: 'Maximum level', t_next: 'Level {l}: {b} per expedition', t_lvl: 'Level {l}', t_line: 'Level {l} · {b}', t_ret: '+{n} XP on return', t_gain: '+{n} XP', t_up: 'Level {l} reached!', t_go: 'Train', t_on: 'Training at the camp: {t} left', t_done: 'Session finished: its XP is waiting at the camp.', t_collect: 'Go to the camp', s_train: 'Training: {t}', s_trained: 'XP to collect at the camp', vm_train: '{n} training', e_in_training: 'Your {DIGLING} is training at the camp.',
       g_title: 'Satchel', g_empty: 'No satchel', g_put: 'Put on', g_off: 'Take off', g_on: 'Satchel equipped · {b}', g_make: 'Craft', g_busy: 'All your satchels are being worn', e_gear_away: 'Wait until it is back from its expedition.', e_gear_none: 'No satchel in store: take it off another {DIGLING} first.', e_gear_same: 'It is already wearing this satchel.', e_gear_unfit: 'This {DIGLING} can\'t wear a satchel.',
-      x_title: '🧭 Exploration', x_test: 'Free trial', x_pick: 'Pick a zone', x_go: 'Go · {t} · ⚡{c}', x_tired: 'Resting: {t} left',
+      x_title: '🧭 Expeditions', x_test: 'Free trial', x_pick: 'Pick a zone', x_go: 'Go · {t} · ⚡{c}', x_tired: 'Resting: {t} left',
       xa_depart: '🥾 Heading into the unknown…', xa_explore: '🔎 Exploring the area', xa_back: '🧭 Back: it found a place!', xa_claim: '🧭 Reveal the place',   // #188 : aventure
       x_depart: '🥾 On the way…', x_explore: '🔎 Exploring {z}', x_return: '🏃 On the way back…', x_back: '🏡 Back with some loot!', x_left: 'Back in {t}',
       x_claim: '🎒 Collect the loot', x_got: 'Loot brought back: {l} — added to your inventory', x_got_test: 'Trial loot: {l} (not credited)', x_nothing: 'nothing this time',
@@ -213,9 +213,9 @@ const DigCreatures = (() => {
       vm_none: 'No {DIGLING} yet. Break blocks by hand: your first egg shows up by block {g} at the latest, then hatch it in an incubator.',
       vm_none_egg: 'No {DIGLING} yet: hatch your egg in an incubator.', vm_none_short: 'No {DIGLING} yet: find an egg by mining by hand, then hatch it in an incubator.',
       s_idle: 'Resting', s_ready: '✅ Ready to go', s_away: '🧭 On an expedition · {t}', s_back: '🎒 Loot ready', s_rest: '💤 Resting · {t}', s_done: '🌙 Done for today',
-      x_title_givre: '❄️ Winter expedition', x_givre_tag: '🎄 Unique talent', x_daily: 'Trips today: {u} / {m}', x_daily_done: 'Come back tomorrow (in {t}).',
-      x_rules_givre: 'Only Niviko can find these resources. An expedition lasts {d} and costs ⚡{c} (+{r} per hour at rest, being away costs nothing). {m} trips per day (midnight, Brussels time), one at a time. Each trip brings back 1 resource from the chosen destination plus some wood, stored in your inventory.',
-      e_daily_limit: 'No more expeditions today: come back tomorrow.', e_givre_off: 'Winter expeditions are paused.',
+      x_paused: 'Ordinary expeditions are paused.', x_daily: 'Trips today: {u} / {m}', x_daily_done: 'Come back tomorrow (in {t}).',
+      x_rules_givre: 'Places only this species can reach, on top of its ordinary expeditions. A trip lasts {d} and costs ⚡{c}. {m} trips per day for your account, all places combined (midnight, Brussels time), one at a time. Each brings back the place\'s resource and a little wood; level and satchel do not increase it.',
+      e_daily_limit: 'No more special trips today: come back tomorrow. Ordinary expeditions are still possible.', e_givre_off: 'These special expeditions are paused.',
     },
     nl: {
       hd_title: '🥚 Verborgen eieren', hd_line: 'Een gewoon blok dat je met de hand breekt, kan er een verbergen, vanaf {d} m.', hd_done: 'Je hebt alle verborgen eieren gevonden. Bravo!', hd_from: 'vanaf {d} m', hd_got: 'gevonden',
@@ -275,7 +275,7 @@ const DigCreatures = (() => {
       xh_btn: 'Logboek', xh_title: 'XP-logboek', xh_none: 'Nog geen XP verdiend.', xh_never: 'Deze {DIGLING} verdient geen XP.', xh_max: 'Hoogste niveau: hij verdient geen XP meer.', xh_since: 'Logboek beschikbaar vanaf {d}.', xh_partial: 'Oudere XP staat niet in de lijst.', xh_all: 'Alle bronnen', xh_more: 'Meer tonen', xh_err: 'Logboek niet beschikbaar.', xh_cap: 'beperkt door het hoogste niveau', xh_lvl: 'Niveau {l} bereikt', xh_expedition: 'Expeditie', xh_training: 'Training', xh_cave: 'Overwinning in grot',
       t_xp: '{a} / {b} XP', t_max: 'Hoogste niveau', t_next: 'Niveau {l}: {b} per expeditie', t_lvl: 'Niveau {l}', t_line: 'Niveau {l} · {b}', t_ret: '+{n} XP bij terugkeer', t_gain: '+{n} XP', t_up: 'Niveau {l} bereikt!', t_go: 'Trainen', t_on: 'Traint in het kamp: nog {t}', t_done: 'Sessie afgelopen: zijn XP wacht in het kamp.', t_collect: 'Naar het kamp', s_train: 'In training: {t}', s_trained: 'XP op te halen in het kamp', vm_train: '{n} in training', e_in_training: 'Je {DIGLING} traint in het kamp.',
       g_title: 'Tas', g_empty: 'Geen tas', g_put: 'Omdoen', g_off: 'Afdoen', g_on: 'Tas uitgerust · {b}', g_make: 'Maken', g_busy: 'Al je tassen worden gedragen', e_gear_away: 'Wacht tot hij terug is van expeditie.', e_gear_none: 'Geen tas over: doe ze eerst bij een andere {DIGLING} af.', e_gear_same: 'Hij draagt deze tas al.', e_gear_unfit: 'Deze {DIGLING} kan geen tas dragen.',
-      x_title: '🧭 Verkenning', x_test: 'Gratis proef', x_pick: 'Kies een zone', x_go: 'Vertrek · {t} · ⚡{c}', x_tired: 'Rust: nog {t}',
+      x_title: '🧭 Expedities', x_test: 'Gratis proef', x_pick: 'Kies een zone', x_go: 'Vertrek · {t} · ⚡{c}', x_tired: 'Rust: nog {t}',
       xa_depart: '🥾 Op weg naar het onbekende…', xa_explore: '🔎 Verkent de omgeving', xa_back: '🧭 Terug: hij heeft een plek gevonden!', xa_claim: '🧭 Plek onthullen',   // #188 : aventure
       x_depart: '🥾 Onderweg…', x_explore: '🔎 Verkent {z}', x_return: '🏃 Op de terugweg…', x_back: '🏡 Terug met buit!', x_left: 'Terug over {t}',
       x_claim: '🎒 Buit ophalen', x_got: 'Meegebrachte buit: {l} — in je inventaris', x_got_test: 'Proefbuit: {l} (niet bijgeschreven)', x_nothing: 'niets deze keer',
@@ -314,9 +314,9 @@ const DigCreatures = (() => {
       vm_none: 'Nog geen {DIGLING}. Breek blokken met de hand: je eerste ei verschijnt uiterlijk bij blok {g}, laat het daarna uitkomen in een broedmachine.',
       vm_none_egg: 'Nog geen {DIGLING}: laat je ei uitkomen in een broedmachine.', vm_none_short: 'Nog geen {DIGLING}: vind een ei door met de hand te graven en laat het uitkomen in een broedmachine.',
       s_idle: 'In rust', s_ready: '✅ Klaar om te vertrekken', s_away: '🧭 Op expeditie · {t}', s_back: '🎒 Buit klaar', s_rest: '💤 Rust · {t}', s_done: '🌙 Klaar voor vandaag',
-      x_title_givre: '❄️ Winterexpeditie', x_givre_tag: '🎄 Uniek talent', x_daily: 'Tochten vandaag: {u} / {m}', x_daily_done: 'Kom morgen terug (over {t}).',
-      x_rules_givre: 'Alleen Niviko vindt deze grondstoffen. Een expeditie duurt {d} en kost ⚡{c} (+{r} per uur rust, afwezig zijn kost niets). {m} tochten per dag (middernacht, Brusselse tijd), één tegelijk. Elke tocht brengt 1 grondstof van de gekozen bestemming en wat hout mee, in je inventaris.',
-      e_daily_limit: 'Vandaag geen expeditie meer: kom morgen terug.', e_givre_off: 'De winterexpedities zijn gepauzeerd.',
+      x_paused: 'Gewone expedities zijn gepauzeerd.', x_daily: 'Tochten vandaag: {u} / {m}', x_daily_done: 'Kom morgen terug (over {t}).',
+      x_rules_givre: 'Plekken die alleen deze soort bereikt, naast de gewone expedities. Een tocht duurt {d} en kost ⚡{c}. {m} tochten per dag voor je account, alle plekken samen (middernacht, Brusselse tijd), één tegelijk. Elke tocht brengt de grondstof van de plek en wat hout mee; niveau en tas verhogen dit niet.',
+      e_daily_limit: 'Vandaag geen speciale tocht meer: kom morgen terug. Gewone expedities kunnen nog.', e_givre_off: 'Deze speciale expedities zijn gepauzeerd.',
     },
     es: {
       hd_title: '🥚 Huevos ocultos', hd_line: 'Un bloque normal roto a mano puede esconder uno, desde {d} m.', hd_done: 'Has encontrado todos los huevos ocultos. ¡Bravo!', hd_from: 'desde {d} m', hd_got: 'encontrado',
@@ -376,7 +376,7 @@ const DigCreatures = (() => {
       xh_btn: 'Historial', xh_title: 'Historial de XP', xh_none: 'Todavía no ha ganado XP.', xh_never: 'Este {DIGLING} no gana XP.', xh_max: 'Nivel máximo: ya no gana XP.', xh_since: 'Historial disponible desde el {d}.', xh_partial: 'Las ganancias anteriores no se detallan.', xh_all: 'Todas las fuentes', xh_more: 'Ver más', xh_err: 'Historial no disponible.', xh_cap: 'limitado por el nivel máximo', xh_lvl: 'Nivel {l} alcanzado', xh_expedition: 'Expedición', xh_training: 'Entrenamiento', xh_cave: 'Victoria en cueva',
       t_xp: '{a} / {b} XP', t_max: 'Nivel máximo', t_next: 'Nivel {l}: {b} por expedición', t_lvl: 'Nivel {l}', t_line: 'Nivel {l} · {b}', t_ret: '+{n} XP al volver', t_gain: '+{n} XP', t_up: '¡Nivel {l} alcanzado!', t_go: 'Entrenar', t_on: 'Entrena en el campo: quedan {t}', t_done: 'Sesión terminada: su XP espera en el campo.', t_collect: 'Ir al campo', s_train: 'Entrenando: {t}', s_trained: 'XP por recoger en el campo', vm_train: '{n} entrenando', e_in_training: 'Tu {DIGLING} está entrenando en el campo.',
       g_title: 'Zurrón', g_empty: 'Sin zurrón', g_put: 'Poner', g_off: 'Quitar', g_on: 'Zurrón equipado · {b}', g_make: 'Fabricar', g_busy: 'Todos tus zurrones están en uso', e_gear_away: 'Espera a que vuelva de la expedición.', e_gear_none: 'No queda ningún zurrón: quítaselo antes a otro {DIGLING}.', e_gear_same: 'Ya lleva este zurrón.', e_gear_unfit: 'Este {DIGLING} no puede llevar zurrón.',
-      x_title: '🧭 Exploración', x_test: 'Prueba gratuita', x_pick: 'Elige una zona', x_go: 'Partir · {t} · ⚡{c}', x_tired: 'Descanso: quedan {t}',
+      x_title: '🧭 Expediciones', x_test: 'Prueba gratuita', x_pick: 'Elige una zona', x_go: 'Partir · {t} · ⚡{c}', x_tired: 'Descanso: quedan {t}',
       xa_depart: '🥾 Rumbo a lo desconocido…', xa_explore: '🔎 Explora los alrededores', xa_back: '🧭 De vuelta: ¡ha encontrado un lugar!', xa_claim: '🧭 Descubrir el lugar',   // #188 : aventure
       x_depart: '🥾 En camino…', x_explore: '🔎 Explora {z}', x_return: '🏃 De regreso…', x_back: '🏡 ¡De vuelta con botín!', x_left: 'Vuelve en {t}',
       x_claim: '🎒 Recoger el botín', x_got: 'Botín traído: {l} — añadido a tu inventario', x_got_test: 'Botín de prueba: {l} (no acreditado)', x_nothing: 'nada esta vez',
@@ -415,9 +415,9 @@ const DigCreatures = (() => {
       vm_none: 'Aún no tienes {DIGLING}. Rompe bloques a mano: tu primer huevo aparece como muy tarde en el bloque {g}; luego haz que eclosione en una incubadora.',
       vm_none_egg: 'Aún no tienes {DIGLING}: haz eclosionar tu huevo en una incubadora.', vm_none_short: 'Aún no tienes {DIGLING}: encuentra un huevo minando a mano y haz que eclosione en una incubadora.',
       s_idle: 'Descansando', s_ready: '✅ Listo para partir', s_away: '🧭 De expedición · {t}', s_back: '🎒 Botín listo', s_rest: '💤 Descanso · {t}', s_done: '🌙 Salidas de hoy hechas',
-      x_title_givre: '❄️ Expedición invernal', x_givre_tag: '🎄 Talento único', x_daily: 'Salidas hoy: {u} / {m}', x_daily_done: 'Vuelve mañana (en {t}).',
-      x_rules_givre: 'Solo Niviko encuentra estos recursos. Una expedición dura {d} y cuesta ⚡{c} (+{r} por hora en reposo, tu ausencia no cuesta nada). {m} salidas al día (medianoche, hora de Bruselas), una a la vez. Cada salida trae 1 recurso del destino elegido y algo de madera, guardados en tu inventario.',
-      e_daily_limit: 'No más expediciones hoy: vuelve mañana.', e_givre_off: 'Las expediciones invernales están en pausa.',
+      x_paused: 'Las expediciones normales están en pausa.', x_daily: 'Salidas hoy: {u} / {m}', x_daily_done: 'Vuelve mañana (en {t}).',
+      x_rules_givre: 'Lugares reservados a esta especie, además de sus expediciones normales. Una salida dura {d} y cuesta ⚡{c}. {m} salidas al día para tu cuenta, sumando todos los lugares (medianoche, hora de Bruselas), una a la vez. Cada una trae el recurso del lugar y algo de madera; el nivel y el zurrón no lo aumentan.',
+      e_daily_limit: 'No más salidas especiales hoy: vuelve mañana. Las expediciones normales siguen disponibles.', e_givre_off: 'Estas expediciones especiales están en pausa.',
     },
   };
   const _lang = () => { try { return I18n.getCurrent(); } catch (_) { return 'fr'; } };
@@ -715,6 +715,10 @@ const DigCreatures = (() => {
       const b = el('button', 'cr-pg-link cr-pg-hunt', DigActivityTrials.tr('try_hunt')); b.type = 'button'; b.addEventListener('click', () => DigActivityTrials.open('hunt'));
       card.appendChild(b);
     }
+    if (data.worldTrial && typeof DigActivityTrials !== 'undefined' && !(data.creatures || []).some(c => c.exploration && c.exploration.world)) {   // #229 : sinon, l'essai est sur sa fiche
+      const b = el('button', 'cr-pg-link cr-pg-hunt', DigActivityTrials.tr('try_world')); b.type = 'button'; b.addEventListener('click', () => DigActivityTrials.open('world'));
+      card.appendChild(b);
+    }
     card.appendChild(_fold(tr('pg_help_btn'), tr('pg_help'), 'cr-pg-help'));
     return card;
   }
@@ -878,6 +882,7 @@ const DigCreatures = (() => {
     card.appendChild(det);
     if (opts.explore !== false) { const g = _gearRow(c); if (g) card.appendChild(g); }   // #213
     if (c.exploration && opts.explore !== false) card.appendChild(_exploreBlock(c));
+    if (c.exploration && c.exploration.world && opts.explore !== false && !c.exploration.current && !(_trLeft(c.training) > 0)) card.appendChild(_worldBlock(c));   // #229
     if (opts.explore !== false && c.exploration && c.exploration.mode !== 'test' && !c.exploration.current && !data.adventures?.blocked && data.adventures && typeof DigAdventures !== 'undefined') card.appendChild(DigAdventures.shortcut(data.adventures, c.uuid, () => load().then(_redraw)));   // #188
     return card;
   }
@@ -1262,14 +1267,43 @@ const DigCreatures = (() => {
     _xStage(sc, { phase, progress });
     return phase;
   }
+  /** Un lieu et son départ : butins sûrs, trouvailles du régime, durée et énergie. `off` = départ impossible pour l'instant. */
+  function _zoneCard(c, z, rules, off, x) {
+    const t = el('div', `crx-zone${z.forage ? ' has-forage' : ''}`), th = el('div', 'crx-thumb'), info = el('div', 'crx-info');
+    if (z.thumb || z.image) th.style.backgroundImage = `url("${z.thumb || z.image}")`; else th.textContent = z.icon || '🧭';
+    th.setAttribute('aria-hidden', 'true');
+    info.append(el('strong', null, `${z.icon ? z.icon + ' ' : ''}${loc(z.names)}`), ..._sureLines(z));
+    t.append(th, info);
+    if (z.forage) t.appendChild(_forageBlock(z.forage, x));
+    const b = el('button', 'btn btn-primary crx-go', tr('x_go', { t: dur(rules.durationMinutes * 60_000), c: rules.staminaCost })); b.type = 'button';
+    b.setAttribute('aria-label', `${loc(z.names)} · ${b.textContent}`);
+    b.disabled = busy || off || (!z.rewards.length && !!z.forage && !z.forage.items.length && !z.forage.seeds.length);   // #170 : rien à y trouver
+    b.addEventListener('click', () => _xact('explore', c, { zoneId: z.id }));
+    t.appendChild(b);
+    return t;
+  }
+  const _worldName = w => `${w.icon || '✨'} ${loc(w.names)}`;
+  /** #229 — monde exclusif d'un Digling événementiel, sous ses expéditions ordinaires : compteur du jour du compte, lieux, XP du retour. */
+  function _worldBlock(c) {
+    const x = c.exploration, w = x.world, done = w.daily.used >= w.daily.max, tired = x.stamina < w.rules.staminaCost, box = el('section', 'crx is-givre'), head = el('div', 'crx-head');
+    const n = el('span', 'cri-tag crx-givre-tag', `${num(w.daily.used)} / ${num(w.daily.max)}`), say = tr('x_daily', { u: num(w.daily.used), m: num(w.daily.max) });
+    n.setAttribute('role', 'img'); n.setAttribute('aria-label', say); n.title = say;
+    head.append(el('strong', null, _worldName(w)), n); box.appendChild(head);
+    if (done) box.appendChild(el('p', 'cr-line crx-daily is-warn', tr('x_daily_done', { t: dur(w.daily.resetInMs) })));
+    else if (tired) box.appendChild(el('p', 'cr-line is-warn', tr('x_tired', { t: dur(w.staminaReadyInMs) })));
+    const lv = _levelLine(null, w.xp); if (lv && !done) box.appendChild(lv);
+    const list = el('div', 'crx-zones'); for (const z of w.zones) list.appendChild(_zoneCard(c, z, w.rules, done || tired, x)); box.appendChild(list);
+    if (data.worldTrial && typeof DigActivityTrials !== 'undefined') { const b = el('button', 'btn btn-outline crx-tocamp crx-trial', DigActivityTrials.tr('try_world')); b.type = 'button'; b.addEventListener('click', () => DigActivityTrials.open('world')); box.appendChild(b); }
+    const det = el('details', 'cri-rules'); det.append(el('summary', null, `ⓘ ${tr('x_rules')}`), el('p', 'cri-muted', tr('x_rules_givre', { d: dur(w.rules.durationMinutes * 60_000), c: w.rules.staminaCost, m: num(w.daily.max) }))); box.appendChild(det);
+    return box;
+  }
   function _exploreBlock(c) {
     const x = c.exploration;
-    const gv = x.mode === 'givre';   // #168 : expédition hivernale exclusive de Niviko
+    const w = x.world, gv = !!(w && x.current && w.zones.some(z => z.id === x.current.zoneId));   // #229 : sortie en cours dans son monde exclusif
     const box = el('section', `crx${x.mode === 'test' ? ' is-test' : ''}${gv ? ' is-givre' : ''}`);
     const head = el('div', 'crx-head');
-    head.appendChild(el('strong', null, tr(gv ? 'x_title_givre' : 'x_title')));
+    head.appendChild(el('strong', null, gv ? _worldName(w) : tr('x_title')));
     if (x.mode === 'test') head.appendChild(el('span', 'cri-tag', tr('x_test')));
-    if (gv) head.appendChild(el('span', 'cri-tag crx-givre-tag', tr('x_givre_tag')));
     box.appendChild(head);
     const _chips = f => !!f.loot && Object.keys(f.loot).length > 0 && (!f.test || !!x.forage);
     if (flash && flash.x === c.uuid) box.appendChild(el('p', `cri-msg${flash.ok ? '' : ' is-error'}`, _chips(flash) ? tr(flash.test ? 'x_got_bag' : 'x_got_real') : flash.text));
@@ -1277,7 +1311,7 @@ const DigCreatures = (() => {
     if (flash && flash.x === c.uuid && flash.gear) { const g = _gearLine(flash.gear); if (g) box.appendChild(g); }   // #213
     if (flash && flash.x === c.uuid && flash.levelBonus) { const g = _levelLine(flash.levelBonus); if (g) box.appendChild(g); }   // #214
     if (flash && flash.x === c.uuid && flash.gain) { box.appendChild(_gainLine(flash.gain, !flash.told)); flash.told = true; }
-    const zoneOf = id => x.zones.find(z => z.id === id) || null;
+    const zoneOf = id => [...x.zones, ...(w ? w.zones : [])].find(z => z.id === id) || null;
     if (x.current) {
       const adv = x.current.kind === 'adventure', zone = adv ? { image: x.current.image } : zoneOf(x.current.zoneId);   // #188 : destination inconnue
       const live = el('div', 'crx-live'); if (adv) live.dataset.adv = '1';
@@ -1305,11 +1339,10 @@ const DigCreatures = (() => {
       n.dataset.end = String(s.endsAt); p.appendChild(n); box.appendChild(p);
       const b = el('button', 'btn btn-outline crx-tocamp', tr('t_collect')); b.type = 'button'; b.addEventListener('click', () => _toCamp(c.training)); box.appendChild(b);
       if (!_campTimer) _campTimer = setInterval(_campTick, 1000);
-    } else {
+    } else if (x.mode === 'world') box.appendChild(el('p', 'cr-line muted', tr('x_paused')));   // #229 : seul son monde exclusif est ouvert
+    else {
       const tired = x.stamina < x.rules.staminaCost;
-      const done = !!(x.daily && x.daily.used >= x.daily.max);
-      if (x.daily) box.appendChild(el('p', `cr-line crx-daily${done ? ' is-warn' : ''}`, `${tr('x_daily', { u: num(x.daily.used), m: num(x.daily.max) })}${done ? ` · ${tr('x_daily_done', { t: dur(x.daily.resetInMs) })}` : ''}`));
-      if (tired && !done) box.appendChild(el('p', 'cr-line is-warn', tr('x_tired', { t: dur(x.staminaReadyInMs) })));
+      if (tired) box.appendChild(el('p', 'cr-line is-warn', tr('x_tired', { t: dur(x.staminaReadyInMs) })));
       const wg = x.mode === 'normal' && c.gear && data.gear && data.gear.open && _gearItem(c.gear.item), gl = wg && _gearLine([{ item: wg.id, bonus: wg.bonus }]);
       if (gl && !(flash && flash.x === c.uuid && flash.gear)) box.appendChild(gl);   // #213 : une fois pour tous les lieux, pas sous le rapport qui vient de le dire
       const tn = x.mode === 'normal' && c.training;   // #214 : ce que la prochaine sortie rapportera en plus, et la séance finie qui attend
@@ -1317,7 +1350,7 @@ const DigCreatures = (() => {
       if (tn && tn.session) {
         const p = el('p', 'cr-line crx-camp', tr('t_done')), b = el('button', 'btn btn-outline crx-tocamp', tr('t_collect')); b.type = 'button'; b.addEventListener('click', () => _toCamp(tn)); box.append(p, b);
       }
-      const list = el('div', 'crx-zones'), many = x.zones.length > 3, picked = many && (zoneOf(_xPick.get(c.uuid)) || x.zones[0]);
+      const list = el('div', 'crx-zones'), many = x.zones.length > 3 || !!w, picked = many && (zoneOf(_xPick.get(c.uuid)) || x.zones[0]);
       if (many) {   // #188 : lieux découverts en grille, un seul lieu détaillé à la fois
         const g = el('div', 'adv-grid crx-pick');
         for (const z of x.zones) {
@@ -1327,23 +1360,7 @@ const DigCreatures = (() => {
         }
         box.appendChild(g);
       }
-      for (const z of many ? [picked] : x.zones) {
-        const t = el('div', `crx-zone${z.forage ? ' has-forage' : ''}`);
-        const th = el('div', 'crx-thumb');
-        if (z.thumb || z.image) th.style.backgroundImage = `url("${z.thumb || z.image}")`; else th.textContent = z.icon || '🧭';
-        th.setAttribute('aria-hidden', 'true');
-        t.appendChild(th);
-        const info = el('div', 'crx-info');
-        info.appendChild(el('strong', null, `${z.icon ? z.icon + ' ' : ''}${loc(z.names)}`));
-        info.append(..._sureLines(z));
-        t.appendChild(info);
-        if (z.forage) t.appendChild(_forageBlock(z.forage, x));
-        const b = el('button', 'btn btn-primary crx-go', tr('x_go', { t: dur(x.rules.durationMinutes * 60_000), c: x.rules.staminaCost })); b.type = 'button';
-        b.disabled = busy || tired || done || (!z.rewards.length && !!z.forage && !z.forage.items.length && !z.forage.seeds.length);   // #170 : rien à y trouver
-        b.addEventListener('click', () => _xact('explore', c, { zoneId: z.id }));
-        t.appendChild(b);
-        list.appendChild(t);
-      }
+      for (const z of many ? [picked] : x.zones) list.appendChild(_zoneCard(c, z, x.rules, tired, x));
       box.appendChild(list);
     }
     // #158 (recette du 25/12) : « dernier butin » (même pendant une nouvelle sortie) distinct du « cumul » des recettes ;
@@ -1362,9 +1379,10 @@ const DigCreatures = (() => {
       } else box.appendChild(el('p', 'cr-line muted crx-testloot', tr('x_test_loot', { l: _items(x.testLoot) })));
     }
     if (x.testLootLegacy && Object.keys(x.testLootLegacy).length) box.appendChild(el('p', 'cr-line muted crx-testlegacy', tr('x_test_legacy', { l: _items(x.testLootLegacy) })));
+    if (gv || x.mode === 'world') return box;   // règles : dans la section de son monde
     const det = el('details', 'cri-rules');
     det.appendChild(el('summary', null, `ⓘ ${tr('x_rules')}`));
-    det.appendChild(el('p', 'cri-muted', tr(gv ? 'x_rules_givre' : 'x_rules_txt', { d: dur(x.rules.durationMinutes * 60_000), c: x.rules.staminaCost, r: x.rules.staminaRegenPerHour, m: num(x.daily ? x.daily.max : 0) })));
+    det.appendChild(el('p', 'cri-muted', tr('x_rules_txt', { d: dur(x.rules.durationMinutes * 60_000), c: x.rules.staminaCost, r: x.rules.staminaRegenPerHour })));
     if (x.forage) det.appendChild(el('p', 'cri-muted', tr('x_natural_txt')));
     if (x.mode === 'test') det.appendChild(el('p', 'cri-muted', tr('x_test_txt')));
     box.appendChild(det);
@@ -2080,7 +2098,7 @@ const DigCreatures = (() => {
     }
     const camp = c.training && c.training.session;   // #214
     if (camp) return camp.endsAt > nowMs ? { k: 'train', text: tr('s_train', { t: dur(camp.endsAt - nowMs) }) } : { k: 'trained', text: tr('s_trained') };
-    if (x.daily && x.daily.used >= x.daily.max) return { k: 'done', text: tr('s_done') };
+    if (x.mode === 'world' && x.world.daily.used >= x.world.daily.max) return { k: 'done', text: tr('s_done') };
     if (x.stamina < x.rules.staminaCost) {
       const left = Math.max(0, (x.staminaReadyInMs || 0) - (Date.now() - _loadedAt));
       return { k: 'rest', text: tr('s_rest', { t: dur(left) }), due: left <= 0 };

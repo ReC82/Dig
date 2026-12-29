@@ -11,7 +11,7 @@
  *     seule fois dans l'inventaire (même clé = même réponse, autre clé = rien, registre credited = 1) ;
  *   - garde-fou : un butin figé contenant une ressource du minage n'entre jamais dans l'inventaire réel ;
  *   - recette (Opalisse) : 30 min, butin isolé non crédité ; cumul séparé « ressources actuelles » / « anciennes ressources
- *     de mine » ; dernier butin visible pendant une nouvelle sortie ; Niviko reste en mode « givre ».
+ *     de mine » ; dernier butin visible pendant une nouvelle sortie ; Niviko garde son monde exclusif, en plus des expéditions ordinaires (#229).
  * Lancer : npm test
  */
 'use strict';
@@ -150,7 +150,7 @@ test('garde-fou : une ressource du minage figée au départ n\'entre jamais dans
   err(() => explore.updateSettings({ zones: [{ ...STORED.zones[0], rewards: [{ item: 'pierre', min: 1, max: 2 }] }] }), 'mining_item');
 });
 
-test('recette : 30 min isolée, cumul séparé (actuel / anciennes ressources de mine), Niviko reste « givre »', () => {
+test('recette : 30 min isolée, cumul séparé (actuel / anciennes ressources de mine), Niviko part aussi en ordinaire (#229)', () => {
   // Butin de recette historique (avant la correction du 25/12) : pierre ×3 + bois ×14, jamais crédité
   db.getDb().prepare("INSERT INTO creature_explore_loot (user_id, exploration_id, item, qty, test, credited) VALUES (?, 9001, 'bois', 14, 1, 0), (?, 9001, 'pierre', 3, 1, 0)").run(tester, tester);
   const before = { bois: stock(tester, 'bois'), pierre: stock(tester, 'pierre') };
@@ -165,7 +165,7 @@ test('recette : 30 min isolée, cumul séparé (actuel / anciennes ressources de
   assert.deepStrictEqual({ bois: stock(tester, 'bois'), pierre: stock(tester, 'pierre') }, before, 'recette jamais créditée');
   assert.deepStrictEqual(explore.splitLegacy({ bois: 1, pierre: 2, charbon: 3, glace_antique: 1 }), { current: { bois: 1, glace_antique: 1 }, legacy: { pierre: 2, charbon: 3 } });
   const nv = explore.creatureState({ uuid: niviko }, null);
-  assert.deepStrictEqual([nv.mode, nv.rules.durationMinutes, nv.zones.map(z => z.id)], ['givre', 15, ['grotte_givre', 'clairiere_etoiles']]);
+  assert.deepStrictEqual([nv.mode, nv.rules.durationMinutes, nv.zones.map(z => z.id), nv.world.rules.durationMinutes, nv.world.zones.map(z => z.id)], ['normal', 120, ['lisiere'], 15, ['grotte_givre', 'clairiere_etoiles']]);
 });
 
 test('OFF du panel : plus de départ, butin en route récupérable, décision jamais réappliquée', () => {

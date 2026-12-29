@@ -67,7 +67,7 @@ test('catalogue : ids stables, textes, visuels, rien de minable ni d\'exclusif �
   assert.deepStrictEqual(forage.RESOURCES.map(r => r.id), ['baies', 'herbes', 'roseau', 'insectes', 'soie', 'poisson', 'viande', 'cuir', 'croc', 'corne', 'graine_roncier', 'graine_roseau',
     'graine_ble', 'ble', 'graine_lampiole', 'lampiole', ...require('../server/adventureData').RESOURCES.map(r => r.id)], 'puis cultures (#171) et lieux découverts (#188)');
   const ADV = {}; for (const p of require('../server/adventureData').PLACES) for (const e of p.table) if (e.item.startsWith('graine_')) (ADV[e.item] ??= []).push(p.id);
-  const reserved = new Set(explore.HOLIDAY_RESOURCES.map(r => r.id));
+  const reserved = new Set(explore.WORLDS.flatMap(w => w.resources.map(r => r.id)));
   for (const r of forage.RESOURCES) {
     assert.ok(!monuments.materials().has(r.id), `${r.id} n'est pas minable`);
     assert.ok(!monuments.resources().has(r.id), `${r.id} absent du catalogue réel (recette seulement)`);
@@ -199,7 +199,7 @@ test('public et Niviko inchangés : ni lieu de recette, ni butin naturel, ni cr�
   travel(121 * MIN);
   assert.deepStrictEqual(Object.keys(explore.claim(pub, { creatureUuid: pubCr, requestId: rid() }).result.loot), ['bois']);
   x = state(niv, nivCr);
-  assert.deepStrictEqual([x.mode, x.zones.map(z => [z.id, z.rewards]), x.forage], ['givre', explore.GIVRE_ZONES.map(z => [z.id, z.rewards]), undefined]);
+  assert.deepStrictEqual([x.world.id, x.world.zones.map(z => [z.id, z.rewards]), x.zones.map(z => z.id), x.forage], ['givre', explore.WORLDS[0].zones.map(z => [z.id, z.rewards]), ['lisiere'], undefined]);
   explore.depart(niv, { creatureUuid: nivCr, zoneId: 'grotte_givre', requestId: rid() });
   travel(16 * MIN);
   assert.deepStrictEqual(explore.claim(niv, { creatureUuid: nivCr, requestId: rid() }).result.loot, { glace_antique: 1 });
@@ -286,8 +286,7 @@ test('public : 2 h, butin selon le régime et le lieu, crédité une seule fois 
   assert.deepStrictEqual([inv.qty, inv.names.fr, inv.source], [1, 'Graine de lampiole', 'nature']);
   explore.updateSettings({ forage: { public: { enabled: true } } });
   const n = state(niv, nivCr);
-  assert.deepStrictEqual([n.mode, n.zones.map(z => z.id), n.forage], ['givre', explore.GIVRE_ZONES.map(z => z.id), undefined]);
-  err(() => explore.depart(niv, { creatureUuid: nivCr, zoneId: 'rives_lac', requestId: rid() }), 'bad_zone');
+  assert.deepStrictEqual([n.world.zones.map(z => [z.id, z.forage]), n.zones.map(z => z.id), n.forage.diet.id], [explore.WORLDS[0].zones.map(z => [z.id, undefined]), ['lisiere', 'rives_lac'], 'omnivore'], '#229 : son monde sans butin naturel, le reste comme les autres');
 });
 
 test('public : recette toujours isolée ; lieu sans rien pour le régime refusé sans débit', () => {

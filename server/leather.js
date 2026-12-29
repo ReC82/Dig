@@ -10,7 +10,7 @@
  *     l'inventaire (`creature_uuid` nul), soit portée par UN Digling ; l'index unique interdit deux sacoches au même emplacement.
  *     Ni vente, ni échange, ni don : aucune fonction ne change son propriétaire.
  *   - EFFET : objets garantis en plus (`flat`) à chaque expédition publique ordinaire, calculés au DÉPART par creatureExplore.applyYield
- *     et figés dans `params.yield`. Jamais Niviko (expéditions d'événement) ni une créature de recette, jamais une ressource rare,
+ *     et figés dans `params.yield`. Jamais dans un monde exclusif (#229) ni pour une créature de recette, jamais une ressource rare,
  *     jamais multiplié : retirer ou changer la sacoche après le départ n'a aucun effet sur la sortie en cours.
  *   - DRAPEAU `leather` (#131) : OFF = ni construction, ni fabrication, ni port, ni bonus sur les NOUVEAUX départs ; objets et pièces en
  *     cours conservés, retrait toujours possible. Privé/pilote = RÉEL pour les comptes listés (comme `alchemy`) ; public = tous.
@@ -297,7 +297,7 @@ function creaturesView(userId) {
   const built = !!conn().prepare("SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = ? LIMIT 1").get(userId, TYPE);
   return { open: on, built, buildType: TYPE, items: ITEMS.map(it => ({ ...it, bonus: s.recipes[it.id].bonus, ...own[it.id] })) };
 }
-/** Emplacement « Sacoche » d'un Digling : { item } porté ou null ; `null` tout court = pas d'emplacement (Niviko, recette). */
+/** Emplacement « Sacoche » d'un Digling : { item } porté ou null ; `null` tout court = pas d'emplacement (recette). */
 function slotOf(creatureUuid) {
   const g = _worn(creatureUuid);
   if (!g && !require('./creatureExplore').isOrdinary(creatureUuid)) return null;

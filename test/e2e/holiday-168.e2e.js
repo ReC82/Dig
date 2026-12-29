@@ -21,8 +21,8 @@ const BASE = process.env.DIG_E2E_BASE || 'http://127.0.0.1:3101';
 if (/:3000\b|lodygames|lodylands/.test(BASE)) throw new Error('Parcours réservé à un serveur de test.');
 const DBF = process.env.DIG_E2E_DB;
 if (!DBF || /\/home\/ubuntu\/Dig\//.test(DBF)) throw new Error('DIG_E2E_DB : base de TEST obligatoire');
-const exe = fs.readdirSync(process.env.HOME + '/.cache/ms-playwright').filter(d => d.startsWith('chromium-')).sort().pop();
-const EXE = `${process.env.HOME}/.cache/ms-playwright/${exe}/chrome-linux64/chrome`;
+const PW = `${process.env.HOME}/.cache/ms-playwright`;
+const EXE = process.env.DIG_E2E_CHROME || fs.readdirSync(PW).sort().reverse().flatMap(d => [`${PW}/${d}/chrome-linux64/chrome`, `${PW}/${d}/chrome-headless-shell-linux64/chrome-headless-shell`]).find(f => fs.existsSync(f));
 const SHOTS = process.env.DIG_E2E_SHOTS || '/tmp';
 const results = [];
 const check = (name, cond, extra = '') => { results.push(`${cond ? 'OK  ' : 'FAIL'} ${name}${extra ? ' — ' + extra : ''}`); };
@@ -114,8 +114,8 @@ async function openInv(page, sub) {
   await pause(600);
   const xp = await page.evaluate(() => { const x = document.querySelector('.crx.is-givre'); return x && { title: x.querySelector('.crx-head strong').textContent, tag: (x.querySelector('.crx-givre-tag') || {}).textContent,
     zones: [...x.querySelectorAll('.crx-zone strong')].map(z => z.textContent), thumbs: [...x.querySelectorAll('.crx-thumb')].map(t => t.style.backgroundImage).join(' '),
-    res: x.querySelectorAll('.crx-res-img').length, daily: (x.querySelector('.crx-daily') || {}).textContent, go: [...x.querySelectorAll('.crx-go')].map(b => b.disabled) }; });
-  check('expédition hivernale : titre, talent unique, 2 destinations illustrées, icônes des ressources, quota 0 / 2', xp && /Expédition hivernale/.test(xp.title) && xp.zones.length === 2 && /grotte_givre/.test(xp.thumbs) && /clairiere_etoiles/.test(xp.thumbs) && xp.res === 2 && /0 \/ 2/.test(xp.daily) && xp.go.every(d => !d), JSON.stringify(xp));
+    res: x.querySelectorAll('.crx-res-img').length, daily: (x.querySelector('.crx-givre-tag') || {}).textContent, go: [...x.querySelectorAll('.crx-go')].map(b => b.disabled) }; });
+  check('expédition hivernale : titre, 2 destinations illustrées, icônes des ressources, quota 0 / 2', xp && /Monde de Niviko/.test(xp.title) && xp.zones.length === 2 && /grotte_givre/.test(xp.thumbs) && /clairiere_etoiles/.test(xp.thumbs) && xp.res >= 2 && /0 \/ 2/.test(xp.daily) && xp.go.every(d => !d), JSON.stringify(xp));
   await page.evaluate(() => document.querySelector('.crx.is-givre').scrollIntoView({ block: 'center' }));
   await shots(page, 'expedition');
   await page.locator('.crx.is-givre .crx-go').first().click();

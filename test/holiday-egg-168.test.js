@@ -244,9 +244,9 @@ test('expéditions hivernales : fermées avant la décision, puis Niviko seul, 2
   const day0 = Date.parse('2026-12-26T09:00:00Z');   // 10:00 à Bruxelles
   setNow(day0);
   let x = card().exploration;
-  assert.deepStrictEqual([x.mode, x.zones.map(z => z.id), x.rules.durationMinutes, x.rules.staminaCost, x.daily.used, x.daily.max],
-    ['givre', ['grotte_givre', 'clairiere_etoiles'], 15, 30, 0, 2]);
-  err(() => explore.depart(gifted, { creatureUuid: creature.uuid, zoneId: 'lisiere', requestId: rid() }), 'bad_zone');
+  assert.deepStrictEqual([x.mode, x.zones, x.world.zones.map(z => z.id), x.world.rules.durationMinutes, x.world.rules.staminaCost, x.world.daily.used, x.world.daily.max],
+    ['world', [], ['grotte_givre', 'clairiere_etoiles'], 15, 30, 0, 2]);
+  err(() => explore.depart(gifted, { creatureUuid: creature.uuid, zoneId: 'lisiere', requestId: rid() }), 'explore_soon');   // expéditions ordinaires fermées dans ce test
   const k = rid();
   explore.depart(gifted, { creatureUuid: creature.uuid, zoneId: 'grotte_givre', requestId: k });
   assert.strictEqual(explore.depart(gifted, { creatureUuid: creature.uuid, zoneId: 'grotte_givre', requestId: k }).duplicate, true, 'F5 : même départ');
@@ -266,13 +266,13 @@ test('expéditions hivernales : fermées avant la décision, puis Niviko seul, 2
   explore.claim(gifted, { creatureUuid: creature.uuid, requestId: rid() });
   assert.strictEqual(realStock(gifted, 'eclat_etoile_noel'), 1);
   x = card().exploration;
-  assert.deepStrictEqual([x.daily.used, x.daily.max], [2, 2]);
+  assert.deepStrictEqual([x.world.daily.used, x.world.daily.max], [2, 2]);
   err(() => explore.depart(gifted, { creatureUuid: creature.uuid, zoneId: 'grotte_givre', requestId: rid() }), 'daily_limit');
   // Lendemain (après minuit à Bruxelles = 23:00 UTC) : quota remis à zéro
   setNow(Date.parse('2026-12-26T22:59:00Z'));
   err(() => explore.depart(gifted, { creatureUuid: creature.uuid, zoneId: 'grotte_givre', requestId: rid() }), 'daily_limit');
   setNow(Date.parse('2026-12-26T23:00:30Z'));
-  assert.strictEqual(card().exploration.daily.used, 0);
+  assert.strictEqual(card().exploration.world.daily.used, 0);
   explore.depart(gifted, { creatureUuid: creature.uuid, zoneId: 'grotte_givre', requestId: rid() });
   // OFF d'urgence : plus de départ, le butin en route reste récupérable (rien n'est retiré)
   explore.updateSettings({ givre: { enabled: false } });
@@ -284,7 +284,7 @@ test('expéditions hivernales : fermées avant la décision, puis Niviko seul, 2
   assert.strictEqual(explore.applyOwnerDecisions(explore.OWNER_DECISIONS.filter(d => d.kind === 'openGivre')).length, 0, 'jamais rejouée');
   // Après la fin des fêtes : le Digling et son talent restent utilisables
   setNow(Date.parse('2027-02-10T12:00:00Z'));
-  assert.strictEqual(card().exploration.mode, 'givre');
+  assert.strictEqual(card().exploration.world.id, 'givre');
 });
 
 test('autres espèces et recette : jamais d\'expédition hivernale', () => {

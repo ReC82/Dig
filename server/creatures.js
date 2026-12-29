@@ -1865,17 +1865,17 @@ function incubatorTypeFor(cls) {
 }
 
 /**
- * #199 — ce compte peut-il se procurer du bois ? Seule source réelle : l'expédition d'un Digling éclos (hors recette). Niviko compte depuis #205.
+ * #199 — ce compte peut-il se procurer du bois ? Seule source réelle : l'expédition d'un Digling éclos (hors recette). Expéditions ordinaires en pause : Niviko en rapporte encore de son monde.
  * `open` = expéditions publiques avec une destination qui en rapporte ; `creature` = il a déjà de quoi partir ; sinon `incubator` = bâtiment requis.
  */
 function woodSource(userId) {
   const s = require('./creatureExplore').settings();
   const everywhere = !!s.harvest.activeAt;
   const open = s.normal.enabled && s.zones.some(z => z.status === 'active' && (everywhere || z.rewards.some(r => r.item === 'bois')));
-  if (everywhere && s.givre.enabled && conn().prepare("SELECT 1 FROM creatures WHERE scope = 'real' AND owner_id = ? AND retired_at IS NULL AND NOT test AND species_id = ? LIMIT 1").get(userId, s.givre.speciesId)) {
+  if (!open && everywhere && s.givre.enabled && conn().prepare("SELECT 1 FROM creatures WHERE scope = 'real' AND owner_id = ? AND retired_at IS NULL AND NOT test AND species_id = ? LIMIT 1").get(userId, s.givre.speciesId)) {
     return { open: true, creature: true, incubator: incubatorTypeFor('ordinary') };
   }
-  const creature = !!conn().prepare("SELECT 1 FROM creatures WHERE scope = 'real' AND owner_id = ? AND retired_at IS NULL AND NOT test AND species_id <> ? LIMIT 1").get(userId, s.givre.speciesId);
+  const creature = !!conn().prepare("SELECT 1 FROM creatures WHERE scope = 'real' AND owner_id = ? AND retired_at IS NULL AND NOT test LIMIT 1").get(userId);
   return { open, creature, incubator: incubatorTypeFor('ordinary') };
 }
 
@@ -3489,6 +3489,8 @@ function bestiary(userId) {
     discovered: list.filter(x => x.discovered).length, total: list.length, creatures: mineC.length };
 }
 
+/** #229 — ce compte a-t-il déjà fait éclore cette espèce (hors recette) ? Sinon, ni son nom ni son image ne lui sont montrés. */
+const hasHatched = (userId, speciesId) => !!conn().prepare("SELECT 1 FROM creatures WHERE scope = 'real' AND owner_id = ? AND species_id = ? AND NOT test LIMIT 1").get(userId, speciesId);
 const silhouetteUrl = image => (image ? `/media/creatures/silhouette/${_silKey(image)}.webp` : null);
 const _silCache = new Map();
 /** Silhouette mystère (image de l'espèce publiée, noircie, alpha conservé) : clé opaque, jamais l'image d'origine. */
@@ -3613,7 +3615,7 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
       exploration: _exploreState(c, userId, nowMs),
       training: (() => { try { return c.scope === 'real' ? require('./training').creatureView(c.uuid) : null; } catch (_) { return null; } })(),   // #214 : null = ne progresse pas
       noXp: (() => { try { return require('./training').neverGains(c.uuid); } catch (_) { return false; } })(),   // #222 : dit « ne gagne pas d'XP »
-      gear: _gear(l => l.slotOf(c.uuid)) })),   // #213 : null = pas d'emplacement (Niviko, recette, bac à sable)
+      gear: _gear(l => l.slotOf(c.uuid)) })),   // #213 : null = pas d'emplacement (recette, bac à sable)
     gear: crs.length ? _gear(l => l.creaturesView(userId)) : null,   // #213 : sacoches du joueur ; null = maroquinerie fermée et rien de possédé
     animDemo: _animDemo(spMap, animMode),   // #185 : null = démonstration fermée
     badge: previews.playerMode(KEY, userId),   // #139 : pastille BÊTA / TEST
@@ -3625,6 +3627,7 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
     starter: starterProgress(userId),
     progress: progressView(userId),   // #206 : paliers de profondeur
     hidden: hiddenView(userId),   // #225 : œufs cachés ; null = fermés
+    worldTrial: (() => { try { return !!require('./activityTrials').summary(userId)?.includes('world'); } catch (_) { return false; } })(),   // #229 : essai rapide du monde exclusif
     huntTrial: (() => { try { return !!require('./activityTrials').summary(userId)?.includes('hunt'); } catch (_) { return false; } })(),   // #224 : essai rapide du carnivore
     resonance: _resonanceRule(userId),   // #215 : règle publique ; null = tirage fermé
     holiday: holidayView(userId, { nowMs }),   // #168 : cadeau de Noël (fenêtre, reçu)
@@ -3886,7 +3889,7 @@ module.exports = {
   INCUBATOR_157, TEST_ACCOUNT, TEST_EDITION, applyIncubator157, grantOwnerTestEgg, resetOwnerTest, ownerTestView,
   // #163
   STARTER_163, DEFAULT_TYPES, applyStarter163, processStarter, starterChance, starterWindowChance, starterProgress, types, saveType, incubatorAccepts,
-  bestiary, silhouette, silhouetteUrl, publicId,
+  bestiary, hasHatched, silhouette, silhouetteUrl, publicId,
   // #157 — ouverture publique (24/12)
   speciesIncubation,
   // #168 — incubateur événementiel + 2 h (recette du 25/12)

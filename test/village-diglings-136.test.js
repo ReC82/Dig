@@ -29,7 +29,8 @@ test('mineState : repos sans exploration, prêt, en expédition, butin prêt, re
   assert.match(away.text, /10/);
   assert.strictEqual(C.mineState(cr('d', { rules, stamina: 20, current: { startedAt: iso(NOW - 60_000), endsAt: iso(NOW - 1) } }), NOW).k, 'back');
   assert.strictEqual(C.mineState(cr('e', { rules, stamina: 10, staminaReadyInMs: 3_600_000, current: null }), NOW).k, 'rest');
-  assert.strictEqual(C.mineState(cr('f', { rules, stamina: 90, daily: { used: 2, max: 2, resetInMs: 1000 }, current: null }), NOW).k, 'done');
+  assert.strictEqual(C.mineState(cr('f', { mode: 'world', rules, stamina: 90, world: { daily: { used: 2, max: 2, resetInMs: 1000 } }, current: null }), NOW).k, 'done');
+  assert.strictEqual(C.mineState(cr('f2', { mode: 'normal', rules, stamina: 90, world: { daily: { used: 2, max: 2, resetInMs: 1000 } }, current: null }), NOW).k, 'ready', '#229 : quota épuisé, expéditions ordinaires possibles');
 });
 
 test('mineSummary : nombre, portraits (4 max), états comptés ; texte « premier œuf » quand aucun Digling', () => {

@@ -1,7 +1,7 @@
 /**
  * Parcours Chromium réel #214 — niveaux des Diglings et camp d'entraînement (serveur de TEST, base neuve, décisions appliquées au démarrage) :
  * catalogue → construction → chantier → séance → récupération → niveau, fiche d'un Digling, expédition avec XP et bonus, arrêt, 4 langues,
- * 320 / 390 / PC, double toucher, second appareil, hors ligne ; Niviko sans niveau ; carte du panel.
+ * 320 / 390 / PC, double toucher, second appareil, hors ligne ; Niviko comme les autres (#229) ; carte du panel.
  *
  *   DB_FILE=<base> PORT=3214 RATE_LIMIT=off DIG_HOLIDAY_GIFT=0 ADMIN_SECRET=<≥ 32 car.> node server/index.js
  *   DIG_E2E_BASE=http://127.0.0.1:3214 DIG_E2E_DB=<base> DIG_E2E_ADMIN=<secret> DIG_E2E_SHOTS=<dossier> DIG_E2E_CHROME=<binaire> NODE_PATH=<…> node test/e2e/training-214.e2e.js
@@ -74,7 +74,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
 
   // ── Séance ──
   await camp(); await page.locator('.vil-tn-pic[aria-label^=Mousselin]').click(); await pause(200); let t = await text();
-  check('deux Diglings (sans Niviko), XP, gain et suite annoncés', await page.locator('.vil-tn-pic').count() === 2 && /0 \/ 20 XP/.test(t) && /\+10 XP/.test(t) && /Après : niveau 1, 10 \/ 20 XP/.test(t) && /Niveau 4 : \+1 bois par expédition/.test(t), t);
+  check('trois Diglings, Niviko compris (#229), XP, gain et suite annoncés', await page.locator('.vil-tn-pic').count() === 3 && /0 \/ 20 XP/.test(t) && /\+10 XP/.test(t) && /Après : niveau 1, 10 \/ 20 XP/.test(t) && /Niveau 4 : \+1 bois par expédition/.test(t), t);
   await shots('choix', '.vil-bscreen', '.vil-tn-act');
   await page.locator('.vil-tn-prog').nth(1).click(); await pause(200); t = await text();
   check('longue séance : niveau atteint annoncé', /Après : niveau 2, 20 \/ 30 XP/.test(t), t);
@@ -93,7 +93,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(x => /Diglings/.test(x.textContent) && x.offsetParent); b && b.click(); }); await page.waitForSelector('.cr-level'); await pause(500); };
   const cards = () => page.evaluate(() => [...document.querySelectorAll('.cr-creature')].filter(e => e.offsetParent).map(e => ({ n: e.querySelector('strong').textContent, lv: e.querySelector('.cr-level')?.innerText.replace(/\s+/g, ' ') ?? null, line: e.querySelector('.crx-level')?.textContent.replace(/\u00a0/g, ' ') ?? null, camp: e.querySelector('.crx-camp')?.textContent ?? null, go: e.querySelectorAll('.crx-go').length, sub: e.querySelector('.cr-sub').textContent })));
   await card(); let cs = await cards(); const by = n => cs.find(x => x.n === n);
-  check('fiche : à l\'entraînement, départ remplacé ; l\'autre peut partir ; Niviko sans niveau', /S'entraîne au camp/.test(by('Mousselin').camp) && by('Mousselin').go === 0 && by('Lithor').go > 0 && by('Niviko').lv === null, cs);
+  check('fiche : à l\'entraînement, départ remplacé ; l\'autre peut partir ; Niviko au niveau 1 (#229)', /S'entraîne au camp/.test(by('Mousselin').camp) && by('Mousselin').go === 0 && by('Lithor').go > 0 && /Niveau 1/.test(by('Niviko').lv), cs);
   await shots('fiche-seance', '.cr-level');
   later(3_660_000); await village(); await page.screenshot({ path: `${SHOTS}/camp214-carte-390.png` });
   await camp(); check('terminée hors ligne', /Séance terminée/.test(await text())); await shots('terminee', '.vil-bscreen', '.vil-tn-act');
@@ -134,7 +134,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     await ad.goto(BASE + '/admin/'); await ad.fill('#secret-input', ADMIN); await ad.click('#secret-btn'); await ad.waitForSelector('#admin-app:not(.hidden)');
     check('panel : refusé sans jeton admin', await ad.evaluate(async () => (await fetch('/api/admin/training')).status) === 401);
     await ad.evaluate(() => trainingAdminLoad()); await pause(500);
-    check('panel : carte remplie', await ad.evaluate(() => document.querySelectorAll('#trn-fields input').length === 9 && document.querySelectorAll('#trn-rows input').length === 8 && /PUBLIC/.test(document.getElementById('trn-status').textContent)));
+    check('panel : carte remplie', await ad.evaluate(() => document.querySelectorAll('#trn-fields input').length === 12 && document.querySelectorAll('#trn-rows input').length === 8 && /PUBLIC/.test(document.getElementById('trn-status').textContent)));
     // champ rempli après le chargement de l'onglet (sinon la carte est redessinée au même instant), réponse d'enregistrement attendue
     await Promise.all([ad.waitForResponse(x => x.url().endsWith('/api/admin/training')), ad.evaluate(() => { location.hash = '#village/levels'; })]); await pause(500);
     await ad.locator('#trn-rows input[data-k=minutes]').first().fill('45');

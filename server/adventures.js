@@ -9,7 +9,7 @@
  *   - EXPÉDITION : celle du jeu (30 min, #205), dans un lieu connu ; les lieux découverts s'ajoutent aux destinations des expéditions ordinaires.
  *   - Un lieu découvert l'est pour tout le compte et pour toujours : fermer un lieu dans le panel suspend ses expéditions, sans rien retirer.
  *     Un lieu ajouté au catalogue ou rouvert redevient découvrable aussitôt : tout est recalculé à chaque lecture.
- *   - NIVIKO peut partir à l'aventure (décision du 28/12/2026) ; ses expéditions ordinaires relèvent de #229.
+ *   - NIVIKO peut partir à l'aventure (décision du 28/12/2026) ; ses expéditions ordinaires sont celles de tous (#229), son monde exclusif reste sur sa fiche.
  *   - ESSAI du 26/12 : ses lignes (`adventure_places` de portée « sandbox », `adventure_runs`, `adventure_diglings`) restent en base, jamais lues
  *     ni converties. L'essai rapide isolé (#219) est `adventure_trial` (activityTrials.js).
  */
@@ -159,7 +159,7 @@ function playerView(userId) {
     return { id: uuid, names: c.nickname ? { fr: c.nickname } : sp.names, image: sp.image, icon: sp.icon, facing: sp.facing ?? 'left', variant: c.variant ?? 'normal', resonance: c.resonance ?? 'normal', diet, dietNames: sp.diet?.names ?? null,
       ordinary: view?.mode === 'normal', stamina: rest.stamina, staminaMax: rest.staminaMax, adventureInMs: rest.state === 'tired' ? rest.readyInMs : 0,
       expeditionInMs: view?.mode === 'normal' && !view.current ? view.staminaReadyInMs : 0, campMs: camp, inCave: explore.inCave(uuid),
-      run: view?.current ? { uuid: view.current.uuid, kind: view.current.kind ?? 'expedition', placeId: view.current.zoneId, durationMs: view.current.durationMs, leftMs: view.current.leftMs } : null };
+      run: view?.current ? { uuid: view.current.uuid, kind: view.current.kind ?? 'expedition', placeId: view.current.zoneId, ...(view.current.zoneId && !st.known.some(p => p.id === view.current.zoneId) ? { place: _pub(explore.zoneById(view.current.zoneId) ?? UNKNOWN) } : {}), durationMs: view.current.durationMs, leftMs: view.current.leftMs } : null };
   });
   return { mode: previews.playerMode(KEY, userId), nowMs: now, unknown: UNKNOWN,
     rules: { adventureMs: _adventureMs(s, st.found.size), adventureCost: s.adventureCost, expeditionMs: x.normal.durationMinutes * MIN, expeditionCost: x.normal.staminaCost, regenPerHour: x.normal.staminaRegenPerHour },

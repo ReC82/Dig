@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-29-niviko-comme-les-autres",
+  "ticket": 229,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "❄️",
+  "link": "creatures",
+  "audience": "registered",
+  "image": "/assets/creatures/zones/v1/grotte_givre-320.webp",
+  "titles": {
+    "fr": "❄️ Niviko gagne des niveaux",
+    "en": "❄️ Niviko can level up",
+    "nl": "❄️ Niviko stijgt in niveau",
+    "es": "❄️ Niviko sube de nivel"
+  },
+  "summaries": {
+    "fr": "Niviko gagne maintenant de l'XP et des niveaux. Il part en expédition ordinaire dans tous tes lieux, s'entraîne au camp et porte une sacoche, comme tes autres Diglings. Il garde son monde à lui, avec ses deux sorties spéciales par jour et ses ressources exclusives.",
+    "en": "Niviko now earns XP and levels. It goes on ordinary expeditions in all your places, trains at the camp and wears a satchel, just like your other Diglings. It keeps its own world, with its two special trips per day and its exclusive resources.",
+    "nl": "Niviko verdient nu XP en niveaus. Hij gaat op gewone expeditie naar al je plekken, traint in het kamp en draagt een tas, net als je andere Diglings. Hij houdt zijn eigen wereld, met twee speciale tochten per dag en exclusieve grondstoffen.",
+    "es": "Niviko ahora gana XP y niveles. Sale de expedición normal a todos tus lugares, entrena en el campo y lleva zurrón, como tus otros Diglings. Conserva su propio mundo, con sus dos salidas especiales al día y sus recursos exclusivos."
+  }
+}
