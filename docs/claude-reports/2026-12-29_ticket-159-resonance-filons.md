@@ -2,9 +2,41 @@
 
 Ticket : [#159, [P1][Épreuves] Résonance des filons](https://github.com/ReC82/Dig/issues/159)
 
-**EN LIGNE — BÊTA RÉELLE (tous)**. SHA servi : `c8b240c`.
+**EN LIGNE — BÊTA RÉELLE (tous)**. SHA servi : `0dc3df3`.
 
-Déjà livré : rien, le ticket était une idée enregistrée → Cette session : le jeu de logique complet, six niveaux et un filon par jour, ouvert à tous les inscrits.
+Déjà livré : le jeu complet, six niveaux et un filon par jour → Cette session : un conseil quand tous les totaux sont bons mais qu'un lien manque.
+
+## Mise à jour du 29/12/2026 : conseil « il reste un lien »
+
+**Retour du propriétaire** : le visuel plaît, mais les six totaux verts du niveau 1 faisaient croire à une réussite, alors qu'un lien « = » reliait une énergie 2 et une énergie 1. La validation était juste ; l'écran n'expliquait pas ce qui manquait.
+
+**Ce qui change**, dans tous les niveaux et le filon du jour, en cinq langues :
+
+- Un cadre apparaît sous la grille : « Toutes les sommes sont correctes ! Il reste 1 lien à satisfaire : les deux cristaux reliés par « = » doivent avoir la même énergie. » Le texte s'adapte au lien « Σ2 ». S'il manque plusieurs liens, il en donne le nombre.
+- Chaque lien manquant grossit, prend un contour blanc et un « ! ». Il est aussi annoncé aux lecteurs d'écran.
+- Le conseil ne dit jamais quel cristal changer. Il disparaît dès qu'un total n'est plus bon ou que la grille est réussie.
+- La grille ne bouge pas quand il apparaît. Au niveau 1, la phrase d'aide s'efface pendant ce temps.
+
+Règles, récompenses, serveur et autres réactions : inchangés. Fichiers : `public/js/filons.js`, `public/css/challenges.css`.
+
+**Vérifications**
+
+- **Tests locaux** : profil STANDARD, 9 fichiers sur 344, 94/94 verts en 46 s (arbre `637a4c0f4716`). Preuve réutilisée sur `develop` et la release, au contenu identique. Un nouveau test parcourt toutes les grilles possibles du niveau 1 : le conseil apparaît exactement quand les totaux sont bons et la grille non résolue.
+- **GitHub Actions**, suite complète : succès sur [la branche `b90b68e`](https://github.com/ReC82/Dig/actions/runs/52541780278) et [develop `0dc3df3`](https://github.com/ReC82/Dig/actions/runs/52541961800). [Main `0dc3df3`](https://github.com/ReC82/Dig/actions/runs/52542891116) : succès.
+- **Navigateur** : 120 contrôles sur 120 (320 px FR, 390 px NL, PC EN, panel), dont le cas exact du retour. Un premier passage avait donné 90/91 : une attente fixe du scénario à deux appareils laissait s'ouvrir la fenêtre « partie ouverte ailleurs ». L'attente a été corrigée dans le test, pas dans le jeu.
+- **Essai rapide (#219)** : inutile, aucune attente dans ce jeu.
+
+**Déploiement** : 29/12/2026 à 15:36 (Bruxelles), `d7f537e` → `0dc3df3`. Sauvegarde vérifiée `~/backups/dig/dig-20261229-153611-pre-deploy-0dc3df3.sqlite`. Copie de la base : empreintes identiques avant et après démarrage. Les deux domaines répondent 200, `quick_check` = ok, aucune erreur au journal. Aucune migration. Comptes, parties, classements, saisons, ligues, clics, réussites et brouillons du jeu : aucune ligne modifiée par rapport à la sauvegarde. Retour arrière du code : `git -C /home/ubuntu/Dig reset --keep d7f537e`, puis redémarrage de `dig`.
+
+**Recette UX** : U1, U2, U7 et U12 à U16 relus sur captures 320, 390 et PC. Actions visibles sans défilement, repère qui ne dépend pas de la couleur, animation courte supprimée si le mouvement réduit est demandé. Non testé sur téléphone réel.
+
+**API IA** : aucun appel. **Changelog** : `2026-12-29-filons-conseil-lien` (correction, mineure). **Bientôt** : rien, le jeu est déjà actif. **Drapeaux** : inchangés.
+
+**Test à faire (1 min)** : recharger → Dig → « Épreuves » → Résonance des filons → Niveau 1. Avec les six totaux verts et un lien manquant, le conseil s'affiche. Corriger alors le lien : « Filon stabilisé ! », puis 2 bois et 5 pierre dans l'inventaire.
+
+**Reste** : la victoire et la récompense ne sont pas considérées comme validées tant que le propriétaire n'a pas confirmé cet essai. Aucune décision nécessaire. Classement MVP : Après lancement.
+
+# Première livraison (29/12/2026, `c8b240c`)
 
 ## Résultat
 
