@@ -550,6 +550,17 @@ function creaturesAdminSaveEdition(tr, id) {
     speciesId: tr.querySelector('.cre-ed-sp').value, cap: Number(tr.querySelector('.cre-ed-cap').value), minDepth: Number(tr.querySelector('.cre-ed-depth').value),
     category: tr.querySelector('.cre-ed-cat').value, status: tr.querySelector('.cre-ed-status').value, channels, go: _creEl('cre-ed-go').value.trim(), note: _creEl('cre-ed-note').value }, `Édition ${key} enregistrée.`);
 }
+/** #243 — avis sur le nom saisi : déjà pris (l'enregistrement sera refusé), trop proche, forme, finale dominante. N'enregistre rien. */
+async function creaturesAdminNameCheck(id = _creEl('cre-sp-new').value.trim() || _creEl('cre-sp-sel').value) {
+  const el = _creEl('cre-sp-name');
+  let names;
+  try { names = JSON.parse(_creEl('cre-sp-json').value).names; } catch (_) { el.textContent = ''; return; }
+  if (!id || !names?.fr) { el.textContent = ''; return; }
+  const r = await api('POST', `/api/admin/creatures/species/${encodeURIComponent(id)}/name-check`, { names });
+  if (!r.ok) { el.textContent = ''; return; }
+  const m = r.data.messages || [];
+  el.textContent = m.length ? `⚠️ Nom « ${names.fr} » à revoir :\n${m.map(x => `• ${x}`).join('\n')}` : `✅ Nom « ${names.fr} » : libre, aucun nom proche.`;
+}
 function creaturesAdminSaveSpecies() {
   const id = _creEl('cre-sp-new').value.trim() || _creEl('cre-sp-sel').value;
   let body;
@@ -570,6 +581,7 @@ if (_creEl('cre-card')) {
   _creEl('cre-save-inc').addEventListener('click', creaturesAdminSaveIncubation);
   _creEl('cre-save-drop').addEventListener('click', creaturesAdminSaveDrop);
   _creEl('cre-sp-save').addEventListener('click', creaturesAdminSaveSpecies);
+  for (const id of ['cre-sp-json', 'cre-sp-new']) _creEl(id).addEventListener('change', () => creaturesAdminNameCheck());   // #243
   _creEl('cre-test-go').addEventListener('click', creaturesAdminTestEgg);
   _creEl('cre-ot-grant').addEventListener('click', creaturesAdminOwnerGrant);
   _creEl('cre-ot-reset').addEventListener('click', creaturesAdminOwnerReset);
@@ -583,7 +595,7 @@ if (_creEl('cre-card')) {
   _creEl('cre-hol-save')?.addEventListener('click', creaturesAdminHolidaySave);   // #168
   _creEl('cre-gv-save')?.addEventListener('click', creaturesAdminGivreSave);
   _creEl('cre-ref-scan').addEventListener('click', () => _creSend('POST', '/api/admin/creatures/referral-scan', {}, 'Parrainages réexaminés.'));
-  _creEl('cre-sp-sel').addEventListener('change', () => { _creEl('cre-sp-json').value = _creSpeciesJson(_creEl('cre-sp-sel').value); if (_cre) { _creVisuals(_cre, _creEl('cre-sp-sel').value); _creSpMeta(_cre, _creEl('cre-sp-sel').value); } });
+  _creEl('cre-sp-sel').addEventListener('change', () => { _creEl('cre-sp-name').textContent = ''; _creEl('cre-sp-json').value = _creSpeciesJson(_creEl('cre-sp-sel').value); if (_cre) { _creVisuals(_cre, _creEl('cre-sp-sel').value); _creSpMeta(_cre, _creEl('cre-sp-sel').value); } });
   // #163 — premier œuf, types, compatibilité, type et bestiaire de l'espèce
   _creEl('cre-st-save').addEventListener('click', creaturesAdminStarterSave);
   _creEl('cre-pg-save').addEventListener('click', creaturesAdminProgressSave);   // #206

@@ -29,6 +29,12 @@ async function main() {
   const studio = require('../../server/iconStudio');
   const creatures = require('../../server/creatures');
   creatures.init();
+  // #243 : le nom est validé AVANT toute image payée (docs/DIGLING-NAMES.md)
+  const names = require('../../server/diglingNames'), sp = creatures.species().find(s => s.id === id);
+  const seed = creatures.DEFAULT_SPECIES.find(s => s.id === id), rv = sp && creatures.nameReview(id, sp.names);
+  if (rv && !names.LEGACY_IDS.has(id) && (rv.exact.length || rv.form.length || (rv.close.length && !seed?.nameException))) {
+    console.error(`Nom à revoir avant de générer un visuel :\n  ${rv.messages.join('\n  ')}`); process.exit(2);
+  }
   const key = which === 'egg' ? `creature:${id}/oeuf` : `creature:${id}`;
   studio.generate(key);
   const job = await studio.waitJob();
