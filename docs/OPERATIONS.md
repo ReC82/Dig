@@ -675,6 +675,20 @@ Code : `server/monumentParts.js` (parts, simulateur, ouverture, droits, pose), `
 - **Retour arrière du code** : suspendre les bonus, puis redéployer ; les tables `monument_parts`, `monument_rewards`, `inventory_fractions`, `harvest_*` sont
   ignorées et un chantier V2 refuse tout don (recette vide). Un monument posé s'affiche alors comme un bâtiment inconnu, sans perte.
 
+## Sceaux de maîtrise (ticket #232)
+
+Compétences de combat trouvées dans la mine et enseignées aux Diglings. Catalogue : `server/sealData.js` ; règles et stock : `server/seals.js` ; effets de
+combat : `server/wildCaveCombat.js` (`me.ability`, contrat commun à tout futur mode PvE) ; illustrations : `tools/creatures/generate-seal.js`.
+
+- **Réglages** : panel → 🥚 Diglings → 🕳️ Grottes → « Sceaux de maîtrise » (chances, profondeurs, plafond par jour, prix, niveau et effets, pause par sceau).
+  Un effet est figé au départ du combat : aucun réglage ne touche un combat en cours.
+- **Trouvailles** : un tirage par bloc ordinaire validé et fini à la main (`creatures.ordinaryProgress`, preuve commune avec les œufs cachés, curseur propre
+  `seal_cursors`). Premier sceau : une fois par compte dès 40 m, rétroactif.
+- **Registre** : `seal_ledger` (ajout seul) porte l'origine de chaque unité (`intro`, `mine`, `learn`, `sell`). Une nouvelle source appelle `seals.grant()`.
+- **Couper** : drapeau `seals` sur OFF. Plus de trouvaille ni d'apprentissage, talent natal en combat ; stock et compétences apprises sont conservés.
+- **Retour arrière du code** : couper d'abord le drapeau, puis redéployer. Les tables `seal_*` sont ignorées ; un combat en cours continue avec le talent natal.
+- **Simulations** : `node tools/balance/seals-232-sim.js` (combats) et `--drops` (trouvailles et pièces par semaine).
+
 ## Essais rapides (ticket #219)
 
 Règle : `CLAUDE.md`, « Essais accélérés obligatoires ». Le propriétaire ne valide jamais une mécanique en attendant sa durée réelle.

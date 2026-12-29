@@ -36,6 +36,8 @@ button.sl-tile { cursor: pointer; }
 .wc-tile.sl-entry { background: linear-gradient(100deg, #2b2344, #1d2438); border-color: rgba(200, 170, 255, 0.45); min-height: 72px; }
 .sl-entry .sl-big { width: 56px; height: 56px; }
 .sl-block { align-self: center; cursor: pointer; }
+.sl-block + .fyd-note { text-align: center; }
+.wc-box.is-battle > .mode-note { background: #17303c; margin: 0; }
 .sl-head.is-new { animation: fyd-pop 0.5s ease-out; }
 /* Combat : capacité choisie avant d'entrer, protections en cours, soin */
 .wc-skill { display: flex; align-items: center; gap: 8px; min-height: 44px; }
