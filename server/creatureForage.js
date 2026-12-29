@@ -54,6 +54,9 @@ const RESOURCES = [
   R('poisson', 'fish', 'commun', '🐟', '#5fa8c9', N('Poisson', 'Fish', 'Vis', 'Pescado', 'Pesce')),
   R('viande', 'game', 'commun', '🍖', '#a8523a', N('Viande sauvage', 'Game meat', 'Wild vlees', 'Carne de caza', 'Selvaggina')),
   R('cuir', 'game', 'peu-commun', '🟤', '#9a6236', N('Cuir', 'Leather', 'Leer', 'Cuero', 'Cuoio')),
+  // #228 — carnivores généralistes seulement (famille « gibier ») : ingrédients des potions de Rage II et III (ragePotionCraft.js)
+  R('croc', 'game', 'peu-commun', '🦷', '#e8dcc0', N('Croc', 'Fang', 'Slagtand', 'Colmillo', 'Zanna')),
+  R('corne', 'game', 'rare', '📯', '#a9743a', N('Corne', 'Horn', 'Hoorn', 'Cuerno', 'Corno')),
   R('graine_roncier', 'seed', 'rare', '🌰', '#7b4a86', N('Graine de roncier', 'Bramble seed', 'Braamzaad', 'Semilla de zarza', 'Seme di rovo'), { plantId: 'roncier', harvest: 'baies', zoneId: 'lisiere' }),
   R('graine_roseau', 'seed', 'rare', '🌱', '#5fb8a8', N('Graine de roseau', 'Reed seed', 'Rietzaad', 'Semilla de junco', 'Seme di canna'), { plantId: 'roseau', harvest: 'roseau', zoneId: 'marais_lumineux' }),
   // #171 — cultures : blé et lampiole. `zoneId` = lieu principal de la graine dans le barème PUBLIC (tables de recette inchangées).
@@ -101,7 +104,7 @@ const DEFAULT_FORAGE = {
 const DEFAULT_PUBLIC = {
   enabled: false, openedAt: null, findsMin: null, finds: 3, seedChancePct: 25,
   tables: {
-    lisiere: [...DEFAULT_FORAGE.tables.lisiere, { item: 'graine_ble', min: 1, max: 1 }],
+    lisiere: [...DEFAULT_FORAGE.tables.lisiere, { item: 'graine_ble', min: 1, max: 1 }, { item: 'croc', min: 1, max: 1 }, { item: 'corne', min: 1, max: 1 }],
     rives_lac: [...DEFAULT_FORAGE.tables.rives_lac.filter(e => e.item !== 'graine_roseau'), { item: 'graine_lampiole', min: 1, max: 1 }, { item: 'graine_ble', min: 1, max: 1 }],
     ...Object.fromEntries(adventure.PLACES.map(p => [p.id, p.table])),   // #188 : seulement pour qui les a découverts (creatureExplore._zonesOf)
   },

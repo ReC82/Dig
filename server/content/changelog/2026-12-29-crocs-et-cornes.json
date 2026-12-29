@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-29-crocs-et-cornes",
+  "ticket": 228,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🦷",
+  "link": "creatures",
+  "audience": "registered",
+  "image": "/assets/creatures/resources/v1/croc-256.webp",
+  "titles": {
+    "fr": "🦷 Crocs et cornes en expédition",
+    "en": "🦷 Fangs and horns on expeditions",
+    "nl": "🦷 Slagtanden en hoorns op expeditie",
+    "es": "🦷 Colmillos y cuernos en las expediciones"
+  },
+  "summaries": {
+    "fr": "Tes Diglings carnivores peuvent maintenant rapporter des crocs et, plus rarement, des cornes de leurs expéditions. Ils servent aux potions de Rage II et III. Leurs autres trouvailles ne changent pas.",
+    "en": "Your carnivorous Diglings can now bring back fangs and, more rarely, horns from their expeditions. They are used for Rage II and III potions. Their other finds stay the same.",
+    "nl": "Je vleesetende Diglings kunnen nu slagtanden en, zeldzamer, hoorns meebrengen van hun expedities. Je gebruikt ze voor Woededrank II en III. Hun andere vondsten blijven gelijk.",
+    "es": "Tus Diglings carnívoros ya pueden traer colmillos y, más raramente, cuernos de sus expediciones. Sirven para las pociones de Furia II y III. Sus otros hallazgos no cambian."
+  }
+}

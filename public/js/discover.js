@@ -29,6 +29,7 @@ const DigDiscover = (() => {
     farm: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:ferme'] },   // #227
     craft_workshop: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:artisanat'] },   // #182
     smelting: { path: ['nav:village', 'vil:smelt'], leaves: ['vil:smelt'] },   // #181 : écran Fonte (Forge, puis Fonderie #203)
+    rage_potions: { path: ['nav:village', 'vil:potions'], leaves: ['vil:potions'] },   // #228 : onglet de l'Atelier d'alchimie
     crops: { path: ['nav:village', 'vil:crops'], leaves: ['vil:crops'] },   // #171
     well: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:puits'] },   // #172
     inventory: { path: ['nav:collection', 'coll:inventory', 'inv:inv'], leaves: ['inv:inv'] },

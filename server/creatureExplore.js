@@ -929,7 +929,26 @@ const OWNER_DECISIONS = [
   // livrée avant (un réglage du panel est gardé). N'ouvre ni ne ferme rien. Sorties en cours, recette isolée et cycle de Niviko : inchangés.
   { id: 'issue205-harvest-30min-2026-12-27', kind: 'harvest205',
     note: 'Demande du propriétaire du 27/12/2026 (#205) : expéditions de récolte 2 h → 30 min, ⚡40 → 10, bois 2–4 garanti dans tous les lieux (Niviko +1–2), 1 matériau courant 1–2, 1 à 2 trouvailles, graine 25 % → 6,25 %' },
+  // #228 — croc et corne des carnivores généralistes. Les tables enregistrées par une décision ou au panel priment sur celles du code : les deux
+  // entrées y sont ajoutées une fois, sans toucher aux autres. Même nombre de trouvailles ; retirer une entrée au panel est ensuite respecté.
+  { id: 'issue228-fang-horn-loot-2026-12-29', kind: 'loot228',
+    note: 'GO du propriétaire du 28/12/2026 (#228, lot 1) : croc et corne parmi les trouvailles des carnivores généralistes, sans trouvaille supplémentaire' },
 ];
+
+/** #228 — ajoute croc et corne aux tables publiques ENREGISTRÉES qui ne les ont pas encore ; un lieu non enregistré suit déjà le code. */
+function _applyLoot228(c, d) {
+  const data = _json(c.prepare('SELECT data FROM creature_explore_settings WHERE id = 1').get()?.data, null);
+  if (!data) throw new Error('réglages d\'exploration illisibles');
+  const tables = data.forage?.public?.tables ?? {}, done = {};
+  for (const [zone, list] of Object.entries(tables)) {
+    const add = (forage.DEFAULT_PUBLIC.tables[zone] ?? []).filter(e => ['croc', 'corne'].includes(e.item) && Array.isArray(list) && !list.some(x => x.item === e.item));
+    if (add.length) { tables[zone] = [...list, ...add]; done[zone] = add.map(e => e.item); }
+  }
+  if (!Object.keys(done).length) return { loot: 'tables du code' };
+  c.prepare("UPDATE creature_explore_settings SET data = ?, updated_at = datetime('now'), updated_by = ? WHERE id = 1").run(JSON.stringify(data), `décision ${d.id}`);
+  _audit('explore_settings', { loot228: done, note: d.note }, `décision ${d.id}`);
+  return { loot: done };
+}
 
 /** #205 — écrit le barème de 30 min ; renvoie ce qui a changé. */
 function _applyHarvest205(c, d) {
@@ -980,6 +999,8 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
           done = _stripMiningFromStored(c, d);
         } else if (d.kind === 'harvest205') {
           done = _applyHarvest205(c, d);
+        } else if (d.kind === 'loot228') {
+          done = _applyLoot228(c, d);
         } else if (d.kind === 'openPublic') {
           const pubTouched = c.prepare("SELECT 1 FROM creature_audit WHERE action = 'explore_settings' AND details LIKE '%\"normal.enabled\"%' LIMIT 1").get();
           if (!s.normal.enabled && !pubTouched) {
@@ -1009,7 +1030,7 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
         } else done = { 'test.enabled': `inchangé (${s.test.enabled}${untouched ? '' : ', réglé dans le panel'})` };
         _audit('owner_decision', { id: d.id, done }, `décision ${d.id}`);
         c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
-          .run(d.id, d.kind === 'openGivre' ? 'creature_explore_givre' : d.kind === 'noMiningLoot' ? 'creature_explore_zones' : d.kind === 'openPublic' ? 'creature_explore_normal' : d.kind === 'openForage' ? 'creature_explore_forage' : d.kind === 'harvest205' ? 'creature_explore_harvest' : 'creature_explore_test',
+          .run(d.id, d.kind === 'openGivre' ? 'creature_explore_givre' : d.kind === 'noMiningLoot' ? 'creature_explore_zones' : d.kind === 'openPublic' ? 'creature_explore_normal' : d.kind === 'openForage' || d.kind === 'loot228' ? 'creature_explore_forage' : d.kind === 'harvest205' ? 'creature_explore_harvest' : 'creature_explore_test',
             JSON.stringify(d.kind === 'harvest205' ? { normal: s.normal, findsMin: s.forage.public.findsMin, finds: s.forage.public.finds, seedChancePct: s.forage.public.seedChancePct, updatedBy: s.updatedBy } : d.kind === 'noMiningLoot' ? { updatedBy: s.updatedBy } : d.kind === 'openPublic' ? { normal: s.normal, updatedBy: s.updatedBy } : d.kind === 'openForage' ? { enabled: s.forage.enabled, updatedBy: s.updatedBy }
               : { enabled: d.kind === 'openGivre' ? s.givre.enabled : s.test.enabled, updatedBy: s.updatedBy }), JSON.stringify(done), 'applied');
         return { id: d.id, done };

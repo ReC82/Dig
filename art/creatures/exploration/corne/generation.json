@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-29T01:48:53.393Z",
+  "material": "corne",
+  "candidate": "corne-20261229-014821-a",
+  "ok": true,
+  "model": "gpt-image-2.5-sunburst",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "prompt": "One single spiral animal horn, premium stylized 3D low-poly game collectible item icon. One chunky curved ram-like horn, wide ringed base tapering to a rounded tip, clearly visible growth ridges, lying alone, no head, no skull, no animal, no blood. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem. Palette: warm amber-brown horn, darker chocolate ridges, pale honey highlight near the tip. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "size": "1024x1024",
+    "quality": "high",
+    "n": 1,
+    "background": "transparent",
+    "output_format": "png",
+    "reference": "pierre.png"
+  },
+  "prompt_sha256": "71044ce794c975fbee7b57867c7f8064bea181a0ae8962b2980ba3c173d4c7c1",
+  "usage": {
+    "input_tokens": 1368,
+    "input_tokens_details": {
+      "image_tokens": 1024,
+      "text_tokens": 344
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+      "image_tokens": 1756,
+      "text_tokens": 0
+    },
+    "total_tokens": 3124
+  },
+  "cost_usd": 0.0822,
+  "cost_basis": "usage API × tarifs configurés (estimation)",
+  "duration_ms": 32242,
+  "raw_sha256": "92809f369be4792d1cc815e6149773d4a564be76563f02ec51f6bff771126116",
+  "prompt": "One single spiral animal horn, premium stylized 3D low-poly game collectible item icon. One chunky curved ram-like horn, wide ringed base tapering to a rounded tip, clearly visible growth ridges, lying alone, no head, no skull, no animal, no blood. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem. Palette: warm amber-brown horn, darker chocolate ridges, pale honey highlight near the tip. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+  "prompt_source": "prompt-master.md",
+  "prompt_master_version": "v1.0",
+  "revised_prompt": null,
+  "reference": "art/icons/v1/reference/pierre.png",
+  "processing": {
+    "source": {
+      "file": "corne-brut.png",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "stats": {
+        "transparentRatio": 0.6607332229614258,
+        "partialRatio": 0.3392667770385742,
+        "cornersTransparent": true,
+        "bbox": {
+          "left": 150,
+          "top": 125,
+          "right": 912,
+          "bottom": 905,
+          "width": 763,
+          "height": 781
+        }
+      },
+      "ok": true,
+      "problems": []
+    },
+    "margins": {
+      "left": 0.12890625,
+      "top": 0.1201171875,
+      "right": 0.12890625,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+    },
+    "legibility": {
+      "objectMeanRgb": [
+        135,
+        99,
+        68
+      ],
+      "highlightRatio": 0.288,
+      "contrast": {
+        "bloc pierre (#4b5563)": 1.4,
+        "bloc pierre (#374151)": 1.91,
+        "page (#111827)": 3.28
+      }
+    },
+    "verify": {
+      "png": {
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 1054581,
+        "sha256": "97a2578463e4308a4830f24fa5e107bd9e8e807c578add215154682f65f1352b"
+      },
+      "webp256": {
+        "width": 256,
+        "height": 256,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 14510,
+        "sha256": "30559ad97fb237b00db85504fc1b4bfc5237af25af67ec17febf28fad718f180"
+      },
+      "webp128": {
+        "width": 128,
+        "height": 128,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 5962,
+        "sha256": "1f10c5267ca0729f9a02763c12cd3b496ef0915bc806df185d4409d42a6ae986"
+      }
+    }
+  },
+  "processing_error": null,
+  "tool": "tools/icons/generate.js",
+  "library": "v1"
+}

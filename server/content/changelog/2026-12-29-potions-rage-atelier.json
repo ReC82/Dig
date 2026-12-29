@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-29-potions-rage-atelier",
+  "ticket": 228,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🧪",
+  "link": "village",
+  "audience": "registered",
+  "image": "/assets/rage/rage_2-256.webp",
+  "titles": {
+    "fr": "🧪 Fabrique tes potions de Rage",
+    "en": "🧪 Brew your own Rage potions",
+    "nl": "🧪 Brouw je eigen Woededranken",
+    "es": "🧪 Prepara tus pociones de Furia"
+  },
+  "summaries": {
+    "fr": "Ton Atelier d'alchimie fabrique maintenant les potions de Rage I, II et III avec ce que rapportent tes Diglings et tes cultures. Bois-les sur l'écran Dig pour casser les blocs d'un seul maintien. Une potion t'attend aussi à 100, 250 et 500 m.",
+    "en": "Your Alchemy workshop now brews Rage I, II and III potions from what your Diglings and crops bring back. Drink them on the Dig screen to break blocks with a single hold. A potion also awaits you at 100, 250 and 500 m.",
+    "nl": "Je Alchemiewerkplaats brouwt nu Woededranken I, II en III met wat je Diglings en gewassen opleveren. Drink ze op het Dig-scherm om blokken met één keer vasthouden te breken. Op 100, 250 en 500 m wacht ook een drank.",
+    "es": "Tu Taller de alquimia ya prepara las pociones de Furia I, II y III con lo que traen tus Diglings y tus cultivos. Bébelas en la pantalla Dig para romper bloques manteniendo pulsado una vez. También te espera una poción a 100, 250 y 500 m."
+  }
+}

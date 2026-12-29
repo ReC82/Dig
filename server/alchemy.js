@@ -15,8 +15,8 @@
  *     la même transaction que le journal du village (même clé → même résultat, jamais deux débits). Aucune fabrication
  *     automatique, aucun achat de gemmes, aucune revente ni échange.
  *   - UTILISATION (server/creatures.js, `catalyst`) : retrait unique de temps restant sur un œuf au chaud ET soigné.
- *   - STOCK serveur par portée (réel / bac à sable), journal en ajout seul. Il a ses PROPRES tables : celui des potions de
- *     Rage (#166) interdit volontairement toute origine « fabriquée » (contrainte CHECK), et cette règle reste intacte.
+ *   - STOCK serveur par portée (réel / bac à sable), journal en ajout seul. Il a ses PROPRES tables, jamais mêlées aux potions de Rage :
+ *     celles-ci se préparent dans le même bâtiment depuis #228 (ragePotionCraft.js), dans leur propre stock (rage.js).
  *   - DRAPEAU `alchemy` (#131) : OFF = ni fabrication ni utilisation, bâtiments et stocks conservés. Privé/pilote =
  *     RÉEL pour les comptes listés (comme `rage`) ; public = tous les inscrits.
  */
@@ -220,7 +220,9 @@ function villageView(userId, scope) {
   // Noms et images des ingrédients naturels affichés : hors catalogue des blocs, inconnus du client
   const forage = require('./creatureForage'), resources = {};
   for (const it of items) for (const k of Object.keys(it.natural?.materials ?? {})) { const r = forage.resource(k); if (r) resources[k] = { names: r.names, image: r.image }; }
-  return { version: s.version, maxCraft: s.maxCraft, items, resources };
+  const potions = (() => { try { return scope === 'real' ? require('./ragePotionCraft').villageView(userId) : null; } catch (err) { console.error('[village] potions', err.message); return null; } })();   // #228
+  for (const p of potions?.items ?? []) for (const k of Object.keys(p.materials)) { const r = forage.resource(k); if (r) resources[k] = { names: r.names, image: r.image }; }
+  return { version: s.version, maxCraft: s.maxCraft, items, resources, potions };
 }
 /** Recette naturelle si le joueur peut réunir chaque ingrédient (possédé, ou trouvé dans un lieu qu'il connaît) ; sinon null, sans rien révéler. */
 function _knows(userId, scope, recipe) {
