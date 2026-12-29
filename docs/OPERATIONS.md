@@ -530,6 +530,15 @@ exécuté `scripts/account-mail-test.js` avec le vrai HOME et un « DIG! — E-m
   (`account-mail-test.js --send`, `mail-check.js --send`, `dig-smtp-config.sh --test`, `season-mail-test.js --send`)
   reste une commande **manuelle**, sur décision explicite du propriétaire.
 
+### Tests indépendants de la date du jour (#234)
+
+- Un scénario daté fixe sa propre date : `t.mock.timers.enable({ apis: ['Date'], now })` pour un test (ou `test.mock.timers…` en
+  tête de fichier), ou `nowMs` fourni au module. SQLite (`datetime('now')`) et un serveur lancé par le test gardent l'heure réelle :
+  pour eux, écrire des dates relatives à maintenant.
+- Suite complète à des dates simulées, sur GitHub seulement : `gh workflow run calendar-tests.yml --ref <branche>
+  -f dates='["2027-03-01 11:00"]'` (heures UTC). À lancer avant un changement de mois ou d'année chargé en événements. Ce run ne sert jamais
+  de preuve de livraison (#190).
+
 ## Hygiène du stockage (ticket #138)
 
 `scripts/storage-hygiene.js` — audit en lecture seule, nettoyage sûr et bilan de fin de ticket.

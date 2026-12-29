@@ -407,6 +407,11 @@ test('HTTP : accès par compte, dons concurrents, idempotence, reset isolé, ima
     let up = false;
     for (let i = 0; i < 150 && !up; i++) { try { await fetch(`${BASE}/api/version`); up = true; } catch (_) { await sleep(100); } }
     assert.ok(up, log);
+    // Projets de Noël ouverts autour de l'heure réelle du serveur (#234) : leur fin au 31/12 est vérifiée plus haut, horloge fournie.
+    const seeded = new (require('better-sqlite3'))(dbFile);
+    const around = h => new Date(Date.now() + h * 3_600_000).toISOString();
+    assert.strictEqual(seeded.prepare('UPDATE monuments SET starts_at = ?, ends_at = ?').run(around(-1), around(24)).changes, 3);
+    seeded.close();
     const admin = (m, u, b) => client()(m, u, b, { Authorization: `Bearer ${ADMIN}` });
     const lody = client(), other = client(), guest = client();
     for (const [cl, name] of [[lody, 'lody'], [other, 'mon_other']]) {
