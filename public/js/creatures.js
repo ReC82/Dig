@@ -420,15 +420,37 @@ const DigCreatures = (() => {
       e_daily_limit: 'No más salidas especiales hoy: vuelve mañana. Las expediciones normales siguen disponibles.', e_givre_off: 'Estas expediciones especiales están en pausa.',
     },
   };
+  // #220 — italien (langue en aperçu) : « Mes Diglings » et bestiaire ; le reste du module garde l'anglais
+  const IT = {
+    loading: 'Caricamento…', e_net: 'Rete non disponibile: riprova, nulla verrà contato due volte.',
+    v_mine: '🦎 I miei {DIGLINGS} ({n})', v_bestiary: '📖 Bestiario {d}/{t}', b_unknown: '???', b_back: '← Bestiario', b_secret: 'Fai schiudere un uovo di questa specie per scoprirla.',
+    b_sources: 'Dove trovarla', b_none_src: 'Fonte in arrivo.', b_egg_held: '🥚 Hai un uovo di questa specie.', b_mine: 'I tuoi {DIGLINGS}', b_none_mine: 'Non ne possiedi ancora.', b_empty: 'Nessuna specie da scoprire per ora.',
+    b_count: 'Specie scoperte: {d} / {t}', b_test_note: 'Il tuo {DIGLING} di prova non entra nel bestiario.', d_line: 'Dieta: {d}',
+    bf_btn: 'Cerca e filtra', bf_search: 'Nome del {DIGLING}', bf_type: 'Tipo', bf_rar: 'Rarità', bf_diet: 'Dieta', bf_all: 'Tutti', bf_none: 'Nessun {DIGLING} corrisponde.', bf_secret: 'Nome e dieta appaiono solo dopo la schiusa.', bf_reset: 'Mostra tutto',
+    r_commun: 'Comune', r_peu_commun: 'Non comune', r_rare: 'Rara', r_epique: 'Epica', r_legendaire: 'Leggendaria',
+    o_all: 'Tutti', o_progress: 'Progressione', o_hidden: 'Nascosti', o_fossil: 'Fossili', o_cave: 'Grotte', o_event: 'Eventi', o_other: 'Altri', o_aria: 'Filtra per provenienza', o_none: 'Nessun {DIGLING} di questa famiglia per ora.',
+    src_progress: '⛏️ Garantito raggiungendo {d} m · 1 per account', src_hidden: '⛏️ Nascosto sotto un blocco comune rotto a mano da {d} m · 1 per account', src_cave: '🕳️ Nel nido delle grotte selvagge, livello {n} · 1 per account',
+    src_mining: '⛏️ {m} rotto a mano da {d} m · {r} / {c} uova rimaste · 1 per giocatore', src_mining_leg: '⛏️ Blocco leggendario {m} rotto a mano da {d} m · {r} / {c} uova rimaste · 1 per giocatore',
+    src_pool: '🎲 1 possibilità su {k} per blocco per tutta la collezione fossile, tipo a caso', src_referral: '🤝 Inviti: {n} amici che raggiungono {d} m', src_starter: '🌱 Primo uovo: rompendo blocchi a mano, 1 per account',
+    src_holiday: '🎄 Regalo di Natale 2026: offerto a ogni account che accede dal {a} al {b}', src_holiday_past: '🎄 Regalo di Natale 2026 (offerto dal {a} al {b})',
+    pg_title: '⛏️ Uova di progressione', pg_help_btn: 'Come funziona?', pg_got: '{d} m: uovo ricevuto', pg_todo: '{d} m: da raggiungere', pg_view: 'Vedi le mie uova',
+    pg_help: 'Ogni profondità raggiunta ti dà un uovo, garantito e una sola volta per account. Tutto conta per scendere, anche l\'Auto-Dig. Una nuova stagione non ridà un uovo già ricevuto.',
+    hd_title: '🥚 Uova nascoste', hd_line: 'Un blocco comune rotto a mano può nasconderne uno, da {d} m.', hd_done: 'Hai trovato tutte le uova nascoste. Bravo!', hd_from: 'da {d} m', hd_got: 'trovato', hd_odds: '{r}: 1 possibilità su {k}, al più tardi dopo {g} blocchi.',
+    hd_help: 'Una sola estrazione per blocco. {odds} Ogni uovo si trova una volta per account, e altri arriveranno. I blocchi leggendari e il diamante hanno la loro estrazione: la collezione fossile. Auto-Dig, bombe, rune e Furia non contano.',
+    vm_title: '🦎 I miei {DIGLINGS}', vm_open: 'Vedi i miei {DIGLINGS}', vm_away: '{n} in spedizione', vm_back: '{n} bottino pronto', vm_ready: '{n} pronti a partire', vm_train: '{n} in allenamento',
+    vm_none: 'Ancora nessun {DIGLING}. Rompi blocchi a mano: il tuo primo uovo appare al più tardi al blocco {g}, poi fallo schiudere in un\'incubatrice.',
+    vm_none_egg: 'Ancora nessun {DIGLING}: fai schiudere il tuo uovo in un\'incubatrice.', vm_none_short: 'Ancora nessun {DIGLING}: trova un uovo scavando a mano, poi fallo schiudere in un\'incubatrice.',
+    s_idle: 'A riposo', s_ready: '✅ Pronto a partire', s_away: '🧭 In spedizione · {t}', s_back: '🎒 Bottino pronto', s_rest: '💤 Riposo · {t}', s_done: '🌙 Uscite di oggi finite', s_train: 'In allenamento: {t}', s_trained: 'XP da ritirare al campo',
+  };
   const _lang = () => { try { return I18n.getCurrent(); } catch (_) { return 'fr'; } };
   function tr(key, vars = {}) {
     const d = TXT[_lang()] || TXT.en;
-    const s = d[key] ?? TXT.fr[key] ?? key;
+    const s = (_lang() === 'it' ? IT[key] : null) ?? d[key] ?? TXT.fr[key] ?? key;
     // #163 : {DIGLING} / {DIGLINGS} = nom collectif réglable (naming.js), puis variables du texte
     const named = typeof DigNaming !== 'undefined' ? DigNaming.apply(s, _lang()) : s.replace(/\{DIGLINGS\}/g, 'Diglings').replace(/\{DIGLING\}/g, 'Digling');
     return named.replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ''));
   }
-  const loc = o => (o && (o[_lang()] || o.fr || o.en)) || '';
+  const loc = o => (o && (o[_lang()] || (_lang() === 'it' && o.en) || o.fr || o.en)) || '';   // comme village.js
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const num = (n, d = 0) => Number(n || 0).toLocaleString(_lang(), { maximumFractionDigits: d, minimumFractionDigits: 0 });
   const _date = iso => { try { return new Date(String(iso).includes('T') ? iso : `${String(iso).replace(' ', 'T')}Z`); } catch (_) { return null; } };
@@ -1530,7 +1552,8 @@ const DigCreatures = (() => {
       tile.appendChild(el('span', 'cr-bmeta', `${sp.type ? sp.type.icon || '' : ''} ${_rar(sp.rarity)}`.trim()));
       if (sp.eggsHeld) tile.appendChild(el('span', 'cr-bbadge', '🥚'));
       tile.setAttribute('aria-label', `${sp.discovered ? loc(sp.names) : tr('b_unknown')} · ${sp.type ? loc(sp.type.names) : ''} · ${_rar(sp.rarity)}`);
-      tile.addEventListener('click', () => { bDetail = sp.key; _redraw(); });
+      tile.dataset.sp = sp.key;
+      tile.addEventListener('click', () => { if (_mine && _mine.best) _mineGo(true, sp.key); else { bDetail = sp.key; _redraw(); } });
       box.appendChild(tile); tiles.push(tile);
     }
     const none = el('p', 'mon-note muted', tr('bf_none')); none.setAttribute('role', 'status'); none.hidden = true;
@@ -1539,9 +1562,11 @@ const DigCreatures = (() => {
   }
   function _bestiaryDetail(sp) {
     const box = el('div', 'cr-bdetail');
-    const back = el('button', 'cr-bback', tr('b_back')); back.type = 'button'; back.dataset.navBack = '';   // #163 : lien de retour Dig (plus de bouton gris natif)
-    back.addEventListener('click', () => { bDetail = null; _redraw(); });
-    box.appendChild(back);
+    if (!(_mine && _mine.best)) {   // #220 : dans le village, le retour est celui de l'en-tête
+      const back = el('button', 'cr-bback', tr('b_back')); back.type = 'button'; back.dataset.navBack = '';   // #163 : lien de retour Dig (plus de bouton gris natif)
+      back.addEventListener('click', () => { bDetail = null; _redraw(); });
+      box.appendChild(back);
+    }
     const card = el('article', `cr-card cr-bsheet rar-${sp.rarity || 'commun'}`);
     const head = el('div', 'cr-head');
     head.appendChild(_bArt(sp, 'is-big'));
@@ -2134,12 +2159,52 @@ const DigCreatures = (() => {
     ico.setAttribute('aria-hidden', 'true');
     return resonate(ico, c.resonance);
   }
-  let _mine = null;   // { box, uuid, onPick, timer }
-  function _stopMine() { if (_mine && _mine.timer) clearInterval(_mine.timer); _mine = null; }
+  let _mine = null;   // { box, uuid, onPick, onNav, timer, best, root, y } — `best` : bestiaire affiché (#220) ; `root` : ouvert sans passer par la liste
+  function _stopMine() { if (!_mine) return; if (_mine.timer) clearInterval(_mine.timer); if (_mine.best) bDetail = null; _mine = null; }
+  // ── #220 : bestiaire de Collection affiché dans « Mes Diglings » (maison, bulle de la carte) : liste → grille → espèce ──
+  const _bestSp = () => (bDetail && data && data.bestiary && data.bestiary.species.find(x => x.key === bDetail)) || null;
+  /** Niveaux ouverts au-dessus du premier écran monté (bouton Retour du téléphone). */
+  function mineDepth() { return _mine && _mine.best ? (_mine.root ? 0 : 1) + (_bestSp() ? 1 : 0) : 0; }
+  /** Titre et libellé de retour de l'en-tête du village ; null hors du bestiaire. */
+  function mineHead() {
+    if (!_mine || !_mine.best) return null;
+    const sp = _bestSp(), name = tr('b_back').replace(/^[^\p{L}]+/u, '');
+    return sp ? { title: sp.discovered ? loc(sp.names) : tr('b_unknown'), back: tr('b_back') } : { title: name, back: _mine.root ? null : tr('vm_back_list') };
+  }
+  function _scroller(n) {
+    for (let p = n.parentElement; p; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY)) return p;
+    return document.scrollingElement;
+  }
+  /** Change de niveau : la place dans la liste et dans la grille est gardée ; `up` : retour, le bouton d'origine reprend le focus. */
+  function _mineGo(best, key, up = false) {
+    const m = _mine, at = () => (!m.best ? 'list' : bDetail ? 'sp' : 'grid'), from = bDetail;
+    m.y[at()] = _scroller(m.box).scrollTop;
+    m.best = best; bDetail = key; flash = null;
+    _drawMine();
+    if (m.onNav) m.onNav();
+    _scroller(m.box).scrollTop = up ? m.y[at()] || 0 : 0;
+    const b = up && (best ? [...m.box.querySelectorAll('.cr-btile')].find(x => x.dataset.sp === from) : m.box.querySelector('.cr-bopen'));
+    if (b) b.focus({ preventScroll: true });
+  }
+  /** Remonte d'un niveau dans le bestiaire ; false s'il n'y a rien à remonter. */
+  function mineUp() {
+    if (!mineDepth()) return false;
+    _mineGo(!!_bestSp(), null, true);
+    return true;
+  }
+  /** Bouton « 📖 Bestiaire n/t › » ; null si le serveur n'envoie pas de bestiaire. */
+  function bestiaryButton(onClick) {
+    const b = data && data.bestiary;
+    if (!b) return null;
+    const x = el('button', 'cr-bopen'); x.type = 'button';
+    x.append(el('span', null, tr('v_bestiary', { d: num(b.discovered), t: num(b.total) })), el('span', 'crm-chev', '›'));
+    x.addEventListener('click', onClick);
+    return x;
+  }
   /** Liste personnelle (ligne par Digling → fiche) ou fiche d'un Digling (carte + expédition), montée dans `box`. */
-  async function mountMine(box, { uuid = null, onPick = null, apiFn = null, reload = true } = {}) {
-    _stopMine();
-    _mine = { box, uuid, onPick, timer: 0 };
+  async function mountMine(box, { uuid = null, onPick = null, onNav = null, bestiary = false, apiFn = null, reload = true } = {}) {
+    _stopMine(); bDetail = null;
+    _mine = { box, uuid, onPick, onNav, timer: 0, best: bestiary, root: bestiary, y: {} };
     box.classList.add('cr-pane', 'crm');
     if (!data || reload) {
       if (!data) box.appendChild(el('p', 'mon-note', tr('loading')));
@@ -2173,6 +2238,8 @@ const DigCreatures = (() => {
     const list = data.creatures || [];
     const c = uuid ? list.find(x => x.uuid === uuid) : null;
     if (c) { box.appendChild(_creatureCard(c)); return; }
+    if (_mine.best && data.bestiary) { const sp = _bestSp(); box.appendChild(sp ? _bestiaryDetail(sp) : _bestiaryGrid(data.bestiary)); return; }   // #220
+    const open = bestiaryButton(() => _mineGo(true, null)); if (open) box.appendChild(open);
     if (flash && flash.ok && /🎉/.test(flash.text)) box.appendChild(el('p', 'mon-msg', flash.text));
     const sum = mineSummary();
     if (!list.length) { box.appendChild(el('p', 'mon-note crm-empty', sum.empty)); const adv = _adventureTile(); if (adv) box.appendChild(adv); return; }
@@ -2209,7 +2276,7 @@ const DigCreatures = (() => {
   function clearFlash() { flash = null; }
 
   return { load, mapIncubations, available, sandbox, paneSpecial, paneCreatures, mountTab, unmountTab, discoverySheet, discoveries, setRedraw, clearFlash, tr, dur, mountIncubator, stopIncubator: _stopIncubator,
-    resonate, scene: _xScene, sceneAt: _sceneAt, zoneLoot, tripReport, errorText, _xPlace, _xPhase, mineState, mineSummary, mountMine, stopMine: _stopMine, creatureName,
-    _txt: TXT, _set: d => { data = d; }, _project, _catMsg };
+    resonate, scene: _xScene, sceneAt: _sceneAt, zoneLoot, tripReport, errorText, _xPlace, _xPhase, mineState, mineSummary, mountMine, mineDepth, mineHead, mineUp, bestiaryButton, stopMine: _stopMine, creatureName,
+    _txt: TXT, _it: IT, _set: d => { data = d; }, _project, _catMsg };
 })();
 if (typeof module !== 'undefined') module.exports = DigCreatures;
