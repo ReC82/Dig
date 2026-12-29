@@ -109,6 +109,10 @@ const FEATURES = [
   { key: 'seals', since: '2026-12-29', minBlocks: 50, label: 'Collection › Diglings › Sceaux de maîtrise',
     gate: uid => { try { return require('./seals').isPublic() && _creaturesReal(uid) && !!db.getDb().prepare('SELECT 1 FROM seal_discoveries WHERE user_id = ? LIMIT 1').get(uid); } catch (_) { return false; } },
     evidence: "SELECT 1 FROM seal_ops WHERE user_id = ? LIMIT 1" },
+  // #159 (29/12) : page Épreuves, dès l'inscription
+  { key: 'challenges', since: '2026-12-29', minBlocks: 15, label: 'Mine › Épreuves',
+    gate: uid => { try { return require('./filons').isPublic() && require('./filons').open(uid); } catch (_) { return false; } },
+    evidence: 'SELECT 1 FROM filon_drafts WHERE user_id = ? UNION SELECT 1 FROM filon_solves WHERE user_id = ? LIMIT 1' },
   { key: 'trades', since: '2026-12-17', minBlocks: 100, label: 'Collection › Échanges',
     gate: uid => { try { return require('./souvenirInventory').tradeAccess(uid).public === true; } catch (_) { return false; } },
     evidence: 'SELECT 1 FROM souvenir_trades WHERE from_user = ? OR to_user = ? LIMIT 1' },

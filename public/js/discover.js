@@ -42,6 +42,7 @@ const DigDiscover = (() => {
     trades:    { path: ['nav:collection', 'coll:trades'], leaves: ['coll:trades'] },
     companies: { path: ['hdr:season', 'season:duo'], leaves: ['season:duo'] },
     duels:     { path: ['dig:pvp'], leaves: ['dig:pvp'] },
+    challenges: { path: ['dig:challenges'], leaves: ['dig:challenges'] },   // #159
     weekly_missions: { path: ['nav:daily', 'daily:week'], leaves: ['daily:week'] },   // #217
     phone_notifs: { path: ['hdr:profile', 'prof:settings', 'set:push'], leaves: ['set:push'] },   // #209
   };

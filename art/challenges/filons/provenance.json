@@ -1,0 +1,130 @@
+{
+ "ticket": 159,
+ "authorization": "ticket #159 du propriétaire (29/12/2026) + politique #154",
+ "calls": [
+  {
+   "at": "2026-12-29T13:13:35.109Z",
+   "source": "filons-159",
+   "target": "filon:dormant",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "dormant-20261229T131335.webp",
+   "cost_usd": 0.071,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 40126,
+   "usage": {
+    "input_tokens": 150,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 150
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1906
+   },
+   "prompt": "For a cozy mobile mining game, stylized softly faceted low-poly illustration, chunky simple shapes that stay readable at 44 pixels, crisp facets, soft warm light from the upper left, centred. No creature, no person, no hand, no text, no letters, no numbers, no symbols, no frame. An original design, not resembling any existing game. True transparent alpha background, no floor, no cast shadow. ONE single squat crystal cluster seen from the front, a wide central hexagonal crystal with two short side crystals, growing from a small dark slate base, filling about 90 percent of the frame. The crystal is asleep: dull opaque blue-grey stone, matte, no light at all inside."
+  },
+  {
+   "at": "2026-12-29T13:14:15.343Z",
+   "source": "filons-159",
+   "target": "filon:lueur",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "lueur-20261229T131415.webp",
+   "cost_usd": 0.071,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 42973,
+   "usage": {
+    "input_tokens": 156,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 156
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1912
+   },
+   "prompt": "For a cozy mobile mining game, stylized softly faceted low-poly illustration, chunky simple shapes that stay readable at 44 pixels, crisp facets, soft warm light from the upper left, centred. No creature, no person, no hand, no text, no letters, no numbers, no symbols, no frame. An original design, not resembling any existing game. True transparent alpha background, no floor, no cast shadow. ONE single squat crystal cluster seen from the front, a wide central hexagonal crystal with two short side crystals, growing from a small dark slate base, filling about 90 percent of the frame. The crystal is half awake: translucent teal, with a small soft glow only in its heart, the tips still dark teal."
+  },
+  {
+   "at": "2026-12-29T13:14:58.426Z",
+   "source": "filons-159",
+   "target": "filon:eclat",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "eclat-20261229T131458.webp",
+   "cost_usd": 0.071,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 41611,
+   "usage": {
+    "input_tokens": 158,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 158
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1914
+   },
+   "prompt": "For a cozy mobile mining game, stylized softly faceted low-poly illustration, chunky simple shapes that stay readable at 44 pixels, crisp facets, soft warm light from the upper left, centred. No creature, no person, no hand, no text, no letters, no numbers, no symbols, no frame. An original design, not resembling any existing game. True transparent alpha background, no floor, no cast shadow. ONE single squat crystal cluster seen from the front, a wide central hexagonal crystal with two short side crystals, growing from a small dark slate base, filling about 90 percent of the frame. The crystal is fully awake: brilliant golden amber, lit from inside up to the tips, with four short chunky light shards around it."
+  },
+  {
+   "at": "2026-12-29T13:15:40.147Z",
+   "source": "filons-159",
+   "target": "filon:filons",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "opaque"
+   },
+   "ok": true,
+   "file": "filons-20261229T131540.webp",
+   "cost_usd": 0.071,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 41016,
+   "usage": {
+    "input_tokens": 143,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 143
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1899
+   },
+   "prompt": "For a cozy mobile mining game, stylized softly faceted low-poly illustration, chunky simple shapes that stay readable at 44 pixels, crisp facets, soft warm light from the upper left, centred. No creature, no person, no hand, no text, no letters, no numbers, no symbols, no frame. An original design, not resembling any existing game. An ancient underground chamber wall seen from the front: a carved stone panel holding nine round sockets in three rows, each with a crystal, some dull grey, some glowing teal, some brilliant amber, linked by thin glowing mineral veins running through the rock. Dark slate cave around, calm and mysterious, full bleed scene."
+  }
+ ]
+}

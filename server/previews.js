@@ -264,6 +264,15 @@ const FEATURES = {
     description: 'Fiche d\'un Digling et Objets spéciaux : un Digling prêté trouve un sceau, l\'apprend, puis combat avec son talent natal et avec la compétence apprise. Vrai moteur de combat. TEST : aucun débit, gain, créature ni énergie réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/seals-232.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
   },
+  // #159 : première Épreuve, BÊTA réelle pour tous (GO du propriétaire du 29/12/2026). Comme `leather` : en privé/pilote, RÉEL pour les comptes listés.
+  filons: {
+    label: 'Résonance des filons (épreuve de logique)',
+    ticket: 159,
+    beta: true,
+    items: 'none',
+    ownEntry: true,
+    description: 'Dig → Épreuves : six niveaux permanents et un filon du jour, sans chronomètre ni coût. Une récompense par niveau et par jour, en ressources ordinaires, versée dans l\'inventaire réel. OFF : l\'épreuve disparaît des Épreuves (et leur bouton, si c\'est la seule) ; réussites et grilles commencées conservées. Barème : 🧩 Épreuves. Privé/pilote : RÉEL pour les comptes listés.',
+  },
   // #188 : aventures de découverte, BÊTA réelle pour tous (GO du propriétaire du 27/12/2026). Comme `leather` : en privé/pilote, RÉEL pour les comptes listés.
   adventures: {
     label: 'Aventures de découverte (nouveaux lieux d\'expédition)',

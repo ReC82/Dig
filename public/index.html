@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="css/foundry-trial.css">
   <link rel="stylesheet" href="css/forge-yield.css">
   <link rel="stylesheet" href="css/seals.css">
+  <link rel="stylesheet" href="css/challenges.css">
   <link rel="stylesheet" href="css/rage-test.css">
   <link rel="stylesheet" href="css/trades.css">
   <link rel="stylesheet" href="css/digCard.css">
@@ -216,6 +217,10 @@
           </div>
         </div>
         <!-- Bloc festif (#103) : indication sous la rangée (#156 : aucun décalage entre deux blocs) -->
+        <!-- #159 : Épreuves (mini-jeux ouverts à ce compte) ; masqué tant que le serveur n'en ouvre aucune -->
+        <button id="btn-challenges" type="button" class="ch-entry" aria-haspopup="dialog" data-disc-node="dig:challenges" hidden>
+          <img src="/assets/challenges/v1/eclat.webp" alt="" width="26" height="26"><span class="ch-entry-l">Épreuves</span>
+        </button>
         <div id="festive-hint" class="festive-hint" hidden></div>
 
       </div>
@@ -614,6 +619,8 @@
   <script src="js/forgeYield.js"></script>
   <script src="js/quickTrial.js"></script>
   <script src="js/seals.js"></script>
+  <script src="js/challenges.js"></script>
+  <script src="js/filons.js"></script>
   <script src="js/forgePower.js"></script>
   <script src="js/activityTrials.js"></script>
   <script src="js/monuments.js"></script>

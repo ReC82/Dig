@@ -3986,6 +3986,7 @@ async function _collectPvpFragments() {
 // Points « nouveau » (#164) : fonctionnalités publiques jamais consultées, état serveur par compte
 if (typeof DigDiscover !== 'undefined') DigDiscover.init({ api: _apiFetch, blocks: () => GameState.stats.blocksDestroyed });
 if (typeof DigPvp !== 'undefined') {
+  if (typeof DigChallenges !== 'undefined') DigChallenges.init({ api: _apiFetch });   // Épreuves (#159)
   DigPvp.init({ api: _apiFetch, quiet: _rageBusy, collect: _collectPvpFragments, toast: (icon, text, type) => showAchievement(icon, text, type) });
 }
 // Compagnies, pilote duos de mineurs (#82) : invisible si le serveur ne l'ouvre pas (404)
@@ -5180,6 +5181,7 @@ async function _doLogout() {
   NotifLog.clear();   // appareil partagé : le joueur suivant ne voit pas l'historique (#26)
   _updateMinelogDot();
   DigTutorial.onLogout();   // appareil partagé : l'état du tutoriel reste dans le compte (#79)
+  if (typeof DigChallenges !== 'undefined') DigChallenges.onAccount(null);   // Épreuves (#159)
   if (typeof DigPvp !== 'undefined') DigPvp.onAccount(null);   // duels PvP (#126)
   if (typeof DigWeekly !== 'undefined') DigWeekly.onAccount();   // #217
   if (typeof DigDiscover !== 'undefined') DigDiscover.onAccount(null);   // points « nouveau » (#164) : aucun pour l'invité
@@ -5688,6 +5690,7 @@ async function _syncAfterLogin(forceCloud = false) {
     _loadWeeklyTrophies();       // trophées de collection complète (#100) : fragments en attente, fenêtre unique
     _loadReferral();             // parrainage (#99) : fragments crédités en attente de versement
     _loadFestive();              // décembre festif (#103) : bloc festif en attente (F5, autre appareil)
+    if (typeof DigChallenges !== 'undefined') DigChallenges.onAccount(_account);   // Épreuves (#159)
     if (typeof DigPvp !== 'undefined') DigPvp.onAccount(_account);   // duels PvP (#126) : invisible si le serveur ne l'ouvre pas
     if (typeof DigDiscover !== 'undefined') DigDiscover.onAccount(_account);   // points « nouveau » (#164)
     if (typeof DigCompanies !== 'undefined') DigCompanies.onAccount(_account);   // Compagnies (#82) : invisible si OFF
