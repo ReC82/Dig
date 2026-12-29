@@ -22,6 +22,7 @@ const DigChallenges = (() => {
   const win = Q.create({ id: 'challenges-modal', api: '/api/challenges', title: () => tr('title'), draw });
   function draw(ui) {
     const list = ready(ui.data.modes);
+    if (typeof DigRooms !== 'undefined') { DigRooms.take(ui.data.rooms); DigRooms.section(ui, refresh); }   // #249 : portes à dégager, salles découvertes
     if (!list.length) { ui.body.appendChild(ui.el('p', 'wc-note', tr('none'))); return; }
     list.forEach((m, i) => {
       const g = games.get(m.id), b = ui.btn('ch-card', null, () => g.open(refresh), i ? `m:${m.id}` : 'main'), t = ui.el('span', 'ch-txt'), pic = ui.el('img', 'ch-pic');
@@ -43,6 +44,9 @@ const DigChallenges = (() => {
   /** Épreuve ouverte à ce compte (#246 : raccourci depuis les duels). */
   const has = id => modes.some(m => m.id === id);
 
+  /** Titre, phrase et image d'une épreuve (#249 : salle qui y mène). */
+  const game = id => games.get(id) || null;
+
   const button = () => (typeof document === 'undefined' ? null : document.getElementById('btn-challenges'));
   function render() {
     const b = button(); if (!b) return;
@@ -55,12 +59,13 @@ const DigChallenges = (() => {
     if (account && api) { try { r = await api('GET', '/api/challenges'); } catch (_) { r = null; } }
     if (mine !== seq) return;
     modes = r && r.ok ? ready(r.data.modes) : []; render();
+    if (r && r.ok && typeof DigRooms !== 'undefined') DigRooms.take(r.data.rooms);   // #249
   }
   function onAccount(a) { account = a; if (!a) { modes = []; win.close(); for (const g of games.values()) if (g.close) g.close(); } for (const g of games.values()) if (g.onAccount) g.onAccount(a); render(); load(); }
   function init(d) {
     api = d.api; const b = button(); if (b) b.addEventListener('click', e => { e.stopPropagation(); open(); });
     if (typeof I18n !== 'undefined' && I18n.onLangChange) I18n.onLangChange(render);
   }
-  return { init, onAccount, add, open, play, has, close: win.close, isOpen: win.isOpen, _txt: TXT };
+  return { init, onAccount, add, open, play, has, game, close: win.close, isOpen: win.isOpen, _txt: TXT };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = DigChallenges;

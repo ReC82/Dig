@@ -1,0 +1,99 @@
+{
+ "ticket": 249,
+ "authorization": "ticket #249 du propriétaire (29/12/2026) + politique #154",
+ "calls": [
+  {
+   "at": "2026-12-29T19:40:11.827Z",
+   "source": "salles-249",
+   "target": "filon:porte-1",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "porte-1-20261229T194011.webp",
+   "cost_usd": 0.0712,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 40677,
+   "usage": {
+    "input_tokens": 193,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 193
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1949
+   },
+   "prompt": "For a cozy mobile mining game, stylized softly faceted low-poly illustration, chunky simple shapes that stay readable at 44 pixels, crisp facets, soft warm light from the upper left, centred. No creature, no person, no hand, no text, no letters, no numbers, no symbols, no frame. An original design, not resembling any existing game. True transparent alpha background, no cast shadow outside the rock. An ancient forgotten miners' doorway in a chunk of dark slate cave rock, seen exactly from the front, filling about 94 percent of the square: a massive round-topped stone arch, two thick closed door leaves of old teal bronze with big rivets, one round amber crystal set in the keystone. The door is half buried: big chunky fallen boulders and packed earth cover the lower two thirds, only the top of the arch and the dull unlit crystal are visible above the rubble."
+  },
+  {
+   "at": "2026-12-29T19:40:52.833Z",
+   "source": "salles-249",
+   "target": "filon:porte-2",
+   "model": "gpt-image-2.5-sunburst",
+   "endpoint": "images/edits",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "porte-2-20261229T194052.webp",
+   "cost_usd": 0.0809,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 53144,
+   "usage": {
+    "input_tokens": 1111,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 87
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 2867
+   },
+   "prompt": "Same doorway, same framing, same style and colours, transparent background. Most of the fallen boulders are gone: the two closed bronze door leaves are now visible down to the knee, only a few small rocks and a little earth remain at the very bottom, and the amber crystal in the keystone glows softly. No text, no person."
+  },
+  {
+   "at": "2026-12-29T19:43:02.642Z",
+   "source": "salles-249",
+   "target": "filon:porte-3",
+   "model": "gpt-image-2.5-sunburst",
+   "endpoint": "images/edits",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "porte-3-20261229T194302.webp",
+   "cost_usd": 0.0809,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 46772,
+   "usage": {
+    "input_tokens": 1104,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 80
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 2860
+   },
+   "prompt": "Same doorway, same framing, same style and colours, transparent background. All the rubble is gone and the two bronze door leaves stand wide open inward, showing a deep passage with a warm golden light coming from inside and a few stone steps; the amber crystal in the keystone shines brightly. No text, no person."
+  }
+ ]
+}

@@ -2672,6 +2672,17 @@
       <p id="svv-msg" class="hidden"></p>
       <details class="mb-fold"><summary>Dernières épreuves</summary><div style="overflow-x:auto"><table><thead><tr><th>Départ</th><th>Joueur</th><th>Digling</th><th>Compétence</th><th>Vagues</th><th>État</th><th>Barème</th></tr></thead><tbody id="svv-recent"></tbody></table></div></details>
     </div>
+    <!-- #249 : salles enfouies — cadence, types, mesures -->
+    <div class="overview-card" id="brm-card">
+      <h4 style="margin-top:0">Salles enfouies (portes trouvées en minant)</h4>
+      <p id="brm-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Seuls comptent les blocs ordinaires finis à la main et validés. La première porte est garantie, les suivantes suivent la chance par bloc, avec une garantie et un plafond par jour (Bruxelles). Une porte fermée par type au plus : tant que tous les types attendent, le compteur est en pause. Une porte ne donne rien elle-même. Le nombre de coups est figé à la découverte. Un type fermé ici, ou dont l'épreuve est fermée, n'apparaît plus ; les salles déjà trouvées reviennent à la réouverture. L'ouverture générale se règle dans 🧪 Accès aux fonctions (buried_rooms).</p></div></details>
+      <div id="brm-fields" style="display:flex;flex-wrap:wrap;gap:10px 16px"></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Salle</th><th>Ouverte</th><th>Portes</th><th>Joueurs</th><th>Commencées</th><th>Dégagées</th><th>Entrées</th><th>Visiteurs</th></tr></thead><tbody id="brm-rooms"></tbody></table></div>
+      <button type="button" class="btn btn-primary" id="brm-save">Enregistrer</button>
+      <p id="brm-msg" class="hidden"></p>
+      <details class="mb-fold"><summary>Dernières portes</summary><div style="overflow-x:auto"><table><thead><tr><th>Découverte</th><th>Joueur</th><th>Salle</th><th>Origine</th><th>Profondeur</th><th>Bloc n°</th><th>Attente (blocs)</th><th>Coups</th></tr></thead><tbody id="brm-recent"></tbody></table></div></details>
+    </div>
     <!-- #246 : Tour des mineurs — barème, mesures -->
     <div class="overview-card" id="tow-card">
       <h4 style="margin-top:0">Tour des mineurs (défis solo)</h4>

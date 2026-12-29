@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-29-salles-enfouies",
+  "ticket": 249,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🚪",
+  "link": "dig",
+  "audience": "registered",
+  "image": "/assets/challenges/v1/porte-3.webp",
+  "titles": {
+    "fr": "🚪 Salles enfouies : des portes cachées dans ta mine",
+    "en": "🚪 Buried rooms: hidden doors in your mine",
+    "nl": "🚪 Begraven zalen: verborgen deuren in je mijn",
+    "es": "🚪 Salas enterradas: puertas ocultas en tu mina"
+  },
+  "summaries": {
+    "fr": "En cassant des blocs à la main, tu peux découvrir une vieille porte. Dégage-la en quelques coups et entre dans une épreuve, quand tu veux : ton bloc t'attend. Les salles trouvées restent ensuite dans Épreuves.",
+    "en": "While breaking blocks by hand, you may uncover an old door. Clear it in a few hits and step into a challenge whenever you like: your block waits for you. Rooms you have found then stay in Challenges.",
+    "nl": "Als je met de hand blokken hakt, kun je een oude deur ontdekken. Maak ze vrij met een paar slagen en ga een proef binnen wanneer je wilt: je blok wacht op je. Gevonden zalen blijven daarna in Proeven staan.",
+    "es": "Al romper bloques a mano, puedes descubrir una puerta antigua. Despéjala con unos golpes y entra en una prueba cuando quieras: tu bloque te espera. Las salas encontradas se quedan después en Pruebas."
+  }
+}

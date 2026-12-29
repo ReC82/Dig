@@ -1,5 +1,5 @@
 /**
- * challenges-admin.js — Rubrique « 🧩 Épreuves » : Résonance des filons (#159), Épreuve des profondeurs (#245) et Tour des mineurs (#246), barèmes et suivi.
+ * challenges-admin.js — Rubrique « 🧩 Épreuves » : Résonance des filons (#159), Épreuve des profondeurs (#245) Tour des mineurs (#246) et salles enfouies (#249), barèmes et suivi.
  * Utilise api(), adMessage(), mbCell().
  */
 'use strict';
@@ -132,4 +132,36 @@ document.getElementById('tow-save')?.addEventListener('click', async () => {
   if (!r.ok) { adMessage('tow-msg', r.data?.error || 'Erreur.', false); return; }
   adMessage('tow-msg', r.data.changed ? 'Barème enregistré.' : 'Aucun changement.', true);
   renderTowerAdmin(r.data);
+});
+
+// ── Salles enfouies (#249) ──
+const _brmZone = typeof admZone === 'function' ? admZone(document.getElementById('brm-card')) : null;
+const _BRM_FIELDS = { introMin: 'Première porte, au plus tôt (blocs)', introMax: 'Première porte, au plus tard (blocs)', odds: 'Ensuite, une chance sur (blocs)', pity: 'Garantie après (blocs)', dailyMax: 'Portes par jour au plus', taps: 'Coups pour dégager' };
+const _BRM_SOURCE = { intro: 'première', roll: 'hasard', pity: 'garantie' };
+
+async function roomsAdminLoad() {
+  const r = await api('GET', '/api/admin/rooms');
+  if (!r.ok) { adMessage('brm-msg', r.data?.error || 'Erreur de chargement.', false); return; }
+  renderRoomsAdmin(r.data, !(_brmZone && admZoneDirty(_brmZone)));
+}
+function renderRoomsAdmin(d, form = true) {
+  const $ = id => document.getElementById(id), make = (tag, text) => { const e = document.createElement(tag); if (text != null) e.textContent = text; return e; }, name = Object.fromEntries(d.rooms.map(r => [r.id, r.label]));
+  $('brm-status').textContent = `Drapeau « buried_rooms » : ${String(d.feature).toUpperCase()} — ${d.totals.players} joueur(s) suivis, ${d.totals.blocks} bloc(s) comptés. ${d.sources.map(s => `${_BRM_SOURCE[s.source]} : ${s.n} porte(s), ${s.blocks} blocs en moyenne`).join(' ; ')}`;
+  if (form) {
+    $('brm-fields').textContent = '';
+    for (const [k, t] of Object.entries(_BRM_FIELDS)) { const l = make('label', `${t} `), i = make('input'); i.type = 'number'; [i.min, i.max] = d.limits[k].map(String); i.step = '1'; i.value = String(d.settings[k]); i.dataset.k = k; i.style.width = '6em'; l.appendChild(i); $('brm-fields').appendChild(l); }
+    $('brm-rooms').textContent = '';
+    for (const r of d.rooms) { const tr = make('tr'), td = make('td'), i = make('input'); mbCell(tr, r.label); i.type = 'checkbox'; i.checked = d.settings.rooms[r.id]; i.dataset.room = r.id; i.setAttribute('aria-label', `${r.label} ouverte`); td.appendChild(i); tr.appendChild(td); for (const v of [r.found, r.players, r.started, r.opened, r.visits, r.visitors]) mbCell(tr, String(v)); $('brm-rooms').appendChild(tr); }
+    if (_brmZone) admZoneClean(_brmZone);
+  }
+  $('brm-recent').textContent = '';
+  for (const x of d.recent) { const tr = make('tr'); for (const v of [new Date(x.foundAt).toLocaleString('fr-BE'), x.username ?? '?', name[x.room] || x.room, _BRM_SOURCE[x.source], `${x.depth} m`, x.block, x.waited, x.openedAt ? 'dégagée' : `${x.hits} / ${x.need}`]) mbCell(tr, String(v)); $('brm-recent').appendChild(tr); }
+}
+document.getElementById('brm-save')?.addEventListener('click', async () => {
+  const body = { rooms: Object.fromEntries([...document.querySelectorAll('#brm-rooms [data-room]')].map(i => [i.dataset.room, i.checked])) };
+  for (const i of document.querySelectorAll('#brm-fields [data-k]')) body[i.dataset.k] = Number(i.value);
+  const r = await api('PUT', '/api/admin/rooms', body);
+  if (!r.ok) { adMessage('brm-msg', r.data?.error || 'Erreur.', false); return; }
+  adMessage('brm-msg', r.data.changed ? 'Réglages enregistrés.' : 'Aucun changement.', true);
+  renderRoomsAdmin(r.data);
 });
