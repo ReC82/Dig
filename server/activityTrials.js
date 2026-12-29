@@ -5,7 +5,7 @@
  * gain réels ; la seule différence est la durée (quickTrial.trialMs). Un drapeau par essai, TEST pour tous, jamais réel.
  *   - `satchel_trial` (#213) : fabriquer la sacoche, la mettre, partir en expédition, revenir avec le bois en plus.
  *   - `camp_trial` (#214) : construire le camp, une séance, le niveau qui apporte du bois, puis une expédition qui le montre.
- *   - `crops_trial` (#171/#172) : planter, tirer un seau du puits, arroser, récolter.
+ *   - `crops_trial` (#171/#172) : planter, tirer un seau du puits, arroser, récolter, retrouver sa graine (assurée ici, chance réelle affichée, #227) et replanter.
  *   - `hunt_trial` (#224) : couver l'œuf de Glace, éclosion, puis expéditions en Lisière d'un carnivore généraliste (viande sauvage, cuir).
  *   - `hidden_trial` (#225) : miner des blocs ordinaires jusqu'à l'œuf caché (vrai barème, garantie comprise), l'éclosion, puis la chasse d'un carnivore peu commun.
  *   - `adventure_trial` (#188) : partir à l'aventure, découvrir un lieu, y faire une expédition, puis fabriquer un catalyseur avec ses ressources.
@@ -45,7 +45,7 @@ const digling = () => { const sp = creatures.speciesView(SPECIES, false); return
 // ── Expédition commune : tirée au départ par le vrai moteur, montrée au retour ──
 const tripSec = () => explore.settings().normal.durationMinutes * 60;
 function leave(s, now, sources, extra = {}, speciesId = SPECIES, zoneId = null) {
-  const t = explore.trialTrip(speciesId, sources, n => crypto.randomInt(n), zoneId);
+  const t = explore.trialTrip(speciesId, sources, n => crypto.randomInt(n), zoneId, extra.seedPts);
   begin(s, 'trip', t.durationSec, now, { loot: t.loot, bonus: sources[0]?.flat ?? {}, ...extra });
 }
 function comeBack(s, now) {
@@ -94,7 +94,7 @@ const camp = Quick.create({
     build(s, now) { free(s); must(!s.built); pay(s, site()); begin(s, 'site', training.buildSec(), now); },
     train(s, now) { free(s); must(s.built && !s.up); const { program } = plan(); pay(s, { coins: program.coins }); begin(s, 'train', program.minutes * 60, now, { xp: program.xp }); },
     collect(s, now) { const g = gain(s.pet, finish(s, 'train', now).xp); s.pet = g.pet; s.up = { xp: g.xp, from: g.from, level: g.level }; },
-    depart(s, now) { free(s); must(s.up && !s.trip); leave(s, now, training.sourceOf(s.pet), { xp: gain(s.pet, training.settings().xp.expedition).xp }); },
+    depart(s, now) { free(s); must(s.up && !s.trip); leave(s, now, training.sourceOf(s.pet), { seedPts: training.seedAt(s.pet.level), xp: gain(s.pet, training.settings().xp.expedition).xp }); },
     claim(s, now) { const j = comeBack(s, now); s.pet = gain(s.pet, j.xp).pet; s.trip.xp = j.xp; },
   },
 });
@@ -112,13 +112,14 @@ const field = Quick.create({
   key: 'crops_trial',
   fresh: () => {
     const cfg = crops.settings(), p = crops.PLANTS.find(x => cfg.plants[x.id].enabled) ?? crops.PLANTS[0];
-    return { stock: kit({ materials: { [p.seed]: 1, [crops.WATER]: 0 } }), job: null, plant: p.id, crop: null, bucket: null, got: 0 };
+    return { stock: kit({ materials: { [p.seed]: 1, [crops.WATER]: 0 } }), job: null, plant: p.id, crop: null, bucket: null, got: 0, seedQty: 0 };
   },
   actions: {
     plant(s, now) {
-      must(!s.crop && !s.got);
+      must(!s.crop);
       const c = crops.settings().plants[s.plant];
       pay(s, { materials: { [plantOf(s.plant).seed]: 1 } });
+      s.got = s.seedQty = 0;   // #227 : replanter la graine retrouvée
       s.crop = { durationMs: Quick.trialMs(c.minutes * 60), waterNeeded: c.water, waterGiven: 0, grownMs: 0, sinceMs: now, qty: crops.yieldOf(c) };
     },
     lower(s, now) { must(thirsty(s, now) && !s.bucket && !water(s)); const w = crops.settings().well; s.bucket = { qty: w.qty, startedMs: now, readyMs: now + Quick.trialMs(w.minutes * 60) }; },
@@ -132,6 +133,7 @@ const field = Quick.create({
       must(s.crop);
       if (Grid.cropState(s.crop, now).state !== 'ripe') throw new village.VillageError(409, 'Ce n\'est pas encore mûr.', 'wait');
       s.got = s.crop.qty; add(s, { [forage.resource(plantOf(s.plant).seed).seed.harvest]: s.got }); s.crop = null;
+      s.seedQty = 1; add(s, { [plantOf(s.plant).seed]: 1 });   // #227 : aucun hasard à rejouer dans l'essai
     },
   },
 });
@@ -146,7 +148,7 @@ function cropsView(userId) {
   else if (st?.state === 'ripe') step = 'ripe';
   else if (st?.state === 'growing') { step = 'grow'; job = { kind: 'grow', startedAt: now - st.grownMs, endsAt: now + st.nextMs }; }
   else if (st) { step = water(s) ? 'water' : w.state === 'empty' ? 'well' : w.state === 'ready' ? 'bucket' : 'fill'; if (step === 'fill') job = { kind: 'fill', startedAt: s.bucket.startedMs, endsAt: s.bucket.readyMs }; }
-  return { ...base(field, userId, s), job, step, plant: p.id, seed: p.seed, harvest, water: crops.WATER, qty: s.got, stage: st?.stage ?? null,
+  return { ...base(field, userId, s), job, step, plant: p.id, seed: p.seed, harvest, water: crops.WATER, qty: s.got, seedQty: s.seedQty ?? 0, chancePct: crops.seedChance(c), stage: st?.stage ?? null,
     waterGiven: s.crop?.waterGiven ?? 0, waterNeeded: s.crop?.waterNeeded ?? c.water,
     steps: { start: stepView({ materials: { [p.seed]: 1 } }, 0), well: stepView({}, cfg.well.minutes * 60), water: stepView({ materials: { [crops.WATER]: 1 } }, c.minutes * 60) },
     items: itemsOf(p.seed, harvest, crops.WATER) };

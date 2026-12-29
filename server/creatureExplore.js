@@ -508,6 +508,12 @@ function _rollBuild(build, rand) {
  * Calculé au départ, figé dans `params.yield`. Sources : sacoche portée (server/leather.js, #213) et niveau (server/training.js, #214), expéditions ordinaires de récolte seulement.
  */
 const yieldSources = (row, mode, s) => (mode === 'normal' && s.harvest.activeAt ? [...require('./leather').yieldFor(row), ...require('./training').yieldFor(row.uuid)] : []);   // #214 : niveau
+/**
+ * #227 — le niveau du Digling ajoute quelques points à la chance de graine d'une sortie réelle ordinaire (server/training.js). Toujours UN seul jet : ni la
+ * sacoche ni un combat n'y touchent. Compris dans la table figée au départ.
+ */
+const _seedBonus = (row, mode, s) => (mode === 'normal' && s.harvest.activeAt ? require('./training').seedBonus(row.uuid) : 0);
+const _withSeed = (fc, pts) => (fc && pts > 0 && fc.seedChancePct > 0 ? { ...fc, seedChancePct: Math.min(100, Math.round((fc.seedChancePct + pts) * 100) / 100) } : fc);
 function applyYield(loot, sources, rand = _rand) {
   if (!sources.length) return loot;
   if (new Set(sources.map(x => x.id)).size !== sources.length || sources.some(x => !x.id || !Number.isSafeInteger(x.pct) || x.pct < 0 || Object.values(x.flat ?? {}).some(q => !Number.isSafeInteger(q) || q < 1))) throw new RangeError('rendement : source invalide ou en double');
@@ -623,10 +629,10 @@ function assertFree(uuid, nowMs) {
 }
 /** Envoie la créature explorer une zone : stamina débitée, butin tiré et FIGÉ au départ (caché jusqu'au retour). */
 /** Butin complet d'une sortie, tiré au départ : lieu, matériau de construction, trouvailles du régime (#170), puis rendement. N'écrit rien. */
-function _rollTrip(mode, zone, s, dietOf, bonus, rand) {
+function _rollTrip(mode, zone, s, dietOf, bonus, rand, seedPts = 0) {
   const { rewards, build } = _harvestOf(mode, zone, s);
   const loot = { ...rollLoot({ rewards }, rand), ..._rollBuild(build, rand) };
-  const fc = _forageOf(mode, s), natural = fc ? { diet: dietOf() } : null;
+  const fc = _withSeed(_forageOf(mode, s), seedPts), natural = fc ? { diet: dietOf(), ...(seedPts > 0 ? { seedBonus: seedPts } : {}) } : null;
   if (natural) {
     Object.assign(natural, forage.preview(fc, zone.id, natural.diet));
     if (!rewards.length && !natural.items.length && !natural.seeds.length) throw new ExploreError(409, 'Rien pour son régime dans ce lieu.', 'nothing_here');   // jamais de sortie payée pour rien
@@ -641,10 +647,10 @@ function trialFinds(speciesId, zoneId) {
   const s = settings(), zone = _trialZone(s, zoneId), fc = zone && _forageOf('normal', s);
   return fc ? forage.preview(fc, zone.id, _dietKey({ species_id: speciesId }, s)).items.map(x => x.item) : [];
 }
-function trialTrip(speciesId, bonus, rand = _rand, zoneId = null) {
+function trialTrip(speciesId, bonus, rand = _rand, zoneId = null, seedPts = 0) {
   const s = settings(), zone = _trialZone(s, zoneId);
   if (!zone) throw new ExploreError(409, 'Les explorations sont en pause.', 'explore_closed');
-  return { zone: _zonePublic(zone), durationSec: s.normal.durationMinutes * 60, loot: _rollTrip('normal', zone, s, () => _dietKey({ species_id: speciesId }, s), bonus, rand).loot };
+  return { zone: _zonePublic(zone), durationSec: s.normal.durationMinutes * 60, loot: _rollTrip('normal', zone, s, () => _dietKey({ species_id: speciesId }, s), bonus, rand, seedPts).loot };
 }
 function depart(userId, body = {}, { rand = _rand } = {}) {
   return _op(userId, 'explore', body, ({ row, nowMs }) => {
@@ -664,7 +670,7 @@ function depart(userId, body = {}, { rand = _rand } = {}) {
     const endsMs = nowMs + durationMs;
     const before = spendForTrip(row, p.staminaCost, nowMs, endsMs, p.staminaRegenPerHour);
     const bonus = yieldSources(row, m.mode, s);
-    const { loot, rewards, build, natural } = _rollTrip(m.mode, zone, s, () => _dietKey(row, s), bonus, rand);
+    const { loot, rewards, build, natural } = _rollTrip(m.mode, zone, s, () => _dietKey(row, s), bonus, rand, _seedBonus(row, m.mode, s));
     const xp = m.mode === 'normal' && s.harvest.activeAt ? require('./training').expeditionXp(row.uuid) : 0;   // #214 : figée, comptée à la récupération
     const uuid = crypto.randomUUID();
     const params = { mode: m.mode, durationMinutes: p.durationMinutes, staminaCost: p.staminaCost, staminaRegenPerHour: p.staminaRegenPerHour, rewards,
@@ -781,7 +787,7 @@ function creatureState(creature, userId, { nowMs = Date.now(), s = settings() } 
   // Dernier butin récupéré : affiché aussi pendant une nouvelle sortie (distinction « dernier butin » / « cumul », #158)
   const last = conn().prepare("SELECT * FROM creature_explorations WHERE creature_uuid = ? AND status = 'claimed' AND kind = 'expedition' ORDER BY id DESC LIMIT 1").get(row.uuid);
   const tl = m.mode === 'test' ? splitLegacy(lootTotals(userId, { test: true })) : null;
-  const fc = _forageOf(m.mode, s), dk = fc ? _dietKey(row, s) : null;
+  const pts = _seedBonus(row, m.mode, s), fc = _withSeed(_forageOf(m.mode, s), pts), dk = fc ? _dietKey(row, s) : null;
   const lastView = _expView(last, nowMs);
   if (lastView && lastView.loot) { const b = _buildIds(_json(last.params, {})); lastView.legacy = Object.keys(splitLegacy(lastView.loot).legacy).filter(i => !b.has(i)); }
   return {
@@ -789,7 +795,7 @@ function creatureState(creature, userId, { nowMs = Date.now(), s = settings() } 
     // Délai avant de pouvoir repartir (ancrage éventuellement dans le futur : retour d'une exploration en cours)
     staminaReadyInMs: st.value >= p.staminaCost ? 0 : Math.max(0, Math.ceil((p.staminaCost - st.value) * HOUR / p.staminaRegenPerHour) - (nowMs - st.anchorMs)),
     rules: { durationMinutes: p.durationMinutes, staminaCost: p.staminaCost, staminaRegenPerHour: p.staminaRegenPerHour },
-    zones: _zonesOf(m.mode, s, userId).filter(z => z.status === 'active').map(z => ({ ..._zonePublic(z), ..._harvestView(m.mode, z, s), ...(fc ? { forage: forage.preview(fc, z.id, dk) } : {}) })),
+    zones: _zonesOf(m.mode, s, userId).filter(z => z.status === 'active').map(z => ({ ..._zonePublic(z), ..._harvestView(m.mode, z, s), ...(fc ? { forage: { ...forage.preview(fc, z.id, dk), ...(pts > 0 && fc.seedChancePct > 0 ? { seedBonus: pts } : {}) } } : {}) })),
     ...(fc ? { forage: { diet: forage.dietView(forage.diet(dk) && { diet: forage.diet(dk).id, dietDetail: forage.diet(dk).detail }), simulated: !!row.test && !!s.forage.simulateDiet } } : {}),
     ...(m.mode === 'givre' ? (() => { const d = givreUsedToday(userId, nowMs); return { daily: { used: d.used, max: p.dailyMax, resetInMs: Math.max(0, d.resetMs - nowMs) } }; })() : {}),
     current: _expView(cur, nowMs), last: lastView,

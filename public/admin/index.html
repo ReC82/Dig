@@ -4126,7 +4126,7 @@
       <div style="overflow-x:auto"><table><thead><tr><th>Séance</th><th>Durée (min)</th><th>XP</th><th>Pièces</th><th>Ouverte</th></tr></thead><tbody id="trn-rows"></tbody></table></div>
       <button type="button" class="btn btn-primary" id="trn-save">Enregistrer l'entraînement</button>
       <p id="trn-msg" class="hidden"></p>
-      <details class="mb-fold"><summary>Table des niveaux</summary><div style="overflow-x:auto"><table><thead><tr><th>Niveau</th><th>XP cumulée</th><th>Bois par expédition</th></tr></thead><tbody id="trn-table"></tbody></table></div></details>
+      <details class="mb-fold"><summary>Table des niveaux</summary><div style="overflow-x:auto"><table><thead><tr><th>Niveau</th><th>XP cumulée</th><th>Bois par expédition</th><th>Chance de graine</th></tr></thead><tbody id="trn-table"></tbody></table></div></details>
       <details class="mb-fold"><summary>Derniers gains</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Joueur</th><th>Espèce</th><th>Source</th><th>XP</th><th>Niveau</th></tr></thead><tbody id="trn-recent"></tbody></table></div></details>
     </div>
     <div class="overview-card" id="lit-card" data-sub="levels">
@@ -4149,8 +4149,8 @@
       <!-- #171, #172 : cultures et puits du village -->
       <h4 style="margin-top:10px">🌱 Cultures et puits</h4>
       <p id="crp-status" class="contest-banner"></p>
-      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">En public, graines, eau et récoltes sont dans l'inventaire des joueurs et les graines viennent des expéditions (🥚 Diglings → Tests admin → Exploration → Régimes et butins naturels). En privé ou pilote : stock de TEST. Durées en minutes réelles ; l'accélération ne vaut qu'en recette. Un seau couvre une part égale de la pousse ; 0 = pas besoin d'eau. Puits (#172) : un seau à la fois, descendu puis remonté à la main ; durée et quantité figées à la descente ; en pause, un seau descendu se remonte toujours. Coût du bâtiment : Bâtiments → <code>puits</code> (débité en public, seulement affiché en recette). Un réglage ne change pas une culture déjà plantée. Arrêt : drapeau <code>crops</code> sur OFF (cultures, seaux et stocks conservés). Réinitialiser le bac à sable <code>crops</code> n'efface que la recette.</p></div></details>
-      <div style="overflow-x:auto"><table><thead><tr><th>Plante</th><th>Pousse (min)</th><th>Seaux</th><th>Récolte min</th><th>max</th><th>Ouverte</th></tr></thead><tbody id="crp-rows"></tbody></table></div>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">En public, graines, eau et récoltes sont dans l'inventaire des joueurs et les graines viennent des expéditions (🥚 Diglings → Tests admin → Exploration → Régimes et butins naturels). En privé ou pilote : stock de TEST. Durées en minutes réelles ; l'accélération ne vaut qu'en recette. Un seau couvre une part égale de la pousse ; 0 = pas besoin d'eau. Puits (#172) : un seau à la fois, descendu puis remonté à la main ; durée et quantité figées à la descente ; en pause, un seau descendu se remonte toujours. Coût du bâtiment : Bâtiments → <code>puits</code> (débité en public, seulement affiché en recette). Graine % (#227) : chance de retrouver la graine à la récolte, un seul tirage, figée à la plantation ; plafond bonus compris ; 0 = jamais. Un réglage ne change pas une culture déjà plantée. Arrêt : drapeau <code>crops</code> sur OFF (cultures, seaux et stocks conservés). Réinitialiser le bac à sable <code>crops</code> n'efface que la recette.</p></div></details>
+      <div style="overflow-x:auto"><table><thead><tr><th>Plante</th><th>Pousse (min)</th><th>Seaux</th><th>Récolte min</th><th>max</th><th>Graine %</th><th>Plafond %</th><th>Ouverte</th></tr></thead><tbody id="crp-rows"></tbody></table></div>
       <p style="margin:8px 0"><b>🪣 Puits</b>
         <label style="display:inline-block;margin-right:12px">Remplissage (min) <input type="number" id="crp-well-minutes" min="1" max="1440" style="width:5.5em"></label>
         <label style="display:inline-block;margin-right:12px">Seaux d'eau par remontée <input type="number" id="crp-well-qty" min="1" max="20" style="width:4.5em"></label>
@@ -4160,7 +4160,7 @@
       <p id="crp-msg" class="hidden"></p>
       <h4>Comptes en recette</h4>
       <div id="crp-accounts"></div>
-      <details class="mb-fold"><summary>Dernières cultures</summary><div style="overflow-x:auto"><table><thead><tr><th>Plantée (UTC)</th><th>Joueur</th><th>Plante</th><th>Parcelle</th><th>Eau</th><th>État</th><th>Récolte</th></tr></thead><tbody id="crp-recent"></tbody></table></div></details>
+      <details class="mb-fold"><summary>Dernières cultures</summary><div style="overflow-x:auto"><table><thead><tr><th>Plantée (UTC)</th><th>Joueur</th><th>Plante</th><th>Parcelle</th><th>Eau</th><th>État</th><th>Récolte</th><th>Graine</th></tr></thead><tbody id="crp-recent"></tbody></table></div></details>
       <details class="mb-fold"><summary>Derniers seaux du puits</summary><div style="overflow-x:auto"><table><thead><tr><th>Descendu (UTC)</th><th>Joueur</th><th>État</th><th>Eau</th></tr></thead><tbody id="crp-wells"></tbody></table></div></details>
     </div>
     <div class="overview-card" id="alc-card" data-sub="alchemy">

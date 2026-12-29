@@ -116,13 +116,13 @@ test('affichage : régime sur la fiche d\'un Digling éclos et au bestiaire déc
 test('compatibilité régime × lieu, volume égal, quantités bornées, graine rare', () => {
   const c = forage.normalize({});
   assert.deepStrictEqual(foods(c, 'lisiere', 'herbivore'), ['baies', 'graine_roncier', 'herbes']);
-  assert.deepStrictEqual(foods(c, 'lisiere', 'carnivore'), ['cuir', 'insectes', 'soie', 'viande']);
-  assert.deepStrictEqual(foods(c, 'lisiere', 'carnivore/insectivore'), ['insectes', 'soie']);
-  assert.deepStrictEqual(foods(c, 'lisiere', 'carnivore/piscivore'), [], 'pas de poisson en forêt');
+  assert.deepStrictEqual(foods(c, 'lisiere', 'carnivore'), ['cuir', 'graine_roncier', 'insectes', 'soie', 'viande'], 'graines pour tous les régimes (#227)');
+  assert.deepStrictEqual(foods(c, 'lisiere', 'carnivore/insectivore'), ['graine_roncier', 'insectes', 'soie']);
+  assert.deepStrictEqual(foods(c, 'lisiere', 'carnivore/piscivore'), ['graine_roncier'], 'pas de poisson en forêt');
   assert.deepStrictEqual(foods(c, 'lisiere', 'omnivore'), ['baies', 'graine_roncier', 'herbes', 'insectes', 'soie']);
-  assert.deepStrictEqual(foods(c, 'rives_lac', 'carnivore/piscivore'), ['poisson']);
+  assert.deepStrictEqual(foods(c, 'rives_lac', 'carnivore/piscivore'), ['graine_roseau', 'poisson']);
   assert.deepStrictEqual(foods(c, 'rives_lac', 'herbivore'), ['graine_roseau', 'herbes', 'roseau']);
-  assert.deepStrictEqual(foods(c, 'lisiere', null), []);
+  assert.deepStrictEqual(foods(c, 'lisiere', null), ['graine_roncier']);
   let s = 170;   // générateur déterministe
   const rand = n => { s = (s * 1103515245 + 12345) % 2147483648; return Math.floor((s / 2147483648) * n); };
   for (const zone of Object.keys(c.tables)) for (const key of forage.DIET_KEYS) {

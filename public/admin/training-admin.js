@@ -9,6 +9,7 @@ const _TN_FIELDS = [
   ['xp', 'expedition', 'XP par expédition ordinaire'], ['xp', 'cave', 'XP par victoire en grotte (vraies grottes seulement)'],
   ['curve', 'base', 'XP du niveau 1 au niveau 2'], ['curve', 'step', 'XP en plus à chaque niveau suivant'], ['curve', 'maxLevel', 'Niveau maximum'],
   ['harvest', 'everyLevels', 'Bonus de bois tous les … niveaux'], ['harvest', 'wood', 'Bois ajouté à chaque palier'], ['harvest', 'max', 'Bois en plus, au maximum'],
+  ['harvest', 'seedStep', 'Chance de graine en plus par niveau (centièmes de point)'], ['harvest', 'seedMax', 'Chance de graine en plus, au maximum (centièmes de point)'],
   [null, 'buildMinutes', 'Chantier du camp (min)'],
 ];
 const _TN_SRC = { expedition: 'expédition', cave: 'grotte', training: 'camp' };
@@ -49,7 +50,7 @@ function renderTrainingAdmin(d, form = true) {
     if (_tnZone) admZoneClean(_tnZone);
   }
   const fill = (id, rows) => { const b = document.getElementById(id); b.textContent = ''; for (const r of rows) { const tr = document.createElement('tr'); for (const v of r) mbCell(tr, v); b.appendChild(tr); } };
-  fill('trn-table', d.table.map(x => [x.level, x.total, x.wood ? `+${x.wood}` : '—']));
+  fill('trn-table', d.table.map(x => [x.level, x.total, x.wood ? `+${x.wood}` : '—', x.seed ? `+${x.seed.toLocaleString('fr-FR')} pt` : '—']));
   fill('trn-recent', d.recent.map(r => [r.at, r.username, r.species, _TN_SRC[r.source] ?? r.source, `+${r.xp}`, r.to > r.from ? `${r.from} → ${r.to}` : r.to]));
 }
 

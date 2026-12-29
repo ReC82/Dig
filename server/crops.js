@@ -14,6 +14,8 @@
  *     panel ne change pas une culture en cours). `speed` accélère la recette seulement (×60 : 4 h → 4 min).
  *   - EAU (contrat #172) : `water()` débite un `seau_eau` ; chaque seau couvre 1/besoin de la pousse. Sans eau, la pousse se met
  *     en PAUSE, jamais de perte. L'eau vient du puits (well.js, #172). Graines : expéditions des Diglings (#170).
+ *   - GRAINE À LA RÉCOLTE (#227) : en plus du rendement, UN tirage serveur d'au plus une graine de la même plante, dans la transaction de la récolte.
+ *     Chance (`seedPct`, plafond `seedCap`) FIGÉE à la plantation dans `seed_pct` ; null = culture semée avant #227, aucun tirage.
  *   - RÉCOLTE volontaire, une seule fois par cycle, sans limite de temps. DÉTERRER avant maturité rend la graine et l'eau versée.
  * Chaque action passe par village.operate : transaction, clé de requête, main de jeu, révision (deux appareils), journal.
  * OFF (urgence) : écran et actions fermés, cultures et stocks conservés, parcelles constructibles.
@@ -51,24 +53,27 @@ const WATER_ITEM = { id: WATER, icon: '🪣', image: '/assets/creatures/resource
 const SEEDS = forage.RESOURCES.filter(r => r.seed).map(r => r.id);
 const ITEM_IDS = [...new Set([...SEEDS, ...forage.RESOURCES.filter(r => r.seed).map(r => r.seed.harvest), WATER])];
 
-/** Barème proposé, commun au réel et à la recette (réversible, réglable dans le panel) : minutes réelles, seaux, récolte min-max. */
+/**
+ * Barème proposé, commun au réel et à la recette (réversible, réglable dans le panel) : minutes réelles, seaux, récolte min-max, chance de retrouver
+ * la graine et son plafond, bonus compris (#227 : 60 → 85 % ; pousses de 24 h, plus rares : 45 → 70 %).
+ */
 const DEFAULTS = {
   speed: 60,
   plants: {
-    ble:      { enabled: true, minutes: 240,  water: 1, min: 3, max: 5 },
-    roncier:  { enabled: true, minutes: 720,  water: 2, min: 3, max: 6 },
-    lampiole: { enabled: true, minutes: 1440, water: 3, min: 1, max: 2 },
+    ble:      { enabled: true, minutes: 240,  water: 1, min: 3, max: 5, seedPct: 60, seedCap: 85 },
+    roncier:  { enabled: true, minutes: 720,  water: 2, min: 3, max: 6, seedPct: 60, seedCap: 85 },
+    lampiole: { enabled: true, minutes: 1440, water: 3, min: 1, max: 2, seedPct: 45, seedCap: 70 },
     // #188 : même ordre de grandeur que les trois premières ; récolte modeste, ces ressources servent à l'alchimie
-    pommier:      { enabled: true, minutes: 720,  water: 2, min: 3, max: 5 },
-    saxifrage:    { enabled: true, minutes: 720,  water: 2, min: 2, max: 3 },
-    champignon:   { enabled: true, minutes: 720,  water: 2, min: 2, max: 3 },
-    roseau:       { enabled: true, minutes: 720,  water: 3, min: 2, max: 3 },
-    racine_doree: { enabled: true, minutes: 1440, water: 3, min: 2, max: 4 },
-    airelle:      { enabled: true, minutes: 1440, water: 3, min: 2, max: 4 },
+    pommier:      { enabled: true, minutes: 720,  water: 2, min: 3, max: 5, seedPct: 60, seedCap: 85 },
+    saxifrage:    { enabled: true, minutes: 720,  water: 2, min: 2, max: 3, seedPct: 60, seedCap: 85 },
+    champignon:   { enabled: true, minutes: 720,  water: 2, min: 2, max: 3, seedPct: 60, seedCap: 85 },
+    roseau:       { enabled: true, minutes: 720,  water: 3, min: 2, max: 3, seedPct: 60, seedCap: 85 },
+    racine_doree: { enabled: true, minutes: 1440, water: 3, min: 2, max: 4, seedPct: 45, seedCap: 70 },
+    airelle:      { enabled: true, minutes: 1440, water: 3, min: 2, max: 4, seedPct: 45, seedCap: 70 },
   },
   well: { enabled: true, minutes: 30, qty: 1 },   // #172 : un seau = 30 min réelles, 1 seau d'eau
 };
-const LIMITS = { speed: [1, 3600], minutes: [1, 20160], water: [0, 10], min: [1, 99], max: [1, 99], wellMinutes: [1, 1440], wellQty: [1, 20] };
+const LIMITS = { speed: [1, 3600], minutes: [1, 20160], water: [0, 10], min: [1, 99], max: [1, 99], seedPct: [0, 95], seedCap: [0, 95], wellMinutes: [1, 1440], wellQty: [1, 20] };
 const KIT = { graine_ble: 3, graine_roncier: 2, graine_lampiole: 2 };
 
 // ── Schéma (ajout seul, idempotent) ─────────────────────────────────────────────
@@ -104,12 +109,15 @@ function init() {
     CREATE UNIQUE INDEX IF NOT EXISTS idx_village_crops_active ON village_crops (scope, user_id, px, py) WHERE ended_ms IS NULL;
     CREATE INDEX IF NOT EXISTS idx_village_crops_user ON village_crops (user_id, id);
   `);
+  // #227 : chance de graine figée à la plantation, et résultat du tirage (0 ou 1) écrit par la récolte
+  const cols = conn().prepare('PRAGMA table_info(village_crops)').all().map(r => r.name);
+  for (const k of ['seed_pct', 'seed_back']) if (!cols.includes(k)) conn().exec(`ALTER TABLE village_crops ADD COLUMN ${k} INTEGER`);
   village.registerOccupancy((villageScope, userId, st) => {
     const scope = scopeOf(userId, villageScope);
     return scope ? active(scope, userId).map(r => Grid.parcelRect(r, st.parcelSize)) : [];
   });
   monuments.registerResourceSource('crops', _circulating);
-  require('./resourceOrigins').register('crops', 'crops', () => PLANTS.map(p => forage.resource(p.seed).seed.harvest));   // #226
+  require('./resourceOrigins').register('crops', 'crops', () => PLANTS.flatMap(p => [forage.resource(p.seed).seed.harvest, p.seed]));   // #226 ; graines : #227
   require('./resourceOrigins').register('well', 'well', () => [WATER]);
   // Réinitialiser le bac à sable « crops » efface aussi ses cultures (données de recette), jamais un bâtiment ni une parcelle
   previews.registerSandboxHook(KEY, {
@@ -187,10 +195,11 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
       if (typeof x.enabled !== 'boolean') throw new VillageError(400, `${p.names.fr} : ouverte = vrai ou faux.`, 'bad_setting');
       cur.enabled = x.enabled;
     }
-    for (const [k, label] of [['minutes', 'minutes'], ['water', 'seaux'], ['min', 'récolte min'], ['max', 'récolte max']]) {
+    for (const [k, label] of [['minutes', 'minutes'], ['water', 'seaux'], ['min', 'récolte min'], ['max', 'récolte max'], ['seedPct', 'chance de graine (%)'], ['seedCap', 'plafond de graine (%)']]) {
       if (x?.[k] !== undefined) cur[k] = int(x[k], LIMITS[k], `${p.names.fr} : ${label}`);
     }
     if (cur.min > cur.max) throw new VillageError(400, `${p.names.fr} : récolte min ≤ max.`, 'bad_setting');
+    if (cur.seedPct > cur.seedCap) throw new VillageError(400, `${p.names.fr} : chance de graine ≤ plafond.`, 'bad_setting');
   }
   if (input.well?.enabled !== undefined) {
     if (typeof input.well.enabled !== 'boolean') throw new VillageError(400, 'Puits : ouvert = vrai ou faux.', 'bad_setting');
@@ -246,11 +255,18 @@ function onTestLoot(userId, loot, ref) {
 
 const active = (scope, userId) => conn().prepare('SELECT * FROM village_crops WHERE scope = ? AND user_id = ? AND ended_ms IS NULL ORDER BY id').all(scope, userId);
 const _pub = r => ({ id: r.id, px: r.px, py: r.py, plant: r.plant, seed: r.seed, harvest: r.harvest, durationMs: r.duration_ms, waterNeeded: r.water_needed,
-  waterGiven: r.water_given, grownMs: r.grown_ms, sinceMs: r.since_ms, plantedMs: r.planted_ms });
+  waterGiven: r.water_given, grownMs: r.grown_ms, sinceMs: r.since_ms, plantedMs: r.planted_ms, seedPct: r.seed_pct });
 const _t = scope => (scope === 'sandbox' ? { test: true } : {});
-const _rand = n => require('crypto').randomInt(n);
+const _cryptoRand = n => require('crypto').randomInt(n);
+let _rand = _cryptoRand;
+/** Tests : tirages déterministes. */
+function _setRand(fn) { _rand = fn || _cryptoRand; }
 /** Récolte tirée pour une plante (réglage `plants.<id>`) : vraie culture et essai rapide (#219). */
 const yieldOf = c => c.min + _rand(c.max - c.min + 1);
+/** Chance (%) de retrouver la graine : base de la plante + bonus en points, jamais au-delà de son plafond (#227). */
+const seedChance = (c, bonus = 0) => Math.min(c.seedCap, c.seedPct + bonus);
+/** Un seul tirage par récolte : 0 ou 1 graine. */
+const seedBack = pct => (pct > 0 && _rand(100) < pct ? 1 : 0);
 /** Culture après un seau de plus : la pousse acquise est figée au plafond de l'eau déjà versée. */
 const watered = (crop, now) => ({ waterGiven: crop.waterGiven + 1, grownMs: Grid.cropState(crop, now).grownMs, sinceMs: now });
 
@@ -284,9 +300,10 @@ function plant(userId, body = {}, opts = {}) {
     const harvest = forage.resource(p.seed).seed.harvest;
     const duration = durationOf(c.minutes, scope, s);
     const qty = yieldOf(c);   // figé à la plantation : identique sur tous les appareils
-    const id = Number(conn().prepare(`INSERT INTO village_crops (scope, user_id, px, py, plant, seed, harvest, yield_qty, duration_ms, water_needed, since_ms, planted_ms)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(scope, userId, at.px, at.py, p.id, p.seed, harvest, qty, duration, c.water, now, now).lastInsertRowid);
-    return { payload: { ...at, plant: p.id, ..._t(scope) }, result: { cropId: id, ...at, plant: p.id } };
+    const pct = seedChance(c);   // #227 : figée elle aussi
+    const id = Number(conn().prepare(`INSERT INTO village_crops (scope, user_id, px, py, plant, seed, harvest, yield_qty, duration_ms, water_needed, since_ms, planted_ms, seed_pct)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(scope, userId, at.px, at.py, p.id, p.seed, harvest, qty, duration, c.water, now, now, pct).lastInsertRowid);
+    return { payload: { ...at, plant: p.id, seedPct: pct, ..._t(scope) }, result: { cropId: id, ...at, plant: p.id } };
   });
 }
 
@@ -320,7 +337,15 @@ function harvest(userId, body = {}, opts = {}) {
     if (Grid.cropState(_pub(r), now).state !== 'ripe') throw new VillageError(409, 'Ce n\'est pas encore mûr.', 'not_ripe');
     _end(r, 'harvest', now);
     move(scope, userId, r.harvest, r.yield_qty, 'crop_harvest', `crop:${r.id}`);
-    return { payload: { cropId: r.id, plant: r.plant, item: r.harvest, qty: r.yield_qty, ..._t(scope) }, result: { cropId: r.id, item: r.harvest, qty: r.yield_qty } };
+    let seed = {};
+    if (r.seed_pct != null) {   // #227 : tiré une fois, avec la fin du cycle ; un renvoi relit ce résultat
+      const n = seedBack(r.seed_pct);
+      conn().prepare('UPDATE village_crops SET seed_back = ? WHERE id = ?').run(n, r.id);
+      if (n) move(scope, userId, r.seed, n, 'crop_seed_back', `crop:${r.id}`);
+      seed = { seed: r.seed, seedQty: n };
+    }
+    const out = { cropId: r.id, item: r.harvest, qty: r.yield_qty, ...seed };
+    return { payload: { ...out, plant: r.plant, ..._t(scope) }, result: out };
   });
 }
 
@@ -355,6 +380,15 @@ function seedSources(userId = null) {
   return out;
 }
 
+/** #227 — chance qu'une expédition rapporte une graine, et ce que le niveau du Digling y ajoute (points) ; null si les butins sont en pause. */
+function seedTrip() {
+  try {
+    const x = require('./creatureExplore').settings(), f = x.forage.public;
+    if (!x.normal.enabled || !f.enabled || !(f.seedChancePct > 0)) return null;
+    return { pct: f.seedChancePct, levelMax: x.harvest.activeAt && require('./previews').settings('training').mode === 'public' ? require('./training').settings().harvest.seedMax / 100 : 0 };
+  } catch (_) { return null; }
+}
+
 /** Bloc `crops` de la vue du village ; null = fermé pour ce compte (aucun indice). */
 function villageView(userId, villageScope) {
   const scope = scopeOf(userId, villageScope);
@@ -367,7 +401,8 @@ function villageView(userId, villageScope) {
   return { test: scope === 'sandbox', version: s.version, speed: scope === 'sandbox' ? s.speed : 1, water: WATER,
     stock: Object.fromEntries(ITEM_IDS.filter(id => own[id] > 0).map(id => [id, own[id]])), items,
     plants: PLANTS.filter(shown).map(p => ({ id: p.id, seed: p.seed, harvest: forage.resource(p.seed).seed.harvest, names: p.names, ...s.plants[p.id],
-      durationMs: durationOf(s.plants[p.id].minutes, scope, s), sources: sources[p.seed] ?? [] })),
+      durationMs: durationOf(s.plants[p.id].minutes, scope, s), sources: sources[p.seed] ?? [], chancePct: seedChance(s.plants[p.id]) })),
+    seedTrip: scope === 'real' ? seedTrip() : null,
     plots: plots.map(_pub), well: require('./well').villageView(userId, scope) };
 }
 
@@ -380,7 +415,7 @@ function adminView() {
     accounts: [...new Set([...f.privateIds, ...(f.mode === 'pilot' ? f.pilotIds : [])])].map(id => ({ id, username: name(id), open: _testing(id), stock: stockOf('sandbox', id) })),
     recentWells: require('./well').adminRecent(),
     recent: conn().prepare('SELECT * FROM village_crops ORDER BY id DESC LIMIT 30').all().map(r => ({ id: r.id, scope: r.scope, username: name(r.user_id), plant: r.plant, px: r.px, py: r.py,
-      plantedAt: new Date(r.planted_ms).toISOString(), water: `${r.water_given}/${r.water_needed}`, state: r.ended ?? Grid.cropState(_pub(r), now).state, qty: r.ended === 'harvest' ? r.yield_qty : null })),
+      plantedAt: new Date(r.planted_ms).toISOString(), water: `${r.water_given}/${r.water_needed}`, state: r.ended ?? Grid.cropState(_pub(r), now).state, qty: r.ended === 'harvest' ? r.yield_qty : null, seedPct: r.seed_pct, seedBack: r.seed_back })),
   };
 }
 
@@ -479,5 +514,5 @@ function applyOpening(d = OPENING) {
   }
 }
 
-module.exports = { OPENING, applyOpening, isPublic, scopeOf, scopeIn, durationOf, yieldOf, watered, WATER_ITEM, move, seedSources, KEY, WATER, PLANTS, SEEDS, ITEM_IDS, DEFAULTS, KIT, OWNER_DECISIONS, init, registerSandboxPart, applyOwnerDecisions, open, settings, updateSettings, stockOf, giveKit, onTestLoot,
+module.exports = { OPENING, applyOpening, isPublic, scopeOf, scopeIn, durationOf, yieldOf, watered, seedChance, seedBack, _setRand, WATER_ITEM, move, seedSources, KEY, WATER, PLANTS, SEEDS, ITEM_IDS, DEFAULTS, KIT, OWNER_DECISIONS, init, registerSandboxPart, applyOwnerDecisions, open, settings, updateSettings, stockOf, giveKit, onTestLoot,
   plant, water, harvest, uproot, villageView, adminView };
