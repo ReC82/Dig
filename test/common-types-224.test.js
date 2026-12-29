@@ -106,7 +106,8 @@ test('Glace : 3 h exactement avec 3 charbons, éclosion ordinaire, vraie sortie 
     assert.strictEqual(new Date(r.endsAt).getTime() - (t0 + 3 * H), 30 * 60_000);
     const loot = JSON.parse(c().prepare('SELECT loot FROM creature_explorations WHERE creature_uuid = ?').get(cr.uuid).loot);
     assert.ok(loot.bois >= 2 && loot.bois <= 4 && (loot.pierre || loot.granite), JSON.stringify(loot));
-    assert.ok(Object.keys(loot).every(k => ['bois', 'pierre', 'granite', 'insectes', 'soie', 'viande', 'cuir', 'croc', 'corne'].includes(k)), JSON.stringify(loot));
+    // Tirage réel : une graine est possible pour toute espèce depuis #227 (6,25 %), les baies et herbes restent exclues
+    assert.ok(Object.keys(loot).every(k => /^graine_/.test(k) || ['bois', 'pierre', 'granite', 'insectes', 'soie', 'viande', 'cuir', 'croc', 'corne'].includes(k)), JSON.stringify(loot));
   } finally { Date.now = real; }
   // Barème réel : ce que chaque espèce peut trouver, sans avoir touché aux tables
   const cfg = forage.publicCfg(explore.settings().forage), items = (z, sp) => { const p = forage.preview(cfg, z, forage.dietKey(creatures.speciesDiet(sp))); return p.items.map(x => x.item); };
