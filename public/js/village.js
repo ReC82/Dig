@@ -603,7 +603,8 @@ const DigVillage = (() => {
   /** #168 : prochaine ouverture du village → catalogue de construction, `type` mis en avant (ex. incubateur événementiel). */
   function openCatalog(type) { _wantCatalog = typeof type === 'string' && type ? type : '*'; }
   /** #169 : va au bâtiment de ce type (son écran s'il est construit, sinon le catalogue de construction, mis en avant). */
-  function goTo(type) {
+  function goTo(type, who = null) {
+    if (who) _tnWho = who;   // #252 : Digling déjà choisi au camp
     const b = _data && (_data.buildings || []).find(x => x.type === type);
     if (_opened && b) { _openScreen(b.id); return; }
     if (_opened && _data && _data.stage === 'developing') { if (_screen != null) _closeScreen(false); _sel = { kind: 'catalog', focus: type }; render(); return; }

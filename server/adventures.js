@@ -15,6 +15,7 @@
  */
 const crypto    = require('crypto');
 const db        = require('./db');
+const viewCache = require('./viewCache');
 const previews  = require('./previews');
 const explore   = require('./creatureExplore');
 const { PLACES, UNKNOWN, byId } = require('./adventureData');
@@ -148,7 +149,8 @@ function seen(userId, body = {}) {
 const _own = uid => conn().prepare("SELECT uuid FROM creatures WHERE scope = 'real' AND owner_id = ? AND test = 0 AND retired_at IS NULL ORDER BY hatched_at, uuid").all(uid).map(r => r.uuid);
 
 /** Vue du joueur : seulement les lieux connus, leurs butins et le nombre total ; rien ne révèle un lieu mystère. */
-function playerView(userId) {
+const playerView = userId => viewCache.during(() => _playerView(userId));   // #252
+function _playerView(userId) {
   _must(userId);
   const creatures = require('./creatures'), training = require('./training');
   const now = Date.now(), s = settings(), st = _state(userId, s), x = explore.settings(), finds = {};

@@ -29,6 +29,7 @@
 
 const crypto   = require('crypto');
 const db       = require('./db');
+const viewCache = require('./viewCache');
 const diglingAnim = require('./diglingAnim');   // #185
 const resonance = require('./resonance');        // #215
 const previews = require('./previews');
@@ -1574,7 +1575,8 @@ function _naming(n) {
   return out;
 }
 
-function settings() {
+const settings = () => viewCache.once('creatures.settings', _readSettings);   // #252
+function _readSettings() {
   const r = conn().prepare('SELECT * FROM creature_settings WHERE id = 1').get();
   const d = _json(r?.data, {});
   return {
@@ -1833,13 +1835,14 @@ function _speciesRow(r) {
 /** Champs de la fiche montrés aux joueurs : figés à la publication (le brouillon peut évoluer sans rien changer en jeu). */
 const PUBLIC_FIELDS = ['names', 'descriptions', 'rarity', 'icon', 'color', 'image', 'eggImage', 'talents'];
 const _publicSnapshot = sp => Object.fromEntries(PUBLIC_FIELDS.map(k => [k, sp[k] ?? null]));
-function species() { return conn().prepare('SELECT * FROM creature_species ORDER BY id').all().map(_speciesRow); }
-const _species = id => { const r = conn().prepare('SELECT * FROM creature_species WHERE id = ?').get(String(id ?? '')); return r ? _speciesRow(r) : null; };
+function species() { return viewCache.once('creatures.species', () => conn().prepare('SELECT * FROM creature_species ORDER BY id').all().map(_speciesRow)); }
+const _species = id => viewCache.once(`creatures.species:${id}`, () => _readSpecies(id));
+const _readSpecies = id => { const r = conn().prepare('SELECT * FROM creature_species WHERE id = ?').get(String(id ?? '')); return r ? _speciesRow(r) : null; };
 
 // ── #163 : types d'espèces (descriptifs, extensibles) ───────────────────────────
 const _typeRow = r => ({ id: r.id, status: r.status === 'hidden' ? 'hidden' : 'active', icon: r.icon ?? null, color: r.color ?? null, sort: r.sort, names: _json(r.names, {}),
   updatedAt: r.updated_at, updatedBy: r.updated_by });
-function types() { return conn().prepare('SELECT * FROM creature_types ORDER BY sort, id').all().map(_typeRow); }
+function types() { return viewCache.once('creatures.types', () => conn().prepare('SELECT * FROM creature_types ORDER BY sort, id').all().map(_typeRow)); }
 function _type(id) { const r = conn().prepare('SELECT * FROM creature_types WHERE id = ?').get(String(id ?? '')); return r ? _typeRow(r) : null; }
 /** Ajoute ou modifie un type (panel). Jamais supprimé : « hidden » le retire des listes sans toucher les espèces. */
 function saveType(id, input = {}, { actor = 'admin' } = {}) {
@@ -2148,7 +2151,8 @@ function publishSpecies(id, { go, note, provisionalVisuals = false } = {}, { act
   return _species(sp.id);
 }
 
-function _edition(id) {
+const _edition = id => viewCache.once(`creatures.edition:${id}`, () => _readEdition(id));
+function _readEdition(id) {
   const r = conn().prepare('SELECT * FROM creature_editions WHERE id = ?').get(String(id ?? ''));
   if (!r) return null;
   const channels = {};
@@ -3567,7 +3571,8 @@ function _rulesView(p) {
   return { durationHours: p.durationMs / HOUR, fuelItem: p.fuelItem, fuelPerHour: p.fuelPerHour, reserveMax: p.reserveMax, careIntervalHours: p.careMs / HOUR,
     careExpired: p.careExpired, slowPct: p.slowPct, timeScale: p.timeScale || 1 };
 }
-function playerView(userId, { nowMs = Date.now() } = {}) {
+const playerView = (userId, o) => viewCache.during(() => _playerView(userId, o));   // #252 : catalogues lus une fois par vue
+function _playerView(userId, { nowMs = Date.now() } = {}) {
   const va = viewAccess(userId);
   if (!va) throw new CreatureError(404, 'Fonctionnalité indisponible.', 'preview_off');
   const { scope } = va;
@@ -3668,6 +3673,7 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
       training: (() => { try { return c.scope === 'real' ? require('./training').creatureView(c.uuid) : null; } catch (_) { return null; } })(),   // #214 : null = ne progresse pas
       noXp: (() => { try { return require('./training').neverGains(c.uuid); } catch (_) { return false; } })(),   // #222 : dit « ne gagne pas d'XP »
       gear: _gear(l => l.slotOf(c.uuid)) })),   // #213 : null = pas d'emplacement (recette, bac à sable)
+    camp: crs.length ? (() => { try { return require('./training').publicPrograms(); } catch (_) { return null; } })() : null,   // #252 : séances ouvertes (durée, prix, XP), affichées sur la fiche
     gear: crs.length ? _gear(l => l.creaturesView(userId)) : null,   // #213 : sacoches du joueur ; null = maroquinerie fermée et rien de possédé
     seals: scope === 'real' ? (() => { try { return require('./seals').playerView(userId); } catch (_) { return null; } })() : null,   // #232 : sceaux et compétences apprises ; null = fermés
     animDemo: _animDemo(spMap, animMode),   // #185 : null = démonstration fermée

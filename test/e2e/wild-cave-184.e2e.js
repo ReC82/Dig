@@ -57,7 +57,7 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
     }
     await p.waitForSelector('.cr-pane'); await pause(400);
   };
-  const enter = async (p = page) => { await diglings(p); await p.locator('.wc-tile').click(); await p.waitForSelector('#wild-cave-modal .wc-pct, #wild-cave-modal .wc-arena'); await pause(250); };
+  const enter = async (p = page) => { await diglings(p); await p.locator('[data-disc-node="cre:caves"]').click(); await p.waitForSelector('#wild-cave-modal .wc-pct, #wild-cave-modal .wc-arena'); await pause(250); };
   const battle = () => db.prepare('SELECT * FROM wild_cave_battles WHERE user_id = ? ORDER BY id DESC LIMIT 1').get(uid);
   const turns = () => JSON.parse(battle().state).turn - 1;
   const mode = m => db.prepare("INSERT INTO preview_features (feature_key, mode, test_open) VALUES ('wild_caves', ?, ?) ON CONFLICT(feature_key) DO UPDATE SET mode = excluded.mode, test_open = excluded.test_open, note = ?").run(m === 'test' ? 'pilot' : m, m === 'test' ? 1 : 0, m === 'test' ? 'e2e prêt' : null);
@@ -92,19 +92,19 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
   const before = real();
   if (PART === 'combat') {
   // ── Fermé puis TEST ──
-  mode('off'); await diglings(); check('fermé : aucune entrée', await page.locator('.wc-tile').count() === 0);
-  mode('test'); await diglings(); check('TEST : entrée visible, essai annoncé', await page.locator('.wc-tile').count() === 1 && /^(?![^]*TEST)[^]*Essai gratuit, aucun gain réel/.test(await page.locator('.wc-tile').innerText()));
-  await page.evaluate(() => document.querySelector('.wc-tile').scrollIntoView({ block: 'center' })); await shots('entree');
-  await page.locator('.wc-tile').click(); await page.waitForSelector('.wc-go');
+  mode('off'); await diglings(); check('fermé : aucune entrée', await page.locator('[data-disc-node="cre:caves"]').count() === 0);
+  mode('test'); await diglings(); check('TEST : entrée visible, essai annoncé', await page.locator('[data-disc-node="cre:caves"]').count() === 1 && /^(?![^]*TEST)[^]*Essai gratuit, aucun gain réel/.test(await page.locator('[data-disc-node="cre:caves"]').getAttribute('aria-label')));
+  await page.evaluate(() => document.querySelector('[data-disc-node="cre:caves"]').scrollIntoView({ block: 'center' })); await shots('entree');
+  await page.locator('[data-disc-node="cre:caves"]').click(); await page.waitForSelector('.wc-go');
   check('carte : 0 %, cinq étapes, une ouverte', /Conquête : 0 %/.test(await text()) && await page.locator('.wc-spot:not(.wc-spot-nest)').count() === 5 && await page.locator('.wc-spot.is-open').count() === 1);
   check('dans la grotte : essai gratuit expliqué, étape et niveau distincts', /^(?![^]*TEST)[^]*aucune ressource réelle utilisée, aucun gain réel/.test(await text()) && /Karsto · Étape 1/.test(await text()) && /Grotte niveau 1/.test(await text()) && /Niveau 2 · Verrouillée/.test(await text()));
   await shots('carte', '.wc-go');
   await page.keyboard.press('Escape'); await pause(250); check('Échap ferme la grotte', await page.locator('#wild-cave-modal').count() === 0);
-  await page.locator('.wc-tile').click(); await page.waitForSelector('.wc-go'); await pause(400);
-  await page.goBack(); await pause(500); check('Retour du téléphone ferme la grotte, pas le jeu', await page.locator('#wild-cave-modal').count() === 0 && await page.locator('.wc-tile').isVisible());
+  await page.locator('[data-disc-node="cre:caves"]').click(); await page.waitForSelector('.wc-go'); await pause(400);
+  await page.goBack(); await pause(500); check('Retour du téléphone ferme la grotte, pas le jeu', await page.locator('#wild-cave-modal').count() === 0 && await page.locator('[data-disc-node="cre:caves"]').isVisible());
 
   // ── Combat : double clic, F5, second appareil ──
-  await page.locator('.wc-tile').click(); await page.locator('.wc-go').dblclick().catch(() => {}); await page.waitForSelector('.wc-arena'); await pause(300);
+  await page.locator('[data-disc-node="cre:caves"]').click(); await page.locator('.wc-go').dblclick().catch(() => {}); await page.waitForSelector('.wc-arena'); await pause(300);
   check('double clic : un combat, une dépense', db.prepare('SELECT COUNT(*) n FROM wild_cave_battles WHERE user_id = ?').get(uid).n === 1 && trialStamina() === 85);
   await shots('combat', '.wc-act');
   await act('attack').dblclick().catch(() => {}); await page.waitForTimeout(150); await page.screenshot({ path: `${SHOTS}/grotte184-coup-390.png` });

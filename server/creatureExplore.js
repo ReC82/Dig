@@ -35,6 +35,7 @@
 
 const crypto   = require('crypto');
 const db       = require('./db');
+const viewCache = require('./viewCache');
 const monuments = require('./monuments');
 const forage    = require('./creatureForage');
 const { PLACES, UNKNOWN } = require('./adventureData');
@@ -217,7 +218,8 @@ function _audit(action, details, actor) {
 
 // ── Réglages ───────────────────────────────────────────────────────────────────
 
-function settings() {
+const settings = () => viewCache.once('explore.settings', _readSettings);   // #252
+function _readSettings() {
   const r = conn().prepare('SELECT * FROM creature_explore_settings WHERE id = 1').get();
   const d = _json(r?.data, {});
   return {
@@ -711,6 +713,28 @@ function claim(userId, body = {}) {
   });
 }
 
+/**
+ * #252 — « Tout récupérer » : chaque expédition rentrée passe par `claim` (sa propre transaction, clé dérivée de la demande et de la sortie), donc
+ * jamais deux fois et jamais à moitié. Les aventures restent à part : leur découverte se lit une par une.
+ */
+const CLAIM_ALL_MAX = 60;
+function claimAll(userId, body = {}) {
+  const req = String(body?.requestId ?? '');
+  if (!REQ_RE.test(req)) throw new ExploreError(400, 'Clé de requête invalide.', 'bad_request_id');
+  const due = conn().prepare(`SELECT e.uuid, e.creature_uuid FROM creature_explorations e JOIN creatures c ON c.uuid = e.creature_uuid
+    WHERE e.user_id = ? AND e.status = 'away' AND e.kind = 'expedition' AND e.test = 0 AND e.ends_ms <= ? AND c.owner_id = e.user_id AND c.retired_at IS NULL ORDER BY e.ends_ms, e.id`).all(userId, Date.now());
+  const loot = {}, trips = [];
+  for (const e of due.slice(0, CLAIM_ALL_MAX)) {
+    let r = null;
+    try { r = claim(userId, { creatureUuid: e.creature_uuid, requestId: crypto.createHash('sha256').update(`${req}:${e.uuid}`).digest('hex').slice(0, 40) }).result; }
+    catch (err) { if (err instanceof ExploreError && err.status === 409) continue; throw err; }   // récupérée entre-temps sur un autre appareil
+    for (const [item, qty] of Object.entries(r.loot)) loot[item] = (loot[item] ?? 0) + qty;
+    trips.push({ creatureUuid: e.creature_uuid, exploration: r.exploration, ...(r.gain ? { gain: r.gain } : {}) });
+  }
+  if (!trips.length) throw new ExploreError(409, 'Aucun butin à récupérer.', 'nothing_to_claim');
+  return { duplicate: false, kind: 'explore_claim_all', result: { all: true, count: trips.length, left: Math.max(0, due.length - CLAIM_ALL_MAX), loot, xp: trips.reduce((n, t) => n + (t.gain?.xp ?? 0), 0), levels: trips.filter(t => t.gain && t.gain.level > t.gain.from).map(t => ({ creatureUuid: t.creatureUuid, level: t.gain.level })), credited: true } };
+}
+
 /** #205 — matériaux de construction qu'une sortie avait le droit de rapporter (liste fermée, table figée au départ). */
 const _buildIds = params => new Set((params?.build?.items ?? []).map(x => x.item).filter(i => BUILD_ITEMS.has(i)));
 
@@ -1045,7 +1069,7 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
 
 module.exports = {
   openPublicForage, ExploreError, DEFAULT_SETTINGS, DEFAULT_ZONES, WOOD, init, settings, updateSettings, staminaAt, rollLoot,
-  creatureOp: _op, harvestOpen, sourcesOf, isOrdinary, isAway, inCave: _inCave, trialTrip, trialFinds, depart, claim, creatureState, itemInfo, lootTotals, splitLegacy, LISIERE_PUBLIC_REWARDS, resetTest, retireForCreature, adminView, OWNER_DECISIONS, applyOwnerDecisions,
+  creatureOp: _op, harvestOpen, sourcesOf, isOrdinary, isAway, inCave: _inCave, trialTrip, trialFinds, depart, claim, claimAll, creatureState, itemInfo, lootTotals, splitLegacy, LISIERE_PUBLIC_REWARDS, resetTest, retireForCreature, adminView, OWNER_DECISIONS, applyOwnerDecisions,
   BUILD_ITEMS, DEFAULT_HARVEST, applyYield, WORLDS: worlds.WORLDS, trialWorldTrip, brusselsDay, worldUsedToday, restOf, spendForCave,
   startZones, zoneById, assertFree, spendForTrip, modeOf: _mode, creatureRow: _creatureRow,
 };

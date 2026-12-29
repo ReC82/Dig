@@ -72,5 +72,6 @@ test('village : la maison montre « Mes Diglings » via DigCreatures, sans nouve
   const c = read('public/js/creatures.js');
   const mine = c.slice(c.indexOf('function mineState'), c.indexOf('function creatureName'));
   assert.ok(!/api\('POST'/.test(mine), 'la vue du village ne poste rien elle-même');
-  assert.match(mine, /_creatureCard\(c\)/);
+  assert.match(mine, /_sheet\(c\)/);   // #252 : même fiche et même galerie que Collection
+  assert.match(mine, /_gallery\(\)/);
 });

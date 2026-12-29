@@ -727,6 +727,17 @@ entrée (salles enfouies) utilise `available` et `play`, sans second moteur ni s
 - **Calibrer** : le panel donne, par étage, joueurs, essais, réussites et frappes par seconde, puis la répartition doigt, souris, clavier.
 - **Retour arrière** : mettre d'abord `tower` et `tower_trial` sur OFF, puis le code. Les tables `tower_*` sont ignorées par l'ancien code ; réussites et records gardés.
 
+## Mes Diglings : galerie de cartes et fiche (ticket #252)
+
+- **Une seule vue** : `public/js/diglingCards.js` (cartes, filtres, tri, lots de 24), montée par `creatures.js` dans Collection → Diglings et dans le
+  village (maison, bulle). La fiche (`_sheet`) réutilise les blocs et transactions existants ; rubrique ajoutée = une ligne dans `panes`.
+- **Expédition ≠ aventure** : `mineState` lit `exploration.current.kind` envoyé par le serveur, jamais la durée. Groupes et pictogrammes : `GROUPS`.
+- **`server/viewCache.js`** : catalogues et réglages lus une fois par vue (3,5 s → 0,25 s à 200 Diglings). Lecture seule et synchrone uniquement ; rien n'est
+  gardé entre deux requêtes. `?compact=1` : blocs communs envoyés une fois, dépliés par `_unpack` ; sans ce paramètre, la réponse est inchangée.
+- **« Tout récupérer »** : `POST /api/creatures/explore/claim-all`, 60 expéditions au plus par appel, chacune passe par `claim` ; aventures exclues.
+- Tri et favoris : gardés sur l'appareil (`dig_digling_sort`, `dig_digling_favs`), pas sur le compte.
+- Aucune migration ni drapeau. Retour arrière : redéployer la version précédente. Parcours réel : `test/e2e/mes-diglings-252.e2e.js`.
+
 ## Sceaux de maîtrise (ticket #232)
 
 Compétences de combat trouvées dans la mine et enseignées aux Diglings. Catalogue : `server/sealData.js` ; règles et stock : `server/seals.js` ; effets de

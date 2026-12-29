@@ -451,5 +451,11 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
   return out;
 }
 
-module.exports = { KEY, TYPE, KIND, PROGRAMS, DEFAULTS, LIMITS, OWNER_DECISIONS, init, applyOwnerDecisions, isPublic, open, settings, updateSettings, xpFor, levelAt, woodAt,
+/** Séances proposées au camp, pour la fiche d'un Digling (#252) ; null = camp fermé. */
+function publicPrograms() {
+  if (!isPublic()) return null;
+  const s = settings();
+  return { programs: PROGRAMS.filter(p => s.programs[p.id].enabled).map(p => ({ id: p.id, names: p.names, minutes: s.programs[p.id].minutes, coins: s.programs[p.id].coins, xp: s.programs[p.id].xp })) };
+}
+module.exports = { publicPrograms, KEY, TYPE, KIND, PROGRAMS, DEFAULTS, LIMITS, OWNER_DECISIONS, init, applyOwnerDecisions, isPublic, open, settings, updateSettings, xpFor, levelAt, woodAt,
   progress, preview, grant, expeditionXp, seedAt, seedBonus, yieldFor, sourceOf, caveWon, survivalDone, busyMs, start, collect, stop, cancelFor, buildSec, siteOf, villageView, creatureView, neverGains, history, HISTORY_PAGE, adminView };

@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-29-mes-diglings-cartes",
+  "ticket": 252,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🦎",
+  "link": "creatures",
+  "audience": "registered",
+  "image": "/assets/creatures/v1/portrait-diglings-128.webp",
+  "titles": {
+    "fr": "Tes Diglings en cartes",
+    "en": "Your Diglings as cards",
+    "nl": "Je Diglings als kaarten",
+    "es": "Tus Diglings en cartas"
+  },
+  "summaries": {
+    "fr": "Tous tes Diglings s'affichent en cartes : cherche, filtre, trie et récupère les butins sans ouvrir chaque fiche. Touche une carte pour voir son niveau, ses statistiques et ce qu'il peut récolter. Tu vois aussi d'un coup d'œil qui est en expédition et qui est en aventure.",
+    "en": "All your Diglings now show up as cards: search, filter, sort and collect loot without opening each sheet. Tap a card to see its level, its stats and what it can gather. You can also tell at a glance who is on an expedition and who is on an adventure.",
+    "nl": "Al je Diglings staan nu op kaarten: zoek, filter, sorteer en haal buit op zonder elke fiche te openen. Tik op een kaart om het niveau, de statistieken en de mogelijke oogst te zien. Je ziet ook meteen wie op expeditie is en wie op avontuur.",
+    "es": "Todos tus Diglings aparecen ahora en cartas: busca, filtra, ordena y recoge el botín sin abrir cada ficha. Toca una carta para ver su nivel, sus estadísticas y lo que puede recoger. También ves de un vistazo quién está de expedición y quién de aventura."
+  }
+}

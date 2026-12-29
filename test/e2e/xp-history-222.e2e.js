@@ -43,7 +43,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
   db.prepare('UPDATE creatures SET xp = 535, level = 9 WHERE uuid = ?').run(lith); camp(lith, 'long', 40, 5, 60);
 
   const open = async p => { await p.goto(BASE + '/'); await p.waitForSelector('#block-name:not(:empty)'); await pause(500); await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
-    await p.evaluate(() => { switchView('collection'); }); await p.locator('#view-collection [role="tab"]:visible', { hasText: 'Diglings' }).first().click(); await p.waitForSelector('.cr-creature .cr-xh-btn').catch(async e => { await p.screenshot({ path: `${SHOTS}/xp222-echec.png` }); throw e; }); await pause(300); };
+    await p.evaluate(() => { switchView('collection'); }); await p.locator('#view-collection [role="tab"]:visible', { hasText: 'Diglings' }).first().click(); await p.locator('.dgc').first().click(); await p.waitForSelector('.cr-creature .cr-xh-btn').catch(async e => { await p.screenshot({ path: `${SHOTS}/xp222-echec.png` }); throw e; }); await pause(300); };
   const btn = (p, cu) => p.locator(`[aria-controls="cr-xh-${cu}"]`).first(), pan = cu => `.cr-xh[data-uuid="${cu}"]`;
   const rows = (p, cu) => p.locator(`${pan(cu)} .cr-xh-row`).allInnerTexts();
   await open(page);

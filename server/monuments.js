@@ -37,6 +37,7 @@ const fs           = require('fs');
 const path         = require('path');
 const crypto       = require('crypto');
 const db           = require('./db');
+const viewCache = require('./viewCache');
 const previews     = require('./previews');
 const origins      = require('./resourceOrigins');   // #226 : provenances possibles, affichage seulement
 const blockCatalog = require('./blockCatalog');
@@ -382,7 +383,8 @@ function registerResourceSource(source, fn) {
   _resourceSources.set(source, fn);
 }
 /** Catalogue commun des ressources : minage d'abord (prioritaire en cas de doublon d'identifiant), puis les sources. */
-function resources() {
+const resources = () => viewCache.once('monuments.resources', _readResources);   // #252
+function _readResources() {
   const out = new Map();
   for (const [id, m] of materials()) out.set(id, { ...m, source: 'mining' });
   for (const [source, fn] of _resourceSources) {
