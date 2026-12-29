@@ -52,7 +52,7 @@ De vrais comptes consentants, un vrai téléphone, et un vrai passage du lundi �
 ## 6. Déploiement et essai du propriétaire
 
 - **Mise en ligne** : 29/12/2026 à 20:31 (Bruxelles), `10e22ad` → `81b0e9c`. Sauvegarde vérifiée : `~/backups/dig/dig-20261229-203138-pre-deploy-81b0e9c.sqlite`. Après : `quick_check` = ok, aucune erreur au journal.
-- **Base** : onze tables ajoutées, aucune table existante modifiée. Six tables de joueurs identiques avant et après, sur une copie de la production puis en production.
+- **Base** : douze tables ajoutées, aucune table existante modifiée. Six tables de joueurs identiques avant et après, sur une copie de la production puis en production.
 
 **Retour arrière** : couper `brotherhoods` dans le panel suffit ; l'écran disparaît, points et lots dus sont gardés. Le couper aussi avant de revenir au code `10e22ad`.
 
