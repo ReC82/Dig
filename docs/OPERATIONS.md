@@ -675,6 +675,20 @@ Code : `server/monumentParts.js` (parts, simulateur, ouverture, droits, pose), `
 - **Retour arrière du code** : suspendre les bonus, puis redéployer ; les tables `monument_parts`, `monument_rewards`, `inventory_fractions`, `harvest_*` sont
   ignorées et un chantier V2 refuse tout don (recette vide). Un monument posé s'affiche alors comme un bâtiment inconnu, sans perte.
 
+## Épreuves et Résonance des filons (ticket #159)
+
+Page « Épreuves » (bouton sous le bloc de l'écran Dig) : registre serveur `server/challenges.js` (`MODES`, `available(uid)`) et registre client
+`public/js/challenges.js` (`DigChallenges.add` / `play(id)`). Un nouveau mini-jeu s'inscrit aux deux endroits sous le même identifiant ; toute autre
+entrée (salles enfouies) utilise `available` et `play`, sans second moteur ni seconde récompense.
+
+- **Résonance des filons** (`filons`) : règles, solveur et générateur `server/filonLogic.js` ; grilles et barème `server/filonData.js` ; progression
+  `server/filons.js`. Chaque grille a une solution unique, prouvée, et se résout sans deviner. Le filon du jour est tiré à la première lecture, puis figé dans
+  `filon_daily` ; si le générateur échouait, une grille de secours validée prend sa place (colonne `source`).
+- **Réglages** : panel → 🧩 Épreuves (récompenses, filon du jour, suivi, solutions). Un barème modifié vaut pour les réussites suivantes.
+- **Récompenses** : une fois par niveau et par jour (`filon_solves`, clé primaire compte + grille), écrites dans `inventory_ledger` (`kind = 'filons'`).
+- **Couper** : 🧪 Avant-premières → `filons` → OFF. Réussites et grilles commencées sont conservées. **Retour arrière du code** : les tables `filon_*` sont ignorées.
+- **Changer une grille permanente** : nouvelle grille et `version` + 1 dans `filonData.js` ; les tests refusent une grille ambiguë ou à deviner.
+
 ## Sceaux de maîtrise (ticket #232)
 
 Compétences de combat trouvées dans la mine et enseignées aux Diglings. Catalogue : `server/sealData.js` ; règles et stock : `server/seals.js` ; effets de

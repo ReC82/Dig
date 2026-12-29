@@ -44,12 +44,12 @@ function tooManyRequests(req, res) {
 
 /**
  * Construit les trois limiteurs. Avec RATE_LIMIT=off, chaque limiteur est un middleware neutre.
- * @returns {{ login: Function, register: Function, save: Function, mail: Function, token: Function, chest: Function, social: Function, shop: Function, play: Function, icons: Function, feedback: Function, inviteCheck: Function, news: Function, push: Function, pushTest: Function, tutorial: Function, village: Function, creatures: Function, rage: Function, rageTest: Function, yieldTest: Function }}
+ * @returns {{ login: Function, register: Function, save: Function, mail: Function, token: Function, chest: Function, social: Function, shop: Function, play: Function, icons: Function, feedback: Function, inviteCheck: Function, news: Function, push: Function, pushTest: Function, tutorial: Function, village: Function, creatures: Function, rage: Function, rageTest: Function, yieldTest: Function, challenges: Function }}
  */
 function createRateLimiters(env = process.env) {
   if (String(env.RATE_LIMIT || '').toLowerCase() === 'off') {
     const pass = (_req, _res, next) => next();
-    return { login: pass, register: pass, save: pass, mail: pass, token: pass, chest: pass, social: pass, shop: pass, play: pass, icons: pass, feedback: pass, inviteCheck: pass, news: pass, push: pass, pushTest: pass, tutorial: pass, profile: pass, pvp: pass, companies: pass, companySearch: pass, village: pass, creatures: pass, rage: pass, rageTest: pass, yieldTest: pass };
+    return { login: pass, register: pass, save: pass, mail: pass, token: pass, chest: pass, social: pass, shop: pass, play: pass, icons: pass, feedback: pass, inviteCheck: pass, news: pass, push: pass, pushTest: pass, tutorial: pass, profile: pass, pvp: pass, companies: pass, companySearch: pass, village: pass, creatures: pass, rage: pass, rageTest: pass, yieldTest: pass, challenges: pass };
   }
 
   const common = {
@@ -158,6 +158,14 @@ function createRateLimiters(env = process.env) {
       ...common,
       windowMs:     MINUTE,
       limit:        intFromEnv(env, 'RATE_YIELD_TEST_MAX', 120),
+      keyGenerator: (req) => (req.session?.userId ? `u:${req.session.userId}` : `ip:${req.ip}`),
+    }),
+
+    // Épreuves (#159) : une grille en cours s'enregistre au fil des coups, sans entamer un autre quota.
+    challenges: rateLimit({
+      ...common,
+      windowMs:     MINUTE,
+      limit:        intFromEnv(env, 'RATE_CHALLENGES_MAX', 120),
       keyGenerator: (req) => (req.session?.userId ? `u:${req.session.userId}` : `ip:${req.ip}`),
     }),
 

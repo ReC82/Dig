@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-29-resonance-des-filons",
+  "ticket": 159,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🧩",
+  "link": "dig",
+  "audience": "registered",
+  "image": "/assets/challenges/v1/filons.webp",
+  "titles": {
+    "fr": "🧩 Résonance des filons : un jeu de logique à ton rythme",
+    "en": "🧩 Vein Resonance: a logic game at your own pace",
+    "nl": "🧩 Resonantie van de aders: een logisch spel op jouw tempo",
+    "es": "🧩 Resonancia de las vetas: un juego de lógica a tu ritmo"
+  },
+  "summaries": {
+    "fr": "Touche « Épreuves » sous le bloc de l'écran Dig et répartis l'énergie des cristaux selon les totaux et les liens. Six niveaux et un filon par jour, sans chrono, avec des ressources à gagner. Une grille commencée t'attend sur tous tes appareils.",
+    "en": "Tap \"Challenges\" under the block on the Dig screen and share out the energy of the crystals to match the totals and links. Six levels and one vein a day, no timer, with resources to win. An unfinished grid waits for you on all your devices.",
+    "nl": "Tik op \"Proeven\" onder het blok op het Dig-scherm en verdeel de energie van de kristallen volgens de totalen en verbindingen. Zes niveaus en elke dag een ader, zonder klok, met grondstoffen te winnen. Een begonnen rooster wacht op al je apparaten.",
+    "es": "Toca «Pruebas» bajo el bloque de la pantalla Dig y reparte la energía de los cristales según los totales y las uniones. Seis niveles y una veta al día, sin reloj y con recursos que ganar. Una cuadrícula empezada te espera en todos tus dispositivos."
+  }
+}

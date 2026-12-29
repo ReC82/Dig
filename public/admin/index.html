@@ -2645,6 +2645,22 @@
     </div>
   </section>
 
+  <!-- #159 : Épreuves — Résonance des filons : barème, suivi, solutions -->
+  <section id="tab-challenges" class="tab-content hidden">
+    <h2>🧩 Épreuves</h2>
+    <div class="overview-card" id="fil-card">
+      <h4 style="margin-top:0">Résonance des filons</h4>
+      <p id="fil-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Une récompense par joueur et par niveau, une par jour pour le filon du jour ; rejouer ne rapporte rien. Un nouveau barème vaut pour les réussites suivantes. Pour fermer l'épreuve : 🧪 Avant-premières → filons → OFF (réussites et grilles commencées conservées).</p></div></details>
+      <div style="overflow-x:auto"><table><thead><tr id="fil-head"></tr></thead><tbody id="fil-rows"></tbody></table></div>
+      <label style="display:block;margin:8px 0"><input type="checkbox" id="fil-daily"> Filon du jour ouvert</label>
+      <button type="button" class="btn btn-primary" id="fil-save">Enregistrer le barème</button>
+      <p id="fil-msg" class="hidden"></p>
+      <details class="mb-fold"><summary>Solutions (réservées au panel)</summary><div id="fil-solutions" style="display:flex;flex-wrap:wrap;gap:18px;padding:8px 0"></div></details>
+      <details class="mb-fold"><summary>Filons des derniers jours</summary><div style="overflow-x:auto"><table><thead><tr><th>Jour</th><th>Difficulté</th><th>Origine</th><th>Réussites</th></tr></thead><tbody id="fil-days"></tbody></table></div></details>
+    </div>
+  </section>
+
   <section id="tab-missions" class="tab-content hidden">
     <div class="section-header">
       <h2>🎯 Missions</h2>
@@ -5168,6 +5184,7 @@
 <script src="creatures-admin.js"></script>
 <script src="wild-cave-admin.js"></script>
 <script src="seals-admin.js"></script>
+<script src="challenges-admin.js"></script>
 <script src="adventures-admin.js"></script>
 <script src="souvenir-trades-admin.js"></script>
 </body>

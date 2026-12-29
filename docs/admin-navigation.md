@@ -71,6 +71,7 @@ Regroupement par **domaines** (#162, recette du 24/12) : une seule catégorie ou
   - ⬆ Améliorations (`#upgrades`)
   - 🔋 Pioche à charges (`#pickaxe`)
   - 🔮 Reliques (`#relics`)
+  - 🧩 Épreuves (`#challenges`) — Résonance des filons (#159) : récompenses par niveau et du filon du jour, suivi, solutions
   - 🎯 Missions quotidiennes (`#missions`) — missions du jour (#68) et 📅 missions de la semaine (#217), même brouillon et même publication
 - **🏡 Village & Diglings**
   - 🏡 Mon village (`#village`) — #136 (rubrique propre depuis #162) : terrain, extensions, chantiers et comptes pilotes ; catalogue des bâtiments avec l'état « en jeu » effectif (ex. incubateur piloté par 🥚 Diglings) ; niveaux et branches de la forge, fonte des lingots (#181), clés de coffre (#182), maroquinerie (#213), niveaux des Diglings et camp d'entraînement (#214), pierres d'affinité (#183) ; recettes et stocks de l'atelier d'alchimie (#169) ; journaux repliés
