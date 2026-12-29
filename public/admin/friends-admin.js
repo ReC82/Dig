@@ -19,7 +19,7 @@ function renderFriendsAdmin(d) {
   const f = document.getElementById('fr-fields'); f.textContent = '';
   const field = (label, input) => { const l = document.createElement('label'); l.append(label, document.createElement('br'), input); f.appendChild(l); };
   for (const [k, label] of FR_FIELDS) { const i = document.createElement('input'); i.type = 'number'; i.id = `fr-${k}`; [i.min, i.max] = d.limits[k]; i.step = 1; i.value = s[k]; i.style.width = '6em'; field(`${label} (${d.limits[k].join(' à ')})`, i); }
-  const check = (id, label, on) => { const l = document.createElement('label'), i = document.createElement('input'); i.type = 'checkbox'; i.id = id; i.checked = on; l.append(i, ` ${label}`); f.appendChild(l); };
+  const check = (id, label, on) => { const l = document.createElement('label'), i = document.createElement('input'); i.type = 'checkbox'; i.id = id; i.checked = on; i.style.width = 'auto'; l.style.cssText = 'display:flex;flex-direction:row;align-items:center;gap:8px'; l.append(i, label); f.appendChild(l); };
   check('fr-visits', 'Visites ouvertes', s.visits); check('fr-helps', 'Coups de main ouverts', s.helps);
   for (const k of d.kinds) check(`fr-kind-${k}`, FR_KINDS[k] || k, s.kinds[k]);
 
