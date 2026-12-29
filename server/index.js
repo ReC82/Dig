@@ -4045,6 +4045,11 @@ require('./seasonMail').init();  // e-mails de début/fin de saison au propriét
 require('./push').init();        // notifications du téléphone (#209) : tables en ajout seul, tout éteint par défaut
 playerAdmin.init();              // liste paginée des joueurs, comptes de test et suppression contrôlée (#90)
 testRuns.init();                 // essais de test : instantanés, reset complet, restauration, audit chaîné (#75)
+// #257 : purge de deux comptes de test nommés par le propriétaire (GO du 29/12/2026), une seule fois ; tous les autres comptes intacts
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_ACCOUNT_PURGE !== '0') {
+  try { for (const r of require('./accountPurge257').apply()) console.log(`[purge257] ${JSON.stringify(r)}`); }
+  catch (err) { console.error('[purge257]', err.message); }
+}
 rewardPoints.ensureDefaults();   // barème proposé v1 en simulation si aucun barème (#33)
 rewardPoints.applyOwnerDecision();   // décision du 30/10/2026 : barème v1 validé, crédit réel (une seule fois)
 
