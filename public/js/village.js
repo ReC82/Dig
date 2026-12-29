@@ -78,7 +78,7 @@ const DigVillage = (() => {
       parcel_house_lvl: 'Améliore ta maison au niveau {n} pour acheter d\'autres parcelles ({e}/{m} extensions).',
       parcel_house_lvl_max: 'Ta maison permet {m} extension(s) : tu les as déjà.',
       // #199 — aménagement d'une parcelle, planches
-      pw_go: 'Aménager cette parcelle', pw_time: '⏱ Travaux : {t}', pw_confirm: 'Lancer les travaux pour {cost} ? Durée : {t}. Une fois lancés, ils ne s\'annulent pas.', pw_ok: 'Travaux lancés !', pw_title: 'Parcelle en travaux', pw_left: 'Prête dans {t}', pw_note: 'Tu pourras construire ou planter ici à la fin. Les travaux avancent même hors ligne.', pw_busy: 'Une parcelle est déjà en travaux : une seule à la fois.', pw_done: 'Ta nouvelle parcelle est prête !', pw_swap: 'Tu ne peux pas fabriquer ça pour l\'instant ({items}) : des matériaux bruts les remplacent.', pw_forge: '🔨 Construire la Forge', pw_make: 'Fabriquer', pw_build: 'Construire', pw_plank: '🪵 Fabriquer des planches', pw_craft: '🔨 Construire l\'Atelier d\'artisanat', pw_wood: '🌲 Envoyer un Digling chercher du bois', pl_use: 'Pour agrandir ton village', pl_go: '🪵 Fabriquer ×{n}', pl_ready: 'Planches prêtes !', e_parcel_busy: 'Une parcelle est déjà en travaux.',
+      pw_go: 'Aménager cette parcelle', pw_time: '⏱ Travaux : {t}', pw_confirm: 'Lancer les travaux pour {cost} ? Durée : {t}. Une fois lancés, ils ne s\'annulent pas.', pw_ok: 'Travaux lancés !', pw_title: 'Parcelle en travaux', pw_left: 'Prête dans {t}', pw_note: 'Tu pourras construire ou planter ici à la fin. Les travaux avancent même hors ligne.', pw_one: '{n} aménagement en cours', pw_many: '{n} aménagements en cours', pw_near: 'La parcelle voisine est en travaux : celle-ci s\'ouvrira ensuite.', pw_done_n: 'Tes nouvelles parcelles sont prêtes !', pw_done: 'Ta nouvelle parcelle est prête !', pw_swap: 'Tu ne peux pas fabriquer ça pour l\'instant ({items}) : des matériaux bruts les remplacent.', pw_forge: '🔨 Construire la Forge', pw_make: 'Fabriquer', pw_build: 'Construire', pw_plank: '🪵 Fabriquer des planches', pw_craft: '🔨 Construire l\'Atelier d\'artisanat', pw_wood: '🌲 Envoyer un Digling chercher du bois', pl_use: 'Pour agrandir ton village', pl_go: '🪵 Fabriquer ×{n}', pl_ready: 'Planches prêtes !', e_parcel_busy: 'Cette parcelle est déjà en travaux.',
       ok_upgrade: 'Travaux lancés !', ok_upgrade_now: 'Bâtiment amélioré !',
       e_house_level: 'Améliore d\'abord ta maison pour acheter d\'autres parcelles.', e_busy: 'Des travaux sont déjà en cours.',
       e_works_full: 'Un autre chantier est en cours.', e_max_level: 'Niveau maximum atteint.', e_levels_off: 'Les améliorations ne sont pas encore ouvertes.',
@@ -161,7 +161,7 @@ const DigVillage = (() => {
       parcel_house_lvl: 'Upgrade your house to level {n} to buy more plots ({e}/{m} extensions).',
       parcel_house_lvl_max: 'Your house allows {m} extension(s): you already have them.',
       // #199 — aménagement d'une parcelle, planches
-      pw_go: 'Prepare this plot', pw_time: '⏱ Works: {t}', pw_confirm: 'Start the works for {cost}? Duration: {t}. Once started, they can\'t be cancelled.', pw_ok: 'Works started!', pw_title: 'Plot under works', pw_left: 'Ready in {t}', pw_note: 'You can build or plant here once it\'s done. Works continue even offline.', pw_busy: 'A plot is already under works: one at a time.', pw_done: 'Your new plot is ready!', pw_swap: 'You can\'t craft this for now ({items}): raw materials replace it.', pw_forge: '🔨 Build the Forge', pw_make: 'Craft', pw_build: 'Build', pw_plank: '🪵 Craft planks', pw_craft: '🔨 Build the Craft workshop', pw_wood: '🌲 Send a Digling to fetch wood', pl_use: 'To expand your village', pl_go: '🪵 Craft ×{n}', pl_ready: 'Planks ready!', e_parcel_busy: 'A plot is already under works.',
+      pw_go: 'Prepare this plot', pw_time: '⏱ Works: {t}', pw_confirm: 'Start the works for {cost}? Duration: {t}. Once started, they can\'t be cancelled.', pw_ok: 'Works started!', pw_title: 'Plot under works', pw_left: 'Ready in {t}', pw_note: 'You can build or plant here once it\'s done. Works continue even offline.', pw_one: '{n} plot under works', pw_many: '{n} plots under works', pw_near: 'The neighbouring plot is under works: this one opens afterwards.', pw_done_n: 'Your new plots are ready!', pw_done: 'Your new plot is ready!', pw_swap: 'You can\'t craft this for now ({items}): raw materials replace it.', pw_forge: '🔨 Build the Forge', pw_make: 'Craft', pw_build: 'Build', pw_plank: '🪵 Craft planks', pw_craft: '🔨 Build the Craft workshop', pw_wood: '🌲 Send a Digling to fetch wood', pl_use: 'To expand your village', pl_go: '🪵 Craft ×{n}', pl_ready: 'Planks ready!', e_parcel_busy: 'This plot is already under works.',
       ok_upgrade: 'Works started!', ok_upgrade_now: 'Building upgraded!',
       e_house_level: 'Upgrade your house first to buy more plots.', e_busy: 'Works are already in progress.',
       e_works_full: 'Another construction is in progress.', e_max_level: 'Maximum level reached.', e_levels_off: 'Upgrades aren\'t open yet.',
@@ -244,7 +244,7 @@ const DigVillage = (() => {
       parcel_house_lvl: 'Verbeter je huis naar niveau {n} om meer percelen te kopen ({e}/{m} uitbreidingen).',
       parcel_house_lvl_max: 'Je huis laat {m} uitbreiding(en) toe: die heb je al.',
       // #199 — aménagement d'une parcelle, planches
-      pw_go: 'Dit perceel aanleggen', pw_time: '⏱ Werken: {t}', pw_confirm: 'De werken starten voor {cost}? Duur: {t}. Eenmaal gestart kun je ze niet annuleren.', pw_ok: 'Werken gestart!', pw_title: 'Perceel in aanleg', pw_left: 'Klaar over {t}', pw_note: 'Daarna kun je hier bouwen of planten. De werken gaan ook offline door.', pw_busy: 'Er is al een perceel in aanleg: één tegelijk.', pw_done: 'Je nieuwe perceel is klaar!', pw_swap: 'Dit kun je nu niet maken ({items}): ruwe materialen vervangen het.', pw_forge: '🔨 De Smederij bouwen', pw_make: 'Maken', pw_build: 'Bouwen', pw_plank: '🪵 Planken maken', pw_craft: '🔨 De Ambachtswerkplaats bouwen', pw_wood: '🌲 Een Digling hout laten halen', pl_use: 'Om je dorp uit te breiden', pl_go: '🪵 Maken ×{n}', pl_ready: 'Planken klaar!', e_parcel_busy: 'Er is al een perceel in aanleg.',
+      pw_go: 'Dit perceel aanleggen', pw_time: '⏱ Werken: {t}', pw_confirm: 'De werken starten voor {cost}? Duur: {t}. Eenmaal gestart kun je ze niet annuleren.', pw_ok: 'Werken gestart!', pw_title: 'Perceel in aanleg', pw_left: 'Klaar over {t}', pw_note: 'Daarna kun je hier bouwen of planten. De werken gaan ook offline door.', pw_one: '{n} perceel in aanleg', pw_many: '{n} percelen in aanleg', pw_near: 'Het aangrenzende perceel is in aanleg: dit komt daarna vrij.', pw_done_n: 'Je nieuwe percelen zijn klaar!', pw_done: 'Je nieuwe perceel is klaar!', pw_swap: 'Dit kun je nu niet maken ({items}): ruwe materialen vervangen het.', pw_forge: '🔨 De Smederij bouwen', pw_make: 'Maken', pw_build: 'Bouwen', pw_plank: '🪵 Planken maken', pw_craft: '🔨 De Ambachtswerkplaats bouwen', pw_wood: '🌲 Een Digling hout laten halen', pl_use: 'Om je dorp uit te breiden', pl_go: '🪵 Maken ×{n}', pl_ready: 'Planken klaar!', e_parcel_busy: 'Dit perceel is al in aanleg.',
       ok_upgrade: 'Werken gestart!', ok_upgrade_now: 'Gebouw verbeterd!',
       e_house_level: 'Verbeter eerst je huis om meer percelen te kopen.', e_busy: 'Er lopen al werken.',
       e_works_full: 'Er loopt al een andere bouw.', e_max_level: 'Maximumniveau bereikt.', e_levels_off: 'Verbeteringen zijn nog niet open.',
@@ -327,7 +327,7 @@ const DigVillage = (() => {
       parcel_house_lvl: 'Mejora tu casa al nivel {n} para comprar más parcelas ({e}/{m} ampliaciones).',
       parcel_house_lvl_max: 'Tu casa permite {m} ampliación(es): ya las tienes.',
       // #199 — aménagement d'une parcelle, planches
-      pw_go: 'Acondicionar esta parcela', pw_time: '⏱ Obras: {t}', pw_confirm: '¿Empezar las obras por {cost}? Duración: {t}. Una vez empezadas, no se pueden cancelar.', pw_ok: '¡Obras en marcha!', pw_title: 'Parcela en obras', pw_left: 'Lista en {t}', pw_note: 'Podrás construir o plantar aquí al terminar. Las obras siguen aunque no juegues.', pw_busy: 'Ya hay una parcela en obras: solo una a la vez.', pw_done: '¡Tu nueva parcela está lista!', pw_swap: 'Ahora no puedes fabricar esto ({items}): lo sustituyen materiales en bruto.', pw_forge: '🔨 Construir la Forja', pw_make: 'Fabricar', pw_build: 'Construir', pw_plank: '🪵 Fabricar tablones', pw_craft: '🔨 Construir el Taller de artesanía', pw_wood: '🌲 Enviar un Digling a por madera', pl_use: 'Para ampliar tu aldea', pl_go: '🪵 Fabricar ×{n}', pl_ready: '¡Tablones listos!', e_parcel_busy: 'Ya hay una parcela en obras.',
+      pw_go: 'Acondicionar esta parcela', pw_time: '⏱ Obras: {t}', pw_confirm: '¿Empezar las obras por {cost}? Duración: {t}. Una vez empezadas, no se pueden cancelar.', pw_ok: '¡Obras en marcha!', pw_title: 'Parcela en obras', pw_left: 'Lista en {t}', pw_note: 'Podrás construir o plantar aquí al terminar. Las obras siguen aunque no juegues.', pw_one: '{n} parcela en obras', pw_many: '{n} parcelas en obras', pw_near: 'La parcela vecina está en obras: esta se abrirá después.', pw_done_n: '¡Tus nuevas parcelas están listas!', pw_done: '¡Tu nueva parcela está lista!', pw_swap: 'Ahora no puedes fabricar esto ({items}): lo sustituyen materiales en bruto.', pw_forge: '🔨 Construir la Forja', pw_make: 'Fabricar', pw_build: 'Construir', pw_plank: '🪵 Fabricar tablones', pw_craft: '🔨 Construir el Taller de artesanía', pw_wood: '🌲 Enviar un Digling a por madera', pl_use: 'Para ampliar tu aldea', pl_go: '🪵 Fabricar ×{n}', pl_ready: '¡Tablones listos!', e_parcel_busy: 'Esta parcela ya está en obras.',
       ok_upgrade: '¡Obras iniciadas!', ok_upgrade_now: '¡Edificio mejorado!',
       e_house_level: 'Mejora primero tu casa para comprar más parcelas.', e_busy: 'Ya hay obras en curso.',
       e_works_full: 'Hay otra obra en curso.', e_max_level: 'Nivel máximo alcanzado.', e_levels_off: 'Las mejoras aún no están abiertas.',
@@ -939,7 +939,9 @@ const DigVillage = (() => {
         const c = _cat(b.type);
         over.appendChild(el('p', 'sr-only vil-inc-sr', tr(`inc_${st.state}`, { n: c ? loc(c.names) : b.type, p: Math.floor(st.progress * 100) }) + (st.count > 1 ? ` (${tr('inc_eggs', { n: st.count })})` : '')));
       }
-      if (_pw()) over.appendChild(el('p', 'sr-only vil-pw-sr', `${tr('pw_title')} : ${Math.floor(_pwState(_pw()).progress * 100)} %`));
+      const works = _pws();   // #233 : compteur discret, et l'avancement de chaque chantier pour les lecteurs d'écran
+      if (works.length) over.appendChild(el('p', 'vil-summary vil-pw-count', `🚧 ${tr(works.length > 1 ? 'pw_many' : 'pw_one', { n: works.length })}`));
+      for (const w of works) over.appendChild(el('p', 'sr-only vil-pw-sr', `${tr('pw_title')} : ${Math.floor(_pwState(w).progress * 100)} %`));
     }
   }
 
@@ -1120,7 +1122,7 @@ const DigVillage = (() => {
   const _quickOn = k => !!k && typeof DigActivityTrials !== 'undefined' && !!_data && (_data.quickTrials || []).includes(k);
   const _quickBtn = (k, cls = 'vil-btn-wide') => { const b = btn(DigActivityTrials.tr(`try_${k}`), `vil-btn ${cls} vil-quick-go`, () => DigActivityTrials.open(k)); b.dataset.trial = k; return b; };
   function _quickAll() {   // sans village : une ligne repliée
-    const on = ['satchel', 'camp', 'crops', 'farm', 'hunt', 'adventure', 'potion', 'world'].filter(_quickOn);
+    const on = ['satchel', 'camp', 'crops', 'farm', 'hunt', 'adventure', 'potion', 'world', 'parcels'].filter(_quickOn);
     if (!on.length) return null;
     const d = el('details', 'vil-alch-help vil-quick-all'); d.appendChild(el('summary', null, DigActivityTrials.tr('more')));
     for (const k of on) d.appendChild(_quickBtn(k));
@@ -1132,8 +1134,8 @@ const DigVillage = (() => {
     const f = _foundry(); if (!f || (_data.catalog || []).some(c => c.kind === 'foundry' && (c.status === 'active' || c.built))) return null;   // vraie Fonderie ouverte : l'essai est dans sa fiche
     return _catRow('foundry-trial', _catArt({ id: 'foundry', kind: 'foundry', icon: '🔥' }), DigFoundry.tr('title'), `${f.w}×${f.h}`, [['time', DigFoundry.tr(f.started ? 'resume' : 'free')]], _foundryOpen, 'vil-foundry-go');
   }
-  /** Plus de place : montre la parcelle suivante sur la carte (coût, travaux en cours ou niveau de maison) — rien n'est acheté. */
-  const _growAt = () => _data.parcelWork || (_data.buyable || [])[0] || (_data.lockedParcels || [])[0] || null;
+  /** Plus de place : montre la parcelle suivante sur la carte (à aménager, sinon en travaux, sinon niveau de maison) — rien n'est acheté. */
+  const _growAt = () => (_data.buyable || [])[0] || _pws()[0] || (_data.lockedParcels || [])[0] || null;
   function _goGrow() { const p = _growAt(); _sel = p ? { kind: 'parcel', px: p.px, py: p.py } : null; _msg = null; render(); _fitOwned(); }
   /** Petite icône de catégorie : visuel existant, sinon pictogramme. */
   const CAT_ICO = { village: ['house-1', '🏠'], eggs: ['incubator-1', '🥚'], craft: ['crafting-1', '🛠️'], crops: ['crop-ble-ripe', '🌱'], deco: [null, '⛲'] };
@@ -1224,10 +1226,11 @@ const DigVillage = (() => {
       if (!_data.nextParcel) return { why: 'parcel_max' };
       return { why: b.work && b.work.target >= row.level ? 'parcel_need_work' : 'parcel_need_lvl', level: row.level, near: !G.isAdjacent(_data.parcels, px, py, gp) };
     }
-    return { why: _data.nextParcel ? 'parcel_far' : 'parcel_max' };
+    return { why: !_data.nextParcel ? 'parcel_max' : G.isAdjacent(_pws(), px, py, gp) ? 'pw_near' : 'parcel_far' };   // #233 : la voisine est déjà en travaux
   }
-  // ── Aménagement d'une parcelle (#199) : payé au lancement, attribué par le serveur à l'échéance ──────────
-  const _pw = () => (_data && _data.parcelWork) || null;
+  // ── Aménagement de parcelles (#199, plusieurs à la fois #233) : payé au lancement, attribué par le serveur à l'échéance ──
+  const _pws = () => (_data && _data.parcelWorks) || [];
+  const _pwAt = (px, py) => _pws().find(w => w.px === px && w.py === py) || null;
   const _pwState = w => { const left = w.endsAt - _srvNow(); return { left, progress: Math.max(0, Math.min(1, 1 - left / Math.max(1, w.endsAt - w.startedAt))) }; };
   /** Ressource fabriquée manquante → son atelier (ou sa construction), dans sa ligne de coût. */
   function _craftLinks(box, recipe, crafted) {
@@ -1244,45 +1247,54 @@ const DigVillage = (() => {
     });
   }
   function _pwFill(n) {
-    const w = _pw(); if (!w) return;
+    const w = _pwAt(...n.dataset.pw.split(',').map(Number)); if (!w) return;
     const st = _pwState(w);
     n.querySelector('.vil-works-txt').textContent = st.left > 0 ? tr('pw_left', { t: _dur(Math.ceil(st.left / 1000)) }) : tr('scr_works_done');
     n.querySelector('.vil-works-fill').style.width = `${st.progress * 100}%`;
   }
-  function _sheetWork() {
+  function _sheetWork(w) {
     _sheet.appendChild(_sheetHead(`🚧 ${tr('pw_title')}`));
-    const n = el('p', 'vil-works'), bar = el('span', 'vil-works-bar'); n.dataset.pw = '1'; n.setAttribute('role', 'status'); n.setAttribute('aria-live', 'off');
+    const n = el('p', 'vil-works'), bar = el('span', 'vil-works-bar'); n.dataset.pw = `${w.px},${w.py}`; n.setAttribute('role', 'status'); n.setAttribute('aria-live', 'off');
     bar.appendChild(el('span', 'vil-works-fill')); n.append(el('span', 'vil-works-txt'), bar);
     _pwFill(n); _sheet.appendChild(n);
     _sheet.appendChild(el('p', 'vil-muted', tr('pw_note')));
+    if (_quickOn('parcels')) _sheet.appendChild(_quickBtn('parcels'));   // #233
   }
-  let _pwTimer = 0, _pwPct = -1, _pwAsked = 0;
-  /** Carte ouverte et chantier en cours : compte à rebours, jauge redessinée quand elle bouge, UNE relecture à l'échéance (le serveur conclut). */
+  let _pwTimer = 0, _pwSeen = '', _pwAsked = { k: '', t: 0 };
+  /** Carte ouverte et chantiers en cours : comptes à rebours, carte redessinée quand une jauge ou un temps bouge, UNE relecture par échéance (le serveur conclut). */
   function _pwLive() {
-    if (!_opened || _screen != null || !_pw()) { if (_pwTimer) { clearInterval(_pwTimer); _pwTimer = 0; } return; }
+    if (!_opened || _screen != null || !_pws().length) { if (_pwTimer) { clearInterval(_pwTimer); _pwTimer = 0; } return; }
     if (_pwTimer) return;
     _pwTimer = setInterval(async () => {
-      if (!_opened || _screen != null || !_pw() || !_stage) { clearInterval(_pwTimer); _pwTimer = 0; return; }
+      if (!_opened || _screen != null || !_pws().length || !_stage) { clearInterval(_pwTimer); _pwTimer = 0; return; }
       if (document.visibilityState === 'hidden') return;
-      const st = _pwState(_pw()), pct = Math.floor(st.progress * 200);
+      const works = _pws(), seen = works.map(w => { const st = _pwState(w); return `${Math.floor(st.progress * 200)} ${_pwLeft(st.left)}`; }).join();
       if (_sheet) for (const n of _sheet.querySelectorAll('[data-pw]')) _pwFill(n);
-      if (pct !== _pwPct) { _pwPct = pct; _draw(); }
-      if (st.left > -400 || _busy || _confirm || _mode !== 'view' || Date.now() - _pwAsked < 10_000) return;
-      _pwAsked = Date.now();
-      const w = _pw(), ok = await _load();
+      if (seen !== _pwSeen) { _pwSeen = seen; _draw(); }
+      const due = works.filter(w => _pwState(w).left <= -400), k = due.map(w => `${w.px},${w.py}`).join(' ');
+      if (!due.length || _busy || _confirm || _mode !== 'view' || (_pwAsked.k === k && Date.now() - _pwAsked.t < 10_000)) return;
+      _pwAsked = { k, t: Date.now() };
+      const ok = await _load();
       if (!ok || !_opened || _screen != null || _busy || _confirm || _mode !== 'view') return;
-      if (!_pw() && _data.parcels.some(p => p.px === w.px && p.py === w.py)) { _msg = { text: tr('pw_done'), kind: 'ok' }; _pwFx = { px: w.px, py: w.py, t0: performance.now() }; }
+      const got = works.filter(w => !_pwAt(w.px, w.py) && _data.parcels.some(p => p.px === w.px && p.py === w.py));
+      if (got.length) { _msg = { text: tr(got.length > 1 ? 'pw_done_n' : 'pw_done'), kind: 'ok' }; _pwFx = { at: got, t0: performance.now() }; }
       render();
     }, 1000);
   }
-  let _pwFx = null;   // parcelle qui vient d'être terminée : éclat doux, une fois
+  /** Temps restant court, sur la parcelle : « 5 h 12 », « 14 min », « 40 s ». */
+  function _pwLeft(ms) {
+    const sec = Math.max(0, Math.ceil(ms / 1000)), m = Math.ceil(sec / 60);
+    return sec < 60 ? `${sec} s` : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, '0')}` : ''}`;
+  }
+  let _pwFx = null;   // parcelles qui viennent d'être terminées : éclat doux, une fois
   function _drawPwFx(ctx, P, lw) {
     if (!_pwFx) return;
     const t = (performance.now() - _pwFx.t0) / 1100;
     if (t >= 1 || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches)) { _pwFx = null; return; }
-    const m = P * 0.5 * (1 - Math.min(1, t * 1.6)), x = _pwFx.px * P + m, y = _pwFx.py * P + m, z = P - 2 * m;
-    ctx.globalAlpha = 1 - t; ctx.fillStyle = 'rgba(255,226,140,0.30)'; ctx.fillRect(x, y, z, z);
-    ctx.strokeStyle = '#ffe28c'; ctx.lineWidth = 3 * lw; ctx.strokeRect(x, y, z, z); ctx.globalAlpha = 1;
+    const m = P * 0.5 * (1 - Math.min(1, t * 1.6)), z = P - 2 * m;
+    ctx.globalAlpha = 1 - t; ctx.fillStyle = 'rgba(255,226,140,0.30)'; ctx.strokeStyle = '#ffe28c'; ctx.lineWidth = 3 * lw;
+    for (const p of _pwFx.at) { ctx.fillRect(p.px * P + m, p.py * P + m, z, z); ctx.strokeRect(p.px * P + m, p.py * P + m, z, z); }
+    ctx.globalAlpha = 1;
     requestAnimationFrame(() => _draw());
   }
   /** Chantier : terre retournée, quatre piquets, corde tendue et jauge. */
@@ -1300,12 +1312,20 @@ const DigVillage = (() => {
       ctx.fillStyle = '#7d5830'; ctx.fillRect(px - w2 / 2, py - w2 * 2.4, w2, w2 * 3.2);
       ctx.fillStyle = '#d9552f'; ctx.fillRect(px - w2 / 2, py - w2 * 2.4, w2, w2 * 0.9);
     }
-    if (P * cam.s > 34) { const fs = Math.min(P * 0.26, 30 / cam.s); ctx.font = `${fs}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffffff'; ctx.fillText('🚧', x + P / 2, y + P * 0.47); }
-    _drawGauge(ctx, x, y, P, P, { state: 'run', progress: _pwState(w).progress });
+    const st = _pwState(w), size = P * cam.s, timed = size > 52;   // #233 : chaque parcelle porte son propre temps, dès qu'il est lisible
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (size > 34) { const fs = Math.min(P * 0.26, 30 / cam.s); ctx.font = `${fs}px sans-serif`; ctx.fillStyle = '#ffffff'; ctx.fillText('🚧', x + P / 2, y + P * (timed ? 0.36 : 0.47)); }
+    if (timed) {
+      const txt = _pwLeft(st.left), fs = Math.max(11, Math.min(16, size * 0.17)) / cam.s; ctx.font = `700 ${fs}px sans-serif`;
+      const tw = Math.min(P * 0.94, ctx.measureText(txt).width + fs * 0.8), ty = y + P * 0.66;
+      ctx.fillStyle = 'rgba(10,16,12,0.80)'; ctx.fillRect(x + (P - tw) / 2, ty - fs * 0.72, tw, fs * 1.44);
+      ctx.fillStyle = '#ffe28c'; ctx.fillText(txt, x + P / 2, ty, P * 0.9);
+    }
+    _drawGauge(ctx, x, y, P, P, { state: 'run', progress: st.progress });
   }
   function _sheetParcel() {
     const { px, py } = _sel;
-    if (_pw() && _pw().px === px && _pw().py === py) { _sheetWork(); return; }
+    const site = _pwAt(px, py); if (site) { _sheetWork(site); return; }
     const own = _data.parcels.find(p => p.px === px && p.py === py);
     const s = _cfg().parcelSize;
     if (own) {
@@ -1333,7 +1353,6 @@ const DigVillage = (() => {
     }
     _sheet.appendChild(box);
     if (np.replaced && np.replaced.length) _sheet.appendChild(el('p', 'vil-muted', tr('pw_swap', { items: np.replaced.map(_matName).join(', ') })));
-    if (why === 'parcel_busy') { _sheet.appendChild(el('p', 'vil-p vil-pw-why', tr('pw_busy'))); return; }
     if (why === 'house_level') {
       _sheet.appendChild(el('p', 'vil-p vil-pw-why', tr('parcel_need_lvl', { n: np.blocked.needLevel })));
       if (_data.house) _sheet.appendChild(btn(tr('parcel_go_up'), 'vil-btn vil-btn-wide vil-parcel-house', () => _openScreen(_data.house.buildingId)));
@@ -1349,6 +1368,7 @@ const DigVillage = (() => {
     const go = _craftLinks(box, recipe, np.crafted || []);
     _sheet.appendChild(b);
     if (!ok && !go.length) _sheet.appendChild(el('p', 'vil-muted', tr('missing_hint')));   // #193 : achetable, il manque seulement des ressources
+    if (works && _quickOn('parcels')) _sheet.appendChild(_quickBtn('parcels'));   // #233
   }
 
   function _spot() {
@@ -3108,7 +3128,7 @@ const DigVillage = (() => {
     ctx.setTransform(_dpr * cam.s, 0, 0, _dpr * cam.s, _dpr * (_cw / 2 - cam.x * cam.s), _dpr * (_ch / 2 - cam.y * cam.s));
     const v0 = _screenToWorld(0, 0), v1 = _screenToWorld(_cw, _ch);
     const own = G ? G.ownedSet(_data.parcels) : new Set();
-    const buy = new Set((_data.buyable || []).map(p => `${p.px},${p.py}`)), site = _pw() ? `${_pw().px},${_pw().py}` : null;   // #199 : parcelle en travaux
+    const buy = new Set((_data.buyable || []).map(p => `${p.px},${p.py}`)), site = new Set(_pws().map(p => `${p.px},${p.py}`));   // #199, #233 : parcelles en travaux
     const placing = _mode !== 'view';
     const lw = 1 / cam.s;
     const x0 = Math.max(0, Math.floor(v0.x / P)), x1 = Math.min(gp - 1, Math.floor(v1.x / P));
@@ -3119,7 +3139,7 @@ const DigVillage = (() => {
     let textured = true;
     each((k, x, y) => {
       textured = _terrain(ctx, x, y, P, s) && textured;
-      if (!own.has(k)) veil[buy.has(k) || k === site ? 'buy' : 'wild'].rect(x, y, P, P);
+      if (!own.has(k)) veil[buy.has(k) || site.has(k) ? 'buy' : 'wild'].rect(x, y, P, P);
     });
     if (!textured) { ctx.fillStyle = '#639b43'; ctx.fillRect(x0 * P, y0 * P, (x1 - x0 + 1) * P, (y1 - y0 + 1) * P); }   // images absentes : aplat
     ctx.fillStyle = 'rgba(14,34,16,0.34)'; ctx.fill(veil.buy);
@@ -3127,7 +3147,7 @@ const DigVillage = (() => {
     // 2. bois des parcelles indisponibles, avec un cadenas discret là où seule la maison bloque (règle du serveur)
     const gate = new Set((_data.lockedParcels || []).map(p => `${p.px},${p.py}`));
     each((k, x, y, px, py) => {
-      if (own.has(k) || buy.has(k) || k === site) return;
+      if (own.has(k) || buy.has(k) || site.has(k)) return;
       if (A) for (const t of A.woodAt(px, py, s)) _sprite(ctx, t.kind, x + t.x * T, y + t.y * T, t.w * T);
       if (gate.has(k) && P * cam.s > 36) _padlock(ctx, x + P / 2, y + P / 2, Math.min(P * 0.13, 13 / cam.s));
     });
@@ -3150,7 +3170,7 @@ const DigVillage = (() => {
       }
       if (selHere) { ctx.strokeStyle = '#ffd54a'; ctx.lineWidth = 3 * lw; ctx.strokeRect(x + 2 * lw, y + 2 * lw, P - 4 * lw, P - 4 * lw); }
     });
-    if (site) _drawWork(ctx, _pw(), P);
+    for (const w of _pws()) _drawWork(ctx, w, P);
     _drawPwFx(ctx, P, lw);
     if (_cr() && G) for (const p of _cr().plots) _drawCrop(ctx, p, P, lw);   // #171 : sous les bâtiments
     for (const b of _data.buildings || []) {

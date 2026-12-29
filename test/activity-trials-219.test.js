@@ -27,7 +27,7 @@ const PUB = path.join(__dirname, '..', 'public');
 const c = () => db.getDb(), rid = () => crypto.randomBytes(8).toString('hex');
 const err = (fn, code) => assert.throws(fn, e => e.code === code, code);
 const view = (k, u) => T.TRIALS[k].view(u), run = (k, a, u, requestId = rid()) => T.TRIALS[k].trial.run(a, u, { requestId });
-const FLAGS = ['satchel_trial', 'camp_trial', 'crops_trial', 'farm_trial', 'hunt_trial', 'hidden_trial', 'adventure_trial', 'potion_trial', 'world_trial'], KINDS = Object.keys(T.TRIALS);
+const FLAGS = ['satchel_trial', 'camp_trial', 'crops_trial', 'farm_trial', 'hunt_trial', 'hidden_trial', 'adventure_trial', 'potion_trial', 'world_trial', 'parcels_trial'], KINDS = Object.keys(T.TRIALS);
 let clock = Date.parse('2026-12-28T17:00:00Z'), lody, other, novice;
 
 function newUser(name, full) {
@@ -66,6 +66,7 @@ const CYCLE = {
   hunt(u) { run('hunt', 'incubate', u); until('hunt', u, 'hatch'); run('hunt', 'depart', u); until('hunt', u, 'claim'); },
   adventure(u) { run('adventure', 'explore', u); until('adventure', u, 'discover'); run('adventure', 'depart', u); until('adventure', u, 'claim'); run('adventure', 'craft', u); },
   world(u) { for (const a of ['depart', 'special', 'special', 'depart']) { run('world', a, u); until('world', u, 'claim'); } },
+  parcels(u) { for (let i = 0; i < 3; i++) { const v = view('parcels', u), { px, py } = v.open[0]; T.TRIALS.parcels.trial.run('prepare', u, { px, py, requestId: rid() }); clock += 2000; } clock = Math.max(...view('parcels', u).works.map(w => w.endsAt)); },
   potion(u) { for (let i = 0; i < 3; i++) { run('potion', 'brew', u); until('potion', u, 'collect'); } },
 };
 
@@ -89,7 +90,7 @@ test('ouverture : fermé, puis TEST pour tous une seule fois ; OFF du panel resp
   assert.deepStrictEqual(T.applyTrialOpenings().map(r => Object.values(r.done)[0]), KINDS.map(() => 'test')); assert.deepStrictEqual(T.applyTrialOpenings(), []);
   for (const u of [lody, other, novice]) assert.deepStrictEqual(village.playerView(u).quickTrials, KINDS);
   previews.updateSettings('camp_trial', { mode: 'off' });
-  assert.deepStrictEqual(T.applyTrialOpenings(), []); assert.deepStrictEqual(village.playerView(other).quickTrials, ['satchel', 'crops', 'farm', 'hunt', 'hidden', 'adventure', 'potion', 'world']); err(() => run('camp', 'build', other), 'preview_off');
+  assert.deepStrictEqual(T.applyTrialOpenings(), []); assert.deepStrictEqual(village.playerView(other).quickTrials, ['satchel', 'crops', 'farm', 'hunt', 'hidden', 'adventure', 'potion', 'world', 'parcels']); err(() => run('camp', 'build', other), 'preview_off');
   previews.updateSettings('camp_trial', { mode: 'test', note: 'test 219' });
   for (const f of FLAGS) {
     err(() => previews.updateSettings(f, { mode: 'public', go: 'GO', note: 'essai' }), 'public_locked');
@@ -206,7 +207,7 @@ test('écran : quatre langues complètes, images présentes, module chargé, ent
   for (const l of ['en', 'nl', 'es']) { assert.deepStrictEqual(Object.keys(X[l]).sort(), keys, l); for (const k of keys) assert.deepStrictEqual(marks(X[l][k]), marks(X.fr[k]), `${l}.${k}`); }
   for (const k of KINDS) for (const [id, it] of Object.entries(view(k, other).items)) { assert.ok(fs.existsSync(path.join(PUB, it.image)), `${id} : ${it.image}`); for (const l of ['fr', 'en', 'nl', 'es']) assert.ok(it.names[l], `${id}.${l}`); }
   assert.match(fs.readFileSync(path.join(PUB, 'index.html'), 'utf8'), /js\/quickTrial\.js[^]*js\/activityTrials\.js/);
-  assert.strictEqual((fs.readFileSync(path.join(PUB, 'js/village.js'), 'utf8').match(/_quickBtn\(|_quickAll\(\)/g) || []).length, 7);
+  assert.strictEqual((fs.readFileSync(path.join(PUB, 'js/village.js'), 'utf8').match(/_quickBtn\(|_quickAll\(\)/g) || []).length, 9);
 });
 
 test('règle permanente inscrite : CLAUDE.md, critère U17, mode d\'emploi avec chaque essai', () => {
@@ -234,4 +235,19 @@ test('Digling événementiel (#229) : vraies durées et vrai barème d\'XP, nive
   go('special'); assert.deepStrictEqual([V().trip.loot.eclat_etoile_noel, V().used, V().step], [1, 2, 'start']); err(() => run('world', 'special', other), 'daily_limit');
   go('depart'); assert.strictEqual(V().step, 'done'); assert.ok(V().trip.xp > 0); go('depart');
   digling(other, 'givrelutin'); assert.strictEqual(V().digling.names.fr, 'Niviko');
+});
+
+test('extensions simultanées (#233) : vrais rangs, prix et durées ; trois comptes à rebours indépendants ; même parcelle, non voisine et 4e sans ressources refusées', () => {
+  village.updateSettings({ maxParcels: 13, parcelRanks: require('../server/villageParcels').RANKS_199 });   // barème en ligne
+  run('parcels', 'reset', other); const V = () => view('parcels', other), st = village.settings(), prep = (px, py, requestId = rid()) => T.TRIALS.parcels.trial.run('prepare', other, { px, py, requestId });
+  const v0 = V(), rank = n => ({ ...village.nextParcelRecipe(st, n), ...(st.parcelRanks.length ? { materials: st.parcelRanks[n - 1].materials } : {}) }), free = v0.open;
+  assert.deepStrictEqual([v0.parcels.length, v0.more, v0.steps.start.recipe], [6, 0, rank(6)]); assert.ok(free.length >= 4);
+  assert.deepStrictEqual(Object.keys(v0.items).sort(), ['lingot_fer', 'planche_bois']); for (const it of Object.values(v0.items)) assert.ok(it.names.nl && fs.existsSync(path.join(PUB, it.image)));
+  assert.strictEqual(v0.stock.coins, rank(6).coins + rank(7).coins + rank(8).coins);
+  err(() => prep(v0.home.px + 3, v0.home.py), 'not_adjacent');
+  const k = rid(); prep(free[0].px, free[0].py, k); assert.strictEqual(prep(free[0].px, free[0].py, k).duplicate, true); err(() => prep(free[0].px, free[0].py), 'parcel_busy');
+  const first = V().works[0]; clock += 1000; assert.deepStrictEqual(V().steps.start.recipe, rank(7)); prep(free[1].px, free[1].py); clock += 1000; prep(free[2].px, free[2].py);
+  assert.deepStrictEqual([V().works.map(w => w.index), V().works[0], V().parcels.length, V().stock.coins], [[6, 7, 8], first, 6, 0]); err(() => prep(free[3].px, free[3].py), 'missing');
+  clock = first.endsAt - 1; assert.strictEqual(V().parcels.length, 6); clock += 1; assert.deepStrictEqual([V().parcels.length, V().works.length, V().step], [7, 2, 'works']);
+  clock += 60_000; assert.deepStrictEqual([V().step, V().more], ['done', 3]);
 });

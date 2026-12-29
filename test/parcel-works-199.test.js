@@ -1,6 +1,6 @@
 /**
  * #199 — extensions du village : barème par rang (peu de matériaux bruts, lingots et planches fabriqués), travaux d'aménagement côté serveur.
- * Décision unique, ancien village conservé, chaîne réelle bois → planche et minerai → lingot, débit unique, un chantier à la fois, fin hors ligne,
+ * Décision unique, ancien village conservé, chaîne réelle bois → planche et minerai → lingot, débit unique, fin hors ligne (chantiers simultanés : parcels-parallel-233.test.js),
  * rien de constructible avant la fin, conditions, équivalent brut quand la fabrication est impossible (jamais d'impasse).
  * Lancer : npm test
  */
@@ -139,9 +139,9 @@ test('débutant sans Forge ni Atelier : deux premières extensions, travaux serv
   assert.deepStrictEqual([r.duplicate, dup.duplicate, dup.result], [false, true, r.result]);
   assert.deepStrictEqual([wallet(u)[0], stock(u).pierre, stock(u).argile], [w0[0] - 25_000, 40, 30], 'un seul débit malgré le double envoi');
   let v = view(u);
-  assert.deepStrictEqual([v.parcels.length, v.parcelWork.px, v.parcelWork.endsAt - v.now, v.nextParcel.index, v.nextParcel.blocked.reason], [1, 4, 15 * MIN, 2, 'parcel_busy']);
+  assert.deepStrictEqual([v.parcels.length, v.parcelWork.px, v.parcelWork.endsAt - v.now, v.nextParcel.index, v.nextParcel.blocked], [1, 4, 15 * MIN, 2, null]);
   assert.ok(!v.buyable.some(p => p.px === 4 && p.py === 3) && v.buyable.length === 3);
-  err(() => go(village.buyParcel, u, { px: 2, py: 3 }), 'parcel_busy');            // autre appareil, autre clé
+  err(() => go(village.buyParcel, u, { px: 4, py: 3 }), 'parcel_busy');            // autre appareil, autre clé, même parcelle
   err(() => go(village.build, u, { type: 'fontaine', x: 16, y: 12 }), 'not_owned');
   assert.throws(() => go(crops.plant, u, { px: 4, py: 3, plant: 'ble' }));
   clock += 15 * MIN - 1; assert.strictEqual(view(u).parcels.length, 1);

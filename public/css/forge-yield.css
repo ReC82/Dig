@@ -66,3 +66,15 @@
 /* #225 — bloc à miner de l'essai des œufs cachés */
 .fyd-pic .fyd-rock { width: 100%; height: 100%; display: grid; place-items: center; font-size: 2.6rem; }
 .fyd-pic .fyd-rock img { width: 100%; height: 100%; object-fit: contain; }
+
+/* #233 : plan du village, parcelles à toucher et chantiers simultanés */
+.fyd-land { display: grid; grid-template-columns: repeat(5, 46px); gap: 3px; justify-content: center; padding: 6px; border-radius: 12px; background: rgba(8, 22, 12, 0.55); }
+.fyd-plot { width: 46px; height: 46px; padding: 0; border: 0; border-radius: 6px; display: grid; place-items: center; min-width: 0; background: rgba(255, 255, 255, 0.04); color: #fff; }
+.fyd-plot.is-own, .fyd-plot.is-free, .fyd-plot.is-work { background: url("/assets/village/v1/terrain-grass-128.webp") center / 92px; }
+.fyd-plot.is-free { border: 2px dashed rgba(255, 226, 140, 0.8); background-blend-mode: multiply; background-color: #7d8f78; font: inherit; font-size: 1.3rem; font-weight: 700; cursor: pointer; }
+.fyd-plot.is-free.is-on { border: 3px solid #ffd54a; background-color: #c8d8bd; }
+.fyd-plot.is-work { background-image: url("/assets/village/v1/terrain-dirt-128.webp"); }
+.fyd-plot img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.fyd-plot .fyd-busy { width: 40px; gap: 3px; text-align: center; font-size: 0.78rem; color: #fff; text-shadow: 0 1px 2px #000; }
+.fyd-plot .fyd-bar { height: 6px; background: rgba(0, 0, 0, 0.6); }
+.fyd-land-n { text-align: center; }

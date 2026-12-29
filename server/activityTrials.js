@@ -12,7 +12,8 @@
  *   - `adventure_trial` (#188) : partir à l'aventure, découvrir un lieu, y faire une expédition, puis fabriquer un catalyseur avec ses ressources.
  *   - `farm_trial` (#227) : construire la Ferme, passer au niveau 2, planter, récolter : la chance de graine monte à chaque étape.
  *   - `world_trial` (#229) : un Digling événementiel part en expédition ordinaire (XP, niveau), fait ses sorties du jour dans son monde, puis repart en ordinaire.
- * Moteurs partagés : creatureExplore.trialTrip (tirage d'une sortie), leather.sourceOf, training.preview / sourceOf, crops.yieldOf / watered,
+ *   - `parcels_trial` (#233) : aménager trois parcelles en même temps, chacune au prix de son rang et avec son propre compte à rebours.
+ * Moteurs partagés : village.parcelRules (rang, prix, positions des extensions), creatureExplore.trialTrip (tirage d'une sortie), leather.sourceOf, training.preview / sourceOf, crops.yieldOf / watered,
  * villageGrid.cropState / wellState. Digling prêté : Mousselin, jamais une créature du joueur (#224 : le Digling de Glace, en silhouette tant que
  * le vrai n'a pas éclos).
  */
@@ -308,6 +309,42 @@ function eventView(userId) {
     steps: { start: stepView({}, tripSec()), special: stepView({}, cfg.durationMinutes * 60) }, items: itemsOf(Object.keys(s.trip?.loot ?? {})) };
 }
 
+// ── Extensions simultanées (#233) : un village de 6 parcelles et de quoi en lancer trois ──
+const LAND = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1]], SITES = 3;
+const REFINED = [require('./smelting').INGOT, require('./chestKeys').PLANK];   // hors catalogue des blocs : noms et images fournis ici
+const landHome = st => Grid.firstParcel(st.gridParcels);
+const landStart = st => { const o = landHome(st); return LAND.map(([x, y], i) => ({ px: o.px + x, py: o.py + y, ordinal: i })); };
+const landNext = (s, st) => village.parcelRules.next(s, st, village.parcelRules.house(s, st), {});   // recette telle quelle : lingots et planches sont fournis par l'essai
+const parcels = Quick.create({
+  key: 'parcels_trial',
+  fresh: () => {
+    const st = village.settings(), s = { parcels: landStart(st), parcelWorks: [] }, costs = [];
+    for (let i = 0; i < SITES; i++) { const n = landNext(s, st); if (!n) break; costs.push(n.recipe); s.parcelWorks.push({ px: -1 - i, py: -1 }); }   // rangs successifs, sans position
+    return { stock: kit(...costs), job: null, parcels: s.parcels, parcelWorks: [] };
+  },
+  // Comme en vrai : chaque chantier se termine seul, à son heure, et sa parcelle ne compte comme terrain qu'à ce moment-là
+  settle: (s, now) => {
+    const due = s.parcelWorks.filter(w => w.endsAt <= now).sort((a, b) => a.endsAt - b.endsAt || a.index - b.index);
+    for (const w of due) s.parcels.push({ px: w.px, py: w.py, ordinal: s.parcels.length });
+    s.parcelWorks = s.parcelWorks.filter(w => w.endsAt > now);
+  },
+  actions: {
+    prepare(s, now, body) {
+      const st = village.settings(), house = village.parcelRules.house(s, st), next = landNext(s, st), px = Number(body.px), py = Number(body.py);
+      village.parcelRules.check(s, st, house, next, px, py);
+      pay(s, next.recipe);
+      s.parcelWorks.push({ px, py, index: next.index, startedAt: now, endsAt: now + Quick.trialMs(next.durationSec) });
+    },
+  },
+});
+function parcelsView(userId) {
+  const s = parcels.read(userId), st = village.settings(), house = village.parcelRules.house(s, st), next = landNext(s, st), o = landHome(st), more = s.parcels.length - LAND.length;
+  const open = next && house.level >= next.houseLevel ? house.open : [];
+  return { ...base(parcels, userId, s), step: s.parcelWorks.length ? 'works' : more >= SITES ? 'done' : 'start', home: o, more, max: SITES,
+    parcels: s.parcels.map(p => ({ px: p.px, py: p.py })), works: s.parcelWorks, open: open.map(p => ({ px: p.px, py: p.py })),
+    steps: next ? { start: stepView(next.recipe, next.durationSec) } : {}, items: Object.fromEntries(REFINED.filter(i => next?.recipe.materials[i.id]).map(i => [i.id, { names: i.names, image: i.image, icon: i.icon }])) };
+}
+
 // ── Accès, ouverture, routes ──
 const TRIALS = { satchel: { trial: satchel, view: satchelView }, camp: { trial: camp, view: campView }, crops: { trial: field, view: cropsView }, farm: { trial: farming, view: farmView, opening: {
   id: 'issue227-farm-free-test-2026-12-29', note: 'GO écrit du propriétaire du 28/12/2026 (#227) : essai public isolé de 1 à 3 minutes de la Ferme, TEST gratuit pour tous les inscrits' } }, hunt: { trial: hunt, view: huntView, opening: {
@@ -315,7 +352,8 @@ const TRIALS = { satchel: { trial: satchel, view: satchelView }, camp: { trial: 
   id: 'issue225-hidden-free-test-2026-12-28', note: 'Ticket #225 du propriétaire (28/12/2026) : acquisition, incubation et chasse testables en 1 à 3 minutes dans le bac à sable public isolé, TEST gratuit pour tous les inscrits' } }, adventure: { trial: adventure, view: adventureView, opening: {
   id: 'issue188-adventure-quick-trial-2026-12-28', note: 'Règle permanente du propriétaire du 28/12/2026 (#219) et GO du 27/12/2026 (#188) : essai rapide isolé des aventures, TEST gratuit pour tous les inscrits' } }, potion: { trial: potion, view: potionView, opening: {
   id: 'issue228-potion-free-test-2026-12-29', note: 'GO écrit du propriétaire du 28/12/2026 (#228) : essai public isolé de 1 à 3 minutes de la fabrication des potions de Rage, TEST gratuit pour tous les inscrits' } }, world: { trial: event, view: eventView, opening: {
-  id: 'issue229-world-free-test-2026-12-29', note: 'GO écrit du propriétaire du 28/12/2026 (#229) : essais publics isolés de 1 à 3 minutes du Digling événementiel (expédition ordinaire, monde exclusif, limite du jour), TEST gratuit pour tous les inscrits' } } };
+  id: 'issue229-world-free-test-2026-12-29', note: 'GO écrit du propriétaire du 28/12/2026 (#229) : essais publics isolés de 1 à 3 minutes du Digling événementiel (expédition ordinaire, monde exclusif, limite du jour), TEST gratuit pour tous les inscrits' } }, parcels: { trial: parcels, view: parcelsView, opening: {
+  id: 'issue233-parcels-free-test-2026-12-29', note: 'GO écrit du propriétaire du 28/12/2026 (#233) : essai public isolé de 1 à 3 minutes de plusieurs extensions de parcelles en même temps, TEST gratuit pour tous les inscrits' } } };
 /** Essais ouverts à ce compte, pour les entrées du village ; null = aucun. */
 function summary(userId) {
   const on = Object.keys(TRIALS).filter(k => TRIALS[k].trial.allowed(userId));

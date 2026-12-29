@@ -33,9 +33,10 @@ const DigQuickTrial = (() => {
 
   /** @param {{ id, api, title: () => string, draw: (ui) => void, taken?: (now, before) => void }} def */
   function create({ id, api, title, draw, taken }) {
-    let root = null, body = null, opener = null, onClose = null, data = null, seenAt = 0, busy = false, msg = null, key = null, clock = null, shown = false;
+    let root = null, body = null, opener = null, onClose = null, data = null, seenAt = 0, busy = false, msg = null, key = null, clocks = [], shown = false;
     function take(d) { const was = data; data = d; seenAt = performance.now(); if (taken) taken(d, was); }
-    const left = () => (data && data.job ? Math.max(0, data.job.endsAt - data.now - (performance.now() - seenAt)) : 0);
+    const left = (job = data && data.job) => (job ? Math.max(0, job.endsAt - data.now - (performance.now() - seenAt)) : 0);
+    const halt = () => { clocks.forEach(clearInterval); clocks = []; };
     async function open(done) {
       if (root) return;
       opener = document.activeElement; onClose = done || null; data = null; msg = null; key = null; shown = false;
@@ -63,19 +64,19 @@ const DigQuickTrial = (() => {
     }
     function close() {
       if (!root) return;
-      clearInterval(clock); document.removeEventListener('visibilitychange', wake);
+      halt(); document.removeEventListener('visibilitychange', wake);
       root.remove(); root = null; body = null;
       if (typeof DigBack !== 'undefined' && DigBack.sync) DigBack.sync();
       if (opener && document.contains(opener)) opener.focus();
       if (onClose) onClose();
     }
     /** Une action à la fois ; sans réponse, la même clé est renvoyée : rien n'est joué deux fois. */
-    async function act(kind) {
+    async function act(kind, extra = {}) {
       if (busy || !root) return;
-      if (!key || key.kind !== kind) key = { kind, req: reqId() };
+      const what = `${kind} ${JSON.stringify(extra)}`; if (!key || key.what !== what) key = { what, req: reqId() };
       busy = true; msg = null;
       let r = null;
-      try { r = await _apiFetch('POST', `${api}/${kind}`, { requestId: key.req }); } catch (_) { r = null; }
+      try { r = await _apiFetch('POST', `${api}/${kind}`, { ...extra, requestId: key.req }); } catch (_) { r = null; }
       busy = false;
       if (!root) return;
       if (r && r.data && r.data.trial) take(r.data.trial);
@@ -87,7 +88,7 @@ const DigQuickTrial = (() => {
       if (!root) return;
       const kept = shown && document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null;   // premier affichage : l'action, pas ✕
       shown = !!data;
-      clearInterval(clock); body.textContent = '';
+      halt(); body.textContent = '';
       const head = el('header', 'wc-head'), h = el('h2', null, title()), x = btn('wc-close', '✕', close, 'close');
       h.id = `${id}-title`; x.setAttribute('aria-label', tr('close')); head.append(h, x); body.appendChild(head);
       const mode = data && DigModeBadge.node(data.mode, lang()); if (mode) body.appendChild(mode);
@@ -114,15 +115,16 @@ const DigQuickTrial = (() => {
       for (const [k, q] of Object.entries(recipe.materials)) add(k, q, data.stock.materials[k] ?? 0, ui.name(k));
       return list;
     }
-    /** Travail en cours : texte, barre, et relecture du serveur à l'échéance. */
-    function progress(label) {
-      const p = el('p', 'fyd-busy'), txt = el('span'), bar = el('span', 'fyd-bar'), fill = el('span'), total = Math.max(1, data.job.endsAt - data.job.startedAt); let ended = false;
+    /** Travail en cours : texte, barre, et relecture du serveur à l'échéance. Plusieurs à la fois (#233) : un appel par travail. */
+    function progress(label, job = data.job) {
+      const p = el('p', 'fyd-busy'), txt = el('span'), bar = el('span', 'fyd-bar'), fill = el('span'), total = Math.max(1, job.endsAt - job.startedAt);
       bar.appendChild(fill); p.append(txt, bar);
-      const upd = () => { const l = left(); txt.textContent = label(dur(l)); fill.style.width = `${Math.min(100, 100 - l / total * 100)}%`; if (l <= 0 && !ended && !busy) { ended = true; clearInterval(clock); load(); } };
-      clock = setInterval(upd, 500); txt.textContent = label(dur(left())); fill.style.width = `${Math.min(100, 100 - left() / total * 100)}%`;
+      const show = l => { txt.textContent = label(dur(l)); fill.style.width = `${Math.min(100, 100 - l / total * 100)}%`; };
+      const clock = setInterval(() => { const l = left(job); show(l); if (l <= 0 && !busy) { clearInterval(clock); load(); } }, 500);
+      clocks.push(clock); show(left(job));
       return p;
     }
-    const ui = { get data() { return data; }, get body() { return body; }, left, act, cost, progress, name: nameOf, pick, el, btn, icon: iconOf, num, dur, tr };
+    const ui = { get data() { return data; }, get body() { return body; }, left, act, cost, progress, name: nameOf, pick, el, btn, icon: iconOf, num, dur, tr, redraw: () => render() };
     return { open, close, isOpen: () => !!root };
   }
   return { create, translator, _test: { TXT } };

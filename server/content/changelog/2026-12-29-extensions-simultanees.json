@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-29-extensions-simultanees",
+  "ticket": 233,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🚧",
+  "link": "village",
+  "audience": "registered",
+  "image": "/assets/village/v1/house-1-256.webp",
+  "titles": {
+    "fr": "🚧 Agrandis ton village sur plusieurs parcelles à la fois",
+    "en": "🚧 Expand your village on several plots at once",
+    "nl": "🚧 Breid je dorp uit op meerdere percelen tegelijk",
+    "es": "🚧 Amplía tu aldea en varias parcelas a la vez"
+  },
+  "summaries": {
+    "fr": "Tu n'attends plus la fin d'un aménagement pour lancer le suivant. Chaque parcelle a son propre prix et son propre temps, affiché sur la carte. Seuls ta maison, la place et tes ressources te limitent.",
+    "en": "You no longer wait for one plot to be finished before starting the next. Each plot has its own price and its own timer, shown on the map. Only your house, the space and your resources limit you.",
+    "nl": "Je hoeft niet meer te wachten tot een perceel klaar is om aan het volgende te beginnen. Elk perceel heeft zijn eigen prijs en zijn eigen tijd, zichtbaar op de kaart. Alleen je huis, de plaats en je grondstoffen beperken je.",
+    "es": "Ya no esperas a que termine una parcela para empezar la siguiente. Cada parcela tiene su propio precio y su propio tiempo, visible en el mapa. Solo te limitan tu casa, el espacio y tus recursos."
+  }
+}

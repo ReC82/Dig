@@ -681,6 +681,7 @@ Règle : `CLAUDE.md`, « Essais accélérés obligatoires ». Le propriétaire n
 | Camp d'entraînement (#214) | 1 h 40 | ≈ 15 s | Camp d'entraînement | `camp_trial` |
 | Puits et cultures (#171, #172) | 4 h 30 | ≈ 25 s | Cultures, ou Puits | `crops_trial` |
 | Ferme (#227) | 4 h 30 | ≈ 25 s | Ferme | `farm_trial` |
+| Extensions de parcelles simultanées (#233) | 26 h pour trois | ≈ 40 s | Une parcelle à acheter ou en travaux | `parcels_trial` |
 | Potions de Rage I, II, III (#228) | 1 h 10 | ≈ 15 s | Atelier d'alchimie → Potions de Rage | `potion_trial` |
 | Digling événementiel et son monde exclusif (#229) | 1 h 30 | ≈ 15 s | Fiche de Niviko → Monde de Niviko, ou Collection → Diglings (œufs de progression) | `world_trial` |
 | Œuf de Glace et chasse du carnivore (#224) | 3 h 30 | ≈ 20 s | Collection → Diglings (œufs de progression), ou Incubateur | `hunt_trial` |

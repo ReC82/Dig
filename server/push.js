@@ -308,7 +308,7 @@ function _timers(uid, want) {
   if (want.has('works')) {
     for (const b of all("SELECT id, work_target t, work_ends_ms e FROM village_buildings WHERE scope = 'real' AND user_id = ? AND work_ends_ms IS NOT NULL AND COALESCE(state, '') <> 'test'", uid)) out.push({ subject: `b:${b.id}:${b.t}`, cat: 'works', due: b.e });
     for (const k of all("SELECT track, work_target t, work_ends_ms e FROM village_tracks WHERE scope = 'real' AND user_id = ? AND work_ends_ms IS NOT NULL", uid)) out.push({ subject: `t:${k.track}:${k.t}`, cat: 'works', due: k.e });
-    for (const p of all("SELECT px, py, ends_ms e FROM village_parcel_works WHERE scope = 'real' AND user_id = ?", uid)) out.push({ subject: `p:${p.px}:${p.py}`, cat: 'works', due: p.e });
+    for (const p of all("SELECT px, py, ends_ms e FROM village_parcel_sites WHERE scope = 'real' AND user_id = ?", uid)) out.push({ subject: `p:${p.px}:${p.py}`, cat: 'works', due: p.e });
   }
   if (want.has('craft')) {
     // Fonte (#203) : une seule annonce, quand la file s'arrête (lot fini ou stock plein), jamais à chaque lingot
@@ -418,7 +418,7 @@ function _fact(uid, e, ref, now, cache) {
   }
   if (k === 't') return done(one("SELECT level, work_ends_ms e FROM village_tracks WHERE scope = 'real' AND user_id = ? AND track = ?", uid, a), Number(b)) ? { kind: 'forge' } : null;
   if (k === 'p') {
-    const w = one("SELECT ends_ms e FROM village_parcel_works WHERE scope = 'real' AND user_id = ? AND px = ? AND py = ?", uid, Number(a), Number(b));
+    const w = one("SELECT ends_ms e FROM village_parcel_sites WHERE scope = 'real' AND user_id = ? AND px = ? AND py = ?", uid, Number(a), Number(b));
     const got = !w && recent && one("SELECT 1 FROM village_parcels WHERE scope = 'real' AND user_id = ? AND px = ? AND py = ?", uid, Number(a), Number(b));
     return (w && w.e <= now) || got ? { kind: 'parcel' } : null;
   }
