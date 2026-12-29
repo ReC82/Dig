@@ -33,7 +33,7 @@ const DigMonuments = (() => {
       off_title: '⛏️ Ton Auto-Dig a miné {b} blocs : +{n} matériaux', off_note: 'Déjà ajoutés à ton inventaire 🎒.', off_test: 'Stock de TEST (avant-première).',
       inv_intro: 'Chaque bloc détruit et validé (à la main, Auto-Dig ou mixte) ajoute 1 matériau. Rien ne part tout seul : c\'est toi qui choisis quoi donner.',
       inv_since: 'Collecte depuis le {d}.', inv_empty: 'Ton inventaire est vide pour l\'instant : mine des blocs, ils s\'ajoutent ici.',
-      inv_total: '{n} matériaux · {k} types', sort_label: 'Trier', s_rarity: 'Rareté', s_qty: 'Quantité', s_name: 'Nom',
+      inv_total: '{n} objets · {k} types', sort_label: 'Trier', s_rarity: 'Rareté', s_qty: 'Quantité', s_name: 'Nom',
       search: 'Rechercher un matériau', no_match: 'Aucun matériau ne correspond.', col_name: 'Matériau', col_rarity: 'Rareté', col_qty: 'Quantité',
       mon_sandbox: 'Monuments en avant-première : dons de TEST, sans effet sur ton vrai inventaire.',
       mon_empty: 'Aucun monument en construction pour l\'instant.', gal_empty: 'Aucun monument terminé pour l\'instant.',
@@ -74,7 +74,7 @@ const DigMonuments = (() => {
       off_title: '⛏️ Your Auto-Dig mined {b} blocks: +{n} materials', off_note: 'Already added to your inventory 🎒.', off_test: 'TEST stock (preview).',
       inv_intro: 'Every destroyed and validated block (by hand, Auto-Dig or mixed) adds 1 material. Nothing leaves on its own: you choose what to give.',
       inv_since: 'Collecting since {d}.', inv_empty: 'Your inventory is empty for now: mine blocks and they show up here.',
-      inv_total: '{n} materials · {k} types', sort_label: 'Sort', s_rarity: 'Rarity', s_qty: 'Quantity', s_name: 'Name',
+      inv_total: '{n} items · {k} types', sort_label: 'Sort', s_rarity: 'Rarity', s_qty: 'Quantity', s_name: 'Name',
       search: 'Search a material', no_match: 'No material matches.', col_name: 'Material', col_rarity: 'Rarity', col_qty: 'Quantity',
       mon_sandbox: 'Monuments in preview: TEST donations, with no effect on your real inventory.',
       mon_empty: 'No monument under construction right now.', gal_empty: 'No finished monument yet.',
@@ -115,7 +115,7 @@ const DigMonuments = (() => {
       off_title: '⛏️ Je Auto-Dig heeft {b} blokken gedolven: +{n} materialen', off_note: 'Al toegevoegd aan je inventaris 🎒.', off_test: 'TEST-voorraad (voorproef).',
       inv_intro: 'Elk vernietigd en gevalideerd blok (met de hand, Auto-Dig of gemengd) geeft 1 materiaal. Niets gaat vanzelf weg: jij kiest wat je geeft.',
       inv_since: 'Verzameld sinds {d}.', inv_empty: 'Je inventaris is nog leeg: hak blokken en ze verschijnen hier.',
-      inv_total: '{n} materialen · {k} soorten', sort_label: 'Sorteren', s_rarity: 'Zeldzaamheid', s_qty: 'Aantal', s_name: 'Naam',
+      inv_total: '{n} voorwerpen · {k} soorten', sort_label: 'Sorteren', s_rarity: 'Zeldzaamheid', s_qty: 'Aantal', s_name: 'Naam',
       search: 'Zoek een materiaal', no_match: 'Geen enkel materiaal komt overeen.', col_name: 'Materiaal', col_rarity: 'Zeldzaamheid', col_qty: 'Aantal',
       mon_sandbox: 'Monumenten als voorproefje: TEST-giften, zonder invloed op je echte inventaris.',
       mon_empty: 'Er wordt nu geen monument gebouwd.', gal_empty: 'Nog geen voltooid monument.',
@@ -156,7 +156,7 @@ const DigMonuments = (() => {
       off_title: '⛏️ Tu Auto-Dig ha minado {b} bloques: +{n} materiales', off_note: 'Ya añadidos a tu inventario 🎒.', off_test: 'Stock de PRUEBA (avance).',
       inv_intro: 'Cada bloque destruido y validado (a mano, Auto-Dig o mixto) añade 1 material. Nada se va solo: tú eliges qué donar.',
       inv_since: 'Recolectando desde el {d}.', inv_empty: 'Tu inventario está vacío por ahora: pica bloques y aparecerán aquí.',
-      inv_total: '{n} materiales · {k} tipos', sort_label: 'Ordenar', s_rarity: 'Rareza', s_qty: 'Cantidad', s_name: 'Nombre',
+      inv_total: '{n} objetos · {k} tipos', sort_label: 'Ordenar', s_rarity: 'Rareza', s_qty: 'Cantidad', s_name: 'Nombre',
       search: 'Buscar un material', no_match: 'Ningún material coincide.', col_name: 'Material', col_rarity: 'Rareza', col_qty: 'Cantidad',
       mon_sandbox: 'Monumentos en avance: donaciones de PRUEBA, sin efecto en tu inventario real.',
       mon_empty: 'Ningún monumento en construcción por ahora.', gal_empty: 'Aún no hay ningún monumento terminado.',
@@ -176,6 +176,32 @@ const DigMonuments = (() => {
       give_title: 'Dar {m}', give_off: 'Sin stock: mina este material para poder darlo.', rules: 'Reglas e info', tile_mine: 'Has contribuido',
       e_net: 'Red no disponible: vuelve a intentarlo, tu donación no contará dos veces.', loading: 'Cargando…', load_err: 'No se pudieron cargar los monumentos.',
     },
+  };
+  /** Provenances de l'inventaire (#226). Cinq langues : ces libellés sont aussi traduits en italien. */
+  const OTXT = {
+    fr: { aria: 'Filtrer par provenance', all: 'Tout', mining: 'Minage', crafting: 'Fabrication', expedition: 'Expéditions', crops: 'Cultures', well: 'Puits', other: 'Autre',
+      types: '{k} types', type: '1 type', worn: 'en usage : {n}', shared: 'Quantités totales : certains objets ont plusieurs provenances.',
+      e_mining: 'Rien de miné en stock pour l\'instant.', e_crafting: 'Rien de fabriqué en stock pour l\'instant.', e_expedition: 'Rien en stock qui vienne d\'une expédition.', e_crops: 'Aucune récolte en stock pour l\'instant.' },
+    en: { aria: 'Filter by source', all: 'All', mining: 'Mining', crafting: 'Crafting', expedition: 'Expeditions', crops: 'Crops', well: 'Well', other: 'Other',
+      types: '{k} types', type: '1 type', worn: 'in use: {n}', shared: 'Total quantities: some items have several sources.',
+      e_mining: 'Nothing mined in stock yet.', e_crafting: 'Nothing crafted in stock yet.', e_expedition: 'Nothing from expeditions in stock yet.', e_crops: 'No harvest in stock yet.' },
+    nl: { aria: 'Filteren op herkomst', all: 'Alles', mining: 'Mijn', crafting: 'Ambacht', expedition: 'Expedities', crops: 'Gewassen', well: 'Put', other: 'Overig',
+      types: '{k} soorten', type: '1 soort', worn: 'in gebruik: {n}', shared: 'Totale aantallen: sommige voorwerpen hebben meerdere herkomsten.',
+      e_mining: 'Nog niets uit de mijn op voorraad.', e_crafting: 'Nog niets zelfgemaakts op voorraad.', e_expedition: 'Nog niets van een expeditie op voorraad.', e_crops: 'Nog geen oogst op voorraad.' },
+    es: { aria: 'Filtrar por procedencia', all: 'Todo', mining: 'Minería', crafting: 'Fabricación', expedition: 'Expediciones', crops: 'Cultivos', well: 'Pozo', other: 'Otro',
+      types: '{k} tipos', type: '1 tipo', worn: 'en uso: {n}', shared: 'Cantidades totales: algunos objetos tienen varias procedencias.',
+      e_mining: 'Aún no tienes nada extraído de la mina.', e_crafting: 'Aún no tienes nada fabricado.', e_expedition: 'Aún no tienes nada de expediciones.', e_crops: 'Aún no tienes ninguna cosecha.' },
+    it: { aria: 'Filtra per provenienza', all: 'Tutto', mining: 'Miniera', crafting: 'Fabbricazione', expedition: 'Spedizioni', crops: 'Colture', well: 'Pozzo', other: 'Altro',
+      types: '{k} tipi', type: '1 tipo', worn: 'in uso: {n}', shared: 'Quantità totali: alcuni oggetti hanno più provenienze.',
+      e_mining: 'Ancora niente di estratto in magazzino.', e_crafting: 'Ancora niente di fabbricato in magazzino.', e_expedition: 'Ancora niente dalle spedizioni in magazzino.', e_crops: 'Ancora nessun raccolto in magazzino.' },
+  };
+  const otr = (k, vars = {}) => (OTXT[_lang()] || OTXT.en)[k].replace(/\{(\w+)\}/g, (_, x) => (vars[x] ?? ''));
+  const FILTERS = ['all', 'mining', 'crafting', 'expedition', 'crops'];
+  /** Images déjà présentes dans le jeu ; l'emoji ne sert que si l'image manque. `ui` : pictogramme de l'atelier d'icônes. */
+  const O_ICONS = {
+    all: { ui: 'upgrade_bag', icon: '🎒' }, mining: { ui: 'creuser', icon: '⛏️' }, crafting: { image: '/assets/village/v1/crafting-1-256.webp', icon: '🛠️' },
+    expedition: { image: '/assets/creatures/v1/portrait-diglings-128.webp', icon: '🧭' }, crops: { image: '/assets/creatures/resources/v1/ble-128.webp', icon: '🌾' },
+    well: { image: '/assets/creatures/resources/v1/seau_eau-128.webp', icon: '🪣' }, other: { icon: '📦' },
   };
   const _lang = () => { try { return I18n.getCurrent(); } catch (_) { return 'fr'; } };
   function tr(key, vars = {}) {
@@ -197,7 +223,7 @@ const DigMonuments = (() => {
     return RAR_FR[k];
   }
 
-  let api = null, data = null, tab = 'inv', sort = 'rarity', query = '', host = null, pending = null;
+  let api = null, data = null, tab = 'inv', sort = 'rarity', query = '', host = null, pending = null, origin = 'all';   // `origin` : filtre de provenance (#226), « Tout » à chaque chargement du jeu
   // Revente volontaire (#134) : barème et stock vendable du serveur (null = vente fermée pour ce compte), formulaire ouvert,
   // et fonction de vente fournie par le jeu (envoi de la sauvegarde, main de jeu, solde mis à jour)
   let sale = null, sellPending = null, seller = null;
@@ -206,7 +232,9 @@ const DigMonuments = (() => {
   const _price = id => (sale && sale.prices && Number.isSafeInteger(sale.prices[id]) ? sale.prices[id] : null);
 
   /** #168 : ressource non minière de l'inventaire (nom et visuel fournis par le serveur, ex. ressources de Niviko). */
-  const _res = id => (data && Array.isArray(data.stock) ? data.stock.find(r => r.item === id && r.source) : null) || null;
+  const _res = id => (data && Array.isArray(data.stock) ? _rows().find(r => r.item === id && r.source) : null) || null;
+  /** Lignes de l'inventaire : stock commun, puis objets fabriqués rangés ailleurs (clés, sacoches), en lecture seule (#226). */
+  const _rows = () => data.stock.concat(data.crafted || []);
   function _matName(id) {
     try { const t = typeof Blocks !== 'undefined' ? Blocks.byId(id) : null; if (t) return Blocks.displayName(t); } catch (_) {}
     const r = _res(id);
@@ -277,17 +305,56 @@ const DigMonuments = (() => {
     return rows.slice().sort(cmp);
   }
 
-  /** Inventaire : liste compacte (image officielle, nom, rareté, quantité), sans grandes cartes. */
+  const _from = s => (Array.isArray(s.origins) && s.origins.length ? s.origins : ['other']);
+  const _match = (s, k) => k === 'all' || _from(s).includes(k);
+  function _origIcon(k) {
+    const d = O_ICONS[k], s = el('span', 'inv-o-ico', d.icon); s.setAttribute('aria-hidden', 'true');
+    if (d.image) {
+      const img = document.createElement('img'); img.alt = ''; img.draggable = false; img.src = d.image;
+      img.onerror = () => { s.textContent = d.icon; };
+      s.replaceChildren(img);
+    } else if (d.ui && typeof UiIcons !== 'undefined') { s.dataset.uiIcon = d.ui; }
+    return s;
+  }
+  /** Provenances possibles d'une ligne : pictogramme et libellé (jamais la couleur seule). */
+  function _origLine(s) {
+    const line = el('span', 'inv-from');
+    for (const k of _from(s)) { const o = el('span', 'inv-o'); o.append(_origIcon(k), el('span', null, otr(k))); line.appendChild(o); }
+    if (s.worn > 0) line.appendChild(el('span', 'inv-o', otr('worn', { n: num(s.worn) })));
+    return line;
+  }
+  /** Filtre de provenance : icônes sur une rangée ; le libellé choisi est repris juste dessous. */
+  function _origFilter() {
+    const nav = el('div', 'inv-filter');
+    nav.setAttribute('role', 'group'); nav.setAttribute('aria-label', otr('aria'));
+    for (const k of FILTERS) {
+      const b = el('button', 'inv-f'); b.type = 'button'; b.dataset.origin = k; b.title = otr(k);
+      b.setAttribute('aria-label', otr(k)); b.setAttribute('aria-pressed', String(origin === k));
+      b.append(_origIcon(k));
+      b.addEventListener('click', () => {
+        if (origin === k) return;
+        origin = k; sellPending = null;
+        for (const x of nav.children) x.setAttribute('aria-pressed', String(x.dataset.origin === k));
+        _drawList();
+      });
+      nav.appendChild(b);
+    }
+    return nav;
+  }
+
+  /** Inventaire : liste compacte (image officielle, nom, provenance, rareté, quantité), sans grandes cartes. */
   function _inventory() {
     const box = el('div', 'mon-pane');
-    if (!data.stock.length) {
+    if (!_rows().length) {
+      _drawList = () => {};
       box.appendChild(el('p', 'mon-note', tr('inv_intro')));
       if (data.collectingSince) box.appendChild(el('p', 'mon-note muted', tr('inv_since', { d: day(data.collectingSince) })));
       box.appendChild(el('p', 'mon-note muted', tr('inv_empty')));
       return box;
     }
     const top = el('div', 'inv-top');
-    top.appendChild(el('span', 'inv-total', tr('inv_total', { n: num(data.totalUnits), k: num(data.stock.length) })));
+    const total = el('span', 'inv-total'); total.setAttribute('role', 'status');
+    top.appendChild(total);
     const sorts = el('div', 'inv-sorts');
     sorts.setAttribute('role', 'group'); sorts.setAttribute('aria-label', tr('sort_label'));
     for (const k of SORTS) {
@@ -297,31 +364,36 @@ const DigMonuments = (() => {
       sorts.appendChild(c);
     }
     top.appendChild(sorts);
-    box.appendChild(top);
+    box.append(_origFilter(), top);
     // Recherche : utile seulement au-delà d'une poignée de matériaux
-    if (data.stock.length > 6 || query) {
+    if (_rows().length > 6 || query) {
       const q = el('input', 'inv-search'); q.type = 'search'; q.placeholder = tr('search'); q.setAttribute('aria-label', tr('search'));
       q.value = query; q.autocomplete = 'off'; q.spellcheck = false;
       q.addEventListener('input', () => { query = q.value; _drawList(); });
       box.appendChild(q);
     }
     if (sale) {
-      box.appendChild(el('p', 'mon-note muted inv-sell-intro', tr('sell_intro')));
       if (sale.sandbox && !data.sandbox) box.appendChild(el('p', 'previews-badge', tr('sell_test')));
       if (sale.capLeftCents != null) box.appendChild(el('p', 'mon-note muted inv-sell-intro inv-sell-cap', _capTxt()));
     }
+    const cap = box.querySelector('.inv-sell-cap'), intro = sale ? el('p', 'mon-note muted inv-sell-intro', tr('sell_intro')) : null;
     const ul = el('ul', `inv-list${sale ? ' can-sell' : ''}`);
     ul.setAttribute('aria-label', tr('tab_inv'));
     box.appendChild(ul);
-    const empty = el('p', 'mon-note muted', tr('no_match')); empty.hidden = true;
-    box.appendChild(empty);
+    const empty = el('p', 'mon-note muted inv-none'); empty.hidden = true;
+    const shared = el('p', 'mon-note muted inv-shared', otr('shared')); shared.hidden = true;
+    box.append(empty, shared); if (intro) box.appendChild(intro);
+    const foot = el('p', 'mon-note muted inv-foot', `${tr('inv_intro')}${data.collectingSince ? ` ${tr('inv_since', { d: day(data.collectingSince) })}` : ''}`);
     _drawList = () => {
       const needle = query.trim().toLocaleLowerCase(_lang());
-      const rows = _sorted(data.stock).filter(s => !needle || _matName(s.item).toLocaleLowerCase(_lang()).includes(needle) || s.item.includes(needle));
+      const kept = _rows().filter(s => _match(s, origin));
+      // Une provenance ne dit jamais combien d'unités en viennent : la quantité totale n'est annoncée que dans « Tout » (#226)
+      total.textContent = `${otr(origin)} · ${origin === 'all' ? tr('inv_total', { n: num(kept.reduce((a, s) => a + s.qty, 0)), k: num(kept.length) }) : kept.length === 1 ? otr('type') : otr('types', { k: num(kept.length) })}`;
+      const rows = _sorted(kept).filter(s => !needle || _matName(s.item).toLocaleLowerCase(_lang()).includes(needle) || s.item.includes(needle));
       ul.textContent = '';
       for (const s of rows) {
         const li = el('li', `inv-row has-rar rar-${RANK[s.rarity] == null ? 'commun' : s.rarity}`);
-        li.append(_ico(s.item, s.icon), el('span', 'inv-name', _matName(s.item)), el('span', 'inv-rar', _rarLabel(s.rarity)), el('span', 'inv-qty', _qtyTxt(s)));
+        li.append(_ico(s.item, s.icon), el('span', 'inv-name', _matName(s.item)), el('span', 'inv-rar', s.rarity || !data.crafted || !data.crafted.includes(s) ? _rarLabel(s.rarity) : ''), el('span', 'inv-qty', _qtyTxt(s)), _origLine(s));
         const hb = data.harvest && data.harvest[s.item];   // #210 : bonus de récolte actif sur ce matériau
         if (hb > 0) li.querySelector('.inv-name').appendChild(el('span', 'inv-harvest', tr('per_block', { b: cents(hb) })));
         // Ressource hors mine (bois #158, givre #168) : jamais vendable → pas de bouton « Vendre » grisé trompeur
@@ -339,9 +411,14 @@ const DigMonuments = (() => {
         if (sale && sellPending && sellPending.item === s.item) { const f = el('li', 'inv-sell-li'); f.appendChild(_sellForm(s.item)); ul.appendChild(f); }
       }
       empty.hidden = rows.length > 0;
+      empty.textContent = kept.length || origin === 'all' ? tr('no_match') : otr(`e_${origin}`);
+      foot.hidden = origin !== 'all' && origin !== 'mining';   // cette phrase ne parle que du minage
+      for (const x of [cap, intro]) if (x) x.hidden = !kept.some(s => !s.source);   // règles de vente : seulement si un objet affiché peut se vendre
+      shared.hidden = origin === 'all' || !rows.some(s => _from(s).length > 1);
+      if (typeof UiIcons !== 'undefined') UiIcons.decorate(box);
     };
     _drawList();
-    box.appendChild(el('p', 'mon-note muted inv-foot', `${tr('inv_intro')}${data.collectingSince ? ` ${tr('inv_since', { d: day(data.collectingSince) })}` : ''}`));
+    box.appendChild(foot);
     return box;
   }
   let _drawList = () => {};
@@ -840,6 +917,26 @@ const DigMonuments = (() => {
   }
 
   /**
+   * #226 — inventaire affiché pendant que l'Auto-Dig avance ou qu'un butin arrive : relu après une sauvegarde (20 s au moins entre deux
+   * lectures) et seule la liste change (recherche, filtre et focus gardés). Rien pendant une vente ni quand l'écran est caché.
+   */
+  let _freshAt = 0;
+  const _sig = d => JSON.stringify([d.stock.map(s => [s.item, s.qty, s.rest || 0]), (d.crafted || []).map(s => [s.item, s.qty, s.worn])]);
+  const _live = () => !!(host && host.isConnected && host.getClientRects().length && data && tab === 'inv' && !sellPending && !(typeof document !== 'undefined' && document.hidden));
+  async function refresh({ nowMs = Date.now() } = {}) {
+    if (!api || !_live() || nowMs - _freshAt < 20_000) return false;
+    _freshAt = nowMs;
+    const before = data;
+    let r, sr;
+    try { [r, sr] = await Promise.all([api('GET', '/api/monuments'), sale ? api('GET', '/api/inventory/sale') : null]); } catch (_) { return false; }
+    if (!r || !r.ok || data !== before || !_live() || _sig(r.data) === _sig(before)) return false;
+    const was = _rows().length;
+    data = r.data; if (sr && sr.ok && sr.data) sale = sr.data;
+    if (was) _drawList(); else _draw();
+    return true;
+  }
+
+  /**
    * Dessine l'inventaire et les monuments dans `holder` : onglet Collection → 🎒 Inventaire (public) ou fiche
    * « 🧪 Aperçu » (avant-première). `opts.tab` : 'inv' (défaut), 'mon' ou 'gal'.
    */
@@ -890,6 +987,6 @@ const DigMonuments = (() => {
     return box;
   }
 
-  return { render, load, access, detach, depth, up, inVillage: () => !!vil, setSeller, tr, offlineReport, _txt: TXT, _sorted: rows => _sorted(rows), _setSort: k => { sort = k; } };
+  return { render, load, refresh, access, detach, depth, up, inVillage: () => !!vil, setSeller, tr, offlineReport, _txt: TXT, _sorted: rows => _sorted(rows), _setSort: k => { sort = k; }, _origins: { txt: OTXT, FILTERS, icons: O_ICONS, match: _match, set: k => { origin = k; } } };
 })();
 if (typeof module !== 'undefined') module.exports = DigMonuments;

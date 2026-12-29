@@ -5238,6 +5238,7 @@ async function _pushSave(retry) {
     // Runes (#144) : état serveur de l'effet actif (compteur sous le bloc)
     if (typeof DigRunes !== 'undefined' && 'runes' in res.data) DigRunes.onSaveState(res.data.runes, runeSnap);
     if (typeof DigRage !== 'undefined' && res.data.rage) DigRage.onSaveState(res.data.rage, rageSnap);   // #166 : jauge serveur, paliers
+    if (typeof DigMonuments !== 'undefined') DigMonuments.refresh().catch(() => {});   // #226 : inventaire ouvert → liste à jour
     _setCloudMeta(res.data.revision);
     // Défi / suspension du minage manuel décidés par le serveur (#25 lot C, mode Appliqué seulement)
     if ('antibot' in res.data && typeof AntibotGate !== 'undefined') {

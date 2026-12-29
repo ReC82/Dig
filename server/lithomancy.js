@@ -95,6 +95,7 @@ function init() {
   `);
   village.registerTestKind(KIND, open, () => !isPublic(), () => settings().speed);
   monuments.registerResourceSource(SOURCE, _circulating);
+  require('./resourceOrigins').register(SOURCE, 'crafting', () => _circulating().map(i => i.id));   // #226 : pierres du catalogue, et retirées mais encore possédées
   previews.registerSandboxHook(KEY, { count: uid => _sandbox(uid, 'SELECT COUNT(*) n FROM'), reset: uid => _sandbox(uid, 'DELETE FROM') });
 }
 

@@ -109,6 +109,8 @@ function init() {
     return scope ? active(scope, userId).map(r => Grid.parcelRect(r, st.parcelSize)) : [];
   });
   monuments.registerResourceSource('crops', _circulating);
+  require('./resourceOrigins').register('crops', 'crops', () => PLANTS.map(p => forage.resource(p.seed).seed.harvest));   // #226
+  require('./resourceOrigins').register('well', 'well', () => [WATER]);
   // Réinitialiser le bac à sable « crops » efface aussi ses cultures (données de recette), jamais un bâtiment ni une parcelle
   previews.registerSandboxHook(KEY, {
     count: uid => _parts.reduce((n, p) => n + p.count(uid), _sandbox(uid, 'SELECT COUNT(*) n FROM')),

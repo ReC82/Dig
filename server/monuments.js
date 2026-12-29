@@ -38,6 +38,7 @@ const path         = require('path');
 const crypto       = require('crypto');
 const db           = require('./db');
 const previews     = require('./previews');
+const origins      = require('./resourceOrigins');   // #226 : provenances possibles, affichage seulement
 const blockCatalog = require('./blockCatalog');
 const Parts        = require('./monumentParts');   // #210 : monuments à participations
 
@@ -671,13 +672,13 @@ const RARITY_RANK = { commun: 0, 'peu-commun': 1, rare: 2, epique: 3, legendaire
 function playerView(userId, { nowMs = Date.now() } = {}) {
   const scope = scopeFor(userId);
   const stock = stockOf(scope, userId);
-  const mats = resources(), harvest = require('./harvest'), rests = scope === 'real' ? harvest.restOf(userId) : {};
+  const mats = resources(), from = origins.all(mats), harvest = require('./harvest'), rests = scope === 'real' ? harvest.restOf(userId) : {};
   const items = Object.entries({ ...Object.fromEntries(Object.keys(rests).map(id => [id, 0])), ...stock }).filter(([id, q]) => q > 0 || rests[id] > 0).map(([id, qty]) => {
     const t = mats.get(id);
     // #168 : ressource NON minière (source enregistrée) → nom et visuel du serveur (le client ne la connaît pas par le catalogue de blocs)
     const rest = rests[id] ? { rest: rests[id] } : {};   // #210 : centièmes de bonus en attente
     const extra = t && t.source && t.source !== 'mining' ? { names: t.names ?? null, image: t.image ?? null, source: t.source } : {};
-    return { item: id, qty, category: t?.category ?? null, rarity: t?.rarity ?? null, icon: t?.icon ?? null, minDepth: t?.minDepth ?? 0, ...rest, ...extra };
+    return { item: id, qty, origins: from.get(id) ?? [], category: t?.category ?? null, rarity: t?.rarity ?? null, icon: t?.icon ?? null, minDepth: t?.minDepth ?? 0, ...rest, ...extra };
   }).sort((a, b) => (RARITY_RANK[b.rarity] ?? -1) - (RARITY_RANK[a.rarity] ?? -1) || b.qty - a.qty || a.item.localeCompare(b.item));
   const cur = conn().prepare('SELECT created_at FROM inventory_cursors WHERE scope = ? AND user_id = ?').get(scope, userId);
   const ma = monAccess(userId);
@@ -688,6 +689,7 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
   }
   return { scope, sandbox: scope === 'sandbox', collectingSince: cur?.created_at ?? null, stock: items,
     totalUnits: items.reduce((a, b) => a + b.qty, 0),
+    crafted: scope === 'real' ? origins.owned(userId).map(x => ({ ...x, origins: from.get(x.item) ?? [] })) : [],   // #226 : clés et sacoches, lecture seule
     monumentsEnabled: !!ma, monumentsSandbox: ma?.scope === 'sandbox', monumentStock, monuments,
     harvest: scope === 'real' ? Object.fromEntries(Object.entries(harvest.bonusesOf(userId)).map(([id, l]) => [id, l.reduce((a, b) => a + b.cents, 0)])) : {},
     myMonuments: ma?.scope === 'real' ? Parts.rewards(userId) : [] };
