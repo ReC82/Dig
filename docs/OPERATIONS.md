@@ -733,6 +733,9 @@ combat : `server/wildCaveCombat.js` (`me.ability`, contrat commun à tout futur 
 
 Règle : `CLAUDE.md`, « Essais accélérés obligatoires ». Le propriétaire ne valide jamais une mécanique en attendant sa durée réelle.
 
+**Accès** : depuis le retour du 29/12/2026 (18:41), aucun nouveau bouton d'essai sur un écran de jeu normal. La colonne « Entrée » décrit les accès
+encore en place ; #269 les déplace dans Paramètres → Bêta et met ce tableau à jour.
+
 **Parcours disponibles**
 
 | Activité | Durée réelle | Essai | Entrée | Drapeau |
@@ -768,7 +771,7 @@ retour arrière du code, mettre le drapeau `adventures` sur OFF ; une aventure r
    `finish`, `add`, `stepView`. Exemples : `server/activityTrials.js`, `server/forgePower.js`.
 3. Drapeau dans `server/previews.js` : `ownEntry`, `publicLocked` (un essai ne devient jamais réel), `testReady` = le test d'isolation.
 4. Fenêtre `DigQuickTrial.create({ id, api, title, draw })`, une action à la fois. Accès :
-   `DigQuickTrial.strip(bouton)` dans l'écran concerné, **avant** le bouton de lancement réel (village : `_quickTop(box, clé)`).
+   une entrée dans Paramètres → Bêta (#269). Ni `DigQuickTrial.strip`, ni `_quickTop` dans un nouvel écran de jeu.
 5. Tests : empreinte de **toute** la base avant / après pour un compte standard, `lody` et un joueur sans prérequis ; vrai travail en cours
    intact ; e2e chronométré. Modèle : `test/activity-trials-219.test.js`.
 

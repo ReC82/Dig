@@ -168,3 +168,64 @@ Rien de prévu dans ce ticket. L'essai des Aventures, signalé ici le 28/12, a �
 ## 10. Nettoyage
 
 Copie de la base, worktree de release, serveur et bases de test supprimés ; bilan de l'outil dans le commentaire du ticket.
+
+---
+
+# Suite du 29/12/2026 au soir — les essais ne doivent plus s'ajouter au jeu normal
+
+Ticket : [#219](https://github.com/ReC82/Dig/issues/219). Retour traité : [commentaire du 29/12 à 18:41](https://github.com/ReC82/Dig/issues/219#issuecomment-8194355012).
+
+## 1. État réel
+
+**EN LIGNE — TEST GRATUIT (tous)**, version servie `1.0.0+a90ad8e`, inchangée. Cette session ne modifie que des règles et de la documentation : rien à déployer.
+
+Déjà livré : les essais d'une minute, puis leur encart au-dessus du vrai lancement → Cette session : la règle qui imposait cet encart est retirée.
+
+**Les boutons vus sur la tablette sont toujours affichés.** Leur déplacement est l'objet de [#269](https://github.com/ReC82/Dig/issues/269), encore à faire.
+
+## 2. Ce qui s'est passé
+
+Le retour est arrivé à 18:41, pendant la session précédente. Celle-ci a déployé `a90ad8e` à 18:50 sans en tenir compte. Ce déploiement répondait au retour de 17:45 (« accès évident avant de lancer »), mais va contre celui de 18:41 : il rend les encarts plus visibles sur les écrans normaux et inscrit cette règle pour les sessions suivantes.
+
+## 3. Ce qui change
+
+- `CLAUDE.md` : aucun nouveau bouton d'essai visible par défaut sur un écran de jeu. L'entrée d'un essai va dans Paramètres → Bêta, ouverte à tous, même sans village.
+- `docs/UX-MOBILE.md` (U17) et `docs/OPERATIONS.md` (« Essais rapides ») : même règle, ancien mode d'emploi retiré.
+- Inchangés : essais, isolation, durées réelles, accès actuels et état de recette.
+
+## 4. Repères pour #269
+
+Boutons d'essai encore affichés dans le jeu normal :
+
+| Écran | Code |
+|---|---|
+| « Ton futur terrain », avant l'achat : Fonderie, Forge, Rendement | `public/js/village.js:899-901` |
+| « Essais rapides (1 min) », sans village | `village.js`, `_quickAll` |
+| Catalogue de construction : fiche d'un bâtiment, et onglet Fabrication sans Forge | `village.js:1098-1099`, `1199-1200` |
+| Parcelles et cultures | `village.js:1270`, `1378`, `1605`, `1648` |
+| Forge, alchimie, Fonderie et autres bâtiments | `village.js:2029`, `2034`, `2579`, `2789-2790` |
+| Diglings, œufs cachés, monde de Niviko | `public/js/creatures.js:737-742`, `770-771`, `1321` |
+| Aventures | `public/js/adventures.js:138-139` |
+| Sceaux, Survie, Tour | `public/js/seals.js:134`, `survival.js:71`, `tower.js:83` |
+
+Retirer seulement les boutons de « Ton futur terrain » aurait privé les comptes sans village de ces essais : l'entrée dans Paramètres → Bêta doit être livrée en même temps. C'est pourquoi cette session n'a pas fait de retrait partiel.
+
+## 5. Vérifications
+
+- Tests locaux et GitHub Actions : voir le commentaire du ticket. Aucun code de jeu modifié, aucune donnée joueur touchée.
+- Pas de nouvel essai en navigateur : aucun écran ne change.
+
+## 6. Test restant
+
+Inchangé (1 min) : Village → Camp d'entraînement → encart bleu « Essayer le camp (1 min) » → suivre le bouton orange. Attendu : « Niveau 4 atteint ! », puis « Dont +1 bois grâce au niveau 4 ». Le chemin changera avec #269.
+
+## 7. Décisions demandées
+
+Aucune. À savoir : #269 est P1 et la file traite d'abord les P1 plus anciens. Pour qu'il passe avant eux, il faut lui donner le label P0.
+
+## 8. Divers
+
+- Changelog joueur : aucun (règles internes seulement). L'annonce `2026-12-29-essais-rapides-visibles` décrit l'état actuel ; #269 devra annoncer le nouvel emplacement.
+- Onglet Bientôt : aucune annonce, pas de nouvelle fonctionnalité.
+- API IA : aucun appel. Recette UX : aucun écran modifié.
+- Classement : après lancement.
