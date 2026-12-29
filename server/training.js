@@ -246,7 +246,10 @@ function busyMs(uuid, nowMs = Date.now()) {
 // ── Camp ─────────────────────────────────────────────────────────────────────────
 
 /** Fin du chantier du camp (ms), d'après sa date de construction. */
-const _siteReady = (builtAt, s) => Date.parse(`${String(builtAt).replace(' ', 'T')}Z`) + s.buildMinutes * 60_000;
+const _builtMs = camp => Date.parse(`${String(camp.builtAt).replace(' ', 'T')}Z`);
+const _siteReady = (camp, s) => _builtMs(camp) + s.buildMinutes * 60_000 - (camp.buildCutMs || 0);   // #247 : coups de main reçus
+/** Chantier du camp (terminé ou non), pour les coups de main ; null si le camp est fermé. */
+const siteOf = camp => { const s = settings(); return s.buildMinutes > 0 && isPublic() ? { startedAt: _builtMs(camp), endsAt: _siteReady(camp, s) } : null; };
 
 function _op(userId, kind, body, opts, fn) {
   if (!open(userId)) throw new VillageError(404, 'Fonctionnalité indisponible.', 'preview_off');
@@ -262,7 +265,7 @@ function start(userId, body = {}, opts = {}) {
   return _op(userId, 'training_start', body, opts, ({ scope, stockKey, req, now }, cur, camp) => {
     const s = settings(), p = Object.hasOwn(s.programs, String(body.program ?? '')) ? s.programs[body.program] : null;
     if (!p) throw new VillageError(400, 'Séance inconnue.', 'bad_program');
-    const site = _siteReady(camp.builtAt, s);
+    const site = _siteReady(camp, s);
     if (site > now) throw new VillageError(409, 'Le camp est encore en chantier.', 'train_site', { readyInMs: site - now });
     if (cur) throw new VillageError(409, 'Le camp est déjà occupé.', 'train_busy');
     if (body.version !== undefined && body.version !== s.version) throw new VillageError(409, 'Les séances viennent de changer : vérifie le nouveau coût.', 'recipe_changed');
@@ -316,7 +319,7 @@ const buildSec = () => settings().buildMinutes * 60;
 function villageView(userId, buildings = [], nowMs = Date.now()) {
   if (!open(userId)) return null;
   const s = settings(), camp = buildings.find(b => b.kind === KIND), j = active(userId), creatures = require('./creatures');
-  const site = camp ? { startedAt: Date.parse(`${String(camp.builtAt).replace(' ', 'T')}Z`), endsAt: _siteReady(camp.builtAt, s) } : null;
+  const site = camp ? { startedAt: _builtMs(camp), endsAt: _siteReady(camp, s) } : null;
   const rows = !camp ? [] : conn().prepare("SELECT uuid, scope, owner_id, species_id, test, retired_at, level, xp, nickname, variant FROM creatures WHERE scope = 'real' AND owner_id = ? AND retired_at IS NULL ORDER BY hatched_at, uuid").all(userId).filter(eligible);
   return {
     version: s.version, buildType: TYPE, site: site && site.endsAt > nowMs ? site : null, job: j ? { ..._jobView(j), gain: preview(_row(j.creature_uuid), j.xp, s).gain } : null,
@@ -449,4 +452,4 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
 }
 
 module.exports = { KEY, TYPE, KIND, PROGRAMS, DEFAULTS, LIMITS, OWNER_DECISIONS, init, applyOwnerDecisions, isPublic, open, settings, updateSettings, xpFor, levelAt, woodAt,
-  progress, preview, grant, expeditionXp, seedAt, seedBonus, yieldFor, sourceOf, caveWon, survivalDone, busyMs, start, collect, stop, cancelFor, buildSec, villageView, creatureView, neverGains, history, HISTORY_PAGE, adminView };
+  progress, preview, grant, expeditionXp, seedAt, seedBonus, yieldFor, sourceOf, caveWon, survivalDone, busyMs, start, collect, stop, cancelFor, buildSec, siteOf, villageView, creatureView, neverGains, history, HISTORY_PAGE, adminView };

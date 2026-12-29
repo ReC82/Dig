@@ -355,6 +355,23 @@ const FEATURES = {
     description: 'Mon village → Ferme : construire la Ferme, l\'améliorer, puis planter et récolter en voyant la chance de graine monter. Règles et barèmes du vrai jeu, durées ÷ 720 (3 à 30 s). TEST : aucun débit, gain, bâtiment ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
   },
+  friends: {
+    label: 'Amis (visites de villages et coups de main)',
+    ticket: 247,
+    beta: true,
+    items: 'none',
+    ownEntry: true,
+    description: 'Profil → Amis et bulle du village : invitations par pseudo, visite du village d\'un ami en lecture seule, coup de main gratuit qui raccourcit un de ses chantiers. Limites et journaux : 🤝 Amis. OFF : tout disparaît, amis et journal conservés, aucune minute déjà donnée n\'est reprise. Privé/pilote : RÉEL pour les comptes listés.',
+  },
+  friends_trial: {
+    label: 'Amis (essai rapide)',
+    ticket: 247,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Essai rapide (#247) : TEST gratuit seulement. Les vrais amis ont leur propre drapeau, friends.',
+    description: 'Paramètres → Bêta : aider le chantier d\'un ami simulé, puis recevoir trois coups de main sur un chantier d\'essai. Mêmes règles que le vrai jeu, durées ÷ 180. TEST : aucun ami, chantier ni quota réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    testReady: 'test/friends-247.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
+  },
   parcels_trial: {
     label: 'Extensions simultanées (essai rapide)',
     ticket: 233,

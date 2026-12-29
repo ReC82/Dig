@@ -11,9 +11,9 @@
 const fs = require('fs'), os = require('os'), path = require('path');
 const sharp = require('sharp');
 const oa = require('../icons/openai-images');
-const ROOT = path.resolve(__dirname, '..', '..'), LOTS = { filons: 159, tour: 246 }, KIND = ART_KIND(process.argv[2]), ART = path.join(ROOT, 'art/challenges', KIND), SRC = path.join(ART, 'source'), OUT = path.join(ROOT, 'public/assets/challenges/v1');
+const ROOT = path.resolve(__dirname, '..', '..'), LOTS = { filons: 159, tour: 246, amis: 247 }, KIND = ART_KIND(process.argv[2]), ART = path.join(ROOT, 'art/challenges', KIND), SRC = path.join(ART, 'source'), OUT = path.join(ROOT, KIND === 'amis' ? 'public/assets/social/v1' : 'public/assets/challenges/v1');
 /** Lot d'un visuel : la Tour des mineurs (#246) a le sien ; `--export tour` pour ses fichiers. */
-function ART_KIND(id) { return /^tour/.test(id === '--export' ? process.argv[3] || '' : id || '') ? 'tour' : 'filons'; }
+function ART_KIND(id) { const x = id === '--export' ? process.argv[3] || '' : id || ''; return /^tour/.test(x) ? 'tour' : /^amis/.test(x) ? 'amis' : 'filons'; }   // #247 : `--export amis`
 const LOT = process.env.DIG_FILON_LEDGER || path.join(os.homedir(), '.local', 'state', 'dig-icons', `${KIND}-${LOTS[KIND]}.jsonl`), MAX_TRIES = 2;
 
 const STYLE = 'For a cozy mobile mining game, stylized softly faceted low-poly illustration, chunky simple shapes that stay readable at 44 pixels, crisp facets, soft warm light from the upper left, centred. ' +
@@ -29,6 +29,9 @@ Object.assign(ART_LIST, {
   tour: { size: 480, wide: true, prompt: STYLE + 'A tall ancient miners\' training tower built inside a huge underground cavern, seen from the front at a slight low angle: six stacked round stone storeys joined by wooden ladders and scaffolding, each storey a little narrower, a small warm lantern on every storey, the top storey crowned by a glowing amber crystal. Dark blue-violet cavern around it. The tower stands right of centre, the left third is calm dark rock.' },
   'tour-cible': { size: 420, prompt: STYLE + 'True transparent alpha background, no floor, no cast shadow. ONE single miner training target seen exactly from the front: a thick round slab of layered stone set in a heavy riveted wooden and iron hoop, with three concentric carved rings of grey stone, teal stone and a brilliant amber crystal bull\'s-eye in the centre, a few small chips on the rim. Filling about 94 percent of the frame.' },
   'tour-maitre': { size: 160, prompt: STYLE + 'True transparent alpha background, no floor, no cast shadow. ONE single honour medallion seen from the front: a chunky round bronze and gold medallion showing in relief a small six-storey stone tower with an amber crystal at its top, two short crossed pickaxes behind the medallion. Filling about 92 percent of the frame.' },
+});
+Object.assign(ART_LIST, {   // #247 : Amis (bulle du village, ligne du Profil, annonce)
+  amis: { size: 256, prompt: STYLE + 'True transparent alpha background, no floor, no cast shadow. Two empty miner hard hats leaning against each other like good friends, seen from the front: the left one warm yellow, the right one teal, each with a round lit headlamp, and one small glowing amber lantern standing in front between them. Big simple shapes, filling about 90 percent of the square.' },
 });
 const latest = id => fs.readdirSync(SRC).filter(f => f.startsWith(`${id}-2`)).sort().pop();
 

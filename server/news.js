@@ -385,6 +385,7 @@ function publicView(userId = null, now = new Date()) {
     // #191 : avis PERSONNELS du compte (œuf prêt à éclore), jamais enregistrés comme annonces ; une panne n'empêche pas les actualités
     let own = { items: [], nextMs: null };
     try { own = require('./creatures').readyNotices(userId, now.getTime()); } catch (err) { console.error('[news] avis personnels', err.message); }
+    try { own.items = [...own.items, ...require('./friends').notices(userId)]; } catch (err) { console.error('[news] avis amis', err.message); }   // #247
     out.notices = own.items; out.noticeNextMs = own.nextMs;
     out.unreadNotices = own.items.filter(i => !i.read).length;
     out.unread = out.unreadNews + out.changes.unread + out.unreadNotices;   // une seule pastille (cloche) : annonces + nouveautés + avis non lus
@@ -398,6 +399,7 @@ function markSeen(userId, now = new Date(), { notices = [] } = {}) {
   const v = fmt(now);
   if (Array.isArray(notices) && notices.length) {
     try { require('./creatures').markReadyRead(userId, notices, now.getTime()); } catch (err) { console.error('[news] avis lus', err.message); }
+    try { require('./friends').markNotices(userId, notices.slice(0, 20)); } catch (err) { console.error('[news] avis amis lus', err.message); }
   }
   conn().prepare(`INSERT INTO news_reads (user_id, seen_at) VALUES (?, ?)
     ON CONFLICT(user_id) DO UPDATE SET seen_at = MAX(seen_at, excluded.seen_at)`).run(userId, v);

@@ -527,6 +527,19 @@ const DigVillage = (() => {
     b.appendChild(i);
     return b;
   }
+  /** Bulle « Amis » (#247), au-dessus de la pioche : présente seulement si le serveur ouvre la fonction ; pastille = demandes et aides à voir. */
+  function _friendsBubble() {
+    const f = _data && _data.friends; if (!f || typeof DigFriends === 'undefined') return null;
+    const n = DigFriends.todo(f), name = DigFriends.tr('title');
+    const b = btn('', 'vil-bub vil-bub-friends', () => DigFriends.open({ onClose: () => { if (_opened) _pgRefresh(); } }), n ? `${name} (${n})` : name); b.title = name;
+    const i = el('span', 'vil-bub-i'), im = el('img', 'ui-ico'); i.setAttribute('aria-hidden', 'true'); im.alt = ''; im.draggable = false; im.src = DigFriends.noticeIcon;
+    im.addEventListener('error', () => { i.textContent = '🤝'; }, { once: true }); i.appendChild(im); b.appendChild(i);
+    if (n) { const d = el('span', 'vil-bub-todo', n > 9 ? '9+' : String(n)); d.setAttribute('aria-hidden', 'true'); b.appendChild(d); }
+    b.dataset.discNode = 'vil:friends';
+    return b;
+  }
+  /** Temps gagné grâce aux amis sur un chantier en cours (#247). */
+  const _helpedLine = (box, w) => { if (w && w.helpedMs > 0 && typeof DigFriends !== 'undefined') box.appendChild(el('p', 'vil-helped', `🤝 ${DigFriends.tr('got', { t: DigFriends.dur(w.helpedMs) })}`)); };
   const DIGLING_ICON = '/assets/creatures/v1/portrait-diglings-128.webp';   // Mousselin (premier Digling de tous), image existante recadrée
   /** Bulles du milieu, dans l'ordre : Diglings, Monuments (#210), Inventaire. */
   const _midBubbles = () => [_pgBubble('diglings'), _monBubble(), _pgBubble('stock')].filter(Boolean);
@@ -991,7 +1004,8 @@ const DigVillage = (() => {
       return b;
     };
     const pick = kind => () => { _sel = { kind }; _msg = null; render(); };
-    dock.appendChild(bubble('creuser', '⛏', tr('go_mine'), 'vil-bub-mine', () => { if (hooks.mine) hooks.mine(); }));
+    const mine = bubble('creuser', '⛏', tr('go_mine'), 'vil-bub-mine', () => { if (hooks.mine) hooks.mine(); }), friends = _friendsBubble();
+    if (friends) { const lc = el('div', 'vil-dock-r vil-dock-l'); lc.append(friends, mine); dock.appendChild(lc); } else dock.appendChild(mine);   // #247
     dock.append(..._midBubbles());   // Diglings, Monuments (#210, au centre), Inventaire
     if (_data.crops && _data.stage === 'developing') {
       const cb = bubble(null, '🌱', tr('cr_title'), 'vil-crops-open', pick('crops'));
@@ -1265,7 +1279,7 @@ const DigVillage = (() => {
     _sheet.appendChild(_sheetHead(`🚧 ${tr('pw_title')}`));
     const n = el('p', 'vil-works'), bar = el('span', 'vil-works-bar'); n.dataset.pw = `${w.px},${w.py}`; n.setAttribute('role', 'status'); n.setAttribute('aria-live', 'off');
     bar.appendChild(el('span', 'vil-works-fill')); n.append(el('span', 'vil-works-txt'), bar);
-    _pwFill(n); _sheet.appendChild(n);
+    _pwFill(n); _sheet.appendChild(n); _helpedLine(_sheet, w);
     _sheet.appendChild(el('p', 'vil-muted', tr('pw_note')));
     _quickTop(_sheet, 'parcels');   // #233
   }
@@ -1947,7 +1961,7 @@ const DigVillage = (() => {
       else info.appendChild(el('span', 'vil-muted', tr('scr_max')));
     }
     row.append(art, info); head.appendChild(row);
-    if (b.work) head.appendChild(_countdown(b.work, t => tr('scr_works', { n: b.work.target, t })));
+    if (b.work) { head.appendChild(_countdown(b.work, t => tr('scr_works', { n: b.work.target, t }))); _helpedLine(head, b.work); }
     box.appendChild(head);
   }
   /** Bouton « Améliorer la Forge » : toujours ouvrable, la fenêtre montre coût, durée, déblocage et ce qui manque. */
@@ -2813,7 +2827,7 @@ const DigVillage = (() => {
   function _screenLevels(scr, b, c) {
     if (b.work) {
       const sec = _section(scr, tr('scr_sec_up'), 'vil-up-sec');
-      sec.appendChild(_countdown(b.work, t => tr('scr_works', { n: b.work.target, t })));
+      sec.appendChild(_countdown(b.work, t => tr('scr_works', { n: b.work.target, t }))); _helpedLine(sec, b.work);
       sec.appendChild(el('p', 'vil-muted', tr('scr_offline')));
       return;
     }

@@ -204,6 +204,7 @@ const DigBeta = (() => {
       ${known}
       <p class="beta-version">${escapeHtml(t('beta.version', { v: window.APP_VERSION || '—' }))}</p>
       <div class="beta-actions">${report}${discord}</div>
+      <div class="beta-actions" id="beta-trials"></div>
       <div id="beta-mine"></div>
     </div>`;
   }
@@ -235,6 +236,12 @@ const DigBeta = (() => {
   function bindSettings(container, loggedIn) {
     container.querySelector('#btn-beta-report')?.addEventListener('click', openReport);
     container.querySelector('#btn-beta-about')?.addEventListener('click', openAbout);
+    // Essais gratuits ouverts à tous les inscrits, même sans village (#247) ; l'espace complet viendra ici.
+    const trials = container.querySelector('#beta-trials');
+    if (trials && loggedIn && typeof DigFriends !== 'undefined') {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'beta-ghost-btn'; b.id = 'btn-trial-friends'; b.textContent = `🤝 ${DigFriends.trialText()}`;
+      b.addEventListener('click', () => DigFriends.openTrial()); trials.appendChild(b);
+    }
     _loadMine(loggedIn);
   }
 

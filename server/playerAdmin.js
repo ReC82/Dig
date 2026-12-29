@@ -80,6 +80,7 @@ const ARCHIVED = ['security_events', 'anticheat_logs', 'antibot_save_samples', '
   'antibot_suspensions', 'risk_scores', 'user_events', 'gem_ledger', 'gem_anomalies', 'pickaxe_charge_anomalies', 'beta_invite_uses'];
 /** Libellés lisibles des données effacées (les autres tables apparaissent sous leur nom). */
 const LABELS = {
+  friend_links: 'amis (#247)', friend_requests: 'demandes d\'ami envoyées', friend_blocks: 'joueurs bloqués', friend_prefs: 'réglages des amis', friend_helps: 'coups de main donnés',
   user_saves: 'sauvegarde cloud (pièces, profondeur, gemmes, fragments, reliques, inventaire)',
   season_rankings: 'classement de la saison en cours', player_click_tracking: 'suivi des clics', player_depth_tracking: 'suivi de profondeur',
   auth_tokens: 'liens e-mail (vérification, mot de passe)', user_identities: 'connexions Google', user_x_links: 'compte X lié', discord_links: 'compte Discord lié', discord_link_attempts: 'tentatives de liaison Discord',

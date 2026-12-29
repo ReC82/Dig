@@ -755,6 +755,7 @@ encore en place ; #269 les déplace dans Paramètres → Bêta et met ce tableau
 | Sceau trouvé, appris, puis deux combats comparés (#232) | trouvaille au hasard | ≈ 1 min | Collection → Diglings → Sceaux de maîtrise | `seals_trial` |
 | Épreuve des profondeurs : vagues, choix, défaite, record (#245) | sans attente, plusieurs minutes | ≈ 1 à 2 min | Collection → Diglings → Survie → « Essayer gratuitement » | `survival_trial` |
 | Tour des mineurs : réussite, échec, nouvelle tentative, étage suivant (#246) | 30 s à 2 min par étage | ≈ 40 s | Dig → Épreuves → Tour des mineurs → « Essayer gratuitement » | `tower_trial` |
+| Coups de main entre amis : aider, puis être aidé (#247) | 6 h | 2 min au plus, ≈ 20 s de gestes | Paramètres → Bêta → « Essayer les coups de main » (même sans village) | `friends_trial` |
 | Aventure, lieu découvert, alchimie (#188) | 2 h 30 | ≈ 15 s | Collection → Diglings → Aventures, ou Atelier d'alchimie | `adventure_trial` |
 
 Sans essai, volontairement : Atelier (#182) et grottes (#184), cycles validés par le propriétaire le 28/12/2026.
@@ -762,6 +763,11 @@ Sans essai, volontairement : Atelier (#182) et grottes (#184), cycles validés p
 **Aventures (#188)** : l'ancien essai isolé de 2 h est retiré ; ses lignes (`adventure_runs`, `adventure_diglings`, `adventure_places` de portée
 `sandbox`) restent en base sans être lues ni converties. Une aventure réelle est une ligne `kind = 'adventure'` de `creature_explorations`. Avant tout
 retour arrière du code, mettre le drapeau `adventures` sur OFF ; une aventure récupérée pendant le retour arrière est reconnue au redéploiement.
+
+**Amis et coups de main (#247)** : règles dans `server/friendCore.js` (gain, limites), relations et journal dans `server/friends.js`. Réglages : panel →
+🤝 Amis et coups de main (`friend_settings`) ; ouverture : drapeau `friends`. Une aide avance l'échéance enregistrée du chantier (`village.shorten`) : couper
+la fonction ou revenir au code précédent ne reprend rien. Seule exception au retour arrière du code : la construction du Camp d'entraînement, dont le temps
+gagné est dans `village_buildings.build_cut_ms`, colonne ignorée par l'ancien code (le camp encore en construction reprend sa durée normale).
 
 **Ajouter un essai**
 
