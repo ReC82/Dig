@@ -1897,7 +1897,8 @@ function _showNextDiscovery() {
   }
   _discCur = d;
   const $ = id => document.getElementById(id);
-  if (d.kind === 'egg' || d.kind === 'seal') { _discArm(modal); _showEggDiscovery(modal, d); return; }
+  if (d.kind === 'egg') { _discArm(modal); _showEggDiscovery(modal, d); return; }
+  if (d.kind === 'seal') { _discArm(modal); _showEggDiscovery(modal, d); return; }   // #232 : même fenêtre volontaire
   _discArmedAt = 0;   // souvenirs et collection (#56/#120) : comportement inchangé
   const art0 = $('discovery-art'); if (art0 && art0.classList) art0.classList.remove('disc-egg', 'disc-egg-group');
   const alt0 = $('btn-discovery-alt'); if (alt0) alt0.hidden = true;
