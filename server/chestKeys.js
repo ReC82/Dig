@@ -24,6 +24,7 @@ const previews  = require('./previews');
 const monuments = require('./monuments');
 const village   = require('./village');
 const smelting  = require('./smelting');
+const origins   = require('./resourceOrigins');
 const bombs     = require('./bombs');
 const { MINED_CHEST_BLOCKS } = require('./chestVisuals');
 const Grid      = require('../public/js/villageGrid');
@@ -149,6 +150,8 @@ function init() {
   // Recette : bâtiment visible des seuls comptes ouverts, coût affiché mais jamais débité. Public : bâtiment ordinaire, payé.
   village.registerTestKind(KIND, open, () => !isPublic(), () => settings().speed);
   monuments.registerResourceSource('crafting', () => (isPublic() ? MATERIALS : MATERIALS.filter(i => conn().prepare('SELECT 1 FROM inventory_stock WHERE item = ? LIMIT 1').get(i.id))));
+  origins.register('chest_keys', 'crafting', () => ALL.map(i => i.id));   // #226
+  origins.registerOwned('chest_keys', uid => { const s = stockOf('real', uid); return ITEMS.map(i => ({ item: i.id, qty: s[i.id], names: i.names, image: i.image, icon: i.icon, rarity: i.rarity })); });
   previews.registerSandboxHook(KEY, { count: uid => _sandbox(uid, 'SELECT COUNT(*) n FROM'), reset: uid => _sandbox(uid, 'DELETE FROM') });
 }
 

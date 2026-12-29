@@ -19,6 +19,7 @@
 const db        = require('./db');
 const monuments = require('./monuments');
 const previews  = require('./previews');
+const origins   = require('./resourceOrigins');
 const village   = require('./village');
 
 const conn = () => db.getDb();
@@ -99,6 +100,8 @@ function init() {
   `);
   // Constructible seulement si le drapeau est ouvert à ce compte (sinon « bientôt »). uid 0 = joueur ordinaire (vue du panel).
   village.registerKindGate(KIND, uid => (uid ? open(uid) : isPublic()));
+  origins.register(KEY, 'crafting', () => ITEMS.map(i => i.id));   // #226 : sacoches visibles dans l'inventaire (lecture seule)
+  origins.registerOwned(KEY, uid => { const c = counts(uid); return ITEMS.map(i => ({ item: i.id, qty: c[i.id].owned, worn: c[i.id].owned - c[i.id].free, names: i.names, image: i.image, icon: i.icon, rarity: null })); });
 }
 
 // ── Accès et réglages ────────────────────────────────────────────────────────────

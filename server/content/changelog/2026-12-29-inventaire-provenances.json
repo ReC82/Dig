@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-29-inventaire-provenances",
+  "ticket": 226,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🎒",
+  "link": "inventory",
+  "audience": "registered",
+  "titles": {
+    "fr": "Ton inventaire se trie par provenance",
+    "en": "Filter your inventory by source",
+    "nl": "Filter je inventaris op herkomst",
+    "es": "Filtra tu inventario por procedencia"
+  },
+  "summaries": {
+    "fr": "Minage, fabrication, expéditions ou cultures : choisis une icône en haut de ton inventaire pour ne voir que ces objets. Chaque ligne indique d'où l'objet peut venir. Tes clés et tes sacoches y apparaissent aussi.",
+    "en": "Mining, crafting, expeditions or crops: pick an icon at the top of your inventory to see only those items. Each line shows where the item can come from. Your keys and satchels are listed too.",
+    "nl": "Mijn, ambacht, expedities of gewassen: kies een icoon bovenaan je inventaris om alleen die voorwerpen te zien. Elke regel toont waar het voorwerp vandaan kan komen. Je sleutels en tassen staan er nu ook bij.",
+    "es": "Minería, fabricación, expediciones o cultivos: elige un icono en la parte superior de tu inventario para ver solo esos objetos. Cada línea indica de dónde puede venir el objeto. Tus llaves y zurrones también aparecen."
+  }
+}

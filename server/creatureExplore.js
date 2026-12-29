@@ -212,6 +212,7 @@ function init() {
   try { monuments.registerResourceSource('exploration', () => [WOOD]); } catch (_) { /* déjà enregistrée */ }
   try { monuments.registerResourceSource('givrelutin', () => HOLIDAY_RESOURCES); } catch (_) { /* déjà enregistrée */ }   // #168
   try { monuments.registerResourceSource('nature', _circulatingNatural); } catch (_) { /* déjà enregistrée */ }   // #170
+  require('./resourceOrigins').register('expedition', 'expedition', producedItems);   // #226
 }
 
 /**
@@ -221,6 +222,19 @@ function init() {
 function _circulatingNatural() {
   const p = _json(conn().prepare('SELECT data FROM creature_explore_settings WHERE id = 1').get()?.data, {}).forage?.public;
   return p?.openedAt ? forage.RESOURCES : [];
+}
+
+/**
+ * #226 — identifiants qu'une expédition ou une aventure peut rapporter : lieux, hiver, bois, matériau de construction et butins naturels des
+ * réglages en cours. Les butins naturels d'origine restent comptés si le panel les retire : le stock d'un joueur garde sa provenance.
+ */
+function producedItems() {
+  const s = settings(), ids = new Set([WOOD.id, ...HOLIDAY_IDS]);
+  const add = tables => { for (const list of Object.values(tables)) for (const e of list) ids.add(e.item); };
+  for (const z of s.zones) for (const r of z.rewards) ids.add(r.item);
+  if (s.harvest.activeAt && s.harvest.build.enabled) add(s.harvest.build.tables);
+  add(forage.DEFAULT_PUBLIC.tables); add(s.forage.public.tables);
+  return ids;
 }
 
 const _json = (s, d) => { try { return s ? JSON.parse(s) : d; } catch (_) { return d; } };

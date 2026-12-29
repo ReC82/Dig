@@ -88,6 +88,7 @@ function init() {
   _migrateQueue();
   village.registerBeforeSettle(settleAll);
   monuments.registerResourceSource(SOURCE, _circulating);
+  require('./resourceOrigins').register(SOURCE, 'crafting', () => ITEMS.map(i => i.id));   // #226
   previews.registerSandboxHook(KEY, { count: uid => _sandbox(uid, 'SELECT COUNT(*) n FROM'), reset: uid => _sandbox(uid, 'DELETE FROM') });
 }
 
