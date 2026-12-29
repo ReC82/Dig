@@ -249,7 +249,7 @@ test('vue joueur : taux global, palier, puces par TYPE sans nom ni image du Digl
 test('client, panel, changelog : textes FR/EN/NL/ES, carte compacte, pool réglable, entrée joueur', () => {
   const js = fs.readFileSync(path.join(ROOT, 'public/js/creatures.js'), 'utf8');
   for (const k of ['fp_title', 'fp_line', 'fp_help', 'fp_rage', 'fp_done', 'disc_story_fossil', 'src_pool']) {
-    assert.strictEqual(js.split(`${k}: '`).length - 1, 4, `${k} dans les 4 langues`);
+    assert.strictEqual(js.split(`${k}: '`).length - 1, k === 'src_pool' ? 5 : 4, `${k} dans les 4 langues`);   // #220 : bestiaire aussi en italien
   }
   assert.match(js, /function _fossilCard\(dsc\)/);
   const adm = fs.readFileSync(path.join(ROOT, 'public/admin/creatures-admin.js'), 'utf8');

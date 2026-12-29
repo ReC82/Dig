@@ -145,7 +145,7 @@ test('quota 20 atomique avec l\'ensemble légendaire ; vue joueur et bestiaire l
 test('client, panel et changelog : textes « bloc légendaire » en 4 langues, rareté réglable, entrée joueur', () => {
   const js = fs.readFileSync(path.join(ROOT, 'public/js/creatures.js'), 'utf8');
   assert.strictEqual((js.match(/hunt_leg:/g) || []).length, 4);
-  assert.strictEqual((js.match(/src_mining_leg:/g) || []).length, 4);
+  assert.strictEqual((js.match(/src_mining_leg:/g) || []).length, 5, 'FR/EN/NL/ES et italien (#220)');
   assert.match(fs.readFileSync(path.join(ROOT, 'public/admin/creatures-admin.js'), 'utf8'), /materialRarity: _creEl\('cre-drop-rar'\)/);
   assert.match(fs.readFileSync(path.join(ROOT, 'public/admin/index.html'), 'utf8'), /id="cre-drop-rar"/);
   const c = JSON.parse(fs.readFileSync(path.join(ROOT, 'server/content/changelog/2026-12-24-oeufs-tous-legendaires.json'), 'utf8'));
