@@ -1,0 +1,99 @@
+{
+ "ticket": 246,
+ "authorization": "ticket #246 du propriétaire (29/12/2026) + politique #154",
+ "calls": [
+  {
+   "at": "2026-12-29T15:32:40.756Z",
+   "source": "tour-246",
+   "target": "filon:tour",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "opaque"
+   },
+   "ok": true,
+   "file": "tour-20261229T153240.webp",
+   "cost_usd": 0.0711,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 52241,
+   "usage": {
+    "input_tokens": 169,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 169
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1925
+   },
+   "prompt": "For a cozy mobile mining game, stylized softly faceted low-poly illustration, chunky simple shapes that stay readable at 44 pixels, crisp facets, soft warm light from the upper left, centred. No creature, no person, no hand, no text, no letters, no numbers, no symbols, no frame. An original design, not resembling any existing game. A tall ancient miners' training tower built inside a huge underground cavern, seen from the front at a slight low angle: six stacked round stone storeys joined by wooden ladders and scaffolding, each storey a little narrower, a small warm lantern on every storey, the top storey crowned by a glowing amber crystal. Dark blue-violet cavern around it. The tower stands right of centre, the left third is calm dark rock."
+  },
+  {
+   "at": "2026-12-29T15:33:33.133Z",
+   "source": "tour-246",
+   "target": "filon:tour-cible",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "tour-cible-20261229T153333.webp",
+   "cost_usd": 0.0711,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 42972,
+   "usage": {
+    "input_tokens": 162,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 162
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1918
+   },
+   "prompt": "For a cozy mobile mining game, stylized softly faceted low-poly illustration, chunky simple shapes that stay readable at 44 pixels, crisp facets, soft warm light from the upper left, centred. No creature, no person, no hand, no text, no letters, no numbers, no symbols, no frame. An original design, not resembling any existing game. True transparent alpha background, no floor, no cast shadow. ONE single miner training target seen exactly from the front: a thick round slab of layered stone set in a heavy riveted wooden and iron hoop, with three concentric carved rings of grey stone, teal stone and a brilliant amber crystal bull's-eye in the centre, a few small chips on the rim. Filling about 94 percent of the frame."
+  },
+  {
+   "at": "2026-12-29T15:34:16.215Z",
+   "source": "tour-246",
+   "target": "filon:tour-maitre",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "tour-maitre-20261229T153416.webp",
+   "cost_usd": 0.071,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 40575,
+   "usage": {
+    "input_tokens": 150,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 150
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1906
+   },
+   "prompt": "For a cozy mobile mining game, stylized softly faceted low-poly illustration, chunky simple shapes that stay readable at 44 pixels, crisp facets, soft warm light from the upper left, centred. No creature, no person, no hand, no text, no letters, no numbers, no symbols, no frame. An original design, not resembling any existing game. True transparent alpha background, no floor, no cast shadow. ONE single honour medallion seen from the front: a chunky round bronze and gold medallion showing in relief a small six-storey stone tower with an amber crystal at its top, two short crossed pickaxes behind the medallion. Filling about 92 percent of the frame."
+  }
+ ]
+}

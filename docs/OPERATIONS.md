@@ -702,6 +702,17 @@ entrée (salles enfouies) utilise `available` et `play`, sans second moteur ni s
 - **Suites** : #249 lira `survival.summary(userId).eligible` pour son entrée ; #254 et #255 changent le moteur ou le bonus de niveau (`levelPct`) sans toucher
   aux records ni aux épreuves en cours, dont les forces sont figées dans `survival_runs.params`.
 
+## Tour des mineurs, défis de frappes en solo (ticket #246)
+
+- **Où** : Dig → Épreuves → Tour des mineurs, et bouton « Défi solo » de la fenêtre des duels. Drapeau `tower` (bêta réelle), essai isolé `tower_trial`.
+- **Code** : règles pures `server/towerCore.js`, étages et versements `server/tower.js`, essai `server/towerTrial.js`, écran `public/js/tower.js`. Le recomptage
+  des frappes est `pvpDuels.scoreTaps`, avec les seuils anti-triche des duels : les changer dans ⚔ Duels PvP vaut aussi pour les départs suivants de la Tour.
+- **Barème** : panel → 🧩 Épreuves → « Tour des mineurs ». Versionné, figé au départ de chaque essai. Un objectif ou une durée modifiés ouvrent un nouveau record.
+- **Règles d'intégrité** : un essai en cours par compte ; journal recompté par le serveur, envoi unique, possible 2 h après la fin ; réussite et versement dans
+  une seule transaction, une fois par étage et par jour de Bruxelles (`tower_clears`), `kind = 'tower'` et `ref = tower:<compte>:e<étage>` dans `inventory_ledger`.
+- **Calibrer** : le panel donne, par étage, joueurs, essais, réussites et frappes par seconde, puis la répartition doigt, souris, clavier.
+- **Retour arrière** : mettre d'abord `tower` et `tower_trial` sur OFF, puis le code. Les tables `tower_*` sont ignorées par l'ancien code ; réussites et records gardés.
+
 ## Sceaux de maîtrise (ticket #232)
 
 Compétences de combat trouvées dans la mine et enseignées aux Diglings. Catalogue : `server/sealData.js` ; règles et stock : `server/seals.js` ; effets de
@@ -738,6 +749,7 @@ Règle : `CLAUDE.md`, « Essais accélérés obligatoires ». Le propriétaire n
 | Œuf caché, éclosion et chasse (#225) | 12 h 30 | ≈ 1 min | Objets spéciaux, ou Bestiaire → Cachés | `hidden_trial` |
 | Sceau trouvé, appris, puis deux combats comparés (#232) | trouvaille au hasard | ≈ 1 min | Collection → Diglings → Sceaux de maîtrise | `seals_trial` |
 | Épreuve des profondeurs : vagues, choix, défaite, record (#245) | sans attente, plusieurs minutes | ≈ 1 à 2 min | Collection → Diglings → Survie → « Essayer gratuitement » | `survival_trial` |
+| Tour des mineurs : réussite, échec, nouvelle tentative, étage suivant (#246) | 30 s à 2 min par étage | ≈ 40 s | Dig → Épreuves → Tour des mineurs → « Essayer gratuitement » | `tower_trial` |
 | Aventure, lieu découvert, alchimie (#188) | 2 h 30 | ≈ 15 s | Collection → Diglings → Aventures, ou Atelier d'alchimie | `adventure_trial` |
 
 Sans essai, volontairement : Atelier (#182) et grottes (#184), cycles validés par le propriétaire le 28/12/2026.

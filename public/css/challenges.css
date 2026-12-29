@@ -116,3 +116,25 @@ p.fil-left.fil-left { align-self: center; width: 100%; max-width: 430px; box-siz
 .sv-end .wc-result-pic { width: 96px; height: 96px; } .sv-end .fyd-row { width: 100%; }
 @media (prefers-reduced-motion: reduce) { .sv-rec.is-new { animation: none; } }
 @media (max-width: 350px) { .sv-box .wc-act b { font-size: 0.74rem; } }
+
+/* #246 — Tour des mineurs. Cartes et rangées : styles des Filons ci-dessus. */
+.tw-hero { min-height: 92px; } .tw-hero b { font-size: 1.15rem; } .tw-master { width: 52px; height: 52px; object-fit: contain; }
+.tw-pick { border-color: rgba(255, 207, 122, 0.55); } .tw-pick-top { display: flex; align-items: center; gap: 10px; } .tw-pick-top b { font-size: 1.05rem; }
+.tw-got { flex: 0 1 auto; max-width: 34%; text-align: right; font-weight: 700; color: #8fe38f; }
+.fyd-ico.tw-mat { flex: none; width: 34px; height: 34px; font-size: 1.6rem; } .tw-pick .fyd-ico.tw-mat { width: 48px; height: 48px; font-size: 2.2rem; } .tw-mat img { width: 100%; height: 100%; object-fit: contain; }
+.tw-tower { position: relative; } .tw-tower > li + li { position: relative; }
+.tw-tower > li + li::before { content: ''; position: absolute; left: 24px; top: -7px; width: 4px; height: 8px; background: rgba(255, 255, 255, 0.22); }
+.tw-tower .fil-row[aria-pressed="true"] { background: rgba(255, 207, 122, 0.14); box-shadow: inset 0 0 0 1px #ffcf7a; } .tw-tower .is-locked .tw-mat { opacity: 0.45; }
+.tw-tower .fil-end { font-size: 0.85rem; } .tw-rec { font-weight: 700; }
+.tw-arena { display: flex; flex-direction: column; align-items: center; gap: 10px; } .tw-name { margin: 0; font-size: 0.92rem; color: #d8dcea; }
+.tw-top { display: grid; grid-template-columns: 1fr 1fr; width: 100%; max-width: 360px; text-align: center; } .tw-top > div { display: flex; flex-direction: column; } .tw-top small { color: #c9cddb; } .tw-top b { font-size: 1.7rem; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tw-hit { --p: 0%; position: relative; flex: none; width: min(74vw, 46vh, 330px); aspect-ratio: 1; padding: 12px; box-sizing: border-box; border: 0; border-radius: 50%; cursor: pointer; background: radial-gradient(closest-side, #171b29 calc(100% - 9px), transparent calc(100% - 8px)), conic-gradient(#ffcf7a var(--p), rgba(255, 255, 255, 0.16) 0); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.tw-hit img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; } .tw-hit.is-wait { cursor: default; } .tw-hit.is-wait img { opacity: 0.45; }
+.tw-hit.is-won { background: radial-gradient(closest-side, #171b29 calc(100% - 9px), transparent calc(100% - 8px)), conic-gradient(#8fe38f 100%, #8fe38f 0); }
+.tw-hit.is-hit img { animation: tw-hit 90ms ease-out; } @keyframes tw-hit { 50% { transform: scale(0.95); } }
+.tw-count { position: absolute; inset: 0; display: grid; place-items: center; font-size: 5rem; font-weight: 900; color: #fff; paint-order: stroke; -webkit-text-stroke: 10px #10131f; pointer-events: none; }
+.tw-msg { min-height: 2.6em; margin: 0; display: flex; align-items: center; text-align: center; font-weight: 700; line-height: 1.3; } .tw-out { min-width: 190px; min-height: 48px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+.tw-end-pic { width: 104px; height: 104px; object-fit: contain; opacity: 0.6; } .tw-end.is-won .tw-end-pic { opacity: 1; animation: fyd-pop 0.6s ease-out; } .tw-end strong { font-size: 1.25rem; }
+@media (prefers-reduced-motion: reduce) { .tw-hit.is-hit img, .tw-end.is-won .tw-end-pic { animation: none; } }
+@media (max-width: 359px) { .tw-tower .tw-mat { width: 26px; height: 26px; } .tw-tower .fil-row-t small { font-size: 0.78rem; } }
+@media (max-width: 480px) { .tw-tower .fil-n { display: none; } .tw-tower > li + li::before { left: 26px; } }

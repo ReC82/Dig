@@ -21,6 +21,7 @@ const DigPvp = (() => {
 
   const TXT = {
     fr: {
+      solo: '🗼 Défi solo, sans adversaire',
       entry: 'Duel', title: '⚔️ Duels', close: 'Fermer',
       today: 'Manches du jour : {used}/{max}', frags_today: 'Fragments gagnés aujourd\'hui : {n}/{max} 🔮',
       all_done: 'Tes 3 manches du jour sont jouées. Nouvelles manches à {when}.',
@@ -55,6 +56,7 @@ const DigPvp = (() => {
       err: 'Action impossible : {msg}',
     },
     en: {
+      solo: '🗼 Solo challenge, no opponent',
       entry: 'Duel', title: '⚔️ Duels', close: 'Close',
       today: 'Today\'s rounds: {used}/{max}', frags_today: 'Fragments won today: {n}/{max} 🔮',
       all_done: 'You\'ve played your 3 rounds for today. New rounds at {when}.',
@@ -89,6 +91,7 @@ const DigPvp = (() => {
       err: 'Action not possible: {msg}',
     },
     nl: {
+      solo: '🗼 Solo-uitdaging, zonder tegenstander',
       entry: 'Duel', title: '⚔️ Duels', close: 'Sluiten',
       today: 'Rondes vandaag: {used}/{max}', frags_today: 'Fragmenten gewonnen vandaag: {n}/{max} 🔮',
       all_done: 'Je hebt je 3 rondes van vandaag gespeeld. Nieuwe rondes om {when}.',
@@ -123,6 +126,7 @@ const DigPvp = (() => {
       err: 'Actie niet mogelijk: {msg}',
     },
     es: {
+      solo: '🗼 Reto en solitario, sin rival',
       entry: 'Duelo', title: '⚔️ Duelos', close: 'Cerrar',
       today: 'Rondas de hoy: {used}/{max}', frags_today: 'Fragmentos ganados hoy: {n}/{max} 🔮',
       all_done: 'Ya jugaste tus 3 rondas de hoy. Nuevas rondas a las {when}.',
@@ -457,6 +461,8 @@ const DigPvp = (() => {
       // Un seul défi en attente par durée (#201) : on dit pourquoi le bouton manque
       for (const t of free.filter(x => x.waiting)) box.appendChild(el('p', 'pvp-muted pvp-already', tr('already_waiting', { d: fmtDur(t.durationS) })));
     }
+    // #246 : personne à défier ? La Tour des mineurs se joue seul, sans quota (aucun effet sur les duels)
+    if (typeof DigChallenges !== 'undefined' && DigChallenges.has('tower') && !(p && p.myTurn)) box.appendChild(btn(tr('solo'), 'pvp-btn-outline pvp-solo', () => { closeModal(); DigChallenges.play('tower'); }));
     _body.appendChild(box);
 
     if (s.eligible && !p && s.next) {

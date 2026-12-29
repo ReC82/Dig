@@ -2672,6 +2672,18 @@
       <p id="svv-msg" class="hidden"></p>
       <details class="mb-fold"><summary>Dernières épreuves</summary><div style="overflow-x:auto"><table><thead><tr><th>Départ</th><th>Joueur</th><th>Digling</th><th>Compétence</th><th>Vagues</th><th>État</th><th>Barème</th></tr></thead><tbody id="svv-recent"></tbody></table></div></details>
     </div>
+    <!-- #246 : Tour des mineurs — barème, mesures -->
+    <div class="overview-card" id="tow-card">
+      <h4 style="margin-top:0">Tour des mineurs (défis solo)</h4>
+      <p id="tow-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Un étage est réussi quand le joueur atteint le nombre de frappes dans le temps donné : 4 frappes par seconde au plus, pour rester accessible. La récompense tombe une fois par joueur et par étage, et une fois par jour (Bruxelles) pour le défi du jour, qui reprend la cadence d'un étage déjà réussi. Un réglage vaut pour les essais lancés ensuite ; changer un objectif ou une durée ouvre un nouveau record, sans retirer les réussites. Les seuils anti-triche sont ceux des duels (rubrique Duels PvP). Pour fermer : 🧪 Avant-premières → tower → OFF (réussites et records conservés).</p></div></details>
+      <label><input type="checkbox" id="tow-daily"> Défi du jour ouvert</label>
+      <div style="overflow-x:auto"><table><thead><tr id="tow-head"></tr></thead><tbody id="tow-rows"></tbody></table></div>
+      <button type="button" class="btn btn-primary" id="tow-save">Enregistrer le barème</button>
+      <p id="tow-msg" class="hidden"></p>
+      <details class="mb-fold"><summary>Par type d'écran</summary><div style="overflow-x:auto"><table><thead><tr><th>Appui</th><th>Essais jugés</th><th>Réussis</th><th>Non validés</th></tr></thead><tbody id="tow-inputs"></tbody></table></div></details>
+      <details class="mb-fold"><summary>Derniers essais</summary><div style="overflow-x:auto"><table><thead><tr><th>Départ</th><th>Joueur</th><th>Étage</th><th>Résultat</th><th>Frappes</th><th>Objectif atteint</th><th>Appui</th><th>Motif</th></tr></thead><tbody id="tow-recent"></tbody></table></div></details>
+    </div>
   </section>
 
   <section id="tab-missions" class="tab-content hidden">
