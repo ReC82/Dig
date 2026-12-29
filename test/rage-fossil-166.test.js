@@ -214,13 +214,14 @@ test('palier : un légendaire à 249 m ne donne aucun jet, à 250 m un jet', () 
   }
 });
 
-test('potions jamais achetables : origines possibles = palier ou outil admin, aucun autre module ne crédite le stock', () => {
+test('potions jamais achetables : origines possibles = palier, atelier d\'alchimie (#228) ou outil admin, aucun autre module ne crédite le stock', () => {
   const u = player().uid;
   for (const kind of ['buy', 'shop', 'vip', 'trade', 'chest', 'craft']) {
     assert.throws(() => conn().prepare('INSERT INTO potion_ledger (user_id, item, delta, qty_after, kind, ref) VALUES (?, ?, 1, 1, ?, ?)').run(u, 'rage_1', kind, `${kind}:1`), /CHECK/);
   }
   const files = fs.readdirSync(path.join(ROOT, 'server')).filter(f => f.endsWith('.js') && f !== 'rage.js');
   for (const f of files) assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'server', f), 'utf8'), /potion_stock|potion_ledger/, f);
+  assert.deepStrictEqual(files.filter(f => /addCrafted/.test(fs.readFileSync(path.join(ROOT, 'server', f), 'utf8'))), ['ragePotionCraft.js'], 'un seul autre producteur : la fabrication, sans monnaie');
   const routes = fs.readFileSync(path.join(ROOT, 'server', 'rageRoutes.js'), 'utf8');
   assert.doesNotMatch(routes, /buy|purchase|price|sell/i);
   assert.match(routes, /app\.post\('\/api\/admin\/rage\/grant', requireAdmin/);

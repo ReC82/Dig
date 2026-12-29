@@ -2,7 +2,7 @@
 /**
  * ragePotionCraft.js — fabrication des potions de Rage I / II / III dans l'Atelier d'alchimie (#228, GO du propriétaire du 28/12/2026).
  *
- *   - AUCUN second moteur : mêmes potions, durées, stock (`potion_stock`) et règles que server/rage.js (classées, jamais d'œuf fossile). Ce module
+ *   - AUCUN second moteur : mêmes potions, durées, stock et règles que server/rage.js (classées, jamais d'œuf fossile). Ce module
  *     ne fait qu'ajouter une origine au stock ; le bâtiment est l'Atelier d'alchimie de server/alchemy.js, dont les catalyseurs ne changent pas.
  *   - RECETTES : ressources NATURELLES seulement (expéditions, cultures), jamais de pièces, gemmes, fragments, graines ni matériaux de la mine : une
  *     potion reste impossible à acheter (propriétaire, 25/12/2026), même par le détour de la boutique de matériaux. Vérifié aussi au panel.
@@ -10,8 +10,8 @@
  *     et version figés au lancement ; le lot garde sa durée si le barème change.
  *   - PRUDENCE (les blocs d'une potion comptent au classement) : `maxOwned` potions de chaque sorte au plus, lot compris, et `dailyMax` potions lancées
  *     par jour (Bruxelles). Une potion de palier déjà gagnée n'est jamais retirée ni refusée.
- *   - `potion_crafts` est le journal des entrées fabriquées (`stock_after`) : la contrainte de `potion_ledger.kind` interdit cette origine et
- *     la modifier demanderait de reconstruire la table. Stock = somme de potion_ledger + lots récupérés.
+ *   - `potion_crafts` est le journal des entrées fabriquées (`stock_after`) : la contrainte d'origine du journal des potions (rage.js)
+ *     interdit « fabrication » et la modifier demanderait de reconstruire la table. Stock = somme de ce journal + lots récupérés.
  *   - OUVERT si `rage_potions` (réel), `rage` et `alchemy` le sont pour ce compte. Un OFF conserve lots et potions ; recette en pause : lot récupérable.
  */
 const db       = require('./db');

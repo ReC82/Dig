@@ -173,7 +173,9 @@ test('boucle réelle : expédition → graine → puits payé → seau → arros
   clock += 4 * HOUR - 1;
   err(() => go(crops.harvest, player, { cropId: id }), 'not_ripe');
   clock += 1;
+  crops._setRand(k => k - 1);   // tirage imposé : récolte maximale, graine non rendue (60 % au hasard depuis #227, couvert par seeds-227.test.js)
   const n = once(crops.harvest, player, { cropId: id }).result.qty;
+  crops._setRand(null);
   assert.ok(n >= 3 && n <= 5);
   err(() => go(crops.harvest, player, { cropId: id }), 'crop_gone');
   assert.deepStrictEqual([ledger(player, 'graine_ble'), ledger(player, 'seau_eau'), ledger(player, 'ble')],
