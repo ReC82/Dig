@@ -11,9 +11,9 @@
 const fs = require('fs'), os = require('os'), path = require('path');
 const sharp = require('sharp');
 const oa = require('../icons/openai-images');
-const ROOT = path.resolve(__dirname, '..', '..'), LOTS = { filons: 159, tour: 246, amis: 247, confreries: 248 }, KIND = ART_KIND(process.argv[2]), ART = path.join(ROOT, 'art/challenges', KIND), SRC = path.join(ART, 'source'), OUT = path.join(ROOT, ['amis', 'confreries'].includes(KIND) ? 'public/assets/social/v1' : 'public/assets/challenges/v1');
+const ROOT = path.resolve(__dirname, '..', '..'), LOTS = { filons: 159, tour: 246, amis: 247, confreries: 248, salles: 249 }, KIND = ART_KIND(process.argv[2]), ART = path.join(ROOT, 'art/challenges', KIND), SRC = path.join(ART, 'source'), OUT = path.join(ROOT, ['amis', 'confreries'].includes(KIND) ? 'public/assets/social/v1' : 'public/assets/challenges/v1');
 /** Lot d'un visuel : la Tour des mineurs (#246) a le sien ; `--export tour` pour ses fichiers. */
-function ART_KIND(id) { const x = id === '--export' ? process.argv[3] || '' : id || ''; return /^tour/.test(x) ? 'tour' : /^amis/.test(x) ? 'amis' : /^(confrerie|chantier)/.test(x) ? 'confreries' : 'filons'; }   // #247 : `--export amis`
+function ART_KIND(id) { const x = id === '--export' ? process.argv[3] || '' : id || ''; return /^tour/.test(x) ? 'tour' : /^amis/.test(x) ? 'amis' : /^(confrerie|chantier)/.test(x) ? 'confreries' : /^(porte|salles)/.test(x) ? 'salles' : 'filons'; }   // #247 : `--export amis`
 const LOT = process.env.DIG_FILON_LEDGER || path.join(os.homedir(), '.local', 'state', 'dig-icons', `${KIND}-${LOTS[KIND]}.jsonl`), MAX_TRIES = 2;
 
 const STYLE = 'For a cozy mobile mining game, stylized softly faceted low-poly illustration, chunky simple shapes that stay readable at 44 pixels, crisp facets, soft warm light from the upper left, centred. ' +
@@ -40,6 +40,12 @@ Object.assign(ART_LIST, {   // #248 : Confréries (entrée) et les trois étapes
   'chantier-2': { size: 320, prompt: CAMP + 'On it, a cozy small miners\' camp around a half-finished stone pedestal: one teal canvas tent on the left, a small campfire, a wooden scaffold around a waist-high round stone pedestal in the centre, two posts with small lit amber lanterns, a crate.' },
   'chantier-3': { size: 320, prompt: CAMP + 'On it, the finished monument: a tall giant bronze and stone lantern on a round carved stone pedestal in the centre, with a huge brilliant amber crystal shining warmly inside, a teal canvas tent on the left, two posts with small lit amber lanterns joined to it by a string of little triangular red and yellow pennants.' },
 });
+const DOOR = STYLE + 'True transparent alpha background, no cast shadow outside the rock. An ancient forgotten miners\' doorway in a chunk of dark slate cave rock, seen exactly from the front, filling about 94 percent of the square: a massive round-topped stone arch, two thick closed door leaves of old teal bronze with big rivets, one round amber crystal set in the keystone. ';
+Object.assign(ART_LIST, {   // #249 : porte enfouie, trois états ; les deux derniers partent de la première image pour garder la même porte
+  'porte-1': { size: 420, prompt: DOOR + 'The door is half buried: big chunky fallen boulders and packed earth cover the lower two thirds, only the top of the arch and the dull unlit crystal are visible above the rubble.' },
+  'porte-2': { size: 420, from: 'porte-1', prompt: 'Same doorway, same framing, same style and colours, transparent background. Most of the fallen boulders are gone: the two closed bronze door leaves are now visible down to the knee, only a few small rocks and a little earth remain at the very bottom, and the amber crystal in the keystone glows softly. No text, no person.' },
+  'porte-3': { size: 420, from: 'porte-1', prompt: 'Same doorway, same framing, same style and colours, transparent background. All the rubble is gone and the two bronze door leaves stand wide open inward, showing a deep passage with a warm golden light coming from inside and a few stone steps; the amber crystal in the keystone shines brightly. No text, no person.' },
+});
 const latest = id => fs.readdirSync(SRC).filter(f => f.startsWith(`${id}-2`)).sort().pop();
 
 async function exportAll() {
@@ -60,11 +66,13 @@ async function main() {
   const a = ART_LIST[id]; if (!a) throw new Error(`visuel inconnu : ${id} (${Object.keys(ART_LIST).join(', ')})`);
   const cfg = oa.loadConfig(), lot = oa.readLedger(LOT), target = `filon:${id}`, tries = lot.filter(e => e.target === target).length;
   if (tries >= MAX_TRIES) throw new Error(`${target} : ${MAX_TRIES} essais déjà faits (politique #154)`);
-  const budget = oa.checkBudget(cfg, 1, lot), req = oa.buildRequest(cfg, { prompt: a.prompt });
+  const budget = oa.checkBudget(cfg, 1, lot), reference = a.from ? path.join(os.tmpdir(), `dig-ref-${process.pid}.png`) : null;
+  if (reference) await sharp(path.join(SRC, latest(a.from))).png().toFile(reference);
+  let req; try { req = oa.buildRequest(cfg, { prompt: a.prompt, reference }); } finally { if (reference) fs.rmSync(reference, { force: true }); }
   if (a.wide && req.params.background) req.params.background = 'opaque';
   console.log(`[filon] ${id} : ${req.params.model}, ${req.params.quality}, essai ${tries + 1}/${MAX_TRIES} — lot ${budget.spent.toFixed(4)} USD`);
   if (process.argv.includes('--dry-run')) return;
-  const t0 = Date.now(), base = { at: new Date().toISOString(), source: `${KIND}-${LOTS[KIND]}`, target, model: req.params.model, endpoint: 'images/generations', params: { size: req.params.size, quality: req.params.quality, background: req.params.background } };
+  const t0 = Date.now(), base = { at: new Date().toISOString(), source: `${KIND}-${LOTS[KIND]}`, target, model: req.params.model, endpoint: a.from ? 'images/edits' : 'images/generations', params: { size: req.params.size, quality: req.params.quality, background: req.params.background } };
   const log = e => { oa.appendLedger(e, LOT); oa.appendLedger(e); };
   let out;
   try { out = await oa.callImages(cfg, req); }

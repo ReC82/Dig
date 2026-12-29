@@ -742,6 +742,10 @@ app.post('/api/me/save', limit.save, (req, res) => {
     let sealFinds = [];
     try { sealFinds = require('./seals').onSave(req.session.userId, { seasonStats: data.seasonStats }); }
     catch (err) { console.error('[POST /api/me/save] sceaux', err.message); }
+    // Salles enfouies (#249) : même preuve de blocs, curseur propre ; ne lit ni ne change le bloc suivant ou un autre tirage
+    let doorFind = null;
+    try { doorFind = require('./rooms').onSave(req.session.userId, { seasonStats: data.seasonStats }); }
+    catch (err) { console.error('[POST /api/me/save] salles enfouies', err.message); }
     // Registre de gemmes (#49) : observation après validation des blocs (badges) ; sauvegarde jamais modifiée.
     // `gems` n'est renvoyé qu'en mode `enforce` (activation réservée au propriétaire).
     // Pioche à charges (#71) : contrôle anti-fraude en observation (temps serveur), sauvegarde jamais modifiée
@@ -762,7 +766,7 @@ app.post('/api/me/save', limit.save, (req, res) => {
     catch (err) { console.error('[POST /api/me/save] gemmes', err.message); }
     res.json({ ok: true, revision: version, version, ...(badgesEarned.length ? { badgesEarned } : {}), ...(eventFinds.length ? { eventFinds } : {}),
       ...(collectionFinds.length ? { collectionFinds } : {}), ...(weeklyTrophiesEarned.length ? { weeklyTrophies: weeklyTrophiesEarned } : {}),
-      ...(festiveSpawn ? { festiveSpawn } : {}), ...(creatureFind ? { creatureFind } : {}), ...(progressEggs.length ? { progressEggs } : {}), ...(sealFinds.length ? { sealFinds } : {}), ...(pioneerNew ? { pioneer: pioneerNew } : {}),
+      ...(festiveSpawn ? { festiveSpawn } : {}), ...(creatureFind ? { creatureFind } : {}), ...(progressEggs.length ? { progressEggs } : {}), ...(sealFinds.length ? { sealFinds } : {}), ...(doorFind ? { doorFind } : {}), ...(pioneerNew ? { pioneer: pioneerNew } : {}),
       ...(gemsAuthoritative !== null ? { gems: gemsAuthoritative } : {}), ...(runeState ? { runes: runeState } : {}), ...(rageState ? { rage: rageState } : {}),
       antibot: antibotState, ...(antibotRecipe ? { antibotRecipe: true } : {}) });
   } catch (err) {
@@ -3261,6 +3265,8 @@ require('./friendsTrial').register(app, { limit });
 require('./brotherhoods').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Confréries et chantier hebdomadaire (#248)
 require('./brotherhoodTrial').register(app, { limit });
 require('./challenges').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Épreuves : Résonance des filons (#159), Épreuve des profondeurs (#245), Tour des mineurs (#246)
+require('./rooms').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Salles enfouies (#249) : portes trouvées en minant, vers les Épreuves
+require('./roomsTrial').register(app, { limit });
 require('./adventureRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
 require('./foundryRoutes').register(app, { limit });   // essai gratuit de la Fonderie (#203)
 require('./forgePower').register(app, { limit });   // essai rapide du +1 dégât de la Forge (#180)
@@ -3952,6 +3958,8 @@ require('./brotherhoods').init();   // Confréries (#248) : tables en ajout seul
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./brotherhoods').applyOpening(); require('./brotherhoodTrial').applyOpening(); }
 require('./tower').init();       // Tour des mineurs (#246) : tables en ajout seul ; bêta réelle et essai rapide ouverts une fois (GO du 29/12)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./tower').applyOpening(); require('./towerTrial').applyOpening(); }
+require('./rooms').init();       // Salles enfouies (#249) : tables en ajout seul ; bêta réelle et essai rapide ouverts une fois (GO du 29/12)
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./rooms').applyOpening(); require('./roomsTrial').applyOpening(); }
 require('./wildCave').init();    // Grottes sauvages (#184) : tables en ajout seul ; essai gratuit (GO du 26/12), puis progression réelle pour tous (GO du 27/12), une fois chacun
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./wildCave').applyOwnerDecisions(); require('./wildCave').applyTrialOpening(); require('./wildCave').applyRealOpening(); }
 require('./adventures').init();  // Aventures de découverte (#188) : réelles pour tous (GO du 27/12), une fois ; après creatureExplore (colonne `kind`)

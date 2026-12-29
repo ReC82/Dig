@@ -7,7 +7,7 @@
  * Un mode fermé, inachevé ou inaccessible à ce compte n'apparaît pas.
  *
  * Joueur (401 invité) :
- *   GET  /api/challenges                 { modes: [{ id, …résumé }] }
+ *   GET  /api/challenges                 { modes: [{ id, …résumé }], rooms: { doors, rooms, needDigling } | null }
  *   GET  /api/challenges/filons          vue complète ; 404 fermé
  *   POST /api/challenges/filons/save     { slot, cells, rev }
  *   POST /api/challenges/filons/hint     { slot, cells }
@@ -37,6 +37,8 @@ function available(userId) {
   return out;
 }
 
+const rooms = uid => { try { return require('./rooms').view(uid); } catch (err) { console.error('[épreuves] salles', err.message); return null; } };
+
 function register(app, { limit, requireAdmin, actorOf }) {
   const fail = (res, err, label, more = {}) => {
     if (err instanceof filons.FilonError || err instanceof survival.SurvivalError || err instanceof ExploreError) return res.status(err.status).json({ error: err.message, code: err.code, ...(err.extra ?? {}), ...more });
@@ -49,7 +51,7 @@ function register(app, { limit, requireAdmin, actorOf }) {
     try { return res.json(fn(req.session.userId, req.body ?? {})); } catch (err) { return fail(res, err, `${method.toUpperCase()} ${path}`); }
   });
   const view = uid => { const v = filons.playerView(uid); if (!v) throw new filons.FilonError(404, 'Fonctionnalité indisponible.', 'preview_off'); return v; };
-  player('get', '/api/challenges', limit.profile, uid => ({ modes: available(uid) }));
+  player('get', '/api/challenges', limit.profile, uid => ({ modes: available(uid), rooms: rooms(uid) }));   // rooms : portes et salles enfouies (#249), null = fermé
   player('get', '/api/challenges/filons', limit.challenges, view);
   player('post', '/api/challenges/filons/save', limit.challenges, (uid, b) => ({ ok: true, ...filons.save(uid, b) }));
   player('post', '/api/challenges/filons/hint', limit.challenges, (uid, b) => ({ ok: true, ...filons.hint(uid, b) }));

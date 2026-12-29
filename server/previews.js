@@ -309,6 +309,24 @@ const FEATURES = {
     description: 'Écran de la Tour des mineurs : deux étages de 10 s, jugés par les mêmes règles que le vrai mode, avec record et récompense simulée. TEST : aucun débit, gain ni record réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/tower-246.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
   },
+  // #249 : salles enfouies, BÊTA réelle pour tous (GO du propriétaire du 29/12/2026). Comme `leather` : en privé/pilote, RÉEL pour les comptes listés.
+  buried_rooms: {
+    label: 'Salles enfouies (portes trouvées en minant)',
+    ticket: 249,
+    beta: true,
+    items: 'none',
+    ownEntry: true,
+    description: 'Dig : un bloc ordinaire cassé à la main révèle parfois une porte, dégagée en quelques coups sans coût ni gain, qui ouvre une épreuve déjà en ligne. Mêmes règles, progression et récompenses que par la page Épreuves. OFF : plus de porte ni de liste des salles ; portes et salles conservées, Épreuves toujours accessibles. Cadence : 🧩 Épreuves. Privé/pilote : RÉEL pour les comptes listés.',
+  },
+  buried_rooms_trial: {
+    label: 'Salles enfouies (essai rapide)',
+    ticket: 249,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Essai rapide (#249) : TEST gratuit seulement. Les vraies salles ont leur propre drapeau, buried_rooms.',
+    description: 'Paramètres → Bêta : trois blocs, une porte, six coups, puis l\'essai isolé de la Tour des mineurs. TEST : aucun bloc, porte, gain ni compteur réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    testReady: 'test/rooms-249.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
+  },
   // #188 : aventures de découverte, BÊTA réelle pour tous (GO du propriétaire du 27/12/2026). Comme `leather` : en privé/pilote, RÉEL pour les comptes listés.
   adventures: {
     label: 'Aventures de découverte (nouveaux lieux d\'expédition)',

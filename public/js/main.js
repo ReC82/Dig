@@ -3987,6 +3987,7 @@ async function _collectPvpFragments() {
 if (typeof DigDiscover !== 'undefined') DigDiscover.init({ api: _apiFetch, blocks: () => GameState.stats.blocksDestroyed });
 if (typeof DigPvp !== 'undefined') {
   if (typeof DigChallenges !== 'undefined') DigChallenges.init({ api: _apiFetch });   // Épreuves (#159)
+  if (typeof DigRooms !== 'undefined') DigRooms.init({ api: _apiFetch, quiet: _rageBusy, log: (icon, text, key) => _logMineEvent(icon, text, 'success', 'door', key) });   // Salles enfouies (#249)
   DigPvp.init({ api: _apiFetch, quiet: _rageBusy, collect: _collectPvpFragments, toast: (icon, text, type) => showAchievement(icon, text, type) });
 }
 // Compagnies, pilote duos de mineurs (#82) : invisible si le serveur ne l'ouvre pas (404)
@@ -5182,6 +5183,7 @@ async function _doLogout() {
   _updateMinelogDot();
   DigTutorial.onLogout();   // appareil partagé : l'état du tutoriel reste dans le compte (#79)
   if (typeof DigChallenges !== 'undefined') DigChallenges.onAccount(null);   // Épreuves (#159)
+  if (typeof DigRooms !== 'undefined') DigRooms.onAccount(null);   // #249
   if (typeof DigPvp !== 'undefined') DigPvp.onAccount(null);   // duels PvP (#126)
   if (typeof DigWeekly !== 'undefined') DigWeekly.onAccount();   // #217
   if (typeof DigDiscover !== 'undefined') DigDiscover.onAccount(null);   // points « nouveau » (#164) : aucun pour l'invité
@@ -5327,6 +5329,7 @@ async function _pushSave(retry) {
       for (const f of res.data.sealFinds) showAchievement('🔰', DigSeals.tr(f.qty > 1 ? 'got_n' : 'got', { s: DigSeals.loc(f.names), n: f.qty }), 'success', { cat: 'mine', ev: 'seal' });
       if (res.data.sealFinds.some(f => f.first)) { _creatureDiscoveries(); setNavBadge('collection'); }
     }
+    if (res.data.doorFind && typeof DigRooms !== 'undefined') DigRooms.onFind(res.data.doorFind);   // #249 : repère discret, aucune fenêtre
     // Décembre festif (#103) : bloc festif tiré par le serveur → il sera le prochain bloc
     if (res.data.festiveSpawn && DigFestive.onSpawn(res.data.festiveSpawn)) showAchievement('🎄', t('festive.spawn_log'), 'success', { cat: 'mine', ev: 'festive_block' });
     // Collection à chance croissante (#39) : objet tiré par le serveur, ajouté et annoncé comme un drop

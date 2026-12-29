@@ -1,0 +1,53 @@
+/* rooms.css — salles enfouies (#249) : repère sous le bloc, porte à dégager, salle découverte. Fenêtre : wild-cave.css (.wc-*), forge-yield.css (.fyd-*). */
+.rm-spot { display: inline-flex; align-items: stretch; max-width: 100%; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.14); background: var(--surface); vertical-align: top; }
+.rm-spot[hidden] { display: none; }
+.rm-spot.is-new { border-color: var(--gold); background: #2b2413; }
+.rm-spot-go { display: inline-flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; padding: 2px 12px 2px 6px; border: 0; background: none; color: #f2efe6; font: inherit; text-align: left; cursor: pointer; }
+.rm-spot-go img { flex: none; width: 34px; height: 34px; object-fit: contain; }
+.rm-spot-t { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.rm-spot-t b { font-size: 0.82rem; }
+.rm-spot-t small { font-size: 0.78rem; color: #ffcf7a; font-weight: 700; }
+.rm-spot-x { flex: none; width: 44px; border: 0; border-left: 1px solid rgba(255, 255, 255, 0.14); background: none; color: #d5d8e4; font: inherit; cursor: pointer; }
+.rm-spot-go:focus-visible, .rm-spot-x:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+
+.rm-door { display: block; width: min(100%, 46vh, 330px); margin: 0 auto; padding: 0; border: 0; border-radius: 18px; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.rm-door img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; pointer-events: none; }
+.rm-door:focus-visible { outline: 3px solid var(--gold); }
+.rm-door.is-hit img { animation: rm-hit 0.16s ease-out; }
+@keyframes rm-hit { 35% { transform: translateY(3px) scale(0.965) rotate(-0.8deg); filter: brightness(1.18); } }
+.rm-left { margin: 0; text-align: center; font-size: 1.1rem; font-weight: 800; color: #ffe3b0; }
+.rm-pips { display: flex; justify-content: center; gap: 6px; }
+.rm-pips i { width: 14px; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.2); }
+.rm-pips i.is-on { background: #ffcf7a; }
+.rm-open { display: block; width: min(62%, 30vh, 230px); aspect-ratio: 1; margin: 0 auto; object-fit: contain; animation: rm-open 0.5s ease-out; }
+@keyframes rm-open { from { transform: scale(0.94); filter: brightness(0.6); } }
+.rm-room { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 14px; border: 1px solid rgba(95, 224, 207, 0.4); background: #1d2438; }
+.rm-room-pic { flex: none; width: 84px; height: 84px; border-radius: 10px; object-fit: cover; }
+.rm-room-t { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.rm-room-t b { font-size: 1.05rem; }
+.rm-room-t span { font-size: 0.9rem; line-height: 1.3; color: #d8dcea; }
+.rm-room-t small { font-size: 0.85rem; font-weight: 700; color: #7ff0df; }
+
+.rm-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 60px; padding: 4px 12px 4px 8px; border-radius: 14px; border: 1px solid #ffcf7a; background: #2b2413; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.rm-row img { flex: none; width: 50px; height: 50px; object-fit: contain; }
+.rm-row span { display: flex; flex-direction: column; min-width: 0; }
+.rm-row small { font-size: 0.85rem; color: #ffe3b0; }
+.rm-h { margin: 2px 0 0; font-size: 0.95rem; }
+.rm-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rm-tile { display: flex; flex-direction: column; padding: 0; overflow: hidden; border-radius: 12px; border: 1px solid rgba(95, 224, 207, 0.4); background: #1d2438; color: inherit; font: inherit; cursor: pointer; }
+.rm-tile img { width: 100%; height: 52px; object-fit: cover; }
+.rm-tile b { padding: 5px 6px 7px; font-size: 0.8rem; line-height: 1.2; text-align: center; }
+.rm-row:focus-visible, .rm-tile:focus-visible, .rm-tile:hover { border-color: #5fe0cf; }
+.rm-mine { width: 180px; height: 180px; margin: 0 auto; padding: 0; border: 0; border-radius: 18px; background: rgba(255, 255, 255, 0.05); cursor: pointer; touch-action: manipulation; }
+.rm-mine .rm-block, .rm-mine .rm-block img { width: 150px; height: 150px; font-size: 6rem; }
+@media (prefers-reduced-motion: reduce) { .rm-door.is-hit img, .rm-open { animation: none; } }
+.rm-spot-t i { display: none; }
+/* Téléphone court : la barre du bas cacherait le repère ; il devient une icône sur le côté du bloc, sous la rune. */
+@media (max-height: 780px) and (max-width: 480px) {
+  .rm-spot { position: absolute; top: 158px; right: 0; z-index: 2; }
+  .rm-spot-go { flex-direction: column; gap: 0; justify-content: center; min-width: 48px; height: 44px; padding: 1px 5px; box-sizing: border-box; }
+  .rm-spot-go img { width: 27px; height: 27px; }
+  .rm-spot-t b, .rm-spot-t small, .rm-spot-x { display: none; }
+  .rm-spot-t i { display: block; font-style: normal; font-weight: 700; font-size: 0.64rem; line-height: 1.1; color: #d5d8e4; }
+  .rm-spot.is-new .rm-spot-t i { color: #ffcf7a; }
+}
