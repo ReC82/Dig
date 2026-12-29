@@ -53,6 +53,7 @@
 .dst-with-pic img, .dst-dig-pic img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .dst-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
 .dst-bar:has(.is-sort) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+@media (max-width: 479px) { .dst-bar:has(.is-sort) { grid-template-columns: minmax(0, 1fr); } .dst-find.is-sort { flex-direction: row; align-items: center; gap: 10px; } }
 .dst-find { display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 0.8rem; color: #c9ccda; }
 .dst-sel { width: 100%; min-width: 0; min-height: 44px; padding: 0 8px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.24); background: #1a1c28; color: #f1ead9; font: inherit; font-size: 1rem; }
 .dst-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -67,6 +68,7 @@
 .dst-icos { display: flex; align-items: center; gap: 3px; min-height: 24px; }
 .dst-ico { flex: 0 0 24px; width: 24px; height: 24px; display: inline-grid; place-items: center; font-size: 1.05rem; line-height: 1; }
 .dst-ico img, .dst-ico svg, .dst-ico canvas { width: 100%; height: 100%; object-fit: contain; display: block; }
+.dst-icos .dst-ico { flex: 0 1 24px; min-width: 0; }
 .dst-chance { color: #ffcf7a; font-variant-numeric: tabular-nums; }
 .dst-foot { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; padding-top: 2px; }
 .dst-tag { padding: 1px 7px; border-radius: 9px; background: #3b435e; font-size: 0.75rem; font-weight: 700; }
@@ -103,7 +105,8 @@
 .dst-to-pic { width: 54px; height: 34px; border-radius: 7px; background-size: cover; background-position: center; }
 .dst-to span:last-child { font-size: 0.84rem; color: #ffcf7a; }
 .dst-tools { display: flex; gap: 8px; }
-.dst-tools .dst-all { flex: 1 1 auto; min-height: 44px; order: -1; }
+.dst-tools .dst-all { flex: 1 1 auto; min-height: 44px; order: -1; border-radius: 10px; }
+#adventures-modal .dgg-panel { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 .dst-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 6px; }
 .dst-list > p, .dst-list > .dst-more { grid-column: 1 / -1; }
 .dst-more { min-height: 46px; width: 100%; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.22); color: inherit; }

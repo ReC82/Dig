@@ -9,8 +9,8 @@ const DigAdventures = (() => {
   const TXT = {
     fr: {
       adv: 'Partir à l\'aventure', adv_t: 'Découvre un lieu inconnu, garanti.', all_discovered: 'Tous les lieux sont découverts.', all_free: 'Tous les disponibles ({n})', all_res: 'Toutes les ressources',
-      all_reserved: 'Tes aventures en cours visent déjà les derniers lieux.', any: 'Tous', any_seed: 'N\'importe quelle graine', back_nav: 'Retour', busy_one: 'Une sortie est déjà en cours dans ces lieux.', by_base: 'Ordre habituel',
-      by_bonus: 'Bonus de bois', by_chance: 'Meilleure chance', by_level: 'Niveau', by_name: 'Nom', by_new: 'Découverts récemment', by_stamina: 'Énergie', camp: 'Au camp · {t}', choose: 'Choisir un {DIGLING}', claim: 'Récupérer le butin',
+      all_reserved: 'Tes aventures en cours visent déjà les derniers lieux.', any: 'Tous', any_seed: 'Toutes les graines', back_nav: 'Retour', busy_one: 'Une sortie est déjà en cours dans ces lieux.', by_base: 'Ordre habituel',
+      by_bonus: 'Bonus de bois', by_chance: 'Chance', by_level: 'Niveau', by_name: 'Nom', by_new: 'Découverts récemment', by_stamina: 'Énergie', camp: 'Au camp · {t}', choose: 'Choisir un {DIGLING}', claim: 'Récupérer le butin',
       claim_all: 'Tout récupérer ({n})', claim_s: 'Récupérer', clear: 'Tout désélectionner', close: 'Fermer', closed: 'Fermé pour le moment', confirm: 'Envoyer · {t} · ⚡{c}', confirm_n: 'Envoyer les {n} · {t} · ⚡{c} chacun',
       count: 'Lieux découverts', daily: '{u}/{m} aujourd\'hui', daily_done: 'Plus de sortie ici aujourd\'hui. Retour possible dans {t}.', diet: 'Régime', discover: 'Découvrir le lieu', e_home: 'Sur le retour : {p}',
       e_out: 'En route : {p}', e_there: 'Récolte : {p}', everyone: 'Tous les {DIGLINGS}', exclusive: 'Lieux exclusifs · {w}', fav_add: 'Ajouter aux favoris', fav_del: 'Retirer des favoris', filters: 'Rechercher, trier, filtrer',
@@ -29,8 +29,8 @@ const DigAdventures = (() => {
     },
     en: {
       adv: 'Go on an adventure', adv_t: 'Discover an unknown place, guaranteed.', all_discovered: 'Every place has been discovered.', all_free: 'All available ({n})', all_res: 'All resources',
-      all_reserved: 'Your current adventures are already heading for the last places.', any: 'All', any_seed: 'Any seed', back_nav: 'Back', busy_one: 'A trip to these places is already under way.', by_base: 'Usual order',
-      by_bonus: 'Wood bonus', by_chance: 'Best chance', by_level: 'Level', by_name: 'Name', by_new: 'Recently discovered', by_stamina: 'Energy', camp: 'At camp · {t}', choose: 'Choose a {DIGLING}', claim: 'Collect the loot',
+      all_reserved: 'Your current adventures are already heading for the last places.', any: 'All', any_seed: 'All seeds', back_nav: 'Back', busy_one: 'A trip to these places is already under way.', by_base: 'Usual order',
+      by_bonus: 'Wood bonus', by_chance: 'Chance', by_level: 'Level', by_name: 'Name', by_new: 'Recently discovered', by_stamina: 'Energy', camp: 'At camp · {t}', choose: 'Choose a {DIGLING}', claim: 'Collect the loot',
       claim_all: 'Collect all ({n})', claim_s: 'Collect', clear: 'Clear selection', close: 'Close', closed: 'Closed for now', confirm: 'Send · {t} · ⚡{c}', confirm_n: 'Send all {n} · {t} · ⚡{c} each', count: 'Places discovered',
       daily: '{u}/{m} today', daily_done: 'No more trips here today. Possible again in {t}.', diet: 'Diet', discover: 'Reveal the place', e_home: 'Coming back: {p}', e_out: 'On the way: {p}', e_there: 'Gathering: {p}',
       everyone: 'All {DIGLINGS}', exclusive: 'Exclusive places · {w}', fav_add: 'Add to favourites', fav_del: 'Remove from favourites', filters: 'Search, sort, filter', found: 'New place discovered!', found_go: 'See its loot',
@@ -48,8 +48,8 @@ const DigAdventures = (() => {
     },
     nl: {
       adv: 'Op avontuur gaan', adv_t: 'Ontdek gegarandeerd een onbekende plek.', all_discovered: 'Alle plekken zijn ontdekt.', all_free: 'Alle beschikbare ({n})', all_res: 'Alle grondstoffen',
-      all_reserved: 'Je lopende avonturen gaan al naar de laatste plekken.', any: 'Alle', any_seed: 'Eender welk zaad', back_nav: 'Terug', busy_one: 'Er is al een tocht naar deze plekken bezig.', by_base: 'Gewone volgorde',
-      by_bonus: 'Houtbonus', by_chance: 'Beste kans', by_level: 'Niveau', by_name: 'Naam', by_new: 'Onlangs ontdekt', by_stamina: 'Energie', camp: 'In het kamp · {t}', choose: 'Kies een {DIGLING}', claim: 'Buit ophalen',
+      all_reserved: 'Je lopende avonturen gaan al naar de laatste plekken.', any: 'Alle', any_seed: 'Alle zaden', back_nav: 'Terug', busy_one: 'Er is al een tocht naar deze plekken bezig.', by_base: 'Gewone volgorde',
+      by_bonus: 'Houtbonus', by_chance: 'Kans', by_level: 'Niveau', by_name: 'Naam', by_new: 'Onlangs ontdekt', by_stamina: 'Energie', camp: 'In het kamp · {t}', choose: 'Kies een {DIGLING}', claim: 'Buit ophalen',
       claim_all: 'Alles ophalen ({n})', claim_s: 'Ophalen', clear: 'Selectie wissen', close: 'Sluiten', closed: 'Voorlopig gesloten', confirm: 'Sturen · {t} · ⚡{c}', confirm_n: 'Alle {n} sturen · {t} · ⚡{c} elk',
       count: 'Ontdekte plekken', daily: '{u}/{m} vandaag', daily_done: 'Vandaag geen tochten meer. Weer mogelijk over {t}.', diet: 'Dieet', discover: 'Plek onthullen', e_home: 'Op de terugweg: {p}', e_out: 'Onderweg: {p}',
       e_there: 'Verzamelt: {p}', everyone: 'Alle {DIGLINGS}', exclusive: 'Exclusieve plekken · {w}', fav_add: 'Toevoegen aan favorieten', fav_del: 'Uit favorieten halen', filters: 'Zoeken, sorteren, filteren',
@@ -68,8 +68,8 @@ const DigAdventures = (() => {
     },
     es: {
       adv: 'Ir de aventura', adv_t: 'Descubre un lugar desconocido, garantizado.', all_discovered: 'Todos los lugares están descubiertos.', all_free: 'Todos los disponibles ({n})', all_res: 'Todos los recursos',
-      all_reserved: 'Tus aventuras en curso ya van a los últimos lugares.', any: 'Todos', any_seed: 'Cualquier semilla', back_nav: 'Volver', busy_one: 'Ya hay una salida en curso en estos lugares.', by_base: 'Orden habitual',
-      by_bonus: 'Bono de madera', by_chance: 'Mejor probabilidad', by_level: 'Nivel', by_name: 'Nombre', by_new: 'Descubiertos hace poco', by_stamina: 'Energía', camp: 'En el campo · {t}', choose: 'Elegir un {DIGLING}',
+      all_reserved: 'Tus aventuras en curso ya van a los últimos lugares.', any: 'Todos', any_seed: 'Todas las semillas', back_nav: 'Volver', busy_one: 'Ya hay una salida en curso en estos lugares.', by_base: 'Orden habitual',
+      by_bonus: 'Bono de madera', by_chance: 'Probabilidad', by_level: 'Nivel', by_name: 'Nombre', by_new: 'Descubiertos hace poco', by_stamina: 'Energía', camp: 'En el campo · {t}', choose: 'Elegir un {DIGLING}',
       claim: 'Recoger el botín', claim_all: 'Recoger todo ({n})', claim_s: 'Recoger', clear: 'Quitar selección', close: 'Cerrar', closed: 'Cerrado por ahora', confirm: 'Enviar · {t} · ⚡{c}',
       confirm_n: 'Enviar a los {n} · {t} · ⚡{c} cada uno', count: 'Lugares descubiertos', daily: '{u}/{m} hoy', daily_done: 'No quedan salidas aquí hoy. De nuevo en {t}.', diet: 'Dieta', discover: 'Descubrir el lugar',
       e_home: 'De regreso: {p}', e_out: 'En camino: {p}', e_there: 'Recolecta: {p}', everyone: 'Todos los {DIGLINGS}', exclusive: 'Lugares exclusivos · {w}', fav_add: 'Añadir a favoritos', fav_del: 'Quitar de favoritos',
@@ -88,8 +88,8 @@ const DigAdventures = (() => {
     },
     it: {
       adv: 'Partire all\'avventura', adv_t: 'Scopri un luogo sconosciuto, garantito.', all_discovered: 'Tutti i luoghi sono scoperti.', all_free: 'Tutti i disponibili ({n})', all_res: 'Tutte le risorse',
-      all_reserved: 'Le tue avventure in corso puntano già agli ultimi luoghi.', any: 'Tutti', any_seed: 'Qualsiasi seme', back_nav: 'Indietro', busy_one: 'C\'è già un\'uscita in corso in questi luoghi.', by_base: 'Ordine abituale',
-      by_bonus: 'Bonus legno', by_chance: 'Probabilità migliore', by_level: 'Livello', by_name: 'Nome', by_new: 'Scoperti di recente', by_stamina: 'Energia', camp: 'Al campo · {t}', choose: 'Scegli un {DIGLING}',
+      all_reserved: 'Le tue avventure in corso puntano già agli ultimi luoghi.', any: 'Tutti', any_seed: 'Tutti i semi', back_nav: 'Indietro', busy_one: 'C\'è già un\'uscita in corso in questi luoghi.', by_base: 'Ordine abituale',
+      by_bonus: 'Bonus legno', by_chance: 'Probabilità', by_level: 'Livello', by_name: 'Nome', by_new: 'Scoperti di recente', by_stamina: 'Energia', camp: 'Al campo · {t}', choose: 'Scegli un {DIGLING}',
       claim: 'Ritira il bottino', claim_all: 'Ritira tutto ({n})', claim_s: 'Ritira', clear: 'Deseleziona tutto', close: 'Chiudi', closed: 'Chiuso per il momento', confirm: 'Manda · {t} · ⚡{c}',
       confirm_n: 'Manda tutti e {n} · {t} · ⚡{c} ciascuno', count: 'Luoghi scoperti', daily: '{u}/{m} oggi', daily_done: 'Niente più uscite qui oggi. Di nuovo tra {t}.', diet: 'Dieta', discover: 'Scopri il luogo',
       e_home: 'Sulla via del ritorno: {p}', e_out: 'In viaggio: {p}', e_there: 'Raccolta: {p}', everyone: 'Tutti i {DIGLINGS}', exclusive: 'Luoghi esclusivi · {w}', fav_add: 'Aggiungi ai preferiti', fav_del: 'Togli dai preferiti',
@@ -172,18 +172,19 @@ const DigAdventures = (() => {
     const out = t.rewards.map(r => ({ g: 'sure', item: r.item, min: r.min, max: r.max, lo: 100, hi: 100 })), b = t.build, f = t.forage;
     if (b) for (const e of b.items) out.push({ g: 'build', item: e.item, min: e.min, max: e.max, lo: b.chancePct / b.items.length, hi: b.chancePct / b.items.length });
     if (f) {
-      for (const e of f.items) { const n = { g: (e.food || foodOf(e.item)) === 'plant' ? 'plant' : 'hunt', item: e.item, min: e.min, max: e.max, lo: e.pctMin ?? e.pct, hi: e.pctMax ?? e.pct, diets: e.diets || null, only: e.only }; out.push(n); }
+      for (const e of f.items) { const n = { g: gathered(e.item) ? 'plant' : 'hunt', item: e.item, min: e.min, max: e.max, lo: e.pctMin ?? e.pct, hi: e.pctMax ?? e.pct, diets: e.diets || null, only: e.only }; out.push(n); }
       for (const e of f.seeds) out.push({ g: 'seed', item: e.item, min: e.min, max: e.max, lo: e.pct, hi: e.pct, only: e.only });
     }
     return out;
   }
-  const foodOf = item => { for (const p of data.places) { const e = p.table && p.table.forage && p.table.forage.items.find(x => x.item === item); if (e) return e.food; } return 'plant'; };
+  /** Récolte (plante, ou trouvaille que tout Digling peut porter) ou chasse, d'après la table du serveur. */
+  const gathered = item => { for (const p of data.places) { const e = p.table && p.table.forage && p.table.forage.items.find(x => x.item === item); if (e) return e.food === 'plant' || !e.diets; } return true; };
   const GROUPS = ['sure', 'build', 'plant', 'hunt', 'seed'];
-  /** Ligne(s) d'une ressource cherchée ; « n'importe quelle graine » : le jet est unique, les chances s'additionnent. */
+  /** Ligne(s) d'une ressource cherchée ; « n'importe quelle graine » : le jet est unique, c'est la chance du lieu. */
   function found(t, item) {
     const l = lines(t);
     if (item !== SEEDS) return l.find(x => x.item === item) || null;
-    const s = l.filter(x => x.g === 'seed'); return s.length ? { g: 'seed', item, lo: s.reduce((a, x) => a + x.lo, 0), hi: s.reduce((a, x) => a + x.hi, 0) } : null;
+    const s = l.filter(x => x.g === 'seed'); return s.length ? { g: 'seed', item, lo: t.forage.seedChancePct, hi: t.forage.seedChancePct } : null;
   }
   const able = (p, item) => data.diglings.filter(d => (p.world ? d.world === p.world.id : d.ordinary) && found(lootOf(d, p), item));
   const dietText = keys => data.diets.filter(x => keys.includes(x.key)).map(x => `${x.icon}\u00a0${loc(x.names)}`).join(', ');
@@ -461,13 +462,14 @@ const DigAdventures = (() => {
         f(tr('type'), pick.type, [['', tr('any')], ...data.types.map(t => [t.id, `${t.icon || ''} ${loc(t.names)}`.trim()])], v => { pick.type = v; }, 'ptype'), f(tr('diet'), pick.diet, [['', tr('any')], ...[...dietsIn].sort().map(x => [x, x])], v => { pick.diet = v; }, 'pdiet'));
       tools.appendChild(more);
     }
+    else panel.hidden = true;
     const all = btn('btn btn-secondary dst-all', '', () => { if (pick.sel.size) pick.sel.clear(); else free().slice(0, MAX_SEND).forEach(d => pick.sel.add(d.id)); paint(); }, 'all'); if (many) tools.appendChild(all);
     if (tools.childElementCount) body.append(tools, panel);
     body.append(list, foot);
     const cmp = { chance: (a, b) => chance(b) - chance(a), stamina: (a, b) => b.stamina - a.stamina, level: (a, b) => b.level - a.level, bonus: (a, b) => wood(b) - wood(a), name: () => 0 };
     const shown = () => { const q = norm(pick.q); return pool.filter(d => (!q || norm(nameOf(d)).includes(q) || norm(loc(d.species)).includes(q) || norm(d.no).includes(q)) && (!pick.type || d.type === pick.type) && (!pick.diet || loc(d.dietNames) === pick.diet))
       .map(d => [d, !!stateOf(d, p)]).sort((a, b) => a[1] - b[1] || cmp[pick.sort](a[0], b[0]) || nameOf(a[0]).localeCompare(nameOf(b[0])) || a[0].no.localeCompare(b[0].no, 'en', { numeric: true })).map(x => x[0]); };
-    const free = () => shown().filter(d => canGo(d, p) || (!p && !stateOf(d, p)));
+    const free = () => shown().filter(d => (p ? canGo(d, p) : !stateOf(d, null)));
     const again = () => { pick.shown = LOT; paint(); };
     function paint() {
       const rows = shown(), k = document.activeElement && list.contains(document.activeElement) ? document.activeElement.dataset.k : null; list.replaceChildren();
@@ -482,7 +484,7 @@ const DigAdventures = (() => {
       const no = stateOf(d, p), on = pick.sel.has(d.id), b = btn(`dst-dig${on ? ' is-on' : ''}${no ? ' is-off' : ''}`, null, () => {
         if (on) pick.sel.delete(d.id); else { if (!many) pick.sel.clear(); if (pick.sel.size < MAX_SEND) pick.sel.add(d.id); }
         paint();
-      }, `dig-${d.id}`), t = el('span', 'dst-dig-txt'), type = data.types.find(x => x.id === d.type), info = [tr('level', { n: num(d.level) }), type && type.icon, `⚡${num(d.stamina)}`].filter(Boolean).join(' · ');
+      }, `dig-${d.id}`), t = el('span', 'dst-dig-txt'), type = data.types.find(x => x.id === d.type), info = [tr('level', { n: num(d.level) }), type && type.icon, loc(d.dietNames), `⚡${num(d.stamina)}`].filter(Boolean).join(' · ');
       b.disabled = !!no; b.setAttribute('aria-pressed', String(on));
       t.append(el('b', null, nameOf(d)), el('small', null, `${d.no} · ${info}`));
       if (no) { const s = el('small', 'dst-no', `${no.i} ${no.t}`); s.dataset.why = d.id; t.appendChild(s); }

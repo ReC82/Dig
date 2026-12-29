@@ -1,18 +1,18 @@
 {
   "key": "2026-12-29-expeditions-destinations",
-  "ticket": 249,
+  "ticket": 253,
   "kind": "feature",
   "importance": "major",
   "category": "update",
-  "icon": "🚪",
+  "icon": "🧺",
   "link": "creatures",
   "audience": "registered",
   "image": "/assets/creatures/zones/v1/rives_lac-320.webp",
   "titles": {
-    "fr": "Choisis ta destination d'expédition",
-    "en": "Choose your expedition destination",
-    "nl": "Kies de bestemming van je expeditie",
-    "es": "Elige el destino de tu expedición"
+    "fr": "🧺 Choisis ta destination d'expédition",
+    "en": "🧺 Choose your expedition destination",
+    "nl": "🧺 Kies de bestemming van je expeditie",
+    "es": "🧺 Elige el destino de tu expedición"
   },
   "summaries": {
     "fr": "Tes expéditions se choisissent maintenant par lieu : tout ce qu'on y trouve, avec les vraies chances. Cherche une ressource, puis envoie un ou plusieurs Diglings d'un coup. Dans presque tous les lieux, la chance de graine double, et tous les régimes rapportent des roseaux.",

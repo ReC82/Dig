@@ -72,8 +72,8 @@ async function _account(part, n, runs = {}, village = true) {
       await p.locator('.dgc:has(.is-adv)').click(); await p.waitForSelector('.dgs'); await pause(300);
       check('fiche aventure : nature dite, sans lieu', /En aventure/.test(await p.innerText('.dgs-card')) && /Nouveau lieu/.test(await p.innerText('.dgs-card'))); await shot('fiche-aventure-320'); await fits('fiche 320');
       await p.click('.cr-bback'); await p.locator('.dgc:has(.is-away)').click(); await p.waitForSelector('.dgs'); check('fiche expédition : nature et lieu', /En expédition/.test(await p.innerText('.dgs-card')) && /Lisière/.test(await p.innerText('.dgs-card')));
-      await p.click('.cr-bback'); await p.locator('.dgg-to').first().click(); await p.waitForSelector('.adv-dig'); await pause(300);
-      const t = await p.locator('.adv-dig small').allInnerTexts(); check('fenêtre Aventures : mêmes mots', t.some(x => /En expédition/.test(x)) && t.some(x => /En aventure/.test(x)) && t.some(x => /Butin prêt/.test(x)), t.join(' | ')); await shot('aventures-320');
+      await p.click('.cr-bback'); await p.locator('.dgg-to').first().click(); await p.click('[data-k="tab-runs"]'); await p.waitForSelector('.dst-runs'); await pause(300);
+      const t = await p.locator('.dst-runs small').allInnerTexts(); check('fenêtre Exploration : mêmes mots', t.some(x => /En expédition/.test(x)) && t.some(x => /En aventure/.test(x)) && t.some(x => /Butin prêt/.test(x)), t.join(' | ')); await shot('aventures-320');
       await p.click('.wc-close'); await pause(300); await p.locator('.dgc-claim').click(); await p.waitForSelector('.dgg-report'); await pause(300); await shot('recupere-320');
       check('récupéré depuis la carte', /Mousselin/.test(await p.innerText('.dgg-report')) && await p.locator('.dgc-claim').count() === 0);
       await ctx.close();

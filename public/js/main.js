@@ -704,7 +704,7 @@ function _backLayers() {
     .filter(el => shown(el) && !BACK_IGNORE.includes(el.id))
     .map((el, i) => ({ el, i, z: z(el) }))
     .sort((a, b) => a.z - b.z || a.i - b.i)
-    .forEach(({ el }) => add(1, el.id, BACK_CLOSE[el.id] || (() => _escapeDialog(el))));
+    .forEach(({ el }) => add(Number(el.dataset.backDepth) || 1, el.id, BACK_CLOSE[el.id] || (() => _escapeDialog(el))));
   return out;
 }
 
