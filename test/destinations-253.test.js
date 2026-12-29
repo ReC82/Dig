@@ -69,6 +69,8 @@ test('régimes : même graine pour tous, roseaux et plantes d\'artisanat pour to
     const all = forage.DIET_KEYS.map(k => forage.preview(cfg, zone, k)); for (const p of all) assert.deepStrictEqual([p.seeds, p.seedChancePct, p.findsMin, p.finds], [all[0].seeds, all[0].seedChancePct, 1, 2], zone);
     for (const e of cfg.tables[zone]) { const who = forage.DIET_KEYS.filter((k, i) => all[i].items.some(x => x.item === e.item)); if (forage.CARRIED.has(e.item)) assert.strictEqual(who.length, forage.DIET_KEYS.length, e.item); else if (!e.item.startsWith('graine_')) assert.ok(who.every(k => forage.diet(k).eats.includes(forage.resource(e.item).food)), e.item); }
   }
+  // Aucun nerf : herbivores et omnivores mangent déjà ces plantes, leur tirage est celui d'avant dans tous les lieux
+  for (const zone of Object.keys(cfg.tables)) for (const k of ['herbivore', 'omnivore']) { const p = forage.compatible(cfg, zone, k); assert.strictEqual(p.blank, 0); assert.ok(p.finds.every(x => forage.diet(k).eats.includes(forage.resource(x.item).food)), `${zone}/${k}`); }
   assert.ok(!cfg.tables.rives_lac.some(e => e.item === 'cuir')); assert.ok(forage.DIET_KEYS.every(k => !forage.preview(cfg, 'rives_lac', k).items.some(x => x.item === 'cuir')), 'pas de cuir au lac');
   // Lieu sans graine : aucune, ni affichée ni tirée ; rien pour ce régime : le roseau n'y devient pas certain
   const bare = { ...cfg, tables: { x: [{ item: 'roseau', min: 1, max: 1 }] } }, p = forage.preview(bare, 'x', 'carnivore'); assert.deepStrictEqual([p.seeds, p.seedChancePct], [[], 0]); assert.ok(p.items[0].pct > 20 && p.items[0].pct < 60, String(p.items[0].pct));

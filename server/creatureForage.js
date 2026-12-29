@@ -72,8 +72,8 @@ const RESOURCES = [
 ];
 const BY_ID = new Map(RESOURCES.map(r => [r.id, Object.freeze(r)]));
 const isNatural = id => BY_ID.has(id);
-/** #253 — récoltes non comestibles : elles se ramassent et se transportent, tous les régimes en rapportent là où il y en a. */
-const CARRIED = new Set(['roseau', 'saxifrage', 'plume']);
+/** #253 — plantes d'artisanat : elles se ramassent, tous les régimes en rapportent là où il y en a. Plume, cuir, croc et corne restent de la chasse. */
+const CARRIED = new Set(['roseau', 'saxifrage']);
 /** Graines de cultures longues (24 h, crops.js) : trois fois moins souvent que les autres quand un lieu en propose plusieurs (#253). */
 const RARE_SEEDS = new Set(['graine_lampiole', 'graine_racine_doree', 'graine_airelle']);
 /**

@@ -742,7 +742,7 @@ entrée (salles enfouies) utilise `available` et `play`, sans second moteur ni s
 
 - **Une seule table par lieu** : `server/creatureForage.js` (`DEFAULT_PUBLIC.tables`, réglages du panel par-dessus). `place()` (lieu sans Digling), `preview()` (un
   Digling) et `roll()` (tirage) passent par `compatible()` : l'écran ne recalcule rien. Tout `pct` = vraie chance d'en rapporter au moins un.
-- **Régime** : il compte pour ce qui se mange ou se chasse. `CARRIED` (roseau, saxifrage, plume) et les graines : tous les régimes. Nombre de trouvailles inchangé.
+- **Régime** : il compte pour ce qui se mange ou se chasse. `CARRIED` (roseau, saxifrage) et les graines : tous les régimes. Nombre de trouvailles inchangé.
 - **Graines** : chance de base PAR LIEU (`forage.public.seedZones`, panel → Diglings → Régimes et butins → « Chaque lieu » ; vide = taux commun), puis niveau (+0,25 point).
   Décision unique `issue253-seed-by-place-2026-12-30` : 12,5 % partout sauf les trois lieux à graine rare (6,25 %). Taux déjà réglé dans le panel → respecté.
 - **Durée d'une sortie** : `tripMs()` dans `creatureExplore.js`, seule formule (départ, sélecteur, aperçu). #254 et #256 la complètent là, jamais ailleurs.
