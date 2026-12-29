@@ -428,6 +428,8 @@ const OWNER_DECISIONS = [
     note: 'GO du propriétaire du 27/12/2026 (#216) : 24 h d\'incubation au plus (48 h au plus pour un œuf d\'événement défini), œufs en cours raccourcis sans perte ; incubateur ordinaire à plusieurs emplacements' },
   { id: 'issue215-resonances-2026-12-28', kind: 'resonance215',
     note: 'GO du propriétaire du 27/12/2026 (#215) : Résonances cosmétiques à l\'éclosion des œufs trouvés en minant et des œufs de grottes (95 / 4 / 0,9 / 0,1 %), aucune rétroattribution, aucun bonus' },
+  { id: 'issue230-retire-owner-test-creature-2026-12-29', kind: 'retireTest230',
+    note: 'GO du propriétaire du 28/12/2026 (#230) : retirer de son espace l\'individu d\'essai Opalisse (archivé, jamais supprimé) ; espèce, vrais Diglings, stocks, journaux et essais publics inchangés' },
 ];
 const OWNER_ACCOUNT_ID = 1;   // compte du propriétaire (#131 : lody = ID 1)
 
@@ -856,6 +858,11 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
       catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
       continue;
     }
+    if (d.kind === 'retireTest230') {
+      try { const r = applyRetireTest230(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
+      catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
+      continue;
+    }
     if (d.kind === 'holiday168') {
       try { const r = applyHoliday168(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
       catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
@@ -1162,6 +1169,26 @@ function applyResonance215(d) {
     _audit('owner_decision', { id: d.id, note: d.note, done }, actor);
     c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
       .run(d.id, 'creatures_resonance215', JSON.stringify({ resonance: before }), JSON.stringify(done), 'applied');
+    return { id: d.id, done };
+  });
+}
+
+/**
+ * #230 — retire UNE fois de la vue du compte du propriétaire (ID et pseudo vérifiés) son individu d'essai de l'édition `recette` : même archivage que
+ * la remise à zéro du panel (`retired_at`, rien n'est supprimé, aucun butin d'essai converti). Un essai réattribué ensuite au panel n'est plus touché.
+ */
+function applyRetireTest230(d) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return null; }
+  return db.runTransaction(() => {
+    if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+    const actor = `décision ${d.id}`, acc = _testAccount(), t = acc ? _testRows(acc.id) : { eggs: [], creatures: [] };
+    const uuids = [...new Set([...t.eggs.filter(x => !x.retiredAt).map(x => x.uuid), ...t.creatures.filter(x => !x.retiredAt).map(x => x.eggUuid)])];
+    const done = retireTestEggs(uuids, { actor, ref: 'retire230' });
+    if (uuids.length) _opLog('real', acc.id, 'test_reset', d.id, uuids[0], done);
+    _audit('owner_decision', { id: d.id, note: d.note, done }, actor);
+    c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+      .run(d.id, 'creatures_retire_test230', JSON.stringify({ active: uuids }), JSON.stringify(done), uuids.length ? 'applied' : 'skipped');
     return { id: d.id, done };
   });
 }

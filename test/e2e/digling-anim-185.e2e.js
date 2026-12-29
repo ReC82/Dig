@@ -59,12 +59,13 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
   await open();
   let st = await page.evaluate(() => ({ open: document.querySelector('.dga-demo').open, tag: /TEST/.test(document.querySelector('.dga-demo').innerText), mine: document.querySelectorAll('.cr-creature').length }));
   check('sans Digling : démonstration repliée, sans étiquette', !st.open && !st.tag && st.mine === 0, JSON.stringify(st));
+  check('#230 : entrée neutre, ni nom ni image de l\'espèce', await page.evaluate(() => { const d = document.querySelector('.dga-demo'); return !d.querySelector('img') && !/opalisse/i.test(d.textContent); }));
   await page.screenshot({ path: `${SHOTS}/anim185-entree-390.png` });
   const writes = []; page.on('request', q => { if (q.method() !== 'GET') writes.push(`${q.method()} ${q.url()}`); });
   const gets = []; page.on('request', q => { if (/\/api\/creatures/.test(q.url())) gets.push(q.url()); });
   await page.locator('.dga-demo > summary').click();
-  await page.waitForFunction(() => document.querySelectorAll('.dga-demo .dga.is-on').length === 4, null, { timeout: 8000 });
-  check('portrait, trajet, repos et marche animés', true);
+  await page.waitForFunction(() => document.querySelectorAll('.dga-demo .dga.is-on').length === 3, null, { timeout: 8000 });
+  check('trajet, repos et marche animés', true);
   const want = ['depart:marche:droite', 'explore:marche:droite', 'explore:marche:gauche', 'return:marche:gauche'];
   const seen = new Set();
   for (let i = 0; i < 40 && !want.every(w => seen.has(w)); i++) { seen.add(await page.evaluate(() => { const s = document.querySelector('.dga-demo .crx-scene'); return `${s.className.match(/is-(depart|explore|return)/)?.[1]}:${/walk/.test(s.querySelector('.dga-strip')?.style.backgroundImage) ? 'marche' : 'repos'}:${s.classList.contains('is-flip') ? 'droite' : 'gauche'}`; })); await pause(500); }
@@ -90,7 +91,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
   st = await page.evaluate(() => ({ on: document.querySelectorAll('.dga.is-on').length, vis: getComputedStyle(document.querySelector('.dga > img')).visibility, still: document.querySelector('.dga-demo .crx-scene').classList.contains('is-still') }));
   check('option statique : image fixe visible tout de suite, trajet arrêté', st.on === 0 && st.vis === 'visible' && st.still, JSON.stringify(st));
   await page.locator('.dga-toggle input').click(); await pause(500);
-  check('option réactivée', (await page.evaluate(() => document.querySelectorAll('.dga.is-on').length)) === 4);
+  check('option réactivée', (await page.evaluate(() => document.querySelectorAll('.dga.is-on').length)) === 3);
   await page.emulateMedia({ reducedMotion: 'reduce' }); await pause(300);
   check('prefers-reduced-motion : aucune planche', (await page.evaluate(() => document.querySelectorAll('.dga.is-on').length)) === 0);
   await page.emulateMedia({ reducedMotion: 'no-preference' }); await pause(500);
@@ -98,6 +99,9 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
   await page.evaluate(() => { document.querySelectorAll('.dga').forEach(d => { d.style.position = 'fixed'; d.style.top = '-3000px'; }); }); await pause(400);
   const off = await running();
   check('hors écran : animations en pause', vis > 0 && off === 0, `${vis} → ${off}`);
+
+  await page.locator('.dga-quit').click();
+  check('#230 : « Quitter l\'essai » referme la démonstration', await page.evaluate(() => !document.querySelector('.dga-demo').open));
 
   // ② Digling de recette + Digling ordinaire : seul le premier est animé ; vraie expédition, sens de #186
   ins('taupyre', false, 1); ins('opalisse', true, 2);

@@ -34,7 +34,7 @@ Panel → Diglings → Espèces & visuels → « 🎞️ Animations des Diglings
 aussi animés dans leur fiche), `public` (tous les Diglings illustrés, GO + note).
 
 ## Démonstration (GO du propriétaire du 27/12/2026)
-Collection → Diglings → « Opalisse prend vie » (TEST). Données : `animDemo` de `GET /api/creatures`, en lecture seule. Aucune
+Collection → Diglings → « Essayer gratuitement : un Digling animé » (#230 : entrée neutre, l'espèce ne s'affiche qu'une fois l'essai ouvert). Données : `animDemo` de `GET /api/creatures`, en lecture seule. Aucune
 créature créée, aucun appel au serveur depuis la démonstration.
 
 ## Expéditions
