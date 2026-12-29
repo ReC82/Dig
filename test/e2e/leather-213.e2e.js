@@ -41,7 +41,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
   give('pierre', 30); give('bois', 8); give('roseau', 1);
   const home = async () => { await page.goto(BASE + '/'); await page.waitForSelector('#block-name:not(:empty)'); await page.waitForFunction(() => DigVillage.isAllowed(), null, { timeout: 10_000 }); await pause(500); await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); };
   const over = sel => page.evaluate(s => [...document.querySelectorAll(`${s}, ${s} *`)].filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' && e.clientWidth > 0 && !e.closest('.crx-scene, .vil-hero, canvas')).map(e => e.className).slice(0, 4).concat(document.documentElement.scrollWidth > innerWidth ? ['page'] : []), sel);
-  const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
+  const SIZES = [[320, 568, '320x568'], [320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
   const shots = async (n, sel, act, sizes = SIZES) => { for (const [w, h, tag] of sizes) {
     await page.setViewportSize({ width: w, height: h }); await pause(300);
     const o = await over(sel); check(`${n} ${tag} : aucun débordement horizontal`, o.length === 0, o);
@@ -87,8 +87,8 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
   await page.locator('.vil-mq-act').dblclick().catch(() => {}); await page.waitForSelector('.vil-key.is-new'); await pause(700);
   check('double toucher : une seule sacoche', db.prepare('SELECT COUNT(*) n FROM leather_gear WHERE user_id = ?').get(uid).n === 1);
   await page.screenshot({ path: `${SHOTS}/maro213-recue-390.png` });
-  await page.locator('.vil-to-wear').click(); await pause(700);
-  check('« Équiper un Digling » ouvre la liste', /Mousselin/.test(await page.evaluate(() => document.getElementById('view-village').innerText)));
+  await page.locator('.vil-to-wear').click(); await page.waitForFunction(() => /Mousselin/.test(document.getElementById('view-village').innerText), null, { timeout: 6000 }).catch(() => {});
+  const list = await page.evaluate(() => document.getElementById('view-village').innerText); check('« Équiper un Digling » ouvre la liste', /Mousselin/.test(list), list.slice(0, 300));
   await page.screenshot({ path: `${SHOTS}/maro213-liste-390.png` });
 
   // ── Fiche ──

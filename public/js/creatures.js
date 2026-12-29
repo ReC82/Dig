@@ -1318,8 +1318,8 @@ const DigCreatures = (() => {
     if (done) box.appendChild(el('p', 'cr-line crx-daily is-warn', tr('x_daily_done', { t: dur(w.daily.resetInMs) })));
     else if (tired) box.appendChild(el('p', 'cr-line is-warn', tr('x_tired', { t: dur(w.staminaReadyInMs) })));
     const lv = _levelLine(null, w.xp); if (lv && !done) box.appendChild(lv);
+    if (data.worldTrial && typeof DigActivityTrials !== 'undefined') { const b = el('button', 'btn btn-outline crx-tocamp crx-trial', DigActivityTrials.tr('try_world')); b.type = 'button'; b.addEventListener('click', () => DigActivityTrials.open('world')); box.appendChild(DigQuickTrial.strip(b)); }   // #219 : avant le départ réel
     const list = el('div', 'crx-zones'); for (const z of w.zones) list.appendChild(_zoneCard(c, z, w.rules, done || tired, x)); box.appendChild(list);
-    if (data.worldTrial && typeof DigActivityTrials !== 'undefined') { const b = el('button', 'btn btn-outline crx-tocamp crx-trial', DigActivityTrials.tr('try_world')); b.type = 'button'; b.addEventListener('click', () => DigActivityTrials.open('world')); box.appendChild(b); }
     const det = el('details', 'cri-rules'); det.append(el('summary', null, `ⓘ ${tr('x_rules')}`), el('p', 'cri-muted', tr('x_rules_givre', { d: dur(w.rules.durationMinutes * 60_000), c: w.rules.staminaCost, m: num(w.daily.max) }))); box.appendChild(det);
     return box;
   }

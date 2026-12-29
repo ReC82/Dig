@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-29-essais-rapides-visibles",
+  "ticket": 219,
+  "kind": "fix",
+  "importance": "minor",
+  "category": "update",
+  "icon": "⏱️",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "Le problème des essais rapides difficiles à trouver est corrigé",
+    "en": "Quick trials that were hard to find: fixed",
+    "nl": "Snelle proeven die moeilijk te vinden waren: opgelost",
+    "es": "Corregido: las pruebas rápidas eran difíciles de encontrar"
+  },
+  "summaries": {
+    "fr": "Le bouton pour essayer en 1 minute est maintenant placé avant celui qui lance la vraie activité : camp, sacoche, puits, cultures, Forge et plus encore. C'est un essai à part : la vraie durée ne change pas.",
+    "en": "The button to try in 1 minute now comes before the one that starts the real activity: camp, satchel, well, crops, Forge and more. It's a separate trial: the real duration stays the same.",
+    "nl": "De knop om het in 1 minuut te proberen staat nu vóór de knop die de echte activiteit start: kamp, tas, waterput, gewassen, Smederij en meer. Het is een losse proef: de echte duur blijft gelijk.",
+    "es": "El botón para probar en 1 minuto está ahora antes del que inicia la actividad real: campo, zurrón, pozo, cultivos, Forja y más. Es una prueba aparte: la duración real no cambia."
+  }
+}

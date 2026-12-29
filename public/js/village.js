@@ -952,9 +952,11 @@ const DigVillage = (() => {
     }
   }
 
+  let _sheetAt = '';
   function _renderSheet() {
     if (!_sheet) return;
     if (_pg && _sheet.contains(_pg.host)) return;   // page déjà affichée : défilement et saisie conservés
+    const at = _sel ? `${_sel.kind} ${_sel.px},${_sel.py}` : ''; if (at !== _sheetAt) { _sheetAt = at; _sheet.scrollTop = 0; }   // #219 : une autre feuille s'ouvre en haut, sans le défilement de la précédente
     _sheet.textContent = '';
     _sheet.classList.remove('is-dock', 'is-catalog');
     const m = _msgEl();
@@ -1093,15 +1095,14 @@ const DigVillage = (() => {
     }
     if (c.free) box.appendChild(el('p', 'vil-fo-free', tr('fo_free')));   // #203
     else { const { box: cost } = _upCost(c.recipe, c.test); cost.classList.add('vil-cat-cost'); box.appendChild(cost); }
+    const quick = [...(c.kind === 'foundry' && _foundry() ? [_foundryBtn('vil-btn-wide', 'try_it')] : []), ...[QUICK_OF[c.kind], c.kind === 'alchemy' && 'potion'].filter(_quickOn).map(k => _quickBtn(k))];   // #203, #228
+    if (quick.length) box.appendChild(DigQuickTrial.strip(...quick));   // #219 : avant « Construire »
     const foot = el('div', 'vil-cat-foot'), st = el('p', 'vil-cat-why'); st.id = `vil-why-${c.id}`;
     for (const w of why) st.appendChild(el('span', `is-${w}`, _whyText(w)));
     if (!why.length) st.appendChild(el('span', 'is-time', c.buildSec > 0 ? `⏱ ${_dur(c.buildSec).replace(/ 00 s$/, '')}` : tr('instant')));
     const go = btn(tr('build'), 'vil-btn vil-btn-primary vil-cat-go', () => _startPlace(c));
     go.disabled = why.length > 0; go.setAttribute('aria-describedby', st.id);
     foot.append(st, go); box.appendChild(foot);
-    if (c.kind === 'foundry' && _foundry()) box.appendChild(_foundryBtn('vil-btn-wide', 'try_it'));   // #203 : essai accéléré
-    if (_quickOn(QUICK_OF[c.kind])) box.appendChild(_quickBtn(QUICK_OF[c.kind]));   // #219
-    if (c.kind === 'alchemy' && _quickOn('potion')) box.appendChild(_quickBtn('potion'));   // #228
     return box;
   }
   /** Bâtiment posé à améliorer : niveau actuel → suivant et état ; la fiche du bâtiment garde coût, durée et confirmation. */
@@ -1128,6 +1129,7 @@ const DigVillage = (() => {
   const QUICK_OF = { leather: 'satchel', training: 'camp', well: 'crops', farm: 'farm', incubator: 'hunt', alchemy: 'adventure' };
   const _quickOn = k => !!k && typeof DigActivityTrials !== 'undefined' && !!_data && (_data.quickTrials || []).includes(k);
   const _quickBtn = (k, cls = 'vil-btn-wide') => { const b = btn(DigActivityTrials.tr(`try_${k}`), `vil-btn ${cls} vil-quick-go`, () => DigActivityTrials.open(k)); b.dataset.trial = k; return b; };
+  const _quickTop = (box, k) => { if (_quickOn(k)) box.appendChild(DigQuickTrial.strip(_quickBtn(k))); };   // encart placé avant le lancement réel
   function _quickAll() {   // sans village : une ligne repliée
     const on = ['satchel', 'camp', 'crops', 'farm', 'hunt', 'adventure', 'potion', 'world', 'parcels'].filter(_quickOn);
     if (!on.length) return null;
@@ -1265,7 +1267,7 @@ const DigVillage = (() => {
     bar.appendChild(el('span', 'vil-works-fill')); n.append(el('span', 'vil-works-txt'), bar);
     _pwFill(n); _sheet.appendChild(n);
     _sheet.appendChild(el('p', 'vil-muted', tr('pw_note')));
-    if (_quickOn('parcels')) _sheet.appendChild(_quickBtn('parcels'));   // #233
+    _quickTop(_sheet, 'parcels');   // #233
   }
   let _pwTimer = 0, _pwSeen = '', _pwAsked = { k: '', t: 0 };
   /** Carte ouverte et chantiers en cours : comptes à rebours, carte redessinée quand une jauge ou un temps bouge, UNE relecture par échéance (le serveur conclut). */
@@ -1373,9 +1375,9 @@ const DigVillage = (() => {
     });
     b.disabled = !ok;
     const go = _craftLinks(box, recipe, np.crafted || []);
+    if (works) _quickTop(_sheet, 'parcels');   // #233
     _sheet.appendChild(b);
     if (!ok && !go.length) _sheet.appendChild(el('p', 'vil-muted', tr('missing_hint')));   // #193 : achetable, il manque seulement des ressources
-    if (works && _quickOn('parcels')) _sheet.appendChild(_quickBtn('parcels'));   // #233
   }
 
   function _spot() {
@@ -1600,6 +1602,7 @@ const DigVillage = (() => {
     }
     _sheet.appendChild(_sheetHead(tr('parcel_owned', { i: own.ordinal + 1 })));
     if (!G.parcelFree(_cfg(), _data.buildings, { px, py })) { _sheet.appendChild(el('p', 'vil-p', tr('cr_built'))); return; }
+    _quickTop(_sheet, 'crops');   // #219 : avant « Planter »
     _sheet.appendChild(el('p', 'vil-muted', tr('cr_choose')));
     const list = el('ul', 'vil-cat vil-crop-list');
     for (const p of C.plants) {
@@ -1642,6 +1645,7 @@ const DigVillage = (() => {
       c.appendChild(_crImg(id)); c.appendChild(el('b', null, num(n)));
       chips.appendChild(c);
     }
+    _quickTop(_sheet, 'crops');   // #219 : en tête, visible même avec plusieurs cultures
     _sheet.appendChild(chips);
     for (const p of C.plots) {
       const pl = _crPlant(p.plant), covered = !G.parcelFree(_cfg(), _data.buildings, p);
@@ -1658,7 +1662,6 @@ const DigVillage = (() => {
     if (!C.plots.length && free.length) _sheet.appendChild(el('p', 'vil-p', tr('cr_none')));
     if (free.length) _sheet.appendChild(btn(`${tr('cr_plant')} · ${tr('cr_free', { n: num(free.length) })}`, 'vil-btn vil-btn-primary vil-btn-wide', () => { _sel = { kind: 'parcel', px: free[0].px, py: free[0].py }; _msg = null; render(); }));
     else _sheet.appendChild(el('p', 'vil-muted', tr('cr_full')));
-    if (_quickOn('crops')) _sheet.appendChild(_quickBtn('crops'));   // #219
     _sheet.appendChild(_crHelp());
   }
   // ── Puits (#172) : un seul seau, descendu puis remonté à la main ; le serveur décide, l'état vient de VillageGrid.wellState ──
@@ -2023,11 +2026,11 @@ const DigVillage = (() => {
     head.append(_matIco(tk.material), nm);
     if (f.tiers) head.appendChild(el('span', `vil-rar vil-rar-${_rarKey(tk.tier)}`, _rar1(tk.tier)));
     card.appendChild(head);
+    if (_power() && _power().material === tk.material) card.appendChild(DigQuickTrial.strip(_powerBtn('try')));   // #180 : avant « Forger », même pendant un vrai chantier
     if (tk.locked) {
       card.appendChild(el('p', 'vil-key-lock', tk.locked.needLevel ? tr('f_locked', { n: tk.locked.needLevel }) : tr('f_locked_none')));
       if (tk.locked.needLevel && b.levelsOn && b.next && !b.work) { const up = _fgUpBtn(b, 'vil-fg-unlock'); up.classList.add('vil-btn-wide', 'vil-btn-primary'); card.appendChild(up); }
     } else _fgPower(card, f, tk);
-    if (_power() && _power().material === tk.material) card.appendChild(_powerBtn('try'));   // #180 : même pendant un vrai chantier
     if (_yield() && _yield().materials.includes(tk.material)) card.appendChild(_yieldBtn('vil-btn-wide', tk.material));   // #204
     box.appendChild(card);
   }
@@ -2573,6 +2576,7 @@ const DigVillage = (() => {
       }
       box.appendChild(g);
       if (typeof DigDiscover !== 'undefined') setTimeout(() => DigDiscover.render(), 0);
+      _quickTop(box, _alTab === 'potions' ? 'potion' : 'adventure');   // #228 : l'essai de l'onglet ouvert
       if (_alTab === 'potions') { _potionScreen(box, al.potions); return; }
     }
     box.appendChild(el('p', 'vil-muted', tr('al_use')));
@@ -2782,6 +2786,8 @@ const DigVillage = (() => {
     _modeBadge(scr, { sanctuary: 'lithomancy', alchemy: 'alchemy', crafting: 'chest_keys', leather: 'leather', training: 'training', well: 'crops', farm: 'farm', foundry: 'smelting', forge: _onSmelt() ? 'smelting' : null }[b.kind]);
     // ② Contenu métier du type (maison, forge… : chacun le sien)
     const body = el('div', 'vil-scr-body');
+    if ((_inSmelt() || b.kind === 'foundry') && _foundry()) body.appendChild(DigQuickTrial.strip(_foundryBtn('vil-btn-wide', 'try_it')));   // #203
+    else if (!(b.kind === 'alchemy' && _data.alchemy && _data.alchemy.potions)) _quickTop(body, QUICK_OF[b.kind]);   // #219 : avant toute activité longue
     const fn = _screens[b.kind];
     if (fn) { try { fn(body, b, c); } catch (_) {} } else if (!c || !loc(c.descriptions)) body.appendChild(el('p', 'vil-muted', tr('scr_no_effect')));   // #211 : la description le dit déjà
     scr.appendChild(body);
@@ -2792,12 +2798,8 @@ const DigVillage = (() => {
     const foot = el('div', 'vil-row vil-scr-foot');
     if (_inSmelt()) {   // la Fonte n'est pas un bâtiment : ni déplacement ni date
       foot.appendChild(btn(tr('fg_village'), 'vil-btn', () => { _scrRet = null; _closeScreen(); }));
-      if (_foundry()) foot.appendChild(_foundryBtn('', 'try_it'));   // #203
       scr.appendChild(foot); scr.scrollTop = keepScroll; return;
     }
-    if (b.kind === 'foundry' && _foundry()) foot.appendChild(_foundryBtn('', 'try_it'));   // #203
-    const quick = b.kind === 'alchemy' && _alTab === 'potions' ? 'potion' : QUICK_OF[b.kind];   // #228 : l'essai de l'onglet ouvert
-    if (_quickOn(quick)) foot.appendChild(_quickBtn(quick, ''));   // #219
     foot.appendChild(btn(tr('scr_move'), 'vil-btn', () => { _closeScreen(false); _startMove(b); }));
     scr.appendChild(foot);
     let d = b.builtAt;

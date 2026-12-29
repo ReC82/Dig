@@ -134,6 +134,10 @@ const DigAdventures = (() => {
     const camp = d.campMs - since(), rest = Math.min(d.adventureInMs, d.ordinary ? d.expeditionInMs : Infinity) - since();
     return camp > 0 ? tr('camp', { t: dur(camp) }) : rest > 0 ? tr('rest', { t: dur(rest) }) : `⚡${d.stamina}/${d.staminaMax}`;
   }
+  function quick() {
+    if (!data.quickTrial || typeof DigActivityTrials === 'undefined') return;
+    const b = btn('btn btn-secondary adv-short', DigActivityTrials.tr('try_adventure'), () => DigActivityTrials.open('adventure')); b.dataset.k = 'trial'; body.appendChild(DigQuickTrial.strip(b));
+  }
   function drawMain() {
     const d = current(), r = data.rules;
     if (d) {
@@ -146,10 +150,10 @@ const DigAdventures = (() => {
       }
       body.appendChild(team);
       if (report) { const g = el('section', 'wc-card adv-got'); g.append(el('p', 'wc-note', tr('got')), ...DigCreatures.tripReport(report)); g.setAttribute('role', 'status'); body.appendChild(g); }
+      quick();   // #219 : avant le départ réel
       if (d.run) drawRun(d, d.run); else drawAdventure(d);
-    } else body.appendChild(el('p', 'wc-card adv-none', tr('none')));
+    } else { body.appendChild(el('p', 'wc-card adv-none', tr('none'))); quick(); }
     drawPlaces(d);
-    if (data.quickTrial && typeof DigActivityTrials !== 'undefined') { const b = btn('btn btn-secondary adv-short', DigActivityTrials.tr('try_adventure'), () => DigActivityTrials.open('adventure')); b.dataset.k = 'trial'; body.appendChild(b); }
     const h = el('details', 'cri-rules'); h.append(el('summary', null, `ⓘ ${tr('help')}`), el('p', 'cri-muted', tr('h1', { a: dur(r.adventureMs), c: r.adventureCost, e: dur(r.expeditionMs) }))); body.appendChild(h);
     clock = setInterval(tick, 1000);
   }

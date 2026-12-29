@@ -18,7 +18,7 @@ const EXE = fs.readdirSync(PW).sort().reverse().flatMap(d => [`${PW}/${d}/chrome
 const SHOTS = process.env.DIG_E2E_SHOTS || '/tmp', RUN = Date.now() % 1000000, results = [], errors = [];
 const check = (name, cond, extra = '') => results.push(`${cond ? 'OK  ' : 'FAIL'} ${name}${extra ? ' — ' + extra : ''}`);
 const pause = ms => new Promise(r => setTimeout(r, ms));
-const ALL = [['maroquinerie', 16, 12, 2], ['camp_entrainement', 18, 12, 2], ['puits', 16, 14, 1]];
+const ALL = [['maroquinerie', 16, 12, 2], ['camp_entrainement', 18, 12, 2], ['puits', 16, 14, 1], ['incubateur', 18, 14, 2]];
 
 (async () => {
   const db = new Database(DBF); db.pragma('busy_timeout = 5000');
@@ -67,10 +67,22 @@ const ALL = [['maroquinerie', 16, 12, 2], ['camp_entrainement', 18, 12, 2], ['pu
     if (/\b(sacoche_recolte|graine_|seau_eau|undefined|NaN|BÊTA|TEST)\b/.test(box.innerText)) return `texte brut : ${box.innerText}`;
     return !m || (go && go.getBoundingClientRect().bottom <= innerHeight) || 'action sous l\'écran';
   }, main); check(`${name} : tient à l'écran`, r === true, r === true ? '' : String(r)); };
+  /** Accès (retour du 29/12) : encart d'essai entièrement visible sans défiler, avant le lancement réel, avec le rappel de durée. */
+  const entry = async (s, k, name, launch) => { const r = await s.page.evaluate(([key, sel]) => {
+    const g = [...document.querySelectorAll(`.vil-quick-go[data-trial="${key}"]`)].find(b => b.getClientRects().length), box = g && g.closest('.fyd-try'); if (!box) return 'encart absent';
+    const x = box.getBoundingClientRect(), go = sel && [...document.querySelectorAll(sel)].find(b => b.getClientRects().length);
+    if (box.scrollWidth > box.clientWidth || document.documentElement.scrollWidth > innerWidth) return 'déborde';
+    if (g.offsetHeight < 43) return `petit : ${g.offsetHeight}`;
+    if (!/vraie durée ne change pas|real duration stays|echte duur blijft|duración real no cambia/.test(box.innerText)) return `texte : ${box.innerText}`;
+    if (sel && !go) return `lancement absent : ${sel}`;
+    if (go && go.getBoundingClientRect().top < x.bottom) return 'après le lancement réel';
+    const hit = document.elementFromPoint(x.left + x.width / 2, x.bottom - 4); return (x.top >= 0 && x.bottom <= innerHeight && box.contains(hit)) || `hors écran : ${Math.round(x.top)}–${Math.round(x.bottom)} / ${innerHeight}`;
+  }, [k, launch]); check(`accès ${name}`, r === true, r === true ? '' : String(r)); };
+  const LAUNCH = { satchel: '.vil-mq-act', crops: '.vil-well-act', camp: null };
   const jobs = {
     a: async () => {
       const s = await open(A.a.USER, 390, 844, true); await s.village(); await pause(1200); const before = real(A.a.uid);
-      const go = async (type, k) => { await s.page.evaluate(t => DigVillage.goTo(t), type); await pause(500); await s.shot(`${k}-entree-390`); const t0 = Date.now(); await s.start(k); check(`${k} : phrase d'essai`, /Essai gratuit : aucune ressource réelle/.test(await s.txt())); await fits(s, `${k} départ`); await s.shot(`${k}-depart-390`); return t0; };
+      const go = async (type, k) => { await s.page.evaluate(t => DigVillage.goTo(t), type); await pause(500); await entry(s, k, `${k} 390`, LAUNCH[k]); await s.shot(`${k}-entree-390`); const t0 = Date.now(); await s.start(k); check(`${k} : phrase d'essai`, /Essai gratuit : aucune ressource réelle/.test(await s.txt())); await fits(s, `${k} départ`); await s.shot(`${k}-depart-390`); return t0; };
       const end = async (k, t0) => { await s.page.waitForSelector('.fyd-done'); await pause(500); await fits(s, `${k} fin`); await s.shot(`${k}-fin-390`); check(`${k} : cycle en moins de 60 s`, Date.now() - t0 < 60000, `${Math.round((Date.now() - t0) / 1000)} s`); };
       let t = await go('maroquinerie', 'satchel');
       await s.page.locator('.fyd-box [data-k="main"]').dblclick(); await s.page.waitForSelector('.fyd-busy'); await s.shot('satchel-attente-390'); await s.press('Récupérer la sacoche'); await s.press('Mettre'); await s.page.waitForSelector('.fyd-over'); await s.shot('satchel-portee-390'); await s.press('Partir');
@@ -83,12 +95,12 @@ const ALL = [['maroquinerie', 16, 12, 2], ['camp_entrainement', 18, 12, 2], ['pu
       await s.page.reload(); await s.village(); await s.page.evaluate(() => DigVillage.goTo('puits')); await s.start('crops'); check('rechargement : la pousse continue', /Pousse :|Récolter/.test(await s.txt()));
       await s.press('Récolter'); await end('crops', t); check('cultures : récolte annoncée', /\+[3-5] blé/.test(await s.txt()));
       const x = JSON.parse(before), y = JSON.parse(real(A.a.uid)), diff = x.map((v, i) => (JSON.stringify(v) === JSON.stringify(y[i]) ? '' : `table ${i} : ${JSON.stringify(v).slice(0, 400)} → ${JSON.stringify(y[i]).slice(0, 400)}`)).filter(Boolean).join(' | '); check('stock, bâtiments, travaux et sauvegarde réels identiques', !diff, diff);
-      await s.press('Recommencer'); await pause(500); check('recommencer : retour à l\'étape 1', /1\. La graine/.test(await s.txt())); await s.ctx.close();
+      await s.page.locator('.fyd-box button', { hasText: 'Recommencer l' }).click(); await pause(500); check('recommencer : retour à l\'étape 1', /1\. La graine/.test(await s.txt())); await s.ctx.close();
     },
     b: async () => {
       const s = await open(A.b.USER, 320, 568, true); await s.village();
-      await s.page.click('.vil-crops-open'); await pause(300); await s.page.locator('.vil-quick-go').first().scrollIntoViewIfNeeded(); await s.shot('cultures-320'); await s.start('crops'); await fits(s, '320 cultures'); await s.shot('crops-320'); await s.close();
-      for (const [type, k] of [['maroquinerie', 'satchel'], ['camp_entrainement', 'camp']]) { await s.page.evaluate(t => DigVillage.goTo(t), type); await pause(400); await s.shot(`catalogue-${k}-320`); await s.start(k); await fits(s, `320 ${k} sans bâtiment`); await s.shot(`${k}-320`); await s.close(); }
+      await s.page.click('.vil-crops-open'); await pause(300); await entry(s, 'crops', 'cultures 320', '.vil-sheet .vil-btn-primary'); await s.page.locator('.vil-quick-go').first().scrollIntoViewIfNeeded(); await s.shot('cultures-320'); await s.page.locator('.vil-sheet .vil-btn-primary').first().click(); await pause(400); await entry(s, 'crops', 'choix de la graine 320', '.vil-crop-list'); await s.shot('graine-320'); await s.start('crops'); await fits(s, '320 cultures'); await s.shot('crops-320'); await s.close();
+      for (const [type, k] of [['maroquinerie', 'satchel'], ['camp_entrainement', 'camp']]) { await s.page.evaluate(t => DigVillage.goTo(t), type); await pause(400); await entry(s, k, `catalogue ${k} 320`, '.vil-cat-go'); await s.shot(`catalogue-${k}-320`); await s.start(k); await fits(s, `320 ${k} sans bâtiment`); await s.shot(`${k}-320`); await s.close(); }
       await s.ctx.close();
     },
     c: async () => {
@@ -97,7 +109,8 @@ const ALL = [['maroquinerie', 16, 12, 2], ['camp_entrainement', 18, 12, 2], ['pu
     },
     d: async () => {
       const s = await open(A.d.USER, 320, 640, true);
-      for (const l of ['en', 'nl', 'es']) { await s.page.evaluate(x => localStorage.setItem('dig_lang', x), l); await s.village(); for (const [type, k] of [['maroquinerie', 'satchel'], ['camp_entrainement', 'camp'], ['puits', 'crops']]) { await s.page.evaluate(t => DigVillage.goTo(t), type); await pause(300); await s.start(k); await fits(s, `${l} ${k}`); await s.shot(`${k}-${l}-320`); await s.close(); } }
+      for (const l of ['en', 'nl', 'es']) { await s.page.evaluate(x => localStorage.setItem('dig_lang', x), l); await s.village(); for (const [type, k] of [['maroquinerie', 'satchel'], ['camp_entrainement', 'camp'], ['puits', 'crops']]) { await s.page.evaluate(t => DigVillage.goTo(t), type); await pause(300); await entry(s, k, `${l} ${k} 320`, LAUNCH[k]); await s.shot(`${k}-entree-${l}-320`); await s.start(k); await fits(s, `${l} ${k}`); await s.shot(`${k}-${l}-320`); await s.close(); } }
+      await s.page.evaluate(() => localStorage.setItem('dig_lang', 'fr')); await s.village(); await s.page.evaluate(() => DigVillage.goTo('incubateur')); await pause(500); await entry(s, 'hunt', 'incubateur 320'); await s.shot('incubateur-320');
       await s.ctx.close();
     },
   };

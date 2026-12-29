@@ -74,7 +74,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
       await s.page.waitForFunction(() => /Stock prêt : 2/.test(document.querySelector('.fdt-box').innerText), null, { timeout: 40000 }); await fits(s, '390 prêt'); await s.shot('pret-390'); await s.k('main'); await pause(900); check('2 lingots d\'essai', /Inventaire d'essai : 2/.test(await s.txt())); await s.shot('gain-390');
       await s.page.goBack(); await pause(400); check('Retour du téléphone : ferme l\'essai, catalogue intact', await s.page.locator('#foundry-modal').count() === 0 && await s.page.locator('.vil-cat-detail').count() === 1);
       check('vrai village et inventaire identiques', real(A.a.uid) === before);
-      await s.page.goBack(); await pause(200); await s.page.goBack(); await pause(300); await s.page.evaluate(() => DigVillage.goTo('forge')); await s.page.click('.vil-fg-smelt'); await pause(400); check('entrée depuis la vraie Fonte', await s.page.locator('.vil-scr-foot .vil-foundry-go').count() === 1 && await s.page.locator('.vil-smelt').count() === 1); await s.page.locator('.vil-scr-foot').scrollIntoViewIfNeeded(); await s.shot('vraie-fonte-390');
+      await s.page.goBack(); await pause(200); await s.page.goBack(); await pause(300); await s.page.evaluate(() => DigVillage.goTo('forge')); await s.page.click('.vil-fg-smelt'); await pause(400); check('entrée depuis la vraie Fonte', await s.page.locator('.fyd-try .vil-foundry-go').count() === 1 && await s.page.locator('.vil-smelt').count() === 1); await s.page.locator('.fyd-try').scrollIntoViewIfNeeded(); await s.shot('vraie-fonte-390');
       await s.ctx.close();
     },
     b: async () => {

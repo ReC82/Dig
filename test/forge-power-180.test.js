@@ -126,5 +126,5 @@ test('écran : quatre langues complètes, modules chargés dans l\'ordre, trois 
     for (const l of ['en', 'nl', 'es']) { assert.deepStrictEqual(Object.keys(T[l]).sort(), keys, l); for (const k of keys) assert.deepStrictEqual((T[l][k].match(/\{\w+\}/g) || []).sort(), (T.fr[k].match(/\{\w+\}/g) || []).sort(), `${l}.${k}`); }
   }
   assert.match(fs.readFileSync(path.join(PUB, 'index.html'), 'utf8'), /js\/quickTrial\.js[^]*js\/forgePower\.js/);
-  assert.strictEqual((fs.readFileSync(path.join(PUB, 'js/village.js'), 'utf8').match(/appendChild\(_powerBtn\(/g) || []).length, 3);
+  assert.strictEqual((fs.readFileSync(path.join(PUB, 'js/village.js'), 'utf8').match(/appendChild\((?:DigQuickTrial\.strip\()?_powerBtn\(/g) || []).length, 3);   // #219 : encart sur la fiche
 });
