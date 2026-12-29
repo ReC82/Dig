@@ -137,4 +137,4 @@ function generate(seed, specName, tries = 60) {
   return null;
 }
 
-module.exports = { SPECS, linkOk, linesOf, errors, count, deduce, generate, fits };
+module.exports = { rng, shuffle, SPECS, linkOk, linesOf, errors, count, deduce, generate, fits };

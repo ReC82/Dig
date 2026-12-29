@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-29-galeries-oubliees",
+  "ticket": 251,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🧭",
+  "link": "dig",
+  "audience": "registered",
+  "image": "/assets/challenges/v1/galeries.webp",
+  "titles": {
+    "fr": "🧭 Les Galeries oubliées : trouve le seul bon chemin",
+    "en": "🧭 The Forgotten Galleries: find the only right path",
+    "nl": "🧭 De Vergeten Gangen: vind het enige juiste pad",
+    "es": "🧭 Las Galerías olvidadas: encuentra el único camino correcto"
+  },
+  "summaries": {
+    "fr": "Un nouveau jeu de réflexion t'attend dans « Épreuves » : guide le mineur jusqu'à la sortie, allume les balises dans l'ordre et arrive avec le nombre de pas exact. Six niveaux et une galerie par jour, sans chrono, avec des ressources à gagner.",
+    "en": "A new thinking game awaits in \"Challenges\": guide the miner to the exit, light the beacons in order and arrive in the exact number of steps. Six levels and one gallery a day, no timer, with resources to win.",
+    "nl": "Er wacht een nieuw denkspel in \"Proeven\": leid de mijnwerker naar de uitgang, steek de bakens op volgorde aan en kom aan in precies het juiste aantal stappen. Zes niveaus en elke dag een gang, zonder klok, met grondstoffen te winnen.",
+    "es": "Un nuevo juego de lógica te espera en «Pruebas»: guía al minero hasta la salida, enciende las balizas en orden y llega con el número exacto de pasos. Seis niveles y una galería al día, sin reloj y con recursos que ganar."
+  }
+}

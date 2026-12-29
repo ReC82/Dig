@@ -11,9 +11,9 @@
 const fs = require('fs'), os = require('os'), path = require('path');
 const sharp = require('sharp');
 const oa = require('../icons/openai-images');
-const ROOT = path.resolve(__dirname, '..', '..'), LOTS = { filons: 159, tour: 246, amis: 247, confreries: 248, salles: 249 }, KIND = ART_KIND(process.argv[2]), ART = path.join(ROOT, 'art/challenges', KIND), SRC = path.join(ART, 'source'), OUT = path.join(ROOT, ['amis', 'confreries'].includes(KIND) ? 'public/assets/social/v1' : 'public/assets/challenges/v1');
+const ROOT = path.resolve(__dirname, '..', '..'), LOTS = { filons: 159, tour: 246, amis: 247, confreries: 248, salles: 249, galeries: 251 }, KIND = ART_KIND(process.argv[2]), ART = path.join(ROOT, 'art/challenges', KIND), SRC = path.join(ART, 'source'), OUT = path.join(ROOT, ['amis', 'confreries'].includes(KIND) ? 'public/assets/social/v1' : 'public/assets/challenges/v1');
 /** Lot d'un visuel : la Tour des mineurs (#246) a le sien ; `--export tour` pour ses fichiers. */
-function ART_KIND(id) { const x = id === '--export' ? process.argv[3] || '' : id || ''; return /^tour/.test(x) ? 'tour' : /^amis/.test(x) ? 'amis' : /^(confrerie|chantier)/.test(x) ? 'confreries' : /^(porte|salles)/.test(x) ? 'salles' : 'filons'; }   // #247 : `--export amis`
+function ART_KIND(id) { const x = id === '--export' ? process.argv[3] || '' : id || ''; return /^tour/.test(x) ? 'tour' : /^amis/.test(x) ? 'amis' : /^(confrerie|chantier)/.test(x) ? 'confreries' : /^(porte|salles)/.test(x) ? 'salles' : /^galerie/.test(x) ? 'galeries' : 'filons'; }   // #247 : `--export amis`
 const LOT = process.env.DIG_FILON_LEDGER || path.join(os.homedir(), '.local', 'state', 'dig-icons', `${KIND}-${LOTS[KIND]}.jsonl`), MAX_TRIES = 2;
 
 const STYLE = 'For a cozy mobile mining game, stylized softly faceted low-poly illustration, chunky simple shapes that stay readable at 44 pixels, crisp facets, soft warm light from the upper left, centred. ' +
@@ -45,6 +45,15 @@ Object.assign(ART_LIST, {   // #249 : porte enfouie, trois états ; les deux der
   'porte-1': { size: 420, prompt: DOOR + 'The door is half buried: big chunky fallen boulders and packed earth cover the lower two thirds, only the top of the arch and the dull unlit crystal are visible above the rubble.' },
   'porte-2': { size: 420, from: 'porte-1', prompt: 'Same doorway, same framing, same style and colours, transparent background. Most of the fallen boulders are gone: the two closed bronze door leaves are now visible down to the knee, only a few small rocks and a little earth remain at the very bottom, and the amber crystal in the keystone glows softly. No text, no person.' },
   'porte-3': { size: 420, from: 'porte-1', prompt: 'Same doorway, same framing, same style and colours, transparent background. All the rubble is gone and the two bronze door leaves stand wide open inward, showing a deep passage with a warm golden light coming from inside and a few stone steps; the amber crystal in the keystone shines brightly. No text, no person.' },
+});
+const TILE = 'For a cozy mobile mining game, stylized softly faceted low-poly illustration, chunky simple shapes that stay readable at 44 pixels, crisp facets, soft warm light from the upper left, centred. No text, no letters, no numbers, no symbols, no frame. An original design, not resembling any existing game. True transparent alpha background, no floor, no cast shadow. ';
+Object.assign(ART_LIST, {   // #251 : Les Galeries oubliées. Les balises reprennent les cristaux de Résonance (endormi, éveillé).
+  galeries: { size: 480, wide: true, prompt: STYLE + 'A cutaway view of forgotten mine galleries carved in dark slate rock: a winding glowing golden trail runs through connected square chambers, passing two brilliant amber crystals and a small wooden footbridge, from a dark timbered tunnel mouth on the left to a bright daylight exit on the right. A few big boulders close other passages. Calm and mysterious, full bleed scene.' },
+  'galerie-mineur': { size: 160, prompt: TILE + 'ONE single tiny cheerful cartoon miner seen from the front, full body, big round yellow helmet with a bright lit headlamp, teal overalls, brown boots, a small backpack, very simple friendly face, chunky toy proportions. Filling about 90 percent of the frame.' },
+  'galerie-roche': { size: 160, prompt: TILE + 'ONE single big chunky dark slate boulder made of three fused angular rocks, cold blue-grey, matte, heavy and impassable, no crystal, no plant. Filling about 90 percent of the frame.' },
+  'galerie-entree': { size: 160, prompt: TILE + 'ONE single small mine tunnel mouth seen exactly from the front: thick brown timber frame of two posts and one beam, pitch dark inside, a small unlit lantern hanging from the beam. Filling about 90 percent of the frame.' },
+  'galerie-sortie': { size: 160, prompt: TILE + 'ONE single small mine exit seen exactly from the front: a rounded arch of pale stone blocks, wide open, brilliant warm golden daylight and a bit of blue sky and green grass visible through it. Filling about 90 percent of the frame.' },
+  'galerie-passerelle': { size: 160, prompt: TILE + 'ONE single short straight wooden rope footbridge in three-quarter view from slightly above, crossing a dark chasm between two small rock ledges: six thick light brown planks side by side with clear gaps, two rope handrails held by four chunky wooden posts. Filling about 90 percent of the frame.' },
 });
 const latest = id => fs.readdirSync(SRC).filter(f => f.startsWith(`${id}-2`)).sort().pop();
 

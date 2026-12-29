@@ -1,0 +1,223 @@
+{
+ "ticket": 251,
+ "authorization": "ticket #251 du propriétaire (29/12/2026) + politique #154",
+ "calls": [
+  {
+   "at": "2026-12-29T20:26:37.329Z",
+   "source": "galeries-251",
+   "target": "filon:galeries",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "opaque"
+   },
+   "ok": true,
+   "file": "galeries-20261229T202637.webp",
+   "cost_usd": 0.071,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 48044,
+   "usage": {
+    "input_tokens": 154,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 154
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1910
+   },
+   "prompt": "For a cozy mobile mining game, stylized softly faceted low-poly illustration, chunky simple shapes that stay readable at 44 pixels, crisp facets, soft warm light from the upper left, centred. No creature, no person, no hand, no text, no letters, no numbers, no symbols, no frame. An original design, not resembling any existing game. A cutaway view of forgotten mine galleries carved in dark slate rock: a winding glowing golden trail runs through connected square chambers, passing two brilliant amber crystals and a small wooden footbridge, from a dark timbered tunnel mouth on the left to a bright daylight exit on the right. A few big boulders close other passages. Calm and mysterious, full bleed scene."
+  },
+  {
+   "at": "2026-12-29T20:27:25.484Z",
+   "source": "galeries-251",
+   "target": "filon:galerie-mineur",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "galerie-mineur-20261229T202725.webp",
+   "cost_usd": 0.0709,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 30625,
+   "usage": {
+    "input_tokens": 137,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 137
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1893
+   },
+   "prompt": "For a cozy mobile mining game, stylized softly faceted low-poly illustration, chunky simple shapes that stay readable at 44 pixels, crisp facets, soft warm light from the upper left, centred. No text, no letters, no numbers, no symbols, no frame. An original design, not resembling any existing game. True transparent alpha background, no floor, no cast shadow. ONE single tiny cheerful cartoon miner seen from the front, full body, big round yellow helmet with a bright lit headlamp, teal overalls, brown boots, a small backpack, very simple friendly face, chunky toy proportions. Filling about 90 percent of the frame."
+  },
+  {
+   "at": "2026-12-29T20:27:56.221Z",
+   "source": "galeries-251",
+   "target": "filon:galerie-roche",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "galerie-roche-20261229T202756.webp",
+   "cost_usd": 0.0709,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 32048,
+   "usage": {
+    "input_tokens": 125,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 125
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1881
+   },
+   "prompt": "For a cozy mobile mining game, stylized softly faceted low-poly illustration, chunky simple shapes that stay readable at 44 pixels, crisp facets, soft warm light from the upper left, centred. No text, no letters, no numbers, no symbols, no frame. An original design, not resembling any existing game. True transparent alpha background, no floor, no cast shadow. ONE single big chunky dark slate boulder made of three fused angular rocks, cold blue-grey, matte, heavy and impassable, no crystal, no plant. Filling about 90 percent of the frame."
+  },
+  {
+   "at": "2026-12-29T20:28:28.382Z",
+   "source": "galeries-251",
+   "target": "filon:galerie-entree",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "galerie-entree-20261229T202828.webp",
+   "cost_usd": 0.0709,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 39751,
+   "usage": {
+    "input_tokens": 129,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 129
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1885
+   },
+   "prompt": "For a cozy mobile mining game, stylized softly faceted low-poly illustration, chunky simple shapes that stay readable at 44 pixels, crisp facets, soft warm light from the upper left, centred. No text, no letters, no numbers, no symbols, no frame. An original design, not resembling any existing game. True transparent alpha background, no floor, no cast shadow. ONE single small mine tunnel mouth seen exactly from the front: thick brown timber frame of two posts and one beam, pitch dark inside, a small unlit lantern hanging from the beam. Filling about 90 percent of the frame."
+  },
+  {
+   "at": "2026-12-29T20:29:08.241Z",
+   "source": "galeries-251",
+   "target": "filon:galerie-sortie",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "galerie-sortie-20261229T202908.webp",
+   "cost_usd": 0.0709,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 38341,
+   "usage": {
+    "input_tokens": 131,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 131
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1887
+   },
+   "prompt": "For a cozy mobile mining game, stylized softly faceted low-poly illustration, chunky simple shapes that stay readable at 44 pixels, crisp facets, soft warm light from the upper left, centred. No text, no letters, no numbers, no symbols, no frame. An original design, not resembling any existing game. True transparent alpha background, no floor, no cast shadow. ONE single small mine exit seen exactly from the front: a rounded arch of pale stone blocks, wide open, brilliant warm golden daylight and a bit of blue sky and green grass visible through it. Filling about 90 percent of the frame."
+  },
+  {
+   "at": "2026-12-29T20:29:46.690Z",
+   "source": "galeries-251",
+   "target": "filon:galerie-passerelle",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "galerie-passerelle-20261229T202946.webp",
+   "cost_usd": 0.0709,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 41407,
+   "usage": {
+    "input_tokens": 129,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 129
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1885
+   },
+   "prompt": "For a cozy mobile mining game, stylized softly faceted low-poly illustration, chunky simple shapes that stay readable at 44 pixels, crisp facets, soft warm light from the upper left, centred. No text, no letters, no numbers, no symbols, no frame. An original design, not resembling any existing game. True transparent alpha background, no floor, no cast shadow. ONE single short straight wooden footbridge seen exactly from above, five thick light brown planks tied by two parallel ropes, over a small dark round pit whose edge is visible all around. Filling about 90 percent of the frame."
+  },
+  {
+   "at": "2026-12-29T20:34:14.854Z",
+   "source": "galeries-251",
+   "target": "filon:galerie-passerelle",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "galerie-passerelle-20261229T203414.webp",
+   "cost_usd": 0.071,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 38845,
+   "usage": {
+    "input_tokens": 144,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 144
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1900
+   },
+   "prompt": "For a cozy mobile mining game, stylized softly faceted low-poly illustration, chunky simple shapes that stay readable at 44 pixels, crisp facets, soft warm light from the upper left, centred. No text, no letters, no numbers, no symbols, no frame. An original design, not resembling any existing game. True transparent alpha background, no floor, no cast shadow. ONE single short straight wooden rope footbridge in three-quarter view from slightly above, crossing a dark chasm between two small rock ledges: six thick light brown planks side by side with clear gaps, two rope handrails held by four chunky wooden posts. Filling about 90 percent of the frame."
+  }
+ ]
+}
