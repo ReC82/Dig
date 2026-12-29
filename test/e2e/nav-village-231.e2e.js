@@ -79,6 +79,7 @@ const SIZES = [[320, 640], [390, 844], [1280, 900]];
         if (document.documentElement.scrollWidth > innerWidth) out.push('débordement');
         const seq = ['#btn-help', '#btn-news', '#btn-shop', '#game-logo img', '#btn-season', '#btn-account'].map(s => r(q(s)));
         seq.forEach((x, i) => { if (i && seq[i - 1].right > x.left + 0.5) out.push(`en-tête chevauché ${i}`); if (i !== 3 && (x.width < 40 || x.height < 44)) out.push(`en-tête petit ${i}`); });
+        const ban = q('#beta-banner'); if (ban && r(ban).height && seq.some(x => x.bottom > r(ban).top + 0.5)) out.push('mord sur le bandeau bêta');
         if (seq[5].right > innerWidth) out.push('Profil hors écran');
         const b = r(q('#block')); if (b.bottom > nav.top || !document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)?.closest('#block')) out.push('bloc masqué');
         if (!q('#btn-season').getAttribute('aria-label') || /undefined|nav\./.test(q('#btn-season').getAttribute('aria-label'))) out.push('nom accessible');

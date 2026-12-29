@@ -462,7 +462,7 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 /* Logo image (#41) : A « Lingot » par défaut, ou aperçu ?logo=… ; même encombrement que l'ancien titre. */
 #game-logo.logo-img, #game-logo.logo-preview { line-height: 0; text-shadow: none; letter-spacing: 0; }
 #game-logo.logo-img img, #game-logo.logo-preview img { height: 40px; width: auto; max-width: calc(100vw - 120px); display: block; }
-@media (max-width: 340px) { #game-logo.logo-img img, #game-logo.logo-preview img { height: 36px; } }   /* #231 */
+@media (max-width: 340px) { #game-logo.logo-img img, #game-logo.logo-preview img { height: 36px; margin: 2px 0; } }   /* #231 : la marge garde la hauteur de l'en-tête */
 
 /* ── Vue Paramètres ──────────────────────────── */
 .settings-section {
