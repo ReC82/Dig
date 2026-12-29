@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-29-tour-arret-objectif",
+  "ticket": 246,
+  "kind": "fix",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🗼",
+  "link": "dig",
+  "audience": "registered",
+  "titles": {
+    "fr": "🛠️ Tour des mineurs : la partie s'arrête à l'objectif",
+    "en": "🛠️ Miners' Tower: the game stops at the goal",
+    "nl": "🛠️ Mijnwerkerstoren: het spel stopt bij het doel",
+    "es": "🛠️ Torre de los mineros: la partida se para en el objetivo"
+  },
+  "summaries": {
+    "fr": "Le problème du compteur qui continuait après l'objectif est corrigé. À la dernière frappe demandée, le temps s'arrête et l'étage est gagné. Ton record est maintenant ton meilleur temps.",
+    "en": "The problem of the counter that kept going after the goal is fixed. On the last hit needed, time stops and the floor is won. Your record is now your best time.",
+    "nl": "Het probleem van de teller die na het doel doorliep, is opgelost. Bij de laatste gevraagde slag stopt de tijd en is de etage gehaald. Je record is nu je beste tijd.",
+    "es": "El problema del contador que seguía tras el objetivo está corregido. Con el último golpe pedido, el tiempo se para y el piso está ganado. Tu récord es ahora tu mejor tiempo."
+  }
+}

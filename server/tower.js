@@ -2,7 +2,7 @@
 /**
  * tower.js — « Tour des mineurs » (#246, GO du propriétaire du 29/12/2026) : défis de frappes en solo, mode `tower` des Épreuves (challenges.js).
  *
- *   - SIX ÉTAGES : un nombre de frappes à atteindre dans une durée. Chacun s'ouvre par la réussite du précédent, puis se rejoue librement pour le record.
+ *   - SIX ÉTAGES : un nombre de frappes à atteindre dans une durée. Chacun s'ouvre par la réussite du précédent, puis se rejoue librement pour le record (meilleur temps). La partie s'arrête à l'objectif.
  *   - DÉFI DU JOUR (Europe/Brussels), dès l'étage 2 réussi : la cadence d'un étage déjà réussi, sur 30 à 60 s. Figé au premier départ du joueur.
  *   - ESSAI : l'heure de départ, les règles et la récompense sont figées par le serveur ; le navigateur joue hors ligne et envoie son journal de frappes,
  *     recompté par la règle des duels (towerCore.judge). Un seul essai à la fois par compte ; envoi unique et idempotent, possible pendant 2 h.
@@ -91,6 +91,7 @@ function init() {
       PRIMARY KEY (user_id, day)
     );
   `);
+  if (!conn().prepare('PRAGMA table_info(tower_records)').all().some(x => x.name === 'last_ms')) conn().exec('ALTER TABLE tower_records ADD COLUMN last_ms INTEGER');   // temps du dernier essai réussi
 }
 
 // ── Accès et réglages ────────────────────────────────────────────────────────────
@@ -202,10 +203,10 @@ function submit(userId, body = {}) {
     if (r.early) throw new TowerError(425, 'L\'essai n\'est pas terminé.', 'too_early');
     const out = { id: a.id, slot: a.slot, target: rules.target, seconds: rules.seconds, status: r.status, score: r.score, reachedMs: r.reachedMs, record: null, isRecord: false, first: false, reward: [] };
     if (r.status !== 'invalid') {
-      const key = [userId, a.slot, `${rules.target}/${rules.seconds}`], was = conn().prepare('SELECT best_score score, best_ms ms FROM tower_records WHERE user_id = ? AND slot = ? AND rule = ?').get(...key), mine = { score: r.score, ms: r.reachedMs };
-      out.isRecord = r.score > 0 && Core.better(mine, was); out.record = out.isRecord || !was ? mine : was;
-      conn().prepare(`INSERT INTO tower_records (user_id, slot, rule, best_score, best_ms, last_score) VALUES (?, ?, ?, ?, ?, ?)
-        ON CONFLICT(user_id, slot, rule) DO UPDATE SET best_score = excluded.best_score, best_ms = excluded.best_ms, last_score = excluded.last_score`).run(...key, out.record.score, out.record.ms, r.score);
+      const key = [userId, a.slot, `${rules.target}/${rules.seconds}`], was = conn().prepare('SELECT best_score score, best_ms ms FROM tower_records WHERE user_id = ? AND slot = ? AND rule = ?').get(...key);
+      Object.assign(out, Core.bestOf(was, r));
+      conn().prepare(`INSERT INTO tower_records (user_id, slot, rule, best_score, best_ms, last_score, last_ms) VALUES (?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(user_id, slot, rule) DO UPDATE SET best_score = excluded.best_score, best_ms = excluded.best_ms, last_score = excluded.last_score, last_ms = excluded.last_ms`).run(...key, out.record.score, out.record.ms, r.score, r.reachedMs);
     }
     if (r.status === 'won' && !conn().prepare('SELECT 1 FROM tower_clears WHERE user_id = ? AND slot = ?').get(userId, a.slot)) {
       out.first = true; out.reward = filons.pay(userId, rules.reward, `tower:${userId}:${a.slot}`, KEY);
@@ -231,7 +232,7 @@ function quit(userId, body = {}) {
 function playerView(userId) {
   if (!open(userId)) return null;
   const now = _now(), s = settings(), clears = _clears(userId);
-  const recs = new Map(conn().prepare("SELECT slot || ' ' || rule k, best_score score, best_ms ms, last_score last FROM tower_records WHERE user_id = ?").all(userId).map(({ k, ...r }) => [k, r]));
+  const recs = new Map(conn().prepare("SELECT slot || ' ' || rule k, best_score score, best_ms ms, last_score last, last_ms lastMs FROM tower_records WHERE user_id = ?").all(userId).map(({ k, ...r }) => [k, r]));
   const sheet = (slot, p, extra) => ({ slot, target: p.target, seconds: p.seconds, reward: filons.rewardFor(userId, p.reward), cleared: clears.has(slot), record: recs.get(`${slot} ${p.target}/${p.seconds}`) ?? null, ...extra });
   const stages = s.stages.map((p, i) => sheet(`e${i + 1}`, p, { n: i + 1, unlocked: !i || clears.has(`e${i}`) }));
   let daily = null;
@@ -251,7 +252,7 @@ function adminView() {
   const c = conn(), SLOT = "CASE WHEN slot LIKE 'j-%' THEN 'jour' ELSE slot END";
   const stats = {};
   for (const r of c.prepare(`SELECT ${SLOT} slot, COUNT(*) attempts, COUNT(DISTINCT user_id) players, SUM(status = 'won') won, SUM(status = 'lost') lost, SUM(status = 'invalid') invalid, SUM(status IN ('open', 'left')) dropped,
-      ROUND(AVG(CASE WHEN status IN ('won', 'lost') THEN 1.0 * score / COALESCE(json_extract(rules, '$.seconds'), 1) END), 2) pace FROM tower_attempts GROUP BY 1`).all()) stats[r.slot] = r;
+      ROUND(AVG(CASE status WHEN 'won' THEN 1000.0 * json_extract(rules, '$.target') / NULLIF(reached_ms, 0) WHEN 'lost' THEN 1.0 * score / json_extract(rules, '$.seconds') END), 2) pace FROM tower_attempts GROUP BY 1`).all()) stats[r.slot] = r;
   const inputs = c.prepare(`SELECT COALESCE(input, '?') input, COUNT(*) attempts, SUM(status = 'won') won, SUM(status = 'invalid') invalid FROM tower_attempts WHERE status IN ('won', 'lost', 'invalid') GROUP BY 1 ORDER BY 2 DESC`).all();
   const recent = c.prepare(`SELECT a.started_ms startedAt, u.username, a.slot, a.status, a.score, a.reached_ms reachedMs, a.input, a.flags, a.version, a.rules FROM tower_attempts a LEFT JOIN users u ON u.id = a.user_id ORDER BY a.started_ms DESC LIMIT 30`).all()
     .map(({ rules, flags, ...r }) => ({ ...r, flags: _json(flags, []), target: JSON.parse(rules).target, seconds: JSON.parse(rules).seconds }));

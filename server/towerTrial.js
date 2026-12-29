@@ -31,9 +31,8 @@ const trial = Quick.create({
       if (r.early) throw new VillageError(425, 'L\'essai n\'est pas terminé.', 'too_early');
       const out = { id: a.id, slot: a.slot, target: a.target, seconds: a.seconds, status: r.status, score: r.score, reachedMs: r.reachedMs, record: null, isRecord: false, first: false, reward: [] };
       if (r.status !== 'invalid') {
-        const was = s.records[a.slot], mine = { score: r.score, ms: r.reachedMs };
-        out.isRecord = r.score > 0 && Core.better(mine, was); out.record = out.isRecord || !was ? mine : { score: was.score, ms: was.ms };
-        s.records[a.slot] = { ...out.record, last: r.score };
+        Object.assign(out, Core.bestOf(s.records[a.slot], r));
+        s.records[a.slot] = { ...out.record, last: r.score, lastMs: r.reachedMs };
       }
       if (r.status === 'won' && !s.cleared.includes(a.slot)) { s.cleared.push(a.slot); out.first = true; out.reward = Object.entries(STAGES[a.slot.slice(1) - 1].reward).map(([item, qty]) => ({ item, qty })); }
       s.run = null;

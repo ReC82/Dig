@@ -3,7 +3,8 @@
  * towerCore.js — règles pures de la Tour des mineurs (#246), communes au vrai mode (tower.js) et à l'essai rapide (towerTrial.js).
  *
  * Le recomptage des frappes est celui des duels (#126, pvpDuels.scoreTaps) : mêmes seuils, même rebond, même refus d'une cadence non humaine. Ici, une
- * frappe hors de la fenêtre n'est jamais comptée et une réussite est acquise dès que l'objectif est atteint, même si le joueur s'arrête avant la fin.
+ * frappe hors de la fenêtre n'est jamais comptée et l'essai s'arrête à la frappe valide qui atteint l'objectif : ce qui suit ne compte pas. Le record est
+ * le meilleur temps pour l'atteindre (retour du propriétaire du 29/12/2026).
  */
 const pvp = require('./pvpDuels');
 
@@ -37,13 +38,19 @@ function judge(taps, rules, startedMs, nowMs) {
   const span = rules.seconds * 1000, inside = Array.isArray(taps) ? taps.filter(t => !(t > span)) : null;
   const r = pvp.scoreTaps(inside, rules.seconds, rules);
   if (r.flags.length) return { status: 'invalid', score: 0, raw: Array.isArray(taps) ? taps.length : 0, reachedMs: null, flags: r.flags };
-  const won = r.score >= rules.target, last = inside.length ? inside[inside.length - 1] : 0;
-  if (nowMs < startedMs + COUNTDOWN_MS + (won ? last : span) - TOLERANCE_MS) return { early: true };
-  return { status: won ? 'won' : 'lost', score: r.score, raw: taps.length, reachedMs: won ? reachedAt(inside, rules.target) : null, flags: [] };
+  const won = r.score >= rules.target, reachedMs = won ? reachedAt(inside, rules.target) : null;
+  if (nowMs < startedMs + COUNTDOWN_MS + (won ? reachedMs : span) - TOLERANCE_MS) return { early: true };
+  return { status: won ? 'won' : 'lost', score: Math.min(r.score, rules.target), raw: taps.length, reachedMs, flags: [] };
 }
 
-/** Un record est battu par plus de frappes, ou par autant de frappes avec un objectif atteint plus tôt. */
-const better = (a, b) => !b || a.score > b.score || (a.score === b.score && a.ms != null && (b.ms == null || a.ms < b.ms));
+/**
+ * Record après un essai jugé `r`, l'ancien étant `was` ({ score, ms }) : seul un meilleur temps de réussite le bat. `score` garde le plus grand nombre de
+ * frappes vu (approche d'un étage pas encore réussi, anciens records en frappes d'avant l'arrêt à l'objectif).
+ */
+function bestOf(was, r) {
+  const isRecord = r.reachedMs != null && (was?.ms == null || r.reachedMs < was.ms);
+  return { isRecord, record: { score: Math.max(r.score, was?.score ?? 0), ms: isRecord ? r.reachedMs : was?.ms ?? null } };
+}
 
 const hash = s => { let h = 2166136261; for (const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); return (h ^ (h >>> 13)) >>> 0; };
 /**
@@ -57,4 +64,4 @@ function dailyFor(day, cleared, stages) {
   return { stage, seconds, target: Math.max(LIMITS.target[0], Math.round(s.target / s.seconds * seconds / 5) * 5) };
 }
 
-module.exports = { COUNTDOWN_MS, MIN_INTERVAL_MS, SUBMIT_MS, TOLERANCE_MS, STAGES, LIMITS, DAILY_SECONDS, guard, endOf, reachedAt, judge, better, dailyFor };
+module.exports = { COUNTDOWN_MS, MIN_INTERVAL_MS, SUBMIT_MS, TOLERANCE_MS, STAGES, LIMITS, DAILY_SECONDS, guard, endOf, reachedAt, judge, bestOf, dailyFor };
