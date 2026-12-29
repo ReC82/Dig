@@ -7,7 +7,6 @@
   "icon": "⏱️",
   "link": "village",
   "audience": "registered",
-  "image": "/assets/village/v1/training-1-256.webp",
   "titles": {
     "fr": "Le problème des essais rapides difficiles à trouver est corrigé",
     "en": "Quick trials that were hard to find: fixed",
