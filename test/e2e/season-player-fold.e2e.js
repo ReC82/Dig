@@ -30,7 +30,7 @@ const errors = [];
     await page.goto(BASE);
     const pick = page.locator('.lang-pick-btn[data-lang="fr"]');
     if (await pick.isVisible().catch(() => false)) await pick.click();
-    await page.click('.nav-btn[data-view="season"]');
+    await page.click('#btn-season');
     await page.waitForSelector('#view-season .season-player-card');
     await page.waitForSelector('#season-shop .shop-card', { state: 'attached' });   // rangée dans les points repliés (#84-D)
     await page.waitForSelector('#season-last .last-card');

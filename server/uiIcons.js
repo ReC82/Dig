@@ -43,7 +43,7 @@ const UI_TARGETS = [
     subject: 'A small calendar page with a gift ribbon', details: 'Single calendar sheet with a check mark and a red ribbon bow.', palette: 'Palette: off-white page, red ribbon, gold check.' },
   { id: 'boutique', zone: 'nav', emoji: '🛒', name: 'Boutique', en: 'Shop', where: 'onglet « Boutique » de la barre du bas', context: `"Shop" ${NAV}, opens the in-game shop (chests and items)`,
     subject: 'A small mine cart full of gold coins', details: 'Rail mine cart seen in three-quarter view, heaped with coins.', palette: 'Palette: dark iron cart, shiny gold coins.' },
-  { id: 'saison', zone: 'nav', emoji: '🏆', name: 'Saison / classement', en: 'Season', where: 'onglet « Saison » de la barre du bas', context: `"Season" ${NAV}, opens the seasonal leaderboard`,
+  { id: 'saison', zone: 'nav', emoji: '🏆', name: 'Saison / classement', en: 'Season', where: 'trophée en haut à droite, à côté du Profil (ouvre la Saison, #231)', context: `"Season" trophy button at the top right of the game header, next to the profile, opens the seasonal leaderboard`,
     subject: 'A golden trophy cup', details: 'Two-handled cup on a short base, faceted gold.', palette: 'Palette: rich gold with warm highlights.' },
   // #167 (rattrapage graphique, lot 1) : onglet « Village » (#136), affiché seulement si le serveur ouvre le village
   { id: 'village', zone: 'nav', emoji: '🏡', name: 'Mon village', en: 'My village', where: 'onglet « Village » de la barre du bas (ouvre Mon village, #136)', context: `"My village" ${NAV}, opens the player's personal village plot where buildings are placed`,

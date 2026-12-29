@@ -150,7 +150,7 @@ async function player(browser, db, name, opts) {
   await back(); check('Retour : Parrainage → Compte', await page.locator('[data-prof-sub="referral"]').count() === 1);
   await back(); check('Retour : Compte → Aperçu', await page.getAttribute('#prof-tab-overview', 'aria-selected') === 'true');
   await back(); check('Retour : Profil → Dig', await view() === 'dig');
-  await open('.nav-btn[data-view="season"]'); await pause(800); await open('#season-tab-history');
+  await open('#btn-season'); await pause(800); await open('#season-tab-history');
   await open('.nav-btn[data-view="daily"]');
   check('changement d\'onglet : entrées de la vue quittée retirées', await pos() === 1);
   await back(); check('Retour : Quotidien → Dig', await view() === 'dig');

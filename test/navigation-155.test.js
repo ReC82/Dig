@@ -17,11 +17,27 @@ const html = read('public/index.html'), main = read('public/js/main.js'), i18n =
 const companies = read('public/js/companies.js'), news = read('server/news.js');
 const body = name => main.slice(main.indexOf(`function ${name}(`), main.indexOf('\n}\n', main.indexOf(`function ${name}(`)));
 
-test('six entrées en bas conservées (Dig, Amélios, Collection, Quotidien, Saison, Village)', () => {
+test('cinq entrées en bas, village au centre ; Saison dans l\'en-tête (#231)', () => {
   const nav = html.slice(html.indexOf('<nav id="bottom-nav"'), html.indexOf('</nav>'));
   const views = [...nav.matchAll(/data-view="(\w+)"/g)].map(m => m[1]);
-  assert.deepStrictEqual(views, ['dig', 'upgrades', 'collection', 'daily', 'season', 'village']);
-  assert.match(nav, /id="badge-season"/, 'pastille Saison (invitation de compagnie)');
+  assert.deepStrictEqual(views, ['dig', 'upgrades', 'village', 'collection', 'daily']);
+  assert.doesNotMatch(nav, /badge-season/);
+  assert.match(html, /<button id="btn-season"[\s\S]{0,600}?id="badge-season"[\s\S]{0,60}?<\/button>/, 'pastille Saison (invitation de compagnie) sur le trophée');
+});
+
+test('Saison ouverte par le trophée (#231) : vue de l\'en-tête, retour vers elle depuis Profil et Boutique', () => {
+  assert.match(main, /getElementById\('btn-season'\)\.addEventListener\('click', \(\) => _toggleHeaderView\('season'\)\)/);
+  assert.match(body('_updateSeasonNavDot'), /getElementById\('btn-season'\)/);
+  assert.match(read('public/js/discover.js'), /companies: \{ path: \['hdr:season', 'season:duo'\]/);
+  assert.match(html, /id="btn-season"[^>]*data-disc-node="hdr:season"/);
+  assert.match(read('public/js/tutorial.js'), /id: 'ranking', targets: \['#btn-season'\]/);
+  // Pile de retour réelle, exécutée hors navigateur
+  const run = (tab, over, view) => new Function('HEADER_VIEWS', '_settingsFrom', '_villageBack', '_overSeason', '_navTab',
+    `${body('_viewStack')}\n}\nreturn _viewStack(${JSON.stringify(view)});`)({ profile: 1, settings: 1, shop: 1, season: 1 }, null, 'dig', over, () => tab);
+  assert.deepStrictEqual(run('collection', false, 'season'), ['collection', 'season']);
+  assert.deepStrictEqual(run('dig', true, 'profile'), ['season', 'profile']);
+  assert.deepStrictEqual(run('upgrades', true, 'shop'), ['upgrades', 'season', 'shop']);
+  assert.deepStrictEqual(run('village', false, 'season'), ['village', 'season']);
 });
 
 test('Amélios : uniquement la liste des améliorations', () => {

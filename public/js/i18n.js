@@ -279,7 +279,7 @@ const I18n = (() => {
           },
           season: {
             title: 'Saison',
-            short: 'Le jeu avance par saisons de durée limitée ; l\'onglet {tab_season} affiche le thème et la date de fin. À la fin d\'une saison, pièces, profondeur, améliorations et boosts repartent à zéro. Gemmes, fragments, reliques, bonus permanents et points de récompense sont conservés.',
+            short: 'Le jeu avance par saisons de durée limitée ; la page {tab_season} (trophée en haut de l\'écran) affiche le thème et la date de fin. À la fin d\'une saison, pièces, profondeur, améliorations et boosts repartent à zéro. Gemmes, fragments, reliques, bonus permanents et points de récompense sont conservés.',
           },
           ranking: {
             title: 'Classement',
@@ -289,12 +289,12 @@ const I18n = (() => {
           },
           leagues: {
             title: 'Ligues',
-            short: 'Ta ligue est un palier durable, affiché à côté de ton rang dans l\'onglet {tab_season}. On monte de ligue par promotion, à la fin d\'une saison. Le thème de la saison change sans toucher à ta ligue.',
+            short: 'Ta ligue est un palier durable, affiché à côté de ton rang dans la page {tab_season}. On monte de ligue par promotion, à la fin d\'une saison. Le thème de la saison change sans toucher à ta ligue.',
             more1: 'Pendant la bêta, une ligue unique peut regrouper tout le monde : les promotions sont alors suspendues et tu restes classé avec tous les joueurs.',
           },
           points: {
             title: 'Points de récompense',
-            short: 'À la fin d\'une saison, les joueurs classés reçoivent des points de récompense selon leur place. Ces points sont conservés et s\'échangent dans la boutique de cadeaux de l\'onglet {tab_season}. Ils ne se convertissent ni en pièces, ni en gemmes, ni en argent.',
+            short: 'À la fin d\'une saison, les joueurs classés reçoivent des points de récompense selon leur place. Ces points sont conservés et s\'échangent dans la boutique de cadeaux de la page {tab_season}. Ils ne se convertissent ni en pièces, ni en gemmes, ni en argent.',
           },
           daily: {
             title: 'Récompense quotidienne',
@@ -686,7 +686,7 @@ const I18n = (() => {
         daily: 'Quotidien', shop: 'Boutique',
         dig_aria: 'Creuser', upgrades_aria: 'Améliorations',
         collection_aria: 'Collection', daily_aria: 'Récompense quotidienne',
-        shop_aria: 'Boutique', season_aria: 'Saison',
+        shop_aria: 'Boutique', season_aria: 'Saison et classements',
         main_aria: 'Navigation principale',
       },
       stats: {
@@ -2083,7 +2083,7 @@ const I18n = (() => {
           },
           season: {
             title: 'Season',
-            short: 'The game runs in seasons of limited length; the {tab_season} tab shows the theme and end date. At the end of a season, coins, depth, upgrades and boosts go back to zero. Gems, fragments, relics, permanent bonuses and reward points are kept.',
+            short: 'The game runs in seasons of limited length; the {tab_season} page (trophy at the top of the screen) shows the theme and end date. At the end of a season, coins, depth, upgrades and boosts go back to zero. Gems, fragments, relics, permanent bonuses and reward points are kept.',
           },
           ranking: {
             title: 'Leaderboard',
@@ -2093,12 +2093,12 @@ const I18n = (() => {
           },
           leagues: {
             title: 'Leagues',
-            short: 'Your league is a lasting tier, shown next to your rank in the {tab_season} tab. You move up a league by promotion, at the end of a season. The season theme changes without affecting your league.',
+            short: 'Your league is a lasting tier, shown next to your rank on the {tab_season} page. You move up a league by promotion, at the end of a season. The season theme changes without affecting your league.',
             more1: 'During the beta, a single league can group everyone together: promotions are then paused and you are ranked with all players.',
           },
           points: {
             title: 'Reward points',
-            short: 'At the end of a season, ranked players receive reward points according to their place. These points are kept and can be exchanged in the gift shop of the {tab_season} tab. They cannot be converted into coins, gems or money.',
+            short: 'At the end of a season, ranked players receive reward points according to their place. These points are kept and can be exchanged in the gift shop on the {tab_season} page. They cannot be converted into coins, gems or money.',
           },
           daily: {
             title: 'Daily reward',
@@ -2490,7 +2490,7 @@ const I18n = (() => {
         daily: 'Daily', shop: 'Shop',
         dig_aria: 'Dig', upgrades_aria: 'Upgrades',
         collection_aria: 'Collection', daily_aria: 'Daily reward',
-        shop_aria: 'Shop', season_aria: 'Season',
+        shop_aria: 'Shop', season_aria: 'Season and leaderboards',
         main_aria: 'Main navigation',
       },
       stats: {
@@ -3886,7 +3886,7 @@ const I18n = (() => {
           },
           season: {
             title: 'Seizoen',
-            short: 'Het spel loopt in seizoenen van beperkte duur; het tabblad {tab_season} toont het thema en de einddatum. Aan het einde van een seizoen beginnen munten, diepte, verbeteringen en boosts weer bij nul. Edelstenen, scherven, relikwieën, blijvende bonussen en beloningspunten blijven behouden.',
+            short: 'Het spel loopt in seizoenen van beperkte duur; de pagina {tab_season} (trofee bovenaan het scherm) toont het thema en de einddatum. Aan het einde van een seizoen beginnen munten, diepte, verbeteringen en boosts weer bij nul. Edelstenen, scherven, relikwieën, blijvende bonussen en beloningspunten blijven behouden.',
           },
           ranking: {
             title: 'Klassement',
@@ -3896,12 +3896,12 @@ const I18n = (() => {
           },
           leagues: {
             title: 'Divisies',
-            short: 'Je divisie is een blijvend niveau, naast je plaats in het tabblad {tab_season}. Je stijgt een divisie door promotie, aan het einde van een seizoen. Het seizoensthema verandert zonder je divisie te raken.',
+            short: 'Je divisie is een blijvend niveau, naast je plaats op de pagina {tab_season}. Je stijgt een divisie door promotie, aan het einde van een seizoen. Het seizoensthema verandert zonder je divisie te raken.',
             more1: 'Tijdens de bèta kan één divisie iedereen samenbrengen: promoties zijn dan gepauzeerd en je staat in het klassement met alle spelers.',
           },
           points: {
             title: 'Beloningspunten',
-            short: 'Aan het einde van een seizoen krijgen geklasseerde spelers beloningspunten volgens hun plaats. Die punten blijven behouden en wissel je in de cadeauwinkel van het tabblad {tab_season}. Ze zijn niet om te zetten in munten, edelstenen of geld.',
+            short: 'Aan het einde van een seizoen krijgen geklasseerde spelers beloningspunten volgens hun plaats. Die punten blijven behouden en wissel je in de cadeauwinkel van de pagina {tab_season}. Ze zijn niet om te zetten in munten, edelstenen of geld.',
           },
           daily: {
             title: 'Dagelijkse beloning',
@@ -4293,7 +4293,7 @@ const I18n = (() => {
         daily: 'Dagelijks', shop: 'Winkel',
         dig_aria: 'Graven', upgrades_aria: 'Verbeteringen',
         collection_aria: 'Collectie', daily_aria: 'Dagelijkse beloning',
-        shop_aria: 'Winkel', season_aria: 'Seizoen',
+        shop_aria: 'Winkel', season_aria: 'Seizoen en klassementen',
         main_aria: 'Hoofdnavigatie',
       },
       stats: {
@@ -5689,7 +5689,7 @@ const I18n = (() => {
           },
           season: {
             title: 'Temporada',
-            short: 'El juego avanza por temporadas de duración limitada; la pestaña {tab_season} muestra el tema y la fecha de fin. Al final de una temporada, las monedas, la profundidad, las mejoras y los boosts vuelven a cero. Las gemas, los fragmentos, las reliquias, los bonus permanentes y los puntos de recompensa se conservan.',
+            short: 'El juego avanza por temporadas de duración limitada; la página {tab_season} (trofeo en la parte superior) muestra el tema y la fecha de fin. Al final de una temporada, las monedas, la profundidad, las mejoras y los boosts vuelven a cero. Las gemas, los fragmentos, las reliquias, los bonus permanentes y los puntos de recompensa se conservan.',
           },
           ranking: {
             title: 'Clasificación',
@@ -5699,12 +5699,12 @@ const I18n = (() => {
           },
           leagues: {
             title: 'Ligas',
-            short: 'Tu liga es un nivel duradero, que aparece junto a tu puesto en la pestaña {tab_season}. Se sube de liga por ascenso, al final de una temporada. El tema de la temporada cambia sin afectar a tu liga.',
+            short: 'Tu liga es un nivel duradero, que aparece junto a tu puesto en la página {tab_season}. Se sube de liga por ascenso, al final de una temporada. El tema de la temporada cambia sin afectar a tu liga.',
             more1: 'Durante la beta, una liga única puede reunir a todos: los ascensos quedan en pausa y te clasificas con todos los jugadores.',
           },
           points: {
             title: 'Puntos de recompensa',
-            short: 'Al final de una temporada, los jugadores clasificados reciben puntos de recompensa según su puesto. Estos puntos se conservan y se canjean en la tienda de regalos de la pestaña {tab_season}. No se pueden convertir en monedas, gemas ni dinero.',
+            short: 'Al final de una temporada, los jugadores clasificados reciben puntos de recompensa según su puesto. Estos puntos se conservan y se canjean en la tienda de regalos de la página {tab_season}. No se pueden convertir en monedas, gemas ni dinero.',
           },
           daily: {
             title: 'Recompensa diaria',
@@ -6096,7 +6096,7 @@ const I18n = (() => {
         daily: 'Diario', shop: 'Tienda',
         dig_aria: 'Cavar', upgrades_aria: 'Mejoras',
         collection_aria: 'Colección', daily_aria: 'Recompensa diaria',
-        shop_aria: 'Tienda', season_aria: 'Temporada',
+        shop_aria: 'Tienda', season_aria: 'Temporada y clasificaciones',
         main_aria: 'Navegación principal',
       },
       stats: {

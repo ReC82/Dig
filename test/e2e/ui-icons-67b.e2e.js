@@ -160,7 +160,7 @@ function inventory(view) {
     check(tag, 'A Boutique : Pioche et entretien (titre, réserve, vitesse, recharges)', shop.pick && shop.pickCards === shop.pickCardsAll && shop.pickCardsAll >= 3, JSON.stringify(shop));
 
     // Saison
-    await page.click('.nav-btn[data-view="season"]');
+    await page.click('#btn-season');
     await page.waitForSelector('#view-season .season-info-card');
     const season = await page.evaluate(() => ({
       theme: !!document.querySelector('.season-theme-icon img.ui-ico'),
