@@ -363,7 +363,10 @@ function getHistory(userId, limit = HISTORY_LIMIT) {
     }));
 }
 
-/** Contrôle : solde de chaque portefeuille = somme de son registre, jamais négatif. */
+/**
+ * Contrôle : solde de chaque portefeuille = somme de son registre, jamais négatif. Un compte supprimé (#257) n'a plus de
+ * portefeuille ; ses attributions figées restent au registre (contrôle des saisons) et ne sont pas un écart.
+ */
 function verifyLedger() {
   const bad = conn().prepare(`
     SELECT w.user_id, w.balance, COALESCE(SUM(l.delta), 0) AS ledger
@@ -371,6 +374,7 @@ function verifyLedger() {
     GROUP BY w.user_id HAVING w.balance <> ledger OR w.balance < 0`).all();
   const orphan = conn().prepare(`
     SELECT COUNT(DISTINCT l.user_id) AS n FROM reward_point_ledger l
+    JOIN users u ON u.id = l.user_id
     LEFT JOIN reward_point_wallets w ON w.user_id = l.user_id WHERE w.user_id IS NULL`).get().n;
   return { ok: bad.length === 0 && orphan === 0, mismatches: bad, orphanUsers: orphan };
 }
