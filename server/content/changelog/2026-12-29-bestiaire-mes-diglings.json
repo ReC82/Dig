@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-29-bestiaire-mes-diglings",
+  "ticket": 220,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "📖",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "Le bestiaire s'ouvre depuis ton village",
+    "en": "Open the bestiary from your village",
+    "nl": "Open het bestiarium vanuit je dorp",
+    "es": "Abre el bestiario desde tu aldea"
+  },
+  "summaries": {
+    "fr": "Un bouton Bestiaire se trouve maintenant en haut de Mes Diglings et dans ta maison. Consulte une espèce, puis reviens à ta liste, là où tu l'avais laissée.",
+    "en": "A Bestiary button now sits at the top of My Diglings and inside your house. Look up a species, then go back to your list, right where you left it.",
+    "nl": "Bovenaan Mijn Diglings en in je huis staat nu een knop Bestiarium. Bekijk een soort en keer terug naar je lijst, precies waar je was.",
+    "es": "Ahora hay un botón Bestiario en la parte superior de Mis Diglings y en tu casa. Consulta una especie y vuelve a tu lista, justo donde la dejaste."
+  }
+}

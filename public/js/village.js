@@ -413,7 +413,7 @@ const DigVillage = (() => {
   let _msgAt = null;                   // 'up' : message affiché dans la section Amélioration, là où le joueur a agi (#180)
   let _screen = null;                  // id du bâtiment dont l'écran dédié est ouvert (la carte reste en mémoire, cachée)
   let _scrRet = null;                  // #212 : page « Améliorer » d'où vient cet écran (son Retour y ramène) ; null = la carte
-  let _crSub = null;                   // #136 (25/12) : sous-vue « Mes Diglings » de la maison — null | 'list' | uuid d'un Digling
+  let _crSub = null;                   // #136 (25/12) : sous-vue « Mes Diglings » de la maison — null | 'list' | 'best' (bestiaire, #220) | uuid d'un Digling
   let _crBox = null, _crLoaded = false;
   let _tick = 0;                       // minuterie du compte à rebours des travaux (écran dédié seulement)
   const _screens = {};                 // écrans métier par type de bâtiment (kind → fonction(box, b, c)) : maison ici
@@ -494,7 +494,7 @@ const DigVillage = (() => {
     const { kind, uuid } = _sel, host = el('div', `vil-mon-page vil-pg-${kind}`);
     _pg = { key: _pgKey(), kind, host };
     if (kind === 'stock') DigMonuments.render(host, hooks.api, { tab: 'inv' });
-    else DigCreatures.mountMine(host, { uuid: uuid || null, reload: !uuid, onPick: id => { _sel = { kind, uuid: id }; render(); _pgFocus(); } })
+    else DigCreatures.mountMine(host, { uuid: uuid || null, reload: !uuid, onNav: () => { render(); _pgFocus(); }, onPick: id => { _sel = { kind, uuid: id }; render(); _pgFocus(); } })
       .then(() => { if (_pg && _pg.host === host && typeof DigDiscover !== 'undefined') DigDiscover.visit('coll:creatures'); }).catch(() => {});
     return host;
   }
@@ -666,9 +666,9 @@ const DigVillage = (() => {
       const c = _cat(sb.type);
       const C = _crSub && _C();
       if (C) {
-        const bl = _crSub === 'list' ? tr('scr_back_house') : C.tr('vm_back_list');
+        const bh = C.mineHead(), bl = (bh && bh.back) || (['list', 'best'].includes(_crSub) ? tr('scr_back_house') : C.tr('vm_back_list'));   // #220 : bestiaire
         bar.appendChild(btn(bl, 'vil-btn vil-scr-back', () => _crBack(), bl));
-        bar.appendChild(el('h2', 'vil-title vil-title-scr', (_crSub !== 'list' && C.creatureName(_crSub)) || C.tr('vm_title')));
+        bar.appendChild(el('h2', 'vil-title vil-title-scr', (bh && bh.title) || (_crSub !== 'list' && C.creatureName(_crSub)) || C.tr('vm_title')));
       } else if (_inSmelt()) {   // #202 : la Fonte est un écran à part, son retour mène à la Forge
         bar.appendChild(btn(tr('fg_back'), 'vil-btn vil-scr-back', goUp, tr('fg_back')));
         bar.appendChild(el('h2', 'vil-title vil-title-scr', tr('fg_smelt')));
@@ -684,10 +684,11 @@ const DigVillage = (() => {
       bar.appendChild(btn('←', 'vil-back vil-scr-back', goUp, c ? `← ${tr('bp_title')}` : tr('scr_back')));
       bar.appendChild(el('h2', 'vil-title vil-title-scr', c ? loc(c.names) : tr('bp_title')));
     } else if (_pgOpen()) {   // #193
-      const bl = _sel.uuid ? DigCreatures.tr('vm_back_list') : tr('scr_back');
+      const bh = _sel.kind === 'diglings' ? DigCreatures.mineHead() : null;   // #220
+      const bl = (bh && bh.back) || (_sel.uuid ? DigCreatures.tr('vm_back_list') : tr('scr_back'));
       bar.classList.add('is-build');
       bar.appendChild(btn('←', 'vil-back vil-scr-back', goUp, bl));
-      bar.appendChild(el('h2', 'vil-title vil-title-scr', (_sel.uuid && DigCreatures.creatureName(_sel.uuid)) || _pgTitle(_sel.kind)));
+      bar.appendChild(el('h2', 'vil-title vil-title-scr', (bh && bh.title) || (_sel.uuid && DigCreatures.creatureName(_sel.uuid)) || _pgTitle(_sel.kind)));
     } else if (_monOpen()) {   // #210
       bar.classList.add('is-build');
       bar.appendChild(btn('←', 'vil-back vil-scr-back', goUp, tr('scr_back')));
@@ -709,12 +710,13 @@ const DigVillage = (() => {
   }
 
   // ── Bouton Retour du téléphone (#196) : niveaux ouverts au-dessus de la carte, un de moins à chaque retour ──
+  const _bestDepth = () => (_C() ? DigCreatures.mineDepth() : 0);   // #220 : bestiaire ouvert dans « Mes Diglings »
   function backDepth() {
     if (!_opened || !_data) return 0;
     const top = (_confirm && !_confirm.modal) || _mode !== 'view' ? 1 : 0;   // fenêtre modale : comptée d'office par main.js (role="dialog")
-    if (_screen != null) return top + 1 + (_scrRet ? 1 : 0) + (_crSub ? (_crSub === 'list' ? 1 : 2) : _inSmelt() ? 1 : 0);
+    if (_screen != null) return top + 1 + (_scrRet ? 1 : 0) + (_crSub ? (['list', 'best'].includes(_crSub) ? 1 : 2) + _bestDepth() : _inSmelt() ? 1 : 0);
     if (top) return top + (_mode === 'place' && _ghost && _ghost.ret ? 2 : 0);   // #212 : le placement s'annule vers le détail (page + détail dessous)
-    return _sel ? 1 + (_monOpen() ? DigMonuments.depth() : (_sel.kind === 'catalog' && _sel.item) || (_sel.kind === 'diglings' && _sel.uuid) ? 1 : 0) : 0;
+    return _sel ? 1 + (_monOpen() ? DigMonuments.depth() : (_sel.kind === 'catalog' && _sel.item) || (_sel.kind === 'diglings' && _sel.uuid) ? 1 : _sel.kind === 'diglings' ? _bestDepth() : 0) : 0;
   }
   /** Annule la confirmation ou le placement, sinon remonte d'un écran. Envoi en cours : on attend la réponse. */
   function goUp() {
@@ -723,6 +725,7 @@ const DigVillage = (() => {
     else if (_mode !== 'view') _cancelPlace();
     else if (_screen != null) { if (_crSub) _crBack(); else if (_inSmelt()) _forgeGo('pick'); else _closeScreen(); }
     else if (_sel && _sel.kind === 'catalog' && _sel.item) { const id = _sel.item; _sel.item = null; _msg = null; render(); _catFocus(id); }
+    else if (_pgOpen() && _sel.kind === 'diglings' && DigCreatures.mineUp()) return;   // #220 : espèce → bestiaire → liste
     else if (_sel && _sel.kind === 'diglings' && _sel.uuid) { _sel = { kind: 'diglings' }; render(); _pgFocus(); }
     else if (_pgOpen()) { const k = _sel.kind; _sel = null; _msg = null; render(); try { const b = _root.querySelector(`.vil-bub-${k}`); if (b) b.focus({ preventScroll: true }); } catch (_) {} }
     else if (_sel) { if (_monOpen() && DigMonuments.up()) return; _sel = null; _msg = null; render(); }
@@ -1829,7 +1832,8 @@ const DigVillage = (() => {
       sec.querySelectorAll('.vil-dig').forEach(n => n.remove());
       const s = C.mineSummary();
       if (!s) { sec.appendChild(el('p', 'vil-muted vil-dig', C.tr('loading'))); return; }
-      if (!s.count) { sec.appendChild(el('p', 'vil-muted vil-dig vil-dig-empty', s.empty)); return; }
+      const best = C.bestiaryButton(() => _crOpen('best')); if (best) best.classList.add('vil-dig');   // #220 : utile aussi sans aucun Digling
+      if (!s.count) { sec.appendChild(el('p', 'vil-muted vil-dig vil-dig-empty', s.empty)); if (best) sec.appendChild(best); return; }
       const b = btn('', `vil-dig vil-dig-tile${s.back ? ' has-loot' : ''}`, () => _crOpen('list'), `${C.tr('vm_open')} — ${s.label}${s.states.length ? ` · ${s.states.join(' · ')}` : ''}`);
       const pics = el('span', 'vil-dig-pics');
       for (const p of s.portraits) {
@@ -1844,7 +1848,7 @@ const DigVillage = (() => {
       if (s.states.length) t.appendChild(el('span', 'vil-dig-states', s.states.join(' · ')));
       b.appendChild(t);
       b.appendChild(el('span', 'vil-dig-chev', '›'));
-      sec.appendChild(b);
+      sec.appendChild(b); if (best) sec.appendChild(best);
     };
     fill();
     // Relecture serveur à chaque ouverture de la maison (états, stamina, butin) ; l'entrée se remplit ensuite
@@ -1867,10 +1871,12 @@ const DigVillage = (() => {
   }
   /** Retour : fiche → liste → maison (jamais vers la Collection ni l'Inventaire). */
   function _crBack() {
-    if (_crSub && _crSub !== 'list') { _crOpen('list'); return; }
+    if (_C() && _C().mineUp()) return;   // #220 : espèce → bestiaire → liste
+    const best = _crSub === 'best';
+    if (_crSub && _crSub !== 'list' && !best) { _crOpen('list'); return; }
     _crReset(); _crLoaded = true;
     render();
-    try { const s = _root && _root.querySelector('.vil-bscreen'); if (s) { const b = s.querySelector('.vil-sec-dig .vil-dig-tile') || s.querySelector('.vil-scr-back'); if (b) b.focus(); } } catch (_) {}
+    try { const s = _root && _root.querySelector('.vil-bscreen'); if (s) { const b = s.querySelector(best ? '.vil-sec-dig .cr-bopen' : '.vil-sec-dig .vil-dig-tile') || s.querySelector('.vil-scr-back'); if (b) b.focus(); } } catch (_) {}
   }
   function _renderDiglings(scr) {
     const C = _C();
@@ -1878,7 +1884,7 @@ const DigVillage = (() => {
     if (!_crBox || _crBox.dataset.sub !== String(_crSub)) {
       _crBox = el('div', 'vil-diglings'); _crBox.dataset.sub = String(_crSub);
       scr.appendChild(_crBox);
-      C.mountMine(_crBox, { uuid: _crSub === 'list' ? null : _crSub, onPick: uuid => _crOpen(uuid), reload: _crSub === 'list' });
+      C.mountMine(_crBox, { uuid: ['list', 'best'].includes(_crSub) ? null : _crSub, bestiary: _crSub === 'best', onPick: uuid => _crOpen(uuid), onNav: () => { render(); _pgFocus(); }, reload: _crSub === 'list' });
     } else scr.appendChild(_crBox);
     return true;
   }
