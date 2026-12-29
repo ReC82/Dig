@@ -767,7 +767,8 @@ retour arrière du code, mettre le drapeau `adventures` sur OFF ; une aventure r
 2. `Quick.create({ key, fresh, settle, actions })` : tout l'état tient dans `preview_sandbox_state`. Gestes communs : `kit`, `pay`, `begin`,
    `finish`, `add`, `stepView`. Exemples : `server/activityTrials.js`, `server/forgePower.js`.
 3. Drapeau dans `server/previews.js` : `ownEntry`, `publicLocked` (un essai ne devient jamais réel), `testReady` = le test d'isolation.
-4. Fenêtre `DigQuickTrial.create({ id, api, title, draw })`, une action à la fois, un bouton secondaire dans l'écran concerné.
+4. Fenêtre `DigQuickTrial.create({ id, api, title, draw })`, une action à la fois. Accès :
+   `DigQuickTrial.strip(bouton)` dans l'écran concerné, **avant** le bouton de lancement réel (village : `_quickTop(box, clé)`).
 5. Tests : empreinte de **toute** la base avant / après pour un compte standard, `lody` et un joueur sans prérequis ; vrai travail en cours
    intact ; e2e chronométré. Modèle : `test/activity-trials-219.test.js`.
 

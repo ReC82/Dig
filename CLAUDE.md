@@ -210,6 +210,8 @@ séparation dev/test/production, #140), l'objectif est de tester les **mécaniqu
 - **Même logique serveur, état isolé** : `server/quickTrial.js` + `public/js/quickTrial.js` (durées ÷ 720, 3 à 30 s), règles et barèmes lus dans
   le vrai moteur, jamais recopiés ; état de départ préparé, sans prérequis réel. Une maquette ne valide rien. Essai public (mode `test` #139),
   jamais réservé à un compte ni outil de triche ; aucun débit, gain, XP, classement, mission ni notification réels.
+- **Accès évident** (retour du 29/12/2026) : l'encart `DigQuickTrial.strip(bouton)` se place **avant** le bouton qui lance la vraie activité, visible sans
+  défiler, et dit que la vraie durée ne change pas. Jamais en bas d'écran, sous l'aide ou les actions secondaires.
 - **Le vrai jeu ne change pas** : ni durée, ni équilibre, ni travail en cours raccourcis. Bêta réelle déjà ouverte → l'essai s'ajoute à côté.
 - **Échéances réelles prouvées par tests automatiques** (refus 1 ms avant, acceptation à l'heure, hors ligne, une seule récupération).
 - **Seulement quand c'est utile** : pas d'essai pour une fonction simple, un cycle court ou déjà validé ; ne pas redemander une étape validée.

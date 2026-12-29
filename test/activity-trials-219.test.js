@@ -207,7 +207,11 @@ test('écran : quatre langues complètes, images présentes, module chargé, ent
   for (const l of ['en', 'nl', 'es']) { assert.deepStrictEqual(Object.keys(X[l]).sort(), keys, l); for (const k of keys) assert.deepStrictEqual(marks(X[l][k]), marks(X.fr[k]), `${l}.${k}`); }
   for (const k of KINDS) for (const [id, it] of Object.entries(view(k, other).items)) { assert.ok(fs.existsSync(path.join(PUB, it.image)), `${id} : ${it.image}`); for (const l of ['fr', 'en', 'nl', 'es']) assert.ok(it.names[l], `${id}.${l}`); }
   assert.match(fs.readFileSync(path.join(PUB, 'index.html'), 'utf8'), /js\/quickTrial\.js[^]*js\/activityTrials\.js/);
-  assert.strictEqual((fs.readFileSync(path.join(PUB, 'js/village.js'), 'utf8').match(/_quickBtn\(|_quickAll\(\)/g) || []).length, 9);
+  // Accès (retour du 29/12) : partout le même encart, jamais dans les actions secondaires du bas ; « la vraie durée ne change pas » en quatre langues
+  const src = f => fs.readFileSync(path.join(PUB, 'js', f), 'utf8'), V = src('village.js'), Q = require('../public/js/quickTrial')._test.TXT;
+  assert.doesNotMatch(V, /foot\.appendChild\(_(quick|foundry|power)Btn/); assert.doesNotMatch(V, /(_sheet|box|card)\.appendChild\(_(quick|power)Btn\((?!\))/);
+  for (const [f, cls] of [['adventures.js', 'adv-short'], ['creatures.js', 'crx-trial']]) assert.match(src(f).split('\n').find(l => l.includes(cls)), /DigQuickTrial\.strip\(b\)/, f);
+  for (const [l, re] of Object.entries({ fr: /vraie durée ne change pas/, en: /real duration stays the same/, nl: /echte duur blijft gelijk/, es: /duración real no cambia/ })) assert.match(Q[l].apart, re);
 });
 
 test('règle permanente inscrite : CLAUDE.md, critère U17, mode d\'emploi avec chaque essai', () => {
