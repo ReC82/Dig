@@ -2,9 +2,71 @@
 
 Ticket : [#246, [P1][Épreuves] Tour des mineurs — défis solo chronométrés et paliers personnels](https://github.com/ReC82/Dig/issues/246)
 
-**EN LIGNE — BÊTA RÉELLE (tous)** pour la Tour, **EN LIGNE — TEST GRATUIT (tous)** pour l'essai. SHA servi : `84f10f7`.
+**EN LIGNE — BÊTA RÉELLE (tous)** pour la Tour, **EN LIGNE — TEST GRATUIT (tous)** pour l'essai. SHA servi : `84fa5dd`. En attente de recette du correctif.
 
-Déjà livré : la page Épreuves (#159), le comptage des frappes du Duel (#126) → Cette session : six défis de frappes en solo, un défi du jour, les records personnels et un essai rapide.
+Déjà livré : la Tour, six étages, le défi du jour et les récompenses → Cette session : la partie s'arrête net à l'objectif et le record devient le meilleur temps.
+
+## Correctif du 29/12/2026 : arrêt à l'objectif
+
+Demande du propriétaire ([commentaire](https://github.com/ReC82/Dig/issues/246#issuecomment-8191767903)) : à l'étage 4, le compteur montait à 173 / 160. Le jeu général est accepté.
+
+### Ce qui change
+
+- **Arrêt immédiat** : la 160e frappe valide ferme la partie. Le compteur reste à 160 / 160, le temps se fige, la cible s'éteint et le bouton « Abandonner » disparaît. Les appuis suivants n'ont ni effet ni animation.
+- **Résultat** : il part seul au serveur, sans bouton « Valider ». L'écran affiche « Étage 4 réussi ! », 160 / 160, le temps utilisé, puis « Étage suivant » et « Rejouer ».
+- **Serveur** : il recompte les frappes et s'arrête lui aussi à la première qui atteint l'objectif. Un surplus envoyé par une ancienne page est ignoré. Si des frappes ne sont pas valides, le score corrigé s'affiche et l'étage n'est pas gagné.
+- **Record** : c'est le meilleur temps pour atteindre l'objectif. Un étage jamais réussi montre la meilleure tentative, par exemple 120 / 160.
+- **Défi du jour et essai gratuit** : même règle.
+- **Panel** : la cadence moyenne d'une réussite se calcule sur le temps joué.
+
+### Anciens records
+
+Le temps pour atteindre l'objectif était déjà mesuré par le serveur : il devient le record, rien n'est inventé. Exemple : 173 frappes à l'étage 4 devient « 30,3 s ». Les anciens nombres de frappes restent en base mais ne s'affichent plus. Étages réussis et récompenses inchangés.
+
+### Vérifié automatiquement
+
+- **Tests locaux** : profil STANDARD, 189 fichiers sur 347, 1580 tests sur 1580 verts en 13 min 08 s (arbre `42a801880094`). Preuve réutilisée pour `develop` et la release, au contenu identique.
+- **GitHub Actions** : succès avec la suite complète sur [la branche `e8dc954`](https://github.com/ReC82/Dig/actions/runs/52567724327) ; succès sur [develop `84fa5dd`](https://github.com/ReC82/Dig/actions/runs/52570177997) et [main `84fa5dd`](https://github.com/ReC82/Dig/actions/runs/52570596702).
+- **Version servie** : `1.0.0+84fa5dd` sur les deux domaines (réponse 200).
+- **Tests ajoutés (2) et adaptés** : 160 exactement avec 0, 13 ou 40 frappes de plus, 160 envoyées dont une non valide, fin du temps sans l'objectif, envoi trop tôt, anciens records.
+- **Navigateur** (serveur de test, 320 FR, 390 NL, PC EN) : une rafale de 7 appuis à une frappe de l'objectif s'arrête à 15 / 15 (essai) et à 30 / 30 (vraie partie), avec un seul envoi. Rechargement, second appareil, coupure du réseau et récompense unique contrôlés aussi.
+- **Un échec au premier passage** : 79 contrôles sur 80. Le parcours réel à 320 px a été interrompu par le script de test, qui changeait de page pendant un retour d'historique. Script corrigé, parcours rejoué : 21 sur 21. Le jeu n'était pas en cause.
+
+### Recette accélérée (#219)
+
+- **Chemin** : recharger → Dig → Épreuves → Tour des mineurs → « Essayer gratuitement (1 min) » → continuer à frapper après l'objectif.
+- **Durée** : 34 à 35 s, jouée par la session.
+- **Attendu** : arrêt net à 15 / 15, temps figé, « Étage 1 réussi ! », temps utilisé, « Étage suivant ».
+- **Isolé** : aucune ressource ni record réels. **Limite** : objectifs plus courts que dans la vraie Tour.
+- **À observer à l'usage, sans bloquer** : confort sur un vrai téléphone, non testé.
+
+### Recette UX
+
+Tenus sur captures 320, 390 et PC : aucun débordement, cible et résultat visibles sans défiler, aucun mot de bêta, mouvements réduits respectés. Boutons du résultat inactifs 0,8 s, pour qu'un doigt encore en train de frapper ne lance rien.
+
+### Livraison
+
+- **Mise en ligne** : 29/12/2026 à 18:04 (Bruxelles), `e83512c` → `84fa5dd`. Sauvegarde vérifiée : `~/backups/dig/dig-20261229-180437-pre-deploy-84fa5dd.sqlite`.
+- **Base** : une colonne ajoutée (`tower_records.last_ms`, temps du dernier essai). Sur une copie de la production, onze tables identiques avant et après démarrage. En production : mêmes nombres de lignes, `quick_check` = ok, aucune erreur au journal.
+- **Retour arrière** : revenir à `e83512c`. L'ancien code ignore la colonne ajoutée.
+- **Changelog joueur** : `2026-12-29-tour-arret-objectif` (correction). **Bientôt** : aucune annonce, la Tour est déjà ouverte. **Drapeaux** : inchangés. **API IA** : aucun appel.
+
+### Décisions prises seul
+
+- Envoi automatique au lieu d'un bouton « Valider » : la partie étant finie, il n'y a rien à confirmer.
+- Un échec n'affiche plus jamais « Nouveau record ».
+
+**Suite** : la partie gratuite quotidienne puis les parties en gemmes relèvent de #260, non commencé ici. **Questions au propriétaire** : aucune. **Classement** : Après lancement.
+
+### Nettoyage
+
+Bilan ajouté après suppression des fichiers de travail.
+
+---
+
+# Première livraison (29/12/2026, `84f10f7`)
+
+La règle « continuer pour son record » décrite ci-dessous est remplacée par le correctif.
 
 ## Ce que le joueur peut faire
 
