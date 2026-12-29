@@ -47,11 +47,11 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']], MIN = 6
   const diglings = async () => { await pause(300);   // fin d'un éventuel retour d'historique
     await page.goto(BASE + '/'); await page.waitForSelector('#block-name:not(:empty)'); await pause(700);
     for (let i = 0; i < 3; i++) {
-      await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); _invTabNext = 'cre'; switchView('collection'); _setCollectionTab('inventory', { focus: true }); });
-      if (await page.waitForSelector('.cr-pane .adv-tile', { timeout: 5000 }).catch(() => null)) break;
+      await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); switchView("collection"); _setCollectionTab("creatures", { focus: true }); });
+      if (await page.waitForSelector('.cr-pane [data-disc-node="cre:adventures"]', { timeout: 5000 }).catch(() => null)) break;
     }
   };
-  const open = async () => { await page.locator('.adv-tile').first().click(); await page.waitForSelector(`${M} .adv-team, ${M} .adv-found, ${M} .adv-none`); await pause(200); };
+  const open = async () => { await page.locator('[data-disc-node="cre:adventures"]').first().click(); await page.waitForSelector(`${M} .adv-team, ${M} .adv-found, ${M} .adv-none`); await pause(200); };
   /** Sortie en cours avancée de `ms` : base de test seulement, le verrou « figée au départ » est remis aussitôt. */
   const shift = ms => { const t = db.prepare("SELECT sql FROM sqlite_master WHERE name = 'trg_creature_expl_frozen'").get().sql; db.transaction(() => { db.exec('DROP TRIGGER trg_creature_expl_frozen'); db.prepare("UPDATE creature_explorations SET started_ms = started_ms - ?, ends_ms = ends_ms - ? WHERE user_id = ? AND status = 'away'").run(ms, ms, uid); db.exec(t); })(); };
   const rest = () => db.prepare('UPDATE creatures SET stamina = 100, stamina_ms = NULL WHERE owner_id = ?').run(uid);
@@ -68,8 +68,8 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']], MIN = 6
   check('aventures ouvertes à tous au démarrage', db.prepare("SELECT mode FROM preview_features WHERE feature_key = 'adventures'").get()?.mode === 'public');
   if (PART === 'parcours') {
     const moss = digling('mousselin'); digling('lithor');
-    await diglings(); const t = await page.locator('.adv-tile').innerText();
-    check('entrée : 2/10 lieux, sans jargon', /2\/10/.test(t) && !/TEST|BÊTA|gratuit/i.test(t), t); await page.evaluate(() => document.querySelector('.adv-tile').scrollIntoView({ block: 'center' })); await shots('entree');
+    await diglings(); const t = await page.locator('[data-disc-node="cre:adventures"]').getAttribute('aria-label');
+    check('entrée : 2/10 lieux, sans jargon', /2\/10/.test(t) && !/TEST|BÊTA|gratuit/i.test(t), t); await page.evaluate(() => document.querySelector('[data-disc-node="cre:adventures"]').scrollIntoView({ block: 'center' })); await shots('entree');
     await open(); check('fenêtre : durée et énergie, deux lieux connus, huit mystères', /2 h · ⚡40/.test(await text()) && await page.locator('.adv-grid button').count() === 2 && await page.locator('.adv-tilep.is-unknown').count() === 8, (await text()).slice(0, 200));
     check('fenêtre : aucun mot de développement', !/\b(bêta|test|recette|pilote)\b/i.test(await text())); await shots('depart', '.adv-go');
     await page.locator('.adv-go').dblclick().catch(() => {}); await page.waitForSelector('.adv-run'); await pause(300);
@@ -77,13 +77,13 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']], MIN = 6
     check('double clic : une aventure, un débit', runs().length === 1 && runs()[0].kind === 'adventure' && db.prepare('SELECT stamina FROM creatures WHERE uuid = ?').get(pick).stamina === 60);
     check('en route vers l\'inconnu', /En route vers l'inconnu[^]*Retour dans/.test(await text())); check('aucun indice sur le lieu', !new RegExp(runs()[0].zone_id).test(await page.evaluate(() => document.documentElement.outerHTML)));
     await shots('en-route');
-    await diglings(); check('F5 : retour annoncé sur l\'entrée', /Retour dans/.test(await page.locator('.adv-tile').innerText()));
-    check('fiche : aventure suivie, sans destination', await page.evaluate(() => /inconnu/i.test(document.querySelector('.cr-pane').innerText)) && !new RegExp(runs()[0].zone_id).test(await page.evaluate(() => document.documentElement.outerHTML)));
+    await diglings(); check('F5 : retour annoncé sur l\'entrée', /Retour dans/.test(await page.locator('[data-disc-node="cre:adventures"]').getAttribute('aria-label')));
+    check('fiche : aventure suivie, sans destination', await page.evaluate(() => /En aventure[^]*Nouveau lieu/.test(document.querySelector(".cr-pane").innerText)) && !new RegExp(runs()[0].zone_id).test(await page.evaluate(() => document.documentElement.outerHTML)));
     await open(); await page.locator(`[data-k="dig-${pick}"]`).click(); shift(100 * MIN); await wake(); check('sur le retour', /chemin du retour/.test(await text()));
     shift(20 * MIN - 1500); await wake(); await page.waitForSelector('.adv-run .wc-go'); await shots('rentre', '.adv-run .wc-go'); await page.locator('.adv-run .wc-go').dblclick().catch(() => {});
     await page.waitForSelector('.adv-found'); await pause(1700); check('lieu découvert illustré', /Nouveau lieu découvert/.test(await text())); await shots('decouverte', '.adv-found .wc-go');
-    await page.goBack(); await pause(400); check('Retour du téléphone ferme la fenêtre, pas le jeu', await page.locator(M).count() === 0 && await page.locator('.adv-tile').isVisible());
-    await diglings(); check('non lue : encore annoncée', /Nouveau lieu découvert/.test(await page.locator('.adv-tile').innerText())); await open(); check('non lue : fenêtre toujours là', await page.locator('.adv-found').count() === 1);
+    await page.goBack(); await pause(400); check('Retour du téléphone ferme la fenêtre, pas le jeu', await page.locator(M).count() === 0 && await page.locator('[data-disc-node="cre:adventures"]').isVisible());
+    await diglings(); check('non lue : encore annoncée', /Nouveau lieu découvert/.test(await page.locator('[data-disc-node="cre:adventures"]').getAttribute('aria-label'))); await open(); check('non lue : fenêtre toujours là', await page.locator('.adv-found').count() === 1);
     await page.locator('.adv-found .wc-go').click(); await page.waitForSelector('.adv-team');
     const place = db.prepare("SELECT * FROM adventure_places WHERE scope = 'real' AND user_id = ?").get(uid);
     check('lue : lieu choisi, 3/10', !!place.seen_ms && /3\/10/.test(await text()) && await page.locator('.adv-grid button').count() === 3);
@@ -93,7 +93,7 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']], MIN = 6
     shift(31 * MIN); await wake(); await page.waitForSelector('.adv-run .wc-go'); await page.locator('.adv-run .wc-go').dblclick().catch(() => {}); await page.waitForSelector('.adv-got'); await pause(500);
     check('butin réel rangé dans l\'inventaire', /Ajouté à ton inventaire/.test(await text()) && db.prepare("SELECT qty FROM inventory_stock WHERE user_id = ? AND item = 'bois'").get(uid)?.qty >= 2); await shots('butin');
     await page.keyboard.press('Escape'); await pause(300); check('Échap ferme', await page.locator(M).count() === 0);
-    rest(); await diglings(); await page.locator('.adv-short').first().scrollIntoViewIfNeeded(); await shots('fiche'); await page.locator('.adv-short').first().click(); await page.waitForSelector('.adv-team'); check('fiche : ce Digling est choisi', await page.locator('.adv-dig.is-on').count() === 1);
+    rest(); await diglings(); await page.locator('.dgc').first().click(); await page.locator('.adv-short').first().scrollIntoViewIfNeeded(); await shots('fiche'); await page.locator('.adv-short').first().click(); await page.waitForSelector('.adv-team'); check('fiche : ce Digling est choisi', await page.locator('.adv-dig.is-on').count() === 1);
     // Essai rapide : aventure, expédition, alchimie, chronométré
     const t0 = Date.now(), T = '#trial-adventure-modal', before = JSON.stringify([runs(), db.prepare('SELECT * FROM inventory_stock WHERE user_id = ?').all(uid)]);
     await page.locator('[data-k="trial"]').click(); await page.waitForSelector(`${T} .wc-go`); await page.screenshot({ path: `${SHOTS}/aventure188-essai-390.png` });

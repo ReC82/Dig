@@ -33,6 +33,7 @@
  */
 
 const db = require('./db');
+const viewCache = require('./viewCache');
 
 const conn = () => db.getDb();
 
@@ -636,7 +637,8 @@ const _ids = raw => {
 
 // ── Réglages et accès ──────────────────────────────────────────────────────────
 
-function settings(key) {
+const settings = key => viewCache.once(`previews:${key}`, () => _readSettings(key));   // #252
+function _readSettings(key) {
   const k = _mustFeature(key);
   const r = conn().prepare('SELECT * FROM preview_features WHERE feature_key = ?').get(k);
   return {

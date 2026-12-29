@@ -153,9 +153,9 @@ test('client : incubateur vide = aucun « Tu caresses l\'œuf », caresse réell
     incubators: [{ id: 1, eggClass: 'event', free: false }, { id: 2, eggClass: 'event', free: true }], placeable: [] });
   const calls = [];
   const api = async (method, url, body) => {
-    calls.push(`${method} ${url}`);
+    calls.push(`${method} ${url.split('?')[0]}`);   // `?compact=1` (#252) : format de réponse, même route
     if (method === 'GET') return { ok: true, status: 200, data: state() };
-    if (url === '/api/creatures/care') return { ok: true, status: 200, data: { ok: true, creatures: state() } };
+    if (url.split('?')[0] === '/api/creatures/care') return { ok: true, status: 200, data: { ok: true, creatures: state() } };
     return { ok: false, status: 429, data: { error: 'Trop de tentatives. Réessayez dans 21 s.', retryAfter: 21 } };
   };
   const has = (box, re) => re.test(box.textContent);

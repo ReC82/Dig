@@ -51,7 +51,7 @@ const check = (n, ok, x = '') => out.push(`${ok ? 'OK  ' : 'FAIL'} ${n}${x !== '
     db.prepare("INSERT INTO creatures (uuid, scope, synthetic, egg_uuid, edition_id, species_id, serial, owner_id, original_owner_id, sex, rarity, variant, birth_stats, skills, stamina, stamina_max, test) VALUES (?, 'real', 0, ?, 'parrains', 'mousselin', ?, ?, ?, 'm', 'commun', 'normal', ?, '{\"active\":[],\"passive\":[]}', 100, 100, 0)").run(uuid, egg, n, uid, uid, JSON.stringify({ hp: 90, atk: 12, def: 12, shield: 10, speed: 14 }));
     for (const [s, q] of [['frappe_fissurante', 2], ['ronce_vive', 1], ['elan_cristallin', 1]]) db.prepare('INSERT INTO seal_stock VALUES (?, ?, ?) ON CONFLICT(user_id, seal_id) DO UPDATE SET qty = excluded.qty').run(uid, s, q), db.prepare('INSERT OR IGNORE INTO seal_discoveries (user_id, seal_id, found_ms, seen_ms) VALUES (?, ?, 1, 1)').run(uid, s);
     await p.goto(BASE); await p.waitForFunction(() => typeof _account !== 'undefined' && _account && _cloudReady && _invAccess.creatures); await pause(800);
-    await p.evaluate(() => { switchView('collection'); _setCollectionTab('creatures', { focus: true }); }); await p.waitForSelector('.sl-line'); await pause(700);
+    await p.evaluate(() => { switchView('collection'); _setCollectionTab('creatures', { focus: true }); }); await p.locator('.dgc').first().click(); await p.click('.dgs-tab[data-t="skill"]'); await p.waitForSelector('.sl-line'); await pause(700);
     await p.evaluate(() => document.querySelector('.sl-line').scrollIntoView({ block: 'center' })); await shot('2-fiche'); await fits('fiche du Digling', '.sl-line');
     // Apprendre, puis choisir
     await press('.sl-line button'); await p.waitForSelector('#seals-modal .sl-row'); await pause(400); await fits('capacité'); await shot('3-capacite');
@@ -62,7 +62,7 @@ const check = (n, ok, x = '') => out.push(`${ok ? 'OK  ' : 'FAIL'} ${n}${x !== '
     await p.waitForFunction(() => /Frappe|Cracking|Golpe agr/.test(document.querySelector('.sl-line')?.innerText || ''), null, { timeout: 5000 }).catch(() => {});   // relue au serveur à la fermeture
     check(`${id} fiche à jour`, /Frappe|Cracking|Golpe agr/.test(await p.innerText('.sl-line')), await p.innerText('.sl-line'));
     // Étagère, fiche, revente
-    await press('.sl-entry'); await p.waitForSelector('.sl-grid'); await pause(400); await fits('étagère'); await shot('6-etagere'); check(`${id} étagère : 3 trouvés, 3 inconnus`, await p.locator('button.sl-tile').count() === 3 && await p.locator('.sl-tile.is-unknown').count() === 3);
+    await p.click('.cr-bback'); await press('[data-disc-node="cre:seals"]'); await p.waitForSelector('.sl-grid'); await pause(400); await fits('étagère'); await shot('6-etagere'); check(`${id} étagère : 3 trouvés, 3 inconnus`, await p.locator('button.sl-tile').count() === 3 && await p.locator('.sl-tile.is-unknown').count() === 3);
     await press('button.sl-tile'); await p.waitForSelector('.sl-sheet'); await pause(300); await fits('fiche du sceau'); await shot('7-sceau'); const before = await p.evaluate(() => GameState.coinsCents);
     await press('[data-k="sell1"]'); await press('.sl-ask [data-k="main"]'); await p.waitForSelector('.fyd-done'); await pause(500); const gain = await p.evaluate(() => GameState.coinsCents) - before;
     check(`${id} revente : 300 pièces, réserve à 0`, gain === 30000 && db.prepare("SELECT qty q FROM seal_stock WHERE user_id = ? AND seal_id = 'frappe_fissurante'").get(uid).q === 0, gain); await shot('8-vendu');

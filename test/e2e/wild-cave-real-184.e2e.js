@@ -36,7 +36,7 @@ const { CAVES } = require('../../server/wildCaveData');
   const flags = () => { for (const k of ['inventory', 'village', 'creatures', 'training']) db.prepare("INSERT INTO preview_features (feature_key, mode) VALUES (?, 'public') ON CONFLICT(feature_key) DO UPDATE SET mode = 'public'").run(k); };
   check('décision du démarrage : grottes ouvertes à tous', db.prepare("SELECT mode FROM preview_features WHERE feature_key = 'wild_caves'").get()?.mode === 'public');
   flags();
-  const { p: page, uid } = await account('g184reel'), uuid = crypto.randomUUID(), egg = crypto.randomUUID();
+  const { p: page, uid } = await account(`g184r${Date.now().toString(36)}`), uuid = crypto.randomUUID(), egg = crypto.randomUUID();
   db.prepare("INSERT INTO creature_eggs (uuid, scope, synthetic, edition_id, species_id, serial, channel, owner_id, original_owner_id, status, creature_uuid, test, seen_at) VALUES (?, 'real', 0, 'palier_50', 'pebbo', 900, 'admin', ?, ?, 'hatched', ?, 0, datetime('now'))").run(egg, uid, uid, uuid);
   db.prepare("INSERT INTO creatures (uuid, scope, synthetic, egg_uuid, edition_id, species_id, serial, owner_id, original_owner_id, sex, rarity, variant, birth_stats, skills, stamina, stamina_max, test) VALUES (?, 'real', 0, ?, 'palier_50', 'pebbo', 900, ?, ?, 'f', 'commun', 'normal', ?, '{\"active\":[\"jet_galets\"],\"passive\":[]}', 100, 100, 0)").run(uuid, egg, uid, uid, JSON.stringify({ hp: 100, atk: 8, def: 13, shield: 8, speed: 8 }));
   const insert = (scope, cave, stage, at = Date.now()) => db.prepare("INSERT INTO wild_cave_battles (uuid, scope, user_id, cave_id, stage_id, creature_uuid, request_id, status, state, params, stamina_cost, started_ms, ended_ms) VALUES (?, ?, ?, ?, ?, 'x', ?, 'won', '{\"turn\":5}', '{}', 15, ?, ?)").run(crypto.randomUUID(), scope, uid, cave, stage, crypto.randomUUID(), at, at);
@@ -53,8 +53,9 @@ const { CAVES } = require('../../server/wildCaveData');
     }
     await p.setViewportSize({ width: 390, height: 844 }); await pause(120);
   };
-  const diglings = async (p = page) => { await p.goto(`${BASE}/`); await p.waitForSelector('#block-name:not(:empty)'); await pause(700); await p.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); switchView('collection'); _setCollectionTab('creatures', { focus: true }); }); await p.waitForSelector('.wc-tile'); await pause(300); };
-  const enter = async (p = page) => { await diglings(p); await p.locator('.wc-tile').click(); await p.waitForSelector('#wild-cave-modal .wc-pct, #wild-cave-modal .wc-arena'); await pause(250); };
+  const diglings = async (p = page) => { db.prepare("UPDATE creature_eggs SET seen_at = datetime('now') WHERE edition_id = 'noel_2026' AND seen_at IS NULL").run();   // cadeau du 25 au 31/12 : pas de fenêtre par-dessus la grotte
+    await p.goto(`${BASE}/`); await p.waitForSelector('#block-name:not(:empty)'); await p.waitForFunction(() => typeof _account !== 'undefined' && _account && _cloudReady && _invAccess.creatures).catch(() => {}); await pause(500); await p.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); switchView('collection'); _setCollectionTab('creatures', { focus: true }); }); await p.waitForSelector('[data-disc-node="cre:caves"]'); await pause(300); };
+  const enter = async (p = page) => { await diglings(p); await p.locator('[data-disc-node="cre:caves"]').dispatchEvent('click'); await p.waitForSelector('#wild-cave-modal .wc-pct, #wild-cave-modal .wc-arena'); await pause(250); };
   async function win() {
     let ball = false;
     for (let i = 0; i < 60; i++) {
@@ -68,8 +69,8 @@ const { CAVES } = require('../../server/wildCaveData');
   }
 
   // ── Niveau 1 : rien de l'essai, énergie annoncée, une dépense ──
-  await diglings(); check('entrée : 0 %, aucun « essai »', /Niveau 1 · 0 %/.test(await page.locator('.wc-tile').innerText()) && !/essai|TEST|BÊTA/i.test(await page.locator('.wc-tile').innerText()), await page.locator('.wc-tile').innerText());
-  await page.locator('.wc-tile').click(); await page.waitForSelector('.wc-go');
+  await diglings(); check('entrée : 0 %, aucun « essai »', /Niveau 1 · 0 %/.test(await page.locator('[data-disc-node="cre:caves"]').getAttribute('aria-label')) && !/essai|TEST|BÊTA/i.test(await page.locator('[data-disc-node="cre:caves"]').getAttribute('aria-label')), await page.locator('[data-disc-node="cre:caves"]').getAttribute('aria-label'));
+  await page.locator('[data-disc-node="cre:caves"]').dispatchEvent('click'); await page.waitForSelector('.wc-go');
   check('carte : parcours réel à zéro, énergie avant et après', /Conquête : 0 %[^]*Énergie de Pebbo : 100 → 85/.test(await text()) && !/essai/i.test(await text()), await text()); await shots('carte1', '.wc-go');
   stamina(10); await enter(); check('trop fatigué : bouton fermé, repos annoncé', await page.locator('.wc-go').isDisabled() && /Repos/.test(await text()) && stamina() === 10); stamina(100);
   await enter(); await page.locator('.wc-go').dblclick().catch(() => {}); await page.waitForSelector('.wc-arena'); await pause(250);

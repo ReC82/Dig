@@ -13,6 +13,8 @@
  *   POST /api/creatures/seen            { eggUuid } ou { eggUuids }        fenêtre de découverte d'un ou plusieurs œufs réels vue
  *   POST /api/creatures/explore         { creatureUuid, zoneId, requestId } départ en exploration (#158)
  *   POST /api/creatures/explore/claim   { creatureUuid, requestId }        butin d'une exploration rentrée (#158)
+ *   POST /api/creatures/explore/claim-all { requestId }                   toutes les expéditions rentrées (#252 ; aventures à part)
+ *   `?compact=1` (GET et POST) : espèces, éditions et lieux communs envoyés une seule fois (viewCache.pack, #252)
  *   POST /api/creatures/gear            { creatureUuid, item, requestId }  sacoche d'un Digling (#213 ; item null = retirer)
  * Admin :
  *   GET  /api/admin/creatures           réglages, éditions + canaux, espèces, statistiques, journal
@@ -34,6 +36,7 @@ const creatures = require('./creatures');
 const monuments = require('./monuments');
 const previews  = require('./previews');
 const explore   = require('./creatureExplore');
+const viewCache = require('./viewCache');
 
 function register(app, { limit, requireAdmin, actorOf }) {
   const fail = (res, err, label) => {
@@ -49,7 +52,8 @@ function register(app, { limit, requireAdmin, actorOf }) {
     if (!req.session.userId) { res.status(401).json({ error: 'Non connecté.', code: 'no_session' }); return null; }
     return req.session.userId;
   };
-  const view = uid => { try { return creatures.playerView(uid); } catch (_) { return null; } };
+  const shape = (req, v) => (req.query.compact === '1' ? viewCache.pack(v) : v);
+  const view = (req, uid) => { try { return shape(req, creatures.playerView(uid)); } catch (_) { return null; } };
   // #206 — prochain œuf garanti (écran de minage) ; invité : le premier palier, compte nécessaire pour le recevoir
   app.get('/api/egg-goal', limit.profile, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -59,7 +63,7 @@ function register(app, { limit, requireAdmin, actorOf }) {
     const uid = player(req, res); if (!uid) return;
     try { creatures.processHoliday(uid, { trigger: 'view' }); } catch (err) { console.error('[holiday168] view', err.message); }   // #168
     try { creatures.processProgress(uid, { trigger: 'view' }); } catch (err) { console.error('[progress206] view', err.message); }   // #206 : rattrapage
-    try { res.json(creatures.playerView(uid)); } catch (err) { fail(res, err, 'GET /api/creatures'); }
+    try { res.json(shape(req, creatures.playerView(uid))); } catch (err) { fail(res, err, 'GET /api/creatures'); }
   });
   app.get('/api/creatures/:uuid/xp', limit.profile, (req, res) => {   // #222 : lecture seule, propriétaire de la créature uniquement
     const uid = player(req, res); if (!uid) return;
@@ -71,10 +75,10 @@ function register(app, { limit, requireAdmin, actorOf }) {
   });
   const action = (path, fn) => app.post(path, limit.creatures || limit.shop, (req, res) => {
     const uid = player(req, res); if (!uid) return;
-    try { const r = fn(uid, req.body ?? {}); res.json({ ok: true, ...r, creatures: view(uid) }); }
+    try { const r = fn(uid, req.body ?? {}); res.json({ ok: true, ...r, creatures: view(req, uid) }); }
     catch (err) {
       if ((err instanceof creatures.CreatureError || err instanceof explore.ExploreError) && err.status === 409) {
-        return res.status(409).json({ error: err.message, code: err.code, ...(err.extra ?? {}), creatures: view(uid) });
+        return res.status(409).json({ error: err.message, code: err.code, ...(err.extra ?? {}), creatures: view(req, uid) });
       }
       fail(res, err, `POST ${path}`);
     }
@@ -87,6 +91,7 @@ function register(app, { limit, requireAdmin, actorOf }) {
   // #158 — exploration (recette d'abord) : départ et récupération du butin, idempotents (clé de requête)
   action('/api/creatures/explore', (uid, b) => explore.depart(uid, b));
   action('/api/creatures/explore/claim', (uid, b) => explore.claim(uid, b));
+  action('/api/creatures/explore/claim-all', (uid, b) => explore.claimAll(uid, b));   // #252
   action('/api/creatures/gear', (uid, b) => require('./leather').equip(uid, b));   // #213 : sacoche mise (`item`) ou retirée (`item: null`)
   app.post('/api/creatures/seen', limit.profile, (req, res) => {
     const uid = player(req, res); if (!uid) return;

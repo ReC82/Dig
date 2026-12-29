@@ -12,6 +12,8 @@ const DigCreatures = (() => {
 
   const TXT = {
     fr: {
+      // #252 — fiche et activités
+      vm_adv: '{n} en aventure', vm_found: '{n} lieu(x) découvert(s)', tb_act: 'Activité', tb_about: 'Aperçu', tb_skill: 'Compétences', tb_train: 'Entraînement', tb_gear: 'Équipement', tb_aria: 'Rubriques de la fiche', sh_harvest: 'Peut récolter', sh_places: 'Voir les lieux', sh_ability: 'Capacité en combat', sh_camp: 'Séances au camp', sh_busy: 'Occupé pour l\'instant.', x_adv: '🧭 Aventure',
       // #206 — œufs de progression
       hd_title: '🥚 Œufs cachés', hd_line: 'Un bloc ordinaire cassé à la main peut en cacher un, dès {d} m.', hd_done: 'Tu as trouvé tous les œufs cachés. Bravo !', hd_from: 'dès {d} m', hd_got: 'trouvé',
       hd_help: 'Un seul tirage par bloc. {odds} Chaque œuf se trouve une fois par compte, et d\'autres viendront. Les blocs légendaires et le diamant ont leur propre tirage : la collection fossile. Ni l\'Auto-Dig, ni les bombes, ni les runes, ni la Rage ne comptent.',
@@ -68,9 +70,9 @@ const DigCreatures = (() => {
       d_line: 'Régime : {d}', x_got_bag: 'Butin d\'essai (non crédité) :', x_got_real: 'Ajouté à ton inventaire :', x_natural: '{n} trouvailles selon son régime{d}', x_natural_none: 'Rien pour son régime ({d}) ici', x_seed: '{p} %', x_seed_t: 'Trouvaille rare : {p} % de chance par sortie', x_sim: 'régime simulé', x_bag: 'Inventaire d\'essai (non crédité)',
       x_natural_txt: 'Le lieu décide de ce qui s\'y trouve, le régime de l\'espèce décide de ce que ton {DIGLING} rapporte. Les graines sont pour tous les régimes. Aucun besoin de le nourrir.', x_seed_lv: 'Graine : {p} % par sortie, dont +{b} grâce à son niveau',
       xh_btn: 'Historique', xh_title: 'Historique d\'XP', xh_none: 'Aucun gain d\'XP pour l\'instant.', xh_never: 'Ce {DIGLING} ne gagne pas d\'XP.', xh_max: 'Niveau maximum : il ne gagne plus d\'XP.', xh_since: 'Historique disponible à partir du {d}.', xh_partial: 'Les gains plus anciens ne sont pas détaillés.', xh_all: 'Toutes les sources', xh_more: 'Voir plus', xh_err: 'Historique indisponible.', xh_cap: 'limité par le niveau maximum', xh_lvl: 'Niveau {l} atteint', xh_expedition: 'Expédition', xh_training: 'Entraînement', xh_cave: 'Victoire en grotte', xh_survival: 'Survie',
-      t_xp: '{a} / {b} XP', t_max: 'Niveau maximum', t_next: 'Niveau {l} : {b} par expédition', t_lvl: 'Niveau {l}', t_line: 'Niveau {l} · {b}', t_ret: '+{n} XP au retour', t_gain: '+{n} XP', t_up: 'Niveau {l} atteint !', t_go: 'S\'entraîner', t_on: 'S\'entraîne au camp : encore {t}', t_done: 'Séance terminée : son XP l\'attend au camp.', t_collect: 'Aller au camp', s_train: 'À l\'entraînement : {t}', s_trained: 'XP à récupérer au camp', vm_train: '{n} à l\'entraînement', e_in_training: 'Ton {DIGLING} s\'entraîne au camp.',
+      t_xp: '{a} / {b} XP', t_max: 'Niveau maximum', t_next: 'Niveau {l} : {b} par expédition', t_lvl: 'Niveau {l}', t_line: 'Niveau {l} · {b}', t_ret: '+{n} XP au retour', t_gain: '+{n} XP', t_up: 'Niveau {l} atteint !', t_go: 'S\'entraîner', t_on: 'S\'entraîne au camp : encore {t}', t_done: 'Séance terminée : son XP l\'attend au camp.', t_collect: 'Aller au camp', s_trained: 'XP à récupérer au camp', vm_train: '{n} à l\'entraînement', e_in_training: 'Ton {DIGLING} s\'entraîne au camp.',
       g_title: 'Sacoche', g_empty: 'Aucune sacoche', g_put: 'Mettre', g_off: 'Retirer', g_on: 'Sacoche équipée · {b}', g_make: 'Fabriquer', g_busy: 'Toutes tes sacoches sont portées', e_gear_away: 'Attends son retour d\'expédition.', e_gear_none: 'Aucune sacoche rangée : retire-la d\'abord à un autre {DIGLING}.', e_gear_same: 'Il porte déjà cette sacoche.', e_gear_unfit: 'Ce {DIGLING} ne peut pas porter de sacoche.',
-      x_title: '🧭 Expéditions', x_test: 'Essai gratuit', x_pick: 'Choisis une zone', x_go: 'Partir · {t} · ⚡{c}', x_tired: 'Repos : encore {t}',
+      x_title: '🧺 Expéditions', x_test: 'Essai gratuit', x_pick: 'Choisis une zone', x_go: 'Partir · {t} · ⚡{c}', x_tired: 'Repos : encore {t}',
       xa_depart: '🥾 En route vers l\'inconnu…', xa_explore: '🔎 Explore les environs', xa_back: '🧭 Rentré : il a trouvé un lieu !', xa_claim: '🧭 Découvrir le lieu',   // #188 : aventure
       x_depart: '🥾 En chemin…', x_explore: '🔎 Explore {z}', x_return: '🏃 Sur le retour…', x_back: '🏡 Rentrée avec un butin !', x_left: 'Retour dans {t}',
       x_claim: '🎒 Récupérer le butin', x_got: 'Butin rapporté : {l} — ajouté à ton inventaire', x_got_test: 'Butin d\'essai : {l} (non crédité)', x_nothing: 'rien cette fois',
@@ -111,12 +113,14 @@ const DigCreatures = (() => {
       vm_away: '{n} en expédition', vm_back: '{n} butin prêt', vm_ready: '{n} prêt(s) à partir',
       vm_none: 'Pas encore de {DIGLING}. Casse des blocs à la main : ton premier œuf apparaît au plus tard au {g}e bloc, puis fais-le éclore dans un incubateur.',
       vm_none_egg: 'Pas encore de {DIGLING} : fais éclore ton œuf dans un incubateur.', vm_none_short: 'Pas encore de {DIGLING} : trouve un œuf en minant à la main, puis fais-le éclore dans un incubateur.',
-      s_idle: 'Au repos', s_ready: '✅ Prêt à partir', s_away: '🧭 En expédition · {t}', s_back: '🎒 Butin prêt', s_rest: '💤 Repos · {t}', s_done: '🌙 Sorties du jour faites',
+      s_idle: 'Au repos', s_ready: '✅ Prêt à partir', s_done: '🌙 Sorties du jour faites',
       x_paused: 'Les expéditions ordinaires sont en pause.', x_daily: 'Sorties aujourd\'hui : {u} / {m}', x_daily_done: 'Reviens demain (dans {t}).',
       x_rules_givre: 'Lieux réservés à cette espèce, en plus de ses expéditions ordinaires. Une sortie dure {d} et coûte ⚡{c}. {m} sorties par jour pour ton compte, tous lieux confondus (minuit, heure de Bruxelles), une à la fois. Chacune rapporte la ressource du lieu et un peu de bois ; le niveau et la sacoche ne l\'augmentent pas.',
       e_daily_limit: 'Plus de sortie spéciale aujourd\'hui : reviens demain. Les expéditions ordinaires restent possibles.', e_givre_off: 'Ces expéditions spéciales sont en pause.',
     },
     en: {
+      // #252 — fiche et activités
+      vm_adv: '{n} on an adventure', vm_found: '{n} place(s) discovered', tb_act: 'Activity', tb_about: 'Overview', tb_skill: 'Skills', tb_train: 'Training', tb_gear: 'Gear', tb_aria: 'Sheet sections', sh_harvest: 'Can gather', sh_places: 'See the places', sh_ability: 'Combat ability', sh_camp: 'Camp sessions', sh_busy: 'Busy for now.', x_adv: '🧭 Adventure',
       hd_title: '🥚 Hidden eggs', hd_line: 'An ordinary block broken by hand may hide one, from {d} m.', hd_done: 'You found every hidden egg. Well done!', hd_from: 'from {d} m', hd_got: 'found',
       hd_help: 'One draw per block. {odds} Each egg can be found once per account, and more will come. Legendary blocks and diamond have their own draw: the fossil collection. Auto-Dig, bombs, runes and Rage never count.',
       hd_odds: '{r}: 1 chance in {k}, after {g} blocks at the latest.', o_hidden: 'Hidden', src_hidden: '⛏️ Hidden under an ordinary block broken by hand from {d} m · 1 per account',
@@ -172,9 +176,9 @@ const DigCreatures = (() => {
       d_line: 'Diet: {d}', x_got_bag: 'Trial loot (not credited):', x_got_real: 'Added to your inventory:', x_natural: '{n} finds based on its diet{d}', x_natural_none: 'Nothing for its diet ({d}) here', x_seed: '{p}%', x_seed_t: 'Rare find: {p}% chance per trip', x_sim: 'simulated diet', x_bag: 'Trial inventory (not credited)',
       x_natural_txt: 'The place decides what can be found, the species\' diet decides what your {DIGLING} brings back. Seeds are for every diet. You never need to feed it.', x_seed_lv: 'Seed: {p}% per trip, including +{b} from its level',
       xh_btn: 'History', xh_title: 'XP history', xh_none: 'No XP earned yet.', xh_never: 'This {DIGLING} doesn\'t earn XP.', xh_max: 'Maximum level: it no longer earns XP.', xh_since: 'History available from {d}.', xh_partial: 'Older gains are not listed.', xh_all: 'All sources', xh_more: 'Show more', xh_err: 'History unavailable.', xh_cap: 'limited by the maximum level', xh_lvl: 'Level {l} reached', xh_expedition: 'Expedition', xh_training: 'Training', xh_cave: 'Cave victory', xh_survival: 'Survival',
-      t_xp: '{a} / {b} XP', t_max: 'Maximum level', t_next: 'Level {l}: {b} per expedition', t_lvl: 'Level {l}', t_line: 'Level {l} · {b}', t_ret: '+{n} XP on return', t_gain: '+{n} XP', t_up: 'Level {l} reached!', t_go: 'Train', t_on: 'Training at the camp: {t} left', t_done: 'Session finished: its XP is waiting at the camp.', t_collect: 'Go to the camp', s_train: 'Training: {t}', s_trained: 'XP to collect at the camp', vm_train: '{n} training', e_in_training: 'Your {DIGLING} is training at the camp.',
+      t_xp: '{a} / {b} XP', t_max: 'Maximum level', t_next: 'Level {l}: {b} per expedition', t_lvl: 'Level {l}', t_line: 'Level {l} · {b}', t_ret: '+{n} XP on return', t_gain: '+{n} XP', t_up: 'Level {l} reached!', t_go: 'Train', t_on: 'Training at the camp: {t} left', t_done: 'Session finished: its XP is waiting at the camp.', t_collect: 'Go to the camp', s_trained: 'XP to collect at the camp', vm_train: '{n} training', e_in_training: 'Your {DIGLING} is training at the camp.',
       g_title: 'Satchel', g_empty: 'No satchel', g_put: 'Put on', g_off: 'Take off', g_on: 'Satchel equipped · {b}', g_make: 'Craft', g_busy: 'All your satchels are being worn', e_gear_away: 'Wait until it is back from its expedition.', e_gear_none: 'No satchel in store: take it off another {DIGLING} first.', e_gear_same: 'It is already wearing this satchel.', e_gear_unfit: 'This {DIGLING} can\'t wear a satchel.',
-      x_title: '🧭 Expeditions', x_test: 'Free trial', x_pick: 'Pick a zone', x_go: 'Go · {t} · ⚡{c}', x_tired: 'Resting: {t} left',
+      x_title: '🧺 Expeditions', x_test: 'Free trial', x_pick: 'Pick a zone', x_go: 'Go · {t} · ⚡{c}', x_tired: 'Resting: {t} left',
       xa_depart: '🥾 Heading into the unknown…', xa_explore: '🔎 Exploring the area', xa_back: '🧭 Back: it found a place!', xa_claim: '🧭 Reveal the place',   // #188 : aventure
       x_depart: '🥾 On the way…', x_explore: '🔎 Exploring {z}', x_return: '🏃 On the way back…', x_back: '🏡 Back with some loot!', x_left: 'Back in {t}',
       x_claim: '🎒 Collect the loot', x_got: 'Loot brought back: {l} — added to your inventory', x_got_test: 'Trial loot: {l} (not credited)', x_nothing: 'nothing this time',
@@ -212,12 +216,14 @@ const DigCreatures = (() => {
       vm_away: '{n} on an expedition', vm_back: '{n} loot ready', vm_ready: '{n} ready to go',
       vm_none: 'No {DIGLING} yet. Break blocks by hand: your first egg shows up by block {g} at the latest, then hatch it in an incubator.',
       vm_none_egg: 'No {DIGLING} yet: hatch your egg in an incubator.', vm_none_short: 'No {DIGLING} yet: find an egg by mining by hand, then hatch it in an incubator.',
-      s_idle: 'Resting', s_ready: '✅ Ready to go', s_away: '🧭 On an expedition · {t}', s_back: '🎒 Loot ready', s_rest: '💤 Resting · {t}', s_done: '🌙 Done for today',
+      s_idle: 'Resting', s_ready: '✅ Ready to go', s_done: '🌙 Done for today',
       x_paused: 'Ordinary expeditions are paused.', x_daily: 'Trips today: {u} / {m}', x_daily_done: 'Come back tomorrow (in {t}).',
       x_rules_givre: 'Places only this species can reach, on top of its ordinary expeditions. A trip lasts {d} and costs ⚡{c}. {m} trips per day for your account, all places combined (midnight, Brussels time), one at a time. Each brings back the place\'s resource and a little wood; level and satchel do not increase it.',
       e_daily_limit: 'No more special trips today: come back tomorrow. Ordinary expeditions are still possible.', e_givre_off: 'These special expeditions are paused.',
     },
     nl: {
+      // #252 — fiche et activités
+      vm_adv: '{n} op avontuur', vm_found: '{n} plek(ken) ontdekt', tb_act: 'Activiteit', tb_about: 'Overzicht', tb_skill: 'Vaardigheden', tb_train: 'Training', tb_gear: 'Uitrusting', tb_aria: 'Onderdelen van de fiche', sh_harvest: 'Kan verzamelen', sh_places: 'Plekken bekijken', sh_ability: 'Kracht in gevecht', sh_camp: 'Sessies in het kamp', sh_busy: 'Nu bezig.', x_adv: '🧭 Avontuur',
       hd_title: '🥚 Verborgen eieren', hd_line: 'Een gewoon blok dat je met de hand breekt, kan er een verbergen, vanaf {d} m.', hd_done: 'Je hebt alle verborgen eieren gevonden. Bravo!', hd_from: 'vanaf {d} m', hd_got: 'gevonden',
       hd_help: 'Eén trekking per blok. {odds} Elk ei is één keer per account te vinden, en er komen er meer. Legendarische blokken en diamant hebben hun eigen trekking: de fossielencollectie. Auto-Dig, bommen, runen en Woede tellen nooit mee.',
       hd_odds: '{r}: 1 kans op {k}, uiterlijk na {g} blokken.', o_hidden: 'Verborgen', src_hidden: '⛏️ Verborgen onder een gewoon blok dat je met de hand breekt vanaf {d} m · 1 per account',
@@ -256,7 +262,7 @@ const DigCreatures = (() => {
       rz_s_rare: 'Zeldzaam', rz_s_epique: 'Episch', rz_s_legendaire: 'Legendarisch', rz_rare: 'Zeldzame Resonantie', rz_epique: 'Epische Resonantie', rz_legendaire: 'Legendarische Resonantie', rz_aria: 'Filteren op Resonantie', rz_all: 'Alle', rz_help_btn: 'Resonanties',
       rz_help: 'Een {DIGLING} uit een {src} draagt soms een Resonantie: zeldzaam {r}%, episch {e}%, legendarisch {l}%. Ze verandert alleen het uiterlijk en blijft voor altijd. Andere eieren geven er geen.', rz_src: 'ei dat je tijdens het mijnen vond', rz_src_cave: 'ei dat je tijdens het mijnen vond of in een grot won',
       male: '♂ Mannetje', female: '♀ Vrouwtje', level: 'Niveau {n}', stamina: 'Uithouding {a} / {b}', variant: 'Variant: {v}', born: 'Uitgekomen op {d}', from_egg: 'Geboren uit ei nr. {n}, gevonden op {d}',
-      stats: 'Statistieken', s_hp: 'LP', s_atk: 'Aanval', s_def: 'Verdediging', s_shield: 'Schild', s_speed: 'Snelheid', skills: 'Vaardigheden', active: 'Actief', passive: 'Passief',
+      stats: 'Statistieken', s_hp: 'LP', s_atk: 'Aanval', s_def: 'Verde\u00ADdiging', s_shield: 'Schild', s_speed: 'Snelheid', skills: 'Vaardigheden', active: 'Actief', passive: 'Passief',
       cost_cd: 'kost {c} · herlaad {s} s', test: 'TEST', soon_note: 'Binnenkort: niveaus, expedities en meer. Voorlopig is je {DIGLING} een uniek stuk van je collectie.',
       disc_title: 'Fossiel ei ontdekt!', disc_story: 'Een zware ovale vorm vol barnsteenbarsten kwam los uit de rots. Er slaapt al millennia iets in…',
       disc_note: 'Het ligt in Collectie → 🎒 Inventaris → 🥚 Speciale voorwerpen. Het nummer is uniek en blijft dat ook.', disc_edition: '{e} · nr. {n} / {c}',
@@ -273,9 +279,9 @@ const DigCreatures = (() => {
       d_line: 'Dieet: {d}', x_got_bag: 'Proefbuit (niet bijgeschreven):', x_got_real: 'Toegevoegd aan je inventaris:', x_natural: '{n} vondsten volgens zijn dieet{d}', x_natural_none: 'Hier is niets voor zijn dieet ({d})', x_seed: '{p}%', x_seed_t: 'Zeldzame vondst: {p}% kans per tocht', x_sim: 'gesimuleerd dieet', x_bag: 'Proefinventaris (niet bijgeschreven)',
       x_natural_txt: 'De plek bepaalt wat er te vinden is, het dieet van de soort bepaalt wat je {DIGLING} meebrengt. Zaden zijn er voor elk dieet. Je hoeft hem nooit te voeren.', x_seed_lv: 'Zaad: {p}% per tocht, waarvan +{b} door zijn niveau',
       xh_btn: 'Logboek', xh_title: 'XP-logboek', xh_none: 'Nog geen XP verdiend.', xh_never: 'Deze {DIGLING} verdient geen XP.', xh_max: 'Hoogste niveau: hij verdient geen XP meer.', xh_since: 'Logboek beschikbaar vanaf {d}.', xh_partial: 'Oudere XP staat niet in de lijst.', xh_all: 'Alle bronnen', xh_more: 'Meer tonen', xh_err: 'Logboek niet beschikbaar.', xh_cap: 'beperkt door het hoogste niveau', xh_lvl: 'Niveau {l} bereikt', xh_expedition: 'Expeditie', xh_training: 'Training', xh_cave: 'Overwinning in grot', xh_survival: 'Overleven',
-      t_xp: '{a} / {b} XP', t_max: 'Hoogste niveau', t_next: 'Niveau {l}: {b} per expeditie', t_lvl: 'Niveau {l}', t_line: 'Niveau {l} · {b}', t_ret: '+{n} XP bij terugkeer', t_gain: '+{n} XP', t_up: 'Niveau {l} bereikt!', t_go: 'Trainen', t_on: 'Traint in het kamp: nog {t}', t_done: 'Sessie afgelopen: zijn XP wacht in het kamp.', t_collect: 'Naar het kamp', s_train: 'In training: {t}', s_trained: 'XP op te halen in het kamp', vm_train: '{n} in training', e_in_training: 'Je {DIGLING} traint in het kamp.',
+      t_xp: '{a} / {b} XP', t_max: 'Hoogste niveau', t_next: 'Niveau {l}: {b} per expeditie', t_lvl: 'Niveau {l}', t_line: 'Niveau {l} · {b}', t_ret: '+{n} XP bij terugkeer', t_gain: '+{n} XP', t_up: 'Niveau {l} bereikt!', t_go: 'Trainen', t_on: 'Traint in het kamp: nog {t}', t_done: 'Sessie afgelopen: zijn XP wacht in het kamp.', t_collect: 'Naar het kamp', s_trained: 'XP op te halen in het kamp', vm_train: '{n} in training', e_in_training: 'Je {DIGLING} traint in het kamp.',
       g_title: 'Tas', g_empty: 'Geen tas', g_put: 'Omdoen', g_off: 'Afdoen', g_on: 'Tas uitgerust · {b}', g_make: 'Maken', g_busy: 'Al je tassen worden gedragen', e_gear_away: 'Wacht tot hij terug is van expeditie.', e_gear_none: 'Geen tas over: doe ze eerst bij een andere {DIGLING} af.', e_gear_same: 'Hij draagt deze tas al.', e_gear_unfit: 'Deze {DIGLING} kan geen tas dragen.',
-      x_title: '🧭 Expedities', x_test: 'Gratis proef', x_pick: 'Kies een zone', x_go: 'Vertrek · {t} · ⚡{c}', x_tired: 'Rust: nog {t}',
+      x_title: '🧺 Expedities', x_test: 'Gratis proef', x_pick: 'Kies een zone', x_go: 'Vertrek · {t} · ⚡{c}', x_tired: 'Rust: nog {t}',
       xa_depart: '🥾 Op weg naar het onbekende…', xa_explore: '🔎 Verkent de omgeving', xa_back: '🧭 Terug: hij heeft een plek gevonden!', xa_claim: '🧭 Plek onthullen',   // #188 : aventure
       x_depart: '🥾 Onderweg…', x_explore: '🔎 Verkent {z}', x_return: '🏃 Op de terugweg…', x_back: '🏡 Terug met buit!', x_left: 'Terug over {t}',
       x_claim: '🎒 Buit ophalen', x_got: 'Meegebrachte buit: {l} — in je inventaris', x_got_test: 'Proefbuit: {l} (niet bijgeschreven)', x_nothing: 'niets deze keer',
@@ -313,12 +319,14 @@ const DigCreatures = (() => {
       vm_away: '{n} op expeditie', vm_back: '{n} buit klaar', vm_ready: '{n} klaar om te vertrekken',
       vm_none: 'Nog geen {DIGLING}. Breek blokken met de hand: je eerste ei verschijnt uiterlijk bij blok {g}, laat het daarna uitkomen in een broedmachine.',
       vm_none_egg: 'Nog geen {DIGLING}: laat je ei uitkomen in een broedmachine.', vm_none_short: 'Nog geen {DIGLING}: vind een ei door met de hand te graven en laat het uitkomen in een broedmachine.',
-      s_idle: 'In rust', s_ready: '✅ Klaar om te vertrekken', s_away: '🧭 Op expeditie · {t}', s_back: '🎒 Buit klaar', s_rest: '💤 Rust · {t}', s_done: '🌙 Klaar voor vandaag',
+      s_idle: 'In rust', s_ready: '✅ Klaar om te vertrekken', s_done: '🌙 Klaar voor vandaag',
       x_paused: 'Gewone expedities zijn gepauzeerd.', x_daily: 'Tochten vandaag: {u} / {m}', x_daily_done: 'Kom morgen terug (over {t}).',
       x_rules_givre: 'Plekken die alleen deze soort bereikt, naast de gewone expedities. Een tocht duurt {d} en kost ⚡{c}. {m} tochten per dag voor je account, alle plekken samen (middernacht, Brusselse tijd), één tegelijk. Elke tocht brengt de grondstof van de plek en wat hout mee; niveau en tas verhogen dit niet.',
       e_daily_limit: 'Vandaag geen speciale tocht meer: kom morgen terug. Gewone expedities kunnen nog.', e_givre_off: 'Deze speciale expedities zijn gepauzeerd.',
     },
     es: {
+      // #252 — fiche et activités
+      vm_adv: '{n} de aventura', vm_found: '{n} lugar(es) descubierto(s)', tb_act: 'Actividad', tb_about: 'Resumen', tb_skill: 'Habilidades', tb_train: 'Entrenamiento', tb_gear: 'Equipo', tb_aria: 'Secciones de la ficha', sh_harvest: 'Puede recoger', sh_places: 'Ver los lugares', sh_ability: 'Capacidad en combate', sh_camp: 'Sesiones en el campo', sh_busy: 'Ocupado por ahora.', x_adv: '🧭 Aventura',
       hd_title: '🥚 Huevos ocultos', hd_line: 'Un bloque normal roto a mano puede esconder uno, desde {d} m.', hd_done: 'Has encontrado todos los huevos ocultos. ¡Bravo!', hd_from: 'desde {d} m', hd_got: 'encontrado',
       hd_help: 'Un solo sorteo por bloque. {odds} Cada huevo se encuentra una vez por cuenta, y llegarán más. Los bloques legendarios y el diamante tienen su propio sorteo: la colección fósil. Ni el Auto-Dig, ni las bombas, ni las runas, ni la Furia cuentan.',
       hd_odds: '{r}: 1 posibilidad entre {k}, como muy tarde tras {g} bloques.', o_hidden: 'Ocultos', src_hidden: '⛏️ Oculto bajo un bloque normal roto a mano desde {d} m · 1 por cuenta',
@@ -374,9 +382,9 @@ const DigCreatures = (() => {
       d_line: 'Dieta: {d}', x_got_bag: 'Botín de prueba (no acreditado):', x_got_real: 'Añadido a tu inventario:', x_natural: '{n} hallazgos según su dieta{d}', x_natural_none: 'Aquí no hay nada para su dieta ({d})', x_seed: '{p} %', x_seed_t: 'Hallazgo raro: {p} % de probabilidad por salida', x_sim: 'dieta simulada', x_bag: 'Inventario de prueba (no acreditado)',
       x_natural_txt: 'El lugar decide lo que se puede encontrar y la dieta de la especie decide lo que trae tu {DIGLING}. Las semillas son para todas las dietas. Nunca hace falta alimentarlo.', x_seed_lv: 'Semilla: {p} % por salida, con +{b} por su nivel',
       xh_btn: 'Historial', xh_title: 'Historial de XP', xh_none: 'Todavía no ha ganado XP.', xh_never: 'Este {DIGLING} no gana XP.', xh_max: 'Nivel máximo: ya no gana XP.', xh_since: 'Historial disponible desde el {d}.', xh_partial: 'Las ganancias anteriores no se detallan.', xh_all: 'Todas las fuentes', xh_more: 'Ver más', xh_err: 'Historial no disponible.', xh_cap: 'limitado por el nivel máximo', xh_lvl: 'Nivel {l} alcanzado', xh_expedition: 'Expedición', xh_training: 'Entrenamiento', xh_cave: 'Victoria en cueva', xh_survival: 'Supervivencia',
-      t_xp: '{a} / {b} XP', t_max: 'Nivel máximo', t_next: 'Nivel {l}: {b} por expedición', t_lvl: 'Nivel {l}', t_line: 'Nivel {l} · {b}', t_ret: '+{n} XP al volver', t_gain: '+{n} XP', t_up: '¡Nivel {l} alcanzado!', t_go: 'Entrenar', t_on: 'Entrena en el campo: quedan {t}', t_done: 'Sesión terminada: su XP espera en el campo.', t_collect: 'Ir al campo', s_train: 'Entrenando: {t}', s_trained: 'XP por recoger en el campo', vm_train: '{n} entrenando', e_in_training: 'Tu {DIGLING} está entrenando en el campo.',
+      t_xp: '{a} / {b} XP', t_max: 'Nivel máximo', t_next: 'Nivel {l}: {b} por expedición', t_lvl: 'Nivel {l}', t_line: 'Nivel {l} · {b}', t_ret: '+{n} XP al volver', t_gain: '+{n} XP', t_up: '¡Nivel {l} alcanzado!', t_go: 'Entrenar', t_on: 'Entrena en el campo: quedan {t}', t_done: 'Sesión terminada: su XP espera en el campo.', t_collect: 'Ir al campo', s_trained: 'XP por recoger en el campo', vm_train: '{n} entrenando', e_in_training: 'Tu {DIGLING} está entrenando en el campo.',
       g_title: 'Zurrón', g_empty: 'Sin zurrón', g_put: 'Poner', g_off: 'Quitar', g_on: 'Zurrón equipado · {b}', g_make: 'Fabricar', g_busy: 'Todos tus zurrones están en uso', e_gear_away: 'Espera a que vuelva de la expedición.', e_gear_none: 'No queda ningún zurrón: quítaselo antes a otro {DIGLING}.', e_gear_same: 'Ya lleva este zurrón.', e_gear_unfit: 'Este {DIGLING} no puede llevar zurrón.',
-      x_title: '🧭 Expediciones', x_test: 'Prueba gratuita', x_pick: 'Elige una zona', x_go: 'Partir · {t} · ⚡{c}', x_tired: 'Descanso: quedan {t}',
+      x_title: '🧺 Expediciones', x_test: 'Prueba gratuita', x_pick: 'Elige una zona', x_go: 'Partir · {t} · ⚡{c}', x_tired: 'Descanso: quedan {t}',
       xa_depart: '🥾 Rumbo a lo desconocido…', xa_explore: '🔎 Explora los alrededores', xa_back: '🧭 De vuelta: ¡ha encontrado un lugar!', xa_claim: '🧭 Descubrir el lugar',   // #188 : aventure
       x_depart: '🥾 En camino…', x_explore: '🔎 Explora {z}', x_return: '🏃 De regreso…', x_back: '🏡 ¡De vuelta con botín!', x_left: 'Vuelve en {t}',
       x_claim: '🎒 Recoger el botín', x_got: 'Botín traído: {l} — añadido a tu inventario', x_got_test: 'Botín de prueba: {l} (no acreditado)', x_nothing: 'nada esta vez',
@@ -414,7 +422,7 @@ const DigCreatures = (() => {
       vm_away: '{n} de expedición', vm_back: '{n} botín listo', vm_ready: '{n} listo(s) para partir',
       vm_none: 'Aún no tienes {DIGLING}. Rompe bloques a mano: tu primer huevo aparece como muy tarde en el bloque {g}; luego haz que eclosione en una incubadora.',
       vm_none_egg: 'Aún no tienes {DIGLING}: haz eclosionar tu huevo en una incubadora.', vm_none_short: 'Aún no tienes {DIGLING}: encuentra un huevo minando a mano y haz que eclosione en una incubadora.',
-      s_idle: 'Descansando', s_ready: '✅ Listo para partir', s_away: '🧭 De expedición · {t}', s_back: '🎒 Botín listo', s_rest: '💤 Descanso · {t}', s_done: '🌙 Salidas de hoy hechas',
+      s_idle: 'Descansando', s_ready: '✅ Listo para partir', s_done: '🌙 Salidas de hoy hechas',
       x_paused: 'Las expediciones normales están en pausa.', x_daily: 'Salidas hoy: {u} / {m}', x_daily_done: 'Vuelve mañana (en {t}).',
       x_rules_givre: 'Lugares reservados a esta especie, además de sus expediciones normales. Una salida dura {d} y cuesta ⚡{c}. {m} salidas al día para tu cuenta, sumando todos los lugares (medianoche, hora de Bruselas), una a la vez. Cada una trae el recurso del lugar y algo de madera; el nivel y el zurrón no lo aumentan.',
       e_daily_limit: 'No más salidas especiales hoy: vuelve mañana. Las expediciones normales siguen disponibles.', e_givre_off: 'Estas expediciones especiales están en pausa.',
@@ -422,6 +430,8 @@ const DigCreatures = (() => {
   };
   // #220 — italien (langue en aperçu) : « Mes Diglings » et bestiaire ; le reste du module garde l'anglais
   const IT = {
+    // #252 — fiche et activités
+    vm_adv: '{n} in avventura', vm_found: '{n} luogo/i scoperto/i', tb_act: 'Attività', tb_about: 'Panoramica', tb_skill: 'Abilità', tb_train: 'Allenamento', tb_gear: 'Equipaggiamento', tb_aria: 'Sezioni della scheda', sh_harvest: 'Può raccogliere', sh_places: 'Vedi i luoghi', sh_ability: 'Capacità in combattimento', sh_camp: 'Sessioni al campo', sh_busy: 'Occupato per ora.', x_adv: '🧭 Avventura',
     loading: 'Caricamento…', e_net: 'Rete non disponibile: riprova, nulla verrà contato due volte.',
     v_mine: '🦎 I miei {DIGLINGS} ({n})', v_bestiary: '📖 Bestiario {d}/{t}', b_unknown: '???', b_back: '← Bestiario', b_secret: 'Fai schiudere un uovo di questa specie per scoprirla.',
     b_sources: 'Dove trovarla', b_none_src: 'Fonte in arrivo.', b_egg_held: '🥚 Hai un uovo di questa specie.', b_mine: 'I tuoi {DIGLINGS}', b_none_mine: 'Non ne possiedi ancora.', b_empty: 'Nessuna specie da scoprire per ora.',
@@ -440,8 +450,9 @@ const DigCreatures = (() => {
     vm_title: '🦎 I miei {DIGLINGS}', vm_open: 'Vedi i miei {DIGLINGS}', vm_away: '{n} in spedizione', vm_back: '{n} bottino pronto', vm_ready: '{n} pronti a partire', vm_train: '{n} in allenamento',
     vm_none: 'Ancora nessun {DIGLING}. Rompi blocchi a mano: il tuo primo uovo appare al più tardi al blocco {g}, poi fallo schiudere in un\'incubatrice.',
     vm_none_egg: 'Ancora nessun {DIGLING}: fai schiudere il tuo uovo in un\'incubatrice.', vm_none_short: 'Ancora nessun {DIGLING}: trova un uovo scavando a mano, poi fallo schiudere in un\'incubatrice.',
-    s_idle: 'A riposo', s_ready: '✅ Pronto a partire', s_away: '🧭 In spedizione · {t}', s_back: '🎒 Bottino pronto', s_rest: '💤 Riposo · {t}', s_done: '🌙 Uscite di oggi finite', s_train: 'In allenamento: {t}', s_trained: 'XP da ritirare al campo',
+    s_idle: 'A riposo', s_ready: '✅ Pronto a partire', s_done: '🌙 Uscite di oggi finite', s_trained: 'XP da ritirare al campo',
   };
+  const Cards = typeof DigDiglingCards !== 'undefined' ? DigDiglingCards : require('./diglingCards');   // #252 : galerie de « Mes Diglings »
   const _lang = () => { try { return I18n.getCurrent(); } catch (_) { return 'fr'; } };
   function tr(key, vars = {}) {
     const d = TXT[_lang()] || TXT.en;
@@ -486,13 +497,25 @@ const DigCreatures = (() => {
   async function load(apiFn) {
     api = apiFn || api || (typeof _apiFetch === 'function' ? _apiFetch : null);
     if (!api) return null;
-    try { const r = await api('GET', '/api/creatures'); data = r.ok ? r.data : null; } catch (_) { data = null; }
+    let r = null;
+    try { r = await api('GET', '/api/creatures?compact=1'); } catch (_) { r = null; }
+    // #252 : coupure ou serveur occupé → le dernier état connu reste affiché, et c'est dit ; session fermée → plus rien
+    if (!r || (!r.ok && (r.status >= 500 || r.status === 429))) { _stale = true; return null; }
+    data = r.ok ? _unpack(r.data) : null; _stale = false;
     if (data && data.naming && typeof DigNaming !== 'undefined') DigNaming.set(data.naming);   // #163 : nom collectif du panel
     if (data && data.nowMs) _skew = data.nowMs - Date.now();
     _loadedAt = _dataAt = Date.now();
     return data;
   }
-  let _dataAt = 0;
+  let _dataAt = 0, _stale = false;
+  /** Vue compacte (#252) : espèce, édition et lieux communs remis sur chaque Digling (mêmes objets partagés). */
+  function _unpack(v) {
+    if (!v || !v.packed) return v;
+    const of = i => (i == null ? null : v.shared[i]);
+    for (const c of v.creatures) { c.species = of(c.species); c.edition = of(c.edition); if (c.exploration) c.exploration.zones = of(c.exploration.zones); }
+    delete v.packed; delete v.shared;
+    return v;
+  }
   /** #191 — incubations réelles déjà connues ici (écran de l'incubateur), au format de la carte du village ; null si rien de lu. */
   function mapIncubations() {
     if (!data || !data.nowMs || data.sandbox) return null;
@@ -511,12 +534,12 @@ const DigCreatures = (() => {
     busy = true; flash = null;
     const scope = _inc;   // #168 : le message n'appartient qu'à l'incubateur (ouverture) d'où part l'action
     let r = null;
-    try { r = await api('POST', `/api/creatures/${kind}`, { eggUuid: egg.uuid, requestId: pendingKeys.get(k), ...extra }); }
+    try { r = await api('POST', `/api/creatures/${kind}?compact=1`, { eggUuid: egg.uuid, requestId: pendingKeys.get(k), ...extra }); }
     catch (_) { r = null; }
     busy = false;
     if (!r) { flash = { ok: false, text: tr('e_net'), inc: scope }; _redraw(); return; }
     pendingKeys.delete(k);
-    if (r.data && r.data.creatures) { data = r.data.creatures; _dataAt = Date.now(); }
+    if (r.data && r.data.creatures) { data = _unpack(r.data.creatures); _stale = false; _dataAt = Date.now(); }
     if (r.ok) { try { if (typeof DigNews !== 'undefined') DigNews.refreshSoon(); } catch (_) {} }   // #191 : avis « prêt à éclore » à jour
     if (!r.ok && r.status === 429) {
       // #168 : plafond anti-rafale — rien n'a été compté, message traduit avec le délai réel
@@ -799,22 +822,11 @@ const DigCreatures = (() => {
 
   // ── Résonances (#215) : apparence individuelle, jamais un bonus ────────────────
   const { LEVELS: RES, image: RES_IMG, apply: resonate } = typeof DigResonance !== 'undefined' ? DigResonance : { LEVELS: [], image: () => '', apply: n => n };
-  let _res = null;   // filtre de « Mes Diglings »
   function _resBadge(c) {
     if (!RES.includes(c.resonance)) return null;
     const b = el('span', `cr-res-badge res-${c.resonance}`), im = document.createElement('img');
     im.src = RES_IMG(c.resonance); im.alt = ''; b.append(im, tr(`rz_${c.resonance}`));
     return b;
-  }
-  /** Filtre affiché seulement quand il trie quelque chose ; `list` est déjà filtrée par famille d'œuf. */
-  function _resNav(list) {
-    const present = RES.filter(l => list.some(c => c.resonance === l));
-    if (!present.includes(_res)) _res = null;
-    if (!present.length || list.length < 2) return null;
-    const nav = _chips('rz', present, _res, l => { _res = l; });
-    // Libellé court avec le cristal ; nom complet pour les lecteurs d'écran
-    present.forEach((l, i) => { const b = nav.children[i + 1], im = document.createElement('img'); im.src = RES_IMG(l); im.alt = ''; b.classList.add('has-res'); b.setAttribute('aria-label', b.textContent); b.replaceChildren(im, tr(`rz_s_${l}`)); });
-    return nav;
   }
   function _resHelp() {
     const x = data && data.resonance;
@@ -858,7 +870,8 @@ const DigCreatures = (() => {
 
   // ── Créatures ──────────────────────────────────────────────────────────────────
 
-  function _creatureCard(c, opts = {}) {
+  /** Carte de présentation à l'éclosion (l'incubateur) ; partout ailleurs : `_sheet`. */
+  function _creatureCard(c) {
     const card = el('article', `cr-card cr-creature rar-${c.rarity || 'commun'}${c.synthetic ? ' is-test' : ''}`);
     const head = el('div', 'cr-head');
     const ico = el('div', `cr-portrait variant-${c.variant}`, c.species.image ? null : (c.species.icon || '🦎'));
@@ -883,32 +896,214 @@ const DigCreatures = (() => {
     const sb = el('div', 'cr-bar cr-stamina'); const f = el('span'); f.style.width = `${Math.round((sta / Math.max(1, c.staminaMax)) * 100)}%`; sb.appendChild(f);
     card.appendChild(el('p', 'cr-line', tr('stamina', { a: num(sta), b: num(c.staminaMax) })));
     card.appendChild(sb);
-    if (c.training && opts.explore !== false) card.appendChild(_levelRow(c));   // #214
-    if (c.noXp && opts.explore !== false) card.appendChild(el('p', 'cr-line muted cr-noxp', tr('xh_never')));   // #222
     const det = el('details', 'cr-details');
     det.appendChild(el('summary', null, `${tr('stats')} · ${tr('skills')}`));
     const grid = el('dl', 'cr-stats');
-    for (const k of ['hp', 'atk', 'def', 'shield', 'speed']) { grid.appendChild(el('dt', null, tr(`s_${k}`))); grid.appendChild(el('dd', null, num(c.stats[k]))); }
-    det.appendChild(grid);
-    const ul = el('ul', 'cr-skills');
+    for (const k of STATS) { grid.appendChild(el('dt', null, tr(`s_${k}`))); grid.appendChild(el('dd', null, num(c.stats[k]))); }
+    det.append(grid, _skillList(c));
+    if (c.species.descriptions) det.appendChild(el('p', 'cr-line muted', loc(c.species.descriptions)));
+    det.appendChild(el('p', 'cr-line muted', `${tr('born', { d: day(c.hatchedAt) })} · ${loc(c.edition.names)}`));
+    card.appendChild(det);
+    return card;
+  }
+
+  // ── #252 : fiche d'un Digling — grande carte, puis rubriques courtes ; blocs et transactions existants ─────────────
+  const STATS = ['hp', 'atk', 'def', 'shield', 'speed'], _STAT_ICON = { hp: '❤️', atk: '⚔️', def: '🛡️', shield: '🔰', speed: '💨' };
+  const _name = c => c.nickname || loc(c.species.names);
+  const _again = () => load().then(_redraw);
+  let _tabSel = 'act';
+  function _skillList(c) {
+    const ul = el('ul', 'cr-skills'), tl = c.species.talents || {};
     for (const s of c.skills.active) ul.appendChild(el('li', null, `⚡ ${loc(s.names)} — ${tr('active')}${s.cost != null ? ` (${tr('cost_cd', { c: s.cost, s: s.cooldownS ?? 0 })})` : ''}`));
     for (const s of c.skills.passive) ul.appendChild(el('li', null, `🛡️ ${loc(s.names)} — ${tr('passive')}`));
-    // Talents (#153) : préparés, actifs seulement quand le moteur des créatures écloses sera branché (« bientôt »)
-    const tl = c.species.talents || {};
+    // Talents (#153) : préparés, actifs seulement quand le serveur le dit (« bientôt » sinon)
     for (const [k, ico] of [['production', '🟠'], ['mining', '⛏️'], ['exploration', '❄️']]) {
       const x = tl[k];
       if (x && x.names) ul.appendChild(el('li', null, `${ico} ${loc(x.names)} — ${loc(x.descriptions)}${x.active ? '' : ` (${tr('talent_soon')})`}`));
     }
-    det.appendChild(ul);
-    if (c.species.descriptions) det.appendChild(el('p', 'cr-line muted', loc(c.species.descriptions)));
-    det.appendChild(el('p', 'cr-line muted', `${tr('born', { d: day(c.hatchedAt) })} · ${loc(c.edition.names)}`));
-    card.appendChild(det);
-    if (opts.explore !== false) { const g = _gearRow(c); if (g) card.appendChild(g); }   // #213
-    if (opts.explore !== false && data.seals && typeof DigSeals !== 'undefined') { const s = DigSeals.row(data.seals, c.uuid, () => load().then(_redraw)); if (s) card.appendChild(s); }   // #232
-    if (c.exploration && opts.explore !== false) card.appendChild(_exploreBlock(c));
-    if (c.exploration && c.exploration.world && opts.explore !== false && !c.exploration.current && !(_trLeft(c.training) > 0)) card.appendChild(_worldBlock(c));   // #229
-    if (opts.explore !== false && c.exploration && c.exploration.mode !== 'test' && !c.exploration.current && !data.adventures?.blocked && data.adventures && typeof DigAdventures !== 'undefined') card.appendChild(DigAdventures.shortcut(data.adventures, c.uuid, () => load().then(_redraw)));   // #188
-    return card;
+    return ul;
+  }
+  /** Capacité réellement utilisée en combat : sceau appris et actif (#232), sinon capacité de l'espèce. */
+  function _ability(c) {
+    const v = data.seals, pet = v && v.creatures[c.uuid], s = pet && pet.active && v.list.find(x => x.id === pet.active), own = c.skills.active[0] || (pet && pet.native && { names: pet.native });
+    if (!s && !own) return null;
+    const p = el('p', 'dgs-ability'), t = el('span');
+    if (s && s.image) { const im = el('img'); im.src = s.image; im.alt = ''; p.appendChild(im); } else { const i = el('span', 'dgs-ab-ico', '⚡'); i.setAttribute('aria-hidden', 'true'); p.appendChild(i); }
+    t.append(el('small', null, tr('sh_ability')), el('b', null, loc(s ? s.names : own.names)));
+    const how = s ? (typeof DigSeals !== 'undefined' ? DigSeals.effectText(s.effect) : '') : own.cost != null ? tr('cost_cd', { c: own.cost, s: own.cooldownS ?? 0 }) : '';
+    if (how) t.appendChild(el('span', 'muted', how));
+    p.appendChild(t); return p;
+  }
+  /** Types de ressources que ce Digling peut rapporter des lieux déjà connus, et ses bonus : ni taux, ni liste par lieu. */
+  function _harvest(c) {
+    const x = c.exploration; if (!x) return null;
+    const ids = new Set();
+    for (const z of [...x.zones, ...(x.world ? x.world.zones : [])]) for (const r of [...z.rewards, ...(z.build ? z.build.items : []), ...(z.forage ? [...z.forage.items, ...z.forage.seeds] : [])]) ids.add(r.item);
+    if (!ids.size) return null;
+    const d = el('details', 'dgs-harvest'), sum = el('summary'), pics = el('span', 'dgs-hv-pics'), it = c.gear && _gearItem(c.gear.item), list = [...ids];
+    pics.setAttribute('aria-hidden', 'true'); for (const id of list.slice(0, 5)) pics.appendChild(_resIcon(id)); if (list.length > 5) pics.appendChild(el('small', null, `+${num(list.length - 5)}`));
+    sum.append(el('b', null, tr('sh_harvest')), pics); d.appendChild(sum);
+    const bonus = [c.training && _bonusText(c.training.bonus) ? `${tr('t_lvl', { l: num(c.training.level) })} : ${_bonusText(c.training.bonus)}` : '', it && _bonusText(it.bonus) ? `${loc(it.names)} : ${_bonusText(it.bonus)}` : ''].filter(Boolean);
+    const ul = el('ul', 'dgs-hv-list'); for (const id of list) { const li = el('li'); li.append(_resIcon(id), el('span', null, _iname(id))); ul.appendChild(li); } d.appendChild(ul);
+    if (bonus.length) d.appendChild(el('p', 'cr-line dgs-bonus', bonus.join(' · ')));
+    if (data.adventures && typeof DigAdventures !== 'undefined') { const b = el('button', 'btn btn-outline cr-gear-btn dgs-places', tr('sh_places')); b.type = 'button'; b.addEventListener('click', () => DigAdventures.open(_again, c.uuid)); d.appendChild(b); }
+    return d;
+  }
+  function _hero(c) {
+    const rar = c.rarity || c.species.rarity || 'commun', ty = _typeOf(c.species.typeId), top = el('div', 'dgs-top'), ico = el('div', `cr-portrait dgs-art variant-${c.variant}`, c.species.image ? null : (c.species.icon || '🦎')), id = el('div', 'cr-title dgs-id');
+    if (c.species.image) { const im = el('img'); im.src = c.species.image; im.alt = ''; ico.appendChild(_alive(im, c.species.anim)); }
+    ico.style.setProperty('--cr-color', c.species.color || '#d98a1f'); ico.setAttribute('aria-hidden', 'true');
+    id.append(el('strong', null, _name(c)), el('span', 'cr-serial', c.test ? tr('i_test_c') : c.synthetic ? tr('serial_test', { n: c.serial }) : c.publicId || `#${c.serial}`));
+    const tags = el('span', 'dgs-tags'); if (ty) tags.appendChild(_typeChip(ty, rar)); if (c.species.diet) tags.appendChild(_dietChip(c.species.diet));
+    const rb = _resBadge(c); if (rb) tags.appendChild(rb); id.appendChild(tags);
+    const fav = el('button', 'dgs-fav'); fav.type = 'button';
+    const paint = () => { const on = Cards.isFav(c.uuid); fav.textContent = on ? '★' : '☆'; fav.setAttribute('aria-pressed', String(on)); fav.setAttribute('aria-label', Cards.tr(on ? 'fav_del' : 'fav_add')); };
+    paint(); fav.addEventListener('click', () => { Cards.toggleFav(c.uuid); paint(); });
+    top.append(resonate(ico, c.resonance), id, fav); return top;
+  }
+  /** Activité du moment, tout en haut de la fiche : nature, temps, lieu ; au retour, le geste à faire ; puis ce qui vient d'être reçu. */
+  function _now(c) {
+    const s = mineState(c), n = el('span'), out = [n]; n.dataset.uuid = c.uuid; Cards.plate(n, s);
+    if (s.k === 'back' || s.k === 'found') { const b = el('button', 'btn btn-primary crx-claim', tr(s.k === 'found' ? 'xa_claim' : 'x_claim')); b.type = 'button'; b.disabled = busy; b.addEventListener('click', () => _xact('claim', c)); out.push(b); }
+    if (flash && flash.x === c.uuid) { const r = el('div', 'dgs-report'); r.setAttribute('role', 'status'); r.append(..._report(c.exploration && c.exploration.forage)); out.push(r); }
+    if (!_gTimer) _gTimer = setInterval(_gTick, 1000);
+    return out;
+  }
+  function _trainPane(c) {
+    const t = c.training; if (!t) return c.noXp ? [el('p', 'cr-line muted cr-noxp', tr('xh_never'))] : null;
+    const out = [], nx = t.nextBonus, row = (a, b) => { const li = el('li'); li.append(el('span', null, a), el('b', null, b)); return li; };
+    const line = nx ? tr('t_next', { l: num(nx.level), b: _bonusText(nx.bonus) }) : t.max && _bonusText(t.bonus) ? tr('t_next', { l: num(t.level), b: _bonusText(t.bonus) }) : '';
+    if (line) out.push(el('p', 'cr-line', line));
+    if (t.max) out.push(el('p', 'cr-line muted', tr('t_max')));
+    const progs = !t.max && t.open && data.camp ? data.camp.programs : [];
+    if (progs.length) { const ul = el('ul', 'dgs-progs'); for (const p of progs) ul.appendChild(row(`${loc(p.names)} · ⏱\u00a0${dur(p.minutes * 60_000)}`, `${tr('t_gain', { n: num(p.xp) })} · ${num(p.coins)}\u00a0🪙`)); out.push(el('h4', 'cr-bh', tr('sh_camp')), ul); }
+    if (t.session) out.push(el('p', 'cr-line', mineState(c).text));
+    if (t.open && (!t.max || t.session) && typeof DigVillage !== 'undefined' && DigVillage.goTo && DigVillage.isAllowed()) {
+      const b = el('button', 'btn btn-primary cr-gear-btn cr-train-btn', tr(t.session && _trLeft(t) <= 0 ? 't_collect' : 't_go')); b.type = 'button'; b.addEventListener('click', () => _toCamp(t, c.uuid)); out.push(b);
+    }
+    return out;
+  }
+  function _actPane(c) {
+    const x = c.exploration, out = [], idle = !(x && x.current) && !(_trLeft(c.training) > 0), k = mineState(c).k;
+    if (k === 'fight') out.push(el('p', 'cr-line', tr('sh_busy')));
+    if (idle && x && x.mode !== 'test' && data.adventures && !data.adventures.blocked && typeof DigAdventures !== 'undefined') out.push(DigAdventures.shortcut(data.adventures, c.uuid, _again));   // #188
+    if (x) out.push(_exploreBlock(c));
+    if (idle && x && x.world) out.push(_worldBlock(c));   // #229
+    const go = !(x && x.current) && !c.test && !c.synthetic && Cards.shortcuts(_places().filter(p => ['go_caves', 'go_survival'].includes(p.k))); if (go) out.push(go);
+    if (!x) out.push(el('p', 'mon-note muted', tr('soon_note')));
+    return out;
+  }
+  function _aboutPane(c) {
+    const p = (cls, t) => el('p', cls, t), out = [];
+    if (c.species.descriptions) out.push(p('cr-line', loc(c.species.descriptions)));
+    out.push(p('cr-line muted', `${c.sex === 'm' ? tr('male') : tr('female')}${c.variant !== 'normal' ? ` · ${tr('variant', { v: loc(c.variantNames) })}` : ''}`));
+    out.push(p('cr-line muted', `${tr('born', { d: day(c.hatchedAt) })} · ${loc(c.edition.names)}`));
+    if (!c.test && !c.synthetic) out.push(p('cr-line muted', _serial(c.serial, c.edition)));
+    return out;
+  }
+  function _skillPane(c) {
+    const s = data.seals && typeof DigSeals !== 'undefined' ? DigSeals.row(data.seals, c.uuid, _again) : null;   // #232
+    return [...(s ? [s] : []), _skillList(c)];
+  }
+  /** Fiche complète ; une rubrique sans contenu pour ce Digling n'a pas d'onglet. */
+  function _sheet(c) {
+    const root = el('article', `cr-card cr-creature dgs rar-${c.rarity || c.species.rarity || 'commun'}${c.synthetic ? ' is-test' : ''}`), card = el('div', 'dgs-card'), side = el('div', 'dgs-side');
+    if (_stale) root.appendChild(_staleNote());
+    card.append(_hero(c), ..._now(c));
+    if (c.training) card.appendChild(_levelRow(c)); else card.appendChild(el('p', 'cr-line', tr('level', { n: num(c.level) })));
+    const sta = c.exploration ? c.exploration.stamina : c.stamina, sb = el('div', 'cr-bar cr-stamina'), f = el('span'), sl = el('div', 'dgs-sta'); f.style.width = `${Math.round((sta / Math.max(1, c.staminaMax)) * 100)}%`; sb.appendChild(f);
+    sl.append(el('span', 'cr-line', tr('stamina', { a: num(sta), b: num(c.staminaMax) })), sb); card.appendChild(sl);
+    const grid = el('dl', 'dgs-stats');
+    for (const k of STATS) { const d = el('div'), i = el('span', null, _STAT_ICON[k]); i.setAttribute('aria-hidden', 'true'); const dt = el('dt', null, tr(`s_${k}`)); dt.prepend(i); d.append(dt, el('dd', null, num(c.stats[k]))); grid.appendChild(d); }
+    card.appendChild(grid);
+    for (const n of [_ability(c), _harvest(c)]) if (n) card.appendChild(n);
+    const gear = _gearRow(c), panes = [['act', '⏱️', () => _actPane(c)], ['about', '📜', () => _aboutPane(c)], ['skill', '✨', () => _skillPane(c)], ['train', '🎯', () => _trainPane(c)], ['gear', '👜', () => gear && [gear]]].map(([k, i, fn]) => [k, i, fn()]).filter(p => p[2]);
+    const nav = el('div', 'dgs-tabs'), pane = el('div', 'dgs-pane'); nav.setAttribute('role', 'tablist'); nav.setAttribute('aria-label', tr('tb_aria')); pane.setAttribute('role', 'tabpanel'); pane.id = 'dgs-pane';
+    const show = k => {
+      const cur = panes.find(p => p[0] === k) || panes[0]; _tabSel = cur[0]; pane.replaceChildren(...cur[2]); pane.dataset.tab = cur[0]; pane.setAttribute('aria-label', tr(`tb_${cur[0]}`));
+      for (const b of nav.children) { const on = b.dataset.t === cur[0]; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; }
+    };
+    for (const [k, i] of panes) {
+      const b = el('button', 'dgs-tab'), ic = el('span', null, i); b.type = 'button'; b.dataset.t = k; ic.setAttribute('aria-hidden', 'true'); b.append(ic, el('b', null, tr(`tb_${k}`)));
+      b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'dgs-pane'); b.setAttribute('aria-label', tr(`tb_${k}`)); b.title = tr(`tb_${k}`); b.addEventListener('click', () => show(k)); nav.appendChild(b);
+    }
+    nav.addEventListener('keydown', e => {
+      const i = [...nav.children].indexOf(document.activeElement), n = panes.length, to = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
+      if (i < 0 || to === undefined) return; e.preventDefault(); nav.children[to].focus(); show(nav.children[to].dataset.t);
+    });
+    show(_tabSel); side.append(nav, pane); root.append(card, side);
+    return root;
+  }
+  // ── Galerie : accès aux données pour diglingCards.js, raccourcis, compte rendu du dernier geste ──
+  const _real = () => ((data && data.creatures) || []).filter(c => data.sandbox || !(c.test || c.synthetic));
+  function _staleNote() { const p = el('p', 'dgg-stale', Cards.tr('stale')), b = el('button', 'dgg-link', Cards.tr('retry')); p.setAttribute('role', 'status'); b.type = 'button'; b.addEventListener('click', _again); p.appendChild(b); return p; }
+  function _galleryHost() {
+    return { list: _real(), name: _name, loc, num, state: c => mineState(c), typeOf: _typeOf, mini: _mini, rar: _rar, resName: l => (RES.includes(l) ? tr(`rz_${l}`) : ''), resShort: l => tr(`rz_s_${l}`), originName: o => (TXT.fr[`o_${o}`] ? tr(`o_${o}`) : tr('o_other')),
+      staText: (a, b) => tr('stamina', { a: num(a), b: num(b) }), busy: () => busy, pick: _pick, claim: c => _xact('claim', c), claimAll: _claimAll, report: _galleryReport(), stale: _stale, retry: _again };
+  }
+  /** Compte rendu du dernier geste fait depuis la galerie : un retour, ou tous les retours. */
+  function _galleryReport() {
+    if (!flash || !flash.x) return null;
+    const c = flash.x !== 'all' && data.creatures.find(z => z.uuid === flash.x), all = flash.all, box = el('div', 'dgg-report'); box.setAttribute('role', 'status');
+    if (c) box.appendChild(el('strong', null, _name(c)));
+    box.append(..._report());
+    if (all) {
+      for (const l of all.levels || []) { const d = data.creatures.find(z => z.uuid === l.creatureUuid); if (d) box.appendChild(el('p', 'cr-line crx-gain is-up', Cards.tr('lvl_up', { d: _name(d), l: num(l.level) }))); }
+      if (all.left) box.appendChild(el('p', 'cr-line muted', Cards.tr('left', { n: num(all.left) })));
+    }
+    return box;
+  }
+  /** Lignes du dernier résultat (butin, sacoche, niveau, XP) ; le butin n'est animé qu'une fois. */
+  function _report(forage = true) {
+    const f = flash, out = [], chips = !!f.loot && Object.keys(f.loot).length > 0 && (!f.test || !!forage);
+    out.push(el('p', `cri-msg${f.ok ? '' : ' is-error'}`, chips && !f.all ? tr(f.test ? 'x_got_bag' : 'x_got_real') : f.text));
+    if (chips) { out.push(_lootChips(f.loot, f.shown ? '' : 'is-new')); f.shown = true; }
+    if (f.gear) out.push(_gearLine(f.gear));   // #213
+    if (f.levelBonus) out.push(_levelLine(f.levelBonus));   // #214
+    if (f.gain) { out.push(_gainLine(f.gain, !f.told)); f.told = true; }
+    return out.filter(Boolean);
+  }
+  const _places = dot => [['go_explore', _adventureTile(), data.adventures], ['go_caves', _caveTile(), data.caves], ['go_survival', _survivalTile(), data.survival], ['go_seals', _sealTile(dot), data.seals && { image: (data.seals.list[0] || {}).image || '/assets/creatures/seals/v1/frappe_fissurante.webp' }]].map(([k, node, v]) => ({ k, node, image: v && v.image }));
+  /** Ouvre une fiche depuis la galerie : la place dans la liste est gardée pour le retour. */
+  function _pick(uuid) {
+    const m = _mine && _mine.box.isConnected ? _mine : null, box = m ? m.box : _tab && _tab.box;
+    flash = null; _tabSel = 'act';
+    if (box) { Cards.state.y = _scroller(box).scrollTop; Cards.state.back = true; }
+    if (m) { if (m.onPick) m.onPick(uuid); return; }
+    _solo = uuid; _soloBest = bView === 'bestiary' && !!bDetail; _redraw();
+    if (box) { _scroller(box).scrollTop = 0; const b = box.querySelector('.cr-bback'); if (b) b.focus({ preventScroll: true }); }
+  }
+  /** Retour sur la galerie : même place, même Digling au clavier. Après le dessin de l'écran hôte, qui place son propre focus. */
+  function _comeBack(box) {
+    const s = Cards.state; if (!s.back || !box.querySelector('.dgc')) return;
+    s.back = false;
+    const go = () => { if (!box.isConnected) return; _scroller(box).scrollTop = s.y; const n = [...box.querySelectorAll('.dgc')].find(b => b.dataset.uuid === s.last); if (n) n.focus({ preventScroll: true }); };
+    go(); setTimeout(go, 0);
+  }
+  /** Redessine un écran sans perdre la place, ni le texte en cours de saisie dans la recherche. */
+  function _keep(box, paint) {
+    const s = box.isConnected ? _scroller(box) : null, y = s ? s.scrollTop : 0, a = document.activeElement, q = a && box.contains(a) ? a : null, typed = q && q.classList.contains('dgg-q') ? [q.selectionStart, q.selectionEnd] : null, id = q && q.dataset.uuid, t = q && q.dataset.t;
+    paint();
+    if (s) s.scrollTop = y;
+    const n = typed ? box.querySelector('.dgg-q') : id ? [...box.querySelectorAll('.dgc')].find(b => b.dataset.uuid === id) : t ? box.querySelector('.dgs-tab.is-on') : null;
+    if (n) { n.focus({ preventScroll: true }); if (typed) try { n.setSelectionRange(...typed); } catch (_) {} }
+  }
+  let _gTimer = 0, _gAt = 0;
+  /** Plaques d'activité visibles, chaque seconde ; seuil franchi (retour, repos fini) : UNE relecture, le serveur reste seul juge. */
+  function _gTick() {
+    const nodes = document.querySelectorAll('.dgg .dgc-state[data-uuid], .dgs .dgc-state[data-uuid]');
+    if (!nodes.length || !data) { clearInterval(_gTimer); _gTimer = 0; return; }
+    if (document.hidden || busy) return;
+    const by = new Map(data.creatures.map(c => [c.uuid, c])), now = Date.now() + _skew; let due = false;
+    nodes.forEach(n => { const c = by.get(n.dataset.uuid), s = c && mineState(c, now); if (!s) return; if ((s.k !== n.dataset.k && ['back', 'found', 'trained'].includes(s.k)) || s.due) due = true; if (s.text !== n.dataset.s) { n.dataset.s = s.text; Cards.plate(n, s); } });
+    if (due && document.querySelector('.dgg') && Date.now() - _gAt > 10_000) { _gAt = Date.now(); _again(); }
+  }
+  /** Galerie et Diglings d'essai éventuels (repliés, hors du compte). */
+  function _gallery() {
+    const out = [Cards.gallery(_galleryHost())], real = new Set(_real()), odd = data.creatures.filter(c => !real.has(c));
+    if (odd.length) { const d = el('details', 'cr-fold'); d.append(el('summary', null, `${Cards.tr('trials')} · ${num(odd.length)}`), Cards.plain(odd, _galleryHost())); out.push(d); }
+    if (!_gTimer) _gTimer = setInterval(_gTick, 1000);
+    return out;
   }
 
   // ── Diglings animés (#185) ─────────────────────────────────────────────────────
@@ -1083,7 +1278,7 @@ const DigCreatures = (() => {
     return p;
   }
   const _trLeft = t => (t && t.session ? Math.max(0, t.session.endsAt - (Date.now() + _skew)) : 0);
-  const _toCamp = t => { if (typeof DigVillage !== 'undefined' && DigVillage.goTo) DigVillage.goTo(t.buildType); };
+  const _toCamp = (t, uuid) => { if (typeof DigVillage !== 'undefined' && DigVillage.goTo) DigVillage.goTo(t.buildType, uuid); };
   function _levelRow(c) {
     const t = c.training, box = el('div', 'cr-level'), head = el('div', 'cr-level-head');
     head.append(el('b', 'cr-level-n', tr('t_lvl', { l: num(t.level) })), el('span', 'cr-level-xp', t.max ? tr('t_max') : tr('t_xp', { a: num(t.into), b: num(t.need) })), _xhButton(c));
@@ -1093,12 +1288,6 @@ const DigCreatures = (() => {
       bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-label', tr('t_lvl', { l: num(t.level + 1) })); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', String(t.need)); bar.setAttribute('aria-valuenow', String(t.into));
       bar.appendChild(f); box.appendChild(bar);
     }
-    const foot = el('div', 'cr-level-foot'), nx = t.nextBonus;
-    foot.appendChild(el('span', 'muted', nx ? tr('t_next', { l: num(nx.level), b: _bonusText(nx.bonus) }) : t.max && _bonusText(t.bonus) ? tr('t_next', { l: num(t.level), b: _bonusText(t.bonus) }) : ''));
-    if (t.open && !t.max && !t.session && typeof DigVillage !== 'undefined' && DigVillage.goTo && DigVillage.isAllowed()) {
-      const b = el('button', 'btn btn-outline cr-gear-btn cr-train-btn', tr('t_go')); b.type = 'button'; b.addEventListener('click', () => _toCamp(t)); foot.appendChild(b);
-    }
-    box.appendChild(foot);
     box.appendChild(_xhPanel(c));
     return box;
   }
@@ -1106,7 +1295,7 @@ const DigCreatures = (() => {
   // ── Historique d'XP (#222) : panneau replié sous la barre de niveau, lu à l'ouverture, une page à la fois ──
   const _xh = new Map();   // uuid → { open, xp, source, rows, meta, next, busy, err, seq } ; survit aux redessins de la fiche
   const _xhOf = c => { let s = _xh.get(c.uuid); if (!s) { s = { open: false, source: '', rows: [], meta: null, next: null, busy: false, err: false, seq: 0 }; _xh.set(c.uuid, s); } return s; };
-  const _XH_ICON = { expedition: '🧭', training: '🎯', cave: '⚔️', survival: '🕳️' };
+  const _XH_ICON = { expedition: '🧺', training: '🎯', cave: '⚔️', survival: '🕳️' };
   function _xhButton(c) {
     const s = _xhOf(c), b = el('button', 'cr-xh-btn'); b.type = 'button';
     const i = el('span', null, '🕘'); i.setAttribute('aria-hidden', 'true'); b.append(i, el('span', 'cr-xh-lbl', tr('xh_btn')));
@@ -1184,7 +1373,23 @@ const DigCreatures = (() => {
     }
     return row;
   }
-  const _XPATH = { explore: '/api/creatures/explore', claim: '/api/creatures/explore/claim', gear: '/api/creatures/gear' };
+  const _XPATH = { explore: '/api/creatures/explore?compact=1', claim: '/api/creatures/explore/claim?compact=1', gear: '/api/creatures/gear?compact=1' };
+  function _take(v) { data = _unpack(v); _stale = false; _skew = (data.nowMs || Date.now()) - Date.now(); _loadedAt = _dataAt = Date.now(); }
+  /** #252 — toutes les expéditions rentrées en un geste : le serveur récupère chaque sortie comme sur sa fiche. */
+  async function _claimAll() {
+    if (busy || !api) return;
+    if (!_xKeys.has('all')) _xKeys.set('all', _reqId());
+    busy = true; flash = null; _redraw();
+    let r = null;
+    try { r = await api('POST', '/api/creatures/explore/claim-all?compact=1', { requestId: _xKeys.get('all') }); } catch (_) { r = null; }
+    busy = false;
+    if (!r) { flash = { ok: false, text: tr('e_net'), x: 'all' }; _redraw(); return; }
+    _xKeys.delete('all');
+    if (r.data && r.data.creatures) _take(r.data.creatures);
+    if (r.ok) { const res = r.data.result; flash = { ok: true, x: 'all', all: res, loot: res.loot, text: Cards.tr('got_all', { n: num(res.count) }) }; try { if (typeof DigMonuments !== 'undefined' && DigMonuments.load) DigMonuments.load(); } catch (_) {} }
+    else { const key = `e_${r.data && r.data.code}`; flash = { ok: false, x: 'all', text: TXT.fr[key] ? tr(key) : (r.data && r.data.error) || tr('err') }; }
+    _redraw();
+  }
   async function _xact(kind, c, extra = {}) {
     if (busy || !api) return;
     const k = `${kind}:${c.uuid}:${JSON.stringify(extra)}`;
@@ -1196,7 +1401,7 @@ const DigCreatures = (() => {
     busy = false;
     if (!r) { flash = { ok: false, text: tr('e_net'), x: c.uuid }; _redraw(); return; }
     _xKeys.delete(k);
-    if (r.data && r.data.creatures) { data = r.data.creatures; _skew = (data.nowMs || Date.now()) - Date.now(); }
+    if (r.data && r.data.creatures) _take(r.data.creatures);
     if (!r.ok) {
       const key = `e_${r.data && r.data.code}`;
       flash = { ok: false, text: TXT.fr[key] ? tr(key) : (r.data && r.data.error) || tr('err'), x: c.uuid };
@@ -1262,7 +1467,7 @@ const DigCreatures = (() => {
       const lf = n.querySelector('.crx-left'); if (lf) lf.textContent = p.leftMs > 0 ? tr('x_left', { t: dur(p.leftMs) }) : '';
       const bar = n.querySelector('.crx-bar > span'); if (bar) bar.style.width = _xPct(p);
     });
-    if (reload) load().then(() => { _skew = (data && data.nowMs ? data.nowMs - Date.now() : 0); _redraw(); });
+    if (reload) load().then(_redraw);
   }
   let _campTimer = 0;
   /** #214 — compte à rebours d'une séance sur la fiche ; relecture du serveur à la fin. */
@@ -1271,7 +1476,7 @@ const DigCreatures = (() => {
     if (!nodes.length) { clearInterval(_campTimer); _campTimer = 0; return; }
     let over = false;
     nodes.forEach(n => { const left = Number(n.dataset.end) - (Date.now() + _skew); if (left > 0) n.textContent = tr('t_on', { t: dur(left) }); else over = true; });
-    if (over) { clearInterval(_campTimer); _campTimer = 0; load().then(() => { _skew = (data && data.nowMs ? data.nowMs - Date.now() : 0); _redraw(); }); }
+    if (over) { clearInterval(_campTimer); _campTimer = 0; load().then(_redraw); }
   }
   function _xScene(zone, c) {
     const sc = el('div', 'crx-scene');
@@ -1328,15 +1533,9 @@ const DigCreatures = (() => {
     const w = x.world, gv = !!(w && x.current && w.zones.some(z => z.id === x.current.zoneId));   // #229 : sortie en cours dans son monde exclusif
     const box = el('section', `crx${x.mode === 'test' ? ' is-test' : ''}${gv ? ' is-givre' : ''}`);
     const head = el('div', 'crx-head');
-    head.appendChild(el('strong', null, gv ? _worldName(w) : tr('x_title')));
+    head.appendChild(el('strong', null, gv ? _worldName(w) : tr(x.current && x.current.kind === 'adventure' ? 'x_adv' : 'x_title')));
     if (x.mode === 'test') head.appendChild(el('span', 'cri-tag', tr('x_test')));
-    box.appendChild(head);
-    const _chips = f => !!f.loot && Object.keys(f.loot).length > 0 && (!f.test || !!x.forage);
-    if (flash && flash.x === c.uuid) box.appendChild(el('p', `cri-msg${flash.ok ? '' : ' is-error'}`, _chips(flash) ? tr(flash.test ? 'x_got_bag' : 'x_got_real') : flash.text));
-    if (flash && flash.x === c.uuid && _chips(flash)) { box.appendChild(_lootChips(flash.loot, flash.shown ? '' : 'is-new')); flash.shown = true; }   // #170 : animé une seule fois
-    if (flash && flash.x === c.uuid && flash.gear) { const g = _gearLine(flash.gear); if (g) box.appendChild(g); }   // #213
-    if (flash && flash.x === c.uuid && flash.levelBonus) { const g = _levelLine(flash.levelBonus); if (g) box.appendChild(g); }   // #214
-    if (flash && flash.x === c.uuid && flash.gain) { box.appendChild(_gainLine(flash.gain, !flash.told)); flash.told = true; }
+    if (!x.current || x.mode === 'test' || gv) box.appendChild(head);   // #252 : en cours, la plaque dit déjà la nature de la sortie
     const zoneOf = id => [...x.zones, ...(w ? w.zones : [])].find(z => z.id === id) || null;
     if (x.current) {
       const adv = x.current.kind === 'adventure', zone = adv ? { image: x.current.image } : zoneOf(x.current.zoneId);   // #188 : destination inconnue
@@ -1355,15 +1554,11 @@ const DigCreatures = (() => {
       const g = _gearLine(x.current.gear); if (g) live.appendChild(g);   // #213 : figé au départ
       const lv = _levelLine(x.current.levelBonus, x.current.xp); if (lv) live.appendChild(lv);   // #214
       box.appendChild(live);
-      if (p.phase === 'back') {
-        const b = el('button', 'btn btn-primary crx-claim', tr(adv ? 'xa_claim' : 'x_claim')); b.type = 'button'; b.disabled = busy;
-        b.addEventListener('click', () => _xact('claim', c));
-        box.appendChild(b);
-      } else if (!_xTimer) _xTimer = setInterval(_xTick, 1000);
+      if (p.phase !== 'back' && !_xTimer) _xTimer = setInterval(_xTick, 1000);
     } else if (_trLeft(c.training) > 0) {   // #214 : au camp, aucune sortie possible
       const s = c.training.session, p = el('p', 'cr-line crx-camp'), n = el('span', 'crx-camp-t', tr('t_on', { t: dur(_trLeft(c.training)) }));
       n.dataset.end = String(s.endsAt); p.appendChild(n); box.appendChild(p);
-      const b = el('button', 'btn btn-outline crx-tocamp', tr('t_collect')); b.type = 'button'; b.addEventListener('click', () => _toCamp(c.training)); box.appendChild(b);
+      const b = el('button', 'btn btn-outline crx-tocamp', tr('t_collect')); b.type = 'button'; b.addEventListener('click', () => _toCamp(c.training, c.uuid)); box.appendChild(b);
       if (!_campTimer) _campTimer = setInterval(_campTick, 1000);
     } else if (x.mode === 'world') box.appendChild(el('p', 'cr-line muted', tr('x_paused')));   // #229 : seul son monde exclusif est ouvert
     else {
@@ -1374,7 +1569,7 @@ const DigCreatures = (() => {
       const tn = x.mode === 'normal' && c.training;   // #214 : ce que la prochaine sortie rapportera en plus, et la séance finie qui attend
       if (tn && tn.open) { const l = _levelLine({ level: tn.level, bonus: tn.bonus }, tn.expeditionXp); if (l && !(flash && flash.x === c.uuid && flash.gain)) box.appendChild(l); }
       if (tn && tn.session) {
-        const p = el('p', 'cr-line crx-camp', tr('t_done')), b = el('button', 'btn btn-outline crx-tocamp', tr('t_collect')); b.type = 'button'; b.addEventListener('click', () => _toCamp(tn)); box.append(p, b);
+        const p = el('p', 'cr-line crx-camp', tr('t_done')), b = el('button', 'btn btn-outline crx-tocamp', tr('t_collect')); b.type = 'button'; b.addEventListener('click', () => _toCamp(tn, c.uuid)); box.append(p, b);
       }
       const list = el('div', 'crx-zones'), many = x.zones.length > 3 || !!w, picked = many && (zoneOf(_xPick.get(c.uuid)) || x.zones[0]);
       if (many) {   // #188 : lieux découverts en grille, un seul lieu détaillé à la fois
@@ -1591,14 +1786,14 @@ const DigCreatures = (() => {
       box.appendChild(el('h4', 'cr-bh', tr('b_mine')));
       const mine = (sp.mine || []).map(m => data.creatures.find(c => c.uuid === m.uuid)).filter(Boolean);
       if (!mine.length) box.appendChild(el('p', 'mon-note muted', tr('b_none_mine')));
-      for (const c of mine) box.appendChild(_creatureCard(c));
+      if (mine.length) box.appendChild(Cards.plain(mine, _galleryHost()));
     }
     return box;
   }
   function _viewNav(b, view) {
     const nav = el('div', 'cr-views cr-seg');   // #163 : contrôle segmenté léger (plus de 2e rangée de puces lourdes)
     nav.setAttribute('role', 'tablist');
-    for (const [k, label] of [['mine', tr('v_mine', { n: num(data.creatures.length) })], ['bestiary', tr('v_bestiary', { d: num(b.discovered), t: num(b.total) })]]) {
+    for (const [k, label] of [['mine', tr('v_mine', { n: num(_real().length) })], ['bestiary', tr('v_bestiary', { d: num(b.discovered), t: num(b.total) })]]) {
       const x = el('button', `cr-seg-btn${view === k ? ' is-on' : ''}`, label);
       x.type = 'button'; x.setAttribute('role', 'tab'); x.setAttribute('aria-selected', String(view === k));
       x.addEventListener('click', () => { bView = k; bDetail = null; _redraw(); });
@@ -1637,43 +1832,37 @@ const DigCreatures = (() => {
     const solo = _solo && data.creatures.find(c => c.uuid === _solo);
     if (solo) {
       const back = el('button', 'cr-bback', tr('vm_back_list')); back.type = 'button'; back.dataset.navBack = '';
-      back.addEventListener('click', () => { _solo = null; bView = 'mine'; flash = null; _redraw(); });
-      box.append(back, _creatureCard(solo));
+      if (_soloBest) back.textContent = tr('b_back');
+      back.addEventListener('click', () => { _solo = null; if (!_soloBest) bView = 'mine'; flash = null; _redraw(); });
+      box.append(back, _sheet(solo));
       return box;
     }
     if (data.sandbox) box.appendChild(el('p', 'previews-badge', tr('sandbox', { k: data.rules.timeScale })));
     const mb = typeof DigModeBadge !== 'undefined' ? DigModeBadge.node(data.badge, _lang()) : null; if (mb) box.appendChild(mb);   // #139
     if (flash && flash.ok && /🎉/.test(flash.text)) box.appendChild(el('p', 'mon-msg', flash.text));
-    const adv = _adventureTile(); if (adv) box.appendChild(adv);
-    const cave = _caveTile(); if (cave) box.appendChild(cave);
-    const surv = _survivalTile(); if (surv) box.appendChild(surv);   // #245
-    const seals = _sealTile(true); if (seals) box.appendChild(seals);   // #232
-    const demo = _animTile(); if (demo) box.appendChild(demo);   // #185
     const b = data.bestiary;
     // Sans créature, le bestiaire s'ouvre d'abord (silhouettes et sources) ; sinon la collection personnelle
     const view = b ? (bView || (data.creatures.length ? 'mine' : 'bestiary')) : 'mine';
     if (b) box.appendChild(_viewNav(b, view));
+    const go = Cards.shortcuts(_places(true)); if (go) box.appendChild(go);   // #252 : exploration, grottes, survie, sceaux
     if (view === 'bestiary') {
       const sp = bDetail ? b.species.find(x => x.key === bDetail) : null;
       box.appendChild(sp ? _bestiaryDetail(sp) : _bestiaryGrid(b));
       return box;
     }
     if (!data.creatures.length) box.appendChild(el('p', 'mon-note muted', tr('no_creatures')));
-    const of = c => (c.edition && c.edition.origin) || 'other';
-    const nav = _originNav(data.creatures, of); if (nav) box.appendChild(nav);
-    const family = nav && _origin ? data.creatures.filter(c => of(c) === _origin) : data.creatures;
-    const rnav = _resNav(family); if (rnav) box.appendChild(rnav);   // #215
-    for (const c of family) if (!_res || c.resonance === _res) box.appendChild(_creatureCard(c));
+    if (data.creatures.length) box.append(..._gallery());
     const rh = _resHelp(); if (rh) box.appendChild(rh);
+    const demo = _animTile(); if (demo) box.appendChild(demo);   // #185
     if (data.creatures.length && !data.creatures.every(c => c.exploration)) box.appendChild(el('p', 'mon-note muted', tr('soon_note')));
     return box;
   }
 
   // ── #192 : onglet « 🦎 Diglings » de Collection (Mes Diglings + Bestiaire), monté dans `box` ─────────────
-  let _solo = null;   // fiche affichée seule (uuid), sinon la liste
+  let _solo = null, _soloBest = false;   // fiche affichée seule (uuid), sinon la liste ; `_soloBest` : ouverte depuis le bestiaire
   let _tab = null;    // { box, onShown }
   async function mountTab(box, { uuid = null, apiFn = null, onShown = null } = {}) {
-    _stopMine(); flash = null; bDetail = null; _solo = uuid;
+    _stopMine(); flash = null; bDetail = null; _solo = uuid; _soloBest = false; _tabSel = 'act';
     const me = _tab = { box, onShown };
     redraw = _drawTab;
     _drawTab();
@@ -1683,9 +1872,9 @@ const DigCreatures = (() => {
   function _drawTab(loaded = false) {
     if (!_tab || !_tab.box.isConnected) return;
     const { box, onShown } = _tab;
-    box.textContent = '';
-    if (!data && loaded) { box.appendChild(el('p', 'mon-note is-error', tr('e_net'))); return; }
-    box.appendChild(paneCreatures());
+    _keep(box, () => { box.replaceChildren(!data && loaded ? el('p', 'mon-note is-error', tr('e_net')) : paneCreatures()); });
+    if (!data) return;
+    _comeBack(box);
     if (data && !data.sandbox && typeof onShown === 'function') onShown();
   }
   /** Onglet quitté : rien de caché ne reste dans le DOM. */
@@ -2074,7 +2263,7 @@ const DigCreatures = (() => {
       if (c.species && c.species.image) { const big = document.createElement('img'); big.className = `cri-reveal-img variant-${c.variant}`; big.src = c.species.image; big.alt = loc(c.species.names) || '';
         const pic = el('span', 'cri-reveal'); pic.appendChild(big); stage.appendChild(resonate(pic, rz)); }
       wrap.appendChild(el('p', 'cri-meet', tr('i_meet', { n: c.nickname || loc(c.species.names) })));
-      wrap.appendChild(_creatureCard(c, { explore: false }));
+      wrap.appendChild(_creatureCard(c));
       wrap.appendChild(el('p', 'cri-muted', tr('i_sheet')));
       // #192 : fiche existante, sans chercher dans les menus ; l'éclosion est déjà faite, rien d'autre n'est envoyé
       const see = el('button', 'btn btn-primary cri-btn cri-see', tr('i_see', { n: c.nickname || loc(c.species.names) })); see.type = 'button';
@@ -2130,28 +2319,32 @@ const DigCreatures = (() => {
   // ── #136 (GO du propriétaire du 25/12) : « Mes Diglings » depuis la maison du village ─────────────
   // Même données (/api/creatures), mêmes cartes et même bloc d'expédition que l'inventaire (#163/#158/#168) :
   // aucune logique ni aucun droit dupliqué — le serveur décide de tout (zones ouvertes, stamina, limites, butin).
-  /** État affiché d'un Digling : en expédition, butin prêt, prêt à partir, repos, limite du jour ou simple repos. */
+  /** État affiché d'un Digling. Expédition ou aventure : le type vient du serveur (`current.kind`), jamais de la durée. */
   function mineState(c, nowMs = Date.now() + _skew) {
-    const x = c && c.exploration;
-    if (!x) return { k: 'idle', text: tr('s_idle') };
+    const x = c && c.exploration, st = (k, icon, label, detail = '', more = {}) => ({ k, icon, label, detail, text: `${icon ? `${icon} ` : ''}${label}${detail ? ` · ${detail}` : ''}`, ...more }), own = key => tr(key).replace(/^[^\p{L}]+/u, '');
+    if (!x) return st('idle', '', own('s_idle'));
     if (x.current) {
-      const p = _xPhase(x.current, nowMs);
-      return p.phase === 'back' ? { k: 'back', text: tr('s_back') } : { k: 'away', text: tr('s_away', { t: dur(p.leftMs) }), end: x.current.endsAt };
+      const p = _xPhase(x.current, nowMs), end = { end: x.current.endsAt };
+      if (x.current.kind === 'adventure') return p.phase === 'back' ? st('found', '🗺️', Cards.tr('found')) : st('adv', '🧭', Cards.tr('adv'), `${dur(p.leftMs)} · ${Cards.tr('place_new')}`, end);
+      const z = [...(x.zones || []), ...(x.world && x.world.zones ? x.world.zones : [])].find(q => q.id === x.current.zoneId), at = z ? loc(z.names) : '';
+      return p.phase === 'back' ? st('back', '🎒', Cards.tr('loot'), at) : st('away', '🧺', Cards.tr('exp'), [dur(p.leftMs), at].filter(Boolean).join(' · '), end);
     }
     const camp = c.training && c.training.session;   // #214
-    if (camp) return camp.endsAt > nowMs ? { k: 'train', text: tr('s_train', { t: dur(camp.endsAt - nowMs) }) } : { k: 'trained', text: tr('s_trained') };
-    if (x.mode === 'world' && x.world.daily.used >= x.world.daily.max) return { k: 'done', text: tr('s_done') };
+    if (camp) return camp.endsAt > nowMs ? st('train', '🎯', Cards.tr('camp'), dur(camp.endsAt - nowMs)) : st('trained', '🎯', own('s_trained'));
+    const pet = data && data.seals && data.seals.creatures && data.seals.creatures[c.uuid];
+    if (pet && pet.busy === 'fight') return st('fight', '⚔️', Cards.tr('fight'));
+    if (x.mode === 'world' && x.world.daily.used >= x.world.daily.max) return st('done', '🌙', own('s_done'));
     if (x.stamina < x.rules.staminaCost) {
       const left = Math.max(0, (x.staminaReadyInMs || 0) - (Date.now() - _loadedAt));
-      return { k: 'rest', text: tr('s_rest', { t: dur(left) }), due: left <= 0 };
+      return st('rest', '💤', Cards.tr('rest'), dur(left), { due: left <= 0 });
     }
-    return { k: 'ready', text: tr('s_ready') };
+    return st('ready', '✅', own('s_ready'));
   }
   /** Résumé compact pour la fiche de la maison : nombre, portraits, compteurs d'état, texte « premier œuf » si aucun. */
   function mineSummary() {
     if (!data) return null;
-    const list = data.creatures || [];
-    const by = { away: 0, back: 0, ready: 0, train: 0 };
+    const list = _real();
+    const by = { away: 0, adv: 0, back: 0, found: 0, ready: 0, train: 0 };
     for (const c of list) { const k = mineState(c).k; if (k in by) by[k]++; }
     let empty = null;
     if (!list.length) {
@@ -2161,10 +2354,12 @@ const DigCreatures = (() => {
     }
     const parts = [];
     if (by.back) parts.push(tr('vm_back', { n: num(by.back) }));
+    if (by.found) parts.push(tr('vm_found', { n: num(by.found) }));   // #252
     if (by.away) parts.push(tr('vm_away', { n: num(by.away) }));
+    if (by.adv) parts.push(tr('vm_adv', { n: num(by.adv) }));
     if (by.train) parts.push(tr('vm_train', { n: num(by.train) }));   // #214
     if (by.ready) parts.push(tr('vm_ready', { n: num(by.ready) }));
-    return { count: list.length, label: list.length === 1 ? tr('vm_one') : tr('vm_count', { n: num(list.length) }), states: parts, back: by.back,
+    return { count: list.length, label: list.length === 1 ? tr('vm_one') : tr('vm_count', { n: num(list.length) }), states: parts, back: by.back + by.found,
       portraits: list.slice(0, 4).map(c => ({ image: c.species.image || null, icon: c.species.icon || '🦎', color: c.species.color || '#d98a1f', variant: c.variant, resonance: c.resonance })), empty };
   }
   function _mini(c) {
@@ -2174,8 +2369,8 @@ const DigCreatures = (() => {
     ico.setAttribute('aria-hidden', 'true');
     return resonate(ico, c.resonance);
   }
-  let _mine = null;   // { box, uuid, onPick, onNav, timer, best, root, y } — `best` : bestiaire affiché (#220) ; `root` : ouvert sans passer par la liste
-  function _stopMine() { if (!_mine) return; if (_mine.timer) clearInterval(_mine.timer); if (_mine.best) bDetail = null; _mine = null; }
+  let _mine = null;   // { box, uuid, onPick, onNav, best, root, y } — `best` : bestiaire affiché (#220) ; `root` : ouvert sans passer par la liste
+  function _stopMine() { if (!_mine) return; if (_mine.best) bDetail = null; _mine = null; }
   // ── #220 : bestiaire de Collection affiché dans « Mes Diglings » (maison, bulle de la carte) : liste → grille → espèce ──
   const _bestSp = () => (bDetail && data && data.bestiary && data.bestiary.species.find(x => x.key === bDetail)) || null;
   /** Niveaux ouverts au-dessus du premier écran monté (bouton Retour du téléphone). */
@@ -2219,69 +2414,27 @@ const DigCreatures = (() => {
   /** Liste personnelle (ligne par Digling → fiche) ou fiche d'un Digling (carte + expédition), montée dans `box`. */
   async function mountMine(box, { uuid = null, onPick = null, onNav = null, bestiary = false, apiFn = null, reload = true } = {}) {
     _stopMine(); bDetail = null;
-    _mine = { box, uuid, onPick, onNav, timer: 0, best: bestiary, root: bestiary, y: {} };
+    _mine = { box, uuid, onPick, onNav, best: bestiary, root: bestiary, y: {} };
     box.classList.add('cr-pane', 'crm');
-    if (!data || reload) {
-      if (!data) box.appendChild(el('p', 'mon-note', tr('loading')));
-      await load(apiFn);
-      if (!_mine || _mine.box !== box) return;
-    }
     redraw = () => { if (_mine && _mine.box === box && box.isConnected) _drawMine(); };
-    _drawMine();
-    _mine.timer = setInterval(() => {
-      if (!_mine || !box.isConnected) { _stopMine(); return; }
-      if (_mine.uuid) return;   // la fiche a sa propre minuterie d'expédition (_xTick)
-      let reloadNow = false;
-      box.querySelectorAll('.crm-state[data-uuid]').forEach(n => {
-        const c = data && data.creatures.find(x => x.uuid === n.dataset.uuid);
-        if (!c) return;
-        const s = mineState(c);
-        if ((s.k !== n.dataset.k && (s.k === 'back' || s.k === 'trained')) || s.due) reloadNow = true;
-        n.textContent = s.text;
-      });
-      // Seuil franchi (retour d'expédition, repos terminé) : UNE relecture du serveur, qui reste seul juge
-      if (reloadNow && !_mine.reloading && Date.now() - (_mine.lastReload || 0) > 10_000) {
-        _mine.reloading = true; _mine.lastReload = Date.now();
-        load().then(() => { if (_mine && _mine.box === box) { _mine.reloading = false; _drawMine(); } });
-      }
-    }, 1000);
+    if (data) _drawMine(); else box.appendChild(el('p', 'mon-note', tr('loading')));   // #252 : état connu affiché tout de suite, puis relu
+    if (data && !reload) return;
+    await load(apiFn);
+    if (_mine && _mine.box === box) _drawMine();
   }
-  function _drawMine() {
+  function _drawMine() { const { box } = _mine; _keep(box, _fillMine); _comeBack(box); }
+  function _fillMine() {
     const { box, uuid } = _mine;
     box.textContent = '';
     if (!data) { box.appendChild(el('p', 'mon-note is-error', tr('e_net'))); return; }
     const list = data.creatures || [];
     const c = uuid ? list.find(x => x.uuid === uuid) : null;
-    if (c) { box.appendChild(_creatureCard(c)); return; }
+    if (c) { box.appendChild(_sheet(c)); return; }
     if (_mine.best && data.bestiary) { const sp = _bestSp(); box.appendChild(sp ? _bestiaryDetail(sp) : _bestiaryGrid(data.bestiary)); return; }   // #220
     const open = bestiaryButton(() => _mineGo(true, null)); if (open) box.appendChild(open);
     if (flash && flash.ok && /🎉/.test(flash.text)) box.appendChild(el('p', 'mon-msg', flash.text));
-    const sum = mineSummary();
-    if (!list.length) { box.appendChild(el('p', 'mon-note crm-empty', sum.empty)); const adv = _adventureTile(); if (adv) box.appendChild(adv); return; }
-    const adv = _adventureTile(); if (adv) box.appendChild(adv);
-    const cave = _caveTile(); if (cave) box.appendChild(cave);
-    const ul = el('ul', 'crm-list');
-    for (const cr of list) {
-      const li = el('li');
-      const b = el('button', 'crm-row'); b.type = 'button';
-      b.appendChild(_mini(cr));
-      const t = el('span', 'crm-txt');
-      t.appendChild(el('strong', null, `${cr.nickname || loc(cr.species.names)}${cr.training ? ` · ${tr('t_lvl', { l: num(cr.training.level) })}` : ''}`));
-      const s = mineState(cr);
-      const st = el('span', `crm-state is-${s.k}`, s.text); st.dataset.uuid = cr.uuid; st.dataset.k = s.k;
-      t.appendChild(st);
-      const sta = cr.exploration ? cr.exploration.stamina : cr.stamina;
-      const bar = el('span', 'cr-bar cr-stamina crm-sta'); const f = el('span'); f.style.width = `${Math.round((sta / Math.max(1, cr.staminaMax)) * 100)}%`; bar.appendChild(f);
-      bar.title = tr('stamina', { a: num(sta), b: num(cr.staminaMax) });
-      t.appendChild(bar);
-      b.appendChild(t);
-      b.appendChild(el('span', 'crm-chev', '›'));
-      b.setAttribute('aria-label', `${cr.nickname || loc(cr.species.names)}${RES.includes(cr.resonance) ? ` — ${tr(`rz_${cr.resonance}`)}` : ''} — ${s.text} — ${tr('stamina', { a: num(sta), b: num(cr.staminaMax) })}`);
-      b.addEventListener('click', () => { flash = null; if (_mine && typeof _mine.onPick === 'function') _mine.onPick(cr.uuid); });
-      li.appendChild(b);
-      ul.appendChild(li);
-    }
-    box.appendChild(ul);
+    const go = Cards.shortcuts(_places(false)); if (go) box.appendChild(go);
+    if (!list.length) box.appendChild(el('p', 'mon-note crm-empty', mineSummary().empty)); else box.append(..._gallery());
   }
   /** Nom affiché d'un Digling (titre de la fiche dans le village). */
   function creatureName(uuid) { const c = data && (data.creatures || []).find(x => x.uuid === uuid); return c ? (c.nickname || loc(c.species.names)) : ''; }
@@ -2292,6 +2445,6 @@ const DigCreatures = (() => {
 
   return { load, mapIncubations, available, sandbox, paneSpecial, paneCreatures, mountTab, unmountTab, discoverySheet, discoveries, setRedraw, clearFlash, tr, dur, mountIncubator, stopIncubator: _stopIncubator,
     resonate, scene: _xScene, sceneAt: _sceneAt, zoneLoot, tripReport, errorText, _xPlace, _xPhase, mineState, mineSummary, mountMine, mineDepth, mineHead, mineUp, bestiaryButton, stopMine: _stopMine, creatureName,
-    _txt: TXT, _it: IT, _set: d => { data = d; }, _project, _catMsg };
+    _txt: TXT, _it: IT, _set: d => { data = _unpack(d); }, _project, _catMsg };
 })();
 if (typeof module !== 'undefined') module.exports = DigCreatures;
