@@ -72,6 +72,7 @@ const DigSeals = (() => {
   /** @param {{ uuid?: string, seal?: string, done?: () => void }} o */
   function open(o = {}) {
     at = { uuid: o.uuid || null, seal: o.seal || null, root: !o.uuid && !o.seal }; ask = null; note = null; changed = false;
+    if (typeof DigDiscover !== 'undefined') DigDiscover.visit('cre:seals');   // #164
     win.open(() => { if (changed && o.done) o.done(); });
   }
   /** Un niveau de retour : confirmation, puis fiche du sceau, puis fermeture. */

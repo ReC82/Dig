@@ -37,10 +37,11 @@ function renderSealsAdmin(d, form = true) {
       mbCell(tr, `${x.name} (${x.rarity})`);
       box.type = 'checkbox'; box.checked = v.enabled; box.dataset.k = 'enabled'; box.setAttribute('aria-label', `${x.name} : actif`); on.appendChild(box); tr.appendChild(on);
       input(tr, 'minLevel', v.minLevel, d.limits.minLevel, `${x.name} : niveau`);
+      const line = document.createElement('div'); line.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px 10px;min-width:22em;align-items:end'; fx.appendChild(line);
       for (const [k, n] of Object.entries(v.effect)) {
         const lab = document.createElement('label'), i = document.createElement('input'), [min, max] = d.limits.effect[k];
         i.type = 'number'; i.min = String(min); i.max = String(max); i.step = ['mult', 'pierce', 'ward', 'thorns'].includes(k) ? '0.05' : '1'; i.value = String(n); i.dataset.fx = k; i.style.width = '5em';
-        lab.style.marginRight = '8px'; lab.append(`${_SEA_FX[k] || k} `, i); fx.appendChild(lab);
+        lab.append(`${_SEA_FX[k] || k} `, i); line.appendChild(lab);
       }
       tr.appendChild(fx);
       for (const k of ['intro', 'mine', 'learned', 'sold', 'stock']) mbCell(tr, String(x.stats[k]));

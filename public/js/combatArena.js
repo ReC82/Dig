@@ -21,7 +21,7 @@ const DigCombatArena = (() => {
     guard:  { kind: 'stance', ms: 240 },
     shell:  { kind: 'stance', ms: 300 },
     heal:   { kind: 'heal', ms: 620 },     // #232 : soin sur soi
-    thorns: { kind: 'thorns', ms: 120 },   // #232 : coup rendu, sans geste
+    thorns: { kind: 'thorns', ms: 200 },   // #232 : coup rendu, sans geste
   };
   /** Compétences au contact, d'après leur nom ; toutes les autres partent en projectile. */
   const MELEE = { roulade_mousse: 'roll', roulade_carapace: 'roll', roulade_basalte: 'roll', charge_argile: 'charge', morsure_givre: 'charge',
