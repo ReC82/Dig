@@ -3258,6 +3258,8 @@ require('./wildCaveRoutes').register(app, { limit, requireAdmin, actorOf: req =>
 require('./sealRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // sceaux de maîtrise (#232)
 require('./friends').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Amis, visites et coups de main (#247)
 require('./friendsTrial').register(app, { limit });
+require('./brotherhoods').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Confréries et chantier hebdomadaire (#248)
+require('./brotherhoodTrial').register(app, { limit });
 require('./challenges').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Épreuves : Résonance des filons (#159), Épreuve des profondeurs (#245), Tour des mineurs (#246)
 require('./adventureRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
 require('./foundryRoutes').register(app, { limit });   // essai gratuit de la Fonderie (#203)
@@ -3946,6 +3948,8 @@ require('./survival').init();    // Épreuve des profondeurs (#245) : tables en 
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./survival').applyOpening(); require('./survivalTrial').applyOpening(); }
 require('./friends').init();     // Amis (#247) : tables en ajout seul ; bêta réelle et essai rapide ouverts une fois (GO du 29/12)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./friends').applyOpening(); require('./friendsTrial').applyOpening(); }
+require('./brotherhoods').init();   // Confréries (#248) : tables en ajout seul ; bêta réelle et essai rapide ouverts une fois (GO du 29/12)
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./brotherhoods').applyOpening(); require('./brotherhoodTrial').applyOpening(); }
 require('./tower').init();       // Tour des mineurs (#246) : tables en ajout seul ; bêta réelle et essai rapide ouverts une fois (GO du 29/12)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./tower').applyOpening(); require('./towerTrial').applyOpening(); }
 require('./wildCave').init();    // Grottes sauvages (#184) : tables en ajout seul ; essai gratuit (GO du 26/12), puis progression réelle pour tous (GO du 27/12), une fois chacun

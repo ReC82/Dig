@@ -101,6 +101,7 @@ const DigFriends = (() => {
     document.addEventListener('visibilitychange', wake);
     render(); await load();
     if (typeof DigDiscover !== 'undefined') DigDiscover.visit('vil:friends');
+    if (opts.visit && root && st) await visit(opts.visit);   // #248 : « Visiter » depuis Ma confrérie, mêmes droits
   }
   function close() {
     if (!root) return;

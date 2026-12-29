@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-29-confreries",
+  "ticket": 248,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🏮",
+  "link": "profile",
+  "audience": "registered",
+  "image": "/assets/social/v1/confrerie.webp",
+  "titles": {
+    "fr": "🏮 Confréries : un petit chantier commun chaque semaine",
+    "en": "🏮 Fellowships: a small shared project every week",
+    "nl": "🏮 Genootschappen: elke week een klein gezamenlijk project",
+    "es": "🏮 Hermandades: una pequeña obra común cada semana"
+  },
+  "summaries": {
+    "fr": "Ouvre « Ma confrérie » depuis ton Profil, crée un groupe et invite jusqu'à 5 joueurs. Casser 10 blocs ou récolter une culture fait avancer votre lanterne et donne jusqu'à 3 lots de matériaux par semaine. Tu joues seul ? Tu peux gagner les mêmes lots.",
+    "en": "Open \"My fellowship\" from your Profile, create a group and invite up to 5 players. The things you already do, like breaking 10 blocks or harvesting a crop, build the lantern and give up to 3 bundles of materials a week. Prefer to play solo? The same bundles are waiting for you.",
+    "nl": "Open \"Mijn genootschap\" in je Profiel, richt een groep op en nodig tot 5 spelers uit. Wat je al doet, zoals 10 blokken hakken of oogsten, bouwt de lantaarn en levert tot 3 pakketten materiaal per week op. Speel je liever alleen? Dezelfde pakketten wachten op je.",
+    "es": "Abre «Mi hermandad» desde tu Perfil, crea un grupo e invita hasta a 5 jugadores. Lo que ya haces, como romper 10 bloques o cosechar, hace avanzar el farol y da hasta 3 lotes de materiales por semana. ¿Prefieres jugar solo? Te esperan los mismos lotes."
+  }
+}

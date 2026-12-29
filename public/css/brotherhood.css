@@ -1,0 +1,35 @@
+/* brotherhood.css — Ma confrérie et chantier de la semaine (#248). Fenêtre, listes et champs : wild-cave.css, forge-yield.css, friends.css. */
+.bh-top { display: flex; align-items: center; gap: 12px; }
+.bh-pic { flex: none; width: 112px; height: 112px; object-fit: contain; }
+.bh-pic.is-off { filter: grayscale(1) brightness(0.6); }
+.bh-n { font-size: 0.92rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bh-done, .bh-trophy { color: #ffd98a; font-weight: 800; font-size: 0.92rem; }
+.bh-bar { position: relative; height: 14px; border-radius: 7px; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 255, 255, 0.2); overflow: hidden; }
+.bh-fill { display: block; height: 100%; background: linear-gradient(90deg, #d98a1f, #ffcf5a); transition: width 0.6s ease-out; }
+.bh-bar i { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(255, 255, 255, 0.65); }
+.bh-bar i.is-on { background: #5a3300; }
+.bh-today { font-size: 0.92rem; font-weight: 700; color: #ffe3b0; }
+.bh-acts, .bh-tiers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.bh-acts { gap: 4px; }
+.bh-acts li { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; }
+.bh-acts li > small { margin-left: auto; flex: none; color: #c9cddb; font-variant-numeric: tabular-nums; }
+.bh-acts li.is-done { color: #9be8a6; }
+.bh-mark { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid currentColor; box-sizing: border-box; display: grid; place-items: center; font-size: 0.7rem; font-weight: 900; }
+.bh-tier { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-height: 44px; padding: 4px 8px 4px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.05); }
+.bh-tier.is-due { background: rgba(255, 207, 122, 0.15); box-shadow: inset 0 0 0 1px rgba(255, 207, 122, 0.6); }
+.bh-ok { flex: none; color: #9be8a6; font-size: 1.2rem; font-weight: 900; }
+.bh-lots { flex: 1 1 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 6px; }
+.bh-lot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 6px; padding: 6px !important; }
+.bh-lot span:last-child { flex: 1 1 100%; font-size: 0.82rem; overflow-wrap: anywhere; }
+.bh-lot .fyd-ico { width: 28px; height: 28px; }
+.bh-next { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 0.9rem; color: #b9f0b9; }
+.bh-next > span { flex: 1 1 160px; }
+.bh-next > .btn { flex: 1 1 auto; }
+.bh-sugs, .bh-try { display: grid; gap: 6px; }
+.bh-sugs .btn { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; overflow-wrap: anywhere; }
+.bh-sugs small { font-weight: 400; }
+.bh-try .btn { text-align: left; }
+.bh-try .btn, .bh-tier > .btn { padding: 8px 14px; }
+.bh-try .btn:disabled { opacity: 0.55; }
+.bh-site.is-new .bh-pic, .bh-tier.is-new { animation: fyd-pop 0.55s ease-out; }
+@media (prefers-reduced-motion: reduce) { .bh-fill { transition: none; } .bh-site.is-new .bh-pic, .bh-tier.is-new { animation: none; } }

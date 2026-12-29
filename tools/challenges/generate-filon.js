@@ -11,9 +11,9 @@
 const fs = require('fs'), os = require('os'), path = require('path');
 const sharp = require('sharp');
 const oa = require('../icons/openai-images');
-const ROOT = path.resolve(__dirname, '..', '..'), LOTS = { filons: 159, tour: 246, amis: 247 }, KIND = ART_KIND(process.argv[2]), ART = path.join(ROOT, 'art/challenges', KIND), SRC = path.join(ART, 'source'), OUT = path.join(ROOT, KIND === 'amis' ? 'public/assets/social/v1' : 'public/assets/challenges/v1');
+const ROOT = path.resolve(__dirname, '..', '..'), LOTS = { filons: 159, tour: 246, amis: 247, confreries: 248 }, KIND = ART_KIND(process.argv[2]), ART = path.join(ROOT, 'art/challenges', KIND), SRC = path.join(ART, 'source'), OUT = path.join(ROOT, ['amis', 'confreries'].includes(KIND) ? 'public/assets/social/v1' : 'public/assets/challenges/v1');
 /** Lot d'un visuel : la Tour des mineurs (#246) a le sien ; `--export tour` pour ses fichiers. */
-function ART_KIND(id) { const x = id === '--export' ? process.argv[3] || '' : id || ''; return /^tour/.test(x) ? 'tour' : /^amis/.test(x) ? 'amis' : 'filons'; }   // #247 : `--export amis`
+function ART_KIND(id) { const x = id === '--export' ? process.argv[3] || '' : id || ''; return /^tour/.test(x) ? 'tour' : /^amis/.test(x) ? 'amis' : /^(confrerie|chantier)/.test(x) ? 'confreries' : 'filons'; }   // #247 : `--export amis`
 const LOT = process.env.DIG_FILON_LEDGER || path.join(os.homedir(), '.local', 'state', 'dig-icons', `${KIND}-${LOTS[KIND]}.jsonl`), MAX_TRIES = 2;
 
 const STYLE = 'For a cozy mobile mining game, stylized softly faceted low-poly illustration, chunky simple shapes that stay readable at 44 pixels, crisp facets, soft warm light from the upper left, centred. ' +
@@ -32,6 +32,13 @@ Object.assign(ART_LIST, {
 });
 Object.assign(ART_LIST, {   // #247 : Amis (bulle du village, ligne du Profil, annonce)
   amis: { size: 256, prompt: STYLE + 'True transparent alpha background, no floor, no cast shadow. Two empty miner hard hats leaning against each other like good friends, seen from the front: the left one warm yellow, the right one teal, each with a round lit headlamp, and one small glowing amber lantern standing in front between them. Big simple shapes, filling about 90 percent of the square.' },
+});
+const CAMP = STYLE + 'True transparent alpha background, no cast shadow outside the base. A small round island of dark slate rock seen from the front at a slight high angle, filling about 92 percent of the square. ';
+Object.assign(ART_LIST, {   // #248 : Confréries (entrée) et les trois étapes du chantier « Lanterne de la confrérie », même îlot
+  confrerie: { size: 256, prompt: STYLE + 'True transparent alpha background, no floor, no cast shadow. ONE single big sturdy miner\'s lantern of riveted bronze with a brilliant amber crystal glowing inside, seen from the front, with three short crossed pickaxes of different coloured handles (red, teal, yellow) fanned behind it. Big simple shapes, filling about 90 percent of the square.' },
+  'chantier-1': { size: 320, prompt: CAMP + 'On it, only a first step of a building site: two short wooden posts each carrying a small lit amber lantern, a neat little pile of cut stones and a few wooden planks lying in the middle. The rest of the rock is empty.' },
+  'chantier-2': { size: 320, prompt: CAMP + 'On it, a cozy small miners\' camp around a half-finished stone pedestal: one teal canvas tent on the left, a small campfire, a wooden scaffold around a waist-high round stone pedestal in the centre, two posts with small lit amber lanterns, a crate.' },
+  'chantier-3': { size: 320, prompt: CAMP + 'On it, the finished monument: a tall giant bronze and stone lantern on a round carved stone pedestal in the centre, with a huge brilliant amber crystal shining warmly inside, a teal canvas tent on the left, two posts with small lit amber lanterns joined to it by a string of little triangular red and yellow pennants.' },
 });
 const latest = id => fs.readdirSync(SRC).filter(f => f.startsWith(`${id}-2`)).sort().pop();
 

@@ -603,6 +603,7 @@ const ADM_NAV = [
       { id: 'alchemy',  label: '⚗️ Alchimie',          keywords: 'atelier alchimie catalyseur éclosion recette gemmes charbon minutes accélérateur incubation potion rage croc corne' },
       { id: 'logs',     label: 'Journaux',            keywords: 'dernières actions journal réglages matériaux identifiants' },
     ] },
+  { id: 'brotherhoods',    group: 'village', order: 50, icon: '🏮', label: 'Confréries',    keywords: 'confrérie guilde groupe chantier hebdomadaire lanterne social lots paliers simulation dissoudre renommer', load: () => loadBrotherhoodAdmin() },
   { id: 'friends',         group: 'village', order: 40, icon: '🤝', label: 'Amis et coups de main',    keywords: 'amis ami social visite village coup de main aide chantier invitation blocage signalement limites', load: () => loadFriendsAdmin() },
   { id: 'creatures',       group: 'village',     order: 20, icon: '🥚', label: 'Diglings (créatures)',                keywords: 'diglings digling œufs oeufs fossilisés créatures incubateur incubation éclosion opalisse exploration lithor taupyre mousselin premier œuf types bestiaire espèces éditions drop', load: () => loadCreaturesAdmin(),
     subs: [
@@ -649,6 +650,8 @@ const ADM_NAV = [
 ];
 /** Duels PvP (#126) : la rubrique vit dans pvp-admin.js (chargé après admin.js). */
 function loadPvpAdmin() { if (typeof pvpAdminLoad === 'function') pvpAdminLoad(); }
+/** Confréries (#248) : brotherhood-admin.js, chargé après admin.js. */
+function loadBrotherhoodAdmin() { if (typeof brotherhoodAdminLoad === 'function') brotherhoodAdminLoad(); }
 /** Amis et coups de main (#247) : friends-admin.js, chargé après admin.js. */
 function loadFriendsAdmin() { if (typeof friendsAdminLoad === 'function') friendsAdminLoad(); }
 /** Compagnies, pilote duos (#82) : la rubrique vit dans companies-admin.js (chargé après admin.js). */

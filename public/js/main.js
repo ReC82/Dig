@@ -5485,6 +5485,7 @@ function _whatsNewCanShow() {
 /** Bouton « Ouvrir » d'une nouveauté : l'écran du jeu concerné (liste fermée côté serveur). */
 function _whatsNewGo(link, opts = {}) {
   if (link === 'friends') { if (typeof DigFriends !== 'undefined') DigFriends.open(); return; }   // #247
+  if (link === 'brotherhood') { if (typeof DigBrotherhood !== 'undefined') DigBrotherhood.open(); return; }   // #248
   if (link === 'building') { if (typeof DigVillage !== 'undefined') DigVillage.goToBuilding(opts.id); return; }   // #191 : l'incubateur concerné
   if (link === 'news') { DigNews.open(); return; }
   if (link === 'help') { if (typeof DigHelp !== 'undefined') DigHelp.open(); return; }
@@ -7137,7 +7138,7 @@ function _renderProfilePanel() {
   const panel = document.getElementById('prof-panel');
   if (!panel) return;
   panel.setAttribute('aria-labelledby', `prof-tab-${_profTab}`);
-  if (_profTab === 'overview') { panel.innerHTML = _profileOverviewHtml(); if (_account && typeof DigFriends !== 'undefined') DigFriends.profileRow(document.getElementById('prof-friends')); }   // #247
+  if (_profTab === 'overview') { panel.innerHTML = _profileOverviewHtml(); if (_account && typeof DigFriends !== 'undefined') DigFriends.profileRow(document.getElementById('prof-friends')); if (_account && typeof DigBrotherhood !== 'undefined') DigBrotherhood.profileRow(document.getElementById('prof-brotherhood')); }   // #247, #248
   else if (_profTab === 'badges') panel.innerHTML = _account ? '<div id="badges-panel" aria-live="polite"></div>' : `<p class="badges-note">${escapeHtml(t('badges.login'))}</p>`;
   else panel.innerHTML = _profileAccountHtml();
   if (_account && _profTab !== 'account') renderBadges();   // une lecture /api/me/badges par PROFILE_BADGES_TTL (cache partagé)
@@ -7185,7 +7186,7 @@ function _profileOverviewHtml() {
       </div>
     </section>
     <div class="prof-rows prof-settings-entry" data-disc-node="prof:settings">${_profileRow('data-profile-go="settings" id="prof-row-settings"', UiIcons.html('parametres', '⚙️'), t('settings.title'), t('profile.row_settings_state'))}</div>
-    ${acc ? '<div class="prof-rows prof-settings-entry" id="prof-friends"></div>' : ''}
+    ${acc ? '<div class="prof-rows prof-settings-entry" id="prof-friends"></div><div class="prof-rows prof-settings-entry" id="prof-brotherhood"></div>' : ''}
     ${acc ? '' : `<section class="settings-section profile-guest">
       <p class="profile-line">${t('profile.guest_hint')}</p>
       <button type="button" class="account-submit-btn profile-action" data-profile-go="settings">${t('profile.btn_login')}</button>

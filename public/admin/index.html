@@ -4608,6 +4608,34 @@
     </div>
   </section>
 
+  <section id="tab-brotherhoods" class="tab-content hidden">
+    <!-- #248 : confréries et chantier hebdomadaire. Un chantier lancé garde son barème ; désactiver conserve groupes, points et lots dus. -->
+    <div class="section-header"><h2>🏮 Confréries</h2></div>
+    <div class="overview-card">
+      <h3 class="overview-card-title">État et barème</h3>
+      <p id="bh-status" class="contest-banner"></p>
+      <div class="form-row" id="bh-fields" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 14px;align-items:end"></div>
+      <button class="btn btn-primary" id="btn-bh-save" type="button">Enregistrer</button>
+      <p class="muted" style="font-size:0.8rem">Paliers : trois nombres croissants séparés par une barre oblique. En équipe, le seuil est multiplié par le nombre de participants. Semaine du lundi 00:00 au dimanche 24:00, heure de Bruxelles. Les blocs ne se désactivent pas : c'est l'action possible sans village. L'ouverture générale se règle dans 🧪 Accès aux fonctions.</p>
+      <p id="bh-msg" class="hidden"></p>
+    </div>
+    <div class="overview-card">
+      <h3 class="overview-card-title">Simuler une semaine avec le barème affiché</h3>
+      <div class="form-row" style="gap:8px;align-items:flex-end"><label>Points de chaque joueur<br><input type="text" id="bh-sim" value="12, 10, 8, 6"></label><button class="btn" id="btn-bh-sim" type="button">Simuler</button></div>
+      <p id="bh-sim-out" class="muted" style="white-space:pre-wrap"></p>
+    </div>
+    <div class="overview-card">
+      <h3 class="overview-card-title">Groupes actifs</h3>
+      <div style="overflow-x:auto"><table><thead><tr><th>Nom</th><th>Chef</th><th>Membres</th><th>Chantier de la semaine</th><th>Modération</th></tr></thead><tbody id="bh-groups"></tbody></table></div>
+    </div>
+    <div class="overview-card">
+      <h3 class="overview-card-title">Lots remis par semaine</h3>
+      <div style="overflow-x:auto"><table><thead><tr><th>Semaine</th><th>Matériau</th><th>Quantité</th><th>Lots</th><th>Joueurs</th></tr></thead><tbody id="bh-given"></tbody></table></div>
+      <p class="muted" style="font-size:0.8rem" id="bh-same"></p>
+      <details class="mb-fold"><summary>Journal (ajout seul, 100 dernières lignes)</summary><p class="muted" style="font-size:0.78rem;white-space:pre-wrap" id="bh-log"></p></details>
+    </div>
+  </section>
+
   <section id="tab-friends" class="tab-content hidden">
     <!-- #247 : amis, visites de villages et coups de main. Aucune sanction automatique ; désactiver ne reprend jamais le temps déjà gagné. -->
     <div class="section-header"><h2>🤝 Amis et coups de main</h2></div>
@@ -5214,6 +5242,7 @@
 <script src="pvp-admin.js"></script>
 <script src="companies-admin.js"></script>
 <script src="friends-admin.js"></script>
+<script src="brotherhood-admin.js"></script>
 <script src="missions-weekly-admin.js"></script>
 <script src="previews-admin.js"></script>
 <script src="vip-admin.js"></script>
