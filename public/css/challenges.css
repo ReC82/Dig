@@ -86,3 +86,32 @@ p.fil-left.fil-left { align-self: center; width: 100%; max-width: 430px; box-siz
   .ch-entry img { width: 24px; height: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { .fil-board.is-won .fil-cell > img { animation: none; } .fil-cell:active > img { transform: none; } .fil-link.is-left { animation: none; } }
+
+/* #245 — Épreuve des profondeurs (Survie). Combat : wild-cave.css. */
+.sv-hero { display: flex; flex-direction: column; justify-content: flex-end; min-height: 104px; padding: 10px 12px; box-sizing: border-box; border-radius: 12px; background-size: cover; background-position: center 55%; }
+.sv-hero b { font-size: 1.15rem; } .sv-hero small { font-size: 0.85rem; color: #d8dcea; }
+.sv-tiers ul, .sv-firsts ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 5px; }
+.sv-tiers ul { grid-template-columns: repeat(auto-fit, minmax(52px, 1fr)); }
+.sv-tiers li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 2px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.04); text-align: center; }
+.sv-tiers li > b { font-size: 1.1rem; } .sv-tiers small { font-size: 0.76rem; color: #7ff0df; white-space: nowrap; }
+.sv-tiers li.is-done { border-color: #4f9a69; background: rgba(79, 154, 105, 0.16); } .sv-tiers li.is-done > b { color: #8fe38f; }
+.sv-gifts { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 4px; } .sv-gifts > span { display: inline-flex; align-items: center; }
+.sv-gifts .fyd-ico { width: 22px; height: 22px; font-size: 1rem; } .sv-gifts i { font-style: normal; font-size: 0.8rem; font-weight: 700; }
+.sv-firsts ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sv-firsts li { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; } .sv-firsts b { font-size: 0.88rem; } .sv-firsts small { font-size: 0.8rem; line-height: 1.2; color: #c9cddb; overflow-wrap: anywhere; }
+.sv-firsts li.is-done small { color: #8fe38f; }
+.sv-seal { width: 42px; height: 42px; } .fil-gains .sv-seal { width: 30px; height: 30px; }
+.sv-seal img, .sv-me img, .sv-foe-pic img, .sv-boon-pic img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.sv-won { margin: 0; text-align: center; font-size: 1.3rem; color: #ffe3b0; }
+.sv-hp { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 2px 10px; } .sv-hp .sv-me { grid-row: span 2; width: 44px; height: 44px; font-size: 1.8rem; } .sv-hp small { font-size: 0.86rem; }
+.sv-foe { display: flex; align-items: center; gap: 12px; } .sv-foe > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .sv-foe small { font-size: 0.86rem; color: #c9cddb; } .sv-foe b { font-size: 1.05rem; }
+.sv-foe-pic { flex: none; width: 84px; height: 84px; font-size: 3rem; } .sv-foe-pic.is-boss { width: 104px; height: 104px; }
+.sv-danger { display: inline-flex; gap: 6px; font-size: 0.9rem; font-weight: 700; color: #8fe38f; } .sv-danger i { font-style: normal; letter-spacing: 1px; }
+.is-d2 .sv-danger { color: #ffdf8f; } .is-d3 .sv-danger { color: #ffb27a; } .is-d4 .sv-danger { color: #ff9a9a; }
+.sv-pick { margin: 0; text-align: center; font-weight: 700; }
+.sv-boon { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 104px; padding: 8px 6px; border-radius: 12px; border: 1px solid #ffcf7a; background: rgba(255, 207, 122, 0.1); color: inherit; font: inherit; cursor: pointer; }
+.sv-boon:hover { background: rgba(255, 207, 122, 0.2); } .sv-boon-pic { width: 46px; height: 46px; } .sv-boon small { font-size: 0.84rem; line-height: 1.25; color: #d8dcea; }
+.sv-stop { align-self: center; min-height: 44px; padding: 0 16px; border: 0; background: none; color: #c9cddb; font: inherit; font-size: 0.9rem; text-decoration: underline; cursor: pointer; } .sv-stop:disabled { opacity: 0.5; }
+.sv-rec { font-weight: 700; color: #c9cddb; } .sv-rec.is-new { color: #ffcf7a; font-size: 1.1rem; animation: fyd-pop 0.6s ease-out; }
+.sv-end .wc-result-pic { width: 96px; height: 96px; } .sv-end .fyd-row { width: 100%; }
+@media (prefers-reduced-motion: reduce) { .sv-rec.is-new { animation: none; } }

@@ -273,6 +273,24 @@ const FEATURES = {
     ownEntry: true,
     description: 'Dig → Épreuves : six niveaux permanents et un filon du jour, sans chronomètre ni coût. Une récompense par niveau et par jour, en ressources ordinaires, versée dans l\'inventaire réel. OFF : l\'épreuve disparaît des Épreuves (et leur bouton, si c\'est la seule) ; réussites et grilles commencées conservées. Barème : 🧩 Épreuves. Privé/pilote : RÉEL pour les comptes listés.',
   },
+  // #245 : Épreuve des profondeurs, BÊTA réelle pour tous (GO du propriétaire du 29/12/2026). Comme `leather` : en privé/pilote, RÉEL pour les comptes listés.
+  survival: {
+    label: 'Épreuve des profondeurs (Survie par vagues)',
+    ticket: 245,
+    beta: true,
+    items: 'none',
+    ownEntry: true,
+    description: 'Collection → Diglings, et Dig → Épreuves : un vrai Digling affronte des vagues sans attente, PV conservés, jusqu\'à la défaite ou l\'arrêt. Énergie débitée une fois au départ ; seuils payés une fois par jour (XP, ressources), sceaux des premières victoires une fois par compte. OFF : mode absent, Digling libéré, épreuve en cours, records et gains conservés. Barème : 🧩 Épreuves. Privé/pilote : RÉEL pour les comptes listés.',
+  },
+  survival_trial: {
+    label: 'Épreuve des profondeurs (essai rapide)',
+    ticket: 245,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Essai rapide (#245) : TEST gratuit seulement. Le vrai mode a son propre drapeau, survival.',
+    description: 'Écran de l\'Épreuve des profondeurs : un Digling prêté affronte des vagues courtes qui durcissent vite, avec un choix, un record et une récompense simulée. Mêmes règles que le vrai mode. TEST : aucun débit, gain, XP, créature ni énergie réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    testReady: 'test/survival-245.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
+  },
   // #188 : aventures de découverte, BÊTA réelle pour tous (GO du propriétaire du 27/12/2026). Comme `leather` : en privé/pilote, RÉEL pour les comptes listés.
   adventures: {
     label: 'Aventures de découverte (nouveaux lieux d\'expédition)',

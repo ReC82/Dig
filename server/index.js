@@ -3256,7 +3256,7 @@ require('./villageRoutes').register(app, { limit, requireAdmin, actorOf: req => 
 require('./creatureRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
 require('./wildCaveRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
 require('./sealRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // sceaux de maîtrise (#232)
-require('./challenges').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Épreuves : Résonance des filons (#159)
+require('./challenges').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Épreuves : Résonance des filons (#159), Épreuve des profondeurs (#245)
 require('./adventureRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
 require('./foundryRoutes').register(app, { limit });   // essai gratuit de la Fonderie (#203)
 require('./forgePower').register(app, { limit });   // essai rapide du +1 dégât de la Forge (#180)
@@ -3940,6 +3940,8 @@ require('./seals').init();       // Sceaux de maîtrise (#232) : tables en ajout
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./seals').applyOpening(); require('./sealTrial').applyOpening(); }
 require('./filons').init();      // Résonance des filons (#159) : tables en ajout seul ; bêta réelle ouverte une fois (GO du 29/12)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./filons').applyOpening();
+require('./survival').init();    // Épreuve des profondeurs (#245) : tables en ajout seul ; bêta réelle et essai rapide ouverts une fois (GO du 29/12)
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./survival').applyOpening(); require('./survivalTrial').applyOpening(); }
 require('./wildCave').init();    // Grottes sauvages (#184) : tables en ajout seul ; essai gratuit (GO du 26/12), puis progression réelle pour tous (GO du 27/12), une fois chacun
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./wildCave').applyOwnerDecisions(); require('./wildCave').applyTrialOpening(); require('./wildCave').applyRealOpening(); }
 require('./adventures').init();  // Aventures de découverte (#188) : réelles pour tous (GO du 27/12), une fois ; après creatureExplore (colonne `kind`)

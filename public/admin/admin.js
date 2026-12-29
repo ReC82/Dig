@@ -588,7 +588,7 @@ const ADM_NAV = [
   { id: 'pickaxe',         group: 'game',        order: 35, icon: '🔋', label: 'Pioche à charges',         keywords: 'réserve coups charges recharge usure durabilité drapeau testeurs', load: () => loadPickaxe() },
   { id: 'relics',          group: 'game',        order: 40, icon: '🔮', label: 'Reliques',                 keywords: 'effets coûts',                                  load: () => loadRelics() },
   { id: 'missions',        group: 'game',        order: 50, icon: '🎯', label: 'Missions quotidiennes',    keywords: 'quêtes journalières semaine hebdomadaires',                           load: () => loadMissions() },
-  { id: 'challenges',      group: 'game',        order: 55, icon: '🧩', label: 'Épreuves',                 keywords: 'épreuve mini-jeu logique puzzle résonance filons cristaux niveaux filon du jour récompense solution', load: () => loadChallengesAdmin() },
+  { id: 'challenges',      group: 'game',        order: 55, icon: '🧩', label: 'Épreuves',                 keywords: 'épreuve mini-jeu logique puzzle résonance filons cristaux niveaux filon du jour récompense solution survie vagues profondeurs horde palier', load: () => loadChallengesAdmin() },
   { id: 'pvp',             group: 'competition', order: 80, icon: '⚔', label: 'Duels PvP',                keywords: 'pvp duel combat arène fragments quotidien pilote go', load: () => loadPvpAdmin() },
   { id: 'companies',       group: 'competition', order: 90, icon: '👥', label: 'Compagnies (duos)',        keywords: 'compagnie équipe duo guilde coopératif classement concours collègues palmarès éligibilité anomalies', load: () => loadCompaniesAdmin() },
   { id: 'previews',        group: 'ops',         order: 20, icon: '🧪', label: 'Avant-premières',          keywords: 'aperçu privé preview sandbox bac à sable pilote lody test reset injection', load: () => loadPreviewsAdmin() },
@@ -654,7 +654,7 @@ function loadCompaniesAdmin() { if (typeof companiesAdminLoad === 'function') co
 function loadPreviewsAdmin() { if (typeof previewsAdminLoad === 'function') previewsAdminLoad(); }
 /** Pass VIP (#130) : la rubrique vit dans vip-admin.js (chargé après admin.js). */
 function loadVipAdmin() { if (typeof vipAdminLoad === 'function') vipAdminLoad(); }
-function loadChallengesAdmin() { if (typeof filonsAdminLoad === 'function') filonsAdminLoad(); }   // #159
+function loadChallengesAdmin() { if (typeof filonsAdminLoad === 'function') { filonsAdminLoad(); survivalAdminLoad(); } }   // #159, #245
 /** Monuments (#132) : la rubrique vit dans monuments-admin.js (chargé après admin.js). Scindée en 4 rubriques (#162). */
 function loadMonumentsAdmin() { if (typeof monumentsAdminLoad === 'function') monumentsAdminLoad(); }
 /** Mon village (#136) : village-admin.js. */

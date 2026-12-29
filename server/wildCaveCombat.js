@@ -31,6 +31,13 @@ const damage = (atk, def, mult, r = RULES) => Math.max(1, Math.round(atk * r.sca
 function begin(me, foe, r = RULES) {
   return { turn: 1, hp: me.hp, shield: me.shield, foeHp: foe.hp, foeShield: foe.shield, cooldown: me.ability?.first ?? r.skillFirst, outcome: null };
 }
+/**
+ * Adversaire suivant d'une même série (#245) : PV, bouclier, recharge, usages et protections en cours sont CONSERVÉS, l'annonce repart du début.
+ * `heal` : PV rendus (jamais au-delà du maximum) ; `shield` : bouclier ajouté.
+ */
+function follow(st, me, foe, { heal = 0, shield = 0 } = {}) {
+  return { ...st, turn: 1, hp: Math.min(me.hp, st.hp + heal), shield: st.shield + shield, foeHp: foe.hp, foeShield: foe.shield, outcome: null };
+}
 /** Usages restants de la capacité apprise ; null = sans limite. */
 const usesLeft = (st, me) => (me.ability?.uses ? Math.max(0, me.ability.uses - (st.used ?? 0)) : null);
 const ready = (st, me) => st.cooldown <= 0 && usesLeft(st, me) !== 0;
@@ -92,4 +99,4 @@ function play(st, action, me, foe, r = RULES) {
   return { state: s, events };
 }
 
-module.exports = { ACTIONS, INTENTS, RULES, damage, typeMultiplier, begin, usesLeft, ready, intentOf, forecast, play };
+module.exports = { ACTIONS, INTENTS, RULES, damage, typeMultiplier, begin, follow, usesLeft, ready, intentOf, forecast, play };
