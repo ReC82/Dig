@@ -1,0 +1,37 @@
+{
+ "ticket": 247,
+ "authorization": "ticket #247 du propriétaire (29/12/2026) + politique #154",
+ "calls": [
+  {
+   "at": "2026-12-29T18:03:20.044Z",
+   "source": "amis-247",
+   "target": "filon:amis",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "amis-20261229T180320.webp",
+   "cost_usd": 0.071,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 40814,
+   "usage": {
+    "input_tokens": 154,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 154
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1910
+   },
+   "prompt": "For a cozy mobile mining game, stylized softly faceted low-poly illustration, chunky simple shapes that stay readable at 44 pixels, crisp facets, soft warm light from the upper left, centred. No creature, no person, no hand, no text, no letters, no numbers, no symbols, no frame. An original design, not resembling any existing game. True transparent alpha background, no floor, no cast shadow. Two empty miner hard hats leaning against each other like good friends, seen from the front: the left one warm yellow, the right one teal, each with a round lit headlamp, and one small glowing amber lantern standing in front between them. Big simple shapes, filling about 90 percent of the square."
+  }
+ ]
+}

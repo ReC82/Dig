@@ -106,6 +106,13 @@ const DigNews = (() => {
     const b = _el('button', `news-notice${n.read ? '' : ' is-new'}`);
     b.type = 'button';
     b.dataset.notice = n.id;
+    if (n.friends) {   // #247 : demandes d'ami et coups de main reçus
+      const p = _el('span', 'nm-thumb has-img'), im = _el('img'), x = _el('span', 'nm-text'), F = typeof DigFriends !== 'undefined' ? DigFriends : null;
+      p.setAttribute('aria-hidden', 'true'); im.alt = ''; im.src = '/assets/social/v1/amis.webp'; p.appendChild(im);
+      x.append(_el('span', 'nm-title', F ? F.noticeText(n) : ''), _el('span', 'nm-meta', F ? F.tr('n_see') : ''));
+      b.append(p, x); b.addEventListener('click', () => { close(); _hooks.go('friends'); });
+      return b;
+    }
     const pic = _el('span', 'nm-thumb');
     pic.setAttribute('aria-hidden', 'true');
     pic.appendChild(_el('span', 'nm-emoji', '🥚'));

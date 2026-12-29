@@ -454,6 +454,7 @@ function _migrateLevels() {
   add('village_buildings', 'work_started_ms', 'INTEGER');
   add('village_buildings', 'work_ends_ms', 'INTEGER');
   add('village_buildings', 'work_request', 'TEXT');
+  add('village_buildings', 'build_cut_ms', 'INTEGER NOT NULL DEFAULT 0');   // #247 : temps gagné sur la construction initiale (camp), `built_at` ne change jamais
   add('village_catalog', 'levels_mode', "TEXT NOT NULL DEFAULT 'off'");
   add('village_settings', 'work_slots', 'INTEGER NOT NULL DEFAULT 1');
   add('village_settings', 'levels_pilots', 'TEXT');
@@ -1274,7 +1275,7 @@ function _state(scope, userId) {
   const parcels = plot ? conn().prepare('SELECT px, py, ordinal, acquired_at FROM village_parcels WHERE scope = ? AND user_id = ? ORDER BY ordinal').all(scope, userId)
     .map(r => ({ px: r.px, py: r.py, ordinal: r.ordinal, at: r.acquired_at })) : [];
   const buildings = plot ? conn().prepare('SELECT * FROM village_buildings WHERE scope = ? AND user_id = ? ORDER BY id').all(scope, userId)
-    .map(r => ({ id: r.id, type: r.type, x: r.x, y: r.y, w: r.w, h: r.h, level: r.level, test: r.state === 'test', builtAt: r.built_at, movedAt: r.moved_at,
+    .map(r => ({ id: r.id, type: r.type, x: r.x, y: r.y, w: r.w, h: r.h, level: r.level, test: r.state === 'test', builtAt: r.built_at, buildCutMs: r.build_cut_ms || 0, movedAt: r.moved_at,
       work: r.work_ends_ms != null ? { target: r.work_target, startedAt: r.work_started_ms, endsAt: r.work_ends_ms } : null })) : [];
   const kinds = new Map(conn().prepare('SELECT id, kind FROM village_catalog').all().map(r => [r.id, r.kind]));
   for (const b of buildings) b.kind = kinds.get(b.type) ?? (MParts.idOf(b.type) ? 'monument' : 'other');   // #210 : monument mérité, hors catalogue
@@ -1403,6 +1404,58 @@ function landCopy(userId) {
     buildings: s.buildings.map(b => ({ type: b.type, kind: b.kind, x: b.x, y: b.y, w: b.w, h: b.h, level: b.level })) };
 }
 
+// ── Village vu par un ami, chantiers aidables (#247) ─────────────────────────────
+
+/** Noms publics d'un type de bâtiment ou d'un monument mérité. */
+function namesOf(type) {
+  const id = MParts.idOf(type);
+  return (id != null ? monuments.getMonument(id)?.names : _type(type)?.names) ?? null;
+}
+const SITE_KEY = { upgrade: b => `u${b.id}-${b.work.target}-${b.work.startedAt}`, parcel: w => `p${w.px}-${w.py}-${w.startedAt}` };
+const _realState = userId => { const a = access(userId); if (!a || a.scope !== 'real') return null; const s = _state('real', userId); return s.plot ? s : null; };
+/**
+ * Chantiers du village réel, lecture seule : amélioration de bâtiment, extension, construction qui dure (camp). Bâtiments de recette exclus, branches de Forge
+ * aussi (bonus de dégâts, pas un chantier). `key` désigne CE chantier : un autre lancé au même endroit a une autre clé. null = pas de village réel.
+ */
+function worksOf(userId) {
+  const s = _realState(userId);
+  if (!s) return null;
+  const out = [];
+  for (const b of s.buildings) {
+    if (b.test) continue;
+    const at = { type: b.type, buildingKind: b.kind, buildingId: b.id };
+    if (b.work) out.push({ key: SITE_KEY.upgrade(b), kind: 'upgrade', ...at, level: b.work.target, startedAt: b.work.startedAt, endsAt: b.work.endsAt });
+    const site = b.kind === 'training' ? require('./training').siteOf(b) : null;
+    if (site) out.push({ key: `c${b.id}-${site.startedAt}`, kind: 'build', ...at, level: b.level, startedAt: site.startedAt, endsAt: site.endsAt });
+  }
+  for (const w of s.parcelWorks) out.push({ key: SITE_KEY.parcel(w), kind: 'parcel', type: null, px: w.px, py: w.py, level: w.index, startedAt: w.startedAt, endsAt: w.endsAt });
+  return out.sort((a, b) => a.endsAt - b.endsAt);
+}
+/** Carte montrée à un ami : terrain et bâtiments seulement. Rien n'est écrit : un chantier échu apparaît terminé. */
+function visitView(userId, now = _now()) {
+  const s = _realState(userId), st = settings();
+  if (!s) return null;
+  const done = s.parcelWorks.filter(w => w.endsAt <= now), art = new Map(MParts.rewards(userId).map(r => [MParts.typeOf(r.monumentId), r]));
+  return { parcelSize: st.parcelSize, gridParcels: st.gridParcels, parcels: [...s.parcels, ...done].map(p => ({ px: p.px, py: p.py })), sites: s.parcelWorks.filter(w => w.endsAt > now).map(w => ({ px: w.px, py: w.py })),
+    buildings: s.buildings.filter(b => !b.test).map(b => ({ type: b.type, kind: b.kind, names: namesOf(b.type), icon: _type(b.type)?.icon ?? art.get(b.type)?.icon ?? null, image: art.get(b.type)?.image ?? null,
+      x: b.x, y: b.y, w: b.w, h: b.h, level: b.work && b.work.endsAt <= now ? b.work.target : b.level, working: !!b.work && b.work.endsAt > now })) };
+}
+/**
+ * Avance l'échéance d'UN chantier en cours de `cutMs`, jamais avant maintenant. Coût, niveau visé et début inchangés. À appeler dans une transaction.
+ * @returns {number|null} nouvelle échéance ; null si ce chantier n'est plus en cours.
+ */
+function shorten(userId, key, cutMs, now = _now()) {
+  const w = (worksOf(userId) ?? []).find(x => x.key === key);
+  if (!w || w.endsAt <= now || !(cutMs > 0)) return null;
+  const end = Math.max(now, w.startedAt + 1, w.endsAt - Math.floor(cutMs)), run = (sql, ...a) => conn().prepare(sql).run(...a).changes;
+  let n = 0;
+  if (w.kind === 'upgrade') n = run("UPDATE village_buildings SET work_ends_ms = ? WHERE id = ? AND scope = 'real' AND user_id = ? AND work_ends_ms = ?", end, w.buildingId, userId, w.endsAt);
+  else if (w.kind === 'build') n = run("UPDATE village_buildings SET build_cut_ms = build_cut_ms + ? WHERE id = ? AND scope = 'real' AND user_id = ?", w.endsAt - end, w.buildingId, userId);
+  else for (const t of ['village_parcel_works', 'village_parcel_works_more']) n += run(`UPDATE ${t} SET ends_ms = ? WHERE scope = 'real' AND user_id = ? AND px = ? AND py = ? AND ends_ms = ?`, end, userId, w.px, w.py, w.endsAt);
+  if (n !== 1) throw new Error(`chantier ${key} modifié pendant l'aide`);
+  return end;
+}
+
 /** Vue joueur complète. */
 function playerView(userId) {
   const a = _must(userId);
@@ -1421,6 +1474,8 @@ function playerView(userId) {
   const capBlocked = !!(house && house.capReached);
   const typeCache = new Map(cat.map(c => [c.id, c]));
   const working = s.buildings.filter(b => b.work).length;
+  const Friends = require('./friends'), saved = a.scope === 'real' ? (() => { try { return Friends.savedMap(userId); } catch (_) { return {}; } })() : {};   // #247 : temps gagné grâce aux amis, par chantier
+  const _helped = k => (saved[k] ? { helpedMs: saved[k] } : {});
   const bView = b => {
     const t = typeCache.get(b.type) || _type(b.type);
     const on = _bLevelsOn(t, userId, st);
@@ -1428,7 +1483,7 @@ function playerView(userId) {
     const nx = on && !b.work ? rows.find(r => r.level === b.level + 1) : null;
     return { ...b, levelsOn: on, maxLevel: on ? Math.max(b.level, rows.length ? rows[rows.length - 1].level : 1) : null,
       effects: on ? _effectsAt(rows, b.level) : null,
-      work: b.work ? { ...b.work, remainingSec: Math.max(0, Math.ceil((b.work.endsAt - now) / 1000)) } : null,
+      work: b.work ? { ...b.work, remainingSec: Math.max(0, Math.ceil((b.work.endsAt - now) / 1000)), ..._helped(SITE_KEY.upgrade(b)) } : null,
       next: nx ? { level: nx.level, recipe: nx.recipe, check: _cmp(nx.recipe, have), durationSec: _workSec(b, nx.durationSec), effects: nx.effects,
         slotsFull: _working(s.buildings, b) >= st.workSlots, ...(_freeUpgrade(b) ? { free: true } : {}) } : null,
       table: on ? rows.map(r => ({ level: r.level, effects: r.effects, durationSec: r.durationSec })) : null,
@@ -1444,7 +1499,8 @@ function playerView(userId) {
     config: { parcelSize: st.parcelSize, gridParcels: st.gridParcels, maxParcels: st.maxParcels, longPressMs: st.longPressMs, firstParcel: Grid.firstParcel(st.gridParcels) },
     now, workSlots: st.workSlots, working,
     parcels: s.parcels, buildings: s.buildings.map(bView), house,
-    parcelWorks: s.parcelWorks, parcelWork: s.parcelWorks[0] ?? null,   // `parcelWork` : pages restées ouvertes depuis #199
+    friends: (() => { try { return a.scope === 'real' ? Friends.summary(userId) : null; } catch (_) { return null; } })(),   // #247 : bulle Amis, null = fermé
+    parcelWorks: s.parcelWorks.map(w => ({ ...w, ..._helped(SITE_KEY.parcel(w)) })), parcelWork: s.parcelWorks[0] ?? null,   // `parcelWork` : pages restées ouvertes depuis #199
     retired: _retirable(a.scope, userId, s, st)?.items.length ?? 0,   // #218 : anciennes décorations à retirer (et rembourser) à l'ouverture
     buyable: s.stage === 'developing' && next ? (house ? house.open.map(p => ({ px: p.px, py: p.py, ring: p.ring })) : _lands(s, st, null).open.map(p => ({ px: p.px, py: p.py }))) : [],
     lockedParcels: s.stage === 'developing' && next && house ? house.locked : [],
@@ -2010,7 +2066,7 @@ function adminView() {
 module.exports = {
   effectsAt, KEY, KINDS, STATUSES, LEVEL_MODES, LEVEL_EFFECTS, DEFAULT_SETTINGS, DEFAULT_CATALOG, DEFAULT_LEVELS, OWNER_DECISIONS, VillageError,
   FORGE_TRACKS, FORGE_SLOTS, PROPOSED_PARCEL_FRAGMENTS, PROPOSED_PARCEL_COINS, nextParcelRecipe, forgeTracks, forgeRecipeSets, applyForgeRecipeSet,
-  init, applyOwnerDecisions, applyParcelWorks, PARCEL_WORKS_DECISION, PARCEL_COSTS_DECISION, registerKindGate, registerBuildOffer, registerBeforeSettle, registerTestKind, registerOccupancy, settings, catalog, updateSettings, saveCatalogItem, access, playerView, landCopy,
+  init, applyOwnerDecisions, applyParcelWorks, PARCEL_WORKS_DECISION, PARCEL_COSTS_DECISION, registerKindGate, registerBuildOffer, registerBeforeSettle, registerTestKind, registerOccupancy, settings, catalog, updateSettings, saveCatalogItem, access, playerView, landCopy, namesOf, worksOf, visitView, shorten,
   availability, buildingActive, buyLand, buyParcel, parcelRules, build, move, retireOld, RETIRED, upgrade, forgeUpgrade, trackLevel, trackBonus, forgeBonuses, forgeOwnedMax, levels, saveLevels, stats, adminView, parcelSeed, _setNow,
   operate: _op, checkSpot, pay: _pay, checkRecipe: _checkRecipe,   // #169 : opérations des ateliers (même transaction, même journal)
 };

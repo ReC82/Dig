@@ -353,10 +353,10 @@ function scan(uid, now = Date.now()) {
   }
   if (want.has('return')) for (const c of _crops(uid)) state(`c:${c.id}`, c.ripe ? 'ripe' : 'run', () => { if (c.ripe) event('return', `crop:${c.id}`, { crop: c.id }); });
   // Minuteries : retenues tant qu'elles courent, puis conclues à l'échéance — même si le jeu a déjà rangé la ligne d'origine
-  for (const t of _timers(uid, want)) if (t.due > now) {
-    seen.add(t.subject);
+  for (const t of _timers(uid, want)) {
     const prev = old.get(t.subject);
-    if (prev?.due_ms !== t.due) put.run(uid, t.subject, t.cat, t.due);
+    if (t.due > now) { seen.add(t.subject); if (prev?.due_ms !== t.due) put.run(uid, t.subject, t.cat, t.due); }
+    else if (prev?.due_ms > t.due) prev.due_ms = t.due;   // #247 : échéance avancée par un coup de main depuis le dernier passage, déjà atteinte
   }
   for (const [subject, w] of old) {
     if (seen.has(subject)) continue;

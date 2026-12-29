@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-29-amis-visites",
+  "ticket": 247,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🤝",
+  "link": "village",
+  "audience": "registered",
+  "image": "/assets/social/v1/amis.webp",
+  "titles": {
+    "fr": "🤝 Amis : visitez vos villages et aidez-vous",
+    "en": "🤝 Friends: visit each other's villages and lend a hand",
+    "nl": "🤝 Vrienden: bezoek elkaars dorp en help elkaar",
+    "es": "🤝 Amigos: visitad vuestros pueblos y ayudaos"
+  },
+  "summaries": {
+    "fr": "Ouvre « Amis » depuis ton village ou ton Profil, invite un joueur par son pseudo et visite son village. S'il a un chantier en cours, un coup de main gratuit lui fait gagner jusqu'à 15 minutes, et il peut faire pareil pour toi. Tu choisis si tes amis peuvent visiter ton village.",
+    "en": "Open \"Friends\" from your village or your Profile, invite a player by name and visit their village. If they have works in progress, a free helping hand saves them up to 15 minutes, and they can do the same for you. You choose whether your friends can visit your village.",
+    "nl": "Open \"Vrienden\" vanuit je dorp of je Profiel, nodig een speler uit met zijn naam en bezoek zijn dorp. Is er een werk bezig, dan bespaart jouw gratis hulp tot 15 minuten, en je vriend kan hetzelfde voor jou doen. Jij kiest of je vrienden je dorp mogen bezoeken.",
+    "es": "Abre «Amigos» desde tu pueblo o tu Perfil, invita a un jugador por su nombre y visita su pueblo. Si tiene una obra en curso, tu ayuda gratuita le ahorra hasta 15 minutos, y puede hacer lo mismo por ti. Tú eliges si tus amigos pueden visitar tu pueblo."
+  }
+}

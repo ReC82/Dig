@@ -1,0 +1,71 @@
+/* friends.css — Amis, visites et coups de main (#247). Fenêtre et boutons : wild-cave.css (.wc-*) ; barres : forge-yield.css (.fyd-*). */
+.fr-box .btn { min-height: 44px; padding: 6px 12px; border-radius: 10px; font: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer; }
+.fr-box p { margin: 0; }
+.fr-back { margin: 0 0 0 -8px; font-size: 1.3rem; }
+.fr-msg { padding: 8px 10px; border-radius: 10px; font-size: 0.92rem; font-weight: 600; }
+.fr-msg.is-empty { padding: 0; height: 0; margin-bottom: -8px; }
+.fr-msg.is-ok { background: rgba(102, 187, 106, 0.16); color: #b9f0b9; }
+.fr-msg.is-err { background: rgba(255, 115, 115, 0.14); color: #ffb9b0; }
+.fr-h { margin: 6px 0 0; font-size: 0.95rem; color: #ffe3b0; }
+.fr-list, .fr-log, .fr-sugs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.fr-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 6px 8px 6px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); }
+.fr-who { flex: 1 1 110px; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.fr-who small { font-size: 0.82rem; color: #c9cddb; }
+.fr-who small.is-help { color: #ffcf7a; font-weight: 700; }
+.fr-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.fr-more { width: 44px; padding: 0 !important; }
+.fr-opts { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0; }
+.fr-opts > .btn { flex: 1 1 88px; }
+.fr-opts > p, .fr-why { flex: 1 1 100%; }
+.fr-why { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; }
+.fr-why textarea, .fr-line input { box-sizing: border-box; width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.3); background: #0e1220; color: inherit; font: inherit; font-size: 1rem; }
+.fr-line { display: flex; gap: 6px; }
+.fr-line input { flex: 1 1 auto; min-width: 0; min-height: 44px; }
+.fr-invite { display: flex; flex-direction: column; gap: 6px; }
+.fr-sugs { gap: 0; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 10px; overflow: hidden; }
+.fr-sugs[hidden], .fr-note[hidden] { display: none; }
+.fr-sug { min-height: 44px; padding: 4px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; overflow-wrap: anywhere; }
+.fr-sug + .fr-sug { border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.fr-sug.is-on, .fr-sug:hover { background: rgba(255, 207, 122, 0.16); }
+.fr-sug small, .fr-note, .fr-quota { color: #c9cddb; font-size: 0.88rem; }
+.fr-empty { display: flex; align-items: center; gap: 12px; padding: 4px 0; }
+.fr-empty img { flex: none; width: 96px; height: 96px; object-fit: contain; }
+.fr-switch { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-size: 0.92rem; }
+.fr-switch input { width: 22px; height: 22px; flex: none; accent-color: #f0b04a; }
+.fr-fold { border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.fr-fold summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: 0.92rem; font-weight: 600; }
+.fr-fold summary::after { content: '›'; margin-left: auto; font-size: 1.2rem; transition: transform 0.15s; }
+.fr-fold[open] summary::after { transform: rotate(90deg); }
+.fr-fold > p { margin: 0 0 8px; }
+.fr-log { padding-bottom: 8px; }
+.fr-log li { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.9rem; }
+.fr-log li > div { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.fr-log small { color: #c9cddb; font-size: 0.8rem; }
+.fr-gain { flex: none; color: #9be8a6; white-space: nowrap; }
+.fr-thanks { padding: 10px 12px; border-radius: 12px; background: rgba(255, 207, 122, 0.14); border: 1px solid rgba(255, 207, 122, 0.45); color: #ffe3b0; font-weight: 700; animation: fyd-pop 0.5s ease-out; }
+.fr-count { flex: none; min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; background: #ffd54a; color: #1c1400; font-size: 0.82rem; font-weight: 900; }
+
+/* Village d'un ami */
+.fr-map { margin: 0 -12px; padding: 10px; background: #1c2f1b; display: flex; justify-content: center; }
+.fr-land { position: relative; width: min(100%, calc(min(40vh, 340px) * var(--ratio))); }
+.fr-ground { position: absolute; background-color: #5d8a3a; background-repeat: repeat; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+.fr-ground.is-site { display: grid; place-items: center; background: repeating-linear-gradient(45deg, #6d5532 0 8px, #7d633b 8px 16px); font-size: 1.3rem; }
+.fr-bld { position: absolute; padding: 0; border: 0; border-radius: 8px; background: radial-gradient(ellipse at 50% 68%, rgba(112, 80, 44, 0.55), rgba(112, 80, 44, 0) 70%); cursor: pointer; }
+.fr-bld img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; display: block; pointer-events: none; }
+.fr-bld-i { display: grid; place-items: center; height: 100%; font-size: 1.4rem; }
+.fr-bld-w { position: absolute; right: 0; bottom: 0; font-size: 0.95rem; }
+.fr-bld.is-on { outline: 2px solid #ffd54a; }
+.fr-bld::after { content: ''; position: absolute; inset: -4px; }
+.fr-cap { min-height: 1.3em; text-align: center; font-size: 0.9rem; color: #f2efe6; }
+.fr-site { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); }
+.fr-site-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; }
+.fr-site-top small { color: #c9cddb; font-size: 0.82rem; }
+.fr-left { font-variant-numeric: tabular-nums; font-size: 0.92rem; }
+.fr-site .fyd-bar { display: block; }
+.fr-site.is-helped { border-color: #8fe38f; }
+.fr-fx { display: flex; align-items: center; justify-content: center; gap: 8px; color: #9be8a6; animation: fyd-pop 0.55s ease-out; }
+.fr-fx span { font-size: 1.5rem; animation: fr-shake 0.7s ease-in-out; }
+.fr-fx b { font-size: 1.35rem; }
+.fr-fx small { color: #f2efe6; font-size: 0.88rem; }
+@keyframes fr-shake { 0%, 100% { transform: none; } 25% { transform: translateY(-5px); } 50% { transform: translateY(3px); } 75% { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .fr-fx, .fr-fx span, .fr-thanks { animation: none; } .fr-fold summary::after { transition: none; } }

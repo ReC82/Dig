@@ -4608,6 +4608,29 @@
     </div>
   </section>
 
+  <section id="tab-friends" class="tab-content hidden">
+    <!-- #247 : amis, visites de villages et coups de main. Aucune sanction automatique ; désactiver ne reprend jamais le temps déjà gagné. -->
+    <div class="section-header"><h2>🤝 Amis et coups de main</h2></div>
+    <div class="overview-card">
+      <h3 class="overview-card-title">État et limites</h3>
+      <p id="fr-status" class="contest-banner"></p>
+      <div class="form-row" id="fr-fields" style="flex-wrap:wrap;gap:8px 14px;align-items:flex-end"></div>
+      <button class="btn btn-primary" id="btn-fr-save" type="button">Enregistrer</button>
+      <p class="muted" style="font-size:0.8rem">Gain = pourcentage de la durée initiale, plafonné, jamais plus que le temps restant. Une seule aide par jour entre deux joueurs, dans un sens ou dans l'autre. L'ouverture générale se règle dans 🧪 Accès aux fonctions.</p>
+      <p id="fr-msg" class="hidden"></p>
+    </div>
+    <div class="overview-card">
+      <h3 class="overview-card-title">50 dernières aides (UTC)</h3>
+      <div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>De</th><th>Pour</th><th>Chantier</th><th>Durée initiale</th><th>Gagné</th><th>Échéance avant → après</th></tr></thead><tbody id="fr-helps-list"></tbody></table></div>
+    </div>
+    <div class="overview-card">
+      <h3 class="overview-card-title">Aides entre comptes vus sur la même adresse (7 jours)</h3>
+      <p class="muted" style="font-size:0.8rem">Simple signal à examiner : une famille, un bureau ou une école partagent la même adresse. Rien n'est bloqué automatiquement.</p>
+      <div style="overflow-x:auto"><table><thead><tr><th>De</th><th>Pour</th><th>Aides</th></tr></thead><tbody id="fr-same"></tbody></table></div>
+      <details class="mb-fold"><summary>Journal (ajout seul, 80 dernières lignes)</summary><p class="muted" style="font-size:0.78rem;white-space:pre-wrap" id="fr-log"></p></details>
+    </div>
+  </section>
+
   <section id="tab-companies" class="tab-content hidden">
     <!-- #82 : Compagnies, pilote duos de mineurs (GO du propriétaire du 17/12/2026). Classement coopératif séparé, palmarès figé à la clôture, aucun montant affiché aux joueurs. -->
     <div class="section-header"><h2>👥 Compagnies (pilote duos)</h2></div>
@@ -5190,6 +5213,7 @@
 <script src="admin-ux.js"></script>
 <script src="pvp-admin.js"></script>
 <script src="companies-admin.js"></script>
+<script src="friends-admin.js"></script>
 <script src="missions-weekly-admin.js"></script>
 <script src="previews-admin.js"></script>
 <script src="vip-admin.js"></script>
