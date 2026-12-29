@@ -67,7 +67,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     if (document.documentElement.scrollWidth > innerWidth || box.scrollWidth > box.clientWidth) return 'déborde';
     const low = [...box.querySelectorAll('button')].filter(b => b.getClientRects().length && b.offsetHeight < 40).map(b => b.className); if (low.length) return `petit : ${low}`;
     const cut = [...box.querySelectorAll('button, p, b, span')].filter(e => e.clientWidth && !e.closest('.sr-only') && getComputedStyle(e).position !== 'absolute' && getComputedStyle(e).display !== 'inline' && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent); if (cut.length) return `coupé : ${cut}`;
-    if (/undefined|NaN|\b(pw_|l_)\w+/.test(box.innerText)) return 'texte brut';
+    if (/undefined|NaN|\b(pw_|l_)\w+|planche_bois|lingot_fer/.test(box.innerText)) return 'texte brut';
     return !go || go.getBoundingClientRect().bottom <= innerHeight + 1 || 'action sous l\'écran';
   }, sel); check(`${name} : tient à l'écran`, r === true, r === true ? '' : String(r)); };
   const trial = async (s, tag, full) => {

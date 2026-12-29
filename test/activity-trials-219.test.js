@@ -242,6 +242,7 @@ test('extensions simultanées (#233) : vrais rangs, prix et durées ; trois comp
   run('parcels', 'reset', other); const V = () => view('parcels', other), st = village.settings(), prep = (px, py, requestId = rid()) => T.TRIALS.parcels.trial.run('prepare', other, { px, py, requestId });
   const v0 = V(), rank = n => ({ ...village.nextParcelRecipe(st, n), ...(st.parcelRanks.length ? { materials: st.parcelRanks[n - 1].materials } : {}) }), free = v0.open;
   assert.deepStrictEqual([v0.parcels.length, v0.more, v0.steps.start.recipe], [6, 0, rank(6)]); assert.ok(free.length >= 4);
+  assert.deepStrictEqual(Object.keys(v0.items).sort(), ['lingot_fer', 'planche_bois']); for (const it of Object.values(v0.items)) assert.ok(it.names.nl && fs.existsSync(path.join(PUB, it.image)));
   assert.strictEqual(v0.stock.coins, rank(6).coins + rank(7).coins + rank(8).coins);
   err(() => prep(v0.home.px + 3, v0.home.py), 'not_adjacent');
   const k = rid(); prep(free[0].px, free[0].py, k); assert.strictEqual(prep(free[0].px, free[0].py, k).duplicate, true); err(() => prep(free[0].px, free[0].py), 'parcel_busy');

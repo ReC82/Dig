@@ -311,6 +311,7 @@ function eventView(userId) {
 
 // ── Extensions simultanées (#233) : un village de 6 parcelles et de quoi en lancer trois ──
 const LAND = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1]], SITES = 3;
+const REFINED = [require('./smelting').INGOT, require('./chestKeys').PLANK];   // hors catalogue des blocs : noms et images fournis ici
 const landHome = st => Grid.firstParcel(st.gridParcels);
 const landStart = st => { const o = landHome(st); return LAND.map(([x, y], i) => ({ px: o.px + x, py: o.py + y, ordinal: i })); };
 const landNext = (s, st) => village.parcelRules.next(s, st, village.parcelRules.house(s, st), {});   // recette telle quelle : lingots et planches sont fournis par l'essai
@@ -341,7 +342,7 @@ function parcelsView(userId) {
   const open = next && house.level >= next.houseLevel ? house.open : [];
   return { ...base(parcels, userId, s), step: s.parcelWorks.length ? 'works' : more >= SITES ? 'done' : 'start', home: o, more, max: SITES,
     parcels: s.parcels.map(p => ({ px: p.px, py: p.py })), works: s.parcelWorks, open: open.map(p => ({ px: p.px, py: p.py })),
-    steps: next ? { start: stepView(next.recipe, next.durationSec) } : {}, items: itemsOf(Object.keys(next?.recipe.materials ?? {})) };
+    steps: next ? { start: stepView(next.recipe, next.durationSec) } : {}, items: Object.fromEntries(REFINED.filter(i => next?.recipe.materials[i.id]).map(i => [i.id, { names: i.names, image: i.image, icon: i.icon }])) };
 }
 
 // ── Accès, ouverture, routes ──
