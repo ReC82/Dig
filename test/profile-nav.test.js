@@ -22,12 +22,12 @@ const fnBody = name => {
   return main.slice(start, Math.min(...[next, nextAsync].filter(i => i > 0)));
 };
 
-test('en-tête : Profil seul à droite, deux vues distinctes, Paramètres visibles dès l\'Aperçu (#194)', () => {
+test('en-tête : trophée et Profil à droite, deux vues distinctes, Paramètres visibles dès l\'Aperçu (#194)', () => {
   assert.match(html, /<div id="view-profile" class="view hidden"><\/div>/);
   assert.match(html, /<div id="view-settings" class="view hidden"><\/div>/);
   assert.match(html, /<button id="btn-account"[^>]*aria-controls="view-profile"/);
   const right = html.slice(html.indexOf('<div class="header-btns">'), html.indexOf('</header>'));
-  assert.deepStrictEqual(right.match(/<button id="[^"]+"/g), ['<button id="btn-account"'], 'aucune icône compensatoire');
+  assert.deepStrictEqual(right.match(/<button id="[^"]+"/g), ['<button id="btn-season"', '<button id="btn-account"'], 'trophée Saison (#231) puis Profil, rien d\'autre');
   assert.doesNotMatch(html + main, /['"]btn-settings['"]/);
   assert.match(main, /getElementById\('btn-account'\)\.addEventListener\('click', \(\) => _toggleHeaderView\('profile'\)\)/);
   const go = /row\('data-profile-go="settings" id="prof-row-settings"'/;
@@ -38,7 +38,7 @@ test('en-tête : Profil seul à droite, deux vues distinctes, Paramètres visibl
 test('navigation : les vues d\'en-tête laissent l\'onglet du bas intact (retour sans perdre le bloc)', () => {
   const sw = fnBody('switchView');
   // #134 (17/12) : la Boutique est aussi une vue de l'en-tête (bouton 🛒 à côté de la cloche)
-  assert.match(main, /const HEADER_VIEWS = \{ profile: 'btn-account', settings: 'btn-account', shop: 'btn-shop' \};/);
+  assert.match(main, /const HEADER_VIEWS = \{ profile: 'btn-account', settings: 'btn-account', shop: 'btn-shop', season: 'btn-season' \};/);
   assert.match(sw, /if \(!\(viewId in HEADER_VIEWS\)\)/);
   assert.match(sw, /setAttribute\('aria-current', viewId === 'settings' \? 'true' : 'page'\)/);
   assert.match(sw, /if \(viewId === 'profile'\) \{[\s\S]{0,160}renderProfile\(\{ tab: opts\.profileTab \|\| 'overview'/);   // #115 : Aperçu par défaut

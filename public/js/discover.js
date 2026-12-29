@@ -39,7 +39,7 @@ const DigDiscover = (() => {
     wild_caves: { path: ['nav:collection', 'coll:creatures', 'cre:caves'], leaves: ['cre:caves'] },   // #184
     adventures: { path: ['nav:collection', 'coll:creatures', 'cre:adventures'], leaves: ['cre:adventures'] },   // #188
     trades:    { path: ['nav:collection', 'coll:trades'], leaves: ['coll:trades'] },
-    companies: { path: ['nav:season', 'season:duo'], leaves: ['season:duo'] },
+    companies: { path: ['hdr:season', 'season:duo'], leaves: ['season:duo'] },
     duels:     { path: ['dig:pvp'], leaves: ['dig:pvp'] },
     weekly_missions: { path: ['nav:daily', 'daily:week'], leaves: ['daily:week'] },   // #217
     phone_notifs: { path: ['hdr:profile', 'prof:settings', 'set:push'], leaves: ['set:push'] },   // #209

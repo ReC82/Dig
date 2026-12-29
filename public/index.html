@@ -72,7 +72,14 @@
       <!-- #41 : logo A « Lingot » choisi par le propriétaire (03/11/2026) ; ?logo=… reste un aperçu -->
       <h1 id="game-logo" class="logo-img"><img src="assets/logo/a-lingot.svg" alt="DIG!" width="102" height="40"></h1>
       <div class="header-btns">
-        <!-- #41/#63 : personne → Profil. #194 : seul bouton à droite ; les Paramètres (vue distincte) s'ouvrent depuis le
+        <!-- #231 : trophée → Saison (classements, ligues, compagnies, récompenses), juste avant le Profil -->
+        <button id="btn-season" class="hdr-btn hdr-btn-season" type="button" data-disc-node="hdr:season"
+          aria-label="Saison et classements" title="Saison et classements" aria-controls="view-season"
+          data-i18n-aria="nav.season_aria" data-i18n-title="nav.season_aria">
+          <span class="hdr-ico-wrap" data-ui-icon="saison">🏆</span>
+          <span class="nav-badge" id="badge-season" hidden></span>
+        </button>
+        <!-- #41/#63 : personne → Profil. #194 : les Paramètres (vue distincte) s'ouvrent depuis le
              Profil (ligne « Paramètres » de l'Aperçu et de l'onglet Compte) et par les liens directs. -->
         <button id="btn-account" class="hdr-btn hdr-btn-profile" type="button" data-disc-node="hdr:profile"
           aria-label="Profil" title="Profil" aria-controls="view-profile"
@@ -315,6 +322,14 @@
         <span class="nav-label" data-i18n="nav.upgrades">Amélios</span>
       </button>
 
+      <!-- Mon village (#136, au centre depuis #231) : affiché seulement si le serveur l'ouvre à ce compte (village.js) -->
+      <button class="nav-btn nav-btn-village" data-view="village" aria-label="Mon village" hidden>
+        <span class="nav-icon-wrap" data-disc-node="nav:village">
+          <span class="nav-icon" data-ui-icon="village">🏡</span>
+        </span>
+        <span class="nav-label">Village</span>
+      </button>
+
       <button class="nav-btn" data-view="collection"
         data-i18n-aria="nav.collection_aria" aria-label="Collection">
         <span class="nav-icon-wrap" data-disc-node="nav:collection">
@@ -333,24 +348,7 @@
         <span class="nav-label" data-i18n="nav.daily">Quotidien</span>
       </button>
 
-      <!-- #134 : la Boutique est passée dans l'en-tête (#btn-shop) ; la route « shop » et ses liens restent inchangés -->
-
-      <button class="nav-btn" data-view="season"
-        data-i18n-aria="season.title" aria-label="Saison">
-        <span class="nav-icon-wrap" data-disc-node="nav:season">
-          <span class="nav-icon" data-ui-icon="saison">🏆</span>
-          <span class="nav-badge" id="badge-season" hidden></span>
-        </span>
-        <span class="nav-label" data-i18n="season.title">Saison</span>
-      </button>
-
-      <!-- Mon village (#136) : affiché seulement si le serveur l'ouvre à ce compte (village.js) -->
-      <button class="nav-btn" data-view="village" aria-label="Mon village" hidden>
-        <span class="nav-icon-wrap" data-disc-node="nav:village">
-          <span class="nav-icon" data-ui-icon="village">🏡</span>
-        </span>
-        <span class="nav-label">Village</span>
-      </button>
+      <!-- #134 : la Boutique est passée dans l'en-tête (#btn-shop). #231 : la Saison aussi (#btn-season). Routes et liens inchangés -->
 
     </nav>
 

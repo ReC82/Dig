@@ -883,7 +883,7 @@ I18n.registerLocale("it", {
    },
    "leagues": {
     "more1": "Durante la beta, una lega unica può riunire tutti: le promozioni sono allora sospese e sei classificato con tutti i giocatori.",
-    "short": "La tua lega è un livello duraturo, mostrato accanto alla tua posizione nella scheda {tab_season}. Si sale di lega per promozione, alla fine di una stagione. Il tema della stagione cambia senza toccare la tua lega.",
+    "short": "La tua lega è un livello duraturo, mostrato accanto alla tua posizione nella pagina {tab_season}. Si sale di lega per promozione, alla fine di una stagione. Il tema della stagione cambia senza toccare la tua lega.",
     "title": "Leghe"
    },
    "missions": {
@@ -911,7 +911,7 @@ I18n.registerLocale("it", {
     "title": "Toccare un blocco"
    },
    "points": {
-    "short": "Alla fine di una stagione, i giocatori classificati ricevono punti ricompensa in base alla posizione. Questi punti si conservano e si scambiano nel negozio dei regali della scheda {tab_season}. Non si possono convertire in monete, gemme o denaro.",
+    "short": "Alla fine di una stagione, i giocatori classificati ricevono punti ricompensa in base alla posizione. Questi punti si conservano e si scambiano nel negozio dei regali della pagina {tab_season}. Non si possono convertire in monete, gemme o denaro.",
     "title": "Punti ricompensa"
    },
    "ranking": {
@@ -925,7 +925,7 @@ I18n.registerLocale("it", {
     "title": "Reliquie"
    },
    "season": {
-    "short": "Il gioco procede per stagioni di durata limitata; la scheda {tab_season} mostra il tema e la data di fine. Alla fine di una stagione, monete, profondità, potenziamenti e boost tornano a zero. Gemme, frammenti, reliquie, bonus permanenti e punti ricompensa si conservano.",
+    "short": "Il gioco procede per stagioni di durata limitata; la pagina {tab_season} (trofeo in alto) mostra il tema e la data di fine. Alla fine di una stagione, monete, profondità, potenziamenti e boost tornano a zero. Gemme, frammenti, reliquie, bonus permanenti e punti ricompensa si conservano.",
     "title": "Stagione"
    },
    "upgrades": {
@@ -1133,7 +1133,7 @@ I18n.registerLocale("it", {
   "dig": "Scava",
   "dig_aria": "Scava",
   "main_aria": "Navigazione principale",
-  "season_aria": "Stagione",
+  "season_aria": "Stagione e classifiche",
   "shop": "Negozio",
   "shop_aria": "Negozio",
   "upgrades": "Potenzia",

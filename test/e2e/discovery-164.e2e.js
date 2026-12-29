@@ -79,7 +79,7 @@ const overflow = page => page.evaluate(() => document.documentElement.scrollWidt
     await page.evaluate(() => { GameState.stats.blocksDestroyed = 1000; DigDiscover.render(); });
     await pause(200);
     const d1 = await dots(page);
-    for (const n of ['nav:collection', 'nav:season', 'nav:village']) check(d1.includes(n), `${id} : point sur ${n}`);
+    for (const n of ['nav:collection', 'hdr:season', 'nav:village']) check(d1.includes(n), `${id} : point sur ${n}`);
     const tabsAfter = await page.evaluate(() => [...document.querySelectorAll('#bottom-nav .nav-btn, #collection-tabs .coll-tab')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.x), Math.round(r.width)]; }));
     check(JSON.stringify(tabsBefore) === JSON.stringify(tabsAfter), `${id} : aucun onglet décalé par les points`);
     const aria = await page.evaluate(() => { const b = document.querySelector('.nav-btn[data-view="collection"]'); const d = document.getElementById(b.getAttribute('aria-describedby') || '-'); return d ? d.textContent : ''; });
@@ -112,7 +112,7 @@ const overflow = page => page.evaluate(() => document.documentElement.scrollWidt
     await pause(700);
     const d5 = await dots(page);
     check(!d5.includes('coll:trades') && !d5.includes('nav:collection'), `${id} : Échanges consulté → Collection sans point (${d5.join(',')})`);
-    check(d5.includes('nav:season') && d5.includes('nav:village'), `${id} : Saison et Village gardent leur point`);
+    check(d5.includes('hdr:season') && d5.includes('nav:village'), `${id} : Saison et Village gardent leur point`);
     check(!(await overflow(page)), `${id} : aucun débordement horizontal (Collection)`);
 
     // 5. Autre appareil : même compte, état serveur

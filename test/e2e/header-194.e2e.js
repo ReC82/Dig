@@ -1,5 +1,5 @@
 /**
- * Parcours Chromium #194 — en-tête compact : bandeau bêta sans signalement, Profil seul à droite, Profil → Paramètres.
+ * Parcours Chromium #194 — en-tête compact : bandeau bêta sans signalement, trophée et Profil à droite, Profil → Paramètres.
  * 5 langues × 320 / 390 / 1280, puis Retour (bouton et historique) depuis l'Aperçu, l'onglet Compte et un lien direct.
  * Serveur de TEST seulement, base neuve :
  *   DB_FILE=<base> PORT=3101 RATE_LIMIT=off node server/index.js      (bandeau : beta_settings.banner_enabled = 1)
@@ -29,14 +29,14 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
   await page.goto(BASE + '/?lang=it'); await page.waitForSelector('#block-name:not(:empty)'); await pause(1200);
   await page.addStyleTag({ content: '#pvp-intro, #discovery-modal, #whatsnew-recap { display: none !important; }' });
   check('bandeau bêta : explication (#211) et croix', await page.locator('#beta-banner button').count() === 2 && await page.locator('.beta-banner-close').count() === 1);
-  check('un seul bouton à droite', await page.locator('.header-btns button').count() === 1);
+  check('trophée (#231) puis Profil à droite', await page.locator('.header-btns button').count() === 2);
 
   for (const lang of ['fr', 'en', 'nl', 'es', 'it']) for (const [w, h] of [[320, 640], [390, 844], [1280, 900]]) {
     await page.setViewportSize({ width: w, height: h });
     await page.evaluate(l => { I18n.setLang(l); switchView('profile'); }, lang); await pause(200);
     const bad = await page.evaluate(() => {
       const q = s => document.querySelector(s).getBoundingClientRect(), out = [];
-      const seq = ['#btn-help', '#btn-news', '#btn-shop', '#game-logo img', '#btn-account'].map(q), row = q('#prof-row-settings'), label = document.querySelector('.beta-banner-label');
+      const seq = ['#btn-help', '#btn-news', '#btn-shop', '#game-logo img', '#btn-season', '#btn-account'].map(q), row = q('#prof-row-settings'), label = document.querySelector('.beta-banner-label');
       if (document.documentElement.scrollWidth > innerWidth) out.push('débordement');
       if (label.scrollWidth > label.clientWidth) out.push('bandeau tronqué');
       if (seq.some((x, i) => i && seq[i - 1].right > x.left + 0.5)) out.push('chevauchement');

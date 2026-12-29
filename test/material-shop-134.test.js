@@ -322,7 +322,8 @@ test('interface : textes FR/EN/NL/ES complets, Boutique dans l\'en-tête, routes
   assert.ok(html.includes('id="btn-shop"') && html.includes('js/materialShop.js'));
   assert.ok(html.indexOf('id="btn-shop"') < html.indexOf('id="game-logo"'), 'à côté de la cloche, à gauche du logo');
   assert.ok(!html.includes('data-view="shop"'), 'plus dans la barre du bas');
-  for (const v of ['dig', 'upgrades', 'collection', 'daily', 'season']) assert.ok(html.includes(`data-view="${v}"`), `entrée ${v} conservée`);
+  for (const v of ['dig', 'upgrades', 'collection', 'daily']) assert.ok(html.includes(`data-view="${v}"`), `entrée ${v} conservée`);
+  assert.match(html, /<button id="btn-season"[^>]*aria-controls="view-season"/, 'Saison : trophée de l\'en-tête (#231)');
   assert.ok(html.includes('id="view-shop"'));
   const main = fs.readFileSync(path.join(ROOT, 'public/js/main.js'), 'utf8');
   assert.ok(main.includes("shop: 'btn-shop'") && main.includes('/api/shop/materials/buy'));

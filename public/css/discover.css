@@ -16,8 +16,8 @@
 }
 /* Onglets (Collection, Inventaire), boutons de jeu : à l'intérieur du cadre, jamais rogné par un défilement horizontal */
 /* #209 : Profil → Paramètres → Notifications du téléphone */
-#btn-account, .prof-settings-entry, .push-entry { position: relative; }
-#btn-account > .disc-dot, .prof-settings-entry > .disc-dot, .push-entry > .disc-dot { top: 3px; left: 3px; z-index: 1; }
+#btn-account, #btn-season, .prof-settings-entry, .push-entry { position: relative; }
+#btn-account > .disc-dot, #btn-season > .disc-dot, .prof-settings-entry > .disc-dot, .push-entry > .disc-dot { top: 3px; left: 3px; z-index: 1; }
 .coll-tab > .disc-dot, .mon-tab > .disc-dot, .vil-btn > .disc-dot, #btn-companies > .disc-dot, #btn-pvp > .disc-dot { top: 3px; left: 3px; }
 @keyframes disc-halo {
   0%   { box-shadow: 0 0 0 1.5px rgba(22, 22, 38, 0.97), 0 0 0 0 rgba(239, 68, 68, 0.55); }

@@ -116,7 +116,7 @@ const overlap = (a, b) => a && b && a.x < b.x + b.width && b.x < a.x + a.width &
     check(tag, 'C ? Auto-Dig (bascule de bulle)', /Auto-Dig frappe/.test(await page.textContent('#help-tip')));
     await page.keyboard.press('Escape');
     check(tag, 'C Échap ferme la bulle', !(await page.isVisible('#help-tip')));
-    await tap('.nav-btn[data-view="season"]');
+    await tap('#btn-season');
     await page.waitForSelector('#view-season .season-section-title .help-tip-btn', { timeout: 8000 }).catch(() => {});
     if (await page.$('#view-season .season-section-title .help-tip-btn')) {
       await tap('#view-season .season-section-title .help-tip-btn');

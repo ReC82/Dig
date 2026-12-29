@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-29-village-au-centre",
+  "ticket": 231,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🏡",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "Ton village passe au centre",
+    "en": "Your village takes center stage",
+    "nl": "Je dorp staat nu centraal",
+    "es": "Tu aldea pasa al centro"
+  },
+  "summaries": {
+    "fr": "Ton village a maintenant la place centrale dans le menu du bas, avec une icône plus grande. Les saisons, les classements et les compagnies s'ouvrent avec le trophée en haut de l'écran, juste à côté de ton profil. Rien d'autre ne change.",
+    "en": "Your village now sits in the middle of the bottom menu, with a bigger icon. Seasons, leaderboards and companies open with the trophy at the top of the screen, right next to your profile. Nothing else changes.",
+    "nl": "Je dorp staat nu in het midden van het menu onderaan, met een groter pictogram. Seizoenen, klassementen en compagnieën open je met de trofee bovenaan het scherm, vlak naast je profiel. Verder verandert er niets.",
+    "es": "Tu aldea ocupa ahora el centro del menú inferior, con un icono más grande. Las temporadas, las clasificaciones y las compañías se abren con el trofeo de la parte superior de la pantalla, justo al lado de tu perfil. No cambia nada más."
+  }
+}

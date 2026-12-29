@@ -472,7 +472,9 @@ let _goGiftShop = false;   // guide des boutiques (#34) : ouvrir la carte cadeau
 
 // Vues ouvertes par-dessus un onglet (#63) et bouton de l'en-tête qui les signale. #134 : Boutique. #194 : les Paramètres
 // n'ont plus leur propre bouton, ils s'ouvrent depuis le Profil (bouton « personne » montré actif)
-const HEADER_VIEWS = { profile: 'btn-account', settings: 'btn-account', shop: 'btn-shop' };
+// #231 : Saison (trophée).
+const HEADER_VIEWS = { profile: 'btn-account', settings: 'btn-account', shop: 'btn-shop', season: 'btn-season' };
+let _overSeason = false;   // #231 : Profil, Paramètres ou Boutique ouverts depuis la Saison → Retour y ramène
 let _settingsFrom = null;   // #194 : onglet du Profil d'où les Paramètres ont été ouverts (null = lien direct)
 
 /**
@@ -486,6 +488,8 @@ function switchView(viewId, opts = {}) {
   if (viewId === 'collection' && opts.collectionTab === 'relics') { viewId = 'upgrades'; opts = { upgradesTab: 'relics' }; }   // #187 : ancien emplacement des reliques
   if (viewId !== 'settings') _settingsFrom = null;
   else if (!isViewActive('settings')) _settingsFrom = isViewActive('profile') ? _profTab : null;
+  if (viewId === 'season' || !(viewId in HEADER_VIEWS)) _overSeason = false;
+  else if (isViewActive('season')) _overSeason = true;
   if (viewId !== 'collection') _leaveCollectionTab();
   if (viewId !== 'profile') _leaveProfile();   // #115 : Profil rouvert sur l'Aperçu
   if (viewId !== 'season') { _goGiftShop = false; _leaveSeason(); }   // guide des boutiques : intention abandonnée ; #117 : Classement au retour
@@ -501,7 +505,7 @@ function switchView(viewId, opts = {}) {
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.view === viewId);
     });
-  } else _previousView = _navTab();   // #196 : même retour quel que soit l'accès (bouton, lien, fiche)
+  } else _previousView = _overSeason ? 'season' : _navTab();   // #196 : même retour quel que soit l'accès (bouton, lien, fiche)
   // #134 (18/12) : vue de l'en-tête ouverte (Boutique, Profil, Paramètres) → aucun onglet du bas n'est montré comme
   // sélectionné (l'onglet d'origine reste mémorisé pour le retour, seul son surlignage est retiré)
   document.getElementById('bottom-nav')?.classList.toggle('hdr-view-open', viewId in HEADER_VIEWS);
@@ -642,7 +646,7 @@ function _navTab() { return document.querySelector('.nav-btn.active')?.dataset.v
 function _viewStack(view) {
   if (view === 'dig') return [];
   if (view === 'settings' && _settingsFrom) return [..._viewStack('profile'), view];   // #194
-  if (view in HEADER_VIEWS) return [..._viewStack(_navTab()), view];
+  if (view in HEADER_VIEWS) return [..._viewStack(_navTab()), ...(_overSeason && view !== 'season' ? ['season'] : []), view];
   if (view === 'village' && _villageBack !== 'village') return [..._viewStack(_villageBack), view];
   return [view];
 }
@@ -3941,7 +3945,7 @@ if (typeof DigPvp !== 'undefined') {
 }
 // Compagnies, pilote duos de mineurs (#82) : invisible si le serveur ne l'ouvre pas (404)
 if (typeof DigCompanies !== 'undefined') DigCompanies.init({ api: _apiFetch, toast: (icon, text, type) => showAchievement(icon, text, type),
-  // #155 : invitation ou lien en attente → pastille sur l'onglet Saison (le bouton 👥 n'est plus sur l'écran de minage)
+  // #155 : invitation ou lien en attente → pastille sur le trophée de l'en-tête (Saison) (le bouton 👥 n'est plus sur l'écran de minage)
   onAlert: on => { if (on) setNavBadge('season'); else clearNavBadge('season'); } });
 
 /**
@@ -6313,11 +6317,11 @@ function _seasonFullName(name, theme) {
   return themeName ? `${name} · ${themeName}` : name;
 }
 
-/** Point discret sur l'onglet Saison tant qu'une annonce n'a pas été vue (aucune fenêtre surgissante). */
+/** Point discret sur l'onglet Saison (trophée de l'en-tête, #231) tant qu'une annonce n'a pas été vue (aucune fenêtre surgissante). */
 const SEASON_SEEN_KEY = 'dig_season_announce_seen';
 function _announceKey(next) { return next?.theme ? `${next.startAt}|${next.theme.names?.fr ?? ''}` : null; }
 function _updateSeasonNavDot(next) {
-  const btn = document.querySelector('.nav-btn[data-view="season"]');
+  const btn = document.getElementById('btn-season');
   if (!btn) return;
   const key = _announceKey(next);
   let seen = null;
@@ -9883,6 +9887,7 @@ function _toggleHeaderView(viewId, opts = {}) {
 }
 document.getElementById('btn-account').addEventListener('click', () => _toggleHeaderView('profile'));
 document.getElementById('btn-shop')?.addEventListener('click', () => _toggleHeaderView('shop'));   // #134
+document.getElementById('btn-season').addEventListener('click', () => _toggleHeaderView('season'));   // #231
 // Collection → lien secondaire vers Profil → Badges (vue dédiée #115 ; « Retour » ramène à la Collection)
 document.getElementById('btn-collection-badges')?.addEventListener('click', () => {
   _toggleHeaderView('profile', { profileTab: 'badges' });

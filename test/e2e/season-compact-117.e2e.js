@@ -90,7 +90,7 @@ const visibleNoScroll = (p, sel) => p.evaluate(s => {
     await page.goto(BASE + '/');
     await page.waitForTimeout(1200);
     await skipTuto(page);
-    await page.click('.nav-btn[data-view="season"]');
+    await page.click('#btn-season');
     await page.waitForSelector('#season-tabs', { timeout: 8000 });
     await page.waitForSelector('#season-lb-body .lb-row-btn', { timeout: 8000 });
     await page.waitForTimeout(800);

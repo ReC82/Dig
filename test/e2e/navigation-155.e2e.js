@@ -108,7 +108,7 @@ const dismiss = page => page.evaluate(() => {
     check(await page.evaluate(() => !document.getElementById('daily-panel-goals').hidden), `[${id}] Objectifs : onglet gardé pendant la visite`);
 
     // 4. Saison → Compagnies
-    await page.click('.nav-btn[data-view="season"]');
+    await page.click('#btn-season');
     await pause(1200);
     const co = await page.evaluate(() => {
       const b = document.getElementById('btn-companies');

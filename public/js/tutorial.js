@@ -32,7 +32,7 @@ const DigTutorial = (() => {
     { id: 'coins',   targets: ['.nav-btn[data-view="upgrades"]', '#stat-coins'],
       done:  () => _viewActive('upgrades') },
     { id: 'autodig', targets: ['#upgrades-list .help-tip-btn[data-help="autodig"]@.upgrade-card', '.nav-btn[data-view="upgrades"]'] },
-    { id: 'ranking', targets: ['.nav-btn[data-view="season"]'] },
+    { id: 'ranking', targets: ['#btn-season'] },
     { id: 'more',    targets: ['.nav-btn[data-view="collection"]', '#btn-help'] },
   ];
 
