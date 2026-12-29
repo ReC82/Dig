@@ -29,7 +29,7 @@ L'essai d'éclosion du panel admin peut toujours redonner une Opalisse d'essai, 
 - **Base réelle** : comparée à la sauvegarde juste après le déploiement, 319 tables sur 326 identiques. Les 7 autres : l'œuf et l'individu d'essai archivés, plus des lignes ajoutées dans cinq journaux.
 - **Navigateur** (serveur de test, 320, 390 et 1280 px) : entrée neutre, ouverture et sortie correctes à chaque passage.
 
-**Contrôle instable, à connaître** : le script navigateur des animations (#185) échoue par moments sur le sens de marche pendant un trajet. Il a aussi échoué une fois sur trois passages comparatifs sans ce ticket. Il guette une étape de moins d'une seconde avec un affichage rafraîchi chaque seconde ; le code du trajet n'a pas été touché. Son contrôle de charge a dépassé le seuil une fois, avec deux navigateurs lancés ensemble.
+**Contrôle instable, à connaître** : le script navigateur des animations (#185) échoue par moments sur le sens de marche pendant un trajet. Il a aussi échoué une fois sur quatre passages comparatifs sans ce ticket. Il guette une étape de moins d'une seconde avec un affichage rafraîchi chaque seconde ; le code du trajet n'a pas été touché. Son contrôle de charge a dépassé le seuil une fois, avec deux navigateurs lancés ensemble.
 
 **Non vérifié** : un téléphone réel et l'écran de ton propre compte (contrôlé dans la base seulement).
 
