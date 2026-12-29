@@ -14,7 +14,7 @@ on:
     inputs:
       dates:
         description: 'Dates UTC simulées (liste JSON) ; 23:00 UTC = minuit à Bruxelles en hiver'
-        default: '["2026-12-31 22:30", "2026-12-31 23:30", "2027-01-02 11:00", "2027-02-01 11:00"]'
+        default: '["2026-12-31 22:30", "2026-12-31 23:30", "2027-01-02 11:00", "2027-01-11 11:00", "2027-02-01 11:00"]'
 
 permissions:
   contents: read
@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        date: ${{ fromJSON(inputs.dates || '["2026-12-31 22:30", "2026-12-31 23:30", "2027-01-02 11:00", "2027-02-01 11:00"]') }}
+        date: ${{ fromJSON(inputs.dates || '["2026-12-31 22:30", "2026-12-31 23:30", "2027-01-02 11:00", "2027-01-11 11:00", "2027-02-01 11:00"]') }}
         shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v5
@@ -51,6 +51,12 @@ jobs:
           lib=$(dpkg -L libfaketime | grep '/libfaketime\.so\.1$')
           # Décalage relatif : tests et serveurs enfants partagent la même horloge, qui avance normalement.
           offset=$(( $(date -ud "$SIMULATED" +%s) - $(date +%s) ))
-          export FAKETIME_DONT_FAKE_MONOTONIC=1 FAKETIME="$(printf '%+d' "$offset")s"
-          LD_PRELOAD="$lib" node -p '"Horloge simulée : " + new Date().toISOString()'
-          LD_PRELOAD="$lib" node scripts/run-tests.js $files
+          # Préchargement au niveau du runner jetable (et non LD_PRELOAD) : plusieurs tests lancent leur serveur avec
+          # un environnement réduit, qui garderait l'heure réelle. Les processus du runner déjà lancés ne changent pas.
+          printf '%+ds\n' "$offset" | sudo tee /etc/faketimerc
+          export FAKETIME_DONT_FAKE_MONOTONIC=1 FAKE_UTIME=1
+          restore() { sudo rm -f /etc/ld.so.preload; }
+          trap restore EXIT
+          echo "$lib" | sudo tee /etc/ld.so.preload
+          env -i "$(command -v node)" -p '"Horloge simulée : " + new Date().toISOString()' | tee /dev/stderr | grep -q "${SIMULATED:0:10}T"
+          node scripts/run-tests.js $files

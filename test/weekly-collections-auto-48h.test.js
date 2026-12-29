@@ -220,7 +220,8 @@ test('publication automatique : S51 et S52 à J-21, S53 ensuite, jamais doublée
   assert.strictEqual(aiCalls, 0);
 });
 
-test('pack non conforme : jamais publié, signalé ; semaine déjà prise ou série retirée : jamais republiée', () => {
+test('pack non conforme : jamais publié, signalé ; semaine déjà prise ou série retirée : jamais republiée', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: at('2026-12-28T00:10:00Z').getTime() });   // jour du scénario, pas jour réel (#234)
   const tmp = path.join(dir, 'bad');
   fs.mkdirSync(tmp);
   const p = JSON.parse(JSON.stringify(byWeek('2026-W51')));

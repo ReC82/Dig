@@ -24,6 +24,8 @@ const badges       = require('../server/badges');
 const ev           = require('../server/monthlyEvents');
 
 const B = (local) => Date.parse(ev.brusselsToUtc(local));
+/** Horloge du scénario (#234) : `Date` vaut cette heure de Bruxelles pendant ce test seulement, quel que soit le jour réel. */
+const at = (t, local) => t.mock.timers.enable({ apis: ['Date'], now: B(local) });
 const tx = s => ({ fr: s, en: `${s} EN`, nl: `${s} NL`, es: `${s} ES` });
 const item = (id, extra = {}) => ({ id, icon: '🎁', rarity: 'commun', chancePct: 50, minDepth: 0, dropFrom: [], names: tx(`Objet ${id}`), descs: tx(`Desc ${id}`), ...extra });
 const ALWAYS = () => 0;
@@ -125,7 +127,8 @@ test('publication des propositions : barème confirmé, textes complets, atomiqu
   assert.throws(() => ev.unpublishProposals(id, { itemIds: ['prop_pub_a', 'prop_pub_b'] }), e => e.status === 409);
 });
 
-test('brouillon : proposition conservée à l\'enregistrement (jamais publiée en douce), planification sans elle', () => {
+test('brouillon : proposition conservée à l\'enregistrement (jamais publiée en douce), planification sans elle', (t) => {
+  at(t, '2027-01-10T12:00');
   const b = ev.monthBounds(2027, 2);
   ev.createEvent({ id: 'prop_draft', icon: '🎊', audience: 'public', names: tx('Février'), taglines: tx('A'), startsAt: b.startsAt, endsAt: b.endsAt, items: [item('prop_draft_a')] });
   ev.addProposal('prop_draft', item('prop_draft_p'));
@@ -138,7 +141,8 @@ test('brouillon : proposition conservée à l\'enregistrement (jamais publiée e
   assert.strictEqual(s.items.filter(i => i.proposal).length, 2, 'propositions toujours en attente après planification');
 });
 
-test('préparation éditoriale : objectif, « Contenu à compléter », alertes manquants / admissibles, état technique « Planifié » distinct', () => {
+test('préparation éditoriale : objectif, « Contenu à compléter », alertes manquants / admissibles, état technique « Planifié » distinct', (t) => {
+  at(t, '2027-03-20T12:00');
   const b = ev.monthBounds(2027, 4);
   ev.createEvent({ id: 'prop_target', icon: '🎊', audience: 'public', names: tx('Avril'), taglines: tx('A'), startsAt: b.startsAt, endsAt: b.endsAt,
     items: [item('prop_target_a'), item('prop_target_b')], itemTarget: 30 });
@@ -167,7 +171,8 @@ test('préparation éditoriale : objectif, « Contenu à compléter », alertes 
   assert.throws(() => ev.setItemTarget('prop_target', 99), e => e.status === 400);
 });
 
-test('Noël 2026 : 26 propositions importées une seule fois, 5 objets planifiés intacts, objectif 31, transition de décembre', () => {
+test('Noël 2026 : 26 propositions importées une seule fois, 5 objets planifiés intacts, objectif 31, transition de décembre', (t) => {
+  at(t, '2026-11-08T16:00');
   // Événements fictifs des essais précédents (« maintenant + 3 jours ») retirés : lancés fin décembre, ils débordaient sur janvier 2027 (CI rouge dès le 29/12/2026)
   for (const id of ['prop_actif', 'prop_pub']) for (const [t, k] of [['monthly_event_items', 'event_id'], ['monthly_events', 'id']]) db.getDb().prepare(`DELETE FROM ${t} WHERE ${k} = ?`).run(id);
   ev.importPrepared(EVENTS);
@@ -196,10 +201,10 @@ test('Noël 2026 : 26 propositions importées une seule fois, 5 objets planifié
   assert.strictEqual(m.content.label, '5 préparé(s) / objectif 31');
   assert.strictEqual(m.content.proposals, 26);
   const tr = ev.transitionPreview(2026, 12);
-  const at = l => tr.find(t => t.local === l).active;
-  assert.deepStrictEqual(at('2026-11-30T23:59:59'), ['novembre_histoire_2026']);
-  assert.deepStrictEqual(at('2026-12-01T00:00:00'), []);
-  assert.deepStrictEqual(at('2026-12-01T00:01:00'), ['noel_2026']);
+  const activeAt = l => tr.find(x => x.local === l).active;
+  assert.deepStrictEqual(activeAt('2026-11-30T23:59:59'), ['novembre_histoire_2026']);
+  assert.deepStrictEqual(activeAt('2026-12-01T00:00:00'), []);
+  assert.deepStrictEqual(activeAt('2026-12-01T00:01:00'), ['noel_2026']);
   // Janvier 2027 : brouillon préparé par #165 (server/content/events), jamais planifié automatiquement
   const following = ev.preparation(B('2026-11-08T16:00')).following;
   assert.strictEqual(following.state, 'unscheduled', 'janvier 2027 : brouillon préparé, rien de planifié');
@@ -212,6 +217,22 @@ test('Noël 2026 : 26 propositions importées une seule fois, 5 objets planifié
   mine(user, 30);
   const got = ev.processSave(user, { nowMs: dec, rand: ALWAYS });
   assert.ok(got.length && got.every(g => !props.some(p => p.id === g.itemId)), 'seuls les 5 objets planifiés tombent');
+});
+
+test('31 décembre → 1er janvier : Noël s\'arrête à minuit (Bruxelles) ; import tardif des propositions ignoré, rien de modifié (#234)', (t) => {
+  const conn = db.getDb();
+  const replay = () => { conn.prepare("DELETE FROM monthly_event_meta WHERE key LIKE 'proposals:noel%'").run(); return ev.importProposals(PROPOSALS).filter(d => d.eventId === 'noel_2026'); };
+  at(t, '2026-12-31T23:59');
+  assert.strictEqual(ev.getEvent('noel_2026').state, 'active', 'encore ouvert à 23:59');
+  const kept = ev.getEvent('noel_2026');
+  assert.deepStrictEqual(replay().map(d => [d.outcome, d.added]), [['applied', 0]], 'encore ouvert : import accepté, sans doublon');
+  t.mock.timers.setTime(B('2027-01-01T00:00'));
+  const ended = ev.getEvent('noel_2026');
+  assert.strictEqual(ended.state, 'ended', 'terminé à 00:00');
+  assert.deepStrictEqual(replay().map(d => [d.outcome, d.reason]), [['skipped', 'événement terminé']]);
+  const after = ev.getEvent('noel_2026');
+  assert.deepStrictEqual(after, ended, 'événement terminé intact');
+  assert.deepStrictEqual([after.startsAt, after.endsAt, after.items], [kept.startsAt, kept.endsAt, kept.items], 'dates et souvenirs inchangés');
 });
 
 test('panel : bouton « Tester le passage au mois suivant », « ＋ Nouvel événement », « ＋ Ajouter un souvenir », routes des propositions', () => {

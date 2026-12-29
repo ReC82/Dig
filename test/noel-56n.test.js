@@ -14,6 +14,8 @@ const fs     = require('fs');
 const os     = require('os');
 const path   = require('path');
 
+// Scénario daté (#234) : `Date` part de ce jour-là pour tout le fichier, quel que soit le jour réel de l'exécution.
+test.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-04T14:00:00Z') });
 const dir = makeTmpDir('dig-noel-56n-');
 process.env.DB_FILE = path.join(dir, 'unit.sqlite');
 process.env.DIG_AI_FAKE = '1';

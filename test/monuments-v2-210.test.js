@@ -11,6 +11,8 @@ const fs     = require('fs');
 const path   = require('path');
 const { makeTmpDir } = require('./helpers/tmp-dir');
 
+// Scénario daté (#234) : `Date` part de ce jour-là pour tout le fichier, quel que soit le jour réel de l'exécution.
+test.mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-01-10T11:00:00Z') });
 process.env.DB_FILE = path.join(makeTmpDir('dig-monuments-v2-210-'), 'unit.sqlite');
 global.VillageGrid = require('../public/js/villageGrid.js');
 const mon   = require('../public/js/monuments.js');
@@ -137,6 +139,8 @@ test('monument personnel : maison requise, unique, refus sans perte, déplacemen
   const m = opened({ total: 1 }), u = user(), z = user(); give(m, u);
   const put = (uid, x, y, requestId = rid()) => P.place(uid, { monumentId: m.id, x, y, requestId });
   err(() => put(u, 13, 17), 'house_required'); settled(u); settled(z); err(() => put(z, 13, 17), 'not_found');
+  // Projets ouverts des essais précédents fermés (#234) : à partir du 10/01/2027, y participer serait une vraie action à signaler.
+  c().prepare("UPDATE monuments SET status = 'archived' WHERE id <> ?").run(m.id);
   assert.strictEqual(village.playerView(u).monuments.todo, false, 'maison seule : aucune place, le droit attend');
   err(() => put(u, 12, 12), 'collision'); err(() => put(u, 0, 0), 'not_owned'); assert.strictEqual(P.rewards(u)[0].buildingId, null);
   c().prepare("INSERT INTO village_parcels (scope, user_id, px, py, ordinal) VALUES ('real', ?, 4, 3, 1)").run(u);

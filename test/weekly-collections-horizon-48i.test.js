@@ -18,6 +18,8 @@ const path   = require('path');
 const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 
+// Scénario daté (#234) : `Date` part de ce jour-là pour tout le fichier, quel que soit le jour réel de l'exécution.
+test.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-25T12:00:00Z') });
 const dir = makeTmpDir('dig-48i-test-');
 const REAL = path.join(__dirname, '..', 'server', 'content');
 const WEEKLY_REAL = path.join(REAL, 'weekly-collections');
