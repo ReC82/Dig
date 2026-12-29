@@ -926,7 +926,7 @@ const DigCreatures = (() => {
       lab.append(cb, el('span', null, tr('an_toggle'))); body.appendChild(lab);
       if (DiglingAnim.reduced()) body.appendChild(el('p', 'cr-line muted', tr('an_reduced')));
       body.appendChild(el('p', 'cr-line muted dga-note', `${tr('an_note')}${mode ? ` ${mode.note}` : ''}`));
-      const quit = el('button', 'btn btn-secondary dga-quit', tr('an_close')); quit.type = 'button';
+      const quit = el('button', 'btn cr-btn dga-quit', tr('an_close')); quit.type = 'button';
       quit.addEventListener('click', () => { det.open = false; sum.focus(); });
       body.appendChild(quit); det.appendChild(body);
       let last = Date.now();
