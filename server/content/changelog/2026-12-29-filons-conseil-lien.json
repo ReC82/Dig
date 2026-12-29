@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-29-filons-conseil-lien",
+  "ticket": 159,
+  "kind": "fix",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🧩",
+  "link": "dig",
+  "audience": "registered",
+  "titles": {
+    "fr": "🛠️ Résonance des filons : l'écran dit quel lien manque",
+    "en": "🛠️ Vein Resonance: the screen says which link is missing",
+    "nl": "🛠️ Resonantie van de aders: het scherm zegt welke verbinding ontbreekt",
+    "es": "🛠️ Resonancia de las vetas: la pantalla dice qué unión falta"
+  },
+  "summaries": {
+    "fr": "Le problème de la grille qui semblait finie sans être validée est corrigé. Quand tous les totaux sont bons mais qu'un lien ne l'est pas, un conseil l'explique et le lien est mis en évidence.",
+    "en": "The problem of a grid that looked finished but was not accepted is fixed. When all the totals are right but a link is not, a tip explains it and the link stands out.",
+    "nl": "Het probleem van een rooster dat klaar leek maar niet werd goedgekeurd, is opgelost. Als alle totalen kloppen maar een verbinding niet, legt een tip dat uit en valt de verbinding op.",
+    "es": "El problema de la cuadrícula que parecía terminada sin ser validada está corregido. Cuando todas las sumas son correctas pero una unión no, un consejo lo explica y la unión destaca."
+  }
+}
