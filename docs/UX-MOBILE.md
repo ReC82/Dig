@@ -106,6 +106,7 @@ navigation globale et écran Amélios), pas dans un ticket dédié ni au fil des
 | Endroit | État | Ticket |
 |---------|------|--------|
 | Choix du Digling (Aventures, Grottes) | ✅ corrigé : retour à la ligne | #211 |
+| Exploration : lieux, fiche de lieu, choix des Diglings, sorties en cours (320 / 390 / PC, 200 Diglings) | ✅ conforme U1–U17 | #253 |
 | Onglets de l'Inventaire | ✅ corrigé : retour à la ligne | #211 |
 | Rayons de la Boutique (`.shop-tabs`) | ✅ corrigé : un pictogramme par rayon, nom du rayon choisi dans le titre | #208 |
 | Catégories du catalogue de construction (`.vil-cat-tabs`) | ✅ corrigé : icônes sur une seule rangée, nom de la catégorie choisie dessous | #212 |
