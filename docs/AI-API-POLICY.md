@@ -119,6 +119,9 @@ service non configuré ou facturé hors enveloppe.
 
 ## 3. Procédure d'appel (outils hors ligne des sessions)
 
+**Digling ou œuf nommé** : le nom est contrôlé et retenu avant le premier appel image (`docs/DIGLING-NAMES.md`, #243) ;
+`tools/creatures/generate-visual.js` refuse un nom déjà pris, mal formé ou trop proche sans raison écrite.
+
 1. **Avant** : vérifier que le ticket n'interdit pas la dépense ; réutiliser un asset existant s'il convient.
 2. **Une image par appel** (`n: 1`, une commande = une image ou un petit lot ≤ `DIG_IMAGE_MAX_PER_RUN`).
 3. **Contrôle qualité** de chaque résultat (`process.js` / scripts `process-*.js` du lot, vérification visuelle dans le

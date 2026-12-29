@@ -38,6 +38,7 @@ const conn = () => db.getDb();
 const KEY = 'creatures';
 const FOSSIL = require('./fossilCollection177');
 const COMMON224 = require('./commonTypes224');   // #224 : trois paliers de plus (Glace, Air, Foudre)
+const diglingNames = require('./diglingNames');   // #243
 const HIDDEN = require('./hiddenEggs225');   // #225 : œufs cachés (peu commun, rare, épique)
 const PROGRESS = require('./progressEggs206');   // #206 : œufs garantis par paliers de profondeur
 const CAVES_184 = require('./wildCaveData');   // #184 : espèces et éditions des grottes
@@ -1996,6 +1997,12 @@ function talentResources() {
   return out;
 }
 
+/** #243 — avis sur le nom d'une espèce (nouvelle ou non), comparé à TOUT le catalogue, masquées et brouillons compris. Admin seulement. */
+function nameReview(id, names) {
+  const r = diglingNames.review(names, species(), { id: String(id ?? '') });
+  return { ...r, messages: diglingNames.messages(r) };
+}
+
 /** Pool validé d'une espèce (stats, compétences, variantes) : contrôlé ici, jamais généré par IA. */
 function saveSpecies(id, input = {}, { actor = 'admin' } = {}) {
   const key = String(id ?? '');
@@ -2009,6 +2016,10 @@ function saveSpecies(id, input = {}, { actor = 'admin' } = {}) {
   if (input.names !== undefined) v.names = _texts(input.names, 40, 'Nom', { required: true });
   if (input.descriptions !== undefined) v.descriptions = _texts(input.descriptions, 280, 'Description');
   if (!v.names.fr) throw new CreatureError(400, 'Nom français obligatoire.', 'bad_text');
+  if (!old || LANGS.some(l => (v.names[l] ?? '') !== (old.names[l] ?? ''))) {   // #243 : un nom NOUVEAU n'est jamais celui d'une autre espèce ; noms en place non contrôlés
+    const taken = nameReview(key, v.names).exact.filter(x => !old || !Object.values(old.names).includes(x.proposed));
+    if (taken.length) throw new CreatureError(409, `Nom « ${taken[0].proposed} » déjà pris par ${taken[0].name} (${taken[0].id}) : choisis un autre nom.`, 'name_taken');
+  }
   if (input.stats !== undefined) {
     const s = {};
     for (const k of STAT_KEYS) { const n = Number(input.stats?.[k]); if (!Number.isSafeInteger(n) || n < 0 || n > 100_000) throw new CreatureError(400, `Stat ${k} : entier 0–100000.`, 'bad_stats'); s[k] = n; }
@@ -3925,7 +3936,7 @@ module.exports = {
   eggHintForBlock,
   eligibleMaterialBlocks, miningTalentBonus, talentResources, applyFoundingOpening, FOUNDING_153, LEGENDARY_153, applyLegendary153, dropMaterials,
   KEY, CHANNELS, DEFAULT_SETTINGS, DEFAULT_SPECIES, DEFAULT_EDITIONS, OWNER_DECISIONS, CreatureError,
-  init, applyOwnerDecisions, settings, updateSettings, species, saveSpecies, setSpeciesImage, publishSpecies, editions, saveEdition, access, realAccess,
+  init, applyOwnerDecisions, settings, updateSettings, species, nameReview, saveSpecies, setSpeciesImage, publishSpecies, editions, saveEdition, access, realAccess,
   viewAccess, dropAudience, eligibleBlocks, markSeen, AUDIENCES,
   mintEgg, claimVipEgg, processSave, advance, incubate, fuel, care, catalyst, hatch, playerView, grantTestEgg, stats, adminView,
   INCUBATOR_157, TEST_ACCOUNT, TEST_EDITION, applyIncubator157, grantOwnerTestEgg, resetOwnerTest, ownerTestView,

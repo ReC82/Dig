@@ -311,6 +311,16 @@ pas de racine ni de jeu de mots français, pas d'accent, prononçable en FR/EN/N
 avant livraison les connotations fâcheuses et les collisions (jeux, créatures connues, espèces Dig existantes) et citer les noms retenus dans
 le rapport. Seuls les noms communs autour (« Œuf de progression », type, régime) se traduisent. Les noms déjà en ligne ne changent pas.
 
+**Originaux, uniques et variés (#243, règle permanente du propriétaire du 29/12/2026)** — tout futur Digling, œuf nommé, événement, grotte,
+récompense ou reproduction. Guide et étapes : `docs/DIGLING-NAMES.md`.
+- **Avant toute fiche ou image** : `node scripts/digling-names.js check <Nom>…` compare au catalogue réel (masquées, brouillons, anciens noms).
+  Nom déjà pris → en choisir un autre ; trop proche → en choisir un autre, sauf raison écrite dans la fiche (`nameException`).
+- **Variété** : trop de noms finissent en -o. Lot de 3 à 6 : au moins 3 finales sonores, un tiers au plus sur la même ; ajout seul : une finale
+  peu présente. Alerte à corriger ou à justifier dans le rapport, pas une lettre interdite.
+- **À la main** : recherche web (franchises, marques, sens fâcheux FR/EN/NL/ES/IT). Aucun renommage d'une espèce existante sans GO spécifique.
+- **Rapport** : noms retenus, unicité, finales, contrôle multilingue. Le dépôt est public : jamais la liste des espèces secrètes, ni la sortie de
+  l'outil, dans un rapport ou un commentaire (annexe privée du propriétaire seulement).
+
 ## Skills GameDev Craft : usage ciblé (#148, GO du propriétaire du 18/12/2026)
 
 `.claude/skills/gamedev-craft-*` (9 fiches de méthode Markdown, MIT, commit upstream épinglé, aucune permission

@@ -21,6 +21,7 @@
  *   PUT  /api/admin/creatures/species/:id    pool validé de l'espèce, consignes visuelles, type et bestiaire (#163)
  *   PUT  /api/admin/creatures/types/:id      type d'espèce (#163, descriptif) { names, icon, color, sort, status }
  *   GET  /media/creatures/silhouette/:key.webp  silhouette mystère du bestiaire (#163, public)
+ *   POST /api/admin/creatures/species/:id/name-check  { names }  avis sur le nom, aucune écriture (#243)
  *   POST /api/admin/creatures/species/:id/publish  { go: 'GO', note, provisionalVisuals? }  publication explicite de la fiche
  *   POST /api/admin/creatures/test-egg  { user, editionId?, fuel? }        œuf SYNTHÉTIQUE (bac à sable seulement)
  *   POST /api/admin/creatures/owner-test/grant  { username, confirm, attempt? }  œuf EXPÉRIMENTAL réel du compte de recette (#157)
@@ -111,6 +112,8 @@ function register(app, { limit, requireAdmin, actorOf }) {
   admin('put', '/api/admin/creatures/settings', req => ({ ...creatures.updateSettings(req.body ?? {}, { actor: actorOf(req) }), ...creatures.adminView() }));
   admin('put', '/api/admin/creatures/editions/:id', req => ({ item: creatures.saveEdition(req.params.id, req.body ?? {}, { actor: actorOf(req) }), ...creatures.adminView() }));
   admin('put', '/api/admin/creatures/types/:id', req => ({ item: creatures.saveType(req.params.id, req.body ?? {}, { actor: actorOf(req) }), ...creatures.adminView() }));
+  // #243 : avis sur un nom d'espèce avant enregistrement (déjà pris, trop proche, forme, finale dominante) — lecture seule
+  admin('post', '/api/admin/creatures/species/:id/name-check', req => creatures.nameReview(req.params.id, req.body?.names));
   admin('put', '/api/admin/creatures/species/:id', req => ({ item: creatures.saveSpecies(req.params.id, req.body ?? {}, { actor: actorOf(req) }), ...creatures.adminView() }));
   admin('post', '/api/admin/creatures/species/:id/publish', req => ({ item: creatures.publishSpecies(req.params.id, req.body ?? {}, { actor: actorOf(req) }), ...creatures.adminView() }));
   admin('post', '/api/admin/creatures/owner-test/grant', req => ({ ...creatures.grantOwnerTestEgg(req.body ?? {}, { actor: actorOf(req) }), ...creatures.adminView() }));

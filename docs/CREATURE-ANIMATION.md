@@ -17,6 +17,7 @@ l'assemblage ne reprend de sa sortie que la zone utile (yeux, pattes) : ailleurs
 | Orientation | `facing` : côté vers lequel regarde l'illustration (`left` / `right`) |
 
 ## Étapes
+0. Nom de l'espèce contrôlé et retenu avant tout visuel : `docs/DIGLING-NAMES.md` (#243).
 1. `node tools/creatures/generate-pose.js <espèce> <blink|walk-a|walk-b>` ; regarder chaque pose.
 2. Écrire `art/creatures/<espèce>/anim/anim.json` (zones, raccord, décalage au sol, séquences) sur le modèle d'Opalisse.
 3. `node tools/creatures/build-anim.js <espèce> --preview <dossier>` : planches + `server/content/creature-anims.json`.
