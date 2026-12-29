@@ -58,7 +58,8 @@ const check = (n, ok, x = '') => out.push(`${ok ? 'OK  ' : 'FAIL'} ${n}${x !== '
     await press('[data-k="le:frappe_fissurante"]'); await p.waitForSelector('.sl-ask'); await fits('confirmation'); await shot('4-confirmation'); await p.keyboard.press('Escape'); await pause(200);
     check(`${id} annuler ne coûte rien`, await p.locator('.sl-ask').count() === 0 && await p.locator('#seals-modal').count() === 1 && db.prepare("SELECT qty q FROM seal_stock WHERE user_id = ? AND seal_id = 'frappe_fissurante'").get(uid).q === 2);
     await press('[data-k="le:frappe_fissurante"]'); await press('.sl-ask [data-k="main"]'); await press('[data-k="eq:frappe_fissurante"]'); await p.waitForFunction(() => document.querySelector('.sl-row.is-on') && /Frappe|Cracking|Golpe/.test(document.querySelector('.sl-row.is-on').innerText)); await fits('capacité choisie'); await shot('5-choisie');
-    check(`${id} appris et choisi côté serveur`, db.prepare('SELECT seal_id s FROM seal_active WHERE creature_uuid = ?').get(uuid)?.s === 'frappe_fissurante'); await p.keyboard.press('Escape'); await pause(800);
+    check(`${id} appris et choisi côté serveur`, db.prepare('SELECT seal_id s FROM seal_active WHERE creature_uuid = ?').get(uuid)?.s === 'frappe_fissurante'); await p.keyboard.press('Escape');
+    await p.waitForFunction(() => /Frappe|Cracking|Golpe agr/.test(document.querySelector('.sl-line')?.innerText || ''), null, { timeout: 5000 }).catch(() => {});   // relue au serveur à la fermeture
     check(`${id} fiche à jour`, /Frappe|Cracking|Golpe agr/.test(await p.innerText('.sl-line')), await p.innerText('.sl-line'));
     // Étagère, fiche, revente
     await press('.sl-entry'); await p.waitForSelector('.sl-grid'); await pause(400); await fits('étagère'); await shot('6-etagere'); check(`${id} étagère : 3 trouvés, 3 inconnus`, await p.locator('button.sl-tile').count() === 3 && await p.locator('.sl-tile.is-unknown').count() === 3);
@@ -90,7 +91,8 @@ const check = (n, ok, x = '') => out.push(`${ok ? 'OK  ' : 'FAIL'} ${n}${x !== '
     const { ctx, p } = await page(w, h, 'fr'); await p.goto(`${BASE}/admin/`); await p.fill('#secret-input', process.env.DIG_E2E_ADMIN); await p.click('#secret-btn'); await p.waitForSelector('#admin-app:not(.hidden)'); await pause(500);
     await p.goto(`${BASE}/admin/#creatures/caves`); await p.waitForSelector('#sea-rows tr', { state: 'attached' }); await pause(800); const vis = await p.locator('#sea-card').isVisible();
     check(`admin-${w} carte visible, 6 sceaux`, vis && await p.locator('#sea-rows tr').count() === 6); if (vis) { await p.locator('#sea-card').scrollIntoViewIfNeeded(); await p.screenshot({ path: `${SHOTS}/232-admin-${w}.png` });
-      await p.fill('#sea-daily', '5'); await p.click('#sea-save'); await pause(700); const m = await p.innerText('#sea-msg'); await p.fill('#sea-daily', '4'); await p.click('#sea-save'); await pause(500); check(`admin-${w} enregistrement`, /enregistrés/.test(m), m); }
+      await p.fill('#sea-daily', '5'); const saved = () => p.waitForResponse(r => r.request().method() === 'PUT' && /admin\/seals/.test(r.url())).then(() => p.waitForFunction(() => document.getElementById('sea-msg').textContent, null, { timeout: 5000 }));
+      await Promise.all([saved(), p.click('#sea-save')]); const m = await p.innerText('#sea-msg'); await p.fill('#sea-daily', '4'); await Promise.all([saved(), p.click('#sea-save')]); check(`admin-${w} enregistrement`, /enregistrés/.test(m), m); }
     await ctx.close();
   };
   // Comptes indépendants : les trois écrans et le panel en même temps
