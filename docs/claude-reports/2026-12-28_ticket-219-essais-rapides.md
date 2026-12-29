@@ -86,3 +86,85 @@ Aucune décision nécessaire.
 ## 10. Nettoyage
 
 Copie de la production, worktree de release, dossier de session et base de test supprimés ; bilan de l'outil dans le commentaire du ticket.
+
+---
+
+# Reprise du 29/12/2026 — l'essai rapide, visible avant de lancer
+
+## 1. État réel
+
+**EN LIGNE — TEST GRATUIT (tous)** · SHA `a90ad8e`, en attente de recette. Classement : après lancement.
+
+Déjà livré : les essais d'une minute (Forge, sacoche, camp, cultures…) → Cette session : leur accès passe **avant** le bouton de lancement réel et dit « La vraie durée ne change pas. »
+
+Retour traité : [commentaire du 29/12](https://github.com/ReC82/Dig/issues/219#issuecomment-8192738508). Ta séance en cours (Ripplo) n'est ni touchée ni raccourcie.
+
+## 2. Ce qui change
+
+Le bouton d'essai était tout en bas de l'écran, sous l'aide. Il est maintenant dans un encart bleu, au-dessus du vrai lancement, y compris pendant une activité en cours.
+
+| Écran | Place de l'encart |
+|---|---|
+| Camp, Maroquinerie, Puits, Ferme, Incubateur | sous l'image du bâtiment |
+| Atelier d'alchimie | sous les onglets, essai de l'onglet ouvert |
+| Fonderie, Fonte | en haut de l'écran |
+| Forge → Pierre | en haut de la fiche |
+| Cultures, choix de la graine | en haut de la feuille |
+| Parcelle à aménager, fiche de construction | juste avant le bouton |
+| Aventures, monde de Niviko | avant les départs |
+
+- Corrigé au passage : en passant de « Mes cultures » à une parcelle, la feuille s'ouvrait déjà défilée et cachait son titre.
+- Petit téléphone : l'image du bâtiment est réduite pour que la vraie action reste visible.
+- **Inchangés** : durées, coûts, équilibre, travaux en cours, contenu des essais. Aucun fichier serveur modifié, sauf l'annonce joueur.
+
+## 3. Test à faire (environ 1 min)
+
+Recharger → Village → Camp d'entraînement → encart bleu « Essayer le camp (1 min) » → suivre le bouton orange. Attendu : « Niveau 4 atteint ! », puis « Dont +1 bois grâce au niveau 4 ». La séance de Ripplo continue à son rythme.
+
+## 4. Vérifications
+
+**Automatique**
+- Tests locaux : profil STANDARD, 106 fichiers sur 347, **964/964 verts** en 3 min 19 s (arbre `51916869aa32`). Preuve réutilisée pour develop et la release. Un premier passage avait 3 échecs : une image interdite sur une annonce de correction (retirée), et deux tests qui comptaient les boutons à leur ancienne place (adaptés).
+- GitHub Actions, suite complète : success sur la [branche](https://github.com/ReC82/Dig/actions/runs/52577458192) et [develop](https://github.com/ReC82/Dig/actions/runs/52578079449), verdict STANDARD vert. [main](https://github.com/ReC82/Dig/actions/runs/52579007373), même SHA : success.
+- Version servie : `1.0.0+a90ad8e` sur les deux domaines.
+
+**Recette accélérée jouée par la session** (Chromium, serveur de test) : camp 13 s, sacoche 9 à 10 s, cultures 25 s, cycles complets.
+- Encart entièrement visible sans défiler et placé avant le vrai lancement : contrôlé à 390 px (camp, sacoche, puits) et à 320 px (les mêmes en anglais, néerlandais et espagnol, plus cultures, graine, fiches de construction et incubateur).
+- Vraie action du camp et de la sacoche visible sans défiler à 320×568, 320×640, 390 et PC.
+- Stock, bâtiments, travaux et sauvegarde réels identiques avant et après les essais.
+- Parcours voisins rejoués : Forge, Fonderie, Ferme, graines, potions, parcelles, aventures, Niviko, camp, sacoche.
+- Quatre de ces parcours (#188, #203, #213, #227) ont été mis à jour : ils cherchaient le bouton à son ancienne place, ou confondaient des éléments ajoutés depuis par d'autres tickets. Tous finissent verts.
+
+**À observer à l'usage, sans bloquer** : la fin des vraies séances. **Non fait** : essai sur un téléphone réel.
+
+## 5. Déploiement
+
+- `84fa5dd` → `a90ad8e` le 29/12 à 18:50, SHA identique sur `develop` et `main`. Branche : `feature/219-essais-rapides`.
+- Copie de la production : 12 tables identiques avant et après démarrage.
+- Sauvegarde vérifiée : `dig-20261229-185019-pre-deploy-a90ad8e.sqlite`. Ensuite : 200 sur les deux domaines, `quick_check` ok, aucune erreur au journal. Neuf tables identiques à la sauvegarde ; dans les trois autres, seule une partie en cours a continué, sans perte.
+- **Retour arrière** : `git -C /home/ubuntu/Dig reset --keep 84fa5dd` puis `sudo systemctl restart dig`.
+- **Drapeaux** : aucun changé ; audit bêta : 60 lignes, 0 restreinte, 0 à examiner. **Migration** : aucune.
+- **Changelog** : `2026-12-29-essais-rapides-visibles` (🛠️). Aucune annonce Bientôt : rien de nouveau n'est en préparation.
+
+## 6. Choix faits seul
+
+- **Toutes les activités longues ayant un essai**, pas seulement le camp : ta règle est générale.
+- **Un encart commun** (`DigQuickTrial.strip`) : les prochains essais auront la même place. Règle ajoutée à `CLAUDE.md`, U17 et `docs/OPERATIONS.md`.
+- **« Essayer le Rendement » reste en bas de la fiche Forge** : il ne remplace aucune attente réelle.
+
+## 7. Décisions demandées
+
+Aucune décision nécessaire.
+
+## 8. Reste à faire
+
+Rien de prévu dans ce ticket. L'essai des Aventures, signalé ici le 28/12, a été raccourci depuis dans #188.
+
+## 9. API IA et recette UX
+
+- **API IA** : aucun appel IA.
+- **Recette UX** (captures 320 / 390 / PC) : U1, U2, U15, U16 et U17 tenus ; U13 et U14 sans objet (aucun nouveau visuel ni mécanisme). À 320 px, les titres longs du bandeau (« Mon village », « Atelier… », « Maroquinerie ») restent coupés, comme avant.
+
+## 10. Nettoyage
+
+Copie de la base, worktree de release, serveur et bases de test supprimés ; bilan de l'outil dans le commentaire du ticket.
