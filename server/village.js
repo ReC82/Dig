@@ -68,6 +68,8 @@ const LEVEL_EFFECTS = {
   foundry: { stock: { min: 1, max: 100, label: 'lingots gardés en stock' }, savedMin: { min: 0, max: 60, label: 'minutes gagnées par lingot' } },
   // Incubateur (#216) : niveau du bâtiment → œufs couvés en même temps (server/creatures.js). Sans table (événementiel) : un seul.
   incubator: { slots: { min: 1, max: 12, label: 'emplacements d\'œufs' } },
+  // Ferme (#227) : points ajoutés à la chance de retrouver la graine à la récolte (server/farm.js), dans la limite du plafond de chaque plante.
+  farm: { seedBonus: { min: 0, max: 35, label: 'points de chance de graine à la récolte' } },
 };
 
 /**
@@ -205,6 +207,13 @@ const DEFAULT_CATALOG = [
     descriptions: N('Transforme tes minerais en lingots, un par un, même hors ligne.', 'Turns your ore into ingots, one by one, even offline.',
       'Maakt staven van je erts, één voor één, ook offline.', 'Convierte tus minerales en lingotes, uno a uno, incluso sin conexión.'),
     recipe: { coins: 3000, gems: 0, fragments: 0, materials: { pierre: 20, charbon: 10 } } },
+  // #227 (GO du propriétaire du 28/12/2026) : graines retrouvées plus souvent (server/farm.js). Ni graine, ni récolte, ni bois demandés : on peut la
+  // construire sans avoir encore rien planté.
+  { id: 'ferme', kind: 'farm', w: 2, h: 2, maxCount: 1, status: 'active', sort: 46, icon: '🌾', color: '#b8862f',
+    names: N('Ferme', 'Farm', 'Boerderij', 'Granja'),
+    descriptions: N('Tes récoltes rendent plus souvent leur graine.', 'Your harvests give their seed back more often.',
+      'Je oogst geeft vaker het zaad terug.', 'Tus cosechas devuelven la semilla más a menudo.'),
+    recipe: { coins: 4000, gems: 0, fragments: 0, materials: { pierre: 25, argile: 10 } } },
   // #183 (demande du propriétaire du 25/12/2026) : pierres d'affinité (server/lithomancy.js) — invisible hors des comptes en recette.
   { id: 'sanctuaire', kind: 'sanctuary', w: 2, h: 2, maxCount: 1, status: 'active', sort: 80, icon: '💠', color: '#3f6fa8',
     names: N('Sanctuaire de lithomancie', 'Lithomancy sanctuary', 'Heiligdom van lithomantie', 'Santuario de litomancia'),
@@ -256,7 +265,18 @@ const FOUNDRY_LEVELS = [
   { level: 4, durationSec: 2 * 3600, effects: { stock: 16, savedMin: 2 }, recipe: { coins: 150_000, gems: 0, fragments: 0, materials: { charbon: 25, minerai_fer: 20 } } },
   { level: 5, durationSec: 4 * 3600, effects: { stock: 20, savedMin: 3 }, recipe: { coins: 350_000, gems: 0, fragments: 0, materials: { minerai_fer: 30, minerai_or: 5 } } },
 ];
-const LEVELS_ON = ['sanctuaire', 'artisanat', 'incubateur', 'fonderie'];
+/**
+ * Niveaux de la Ferme (#227, GO du propriétaire du 28/12/2026) : +5 points de chance par niveau, soit 65 → 85 % pour une plante ordinaire (60 % sans
+ * Ferme). Coûts et durées alignés sur l'Incubateur, réversibles au panel : pièces et matériaux courants, ni graine, ni récolte, ni gemme, ni fragment.
+ */
+const FARM_LEVELS = [
+  { level: 1, durationSec: 0, effects: { seedBonus: 5 }, recipe: { coins: 0, gems: 0, fragments: 0, materials: {} } },
+  { level: 2, durationSec: 1800, effects: { seedBonus: 10 }, recipe: { coins: 20_000, gems: 0, fragments: 0, materials: { argile: 15, gres: 10 } } },
+  { level: 3, durationSec: 3600, effects: { seedBonus: 15 }, recipe: { coins: 60_000, gems: 0, fragments: 0, materials: { gres: 15, granite: 15 } } },
+  { level: 4, durationSec: 2 * 3600, effects: { seedBonus: 20 }, recipe: { coins: 150_000, gems: 0, fragments: 0, materials: { granite: 20, minerai_fer: 15 } } },
+  { level: 5, durationSec: 4 * 3600, effects: { seedBonus: 25 }, recipe: { coins: 350_000, gems: 0, fragments: 0, materials: { minerai_fer: 20, minerai_or: 5 } } },
+];
+const LEVELS_ON = ['sanctuaire', 'artisanat', 'incubateur', 'fonderie', 'ferme'];
 
 /**
  * Maison évolutive (#136, GO du propriétaire du 18/12/2026) : le niveau de la maison fixe le nombre MAXIMAL
@@ -293,6 +313,7 @@ const DEFAULT_LEVELS = {
   artisanat: CRAFT_LEVELS,
   incubateur: INCUBATOR_LEVELS,
   fonderie: FOUNDRY_LEVELS,
+  ferme: FARM_LEVELS,
 };
 /**
  * Barème des extensions PROPOSÉ au propriétaire (#136, retour du 20/12/2026 : « ~12 000 pièces beaucoup trop bon
@@ -1401,9 +1422,9 @@ function playerView(userId) {
     lockedParcels: s.stage === 'developing' && next && house ? house.locked : [],
     forge: _forgeView(a.scope, userId, s, have, st, now),
     // #139 : pastille BÊTA / TEST de chaque atelier (null = aucune), identique pour tous les comptes
-    modes: Object.fromEntries(['alchemy', 'crops', 'smelting', 'chest_keys', 'lithomancy', 'leather', 'training', 'foundry_building'].map(k => [k, previews.playerMode(k, userId)])),
+    modes: Object.fromEntries(['alchemy', 'crops', 'smelting', 'chest_keys', 'lithomancy', 'leather', 'training', 'foundry_building', 'farm'].map(k => [k, previews.playerMode(k, userId)])),
     alchemy: (() => { try { return require('./alchemy').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #169
-    crops: (() => { try { return require('./crops').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #171 : null hors recette
+    crops: (() => { try { return require('./crops').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #171 : null hors recette
     smelting: (() => { try { return require('./smelting').villageView(userId, a.scope, s.buildings, now); } catch (_) { return null; } })(),   // #181 : null = fonte fermée
     chestKeys: (() => { try { return require('./chestKeys').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #182 : null = clés fermées
     lithomancy: (() => { try { return require('./lithomancy').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #183 : null = sanctuaire fermé

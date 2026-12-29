@@ -3935,6 +3935,8 @@ require('./adventures').init();  // Aventures de découverte (#188) : réelles p
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./adventures').applyRealOpening();
 require('./foundryBuilding').init();   // Vraie Fonderie (#203) : porte du bâtiment et droit gratuit des propriétaires de Forge ; ouverte à tous (GO du 28/12), une fois
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./foundryBuilding').applyOwnerDecisions();
+require('./farm').init();   // Ferme (#227) : porte du bâtiment ; ouverte à tous (GO du 28/12), une fois
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./farm').applyOwnerDecisions();
 // Essai accéléré de la Fonderie (#203) : TEST gratuit isolé pour tous, ouvert une fois ; aucune table, tout tient dans le bac à sable
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./foundry').applyTrialOpening();
 // Rendement de la Forge (#204) : même principe, TEST gratuit isolé ouvert une fois, réel verrouillé

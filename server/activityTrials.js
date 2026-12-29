@@ -9,6 +9,7 @@
  *   - `hunt_trial` (#224) : couver l'œuf de Glace, éclosion, puis expéditions en Lisière d'un carnivore généraliste (viande sauvage, cuir).
  *   - `hidden_trial` (#225) : miner des blocs ordinaires jusqu'à l'œuf caché (vrai barème, garantie comprise), l'éclosion, puis la chasse d'un carnivore peu commun.
  *   - `adventure_trial` (#188) : partir à l'aventure, découvrir un lieu, y faire une expédition, puis fabriquer un catalyseur avec ses ressources.
+ *   - `farm_trial` (#227) : construire la Ferme, passer au niveau 2, planter, récolter : la chance de graine monte à chaque étape.
  * Moteurs partagés : creatureExplore.trialTrip (tirage d'une sortie), leather.sourceOf, training.preview / sourceOf, crops.yieldOf / watered,
  * villageGrid.cropState / wellState. Digling prêté : Mousselin, jamais une créature du joueur (#224 : le Digling de Glace, en silhouette tant que
  * le vrai n'a pas éclos).
@@ -19,6 +20,7 @@ const village   = require('./village');
 const leather   = require('./leather');
 const training  = require('./training');
 const crops     = require('./crops');
+const farm      = require('./farm');
 const forage    = require('./creatureForage');
 const hiddenEggs = require('./hiddenEggs225');
 const explore   = require('./creatureExplore');
@@ -154,6 +156,43 @@ function cropsView(userId) {
     items: itemsOf(p.seed, harvest, crops.WATER) };
 }
 
+// ── Ferme (#227) ──
+const FARM_TARGET = 2;   // un chantier suffit à voir la chance monter
+/** Coûts et durées du vrai catalogue et de la vraie table ; la plante est celle de l'essai des cultures. */
+function farmPlan() {
+  const cfg = crops.settings(), p = crops.PLANTS.find(x => cfg.plants[x.id].enabled) ?? crops.PLANTS[0], up = village.levels(farm.TYPE).find(r => r.level === FARM_TARGET);
+  return { cfg: cfg.plants[p.id], plant: p, site: village.catalog().find(c => c.id === farm.TYPE)?.recipe ?? { materials: {} }, up };
+}
+const sowing = p => ({ materials: { [p.plant.seed]: 1, [crops.WATER]: p.cfg.water } });
+const farming = Quick.create({
+  key: 'farm_trial',
+  fresh: () => { const p = farmPlan(); return { stock: kit(p.site, p.up?.recipe ?? {}, sowing(p)), job: null, level: 0, crop: null, got: 0, seedQty: 0, pct: null }; },
+  // Comme en vrai : le chantier et la pousse se terminent seuls, la récolte se fait à la main
+  settle: (s, now) => { if (s.job?.kind === 'works' && now >= s.job.endsAt) { s.level = FARM_TARGET; s.job = null; } },
+  actions: {
+    build(s) { free(s); must(!s.level); pay(s, farmPlan().site); s.level = 1; },
+    upgrade(s, now) { free(s); const { up } = farmPlan(); must(s.level === 1 && up); pay(s, up.recipe); begin(s, 'works', up.durationSec, now); },
+    plant(s, now) {
+      free(s); must(s.level === FARM_TARGET && !s.crop);
+      const p = farmPlan(); if (!s.stock.materials[crops.WATER]) add(s, { [crops.WATER]: p.cfg.water });   // replanter : l'eau n'est pas le sujet de cet essai
+      pay(s, sowing(p)); s.got = s.seedQty = 0; s.pct = crops.seedChance(p.cfg, farm.bonusAt(s.level));
+      s.crop = { plant: p.plant.id, qty: crops.yieldOf(p.cfg) }; begin(s, 'grow', p.cfg.minutes * 60, now);
+    },
+    harvest(s, now) {
+      must(s.crop); finish(s, 'grow', now);
+      const { seed } = plantOf(s.crop.plant); s.got = s.crop.qty; s.seedQty = 1; s.crop = null;
+      add(s, { [forage.resource(seed).seed.harvest]: s.got, [seed]: 1 });
+    },
+  },
+});
+function farmView(userId) {
+  const s = farming.read(userId), p = farmPlan(), { seed } = p.plant, harvest = forage.resource(seed).seed.harvest, ripe = s.job?.kind === 'grow' && farming.now() >= s.job.endsAt;
+  return { ...base(farming, userId, s), ...(ripe ? { job: null } : {}), step: s.got ? 'done' : ripe ? 'ripe' : s.job ? s.job.kind : s.level === FARM_TARGET ? 'up' : s.level ? 'built' : 'start',
+    level: s.level, plant: p.plant.id, seed, harvest, qty: s.got, seedQty: s.seedQty, basePct: crops.seedChance(p.cfg), chancePct: crops.seedChance(p.cfg, farm.bonusAt(s.level)), frozenPct: s.pct,
+    steps: { start: stepView(p.site, 0), built: stepView(p.up?.recipe ?? { materials: {} }, p.up?.durationSec ?? 0), up: stepView(sowing(p), p.cfg.minutes * 60) },
+    items: itemsOf(seed, harvest, crops.WATER, Object.keys(p.site.materials), Object.keys(p.up?.recipe.materials ?? {})) };
+}
+
 // ── Carnivore généraliste (#224) : l'œuf de Glace, puis la chasse en Lisière ──
 const HUNTER = 'sleeto', HUNT_ZONE = 'lisiere';
 /** Incubation réelle de l'espèce : durée et charbon de la fiche. */
@@ -220,7 +259,8 @@ function adventureView(userId) {
 }
 
 // ── Accès, ouverture, routes ──
-const TRIALS = { satchel: { trial: satchel, view: satchelView }, camp: { trial: camp, view: campView }, crops: { trial: field, view: cropsView }, hunt: { trial: hunt, view: huntView, opening: {
+const TRIALS = { satchel: { trial: satchel, view: satchelView }, camp: { trial: camp, view: campView }, crops: { trial: field, view: cropsView }, farm: { trial: farming, view: farmView, opening: {
+  id: 'issue227-farm-free-test-2026-12-29', note: 'GO écrit du propriétaire du 28/12/2026 (#227) : essai public isolé de 1 à 3 minutes de la Ferme, TEST gratuit pour tous les inscrits' } }, hunt: { trial: hunt, view: huntView, opening: {
   id: 'issue224-hunt-free-test-2026-12-28', note: 'GO écrit du propriétaire du 28/12/2026 (#224) : recette accélérée publique isolée du carnivore de Glace (incubation, éclosion, chasse en Lisière), TEST gratuit pour tous les inscrits' } }, hidden: { trial: seek, view: hiddenView, opening: {
   id: 'issue225-hidden-free-test-2026-12-28', note: 'Ticket #225 du propriétaire (28/12/2026) : acquisition, incubation et chasse testables en 1 à 3 minutes dans le bac à sable public isolé, TEST gratuit pour tous les inscrits' } }, adventure: { trial: adventure, view: adventureView, opening: {
   id: 'issue188-adventure-quick-trial-2026-12-28', note: 'Règle permanente du propriétaire du 28/12/2026 (#219) et GO du 27/12/2026 (#188) : essai rapide isolé des aventures, TEST gratuit pour tous les inscrits' } } };

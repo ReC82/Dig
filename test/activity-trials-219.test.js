@@ -27,7 +27,7 @@ const PUB = path.join(__dirname, '..', 'public');
 const c = () => db.getDb(), rid = () => crypto.randomBytes(8).toString('hex');
 const err = (fn, code) => assert.throws(fn, e => e.code === code, code);
 const view = (k, u) => T.TRIALS[k].view(u), run = (k, a, u, requestId = rid()) => T.TRIALS[k].trial.run(a, u, { requestId });
-const FLAGS = ['satchel_trial', 'camp_trial', 'crops_trial', 'hunt_trial', 'hidden_trial', 'adventure_trial'], KINDS = Object.keys(T.TRIALS);
+const FLAGS = ['satchel_trial', 'camp_trial', 'crops_trial', 'farm_trial', 'hunt_trial', 'hidden_trial', 'adventure_trial'], KINDS = Object.keys(T.TRIALS);
 let clock = Date.parse('2026-12-28T17:00:00Z'), lody, other, novice;
 
 function newUser(name, full) {
@@ -61,6 +61,7 @@ const CYCLE = {
   satchel(u) { run('satchel', 'craft', u); until('satchel', u, 'collect'); run('satchel', 'equip', u); run('satchel', 'depart', u); until('satchel', u, 'claim'); },
   camp(u) { run('camp', 'build', u); until('camp', u); run('camp', 'train', u); until('camp', u, 'collect'); run('camp', 'depart', u); until('camp', u, 'claim'); },
   crops(u) { run('crops', 'plant', u); run('crops', 'lower', u); until('crops', u, 'raise'); run('crops', 'water', u); until('crops', u, 'harvest'); },
+  farm(u) { run('farm', 'build', u); run('farm', 'upgrade', u); until('farm', u); run('farm', 'plant', u); until('farm', u, 'harvest'); },
   hidden(u) { while (view('hidden', u).step === 'mine') run('hidden', 'search', u); run('hidden', 'incubate', u); until('hidden', u, 'hatch'); run('hidden', 'depart', u); until('hidden', u, 'claim'); },
   hunt(u) { run('hunt', 'incubate', u); until('hunt', u, 'hatch'); run('hunt', 'depart', u); until('hunt', u, 'claim'); },
   adventure(u) { run('adventure', 'explore', u); until('adventure', u, 'discover'); run('adventure', 'depart', u); until('adventure', u, 'claim'); run('adventure', 'craft', u); },
@@ -86,7 +87,7 @@ test('ouverture : fermé, puis TEST pour tous une seule fois ; OFF du panel resp
   assert.deepStrictEqual(T.applyTrialOpenings().map(r => Object.values(r.done)[0]), KINDS.map(() => 'test')); assert.deepStrictEqual(T.applyTrialOpenings(), []);
   for (const u of [lody, other, novice]) assert.deepStrictEqual(village.playerView(u).quickTrials, KINDS);
   previews.updateSettings('camp_trial', { mode: 'off' });
-  assert.deepStrictEqual(T.applyTrialOpenings(), []); assert.deepStrictEqual(village.playerView(other).quickTrials, ['satchel', 'crops', 'hunt', 'hidden', 'adventure']); err(() => run('camp', 'build', other), 'preview_off');
+  assert.deepStrictEqual(T.applyTrialOpenings(), []); assert.deepStrictEqual(village.playerView(other).quickTrials, ['satchel', 'crops', 'farm', 'hunt', 'hidden', 'adventure']); err(() => run('camp', 'build', other), 'preview_off');
   previews.updateSettings('camp_trial', { mode: 'test', note: 'test 219' });
   for (const f of FLAGS) {
     err(() => previews.updateSettings(f, { mode: 'public', go: 'GO', note: 'essai' }), 'public_locked');
@@ -210,4 +211,14 @@ test('règle permanente inscrite : CLAUDE.md, critère U17, mode d\'emploi avec 
   const read = (...p) => fs.readFileSync(path.join(__dirname, '..', ...p), 'utf8'), ops = read('docs', 'OPERATIONS.md');
   assert.match(read('CLAUDE.md'), /## Essais accélérés obligatoires pour toute attente longue/); assert.match(read('docs', 'UX-MOBILE.md'), /\| U17 \|/);
   for (const f of FLAGS) assert.ok(ops.includes(`\`${f}\``), f);
+});
+
+test('ferme (#227) : coûts et durées du vrai barème, chance 60 → 65 → 70 %, graine assurée puis replantée, rien avant l\'échéance', () => {
+  run('farm', 'reset', other); const V = () => view('farm', other), L = village.levels('ferme'), site = village.catalog().find(x => x.id === 'ferme').recipe, ble = crops.settings().plants.ble;
+  assert.deepStrictEqual([V().steps.start.recipe.coins, V().steps.built.recipe.coins, V().steps.built.durationSec, V().steps.up.durationSec], [site.coins, L[1].recipe.coins, L[1].durationSec, ble.minutes * 60]);
+  assert.deepStrictEqual([V().chancePct, V().basePct], [60, 60]); for (const a of ['upgrade', 'plant', 'harvest']) assert.throws(() => run('farm', a, other), e => e.code === 'stale' || e.code === 'wait', a);
+  run('farm', 'build', other); assert.deepStrictEqual([V().step, V().chancePct], ['built', 65]); err(() => run('farm', 'build', other), 'stale');
+  run('farm', 'upgrade', other); clock = V().job.endsAt - 1; assert.deepStrictEqual([V().step, V().chancePct], ['works', 65]); clock += 1; assert.deepStrictEqual([V().step, V().chancePct], ['up', 70]);
+  run('farm', 'plant', other); until('farm', other, 'harvest'); assert.deepStrictEqual([V().step, V().frozenPct, V().seedQty, V().stock.materials.graine_ble], ['done', 70, 1, 1]);
+  run('farm', 'plant', other); assert.strictEqual(V().step, 'grow'); run('farm', 'reset', other);
 });

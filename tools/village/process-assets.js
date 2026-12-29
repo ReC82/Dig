@@ -214,6 +214,8 @@ async function main() {
   if (process.argv.includes('--foundry')) { console.log(JSON.stringify({ 'foundry-1': await processBuilding('foundry-1') }, null, 2)); return; }
   // --training : camp d'entraînement (#214)
   if (process.argv.includes('--training')) { console.log(JSON.stringify({ 'training-1': await processBuilding('training-1') }, null, 2)); return; }
+  // --farm : Ferme (#227)
+  if (process.argv.includes('--farm')) { console.log(JSON.stringify({ 'farm-1': await processBuilding('farm-1') }, null, 2)); return; }
   // --keys : atelier d'artisanat et clés de coffre (#182)
   if (process.argv.includes('--keys')) {
     const out = {};
