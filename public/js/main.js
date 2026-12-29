@@ -6317,7 +6317,7 @@ function _seasonFullName(name, theme) {
   return themeName ? `${name} · ${themeName}` : name;
 }
 
-/** Point discret sur le trophée de l'en-tête (#231) tant qu'une annonce n'a pas été vue (aucune fenêtre surgissante). */
+/** Point discret sur l'onglet Saison (trophée de l'en-tête, #231) tant qu'une annonce n'a pas été vue (aucune fenêtre surgissante). */
 const SEASON_SEEN_KEY = 'dig_season_announce_seen';
 function _announceKey(next) { return next?.theme ? `${next.startAt}|${next.theme.names?.fr ?? ''}` : null; }
 function _updateSeasonNavDot(next) {

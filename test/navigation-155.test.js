@@ -2,7 +2,7 @@
  * #155 — refonte de la navigation (recette du propriétaire du 19/12) : Amélios = progression du minage seulement ;
  * coffres de saison → Boutique (rayon 📦 Coffres) ; objectifs personnels → Quotidien (section repliée, distincte des
  * missions) ; Compagnies → Saison ; réinitialisation → Paramètres (zone repliée, même confirmation). Six entrées en
- * bas conservées, aucun changement d'économie.
+ * bas (cinq depuis #231), aucun changement d'économie.
  * Lancer : npm test
  */
 'use strict';
