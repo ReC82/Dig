@@ -36,6 +36,8 @@ Règles, récompenses, serveur et autres réactions : inchangés. Fichiers : `pu
 
 **Reste** : la victoire et la récompense ne sont pas considérées comme validées tant que le propriétaire n'a pas confirmé cet essai. Aucune décision nécessaire. Classement MVP : Après lancement.
 
+**Nettoyage** : supprimés, le dossier de session (49,8 Mo), le worktree du ticket (338,1 Mo), le worktree de release et la copie de la base. Serveurs de test arrêtés. Aucun échec.
+
 # Première livraison (29/12/2026, `c8b240c`)
 
 ## Résultat
