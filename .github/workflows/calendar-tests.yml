@@ -1,0 +1,56 @@
+# Suite complète à des dates simulées (#234) : montre les tests qui dépendent de la date du jour AVANT qu'elle arrive.
+#
+# L'horloge de tout le processus est décalée (libfaketime : tests, serveurs de test et SQLite) ; le code du jeu et la
+# production ne sont pas concernés. Workflow séparé de ci.yml : un run à date simulée ne sert jamais de preuve (#190)
+# pour une livraison. Aucun secret, aucune base réelle, aucun déploiement.
+# Lancement manuel : gh workflow run calendar-tests.yml --ref <branche> -f dates='["2027-03-01 11:00"]' (heures UTC).
+name: Tests à date simulée
+
+on:
+  push:
+    branches-ignore: [main, develop]
+    paths: ['.github/workflows/calendar-tests.yml']
+  workflow_dispatch:
+    inputs:
+      dates:
+        description: 'Dates UTC simulées (liste JSON) ; 23:00 UTC = minuit à Bruxelles en hiver'
+        default: '["2026-12-31 22:30", "2026-12-31 23:30", "2027-01-02 11:00", "2027-02-01 11:00"]'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: calendar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dated:
+    name: ${{ matrix.date }} UTC — part ${{ matrix.shard }}/4
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        date: ${{ fromJSON(inputs.dates || '["2026-12-31 22:30", "2026-12-31 23:30", "2027-01-02 11:00", "2027-02-01 11:00"]') }}
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: sudo apt-get update -q && sudo apt-get install -yq faketime
+      - name: Tests avec horloge décalée
+        env:
+          SIMULATED: ${{ matrix.date }}
+        run: |
+          files=$(node scripts/test-plan.js --shard ${{ matrix.shard }}/4)
+          lib=$(dpkg -L libfaketime | grep '/libfaketime\.so\.1$')
+          # Décalage relatif : tests et serveurs enfants partagent la même horloge, qui avance normalement.
+          offset=$(( $(date -ud "$SIMULATED" +%s) - $(date +%s) ))
+          export FAKETIME_DONT_FAKE_MONOTONIC=1 FAKETIME="$(printf '%+d' "$offset")s"
+          LD_PRELOAD="$lib" node -p '"Horloge simulée : " + new Date().toISOString()'
+          LD_PRELOAD="$lib" node scripts/run-tests.js $files
