@@ -1483,18 +1483,20 @@ function importPreparedUiIcons(dir = PREPARED_UI_DIR) {
       console.error(`[icon-studio] pictogramme préparé ${id} impossible à importer :`, err.message);
     }
   }
-  // Réutilisations sans nouvel appel (#167) : { <pictogramme>: <pictogramme source> }, image de la source EN JEU, mêmes
+  // Réutilisations sans nouvel appel (#167) : { <pictogramme>: <pictogramme source ou chest:<coffre>> }, image de la source EN JEU, mêmes
   // règles (jamais sur une cible déjà appliquée ou ramenée à l'emoji ; l'application enregistrée évite toute relance).
   out.reused = [];
   _uiCache = null;
   for (const [id, from] of Object.entries(prov?.reuse ?? {})) {
     const def = UI_TARGETS.find(u => u.id === id);
-    const url = def?.deployable && UI_TARGETS.some(u => u.id === from) ? _uiApplied()[from] : null;
+    const chest = /^chest:(.+)$/.exec(String(from))?.[1];   // coffre de la boutique (#66) comme source
+    const source = chest ? `chest:${chest}` : `ui:${from}`;
+    const url = !def?.deployable ? null : chest ? _chestApplied()[chest] : UI_TARGETS.some(u => u.id === from) ? _uiApplied()[from] : null;
     const sha = /([a-f0-9]{16})\.webp$/.exec(url ?? '')?.[1];
     if (!sha) continue;
     const done = db.runTransaction(() => {
       if (conn().prepare("SELECT 1 FROM icon_studio_events WHERE target = ? AND action IN ('applied', 'reverted_to_emoji') LIMIT 1").get(`ui:${id}`)) return false;
-      _event(`ui:${id}`, 'applied', sha, { before: null, after: url, live: true, reusedFrom: `ui:${from}`, prepared: 'art/ui-icons', ticket: prov.ticket ?? null });
+      _event(`ui:${id}`, 'applied', sha, { before: null, after: url, live: true, reusedFrom: source, prepared: 'art/ui-icons', ticket: prov.ticket ?? null });
       return true;
     });
     if (done) out.reused.push(id);

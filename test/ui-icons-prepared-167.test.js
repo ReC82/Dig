@@ -20,7 +20,8 @@ const ROOT = path.join(__dirname, '..');
 const ART = path.join(ROOT, 'art', 'ui-icons');
 const LOT = ['village', 'runes', 'objets_speciaux', 'duel',   // duel : #195
   'medaille_argent', 'medaille_bronze', 'construire',   // lot 2
-  'pioche_reserve', 'pioche_vitesse', 'pioche_recharge'];   // rayon Pioche : #208
+  'pioche_reserve', 'pioche_vitesse', 'pioche_recharge',   // rayon Pioche : #208
+  'fragments', 'upgrade_block_reroll', 'missions_jour', 'points_recompense', 'pioche_entretien', 'evenements'];   // lot 3
 const dir = makeTmpDir('dig-ui-prepared-167-');
 process.env.DB_FILE = path.join(dir, 'unit.sqlite');
 
@@ -106,5 +107,28 @@ test('réutilisation sans appel : image de la source en jeu, jamais par-dessus u
   assert.strictEqual(studio.uiIconMap().icons.quete_coins100, `/media/icons/${prov.assets.objets_speciaux.sha}.webp`);
   conn().prepare("INSERT INTO icon_studio_events (target, action, asset_sha, details) VALUES ('ui:quete_coins100', 'reverted_to_emoji', NULL, NULL)").run();
   assert.deepStrictEqual(studio.importPreparedUiIcons(alt).reused, []);
-  assert.deepStrictEqual(prov.reuse, { quete_coins100: 'pieces', quete_find_gem: 'gemmes' });
+  assert.deepStrictEqual(prov.reuse, { quete_coins100: 'pieces', quete_find_gem: 'gemmes', upgrade_fragment_shop: 'fragments', coffres: 'chest:simple' });
+});
+
+test('lot 3 : un coffre de la boutique peut servir de source ; sans image en jeu, rien n\'est appliqué', () => {
+  const alt = makeTmpDir('dig-ui-prepared-167-chest-');
+  fs.writeFileSync(path.join(alt, 'provenance.json'), JSON.stringify({ ticket: 167, assets: {}, reuse: { coffres: 'chest:simple' } }));
+  assert.deepStrictEqual(studio.importPreparedUiIcons(alt).reused, [], 'coffre sans image : emoji conservé');
+  const sha = prov.assets.fragments.sha;
+  conn().prepare("INSERT INTO icon_studio_events (target, action, asset_sha, details) VALUES ('chest:simple', 'applied', ?, NULL)").run(sha);
+  studio.importPreparedUiIcons(path.join(alt));   // premier passage après l'application du coffre
+  assert.strictEqual(studio.uiIconMap().icons.coffres, `/media/icons/${sha}.webp`);
+  const e = conn().prepare("SELECT details FROM icon_studio_events WHERE target = 'ui:coffres' AND action = 'applied'").all();
+  assert.strictEqual(e.length, 1);
+  assert.strictEqual(JSON.parse(e[0].details).reusedFrom, 'chest:simple');
+  assert.deepStrictEqual(studio.importPreparedUiIcons(alt).reused, [], 'jamais appliqué deux fois');
+});
+
+test('lot 3 : rayon Runes, reliques du détail et monnaies du village réutilisent les images en jeu, emoji en repli', () => {
+  assert.match(read('public/js/main.js'), /UiIcons\.lead\('runes', `🔮 /);
+  assert.match(read('public/js/hudSheets.js'), /UiIcons\.html\('reliques', '🔮'\) : '🔮'/);
+  const v = read('public/js/village.js');
+  const ids = /RES_UI = \{ coins: '(\w+)', gems: '(\w+)', fragments: '(\w+)' \}/.exec(v).slice(1);
+  for (const id of ids) assert.ok(UI_TARGETS.some(u => u.id === id && u.deployable), id);
+  assert.match(v, /el\('span', cls, RES_ICON\[k\]\); s\.dataset\.uiIcon = RES_UI\[k\]/);
 });

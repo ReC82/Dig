@@ -397,6 +397,9 @@ const DigVillage = (() => {
     return s;
   }
   const RES_ICON = { coins: '🪙', gems: '💎', fragments: '🔮' };
+  const RES_UI = { coins: 'pieces', gems: 'gemmes', fragments: 'fragments' };   // images de l'atelier (#167), emoji en repli
+  /** Pictogramme d'une monnaie, à placer dans un parent passé ensuite à _decorate. */
+  const _resIco = (k, cls) => { const s = el('span', cls, RES_ICON[k]); s.dataset.uiIcon = RES_UI[k]; s.setAttribute('aria-hidden', 'true'); return s; };
 
   // ── État ─────────────────────────────────────────────────────────────────────
   let hooks = { api: null, pay: null, wallet: () => ({ coins: 0, gems: 0, fragments: 0 }), toast: null, back: null, access: null };
@@ -696,11 +699,12 @@ const DigVillage = (() => {
     const res = el('div', 'vil-res');
     const w = _have();
     for (const k of sb && ['training', 'foundry', 'farm'].includes(sb.kind) ? ['coins'] : ['coins', 'gems', 'fragments']) {   // camp : pièces seulement, titre lisible
-      const c = el('span', 'vil-chip', `${RES_ICON[k]} ${k === 'coins' ? (bar.classList.contains('is-build') || (sb && sb.kind === 'forge') ? _short(w[k]) : num(Math.floor(w[k]))) : num(w[k])}`);
+      const c = el('span', 'vil-chip'); c.appendChild(_resIco(k, 'vil-chip-i'));
+      c.appendChild(document.createTextNode(` ${k === 'coins' ? (bar.classList.contains('is-build') || (sb && sb.kind === 'forge') ? _short(w[k]) : num(Math.floor(w[k]))) : num(w[k])}`));
       c.title = tr(`r_${k}`);
       res.appendChild(c);
     }
-    bar.appendChild(res);
+    bar.appendChild(_decorate(res));
     return bar;
   }
 
@@ -752,7 +756,7 @@ const DigVillage = (() => {
     const list = el('ul', 'vil-lines');
     for (const l of chk.lines) {
       const li = el('li', `vil-line${l.missing > 0 ? ' is-missing' : ' is-ok'}`);
-      if (l.res === 'material') { li.dataset.mat = l.id; li.appendChild(_matIco(l.id)); } else li.appendChild(el('span', 'vil-ico', RES_ICON[l.res]));
+      if (l.res === 'material') { li.dataset.mat = l.id; li.appendChild(_matIco(l.id)); } else li.appendChild(_resIco(l.res, 'vil-ico'));
       li.appendChild(el('span', 'vil-line-name', l.res === 'material' ? _matName(l.id) : tr(`r_${l.res}`)));
       li.appendChild(el('span', 'vil-line-qty', `${num(Math.floor(l.have))} / ${num(l.need)}`));
       const st = el('span', 'vil-line-state', l.missing > 0 ? '✕' : '✓');
@@ -763,7 +767,7 @@ const DigVillage = (() => {
       if (buy) { li.classList.add('has-buy'); li.appendChild(buy); }
       list.appendChild(li);
     }
-    box.appendChild(list);
+    box.appendChild(_decorate(list));
     if (_data.sandbox && recipe && (recipe.coins || recipe.gems || recipe.fragments)) {
       box.appendChild(el('p', 'vil-muted', tr('test_cur', { cost: _costText({ coins: recipe.coins, gems: recipe.gems, fragments: recipe.fragments }) })));
     }

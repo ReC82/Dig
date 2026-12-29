@@ -542,7 +542,7 @@ const HudSheets = (() => {
       `${num(s.value)}${s.suspended ? ` ${muted(`(${esc(t('hud.p_suspended'))})`)}` : ''}`)));
     const relics = by('relic').map(s => ({ ...s, cond: t('stats.pickaxe_val', { n: s.level }) }));
     if (relics.length) {
-      out += _category('blk-d-relic', '🔮', t('hud.p_relics'), relics, li, `+${num(sumOf(relics))}`)
+      out += _category('blk-d-relic', typeof UiIcons !== 'undefined' ? UiIcons.html('reliques', '🔮') : '🔮', t('hud.p_relics'), relics, li, `+${num(sumOf(relics))}`)
         + ul([row(esc(t('hud.p_base_total')), num(d.base), 'hud-row-sum')]);
     }
     out += cat('souvenir', '🎁', t('blk.souvenirs')) + cat('trophy', '🏆', t('blk.trophies'))

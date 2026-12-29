@@ -8332,7 +8332,7 @@ function _bindAccountSection(container) {
 // Matériaux, runes et bombes n'apparaissent que si le serveur les ouvre à ce compte (réponse asynchrone, mise en cache).
 const SHOP_TABS = [   // label() rend du HTML : pictogrammes remplaçables depuis l'atelier (#67-B), textes échappés
   { id: 'materials', async: true,  label: () => `🧱 ${escapeHtml(DigMatShop.tr('title'))}`, cur: 'coins' },
-  { id: 'runes',     async: true,  label: () => `🔮 ${escapeHtml(DigRunes.tr('title'))}`,   cur: 'coins' },
+  { id: 'runes',     async: true,  label: () => UiIcons.lead('runes', `🔮 ${escapeHtml(DigRunes.tr('title'))}`), cur: 'coins' },
   { id: 'bombs',     async: true,  label: () => `💣 ${escapeHtml(DigBombs.tr('title'))}`,   cur: 'coins' },
   // #155 : coffres de saison (pièces), auparavant sous les améliorations ; ouverts à tous, invités compris
   { id: 'chests',    async: false, label: () => UiIcons.lead('coffres', t('shopguide.chests')),          cur: 'coins' },
