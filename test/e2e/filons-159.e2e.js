@@ -48,6 +48,7 @@ const check = (n, ok, x = '') => out.push(`${ok ? 'OK  ' : 'FAIL'} ${n}${x !== '
       for (const [i, v] of todo.slice(0, -1)) await press(cell(i), v); await pause(100); const before = await top(), quiet = await p.locator(`${M} .fil-left`).innerText(); const [li, lv] = todo[todo.length - 1]; await press(cell(li), lv); await pause(700);
       const text = await p.locator(`${M} .fil-left`).innerText(), marks = await p.locator(`${M} .fil-board .fil-link.is-left`).allInnerTexts(), greens = await p.locator(`${M} .fil-sum.is-ok`).count();
       check(`${id} conseil lien niveau ${n}`, !quiet && greens === grid.size * 2 && text.length > 30 && marks.length === best.l.length && marks.every(t => t.endsWith('!')) && await p.locator(`${M} .fil-win`).count() === 0, `${marks} ${text}`);
+      const mid = await p.evaluate(m => { const c = s => { const b = document.querySelector(`${m} ${s}`).getBoundingClientRect(); return Math.round(b.left + b.width / 2); }; return Math.abs(c('.fil-left') - c('.fil-acts')); }, M); check(`${id} conseil centré niveau ${n}`, mid <= 1, mid);
       check(`${id} grille immobile niveau ${n}`, before === await top(), `${before} → ${await top()}`); await fits(`conseil niveau ${n}`, '.wc-box', true); await shot(`5b-conseil${n}`);
       await press(`${M} [data-k="restart"]`); check(`${id} conseil retiré niveau ${n}`, !(await p.locator(`${M} .fil-left`).innerText()) && await p.locator(`${M} .is-left`).count() === 0);
     };
