@@ -246,6 +246,24 @@ const FEATURES = {
     description: 'Collection → Diglings : cinq combats au tour par tour, une attente réglable entre deux étapes, puis un œuf exclusif par compte et par grotte ; le recueillir ouvre le niveau suivant. PUBLIC : vrais Diglings, vraie stamina, vrai œuf. TEST, privé et pilote : copie des Diglings du joueur (ou Digling prêté), énergie, parcours et œuf d\'essai, aucun débit ni gain réel. Réinitialiser le bac à sable : parcours et énergie d\'essai effacés. Réglages 🥚 Diglings → 🕳️ Grottes.',
     testReady: 'test/wild-caves-184.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
   },
+  // #232 : sceaux de maîtrise, BÊTA réelle pour tous (GO du propriétaire du 29/12/2026). Comme `leather` : en privé/pilote, RÉEL pour les comptes listés.
+  seals: {
+    label: 'Sceaux de maîtrise (compétences de combat apprises)',
+    ticket: 232,
+    beta: true,
+    items: 'none',
+    ownEntry: true,
+    description: 'Sceaux trouvés en minant à la main, appris définitivement par un Digling, puis une capacité active au choix avant chaque combat de grotte ; doubles revendables contre des pièces. OFF : plus de trouvaille, d\'apprentissage ni de revente, combats suivants avec le talent natal ; stock, savoir et choix conservés. Barème : 🥚 Diglings → 🕳️ Grottes. Privé/pilote : RÉEL pour les comptes listés.',
+  },
+  seals_trial: {
+    label: 'Sceaux de maîtrise (essai rapide)',
+    ticket: 232,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Essai rapide (#232) : TEST gratuit seulement. Les vrais sceaux ont leur propre drapeau, seals.',
+    description: 'Fiche d\'un Digling et Objets spéciaux : un Digling prêté trouve un sceau, l\'apprend, puis combat avec son talent natal et avec la compétence apprise. Vrai moteur de combat. TEST : aucun débit, gain, créature ni énergie réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    testReady: 'test/seals-232.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
+  },
   // #188 : aventures de découverte, BÊTA réelle pour tous (GO du propriétaire du 27/12/2026). Comme `leather` : en privé/pilote, RÉEL pour les comptes listés.
   adventures: {
     label: 'Aventures de découverte (nouveaux lieux d\'expédition)',

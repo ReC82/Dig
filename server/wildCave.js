@@ -198,12 +198,13 @@ function _fighters(scope, uid) {
   const own = conn().prepare(`SELECT uuid FROM creatures WHERE scope = 'real' AND owner_id = ? AND retired_at IS NULL${trial ? '' : ' AND test = 0'} ORDER BY hatched_at, uuid`).all(uid).map(r => r.uuid);
   return trial ? (own.length ? own.map(u => COPY + u) : [LOAN]) : own;
 }
+const _seals = fn => { try { return fn(require('./seals')); } catch (_) { return null; } };
 function _fighter(id) {
   const loan = id === LOAN, c = loan ? null : creatures.creature(id.startsWith(COPY) ? id.slice(COPY.length) : id);
   const sp = creatures.speciesView(loan ? TRIAL.loanSpeciesId : c.speciesId, loan || c.test), raw = loan ? sp.stats : c.stats;
   return { loan, names: c?.nickname ? { fr: c.nickname } : sp.names, variant: loan ? 'normal' : c.variant, sp, staminaMax: loan ? TRIAL.staminaMax : c.staminaMax,
     stats: Object.fromEntries(STATS.map(k => [k, Math.max(k === 'hp' || k === 'atk' ? 1 : 0, Number(raw[k]) || 0)])),
-    skill: sp.skills.active.find(x => loan || c.skills.active.includes(x.id)) ?? null };
+    skill: sp.skills.active.find(x => loan || c.skills.active.includes(x.id)) ?? null, ability: loan ? null : _seals(s => s.abilityOf(c.uuid)) };   // #232 : capacité apprise choisie, sinon talent natal
 }
 /** Énergie d'essai d'une copie : pleine à la première entrée, remonte seule, sans lien avec la vraie créature. */
 function _trialStamina(uid, id, now) {
@@ -246,7 +247,7 @@ function start(userId, body = {}) {
     if (!_fighters(scope, userId).includes(uuid)) throw new CaveError(404, 'Créature introuvable.', 'not_found');
     _spend(scope, userId, uuid, s.staminaCost, now);
     const f = _fighter(uuid), foe = { ...s.stages[cave.id][stage.id], typeId: creatures.speciesView(cave.speciesId, true).typeId };
-    const me = { ...f.stats, typeId: f.sp.typeId };
+    const me = { ...f.stats, typeId: f.sp.typeId, ...(f.ability ? { ability: f.ability } : {}) };   // #232 : effets figés avec le combat
     const id = crypto.randomUUID();
     conn().prepare(`INSERT INTO wild_cave_battles (uuid, scope, user_id, cave_id, stage_id, creature_uuid, request_id, state, params, stamina_cost, started_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .run(id, scope, userId, cave.id, stage.id, uuid, req, JSON.stringify(Combat.begin(me, foe)), JSON.stringify({ me, foe, rules: Combat.RULES, version: s.version }), s.staminaCost, now);
@@ -263,7 +264,7 @@ function turn(userId, body = {}) {
     if (!b) throw new CaveError(404, 'Combat introuvable.', 'no_battle');
     const st = _json(b.state), p = _json(b.params);
     if (b.status !== 'active' || body.turn !== st.turn) throw new CaveError(409, 'Tour déjà joué : vue actualisée.', 'stale_turn');
-    if (body.action === 'skill' && st.cooldown > 0) throw new CaveError(409, 'Compétence en recharge.', 'cooldown');
+    if (body.action === 'skill' && !Combat.ready(st, p.me)) throw new CaveError(409, 'Compétence en recharge.', 'cooldown');
     const now = _now(), r = Combat.play(st, body.action, p.me, p.foe, p.rules), out = r.state.outcome;
     conn().prepare('UPDATE wild_cave_battles SET state = ?, status = ?, ended_ms = ? WHERE id = ?').run(JSON.stringify(r.state), out ?? 'active', out ? now : null, b.id);
     if (out) _log(userId, `creature_cave_${out}`, b);
@@ -327,12 +328,13 @@ function cancelFor(creatureUuid) {
 
 // ── Vues ─────────────────────────────────────────────────────────────────────────
 
+const _abilityView = a => (a ? _seals(s => s.info(a.id)) : null);
 function _battleView(b) {
   if (!b) return null;
   const st = _json(b.state), p = _json(b.params), f = _fighter(b.creature_uuid);
-  return { uuid: b.uuid, caveId: b.cave_id, stageId: b.stage_id, turn: st.turn, creatureUuid: b.creature_uuid, cooldown: st.cooldown,
-    me: { ...p.me, left: st.hp, shieldLeft: st.shield, names: f.names, image: f.sp.image, icon: f.sp.icon, color: f.sp.color, skill: f.skill?.names ?? null,
-      facing: f.sp.facing, skillId: f.skill?.id ?? null, anim: diglingAnim.forCreature(f.sp, { mode: creatures.settings().anim.mode, test: b.scope === 'sandbox' }) },   // #198 : rendu seulement
+  return { uuid: b.uuid, caveId: b.cave_id, stageId: b.stage_id, turn: st.turn, creatureUuid: b.creature_uuid, cooldown: st.cooldown, status: { ward: st.wardLeft ?? 0, thorns: st.thornsLeft ?? 0 },
+    me: { ...p.me, left: st.hp, shieldLeft: st.shield, names: f.names, image: f.sp.image, icon: f.sp.icon, color: f.sp.color, ability: _abilityView(p.me.ability), skill: _abilityView(p.me.ability)?.names ?? f.skill?.names ?? null,
+      facing: f.sp.facing, skillId: p.me.ability?.id ?? f.skill?.id ?? null, anim: diglingAnim.forCreature(f.sp, { mode: creatures.settings().anim.mode, test: b.scope === 'sandbox' }) },   // #198 : rendu seulement
     foe: { ...Object.fromEntries(STATS.map(k => [k, p.foe[k]])), left: st.foeHp, shieldLeft: st.foeShield },
     forecast: Combat.forecast(st, p.me, p.foe, p.rules) };
 }
@@ -358,9 +360,10 @@ function playerView(userId) {
       wait: _wait(scope, userId, cave, now, s), nest: { open: done, claimed: !!p?.egg_uuid, hatched: !!p?.hatched_ms } };
   });
   return { test: scope === 'sandbox', mode: _modeOf(scope, userId), nowMs: now, staminaCost: s.staminaCost, caves, levels: _levels(scope, userId, s), battle: _battleView(battle),
+    seals: scope === 'real' ? _seals(x => x.playerView(userId)) : null,   // #232 : choix de la capacité avant le combat
     fighters: _fighters(scope, userId).map(uuid => {
       const f = _fighter(uuid);
-      return { uuid, loan: f.loan, names: f.names, image: f.sp.image, icon: f.sp.icon, color: f.sp.color, variant: f.variant, stats: f.stats, skill: f.skill?.names ?? null, ..._restOf(scope, userId, uuid, s.staminaCost, now) };
+      return { uuid, loan: f.loan, names: f.names, image: f.sp.image, icon: f.sp.icon, color: f.sp.color, variant: f.variant, stats: f.stats, skill: f.skill?.names ?? null, ability: _abilityView(f.ability), ..._restOf(scope, userId, uuid, s.staminaCost, now) };
     }) };
 }
 /** Résumé pour l'entrée de la page des Diglings : niveau en cours, sinon le dernier terminé ; null = fermé pour ce compte. */

@@ -606,7 +606,7 @@ const ADM_NAV = [
     subs: [
       { id: 'tests',      label: '🧪 Tests admin',        keywords: 'recette incubation opalisse œuf expérimental exploration bac à sable test éclosion' },
       { id: 'adventures', label: '🧭 Aventures',           keywords: 'aventure découverte lieu destination expédition durée énergie butin graine' },
-      { id: 'caves',      label: '🕳️ Grottes',             keywords: 'grotte sauvage pve combat étape karsto nid attente heure niveau énergie stamina colonie gardienne essai test' },
+      { id: 'caves',      label: '🕳️ Grottes',             keywords: 'sceau sceaux maîtrise compétence apprise capacité grotte sauvage pve combat étape karsto nid attente heure niveau énergie stamina colonie gardienne essai test' },
       { id: 'incubation', label: 'Incubation',            keywords: 'durée combustible charbon caresse soin réserve horloge' },
       { id: 'drop',       label: 'Drop & éditions',       keywords: 'drop minage probabilité édition quota plafond palier go' },
       { id: 'starter',    label: '🌱 Premier œuf & types', keywords: 'premier œuf oeuf starter mousselin garantie chance progressive types roche feu nature eau cristal terre compatibilité incubateurs bestiaire œufs de progression paliers profondeur' },
@@ -670,6 +670,7 @@ function loadVillageAdmin() {
 function loadCreaturesAdmin() {
   if (typeof creaturesAdminLoad === 'function') creaturesAdminLoad();
   if (typeof wildCaveAdminLoad === 'function') wildCaveAdminLoad();   // #184
+  if (typeof sealsAdminLoad === 'function') sealsAdminLoad();   // #232
   if (typeof adventuresAdminLoad === 'function') adventuresAdminLoad();   // #188
 }
 /** Articles de la Boutique payés en pièces : revente/stock des matériaux (#134), runes (#144), bombes (#146). */

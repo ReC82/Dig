@@ -37,6 +37,7 @@
   /** Types d'événements conservés (#189) : gain réellement crédité ou étape marquante, quel que soit le moyen de minage. */
   const REMARKABLE = Object.freeze({
     egg:        'œuf trouvé (premier œuf, fossile, événement)',
+    seal:       'sceau de maîtrise trouvé',
     gem:        'gemme réellement créditée',
     find:       'objet de collection',
     souvenir:   'souvenir d\'événement mensuel',

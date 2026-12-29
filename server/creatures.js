@@ -2768,6 +2768,26 @@ function _handSplit(seasonStats, fossilIds) {
   return { ordinary, fossil };
 }
 
+/** Faux si le tirage fossile vise TOUS les blocs : aucun bloc n'est alors « ordinaire ». */
+const ordinaryOpen = () => !settings().drop.enabled || !!dropMaterials();
+/**
+ * Blocs ordinaires (non fossiles) finis à la main et validés depuis le curseur `cur` ({ last_manual, last_ordinary, last_fossil, last_depth, season_id }
+ * ou absent). Preuve commune aux œufs cachés (#225) et aux sceaux (#232), chacun avec son curseur : les deux tirages ne se prennent rien.
+ * `blocks` : la plus petite des trois bornes ; `pending` : bloc manuel pas encore validé, le curseur doit attendre.
+ */
+function ordinaryProgress(userId, seasonStats, cur, minDepth) {
+  const drop = settings().drop, fossilIds = dropMaterials({ materialId: drop.materialId || 'diamant', materialRarity: drop.materialRarity || 'legendaire' });
+  const season = _activeSeason(), manual = _manualValidated(userId), depth = _validatedDepth(userId, season), hand = _handSplit(seasonStats, fossilIds);
+  const now = { season, manual, depth, ordinary: hand?.ordinary ?? null, fossil: hand?.fossil ?? null };
+  if (!cur) return { ...now, blocks: 0, pending: false };
+  const same = cur.season_id === season, manualDelta = manual - cur.last_manual;
+  if (same && manualDelta === 0) return { ...now, blocks: 0, pending: true };
+  const delta = (v, last) => v == null ? 0 : same ? (last != null && v >= last ? v - last : 0) : v;
+  const blocks = manualDelta > 0 && manualDelta <= MAX_BLOCKS_PER_SAVE
+    ? eligibleBlocks({ manualDelta: manualDelta - delta(now.fossil, cur.last_fossil), handDelta: delta(now.ordinary, cur.last_ordinary), depthBefore: same ? cur.last_depth : 0, depthNow: depth, minDepth }) : 0;
+  return { ...now, blocks, pending: false };
+}
+
 /**
  * Après une sauvegarde acceptée : tirage des œufs cachés sur les NOUVEAUX blocs ordinaires finis à la main. Bornes (la plus petite gagne) :
  * blocs manuels VALIDÉS par le serveur moins les blocs fossiles déclarés (un bloc ne sert jamais aux deux tirages), blocs naturels ordinaires finis à
@@ -2783,24 +2803,18 @@ function processHidden(userId, { seasonStats = null, nowMs = Date.now(), rand = 
   return db.runTransaction(() => {
     const owned = _hiddenOwned(userId), todo = all.filter(e => !owned.has(e.id));
     if (!todo.length) return null;
-    if (settings().drop.enabled && !dropMaterials()) return null;            // tirage fossile réglé sur TOUS les blocs : jamais deux jets sur le même bloc
-    const fossilIds = dropMaterials({ materialId: settings().drop.materialId || 'diamant', materialRarity: settings().drop.materialRarity || 'legendaire' });
-    const season = _activeSeason(), manual = _manualValidated(userId), depth = _validatedDepth(userId, season), hand = _handSplit(seasonStats, fossilIds);
+    if (!ordinaryOpen()) return null;                                        // tirage fossile réglé sur TOUS les blocs : jamais deux jets sur le même bloc
     const cur = conn().prepare('SELECT * FROM creature_hidden_cursors WHERE user_id = ?').get(userId);
+    const minDepth = Math.min(...todo.map(e => e.minDepth)), p = ordinaryProgress(userId, seasonStats, cur, minDepth), { depth, season } = p;
     const fresh = !cur || cur.epoch !== s.epoch;
     const pity = fresh && !cur ? {} : _json(cur.pity, {});
-    const write = (p, blocks) => conn().prepare(`INSERT INTO creature_hidden_cursors (user_id, epoch, last_manual, last_ordinary, last_fossil, last_depth, season_id, pity, blocks) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    const write = (py, blocks) => conn().prepare(`INSERT INTO creature_hidden_cursors (user_id, epoch, last_manual, last_ordinary, last_fossil, last_depth, season_id, pity, blocks) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(user_id) DO UPDATE SET epoch = excluded.epoch, last_manual = excluded.last_manual, last_ordinary = excluded.last_ordinary, last_fossil = excluded.last_fossil,
         last_depth = excluded.last_depth, season_id = excluded.season_id, pity = excluded.pity, blocks = creature_hidden_cursors.blocks + excluded.blocks, updated_at = datetime('now')`)
-      .run(userId, s.epoch, manual, hand?.ordinary ?? null, hand?.fossil ?? null, depth, season, JSON.stringify(p), blocks);
+      .run(userId, s.epoch, p.manual, p.ordinary, p.fossil, depth, season, JSON.stringify(py), blocks);
     if (fresh) { write(pity, 0); return null; }
-    const same = cur.season_id === season, manualDelta = manual - cur.last_manual;
-    if (same && manualDelta === 0) return null;                              // bloc manuel pas encore validé : reporté
-    const delta = (now, last) => now == null ? 0 : same ? (last != null && now >= last ? now - last : 0) : now;
-    const fossil = delta(hand?.fossil, cur.last_fossil);
-    const minDepth = Math.min(...todo.map(e => e.minDepth)), depthBefore = same ? cur.last_depth : 0;
-    const n = manualDelta > 0 && manualDelta <= MAX_BLOCKS_PER_SAVE
-      ? eligibleBlocks({ manualDelta: manualDelta - fossil, handDelta: delta(hand?.ordinary, cur.last_ordinary), depthBefore, depthNow: depth, minDepth }) : 0;
+    if (p.pending) return null;                                              // bloc manuel pas encore validé : reporté
+    const n = p.blocks;
     if (n <= 0 || _antibotHold(userId, nowMs)) { write(pity, 0); return null; }
     const blockDepth = Math.max(minDepth, depth - 1);
     const pools = Object.fromEntries(HIDDEN.TIERS.map(t => [t, todo.filter(e => e.rarity === t && e.minDepth <= blockDepth)]));
@@ -3644,6 +3658,7 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
       noXp: (() => { try { return require('./training').neverGains(c.uuid); } catch (_) { return false; } })(),   // #222 : dit « ne gagne pas d'XP »
       gear: _gear(l => l.slotOf(c.uuid)) })),   // #213 : null = pas d'emplacement (recette, bac à sable)
     gear: crs.length ? _gear(l => l.creaturesView(userId)) : null,   // #213 : sacoches du joueur ; null = maroquinerie fermée et rien de possédé
+    seals: scope === 'real' ? (() => { try { return require('./seals').playerView(userId); } catch (_) { return null; } })() : null,   // #232 : sceaux et compétences apprises ; null = fermés
     animDemo: _animDemo(spMap, animMode),   // #185 : null = démonstration fermée
     badge: previews.playerMode(KEY, userId),   // #139 : pastille BÊTA / TEST
     caves: (() => { try { return require('./wildCave').summary(userId); } catch (_) { return null; } })(),   // #184 : null = grottes fermées pour ce compte
@@ -3937,6 +3952,7 @@ module.exports = {
   applyProgress206, processProgress, progressGoal, progressView, depthRecord, originOf,
   // #225 — œufs cachés et couverture du bestiaire
   applyHidden225, processHidden, hiddenView, coverage,
+  ordinaryOpen, ordinaryProgress, antibotHold: _antibotHold,   // #232 : même preuve de blocs pour les sceaux
   // #178 — galerie du propriétaire (lecture seule)
   publicSources: _publicSources,
 };

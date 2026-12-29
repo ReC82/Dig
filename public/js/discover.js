@@ -38,6 +38,7 @@ const DigDiscover = (() => {
     creatures: { path: ['nav:collection', 'coll:creatures'], leaves: ['coll:creatures'] },   // #192 : onglet de premier niveau
     wild_caves: { path: ['nav:collection', 'coll:creatures', 'cre:caves'], leaves: ['cre:caves'] },   // #184
     adventures: { path: ['nav:collection', 'coll:creatures', 'cre:adventures'], leaves: ['cre:adventures'] },   // #188
+    seals: { path: ['nav:collection', 'coll:creatures', 'cre:seals'], leaves: ['cre:seals'] },   // #232
     trades:    { path: ['nav:collection', 'coll:trades'], leaves: ['coll:trades'] },
     companies: { path: ['hdr:season', 'season:duo'], leaves: ['season:duo'] },
     duels:     { path: ['dig:pvp'], leaves: ['dig:pvp'] },

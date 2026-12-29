@@ -31,8 +31,11 @@ const DigQuickTrial = (() => {
     return s;
   }
 
-  /** @param {{ id, api, title: () => string, draw: (ui) => void, taken?: (now, before) => void }} def */
-  function create({ id, api, title, draw, taken }) {
+  /** @param {{ id, api, title: () => string, draw: (ui) => void, taken?: (now, before) => void, replay?: (result, ui, alive) => Promise,
+   *   read?: (body) => vue|null, send?: (kind, body) => Promise, errorText?: (code) => string|null, back?: () => boolean }} def
+   * `read` / `send` / `errorText` (#232) : même fenêtre pour un écran réel dont l'API répond autrement ; `back` : un niveau de retour interne, false = fermer.
+   * `replay` (#232) : rejoue à l'écran le résultat d'une action avant l'affichage du nouvel état ; aucune autre action pendant ce temps. */
+  function create({ id, api, title, draw, taken, replay, read = d => d.trial, send = null, errorText = null, back = null }) {
     let root = null, body = null, opener = null, onClose = null, data = null, seenAt = 0, busy = false, msg = null, key = null, clocks = [], shown = false;
     function take(d) { const was = data; data = d; seenAt = performance.now(); if (taken) taken(d, was); }
     const left = (job = data && data.job) => (job ? Math.max(0, job.endsAt - data.now - (performance.now() - seenAt)) : 0);
@@ -52,11 +55,11 @@ const DigQuickTrial = (() => {
       let r = null;
       try { r = await _apiFetch('GET', api); } catch (_) { r = null; }
       if (!root || busy) return;   // une action est partie entre-temps : sa réponse est plus récente
-      if (r && r.ok) { take(r.data); msg = null; } else msg = tr('net');
+      if (r && r.ok) { take(read(r.data) || r.data); msg = null; } else msg = tr('net');
       render();
     }
     function keys(e) {
-      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+      if (e.key === 'Escape') { e.preventDefault(); if (!(back && back())) close(); return; }
       if (e.key !== 'Tab') return;
       const f = [...root.querySelectorAll('button:not(:disabled), summary')].filter(x => x.getClientRects().length), a = f[0], z = f[f.length - 1];
       if (!a) return;
@@ -76,13 +79,17 @@ const DigQuickTrial = (() => {
       const what = `${kind} ${JSON.stringify(extra)}`; if (!key || key.what !== what) key = { what, req: reqId() };
       busy = true; msg = null;
       let r = null;
-      try { r = await _apiFetch('POST', `${api}/${kind}`, { ...extra, requestId: key.req }); } catch (_) { r = null; }
+      const sent = { ...extra, requestId: key.req };
+      try { r = await (send ? send(kind, sent) : _apiFetch('POST', `${api}/${kind}`, sent)); } catch (_) { r = null; }
+      const mine = root;
+      if (replay && mine && r && r.ok && r.data.result) { try { await replay(r.data.result, ui, () => root === mine); } catch (_) { /* rendu interrompu : l'état du serveur suit */ } }
       busy = false;
-      if (!root) return;
-      if (r && r.data && r.data.trial) take(r.data.trial);
+      if (!root || root !== mine) return;
+      const now = r && r.data && read(r.data); if (now) take(now);
       if (r && r.data) key = null;
-      if (!r || !r.ok) msg = (r && r.data && r.data.error) || tr('net');
+      if (!r || !r.ok) msg = (r && r.data && ((errorText && errorText(r.data.code)) || r.data.error)) || tr('net');
       render();
+      return r;
     }
     function render() {
       if (!root) return;
@@ -125,7 +132,7 @@ const DigQuickTrial = (() => {
       return p;
     }
     const ui = { get data() { return data; }, get body() { return body; }, left, act, cost, progress, name: nameOf, pick, el, btn, icon: iconOf, num, dur, tr, redraw: () => render() };
-    return { open, close, isOpen: () => !!root };
+    return { open, close, redraw: render, isOpen: () => !!root };
   }
   return { create, translator, _test: { TXT } };
 })();

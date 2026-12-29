@@ -4493,6 +4493,23 @@
       <p id="adva-msg" class="hidden"></p>
       <details class="mb-fold"><summary>Dernières aventures</summary><div style="overflow-x:auto"><table><thead><tr><th>Départ (UTC)</th><th>Joueur</th><th>Lieu</th><th>État</th></tr></thead><tbody id="adva-recent"></tbody></table></div></details>
     </div>
+    <div class="overview-card" id="sea-card" data-sub="caves">
+      <!-- #232 : sceaux de maîtrise — trouvailles, prix, effets des compétences apprises -->
+      <h4 style="margin-top:10px">🔰 Sceaux de maîtrise</h4>
+      <p id="sea-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Un seul tirage par bloc ordinaire cassé à la main. Chances en sceaux par million de blocs. Un effet est figé au début de chaque combat : un réglage ne change jamais un combat en cours. Mettre un sceau en pause le retire des trouvailles et rend le talent natal aux Diglings qui l'utilisent ; rien n'est perdu.</p></div></details>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin:8px 0">
+        <label><input type="checkbox" id="sea-intro"> Premier sceau garanti</label>
+        <label>à partir de (m)<br><input type="number" id="sea-intro-depth" min="1" max="10000" style="width:6em"></label>
+        <label><input type="checkbox" id="sea-drop"> Trouvailles au hasard</label>
+        <label>Maximum par jour<br><input type="number" id="sea-daily" min="0" max="50" style="width:5em"></label>
+      </div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Rareté</th><th>Par million de blocs</th><th>À partir de (m)</th><th>Prix de revente (pièces)</th></tr></thead><tbody id="sea-rarities"></tbody></table></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Sceau</th><th>Actif</th><th>Niveau</th><th>Effets</th><th>Offerts</th><th>Trouvés</th><th>Appris</th><th>Vendus</th><th>En réserve</th></tr></thead><tbody id="sea-rows"></tbody></table></div>
+      <button type="button" class="btn btn-primary" id="sea-save">Enregistrer les sceaux</button>
+      <p id="sea-msg" class="hidden"></p>
+      <details class="mb-fold"><summary>Derniers mouvements</summary><div style="overflow-x:auto"><table><thead><tr><th>Date (UTC)</th><th>Joueur</th><th>Sceau</th><th>Mouvement</th></tr></thead><tbody id="sea-recent"></tbody></table></div></details>
+    </div>
     <div class="overview-card" id="wca-card" data-sub="caves">
       <!-- #184 : grottes sauvages — progression réelle pour tous (28/12) ; mode test = essai isolé -->
       <h4 style="margin-top:10px">🕳️ Grottes sauvages</h4>
@@ -5150,6 +5167,7 @@
 <script src="/js/resonance.js"></script>
 <script src="creatures-admin.js"></script>
 <script src="wild-cave-admin.js"></script>
+<script src="seals-admin.js"></script>
 <script src="adventures-admin.js"></script>
 <script src="souvenir-trades-admin.js"></script>
 </body>

@@ -1760,6 +1760,13 @@ function _queueDiscoveries(list) {
       _discQueue.push(d);
       continue;
     }
+    if (d.kind === 'seal') {   // #232 : première découverte d'un sceau ; acquittée à la fermeture, comme un œuf
+      const key = `seal:${d.sealId}`;
+      if (_discSeen.has(key)) continue;
+      _discSeen.add(key);
+      _discQueue.push(d);
+      continue;
+    }
     if (d.kind === 'collection') {
       // Objet de collection (#120) : acquisition déjà faite dans la sauvegarde (Collection.add / addServerFinds),
       // une fenêtre par objet et par page ; rien à acquitter côté serveur (un seul exemplaire, jamais redonné).
@@ -1807,6 +1814,7 @@ async function _creatureDiscoveries() {
     // l'ouverture (la fenêtre pouvait se fermer sous les taps de minage et ne plus jamais revenir)
     const eggs = d && Array.isArray(d.eggs) ? d.eggs.filter(e => e.real && !e.seen) : [];
     if (eggs.length) _queueDiscoveries(DigCreatures.discoveries(eggs));   // #206 : œufs de progression regroupés
+    if (d && d.seals && typeof DigSeals !== 'undefined') _queueDiscoveries(d.seals.list.filter(s => !s.seen).map(s => DigSeals.sheet(s.id, d.seals)));   // #232
   } finally { _creatureDiscBusy = false; }
 }
 
@@ -1890,6 +1898,7 @@ function _showNextDiscovery() {
   _discCur = d;
   const $ = id => document.getElementById(id);
   if (d.kind === 'egg') { _discArm(modal); _showEggDiscovery(modal, d); return; }
+  if (d.kind === 'seal') { _discArm(modal); _showEggDiscovery(modal, d); return; }   // #232 : même fenêtre volontaire
   _discArmedAt = 0;   // souvenirs et collection (#56/#120) : comportement inchangé
   const art0 = $('discovery-art'); if (art0 && art0.classList) art0.classList.remove('disc-egg', 'disc-egg-group');
   const alt0 = $('btn-discovery-alt'); if (alt0) alt0.hidden = true;
@@ -1996,7 +2005,8 @@ function _showEggDiscovery(modal, d) {
   const C = typeof DigCreatures !== 'undefined' ? DigCreatures : null;
   const tr = (k, v) => (C ? C.tr(k, v) : k);
   // #168 : œuf de Noël → habillage festif (halo or/rouge, flocons légers) ; l'espèce reste secrète
-  $('discovery-inner').className = d.festive ? 'disc-rarity-egg disc-xmas' : 'disc-rarity-egg';
+  const seal = d.kind === 'seal';   // #232
+  $('discovery-inner').className = seal ? `disc-rarity-${d.rarity}` : d.festive ? 'disc-rarity-egg disc-xmas' : 'disc-rarity-egg';
   $('discovery-preview').hidden = true;
   $('discovery-kicker').textContent = d.kicker || `🎉 ${tr('disc_congrats')}`;
   const art = $('discovery-art');
@@ -2018,20 +2028,24 @@ function _showEggDiscovery(modal, d) {
     art.appendChild(img);
   } else art.textContent = '🥚';
   $('discovery-rarity').replaceChildren();
+  if (seal) {
+    const b = document.createElement('span'); b.className = `rarity-badge rarity-${d.rarity}`; b.textContent = t('rarity.' + d.rarity.replace('-', '_'));
+    $('discovery-rarity').appendChild(b);
+  }
   $('discovery-title').textContent = d.title || '';
   $('discovery-event').textContent = d.context || '';
   $('discovery-desc').textContent = d.story || '';
   $('discovery-bonus').textContent = ''; $('discovery-bonus').hidden = true;
-  $('discovery-note').textContent = d.group ? tr('disc_secret_group') : `${tr('disc_secret')} ${tr('disc_note')}`.trim();
+  $('discovery-note').textContent = seal ? d.note : d.group ? tr('disc_secret_group') : `${tr('disc_secret')} ${tr('disc_note')}`.trim();
   _discMoreText();
   const close = $('btn-discovery-close');
-  close.textContent = tr('disc_ok');
+  close.textContent = seal ? d.ok : tr('disc_ok');
   close.onclick = () => { if (_discArmed()) _closeDiscovery(); };
   const alt = $('btn-discovery-alt');
   if (alt) {
     alt.hidden = false;
-    alt.textContent = d.group ? `🎒 ${tr('pg_view')}` : tr('disc_inv');
-    alt.onclick = () => { if (!_discArmed()) return; _closeDiscovery(); _openEggInventory(); };
+    alt.textContent = seal ? d.go : d.group ? `🎒 ${tr('pg_view')}` : tr('disc_inv');
+    alt.onclick = () => { if (!_discArmed()) return; _closeDiscovery(); if (seal) _openSeal(d); else _openEggInventory(); };
   }
   modal.onclick = null;
   modal.onkeydown = e => {
@@ -2046,6 +2060,14 @@ function _showEggDiscovery(modal, d) {
   if (!_discOpener) _discOpener = document.activeElement;
   modal.hidden = false;
   close.focus();
+}
+
+/** Sceau trouvé (#232) : page des Diglings s'il y en a un à qui l'enseigner, sinon la fiche du sceau. */
+function _openSeal(d) {
+  try {
+    if (d.pets && _invAccess.creatures) { switchView('collection'); _setCollectionTab('creatures', { focus: true }); }
+    DigSeals.open({ seal: d.sealId, done: () => DigCreatures.load(_apiFetch).then(() => { if (isViewActive('collection')) _setCollectionTab(_collTab); }).catch(() => {}) });
+  } catch (_) { /* navigation indisponible : le sceau est déjà en réserve */ }
 }
 
 /** « Voir mon œuf » : Collection → 🎒 Inventaire → 🥚 Objets spéciaux. */
@@ -2067,7 +2089,8 @@ function _closeDiscovery() {
   _discCur = null;
   if (d.kind === 'collection' && _account) _setColPending(_colPending().filter(id => id !== d.itemId));   // vue : plus jamais représentée
   // Œuf (#163) : vu seulement après une fermeture volontaire ; échec réseau → représenté au prochain chargement
-  if (d.kind === 'egg') _apiFetch('POST', '/api/creatures/seen', { eggUuids: d.uuids || [d.uuid] }).catch(() => {});
+  if (d.kind === 'seal') _apiFetch('POST', '/api/seals/seen', { sealIds: [d.sealId] }).catch(() => {});   // #232
+  else if (d.kind === 'egg') _apiFetch('POST', '/api/creatures/seen', { eggUuids: d.uuids || [d.uuid] }).catch(() => {});
   else if (!d.preview && d.kind !== 'collection') _apiFetch('POST', '/api/me/event-discoveries/ack', { ids: [d.discoveryId] }).catch(() => {});   // échec : représentée au prochain chargement
   if (_discQueue.length) { setTimeout(_showNextDiscovery, 200); return; }
   const back = _discOpener;
@@ -3176,6 +3199,28 @@ async function _sellMaterial(body) {
   return r;
 }
 if (typeof DigMonuments !== 'undefined' && DigMonuments.setSeller) DigMonuments.setSeller(_sellMaterial);
+
+/** Revente de sceaux (#232) : même règle que la revente de matériaux, le serveur crédite et le navigateur suit. */
+async function _sellSeals(body) {
+  if (!_account) return { ok: false, status: 401, data: null };
+  Save.save();
+  await _syncToCloud();
+  const r = await _apiFetch('POST', '/api/seals/sell', { ...body, controllerId: _tabId });
+  if (!r.ok) {
+    if (r.status === 409 && r.data?.notController) _lockPlay(r.data.adminReset ? 'reset' : 'device');
+    return r;
+  }
+  const d = r.data || {};
+  if (d.result && Number.isSafeInteger(d.result.coins)) {
+    if (d.duplicate) _applyServerCoins(d);
+    else GameState.addCents(d.result.coins * 100);
+    if (d.revision) _setCloudMeta(d.revision);
+    renderStats();
+    Save.save();
+  }
+  return r;
+}
+if (typeof DigSeals !== 'undefined') DigSeals.setDeps({ sell: _sellSeals });
 
 async function _loadInventoryAccess() {
   const btn = document.getElementById('coll-tab-inventory');
@@ -4948,7 +4993,7 @@ async function _apiFetch(method, url, body) {
 }
 
 /** Requêtes qui modifient la partie : refusées par le serveur à une page qui n'a pas la main (#35, #150). */
-const _PLAY_WRITE_RE = /^\/api\/(me\/(save|guest-transfer|missions\/(week\/)?claim|shop\/chest\/open|weekly-trophies\/collect|treasure\/(buy|claim)|chest\/claim|festive\/claim|discord\/collect|referral\/collect)|pvp\/collect|inventory\/sell|shop\/materials\/buy|runes\/(buy|activate)|bombs\/(buy|use)|chest-keys\/use|rage\/(activate|hold|hold-cancel|break)|village\/)/;
+const _PLAY_WRITE_RE = /^\/api\/(me\/(save|guest-transfer|missions\/(week\/)?claim|shop\/chest\/open|weekly-trophies\/collect|treasure\/(buy|claim)|chest\/claim|festive\/claim|discord\/collect|referral\/collect)|pvp\/collect|inventory\/sell|seals\/sell|shop\/materials\/buy|runes\/(buy|activate)|bombs\/(buy|use)|chest-keys\/use|rage\/(activate|hold|hold-cancel|break)|village\/)/;
 function _isPlayWrite(url) { return typeof url === 'string' && _PLAY_WRITE_RE.test(url); }
 
 /**
@@ -5274,6 +5319,11 @@ async function _pushSave(retry) {
       _creatureDiscoveries();
       _loadEggGoal();
       setNavBadge('collection');
+    }
+    // Sceaux de maîtrise (#232) : une ligne au journal par trouvaille ; fenêtre seulement pour un sceau jamais vu
+    if (Array.isArray(res.data.sealFinds) && res.data.sealFinds.length && typeof DigSeals !== 'undefined') {
+      for (const f of res.data.sealFinds) showAchievement('🔰', DigSeals.tr(f.qty > 1 ? 'got_n' : 'got', { s: DigSeals.loc(f.names), n: f.qty }), 'success', { cat: 'mine', ev: 'seal' });
+      if (res.data.sealFinds.some(f => f.first)) { _creatureDiscoveries(); setNavBadge('collection'); }
     }
     // Décembre festif (#103) : bloc festif tiré par le serveur → il sera le prochain bloc
     if (res.data.festiveSpawn && DigFestive.onSpawn(res.data.festiveSpawn)) showAchievement('🎄', t('festive.spawn_log'), 'success', { cat: 'mine', ev: 'festive_block' });

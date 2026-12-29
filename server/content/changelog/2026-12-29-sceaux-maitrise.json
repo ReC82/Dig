@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-29-sceaux-maitrise",
+  "ticket": 232,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🔰",
+  "link": "creatures",
+  "audience": "registered",
+  "image": "/assets/creatures/seals/v1/frappe_fissurante.webp",
+  "titles": {
+    "fr": "🔰 Enseigne de nouvelles compétences à tes Diglings",
+    "en": "🔰 Teach your Diglings new skills",
+    "nl": "🔰 Leer je Diglings nieuwe vaardigheden",
+    "es": "🔰 Enseña nuevas habilidades a tus Diglings"
+  },
+  "summaries": {
+    "fr": "Six sceaux de maîtrise se cachent dans les blocs ordinaires cassés à la main, le premier à 40 m. Enseigne-les à tes Diglings, puis choisis avant chaque combat leur talent natal ou une compétence apprise. Un sceau en double sert à un autre Digling ou se revend.",
+    "en": "Six mastery seals are hidden in the ordinary blocks you break by hand, and the first one awaits you at 40 m. Teach them to your Diglings, then choose their native talent or a learned skill before each fight. A spare seal can go to another Digling or be sold.",
+    "nl": "Zes meesterzegels zitten verstopt in de gewone blokken die je met de hand breekt, het eerste wacht op 40 m. Leer ze aan je Diglings en kies voor elk gevecht hun aangeboren talent of een geleerde vaardigheid. Een dubbel zegel kan naar een andere Digling of verkocht worden.",
+    "es": "Seis sellos de maestría se esconden en los bloques normales que rompes a mano, y el primero te espera a 40 m. Enséñaselos a tus Diglings y elige antes de cada combate su talento natural o una habilidad aprendida. Un sello repetido sirve para otro Digling o se puede vender."
+  }
+}

@@ -667,6 +667,7 @@ const DigCreatures = (() => {
     const st = data.starter;
     const pg = _progressCard(); if (pg) box.appendChild(pg);   // #206
     if (stLive) box.appendChild(_starterCard(st));
+    const sl = _sealTile(false); if (sl) box.appendChild(sl);   // #232
     const hd = _hiddenCard(); if (hd) box.appendChild(hd);   // #225
     const dsc = data.discovery;
     if (dsc && dsc.live && Array.isArray(dsc.pool) && dsc.pool.length > 1) box.appendChild(_fossilCard(dsc));   // #177 : collection multi-types
@@ -903,6 +904,7 @@ const DigCreatures = (() => {
     det.appendChild(el('p', 'cr-line muted', `${tr('born', { d: day(c.hatchedAt) })} · ${loc(c.edition.names)}`));
     card.appendChild(det);
     if (opts.explore !== false) { const g = _gearRow(c); if (g) card.appendChild(g); }   // #213
+    if (opts.explore !== false && data.seals && typeof DigSeals !== 'undefined') { const s = DigSeals.row(data.seals, c.uuid, () => load().then(_redraw)); if (s) card.appendChild(s); }   // #232
     if (c.exploration && opts.explore !== false) card.appendChild(_exploreBlock(c));
     if (c.exploration && c.exploration.world && opts.explore !== false && !c.exploration.current && !(_trLeft(c.training) > 0)) card.appendChild(_worldBlock(c));   // #229
     if (opts.explore !== false && c.exploration && c.exploration.mode !== 'test' && !c.exploration.current && !data.adventures?.blocked && data.adventures && typeof DigAdventures !== 'undefined') card.appendChild(DigAdventures.shortcut(data.adventures, c.uuid, () => load().then(_redraw)));   // #188
@@ -1611,6 +1613,11 @@ const DigCreatures = (() => {
     return DigWildCave.tile(data.caves, () => load().then(_redraw));
   }
 
+  /** #232 — sceaux de maîtrise ; `node` : porte le point « nouveau » (une seule entrée le porte). */
+  function _sealTile(node) {
+    return data && data.seals && typeof DigSeals !== 'undefined' ? DigSeals.tile(data.seals, () => load().then(_redraw), node) : null;
+  }
+
   /** #188 — entrée des aventures de découverte ; rien si elles sont fermées pour ce compte. */
   function _adventureTile() {
     if (!data || !data.adventures || typeof DigAdventures === 'undefined') return null;
@@ -1633,6 +1640,7 @@ const DigCreatures = (() => {
     if (flash && flash.ok && /🎉/.test(flash.text)) box.appendChild(el('p', 'mon-msg', flash.text));
     const adv = _adventureTile(); if (adv) box.appendChild(adv);
     const cave = _caveTile(); if (cave) box.appendChild(cave);
+    const seals = _sealTile(true); if (seals) box.appendChild(seals);   // #232
     const demo = _animTile(); if (demo) box.appendChild(demo);   // #185
     const b = data.bestiary;
     // Sans créature, le bestiaire s'ouvre d'abord (silhouettes et sources) ; sinon la collection personnelle
