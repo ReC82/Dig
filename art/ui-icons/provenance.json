@@ -682,6 +682,414 @@
     },
     "masterSha256": "7b6a1ef1e10833223e3e26bcc6e19502a8c5a83c45ba67f6703e5b133b04ccec"
    }
+  },
+  "fragments": {
+   "target": "ui:fragments",
+   "sha": "d2d4a1e53a8b11d9",
+   "file": "fragments-d2d4a1e53a8b11d9.webp",
+   "meta": {
+    "kind": "ui",
+    "prompt": "Interface pictogram to depict: \"Relic fragments\" (French label: \"Fragments de relique (lot en euros)\"), the symbol of relic fragments in the shop; the icon must clearly evoke this function and nothing else. Visual description: Three small glowing crystal shards, game interface pictogram in a premium stylized 3D low-poly style. Cluster of magic shards, readable at 16 pixels. Palette: violet and magenta glow. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "ui-v1.2",
+    "identity": null,
+    "uiTarget": {
+     "name": "Fragments de relique (lot en euros)",
+     "en": "Relic fragments",
+     "context": "symbol of relic fragments in the shop"
+    },
+    "brief": {
+     "subject": "Three small glowing crystal shards",
+     "details": "Cluster of magic shards, readable at 16 pixels.",
+     "palette": "Palette: violet and magenta glow.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Interface pictogram to depict: \"Relic fragments\" (French label: \"Fragments de relique (lot en euros)\"), the symbol of relic fragments in the shop; the icon must clearly evoke this function and nothing else. Visual description: Three small glowing crystal shards, game interface pictogram in a premium stylized 3D low-poly style. Cluster of magic shards, readable at 16 pixels. Palette: violet and magenta glow. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0818,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 34901,
+    "checks": {
+     "margins": {
+      "left": 0.16796875,
+      "top": 0.1201171875,
+      "right": 0.1669921875,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       162,
+       85,
+       175
+      ],
+      "highlightRatio": 0.322,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.6,
+       "bloc pierre (#374151)": 2.18,
+       "page (#111827)": 3.76
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.685,
+      "partialRatio": 0.3146
+     }
+    },
+    "masterSha256": "f0b58efb70b13d891032429a9628a549620d84746e90f89badf2985ab7d3da51"
+   }
+  },
+  "upgrade_block_reroll": {
+   "target": "ui:upgrade_block_reroll",
+   "sha": "b7c2d0b315c0acec",
+   "file": "upgrade_block_reroll-b7c2d0b315c0acec.webp",
+   "meta": {
+    "kind": "ui",
+    "prompt": "Interface pictogram to depict: \"Block reroll upgrade\" (French label: \"Amélioration : Reroll bloc\"), the icon of the \"reroll block\" upgrade card; the icon must clearly evoke this function and nothing else. Visual description: A small stone cube circled by two curved arrows, game interface pictogram in a premium stylized 3D low-poly style. Two arrows forming a loop around a tiny rock cube, meaning swap or reroll. Palette: gray stone, teal arrows. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "ui-v1.2",
+    "identity": null,
+    "uiTarget": {
+     "name": "Amélioration : Reroll bloc",
+     "en": "Block reroll upgrade",
+     "context": "icon of the \"reroll block\" upgrade card"
+    },
+    "brief": {
+     "subject": "A small stone cube circled by two curved arrows",
+     "details": "Two arrows forming a loop around a tiny rock cube, meaning swap or reroll.",
+     "palette": "Palette: gray stone, teal arrows.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Interface pictogram to depict: \"Block reroll upgrade\" (French label: \"Amélioration : Reroll bloc\"), the icon of the \"reroll block\" upgrade card; the icon must clearly evoke this function and nothing else. Visual description: A small stone cube circled by two curved arrows, game interface pictogram in a premium stylized 3D low-poly style. Two arrows forming a loop around a tiny rock cube, meaning swap or reroll. Palette: gray stone, teal arrows. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0819,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 37882,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.1220703125,
+      "right": 0.1201171875,
+      "bottom": 0.12109375,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       79,
+       121,
+       120
+      ],
+      "highlightRatio": 0.339,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.56,
+       "bloc pierre (#374151)": 2.13,
+       "page (#111827)": 3.66
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.644,
+      "partialRatio": 0.3562
+     }
+    },
+    "masterSha256": "c173d8f837396d0705e57d7e4313d836bd423b92bcea9ac3a24b3a7279aac929"
+   }
+  },
+  "missions_jour": {
+   "target": "ui:missions_jour",
+   "sha": "f24964a26b058819",
+   "file": "missions_jour-f24964a26b058819.webp",
+   "meta": {
+    "kind": "ui",
+    "prompt": "Interface pictogram to depict: \"Daily missions\" (French label: \"Missions du jour (titre)\"), the symbol in front of the \"Daily missions\" section title; the icon must clearly evoke this function and nothing else. Visual description: A small checklist clipboard with a sun, game interface pictogram in a premium stylized 3D low-poly style. Clipboard with three short lines and one tick, a tiny sun in the corner meaning TODAY; distinct from the goals target. Palette: warm wood clipboard, white paper, gold sun, green tick. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "ui-v1.2",
+    "identity": null,
+    "uiTarget": {
+     "name": "Missions du jour (titre)",
+     "en": "Daily missions",
+     "context": "symbol in front of the \"Daily missions\" section title"
+    },
+    "brief": {
+     "subject": "A small checklist clipboard with a sun",
+     "details": "Clipboard with three short lines and one tick, a tiny sun in the corner meaning TODAY; distinct from the goals target.",
+     "palette": "Palette: warm wood clipboard, white paper, gold sun, green tick.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Interface pictogram to depict: \"Daily missions\" (French label: \"Missions du jour (titre)\"), the symbol in front of the \"Daily missions\" section title; the icon must clearly evoke this function and nothing else. Visual description: A small checklist clipboard with a sun, game interface pictogram in a premium stylized 3D low-poly style. Clipboard with three short lines and one tick, a tiny sun in the corner meaning TODAY; distinct from the goals target. Palette: warm wood clipboard, white paper, gold sun, green tick. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0819,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 33813,
+    "checks": {
+     "margins": {
+      "left": 0.171875,
+      "top": 0.1201171875,
+      "right": 0.171875,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       176,
+       148,
+       114
+      ],
+      "highlightRatio": 0.602,
+      "contrast": {
+       "bloc pierre (#4b5563)": 2.64,
+       "bloc pierre (#374151)": 3.6,
+       "page (#111827)": 6.2
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.511,
+      "partialRatio": 0.4894
+     }
+    },
+    "masterSha256": "b5c35dfbf54882589753d1b3e40964c57775e601022b0cdd46f66e4bcde6fafb"
+   }
+  },
+  "points_recompense": {
+   "target": "ui:points_recompense",
+   "sha": "f1d82d95d484cc5a",
+   "file": "points_recompense-f1d82d95d484cc5a.webp",
+   "meta": {
+    "kind": "ui",
+    "prompt": "Interface pictogram to depict: \"Reward points\" (French label: \"Points de récompense\"), the symbol of the seasonal reward points (title and currency label); the icon must clearly evoke this function and nothing else. Visual description: A round merit token with a star, game interface pictogram in a premium stylized 3D low-poly style. Thick coin-like token with an embossed star and a small ribbon, distinct from gold coins. Palette: warm bronze-gold token, teal ribbon. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "ui-v1.2",
+    "identity": null,
+    "uiTarget": {
+     "name": "Points de récompense",
+     "en": "Reward points",
+     "context": "symbol of the seasonal reward points (title and currency label)"
+    },
+    "brief": {
+     "subject": "A round merit token with a star",
+     "details": "Thick coin-like token with an embossed star and a small ribbon, distinct from gold coins.",
+     "palette": "Palette: warm bronze-gold token, teal ribbon.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Interface pictogram to depict: \"Reward points\" (French label: \"Points de récompense\"), the symbol of the seasonal reward points (title and currency label); the icon must clearly evoke this function and nothing else. Visual description: A round merit token with a star, game interface pictogram in a premium stylized 3D low-poly style. Thick coin-like token with an embossed star and a small ribbon, distinct from gold coins. Palette: warm bronze-gold token, teal ribbon. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0818,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 35802,
+    "checks": {
+     "margins": {
+      "left": 0.189453125,
+      "top": 0.1201171875,
+      "right": 0.189453125,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       163,
+       124,
+       72
+      ],
+      "highlightRatio": 0.451,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.99,
+       "bloc pierre (#374151)": 2.71,
+       "page (#111827)": 4.66
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.575,
+      "partialRatio": 0.4245
+     }
+    },
+    "masterSha256": "e282bb77b3541f9a002cfdd82a8fb233d504b9e03be6ebfe839afa31233858c7"
+   }
+  },
+  "pioche_entretien": {
+   "target": "ui:pioche_entretien",
+   "sha": "615dfd7e215e59fa",
+   "file": "pioche_entretien-615dfd7e215e59fa.webp",
+   "meta": {
+    "kind": "ui",
+    "prompt": "Interface pictogram to depict: \"Pickaxe care\" (French label: \"Pioche et entretien (titre)\"), the symbol of the \"pickaxe and maintenance\" shop section; the icon must clearly evoke this function and nothing else. Visual description: A pickaxe with a small whetstone, game interface pictogram in a premium stylized 3D low-poly style. Pickaxe lying next to a sharpening stone with a tiny spark. Palette: steel head, brown handle, gray whetstone, yellow spark. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "ui-v1.2",
+    "identity": null,
+    "uiTarget": {
+     "name": "Pioche et entretien (titre)",
+     "en": "Pickaxe care",
+     "context": "symbol of the \"pickaxe and maintenance\" shop section"
+    },
+    "brief": {
+     "subject": "A pickaxe with a small whetstone",
+     "details": "Pickaxe lying next to a sharpening stone with a tiny spark.",
+     "palette": "Palette: steel head, brown handle, gray whetstone, yellow spark.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Interface pictogram to depict: \"Pickaxe care\" (French label: \"Pioche et entretien (titre)\"), the symbol of the \"pickaxe and maintenance\" shop section; the icon must clearly evoke this function and nothing else. Visual description: A pickaxe with a small whetstone, game interface pictogram in a premium stylized 3D low-poly style. Pickaxe lying next to a sharpening stone with a tiny spark. Palette: steel head, brown handle, gray whetstone, yellow spark. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0819,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 37989,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.130859375,
+      "right": 0.1201171875,
+      "bottom": 0.1298828125,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       123,
+       110,
+       95
+      ],
+      "highlightRatio": 0.344,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.52,
+       "bloc pierre (#374151)": 2.07,
+       "page (#111827)": 3.57
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.639,
+      "partialRatio": 0.3613
+     }
+    },
+    "masterSha256": "8b027a1657b0ecb68acf273ad65824fdcec94f0085a742898329400ae7ba7609"
+   }
+  },
+  "evenements": {
+   "target": "ui:evenements",
+   "sha": "940c65645a7b2570",
+   "file": "evenements-940c65645a7b2570.webp",
+   "meta": {
+    "kind": "ui",
+    "prompt": "Interface pictogram to depict: \"Events\" (French label: \"Événements (titre)\"), the symbol in front of the \"Events\" section title; the icon must clearly evoke this function and nothing else. Visual description: A party popper with confetti, game interface pictogram in a premium stylized 3D low-poly style. Cone popper bursting colourful confetti. Palette: gold cone, multicolour confetti. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "ui-v1.2",
+    "identity": null,
+    "uiTarget": {
+     "name": "Événements (titre)",
+     "en": "Events",
+     "context": "symbol in front of the \"Events\" section title"
+    },
+    "brief": {
+     "subject": "A party popper with confetti",
+     "details": "Cone popper bursting colourful confetti.",
+     "palette": "Palette: gold cone, multicolour confetti.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Interface pictogram to depict: \"Events\" (French label: \"Événements (titre)\"), the symbol in front of the \"Events\" section title; the icon must clearly evoke this function and nothing else. Visual description: A party popper with confetti, game interface pictogram in a premium stylized 3D low-poly style. Cone popper bursting colourful confetti. Palette: gold cone, multicolour confetti. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0818,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 36036,
+    "checks": {
+     "margins": {
+      "left": 0.140625,
+      "top": 0.1201171875,
+      "right": 0.140625,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       159,
+       118,
+       76
+      ],
+      "highlightRatio": 0.392,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.85,
+       "bloc pierre (#374151)": 2.52,
+       "page (#111827)": 4.35
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.695,
+      "partialRatio": 0.3049
+     }
+    },
+    "masterSha256": "33171b57426554649945760ee2fde3699db603eda1f83e6bc41690a2bd2e6bef"
+   }
   }
  },
  "calls": [
@@ -904,11 +1312,145 @@
     },
     "total_tokens": 3055
    }
+  },
+  {
+   "target": "ui:fragments",
+   "sha": "d2d4a1e53a8b11d9",
+   "at": "2026-12-29T06:03:56.732Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0818,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 29735,
+   "usage": {
+    "input_tokens": 1285,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 261
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3041
+   }
+  },
+  {
+   "target": "ui:upgrade_block_reroll",
+   "sha": "b7c2d0b315c0acec",
+   "at": "2026-12-29T06:04:34.781Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0819,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 31570,
+   "usage": {
+    "input_tokens": 1299,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 275
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3055
+   }
+  },
+  {
+   "target": "ui:missions_jour",
+   "sha": "f24964a26b058819",
+   "at": "2026-12-29T06:05:08.761Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0819,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 29409,
+   "usage": {
+    "input_tokens": 1308,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 284
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3064
+   }
+  },
+  {
+   "target": "ui:points_recompense",
+   "sha": "f1d82d95d484cc5a",
+   "at": "2026-12-29T06:05:44.732Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0818,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 31015,
+   "usage": {
+    "input_tokens": 1295,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 271
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3051
+   }
+  },
+  {
+   "target": "ui:pioche_entretien",
+   "sha": "615dfd7e215e59fa",
+   "at": "2026-12-29T06:06:22.877Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0819,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 32961,
+   "usage": {
+    "input_tokens": 1301,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 277
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3057
+   }
+  },
+  {
+   "target": "ui:evenements",
+   "sha": "940c65645a7b2570",
+   "at": "2026-12-29T06:06:59.079Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0818,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 30930,
+   "usage": {
+    "input_tokens": 1286,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 262
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3042
+   }
   }
  ],
  "reuse": {
   "quete_coins100": "pieces",
-  "quete_find_gem": "gemmes"
+  "quete_find_gem": "gemmes",
+  "upgrade_fragment_shop": "fragments",
+  "coffres": "chest:simple"
  },
  "refused": [
   {

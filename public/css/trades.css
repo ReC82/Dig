@@ -34,6 +34,7 @@
 /* Collection à 5 onglets (Inventaire + Échanges) : cinq touches égales */
 .coll-tabs.has-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .coll-tabs.has-5 .coll-tab { font-size: 0.72rem; padding: 4px 2px; }
+.coll-tabs.has-5 .ui-ico { width: 1.4em; height: 1.4em; }   /* #167 : image aussi grande que l'emoji des onglets voisins */
 @media (max-width: 400px) { .trd-grid { grid-template-columns: minmax(0, 1fr); } .coll-tabs.has-5 .coll-tab { font-size: 0.66rem; } }
 /* 320 px (#137, 19/12) : « Échanges » / « Inventaire » sur une ligne, jamais coupés au milieu d'un mot */
 @media (max-width: 340px) { .coll-tabs.has-5 { gap: 3px; padding-left: 8px; padding-right: 8px; } .coll-tabs.has-5 .coll-tab { font-size: 0.6rem; letter-spacing: -0.2px; } }

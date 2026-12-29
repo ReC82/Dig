@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-29-nouvelles-icones-lot3",
+  "ticket": 167,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🎨",
+  "link": "shop",
+  "audience": "all",
+  "titles": {
+    "fr": "De vraies illustrations pour les fragments et la Boutique",
+    "en": "Real illustrations for fragments and the Shop",
+    "nl": "Echte illustraties voor scherven en de Winkel",
+    "es": "Ilustraciones de verdad para los fragmentos y la Tienda"
+  },
+  "summaries": {
+    "fr": "Les fragments de relique, les points de récompense, les missions du jour et les rayons de la Boutique ont maintenant leur propre illustration. Dans ton village, les pièces, gemmes et fragments aussi. Rien ne change dans le jeu, c'est juste plus beau et plus lisible.",
+    "en": "Relic fragments, reward points, daily missions and the Shop sections now have their own illustration. So do coins, gems and fragments in your village. Nothing changes in the game, it just looks better and is easier to read.",
+    "nl": "Relikwiescherven, beloningspunten, dagelijkse missies en de afdelingen van de Winkel hebben nu hun eigen illustratie. In je dorp ook de munten, edelstenen en scherven. Er verandert niets aan het spel, het is gewoon mooier en duidelijker.",
+    "es": "Los fragmentos de reliquia, los puntos de recompensa, las misiones del día y las secciones de la Tienda tienen ahora su propia ilustración. En tu pueblo, también las monedas, las gemas y los fragmentos. Nada cambia en el juego, solo se ve mejor y más claro."
+  }
+}

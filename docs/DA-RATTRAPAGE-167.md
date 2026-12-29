@@ -53,6 +53,19 @@ Légende : ✅ IA en jeu · 🟡 proposition IA existante non appliquée · ⬜ 
 Sources et provenance : `art/festive-blocks/`. Un bloc dont la forme n'est PAS une pierre se génère avec `"template": "object"`
 (`tools/icons/generate.js --materials`) : le gabarit des blocs ne change que la matière de la pierre de référence.
 
+### Lot 3 — fragments, Boutique, Saison, Quotidien (29/12/2026)
+
+| Cible | Avant | Après | Remarque |
+|---|---|---|---|
+| `ui:fragments` | ⬜ 🔮 | ✅ éclats de cristal violets | aussi au village (barre et recettes) ; distinct de la pierre gravée des runes |
+| `ui:upgrade_block_reroll` | ⬜ 🔄 | ✅ cube de pierre et deux flèches | carte d'Amélios masquée par le panel (constat du 29/12) : image prête, visible à la réactivation |
+| `ui:missions_jour` | ⬜ 🎯 | ✅ liste de missions et soleil | onglet Jour du Quotidien |
+| `ui:points_recompense` | ⬜ 🏅 | ✅ jeton étoilé | onglet Récompenses de la Saison |
+| `ui:pioche_entretien` | ⬜ ⛏ | ✅ pioche et pierre à aiguiser | rayon Pioche de la Boutique |
+| `ui:evenements` | ⬜ 🎉 | ✅ cône à confettis | Collection → Événements |
+| `ui:upgrade_fragment_shop`, `ui:coffres` | ⬜ | ✅ images de `fragments` et du coffre simple | réutilisation, aucun appel ; carte Fragments d'Amélios masquée elle aussi (`reuse` accepte `chest:<id>`) |
+| Rayon Runes de la Boutique, reliques du détail du bloc, pièces et gemmes du village | ⬜ emoji | ✅ images déjà en jeu | raccord seulement |
+
 ### Cibles ajoutées par d'autres tickets
 
 | Cible | Avant | Après | Remarque |
@@ -62,14 +75,16 @@ Sources et provenance : `art/festive-blocks/`. Un bloc dont la forme n'est PAS u
 
 Les dégâts affichés sous le bloc réutilisent `upgrade_pickaxe` (#195, aucun appel).
 
-### Pictogrammes d'interface restants (`ui:`), constat du 25/12/2026 sur la production
+### Pictogrammes d'interface restants (`ui:`), constat du 29/12/2026
 
-⬜ sans image appliquée (22 après le lot 2, 19 après #208) : `upgrade_fragment_shop` 🔮, `upgrade_block_reroll` 🔄, `quete_depth25` 🗺, `quete_upgrade5` 🔧, `info` ℹ️, `saison_theme` 🏮, `points_recompense` 🏅,
-`cadeaux_boutique` 🎁, `coffres` 📦, `argent_reel` 💶 (⛔ tant que la monétisation est fermée), `pack_gems_5/20/60` 💎
-(⛔ idem), `pioche_entretien` ⛏, `fragments` 🔮,
-`objectifs` 🎯, `missions_jour` 🎯, `badges` 🏅, `evenements` 🎉.
-
-Réutilisation possible avant tout appel : `coffres` ← coffre simple (`chest:simple`) — via « Réutiliser » de l'atelier (aucun coût).
+| Cible | Décision |
+|---|---|
+| `cadeaux_boutique` 🎁 | ⬜ à faire, visible seulement quand la boutique de cadeaux est ouverte |
+| `objectifs` 🏁, `quete_depth25` 🗺, `quete_upgrade5` 🔧 | en attente : #217 prévoit de retirer l'onglet Objectifs |
+| `badges` 🏅 | ⛔ cible sans emplacement dans le jeu depuis la refonte du Profil |
+| `info` ℹ️ | ⛔ pictogramme utilitaire, conservé |
+| `saison_theme` 🏮 | ⛔ une image unique remplacerait l'emblème propre à chaque thème |
+| `argent_reel` 💶, `pack_gems_5/20/60` 💎 | ⛔ tant que la monétisation est fermée |
 
 ### Autres familles
 
@@ -95,8 +110,7 @@ Réutilisation possible avant tout appel : `coffres` ← coffre simple (`chest:s
 | Reliques, badges | 🟡 quelques images IA (6 reliques, 3 badges) | lot ultérieur, par famille |
 | Logo, contrôles utilitaires (fermer, retour, aide), photos | ⛔ hors périmètre (#41, ticket) | — |
 
-## Prochain lot proposé (lot 3, ≤ 6 images)
+## Prochain lot proposé (lot 4, ≤ 6 images)
 
-1. `upgrade_fragment_shop` et `fragments` (même cristal), `upgrade_block_reroll`.
-2. ~~`pioche_reserve`, `pioche_vitesse`, `pioche_recharge`~~ : faits (#208).
-3. Réutilisation sans coût : `coffres` (demande d'accepter une image `chest:` comme source).
+1. Rayon Matériaux de la Boutique 🧱 (cible à créer) et `cadeaux_boutique`.
+2. Reliques et badges encore en emoji, par petites familles.
