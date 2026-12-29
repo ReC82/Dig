@@ -60,7 +60,13 @@ Tenus sur captures 320, 390 et PC : aucun débordement, cible et résultat visib
 
 ### Nettoyage
 
-Bilan ajouté après suppression des fichiers de travail.
+Serveur de test arrêté, copie de la base supprimée.
+
+**Nettoyage fin de ticket #246** : 4 élément(s) supprimé(s) (699.0 Mo) · libre 19.71 Go → 20.39 Go · conservés 0 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-246-2nOGCo (8.7 Mo)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-246/server/data/e2e-246.sqlite (9.1 Mo)
+- supprimé : worktree de release /home/ubuntu/dig-worktrees/release-84fa5dd (340.6 Mo)
+- supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-246 (340.7 Mo)
 
 ---
 
