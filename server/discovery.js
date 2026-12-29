@@ -101,6 +101,10 @@ const FEATURES = [
   { key: 'wild_caves', since: '2026-12-28', minBlocks: 150, label: 'Collection › Diglings › Grottes sauvages',
     gate: uid => { try { return require('./wildCave').isPublic() && _creaturesReal(uid) && !!db.getDb().prepare("SELECT 1 FROM creatures WHERE scope = 'real' AND owner_id = ? AND test = 0 AND retired_at IS NULL LIMIT 1").get(uid); } catch (_) { return false; } },
     evidence: "SELECT 1 FROM wild_cave_battles WHERE scope = 'real' AND user_id = ? LIMIT 1" },
+  // #245 (29/12) : Épreuve des profondeurs, pour qui a un Digling à y engager
+  { key: 'survival', since: '2026-12-29', minBlocks: 150, label: 'Collection › Diglings › Épreuve des profondeurs',
+    gate: uid => { try { const s = require('./survival'); return s.isPublic() && s.open(uid) && s.summary(uid).eligible; } catch (_) { return false; } },
+    evidence: 'SELECT 1 FROM survival_runs WHERE user_id = ? LIMIT 1' },
   // #188 (28/12) : aventures de découverte, pour qui a un Digling à y envoyer
   { key: 'adventures', since: '2026-12-28', minBlocks: 150, label: 'Collection › Diglings › Aventures',
     gate: uid => { try { return require('./previews').settings('adventures').mode === 'public' && _creaturesReal(uid) && !!db.getDb().prepare("SELECT 1 FROM creatures WHERE scope = 'real' AND owner_id = ? AND test = 0 AND retired_at IS NULL LIMIT 1").get(uid); } catch (_) { return false; } },

@@ -132,7 +132,7 @@ const DigQuickTrial = (() => {
       return p;
     }
     const ui = { get data() { return data; }, get body() { return body; }, left, act, cost, progress, name: nameOf, pick, el, btn, icon: iconOf, num, dur, tr, redraw: () => render() };
-    return { open, close, redraw: render, isOpen: () => !!root };
+    return { open, close, redraw: render, reload: load, isOpen: () => !!root };
   }
   return { create, translator, _test: { TXT } };
 })();

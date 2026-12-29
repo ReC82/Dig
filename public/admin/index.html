@@ -2659,6 +2659,19 @@
       <details class="mb-fold"><summary>Solutions (réservées au panel)</summary><div id="fil-solutions" style="display:flex;flex-wrap:wrap;gap:18px;padding:8px 0"></div></details>
       <details class="mb-fold"><summary>Filons des derniers jours</summary><div style="overflow-x:auto"><table><thead><tr><th>Jour</th><th>Difficulté</th><th>Origine</th><th>Réussites</th></tr></thead><tbody id="fil-days"></tbody></table></div></details>
     </div>
+    <!-- #245 : Épreuve des profondeurs — barème, suivi -->
+    <div class="overview-card" id="svv-card">
+      <h4 style="margin-top:0">Épreuve des profondeurs (Survie)</h4>
+      <p id="svv-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Chaque palier est payé une fois par joueur et par jour (Bruxelles), à la fin de l'épreuve. Les sceaux de première victoire sont donnés une fois par joueur, à vie. Un réglage vaut pour les épreuves lancées ensuite, jamais pour celles en cours. Force d'un adversaire = valeur de la vague 1 + augmentation × (vague − 1). Pour fermer : 🧪 Avant-premières → survival → OFF (records, gains et épreuves en cours conservés).</p></div></details>
+      <div id="svv-rules" style="display:flex;flex-wrap:wrap;gap:10px 16px"></div>
+      <div style="overflow-x:auto"><table><thead><tr id="svv-foe-head"></tr></thead><tbody id="svv-foe"></tbody></table></div>
+      <div style="overflow-x:auto"><table><thead><tr id="svv-head"></tr></thead><tbody id="svv-tiers"></tbody></table></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Première victoire, vague</th><th>Sceau</th></tr></thead><tbody id="svv-firsts"></tbody></table></div>
+      <button type="button" class="btn btn-primary" id="svv-save">Enregistrer le barème</button>
+      <p id="svv-msg" class="hidden"></p>
+      <details class="mb-fold"><summary>Dernières épreuves</summary><div style="overflow-x:auto"><table><thead><tr><th>Départ</th><th>Joueur</th><th>Digling</th><th>Compétence</th><th>Vagues</th><th>État</th><th>Barème</th></tr></thead><tbody id="svv-recent"></tbody></table></div></details>
+    </div>
   </section>
 
   <section id="tab-missions" class="tab-content hidden">

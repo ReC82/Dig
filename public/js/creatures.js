@@ -67,7 +67,7 @@ const DigCreatures = (() => {
       disc_title_test: 'Œuf expérimental reçu', disc_story_test: 'Un œuf d\'essai pour découvrir l\'incubateur : place-le dans ton incubateur du village.',
       d_line: 'Régime : {d}', x_got_bag: 'Butin d\'essai (non crédité) :', x_got_real: 'Ajouté à ton inventaire :', x_natural: '{n} trouvailles selon son régime{d}', x_natural_none: 'Rien pour son régime ({d}) ici', x_seed: '{p} %', x_seed_t: 'Trouvaille rare : {p} % de chance par sortie', x_sim: 'régime simulé', x_bag: 'Inventaire d\'essai (non crédité)',
       x_natural_txt: 'Le lieu décide de ce qui s\'y trouve, le régime de l\'espèce décide de ce que ton {DIGLING} rapporte. Les graines sont pour tous les régimes. Aucun besoin de le nourrir.', x_seed_lv: 'Graine : {p} % par sortie, dont +{b} grâce à son niveau',
-      xh_btn: 'Historique', xh_title: 'Historique d\'XP', xh_none: 'Aucun gain d\'XP pour l\'instant.', xh_never: 'Ce {DIGLING} ne gagne pas d\'XP.', xh_max: 'Niveau maximum : il ne gagne plus d\'XP.', xh_since: 'Historique disponible à partir du {d}.', xh_partial: 'Les gains plus anciens ne sont pas détaillés.', xh_all: 'Toutes les sources', xh_more: 'Voir plus', xh_err: 'Historique indisponible.', xh_cap: 'limité par le niveau maximum', xh_lvl: 'Niveau {l} atteint', xh_expedition: 'Expédition', xh_training: 'Entraînement', xh_cave: 'Victoire en grotte',
+      xh_btn: 'Historique', xh_title: 'Historique d\'XP', xh_none: 'Aucun gain d\'XP pour l\'instant.', xh_never: 'Ce {DIGLING} ne gagne pas d\'XP.', xh_max: 'Niveau maximum : il ne gagne plus d\'XP.', xh_since: 'Historique disponible à partir du {d}.', xh_partial: 'Les gains plus anciens ne sont pas détaillés.', xh_all: 'Toutes les sources', xh_more: 'Voir plus', xh_err: 'Historique indisponible.', xh_cap: 'limité par le niveau maximum', xh_lvl: 'Niveau {l} atteint', xh_expedition: 'Expédition', xh_training: 'Entraînement', xh_cave: 'Victoire en grotte', xh_survival: 'Survie',
       t_xp: '{a} / {b} XP', t_max: 'Niveau maximum', t_next: 'Niveau {l} : {b} par expédition', t_lvl: 'Niveau {l}', t_line: 'Niveau {l} · {b}', t_ret: '+{n} XP au retour', t_gain: '+{n} XP', t_up: 'Niveau {l} atteint !', t_go: 'S\'entraîner', t_on: 'S\'entraîne au camp : encore {t}', t_done: 'Séance terminée : son XP l\'attend au camp.', t_collect: 'Aller au camp', s_train: 'À l\'entraînement : {t}', s_trained: 'XP à récupérer au camp', vm_train: '{n} à l\'entraînement', e_in_training: 'Ton {DIGLING} s\'entraîne au camp.',
       g_title: 'Sacoche', g_empty: 'Aucune sacoche', g_put: 'Mettre', g_off: 'Retirer', g_on: 'Sacoche équipée · {b}', g_make: 'Fabriquer', g_busy: 'Toutes tes sacoches sont portées', e_gear_away: 'Attends son retour d\'expédition.', e_gear_none: 'Aucune sacoche rangée : retire-la d\'abord à un autre {DIGLING}.', e_gear_same: 'Il porte déjà cette sacoche.', e_gear_unfit: 'Ce {DIGLING} ne peut pas porter de sacoche.',
       x_title: '🧭 Expéditions', x_test: 'Essai gratuit', x_pick: 'Choisis une zone', x_go: 'Partir · {t} · ⚡{c}', x_tired: 'Repos : encore {t}',
@@ -80,7 +80,7 @@ const DigCreatures = (() => {
       e_tired: 'Ton {DIGLING} est trop fatigué : laisse-le se reposer.', e_already_away: 'Ton {DIGLING} est déjà en exploration.', e_not_back: 'Pas encore rentrée.',
       e_nothing_to_claim: 'Butin déjà récupéré.', e_explore_closed: 'L\'exploration n\'est pas encore ouverte.', e_explore_soon: 'Les explorations arrivent bientôt.',
       // #163 — premier œuf, bestiaire, types, numéro public
-      egg_cave: 'Œuf cavernicole', disc_title_cave: 'La colonie te confie un œuf', disc_story_cave: 'Tu as franchi chaque étape de la grotte. Au fond du nid, un œuf luit doucement : aucune mine n\'en cache de pareil.', e_in_cave: 'Ton {DIGLING} combat dans une grotte.',
+      egg_cave: 'Œuf cavernicole', disc_title_cave: 'La colonie te confie un œuf', disc_story_cave: 'Tu as franchi chaque étape de la grotte. Au fond du nid, un œuf luit doucement : aucune mine n\'en cache de pareil.', e_in_cave: 'Ton {DIGLING} est au combat.',
       egg_starter: 'Œuf moussu', serial_open: 'n° {n}', ch_starter: 'Premier œuf',
       starter_line: '🌱 Premier œuf : {b} / {g} blocs cassés à la main. Il arrive au plus tard au {g}e (l\'Auto-Dig ne compte pas).',
       found_toast_starter: 'Tu as trouvé ton premier œuf ! 🥚', disc_title_starter: 'Ton premier œuf !',
@@ -171,7 +171,7 @@ const DigCreatures = (() => {
       disc_title_test: 'Experimental egg received', disc_story_test: 'A trial egg to try the incubator: place it in your village incubator.',
       d_line: 'Diet: {d}', x_got_bag: 'Trial loot (not credited):', x_got_real: 'Added to your inventory:', x_natural: '{n} finds based on its diet{d}', x_natural_none: 'Nothing for its diet ({d}) here', x_seed: '{p}%', x_seed_t: 'Rare find: {p}% chance per trip', x_sim: 'simulated diet', x_bag: 'Trial inventory (not credited)',
       x_natural_txt: 'The place decides what can be found, the species\' diet decides what your {DIGLING} brings back. Seeds are for every diet. You never need to feed it.', x_seed_lv: 'Seed: {p}% per trip, including +{b} from its level',
-      xh_btn: 'History', xh_title: 'XP history', xh_none: 'No XP earned yet.', xh_never: 'This {DIGLING} doesn\'t earn XP.', xh_max: 'Maximum level: it no longer earns XP.', xh_since: 'History available from {d}.', xh_partial: 'Older gains are not listed.', xh_all: 'All sources', xh_more: 'Show more', xh_err: 'History unavailable.', xh_cap: 'limited by the maximum level', xh_lvl: 'Level {l} reached', xh_expedition: 'Expedition', xh_training: 'Training', xh_cave: 'Cave victory',
+      xh_btn: 'History', xh_title: 'XP history', xh_none: 'No XP earned yet.', xh_never: 'This {DIGLING} doesn\'t earn XP.', xh_max: 'Maximum level: it no longer earns XP.', xh_since: 'History available from {d}.', xh_partial: 'Older gains are not listed.', xh_all: 'All sources', xh_more: 'Show more', xh_err: 'History unavailable.', xh_cap: 'limited by the maximum level', xh_lvl: 'Level {l} reached', xh_expedition: 'Expedition', xh_training: 'Training', xh_cave: 'Cave victory', xh_survival: 'Survival',
       t_xp: '{a} / {b} XP', t_max: 'Maximum level', t_next: 'Level {l}: {b} per expedition', t_lvl: 'Level {l}', t_line: 'Level {l} · {b}', t_ret: '+{n} XP on return', t_gain: '+{n} XP', t_up: 'Level {l} reached!', t_go: 'Train', t_on: 'Training at the camp: {t} left', t_done: 'Session finished: its XP is waiting at the camp.', t_collect: 'Go to the camp', s_train: 'Training: {t}', s_trained: 'XP to collect at the camp', vm_train: '{n} training', e_in_training: 'Your {DIGLING} is training at the camp.',
       g_title: 'Satchel', g_empty: 'No satchel', g_put: 'Put on', g_off: 'Take off', g_on: 'Satchel equipped · {b}', g_make: 'Craft', g_busy: 'All your satchels are being worn', e_gear_away: 'Wait until it is back from its expedition.', e_gear_none: 'No satchel in store: take it off another {DIGLING} first.', e_gear_same: 'It is already wearing this satchel.', e_gear_unfit: 'This {DIGLING} can\'t wear a satchel.',
       x_title: '🧭 Expeditions', x_test: 'Free trial', x_pick: 'Pick a zone', x_go: 'Go · {t} · ⚡{c}', x_tired: 'Resting: {t} left',
@@ -183,7 +183,7 @@ const DigCreatures = (() => {
       x_test_txt: 'Free trial: the loot is recorded separately and never enters your inventory.', x_last: 'Last loot: {l}',
       e_tired: 'Your {DIGLING} is too tired: let it rest.', e_already_away: 'Your {DIGLING} is already exploring.', e_not_back: 'Not back yet.',
       e_nothing_to_claim: 'Loot already collected.', e_explore_closed: 'Exploration is not open yet.', e_explore_soon: 'Explorations are coming soon.',
-      egg_cave: 'Cave egg', disc_title_cave: 'The colony entrusts you with an egg', disc_story_cave: 'You made it through every stage of the cave. Deep in the nest, an egg glows softly: no mine hides one like it.', e_in_cave: 'Your {DIGLING} is fighting in a cave.',
+      egg_cave: 'Cave egg', disc_title_cave: 'The colony entrusts you with an egg', disc_story_cave: 'You made it through every stage of the cave. Deep in the nest, an egg glows softly: no mine hides one like it.', e_in_cave: 'Your {DIGLING} is in a fight.',
       egg_starter: 'Mossy egg', serial_open: 'No. {n}', ch_starter: 'First egg',
       starter_line: '🌱 First egg: {b} / {g} blocks broken by hand. It arrives by block {g} at the latest (Auto-Dig does not count).',
       found_toast_starter: 'You found your first egg! 🥚', disc_title_starter: 'Your first egg!',
@@ -272,7 +272,7 @@ const DigCreatures = (() => {
       disc_title_test: 'Experimenteel ei ontvangen', disc_story_test: 'Een proefei om de broedmachine te proberen: leg het in de broedmachine van je dorp.',
       d_line: 'Dieet: {d}', x_got_bag: 'Proefbuit (niet bijgeschreven):', x_got_real: 'Toegevoegd aan je inventaris:', x_natural: '{n} vondsten volgens zijn dieet{d}', x_natural_none: 'Hier is niets voor zijn dieet ({d})', x_seed: '{p}%', x_seed_t: 'Zeldzame vondst: {p}% kans per tocht', x_sim: 'gesimuleerd dieet', x_bag: 'Proefinventaris (niet bijgeschreven)',
       x_natural_txt: 'De plek bepaalt wat er te vinden is, het dieet van de soort bepaalt wat je {DIGLING} meebrengt. Zaden zijn er voor elk dieet. Je hoeft hem nooit te voeren.', x_seed_lv: 'Zaad: {p}% per tocht, waarvan +{b} door zijn niveau',
-      xh_btn: 'Logboek', xh_title: 'XP-logboek', xh_none: 'Nog geen XP verdiend.', xh_never: 'Deze {DIGLING} verdient geen XP.', xh_max: 'Hoogste niveau: hij verdient geen XP meer.', xh_since: 'Logboek beschikbaar vanaf {d}.', xh_partial: 'Oudere XP staat niet in de lijst.', xh_all: 'Alle bronnen', xh_more: 'Meer tonen', xh_err: 'Logboek niet beschikbaar.', xh_cap: 'beperkt door het hoogste niveau', xh_lvl: 'Niveau {l} bereikt', xh_expedition: 'Expeditie', xh_training: 'Training', xh_cave: 'Overwinning in grot',
+      xh_btn: 'Logboek', xh_title: 'XP-logboek', xh_none: 'Nog geen XP verdiend.', xh_never: 'Deze {DIGLING} verdient geen XP.', xh_max: 'Hoogste niveau: hij verdient geen XP meer.', xh_since: 'Logboek beschikbaar vanaf {d}.', xh_partial: 'Oudere XP staat niet in de lijst.', xh_all: 'Alle bronnen', xh_more: 'Meer tonen', xh_err: 'Logboek niet beschikbaar.', xh_cap: 'beperkt door het hoogste niveau', xh_lvl: 'Niveau {l} bereikt', xh_expedition: 'Expeditie', xh_training: 'Training', xh_cave: 'Overwinning in grot', xh_survival: 'Overleven',
       t_xp: '{a} / {b} XP', t_max: 'Hoogste niveau', t_next: 'Niveau {l}: {b} per expeditie', t_lvl: 'Niveau {l}', t_line: 'Niveau {l} · {b}', t_ret: '+{n} XP bij terugkeer', t_gain: '+{n} XP', t_up: 'Niveau {l} bereikt!', t_go: 'Trainen', t_on: 'Traint in het kamp: nog {t}', t_done: 'Sessie afgelopen: zijn XP wacht in het kamp.', t_collect: 'Naar het kamp', s_train: 'In training: {t}', s_trained: 'XP op te halen in het kamp', vm_train: '{n} in training', e_in_training: 'Je {DIGLING} traint in het kamp.',
       g_title: 'Tas', g_empty: 'Geen tas', g_put: 'Omdoen', g_off: 'Afdoen', g_on: 'Tas uitgerust · {b}', g_make: 'Maken', g_busy: 'Al je tassen worden gedragen', e_gear_away: 'Wacht tot hij terug is van expeditie.', e_gear_none: 'Geen tas over: doe ze eerst bij een andere {DIGLING} af.', e_gear_same: 'Hij draagt deze tas al.', e_gear_unfit: 'Deze {DIGLING} kan geen tas dragen.',
       x_title: '🧭 Expedities', x_test: 'Gratis proef', x_pick: 'Kies een zone', x_go: 'Vertrek · {t} · ⚡{c}', x_tired: 'Rust: nog {t}',
@@ -284,7 +284,7 @@ const DigCreatures = (() => {
       x_test_txt: 'Gratis proef: de buit wordt apart genoteerd en komt nooit in je inventaris.', x_last: 'Laatste buit: {l}',
       e_tired: 'Je {DIGLING} is te moe: laat hem rusten.', e_already_away: 'Je {DIGLING} is al op verkenning.', e_not_back: 'Nog niet terug.',
       e_nothing_to_claim: 'Buit al opgehaald.', e_explore_closed: 'Verkennen is nog niet open.', e_explore_soon: 'Verkenningen komen binnenkort.',
-      egg_cave: 'Grottenei', disc_title_cave: 'De kolonie vertrouwt je een ei toe', disc_story_cave: 'Je hebt elke etappe van de grot doorstaan. Diep in het nest gloeit zacht een ei: geen enkele mijn verbergt er zo een.', e_in_cave: 'Je {DIGLING} vecht in een grot.',
+      egg_cave: 'Grottenei', disc_title_cave: 'De kolonie vertrouwt je een ei toe', disc_story_cave: 'Je hebt elke etappe van de grot doorstaan. Diep in het nest gloeit zacht een ei: geen enkele mijn verbergt er zo een.', e_in_cave: 'Je {DIGLING} is in gevecht.',
       egg_starter: 'Bemost ei', serial_open: 'nr. {n}', ch_starter: 'Eerste ei',
       starter_line: '🌱 Eerste ei: {b} / {g} blokken met de hand gebroken. Het komt uiterlijk bij blok {g} (Auto-Dig telt niet).',
       found_toast_starter: 'Je hebt je eerste ei gevonden! 🥚', disc_title_starter: 'Je eerste ei!',
@@ -373,7 +373,7 @@ const DigCreatures = (() => {
       disc_title_test: 'Huevo experimental recibido', disc_story_test: 'Un huevo de prueba para probar la incubadora: colócalo en la incubadora de tu aldea.',
       d_line: 'Dieta: {d}', x_got_bag: 'Botín de prueba (no acreditado):', x_got_real: 'Añadido a tu inventario:', x_natural: '{n} hallazgos según su dieta{d}', x_natural_none: 'Aquí no hay nada para su dieta ({d})', x_seed: '{p} %', x_seed_t: 'Hallazgo raro: {p} % de probabilidad por salida', x_sim: 'dieta simulada', x_bag: 'Inventario de prueba (no acreditado)',
       x_natural_txt: 'El lugar decide lo que se puede encontrar y la dieta de la especie decide lo que trae tu {DIGLING}. Las semillas son para todas las dietas. Nunca hace falta alimentarlo.', x_seed_lv: 'Semilla: {p} % por salida, con +{b} por su nivel',
-      xh_btn: 'Historial', xh_title: 'Historial de XP', xh_none: 'Todavía no ha ganado XP.', xh_never: 'Este {DIGLING} no gana XP.', xh_max: 'Nivel máximo: ya no gana XP.', xh_since: 'Historial disponible desde el {d}.', xh_partial: 'Las ganancias anteriores no se detallan.', xh_all: 'Todas las fuentes', xh_more: 'Ver más', xh_err: 'Historial no disponible.', xh_cap: 'limitado por el nivel máximo', xh_lvl: 'Nivel {l} alcanzado', xh_expedition: 'Expedición', xh_training: 'Entrenamiento', xh_cave: 'Victoria en cueva',
+      xh_btn: 'Historial', xh_title: 'Historial de XP', xh_none: 'Todavía no ha ganado XP.', xh_never: 'Este {DIGLING} no gana XP.', xh_max: 'Nivel máximo: ya no gana XP.', xh_since: 'Historial disponible desde el {d}.', xh_partial: 'Las ganancias anteriores no se detallan.', xh_all: 'Todas las fuentes', xh_more: 'Ver más', xh_err: 'Historial no disponible.', xh_cap: 'limitado por el nivel máximo', xh_lvl: 'Nivel {l} alcanzado', xh_expedition: 'Expedición', xh_training: 'Entrenamiento', xh_cave: 'Victoria en cueva', xh_survival: 'Supervivencia',
       t_xp: '{a} / {b} XP', t_max: 'Nivel máximo', t_next: 'Nivel {l}: {b} por expedición', t_lvl: 'Nivel {l}', t_line: 'Nivel {l} · {b}', t_ret: '+{n} XP al volver', t_gain: '+{n} XP', t_up: '¡Nivel {l} alcanzado!', t_go: 'Entrenar', t_on: 'Entrena en el campo: quedan {t}', t_done: 'Sesión terminada: su XP espera en el campo.', t_collect: 'Ir al campo', s_train: 'Entrenando: {t}', s_trained: 'XP por recoger en el campo', vm_train: '{n} entrenando', e_in_training: 'Tu {DIGLING} está entrenando en el campo.',
       g_title: 'Zurrón', g_empty: 'Sin zurrón', g_put: 'Poner', g_off: 'Quitar', g_on: 'Zurrón equipado · {b}', g_make: 'Fabricar', g_busy: 'Todos tus zurrones están en uso', e_gear_away: 'Espera a que vuelva de la expedición.', e_gear_none: 'No queda ningún zurrón: quítaselo antes a otro {DIGLING}.', e_gear_same: 'Ya lleva este zurrón.', e_gear_unfit: 'Este {DIGLING} no puede llevar zurrón.',
       x_title: '🧭 Expediciones', x_test: 'Prueba gratuita', x_pick: 'Elige una zona', x_go: 'Partir · {t} · ⚡{c}', x_tired: 'Descanso: quedan {t}',
@@ -385,7 +385,7 @@ const DigCreatures = (() => {
       x_test_txt: 'Prueba gratuita: el botín se anota aparte y nunca entra en tu inventario.', x_last: 'Último botín: {l}',
       e_tired: 'Tu {DIGLING} está demasiado cansado: déjalo descansar.', e_already_away: 'Tu {DIGLING} ya está explorando.', e_not_back: 'Aún no ha vuelto.',
       e_nothing_to_claim: 'Botín ya recogido.', e_explore_closed: 'La exploración aún no está abierta.', e_explore_soon: 'Las exploraciones llegan pronto.',
-      egg_cave: 'Huevo cavernícola', disc_title_cave: 'La colonia te confía un huevo', disc_story_cave: 'Has superado cada etapa de la cueva. Al fondo del nido, un huevo brilla suavemente: ninguna mina esconde uno igual.', e_in_cave: 'Tu {DIGLING} está combatiendo en una cueva.',
+      egg_cave: 'Huevo cavernícola', disc_title_cave: 'La colonia te confía un huevo', disc_story_cave: 'Has superado cada etapa de la cueva. Al fondo del nido, un huevo brilla suavemente: ninguna mina esconde uno igual.', e_in_cave: 'Tu {DIGLING} está en combate.',
       egg_starter: 'Huevo musgoso', serial_open: 'n.º {n}', ch_starter: 'Primer huevo',
       starter_line: '🌱 Primer huevo: {b} / {g} bloques rotos a mano. Llega como muy tarde en el bloque {g} (el Auto-Dig no cuenta).',
       found_toast_starter: '¡Has encontrado tu primer huevo! 🥚', disc_title_starter: '¡Tu primer huevo!',
@@ -1106,7 +1106,7 @@ const DigCreatures = (() => {
   // ── Historique d'XP (#222) : panneau replié sous la barre de niveau, lu à l'ouverture, une page à la fois ──
   const _xh = new Map();   // uuid → { open, xp, source, rows, meta, next, busy, err, seq } ; survit aux redessins de la fiche
   const _xhOf = c => { let s = _xh.get(c.uuid); if (!s) { s = { open: false, source: '', rows: [], meta: null, next: null, busy: false, err: false, seq: 0 }; _xh.set(c.uuid, s); } return s; };
-  const _XH_ICON = { expedition: '🧭', training: '🎯', cave: '⚔️' };
+  const _XH_ICON = { expedition: '🧭', training: '🎯', cave: '⚔️', survival: '🕳️' };
   function _xhButton(c) {
     const s = _xhOf(c), b = el('button', 'cr-xh-btn'); b.type = 'button';
     const i = el('span', null, '🕘'); i.setAttribute('aria-hidden', 'true'); b.append(i, el('span', 'cr-xh-lbl', tr('xh_btn')));
@@ -1613,6 +1613,12 @@ const DigCreatures = (() => {
     return DigWildCave.tile(data.caves, () => load().then(_redraw));
   }
 
+  /** #245 — entrée de l'Épreuve des profondeurs ; rien si elle est fermée pour ce compte. */
+  function _survivalTile() {
+    if (!data || !data.survival || typeof DigSurvival === 'undefined') return null;
+    return DigSurvival.tile(data.survival, () => load().then(_redraw));
+  }
+
   /** #232 — sceaux de maîtrise ; `node` : porte le point « nouveau » (une seule entrée le porte). */
   function _sealTile(node) {
     return data && data.seals && typeof DigSeals !== 'undefined' ? DigSeals.tile(data.seals, () => load().then(_redraw), node) : null;
@@ -1640,6 +1646,7 @@ const DigCreatures = (() => {
     if (flash && flash.ok && /🎉/.test(flash.text)) box.appendChild(el('p', 'mon-msg', flash.text));
     const adv = _adventureTile(); if (adv) box.appendChild(adv);
     const cave = _caveTile(); if (cave) box.appendChild(cave);
+    const surv = _survivalTile(); if (surv) box.appendChild(surv);   // #245
     const seals = _sealTile(true); if (seals) box.appendChild(seals);   // #232
     const demo = _animTile(); if (demo) box.appendChild(demo);   // #185
     const b = data.bestiary;

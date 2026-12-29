@@ -689,6 +689,19 @@ entrée (salles enfouies) utilise `available` et `play`, sans second moteur ni s
 - **Couper** : 🧪 Avant-premières → `filons` → OFF. Réussites et grilles commencées sont conservées. **Retour arrière du code** : les tables `filon_*` sont ignorées.
 - **Changer une grille permanente** : nouvelle grille et `version` + 1 dans `filonData.js` ; les tests refusent une grille ambiguë ou à deviner.
 
+## Épreuve des profondeurs, mode Survie (ticket #245)
+
+- **Où** : Collection → Diglings → Survie, et page Épreuves. Drapeau `survival` (bêta réelle), essai isolé `survival_trial`.
+- **Code** : règles pures `server/survivalCore.js` (combats de `server/wildCaveCombat.js`, sans copie), barème `server/survivalData.js`, épreuves et
+  versements `server/survival.js`, essai `server/survivalTrial.js`, écran `public/js/survival.js`. Simulation : `node tools/balance/survival-245-sim.js`.
+- **Barème** : panel → 🧩 Épreuves → « Épreuve des profondeurs ». Versionné et journalisé (`creature_audit`), figé au départ de chaque épreuve.
+- **Règles d'intégrité** : ⚡ débitée une fois au départ ; une épreuve en cours par compte ; versement à la fin, dans une seule transaction ; paliers uniques
+  par compte et jour de Bruxelles (`survival_tiers`), premières victoires uniques à vie (`survival_firsts`). Sceaux fermés : le lot reste dû.
+- **Retour arrière** : mettre d'abord `survival` sur OFF (les Diglings engagés sont libérés aussitôt ; épreuve, record et paliers conservés), puis le code.
+  L'ancien code ignore les tables `survival_*` ; à la réouverture, l'épreuve suspendue reprend au même tour.
+- **Suites** : #249 lira `survival.summary(userId).eligible` pour son entrée ; #254 et #255 changent le moteur ou le bonus de niveau (`levelPct`) sans toucher
+  aux records ni aux épreuves en cours, dont les forces sont figées dans `survival_runs.params`.
+
 ## Sceaux de maîtrise (ticket #232)
 
 Compétences de combat trouvées dans la mine et enseignées aux Diglings. Catalogue : `server/sealData.js` ; règles et stock : `server/seals.js` ; effets de
@@ -724,6 +737,7 @@ Règle : `CLAUDE.md`, « Essais accélérés obligatoires ». Le propriétaire n
 | Œuf de Glace et chasse du carnivore (#224) | 3 h 30 | ≈ 20 s | Collection → Diglings (œufs de progression), ou Incubateur | `hunt_trial` |
 | Œuf caché, éclosion et chasse (#225) | 12 h 30 | ≈ 1 min | Objets spéciaux, ou Bestiaire → Cachés | `hidden_trial` |
 | Sceau trouvé, appris, puis deux combats comparés (#232) | trouvaille au hasard | ≈ 1 min | Collection → Diglings → Sceaux de maîtrise | `seals_trial` |
+| Épreuve des profondeurs : vagues, choix, défaite, record (#245) | sans attente, plusieurs minutes | ≈ 1 à 2 min | Collection → Diglings → Survie → « Essayer gratuitement » | `survival_trial` |
 | Aventure, lieu découvert, alchimie (#188) | 2 h 30 | ≈ 15 s | Collection → Diglings → Aventures, ou Atelier d'alchimie | `adventure_trial` |
 
 Sans essai, volontairement : Atelier (#182) et grottes (#184), cycles validés par le propriétaire le 28/12/2026.

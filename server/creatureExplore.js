@@ -543,14 +543,18 @@ function rollLoot(zone, rand = _rand) {
 
 /** #214 — temps restant d'une séance au camp d'entraînement (0 = libre). */
 function _campMs(uuid, nowMs) { try { return require('./training').busyMs(uuid, nowMs); } catch (_) { return 0; } }
-function _inCave(uuid) { try { return require('./wildCave').isFighting(uuid); } catch (_) { return false; } }
+/** Au combat : grotte (#184) ou Épreuve des profondeurs (#245). */
+function _inCave(uuid) {
+  try { if (require('./wildCave').isFighting(uuid)) return true; } catch (_) { /* grottes absentes */ }
+  try { return require('./survival').isFighting(uuid); } catch (_) { return false; }
+}
 const _regenOf = (row, s = settings()) => (row.test ? s.test : s.normal).staminaRegenPerHour;
-/** Repos d'une créature pour un effort de `cost` : { stamina, staminaMax, state: ready | tired | away, readyInMs }. */
+/** Repos d'une créature pour un effort de `cost` : { stamina, staminaMax, state: ready | tired | away | fighting, readyInMs }. */
 function restOf(uuid, cost, nowMs = Date.now()) {
   const row = _creatureRow(uuid), regen = _regenOf(row);
   const st = staminaAt({ stamina: row.stamina, staminaMax: row.stamina_max, staminaMs: row.stamina_ms }, regen, nowMs);
   const camp = _campMs(uuid, nowMs), away = conn().prepare("SELECT ends_ms FROM creature_explorations WHERE creature_uuid = ? AND status = 'away'").get(uuid) ?? (camp ? { ends_ms: nowMs + camp } : null);   // #214
-  return { stamina: st.value, staminaMax: row.stamina_max, camp: camp > 0, state: away ? 'away' : st.value < cost ? 'tired' : 'ready',
+  return { stamina: st.value, staminaMax: row.stamina_max, camp: camp > 0, state: away ? 'away' : _inCave(uuid) ? 'fighting' : st.value < cost ? 'tired' : 'ready',
     readyInMs: away ? Math.max(0, away.ends_ms - nowMs) : st.value < cost ? Math.max(0, Math.ceil((cost - st.value) * HOUR / regen) - (nowMs - st.anchorMs)) : 0 };
 }
 /** Débite la stamina d'un combat, DANS la transaction de l'appelant. */
@@ -558,6 +562,7 @@ function spendForCave(uuid, cost, nowMs) {
   const r = restOf(uuid, cost, nowMs), row = _creatureRow(uuid);
   if (_campMs(uuid, nowMs)) throw new ExploreError(409, 'Cette créature s\'entraîne au camp.', 'in_training');   // #214
   if (r.state === 'away') throw new ExploreError(409, 'Cette créature est en exploration.', 'already_away');
+  if (r.state === 'fighting') throw new ExploreError(409, 'Cette créature est déjà au combat.', 'in_cave');   // #245
   if (r.state === 'tired') throw new ExploreError(409, 'Ta créature est trop fatiguée : laisse-la se reposer.', 'tired', { stamina: r.stamina, need: cost, readyInMs: r.readyInMs });
   const st = staminaAt({ stamina: row.stamina, staminaMax: row.stamina_max, staminaMs: row.stamina_ms }, _regenOf(row), nowMs);
   conn().prepare('UPDATE creatures SET stamina = ?, stamina_ms = ? WHERE uuid = ?').run(st.value - cost, st.anchorMs, uuid);
@@ -598,7 +603,7 @@ function spendForTrip(row, cost, nowMs, endsMs, regen = _regenOf(row)) {
 /** Une activité à la fois : ni sortie (expédition ou aventure), ni grotte, ni camp. */
 function assertFree(uuid, nowMs) {
   if (conn().prepare("SELECT 1 FROM creature_explorations WHERE creature_uuid = ? AND status = 'away'").get(uuid)) throw new ExploreError(409, 'Cette créature est déjà en exploration.', 'already_away');
-  if (_inCave(uuid)) throw new ExploreError(409, 'Cette créature combat dans une grotte.', 'in_cave');   // #184
+  if (_inCave(uuid)) throw new ExploreError(409, 'Cette créature est au combat.', 'in_cave');   // #184
   const camp = _campMs(uuid, nowMs);
   if (camp) throw new ExploreError(409, 'Cette créature s\'entraîne au camp.', 'in_training', { readyInMs: camp });   // #214
 }
@@ -837,6 +842,7 @@ function retireForCreature(creatureUuid, actor = 'admin') {
   try { require('./leather').release(creatureUuid); } catch (_) { /* maroquinerie absente (bases de test partielles) */ }   // #213 : la sacoche revient à l'inventaire
   try { require('./training').cancelFor(creatureUuid); } catch (_) { /* camp absent (bases de test partielles) */ }   // #214
   try { require('./wildCave').cancelFor(creatureUuid); } catch (_) { /* grottes absentes (bases de test partielles) */ }   // #184
+  try { require('./survival').cancelFor(creatureUuid); } catch (_) { /* survie absente (bases de test partielles) */ }   // #245
   return conn().prepare("UPDATE creature_explorations SET status = 'cancelled', cancelled_by = ? WHERE creature_uuid = ? AND status = 'away'").run(actor, creatureUuid).changes;
 }
 

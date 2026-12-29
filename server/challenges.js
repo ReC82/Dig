@@ -12,11 +12,19 @@
  *   POST /api/challenges/filons/save     { slot, cells, rev }
  *   POST /api/challenges/filons/hint     { slot, cells }
  *   POST /api/challenges/filons/solve    { slot, cells, requestId }
- * Admin : GET/PUT /api/admin/challenges/filons   barème { levels, daily }
+ * GET  /api/challenges/survival        vue de l'Épreuve des profondeurs (#245) ; 404 fermé
+ *   POST /api/challenges/survival/start  { creatureUuid, requestId }
+ *   POST /api/challenges/survival/turn   { runUuid, wave, turn, action: attack | guard | skill }
+ *   POST /api/challenges/survival/next   { runUuid, wave, choice?: heal | shield }
+ *   POST /api/challenges/survival/end    { runUuid }
+ * Admin : GET/PUT /api/admin/challenges/filons     barème { levels, daily }
+ *         GET/PUT /api/admin/challenges/survival   barème { staminaCost, rules, tiers, firsts }
  */
-const filons = require('./filons');
+const filons   = require('./filons');
+const survival = require('./survival');
+const { ExploreError } = require('./creatureExplore');
 
-const MODES = [{ id: 'filons', open: filons.open, summary: filons.summary }];
+const MODES = [{ id: 'filons', open: filons.open, summary: filons.summary }, { id: 'survival', open: survival.open, summary: survival.summary }];
 
 /** Épreuves ouvertes à ce compte, avec leur résumé. */
 function available(userId) {
@@ -26,8 +34,8 @@ function available(userId) {
 }
 
 function register(app, { limit, requireAdmin, actorOf }) {
-  const fail = (res, err, label) => {
-    if (err instanceof filons.FilonError) return res.status(err.status).json({ error: err.message, code: err.code, ...(err.extra ?? {}) });
+  const fail = (res, err, label, more = {}) => {
+    if (err instanceof filons.FilonError || err instanceof survival.SurvivalError || err instanceof ExploreError) return res.status(err.status).json({ error: err.message, code: err.code, ...(err.extra ?? {}), ...more });
     console.error(`[${label}]`, err);
     return res.status(500).json({ error: 'Erreur serveur.' });
   };
@@ -43,12 +51,28 @@ function register(app, { limit, requireAdmin, actorOf }) {
   player('post', '/api/challenges/filons/hint', limit.challenges, (uid, b) => ({ ok: true, ...filons.hint(uid, b) }));
   player('post', '/api/challenges/filons/solve', limit.challenges, (uid, b) => ({ ok: true, ...filons.solve(uid, b), view: view(uid) }));
 
-  const admin = (method, fn) => app[method]('/api/admin/challenges/filons', requireAdmin, (req, res) => {
+  // #245 : chaque réponse, refus 409 compris, porte la vue à jour
+  const sv = uid => { const v = survival.playerView(uid); if (!v) throw new survival.SurvivalError(404, 'Fonctionnalité indisponible.', 'preview_off'); return v; };
+  player('get', '/api/challenges/survival', limit.challenges, sv);
+  for (const k of ['start', 'turn', 'next', 'end']) app.post(`/api/challenges/survival/${k}`, limit.challenges, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
-    try { res.json({ ...fn(req), ...filons.adminView() }); } catch (err) { fail(res, err, `${method.toUpperCase()} /api/admin/challenges/filons`); }
+    const uid = req.session.userId;
+    if (!uid) return res.status(401).json({ error: 'Non connecté.', code: 'no_session' });
+    try { const result = survival[k](uid, req.body ?? {}); return res.json({ ok: true, result, view: sv(uid) }); } catch (err) {
+      let view = null; if (err.status === 409) { try { view = survival.playerView(uid); } catch (_) { view = null; } }
+      return fail(res, err, `POST /api/challenges/survival/${k}`, view ? { view } : {});
+    }
   });
-  admin('get', () => ({}));
-  admin('put', req => filons.updateSettings(req.body ?? {}, { actor: actorOf(req) }));
+  require('./survivalTrial').register(app, { limit });
+
+  const admin = (method, id, mod, fn) => app[method](`/api/admin/challenges/${id}`, requireAdmin, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try { res.json({ ...fn(req), ...mod.adminView() }); } catch (err) { fail(res, err, `${method.toUpperCase()} /api/admin/challenges/${id}`); }
+  });
+  for (const [id, mod] of [['filons', filons], ['survival', survival]]) {
+    admin('get', id, mod, () => ({}));
+    admin('put', id, mod, req => mod.updateSettings(req.body ?? {}, { actor: actorOf(req) }));
+  }
 }
 
 module.exports = { MODES, available, register };

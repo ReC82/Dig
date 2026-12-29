@@ -236,7 +236,7 @@ const _activeId = uuid => conn().prepare('SELECT seal_id FROM seal_active WHERE 
 /** Raison d'attente d'un Digling : 'fight' | 'away' | 'camp' | null. */
 function _busy(uuid) {
   const now = _now();
-  try { if (require('./wildCave').isFighting(uuid)) return 'fight'; } catch (_) { /* grottes absentes */ }
+  try { if (require('./creatureExplore').inCave(uuid)) return 'fight'; } catch (_) { /* combats absents */ }   // grottes et survie (#245)
   try { if (require('./creatureExplore').isAway(uuid, now)) return 'away'; } catch (_) { /* expéditions absentes */ }
   try { if (require('./training').busyMs(uuid, now) > 0) return 'camp'; } catch (_) { /* camp absent */ }
   return null;

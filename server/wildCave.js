@@ -202,10 +202,12 @@ const _seals = fn => { try { return fn(require('./seals')); } catch (_) { return
 function _fighter(id) {
   const loan = id === LOAN, c = loan ? null : creatures.creature(id.startsWith(COPY) ? id.slice(COPY.length) : id);
   const sp = creatures.speciesView(loan ? TRIAL.loanSpeciesId : c.speciesId, loan || c.test), raw = loan ? sp.stats : c.stats;
-  return { loan, names: c?.nickname ? { fr: c.nickname } : sp.names, variant: loan ? 'normal' : c.variant, sp, staminaMax: loan ? TRIAL.staminaMax : c.staminaMax,
+  return { loan, level: c?.level ?? 1, names: c?.nickname ? { fr: c.nickname } : sp.names, variant: loan ? 'normal' : c.variant, sp, staminaMax: loan ? TRIAL.staminaMax : c.staminaMax,
     stats: Object.fromEntries(STATS.map(k => [k, Math.max(k === 'hp' || k === 'atk' ? 1 : 0, Number(raw[k]) || 0)])),
     skill: sp.skills.active.find(x => loan || c.skills.active.includes(x.id)) ?? null, ability: loan ? null : _seals(s => s.abilityOf(c.uuid)) };   // #232 : capacité apprise choisie, sinon talent natal
 }
+/** #245 : mêmes Diglings et mêmes forces pour l'Épreuve des profondeurs. */
+const realFighters = uid => _fighters('real', uid);
 /** Énergie d'essai d'une copie : pleine à la première entrée, remonte seule, sans lien avec la vraie créature. */
 function _trialStamina(uid, id, now) {
   const max = _fighter(id).staminaMax, r = conn().prepare('SELECT stamina, stamina_ms FROM wild_cave_trial_fighters WHERE user_id = ? AND fighter_id = ?').get(uid, id);
@@ -498,5 +500,5 @@ function applyRealOpening(d = REAL_OPENING) {
 }
 const isPublic = () => previews.settings(KEY).mode === 'public';
 
-module.exports = { KEY, REAL_OPENING, applyRealOpening, isPublic, DEFAULTS, LIMITS, OWNER_DECISIONS, TRIAL_OPENING, CaveError, init, applyOwnerDecisions, applyTrialOpening, scopeOf, settings, updateSettings, start, turn, leave, claim, hatch, isFighting, cancelFor,
+module.exports = { KEY, REAL_OPENING, applyRealOpening, isPublic, DEFAULTS, LIMITS, OWNER_DECISIONS, TRIAL_OPENING, CaveError, init, applyOwnerDecisions, applyTrialOpening, scopeOf, settings, updateSettings, start, turn, leave, claim, hatch, isFighting, cancelFor, realFighters, fighterOf: _fighter,
   playerView, summary, skipWait, adminView, _setNow };

@@ -3673,6 +3673,7 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
     animDemo: _animDemo(spMap, animMode),   // #185 : null = démonstration fermée
     badge: previews.playerMode(KEY, userId),   // #139 : pastille BÊTA / TEST
     caves: (() => { try { return require('./wildCave').summary(userId); } catch (_) { return null; } })(),   // #184 : null = grottes fermées pour ce compte
+    survival: (() => { try { return require('./survival').tileSummary(userId); } catch (_) { return null; } })(),   // #245 : null = Épreuve des profondeurs fermée pour ce compte
     adventures: (() => { try { return require('./adventures').summary(userId); } catch (_) { return null; } })(),   // #188 : null = aventures fermées pour ce compte
     exploreItems: crs.length ? _exploreItems({ natural: crs.some(c => c.test) }) : null,
     history,

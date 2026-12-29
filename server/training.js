@@ -24,7 +24,7 @@ const village  = require('./village');
 const conn = () => db.getDb();
 const { VillageError } = village;
 const KEY = 'training', TYPE = 'camp_entrainement', KIND = 'training', WOOD = 'bois';
-const SOURCES = ['expedition', 'cave', 'training'];
+const SOURCES = ['expedition', 'cave', 'training', 'survival'];
 const N = (fr, en, nl, es) => ({ fr, en, nl, es });
 
 const PROGRAMS = [
@@ -232,6 +232,9 @@ function caveWon(userId, battle) {
   return grant(battle.creature_uuid, 'cave', battle.uuid, settings().xp.cave);
 }
 
+/** Seuils du jour atteints dans l'Épreuve des profondeurs (#245), dans la transaction de fin ; une ligne d'historique par épreuve. */
+function survivalDone(userId, uuid, runUuid, xp) { return open(userId) ? grant(uuid, 'survival', runUuid, xp) : null; }
+
 const active = userId => conn().prepare("SELECT * FROM training_sessions WHERE user_id = ? AND status = 'active'").get(userId) ?? null;
 const _activeOf = uuid => conn().prepare("SELECT * FROM training_sessions WHERE creature_uuid = ? AND status = 'active'").get(uuid) ?? null;
 /** Temps restant pendant lequel ce Digling est retenu au camp (0 = libre, séance finie comprise). */
@@ -355,6 +358,10 @@ const CONTEXTS = {
     const j = conn().prepare('SELECT program, xp FROM training_sessions WHERE id = ?').get(Number(String(ref).replace('session:', '')));
     return j ? { names: PROGRAMS.find(p => p.id === j.program)?.names, planned: j.xp } : {};
   },
+  survival(ref) {
+    const r = conn().prepare('SELECT waves FROM survival_runs WHERE uuid = ?').get(ref), n = r?.waves;
+    return r ? { names: N(`Survie — vague ${n}`, `Survival — wave ${n}`, `Overleven — golf ${n}`, `Supervivencia — oleada ${n}`), image: require('./survivalData').ARENA.image } : {};
+  },
   cave(ref) {
     const b = conn().prepare('SELECT cave_id, stage_id FROM wild_cave_battles WHERE uuid = ?').get(ref);
     const cave = b && require('./wildCaveData').CAVES.find(o => o.id === b.cave_id);
@@ -442,4 +449,4 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
 }
 
 module.exports = { KEY, TYPE, KIND, PROGRAMS, DEFAULTS, LIMITS, OWNER_DECISIONS, init, applyOwnerDecisions, isPublic, open, settings, updateSettings, xpFor, levelAt, woodAt,
-  progress, preview, grant, expeditionXp, seedAt, seedBonus, yieldFor, sourceOf, caveWon, busyMs, start, collect, stop, cancelFor, buildSec, villageView, creatureView, neverGains, history, HISTORY_PAGE, adminView };
+  progress, preview, grant, expeditionXp, seedAt, seedBonus, yieldFor, sourceOf, caveWon, survivalDone, busyMs, start, collect, stop, cancelFor, buildSec, villageView, creatureView, neverGains, history, HISTORY_PAGE, adminView };
