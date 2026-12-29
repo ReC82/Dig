@@ -207,3 +207,92 @@ Lot 3 proposé dans `docs/DA-RATTRAPAGE-167.md` (22 pictogrammes restants).
 - supprimé : dossier de session /tmp/dig-session-167-NOBJ2D (39.9 Mo)
 - supprimé : worktree de release /home/ubuntu/dig-worktrees/release-d1595ea (279.1 Mo)
 - supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-167 (279.1 Mo)
+
+---
+
+# Session du 29/12/2026 — lot 3 : fragments, Boutique, Saison, Quotidien, village
+
+**EN LIGNE — BÊTA RÉELLE (tous) — SHA servi `a15938f`, en attente de recette**
+Déjà livré : lots 1 et 2, validés par le propriétaire (28/12) → Cette session : six nouvelles illustrations, et des images
+déjà en jeu branchées là où il restait des emojis.
+
+## Changements
+
+| Où | Avant | Après |
+|---|---|---|
+| Boutique, rayon Pioche | ⛏ | pioche et pierre à aiguiser |
+| Boutique, rayon Coffres | 📦 | image du coffre simple (réutilisée) |
+| Boutique, rayon Runes | 🔮 | pierre gravée du lot 1 (réutilisée) |
+| Saison, onglet Récompenses et points de récompense | 🏅 | jeton étoilé |
+| Quotidien, onglet Jour | 🎯 | liste de missions et soleil |
+| Collection, onglet Événements | 🎉 | cône à confettis |
+| Fragments de relique (règles de saison, parrainage, reliques, village) | 🔮 | éclats de cristal violets |
+| Village, solde et recettes : pièces, gemmes | 🪙 💎 | images déjà en jeu (réutilisées) |
+| Détail du bloc, groupe des reliques | 🔮 | image Reliques (réutilisée) |
+| Amélios, cartes Fragments et Reroll bloc | 🔮 🔄 | images prêtes, **pas visibles** : ces deux cartes sont masquées dans le panel |
+
+- `server/iconStudio.js` : la réutilisation accepte un coffre de la boutique comme source (`chest:<id>`). Mêmes garanties :
+  appliquée une seule fois, jamais par-dessus un choix fait dans le panel.
+- `public/css/trades.css` : à 320 px, l'icône d'un onglet de Collection était réduite à 11 px ; elle suit l'emoji voisin.
+- Aucun changement de gameplay, prix, taux ou drapeau. Emoji d'origine en repli.
+- Changelog joueur : `2026-12-29-nouvelles-icones-lot3`. Bientôt : aucune annonce (rattrapage graphique).
+
+## Écartés, avec la raison
+
+- Objectifs (`objectifs`, `quete_depth25`, `quete_upgrade5`) : #217 prévoit de retirer cet onglet.
+- Thème de la semaine : une image unique remplacerait l'emblème propre à chaque thème.
+- `badges` : cette cible n'a plus d'emplacement dans le jeu. `info` : pictogramme utilitaire.
+- Six blocs festifs : faits par #223. Bombes : refus d'OpenAI au lot 2, non retentées.
+
+## API IA
+
+6 appels `gpt-image-2.5-sunburst`, 6 réussis au premier essai, 0,49 USD estimés. Provenance : `art/ui-icons/provenance.json`.
+Le visuel « Reroll bloc » (0,08 USD) a été généré avant que je constate que sa carte est masquée ; il servira si elle revient.
+`ai-usage.js` : API IA de Dig — 2026-12 : 38.26 USD estimés — aucun garde-fou mensuel local (limite = crédits prépayés) Crédits : aucun refus « insufficient_quota » en cours (37,77 avant cette session).
+
+## Recette UX
+
+Captures 320 / 390 / PC relues ; `test/e2e/ui-icons-lot3-167.e2e.js` 79/79 sur une copie de la base (chargement, taille,
+débordement, erreurs JS, repli emoji). U2, U13, U15, U16 tenus pour les cibles du lot ; U14 sans objet (images fixes).
+Écarts constatés, antérieurs et non corrigés ici :
+- village à 320 px : le titre « Mon village » est abrégé (même largeur avec les emojis) ;
+- village à 320 px : dans une recette avec bouton d'achat, le nom du matériau est coupé.
+
+## Validation et déploiement
+
+- **Tests locaux** : `validate.js` CRITIQUE, 340/340 fichiers, 2666/2666, 17 min 02 s (arbre `56b1cf97d998`) ; preuve réutilisée
+  pour develop et la release (même arbre).
+- **GitHub Actions** : branche https://github.com/ReC82/Dig/actions/runs/52462198268 success ; `develop` `a15938f`
+  https://github.com/ReC82/Dig/actions/runs/52464917741 success ; `main` https://github.com/ReC82/Dig/actions/runs/52465223808 success.
+- **Version servie** : `1.0.0+a15938f` sur dig.lodygames.com et dig.lodylands.com (200).
+- **SHA sur `develop`** : `a15938f` (branche `c06853d`). Procédure de test : en-tête de `test/e2e/ui-icons-lot3-167.e2e.js`.
+- Copie de la base : empreintes des 6 tables joueurs identiques. Après déploiement : identiques à la sauvegarde, `quick_check` ok.
+- Sauvegarde vérifiée : `~/backups/dig/dig-20261229-073246-pre-deploy-a15938f.sqlite`. Aucun drapeau modifié.
+- Non vérifié : vrai téléphone.
+
+## Retour arrière
+
+Par icône : panel → Atelier d'icônes → cible → pictogramme d'origine (jamais rejoué). Code : SHA précédent `73bf009`.
+
+## Test à faire (1 min, après rechargement)
+
+1. Boutique : les rayons Runes, Coffres et Pioche sont illustrés.
+2. Saison (trophée) → Récompenses : jeton étoilé. Quotidien → Jour : liste de missions. Collection → Événements : confettis.
+3. Mon village : pièces, gemmes et fragments illustrés en haut à droite.
+
+## Décisions demandées
+
+Aucune décision utilisateur nécessaire. Classement : **Après lancement**.
+
+## Reste à faire
+
+Lot 4 proposé dans `docs/DA-RATTRAPAGE-167.md` : rayon Matériaux, boutique de cadeaux à son ouverture, puis reliques et badges
+encore en emoji.
+
+## Nettoyage de fin de ticket
+
+**Nettoyage fin de ticket #167** : 2 élément(s) supprimé(s) (340.5 Mo) · libre 20.07 Go → 20.40 Go · conservés 1 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-167-w4Yyph (4.8 Mo)
+- supprimé : worktree de release /home/ubuntu/dig-worktrees/release-a15938f (335.7 Mo)
+- conservé : /home/ubuntu/dig-worktrees/ticket-167 — worktree du ticket conservé (ajouter --remove-worktree une fois tout intégré)
+Le worktree du ticket est retiré après l'intégration de ce rapport.
