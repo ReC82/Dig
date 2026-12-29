@@ -104,8 +104,8 @@ const DEFAULT_HARVEST = {
     ...Object.fromEntries(PLACES.map(p => [p.id, p.build])),   // #188
   } },
 };
-/** Version du barème figée dans chaque départ (params.rev) : 1 = sorties d'avant #205 (champ absent). */
-const HARVEST_REV = 2;
+/** Version du barème figée dans chaque départ (params.rev) : 1 = sorties d'avant #205 (champ absent), 2 = avant les tables par lieu (#253). */
+const HARVEST_REV = 3;
 
 /**
  * Réglages. `test` : recette du propriétaire (créature de recette #157) — durée 30 min, coût 30 stamina sur 100, récupération
@@ -452,7 +452,7 @@ function sourcesOf(item, userId, s = settings()) {
   const cfg = s.normal.enabled ? _forageOf('normal', s) : null;
   if (!cfg) return [];
   return _zonesOf('normal', s, userId).filter(z => z.status === 'active')
-    .map(z => ({ id: z.id, names: z.names, diets: Object.entries(forage.DIETS).filter(([k]) => forage.compatible(cfg, z.id, k).finds.some(x => x.item === item)).map(([id, d]) => ({ id, icon: d.icon, names: d.names })) }))
+    .map(z => ({ id: z.id, names: z.names, ...(forage.CARRIED.has(item) || forage.resource(item)?.seed ? { all: true } : {}), diets: Object.entries(forage.DIETS).filter(([k]) => forage.compatible(cfg, z.id, k).finds.some(x => x.item === item)).map(([id, d]) => ({ id, icon: d.icon, names: d.names })) }))
     .filter(z => z.diets.length);
 }
 /** #170 — régime de l'espèce (ou régime simulé par le panel, créature de recette seulement). */
@@ -490,7 +490,7 @@ const yieldSources = (row, mode, s) => (mode === 'normal' && s.harvest.activeAt 
  * sacoche ni un combat n'y touchent. Compris dans la table figée au départ.
  */
 const _seedBonus = (row, mode, s) => (mode === 'normal' && s.harvest.activeAt ? require('./training').seedBonus(row.uuid) : 0);
-const _withSeed = (fc, pts) => (fc && pts > 0 && fc.seedChancePct > 0 ? { ...fc, seedChancePct: Math.min(100, Math.round((fc.seedChancePct + pts) * 100) / 100) } : fc);
+const _withSeed = (fc, pts) => (fc && pts > 0 ? { ...fc, seedBonus: pts } : fc);   // ajouté à la base du lieu (#253)
 function applyYield(loot, sources, rand = _rand) {
   if (!sources.length) return loot;
   if (new Set(sources.map(x => x.id)).size !== sources.length || sources.some(x => !x.id || !Number.isSafeInteger(x.pct) || x.pct < 0 || Object.values(x.flat ?? {}).some(q => !Number.isSafeInteger(q) || q < 1))) throw new RangeError('rendement : source invalide ou en double');
@@ -609,12 +609,13 @@ function assertFree(uuid, nowMs) {
   const camp = _campMs(uuid, nowMs);
   if (camp) throw new ExploreError(409, 'Cette créature s\'entraîne au camp.', 'in_training', { readyInMs: camp });   // #214
 }
-/** Envoie la créature explorer une zone : stamina débitée, butin tiré et FIGÉ au départ (caché jusqu'au retour). */
+/** Durée d'une expédition pour CE Digling : seule formule, du départ comme de l'affichage (#253 ; vitesse #254 et charge #256 s'y ajouteront). */
+const tripMs = (row, params) => Math.round(params.durationMinutes * MIN);
 /** Butin complet d'une sortie, tiré au départ : lieu, matériau de construction, trouvailles du régime (#170), puis rendement. N'écrit rien. */
 function _rollTrip(mode, zone, s, dietOf, bonus, rand, seedPts = 0) {
   const { rewards, build } = _harvestOf(mode, zone, s);
   const loot = { ...rollLoot({ rewards }, rand), ..._rollBuild(build, rand) };
-  const fc = _withSeed(_forageOf(mode, s), seedPts), natural = fc ? { diet: dietOf(), ...(seedPts > 0 ? { seedBonus: seedPts } : {}) } : null;
+  const fc = _withSeed(_forageOf(mode, s), seedPts), natural = fc ? { diet: dietOf() } : null;
   if (natural) {
     Object.assign(natural, forage.preview(fc, zone.id, natural.diet));
     if (!rewards.length && !natural.items.length && !natural.seeds.length) throw new ExploreError(409, 'Rien pour son régime dans ce lieu.', 'nothing_here');   // jamais de sortie payée pour rien
@@ -629,6 +630,11 @@ function trialFinds(speciesId, zoneId) {
   const s = settings(), zone = _trialZone(s, zoneId), fc = zone && _forageOf('normal', s);
   return fc ? forage.preview(fc, zone.id, _dietKey({ species_id: speciesId }, s)).items.map(x => x.item) : [];
 }
+/** #253 — ce qu'une espèce prêtée peut rapporter d'un lieu, avec les vraies chances. Lecture seule. */
+function trialLoot(speciesId, zoneId, seedPts = 0) {
+  const s = settings(), zone = _trialZone(s, zoneId), fc = zone && _forageOf('normal', s);
+  return zone ? { ..._harvestView('normal', zone, s), forage: fc ? forage.preview({ ...fc, seedBonus: seedPts }, zone.id, _dietKey({ species_id: speciesId }, s)) : null } : null;
+}
 function trialTrip(speciesId, bonus, rand = _rand, zoneId = null, seedPts = 0) {
   const s = settings(), zone = _trialZone(s, zoneId);
   if (!zone) throw new ExploreError(409, 'Les explorations sont en pause.', 'explore_closed');
@@ -639,6 +645,7 @@ function trialWorldTrip(worldId, zoneId, rand = _rand) {
   const s = settings(), w = worlds.byId(worldId), zone = w?.zones.find(z => z.id === zoneId);
   return zone ? { zone: _zonePublic(zone), durationSec: s[w.id].durationMinutes * 60, loot: _rollTrip(w.id, zone, s, () => null, [], rand).loot } : null;
 }
+/** Envoie la créature explorer une zone : stamina débitée, butin tiré et FIGÉ au départ (caché jusqu'au retour). */
 function depart(userId, body = {}, { rand = _rand } = {}) {
   return _op(userId, 'explore', body, ({ row, nowMs }) => {
     const s = settings();
@@ -656,7 +663,7 @@ function depart(userId, body = {}, { rand = _rand } = {}) {
       const d = worldUsedToday(userId, w.id, nowMs);
       if (d.used >= p.dailyMax) throw new ExploreError(409, 'Plus d\'expédition spéciale aujourd\'hui : reviens demain.', 'daily_limit', { used: d.used, max: p.dailyMax, resetInMs: d.resetMs - nowMs });
     }
-    const durationMs = Math.round(p.durationMinutes * MIN);
+    const durationMs = tripMs(row, p);
     const endsMs = nowMs + durationMs;
     const before = spendForTrip(row, p.staminaCost, nowMs, endsMs, regen);
     const bonus = yieldSources(row, m.mode, s);
@@ -671,6 +678,24 @@ function depart(userId, body = {}, { rand = _rand } = {}) {
     return { payload: { exploration: uuid, zone: zone.id, mode: m.mode, durationMinutes: p.durationMinutes, staminaCost: p.staminaCost, staminaBefore: before },
       result: { exploration: uuid, id, endsAt: new Date(endsMs).toISOString() } };
   });
+}
+
+/**
+ * #253 — plusieurs Diglings vers le même lieu : chacun passe par `depart` (sa propre transaction, clé dérivée de la demande et du Digling), donc jamais deux
+ * débits et un résultat dit pour chacun. Un refus (fatigue, déjà parti…) n'empêche pas les autres.
+ */
+const DEPART_MANY_MAX = 60;
+function departMany(userId, body = {}, opts = {}) {
+  const req = String(body?.requestId ?? ''), zoneId = String(body?.zoneId ?? ''), ids = Array.isArray(body?.creatureUuids) ? [...new Set(body.creatureUuids.map(String))] : [];
+  if (!REQ_RE.test(req)) throw new ExploreError(400, 'Clé de requête invalide.', 'bad_request_id');
+  if (!ids.length || ids.length > DEPART_MANY_MAX || !ids.every(x => UUID_RE.test(x))) throw new ExploreError(400, `Diglings : 1 à ${DEPART_MANY_MAX}.`, 'bad_creature');
+  const sent = [], refused = [];
+  for (const id of ids) {
+    try { sent.push({ creatureUuid: id, ...depart(userId, { creatureUuid: id, zoneId, requestId: crypto.createHash('sha256').update(`${req}:${zoneId}:${id}`).digest('hex').slice(0, 40) }, opts).result }); }
+    catch (err) { if (!(err instanceof ExploreError) || err.status >= 500) throw err; refused.push({ creatureUuid: id, code: err.code, error: err.message }); }
+  }
+  if (!sent.length) throw new ExploreError(409, refused[0].error, refused[0].code, { refused });
+  return { result: { zone: zoneId, sent, refused } };
 }
 
 /**
@@ -715,14 +740,15 @@ function claim(userId, body = {}) {
 
 /**
  * #252 — « Tout récupérer » : chaque expédition rentrée passe par `claim` (sa propre transaction, clé dérivée de la demande et de la sortie), donc
- * jamais deux fois et jamais à moitié. Les aventures restent à part : leur découverte se lit une par une.
+ * jamais deux fois et jamais à moitié. `zoneId` : seulement ce lieu (#253). Les aventures restent à part : leur découverte se lit une par une.
  */
 const CLAIM_ALL_MAX = 60;
 function claimAll(userId, body = {}) {
   const req = String(body?.requestId ?? '');
   if (!REQ_RE.test(req)) throw new ExploreError(400, 'Clé de requête invalide.', 'bad_request_id');
+  const zone = body.zoneId == null ? null : String(body.zoneId);
   const due = conn().prepare(`SELECT e.uuid, e.creature_uuid FROM creature_explorations e JOIN creatures c ON c.uuid = e.creature_uuid
-    WHERE e.user_id = ? AND e.status = 'away' AND e.kind = 'expedition' AND e.test = 0 AND e.ends_ms <= ? AND c.owner_id = e.user_id AND c.retired_at IS NULL ORDER BY e.ends_ms, e.id`).all(userId, Date.now());
+    WHERE e.user_id = ? AND e.status = 'away' AND e.kind = 'expedition' AND e.test = 0 AND e.ends_ms <= ? AND (? IS NULL OR e.zone_id = ?) AND c.owner_id = e.user_id AND c.retired_at IS NULL ORDER BY e.ends_ms, e.id`).all(userId, Date.now(), zone, zone);
   const loot = {}, trips = [];
   for (const e of due.slice(0, CLAIM_ALL_MAX)) {
     let r = null;
@@ -809,7 +835,7 @@ function creatureState(creature, userId, { nowMs = Date.now(), s = settings() } 
     mode: m.mode ?? 'world', stamina: st.value, staminaMax: row.stamina_max, staminaFullInMs: st.fullInMs,
     staminaReadyInMs: readyIn(p.staminaCost),
     rules: { durationMinutes: p.durationMinutes, staminaCost: p.staminaCost, staminaRegenPerHour: regen },
-    zones: !m.mode ? [] : _zonesOf(m.mode, s, userId).filter(z => z.status === 'active').map(z => ({ ..._zonePublic(z), ..._harvestView(m.mode, z, s), ...(fc ? { forage: { ...forage.preview(fc, z.id, dk), ...(pts > 0 && fc.seedChancePct > 0 ? { seedBonus: pts } : {}) } } : {}) })),
+    zones: !m.mode ? [] : _zonesOf(m.mode, s, userId).filter(z => z.status === 'active').map(z => ({ ..._zonePublic(z), ..._harvestView(m.mode, z, s), ...(fc ? { forage: forage.preview(fc, z.id, dk) } : {}) })),
     ...(fc ? { forage: { diet: forage.dietView(forage.diet(dk) && { diet: forage.diet(dk).id, dietDetail: forage.diet(dk).detail }), simulated: !!row.test && !!s.forage.simulateDiet } } : {}),
     ...(open ? { world: _worldView(w, row, userId, nowMs, s, readyIn) } : {}),
     current: _expView(cur, nowMs), last: lastView,
@@ -823,6 +849,22 @@ function _worldView(w, row, userId, nowMs, s, readyIn) {
   return { id: w.id, icon: w.icon, names: w.names, rules: { durationMinutes: p.durationMinutes, staminaCost: p.staminaCost }, staminaReadyInMs: readyIn(p.staminaCost),
     zones: w.zones.map(z => ({ ..._zonePublic(z), ..._harvestView(w.id, z, s) })), xp: s.harvest.activeAt ? require('./training').expeditionXp(row.uuid, w.xpKey) : 0,
     daily: { used: d.used, max: p.dailyMax, resetInMs: Math.max(0, d.resetMs - nowMs) } };
+}
+
+/**
+ * #253 — un lieu connu, vu sans choisir de Digling : bois garanti, matériau de construction, trouvailles avec les régimes qui les rapportent et leurs vraies
+ * chances, graines à la chance du lieu. Mêmes tables que le tirage (`_harvestOf`, `forage`). null = expéditions ordinaires fermées.
+ */
+function placeTable(zone, s = settings()) {
+  if (!s.normal.enabled) return null;
+  const fc = _forageOf('normal', s);
+  return { ..._harvestView('normal', zone, s), ...(fc ? { forage: forage.place(fc, zone.id) } : {}) };
+}
+/** #253 — ce qui compte pour choisir un Digling : durée de SA sortie, bonus déjà compris dans son butin (niveau, sacoche) et XP du retour. */
+function tripFacts(uuid, s = settings()) {
+  const row = _creatureRow(uuid), bonus = {};
+  for (const x of yieldSources(row, 'normal', s)) for (const [item, q] of Object.entries(x.flat ?? {})) bonus[item] = (bonus[item] ?? 0) + q;
+  return { ms: tripMs(row, s.normal), bonus, xp: s.harvest.activeAt ? require('./training').expeditionXp(uuid, 'expedition') : 0 };
 }
 
 /** Noms et icônes des objets que les zones peuvent rapporter (affichage du joueur). */
@@ -892,7 +934,7 @@ function adminView({ nowMs = Date.now() } = {}) {
         publicZones: Object.fromEntries(Object.keys(s.forage.public.tables).map(z => [z, forage.preview(forage.publicCfg(s.forage), z, key)])) };
     });
   } catch (_) { dietRows = []; }
-  const forageView = { contract: forage.CONTRACT_VERSION, dietKeys: forage.DIET_KEYS.map(k => ({ key: k, name: forage.diet(k).names.fr })), species: dietRows,
+  const forageView = { contract: forage.CONTRACT_VERSION, places: Object.fromEntries(Object.keys(s.forage.public.tables).map(z => [z, { name: zoneById(z, s)?.names?.fr ?? z, base: forage.seedPct({ ...forage.publicCfg(s.forage) }, z), own: s.forage.public.seedZones[z] ?? null, ...forage.place(forage.publicCfg(s.forage), z) }])), dietKeys: forage.DIET_KEYS.map(k => ({ key: k, name: forage.diet(k).names.fr })), species: dietRows,
     resources: forage.RESOURCES.map(r => ({ id: r.id, name: r.names.fr, food: r.food, rarity: r.rarity, seed: r.seed ?? null })) };
   return { settings: s, recent, testCreatures, totals, items, forage: forageView,
     counts: conn().prepare("SELECT COUNT(*) n, SUM(status = 'away') away, SUM(status = 'claimed') claimed, SUM(status = 'cancelled') cancelled FROM creature_explorations").get() };
@@ -956,6 +998,9 @@ const OWNER_DECISIONS = [
   // entrées y sont ajoutées une fois, sans toucher aux autres. Même nombre de trouvailles ; retirer une entrée au panel est ensuite respecté.
   { id: 'issue228-fang-horn-loot-2026-12-29', kind: 'loot228',
     note: 'GO du propriétaire du 28/12/2026 (#228, lot 1) : croc et corne parmi les trouvailles des carnivores généralistes, sans trouvaille supplémentaire' },
+  // #253 — chance de graine par lieu. Seulement si le taux commun est resté celui de #205 : un réglage du panel est gardé.
+  { id: 'issue253-seed-by-place-2026-12-30', kind: 'seeds253',
+    note: 'GO du propriétaire du 29/12/2026 (#253 et #227) : chance de graine par lieu, 12,5 % de base pour les graines ordinaires (au lieu de 6,25 %), graines rares inchangées ; bonus de niveau et jet unique inchangés' },
 ];
 
 /** #228 — ajoute croc et corne aux tables publiques ENREGISTRÉES qui ne les ont pas encore ; un lieu non enregistré suit déjà le code. */
@@ -971,6 +1016,17 @@ function _applyLoot228(c, d) {
   c.prepare("UPDATE creature_explore_settings SET data = ?, updated_at = datetime('now'), updated_by = ? WHERE id = 1").run(JSON.stringify(data), `décision ${d.id}`);
   _audit('explore_settings', { loot228: done, note: d.note }, `décision ${d.id}`);
   return { loot: done };
+}
+
+/** #253 — écrit la chance de graine de chaque lieu ; le taux commun reste celui des lieux qui n'en ont pas. */
+function _applySeeds253(c, d) {
+  const data = _json(c.prepare('SELECT data FROM creature_explore_settings WHERE id = 1').get()?.data, null), p = settings().forage.public;
+  if (!data) throw new Error('réglages d\'exploration illisibles');
+  if (p.seedChancePct !== 6.25 || Object.keys(p.seedZones).length) return { seedZones: `gardé (${p.seedChancePct} %, réglé dans le panel)` };
+  data.forage = { ...(data.forage ?? {}), public: { ...(data.forage?.public ?? {}), seedZones: { ...forage.SEED_ZONES } } };
+  c.prepare("UPDATE creature_explore_settings SET data = ?, updated_at = datetime('now'), updated_by = ? WHERE id = 1").run(JSON.stringify(data), `décision ${d.id}`);
+  _audit('explore_settings', { 'forage.public.seedZones': { from: {}, to: forage.SEED_ZONES }, note: d.note }, `décision ${d.id}`);
+  return { seedZones: forage.SEED_ZONES };
 }
 
 /** #205 — écrit le barème de 30 min ; renvoie ce qui a changé. */
@@ -1024,6 +1080,8 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
           done = _applyHarvest205(c, d);
         } else if (d.kind === 'loot228') {
           done = _applyLoot228(c, d);
+        } else if (d.kind === 'seeds253') {
+          done = _applySeeds253(c, d);
         } else if (d.kind === 'openPublic') {
           const pubTouched = c.prepare("SELECT 1 FROM creature_audit WHERE action = 'explore_settings' AND details LIKE '%\"normal.enabled\"%' LIMIT 1").get();
           if (!s.normal.enabled && !pubTouched) {
@@ -1053,7 +1111,7 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
         } else done = { 'test.enabled': `inchangé (${s.test.enabled}${untouched ? '' : ', réglé dans le panel'})` };
         _audit('owner_decision', { id: d.id, done }, `décision ${d.id}`);
         c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
-          .run(d.id, d.kind === 'openGivre' ? 'creature_explore_givre' : d.kind === 'noMiningLoot' ? 'creature_explore_zones' : d.kind === 'openPublic' ? 'creature_explore_normal' : d.kind === 'openForage' || d.kind === 'loot228' ? 'creature_explore_forage' : d.kind === 'harvest205' ? 'creature_explore_harvest' : 'creature_explore_test',
+          .run(d.id, d.kind === 'openGivre' ? 'creature_explore_givre' : d.kind === 'noMiningLoot' ? 'creature_explore_zones' : d.kind === 'openPublic' ? 'creature_explore_normal' : d.kind === 'openForage' || d.kind === 'loot228' || d.kind === 'seeds253' ? 'creature_explore_forage' : d.kind === 'harvest205' ? 'creature_explore_harvest' : 'creature_explore_test',
             JSON.stringify(d.kind === 'harvest205' ? { normal: s.normal, findsMin: s.forage.public.findsMin, finds: s.forage.public.finds, seedChancePct: s.forage.public.seedChancePct, updatedBy: s.updatedBy } : d.kind === 'noMiningLoot' ? { updatedBy: s.updatedBy } : d.kind === 'openPublic' ? { normal: s.normal, updatedBy: s.updatedBy } : d.kind === 'openForage' ? { enabled: s.forage.enabled, updatedBy: s.updatedBy }
               : { enabled: d.kind === 'openGivre' ? s.givre.enabled : s.test.enabled, updatedBy: s.updatedBy }), JSON.stringify(done), 'applied');
         return { id: d.id, done };
@@ -1069,7 +1127,7 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
 
 module.exports = {
   openPublicForage, ExploreError, DEFAULT_SETTINGS, DEFAULT_ZONES, WOOD, init, settings, updateSettings, staminaAt, rollLoot,
-  creatureOp: _op, harvestOpen, sourcesOf, isOrdinary, isAway, inCave: _inCave, trialTrip, trialFinds, depart, claim, claimAll, creatureState, itemInfo, lootTotals, splitLegacy, LISIERE_PUBLIC_REWARDS, resetTest, retireForCreature, adminView, OWNER_DECISIONS, applyOwnerDecisions,
+  creatureOp: _op, harvestOpen, sourcesOf, isOrdinary, isAway, inCave: _inCave, trialTrip, trialFinds, trialLoot, depart, departMany, placeTable, tripFacts, claim, claimAll, creatureState, itemInfo, lootTotals, splitLegacy, LISIERE_PUBLIC_REWARDS, resetTest, retireForCreature, adminView, OWNER_DECISIONS, applyOwnerDecisions,
   BUILD_ITEMS, DEFAULT_HARVEST, applyYield, WORLDS: worlds.WORLDS, trialWorldTrip, brusselsDay, worldUsedToday, restOf, spendForCave,
   startZones, zoneById, assertFree, spendForTrip, modeOf: _mode, creatureRow: _creatureRow,
 };

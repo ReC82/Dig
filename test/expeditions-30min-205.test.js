@@ -110,7 +110,7 @@ test('chaque lieu et chaque régime : bois 2–4 toujours, un seul matériau de 
         const mine = Object.keys(loot).filter(i => monuments.materials().has(i));
         assert.ok(mine.length === 1 && z.build.items.some(i => i.item === mine[0]) && loot[mine[0]] >= 1 && loot[mine[0]] <= 2, e.loot);
         assert.ok(Object.keys(loot).some(i => forage.isNatural(i)), e.loot);
-        assert.deepStrictEqual([params.rev, params.yield], [2, []]);
+        assert.deepStrictEqual([params.rev, params.yield], [3, []]);
         seen.add(mine[0]);
         travel(31 * MIN); claim(u, cu);
       }

@@ -1245,9 +1245,9 @@ const DigCreatures = (() => {
     const label = x.forage && x.forage.simulated ? `${d}, ${tr('x_sim')}` : d;
     if (!f.items.length && !f.seeds.length) { box.appendChild(el('span', 'crx-fo-none', tr('x_natural_none', { d: label }))); return box; }
     if (f.items.length) box.appendChild(el('span', 'crx-fo-title', tr('x_natural', { n: f.findsMin < f.finds ? `${num(f.findsMin)}–${num(f.finds)}` : num(f.finds), d: x.forage && x.forage.simulated ? ` (${label})` : '' })));
-    const _pct = r => num(r.pct ?? f.seedChancePct, 1);
+    const _pct = r => num(r.pct ?? f.seedChancePct, 2);
     const q = r => (r.min === r.max ? num(r.max) : `${num(r.min)}–${num(r.max)}`);
-    box.appendChild(_resChips([...f.items.map(r => ({ item: r.item, rarity: r.rarity, text: q(r), title: _rar(r.rarity) })),
+    box.appendChild(_resChips([...f.items.map(r => ({ item: r.item, rarity: r.rarity, text: `${q(r)}${r.pct != null ? ` · ${num(r.pct, 1)}\u00a0%` : ''}`, title: _rar(r.rarity) })),
       ...f.seeds.map(r => ({ item: r.item, rarity: r.rarity, seed: true, text: tr('x_seed', { p: _pct(r) }), title: tr('x_seed_t', { p: _pct(r) }) }))]));
     if (f.seedBonus && f.seeds.length) box.appendChild(el('span', 'crx-fo-title', tr('x_seed_lv', { p: num(f.seedChancePct, 2), b: num(f.seedBonus, 2) })));   // #227
     return box;

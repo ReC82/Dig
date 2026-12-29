@@ -124,7 +124,7 @@ test('expéditions : chaque régime trouve les graines du lieu, et seulement cel
   for (const [zone, seeds] of [['lisiere', ['graine_ble', 'graine_roncier']], ['rives_lac', ['graine_ble', 'graine_lampiole']]]) for (const key of forage.DIET_KEYS) {
     const pv = forage.preview(pub, zone, key);
     assert.deepStrictEqual(pv.seeds.map(s => s.item).sort(), seeds, `${zone}/${key}`);
-    assert.ok(pv.items.every(i => forage.diet(key).eats.includes(forage.resource(i.item).food)));
+    assert.ok(pv.items.every(i => forage.CARRIED.has(i.item) || forage.diet(key).eats.includes(forage.resource(i.item).food)));
   }
   assert.deepStrictEqual(forage.preview({ ...pub, tables: { vide: [{ item: 'baies', min: 1, max: 1 }] } }, 'vide', 'carnivore').seeds, [], 'lieu sans graine : aucune');
   // Espèce d'événement en sortie ordinaire (#229) : même règle

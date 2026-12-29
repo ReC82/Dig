@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-29-expeditions-destinations",
+  "ticket": 253,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🧺",
+  "link": "creatures",
+  "audience": "registered",
+  "image": "/assets/creatures/zones/v1/rives_lac-320.webp",
+  "titles": {
+    "fr": "🧺 Choisis ta destination d'expédition",
+    "en": "🧺 Choose your expedition destination",
+    "nl": "🧺 Kies de bestemming van je expeditie",
+    "es": "🧺 Elige el destino de tu expedición"
+  },
+  "summaries": {
+    "fr": "Tes expéditions se choisissent maintenant par lieu : tout ce qu'on y trouve, avec les vraies chances. Cherche une ressource, puis envoie un ou plusieurs Diglings d'un coup. Dans presque tous les lieux, la chance de graine double, et tous les régimes rapportent des roseaux.",
+    "en": "Expeditions are now chosen by place: everything you can find there, with the real chances. Search for a resource, then send one or several Diglings at once. In almost every place the chance of a seed doubles, and every diet brings back reeds.",
+    "nl": "Je kiest expedities nu per plek: alles wat je er vindt, met de echte kansen. Zoek een grondstof en stuur daarna één of meerdere Diglings tegelijk. Op bijna elke plek verdubbelt de kans op een zaadje, en elk dieet brengt riet mee.",
+    "es": "Las expediciones se eligen ahora por lugar: todo lo que se encuentra allí, con las probabilidades reales. Busca un recurso y envía uno o varios Diglings a la vez. En casi todos los lugares se duplica la probabilidad de semilla, y todas las dietas traen juncos."
+  }
+}

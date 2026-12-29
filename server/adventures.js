@@ -110,6 +110,12 @@ function _state(uid, s) {
   return { found, start, known, free, total: known.length + unknown.length, blocked: free.length ? null : unknown.length ? 'all_reserved' : 'all_discovered' };
 }
 const _adventureMs = (s, foundCount) => (s.adventureMinutes + s.extraMinutesPerPlace * foundCount) * MIN;
+/**
+ * #253 — ce qu'il faut pour choisir QUI envoie : niveau, espèce, régime, bonus déjà compris dans son butin, durée de SA sortie, monde exclusif. Aucune chance
+ * calculée ici : `finds` et `tables` viennent des tables du tirage.
+ */
+const _facts = (c, sp, uuid, view, x) => { const t = explore.tripFacts(uuid, x); return { level: c.level ?? 1, rarity: c.rarity ?? sp.rarity ?? 'commun', type: sp.typeId ?? null, no: c.publicId ?? `#${c.serial}`, species: sp.names,
+  tripMs: t.ms, bonus: t.bonus, xp: t.xp, ...(view?.world ? { world: view.world.id, worldInMs: view.current ? 0 : view.world.staminaReadyInMs, worldXp: view.world.xp } : {}) }; };
 const _pub = p => ({ id: p.id, icon: p.icon, names: p.names, descriptions: p.descriptions, image: p.image, thumb: p.thumb });
 
 // ── Actions du joueur ────────────────────────────────────────────────────────────
@@ -148,26 +154,33 @@ function seen(userId, body = {}) {
 
 const _own = uid => conn().prepare("SELECT uuid FROM creatures WHERE scope = 'real' AND owner_id = ? AND test = 0 AND retired_at IS NULL ORDER BY hatched_at, uuid").all(uid).map(r => r.uuid);
 
+/** #253 — noms et images des ressources des lieux connus (les blocs de mine : catalogue du navigateur). */
+function _itemsOf(places, worlds) {
+  const info = explore.itemInfo(), ids = new Set([...places.map(p => p.table), ...worlds.flatMap(w => w.zones)].filter(Boolean).flatMap(t => [...t.rewards, ...(t.forage ? [...t.forage.items, ...t.forage.seeds] : [])]).map(r => r.item));
+  return Object.fromEntries([...ids].filter(id => info[id]).map(id => [id, info[id]]));
+}
 /** Vue du joueur : seulement les lieux connus, leurs butins et le nombre total ; rien ne révèle un lieu mystère. */
-const playerView = userId => viewCache.during(() => _playerView(userId));   // #252
+const playerView = userId => viewCache.during(() => { const v = _playerView(userId); return { ...v, items: _itemsOf(v.places, v.worlds) }; });   // #252
 function _playerView(userId) {
   _must(userId);
   const creatures = require('./creatures'), training = require('./training');
-  const now = Date.now(), s = settings(), st = _state(userId, s), x = explore.settings(), finds = {};
+  const now = Date.now(), s = settings(), st = _state(userId, s), x = explore.settings(), finds = {}, worlds = {};
   const diglings = _own(userId).map(uuid => {
     const c = creatures.creature(uuid), sp = creatures.speciesView(c.speciesId, false), view = explore.creatureState({ uuid }, userId, { nowMs: now, s: x });
     const rest = explore.restOf(uuid, s.adventureCost, now), camp = training.busyMs(uuid, now), pts = view?.mode === 'normal' ? training.seedBonus(uuid) : 0, diet = `${sp.diet ? `${sp.diet.id}/${sp.diet.detail ?? ''}` : ''}${pts ? `+${pts}` : ''}`;   // #227 : le niveau change la chance de graine
     if (view?.mode === 'normal') finds[diet] ??= Object.fromEntries(view.zones.map(z => [z.id, { rewards: z.rewards, build: z.build ?? null, forage: z.forage ?? null }]));   // mêmes chances pour un même régime et un même bonus de niveau
-    return { id: uuid, names: c.nickname ? { fr: c.nickname } : sp.names, image: sp.image, icon: sp.icon, facing: sp.facing ?? 'left', variant: c.variant ?? 'normal', resonance: c.resonance ?? 'normal', diet, dietNames: sp.diet?.names ?? null,
+    if (view?.world) worlds[view.world.id] ??= { id: view.world.id, icon: view.world.icon, names: view.world.names, rules: view.world.rules, daily: view.world.daily, zones: view.world.zones };   // #253 : lieux exclusifs, à part
+    return { id: uuid, ..._facts(c, sp, uuid, view, x), names: c.nickname ? { fr: c.nickname } : sp.names, image: sp.image, icon: sp.icon, facing: sp.facing ?? 'left', variant: c.variant ?? 'normal', resonance: c.resonance ?? 'normal', diet, dietNames: sp.diet?.names ?? null,
       ordinary: view?.mode === 'normal', stamina: rest.stamina, staminaMax: rest.staminaMax, adventureInMs: rest.state === 'tired' ? rest.readyInMs : 0,
       expeditionInMs: view?.mode === 'normal' && !view.current ? view.staminaReadyInMs : 0, campMs: camp, inCave: explore.inCave(uuid),
       run: view?.current ? { uuid: view.current.uuid, kind: view.current.kind ?? 'expedition', placeId: view.current.zoneId, ...(view.current.zoneId && !st.known.some(p => p.id === view.current.zoneId) ? { place: _pub(explore.zoneById(view.current.zoneId) ?? UNKNOWN) } : {}), durationMs: view.current.durationMs, leftMs: view.current.leftMs } : null };
   });
   return { mode: previews.playerMode(KEY, userId), nowMs: now, unknown: UNKNOWN,
     rules: { adventureMs: _adventureMs(s, st.found.size), adventureCost: s.adventureCost, expeditionMs: x.normal.durationMinutes * MIN, expeditionCost: x.normal.staminaCost, regenPerHour: x.normal.staminaRegenPerHour },
-    known: st.known.length, total: st.total, blocked: st.blocked, finds, diglings, quickTrial: _quickTrial(userId),
-    places: st.known.map(p => { const f = st.found.get(p.id); return { ..._pub(p), closed: s.closed.includes(p.id), discoveredMs: f?.discovered_ms ?? null, isNew: !!f && f.seen_ms == null }; }) };
+    known: st.known.length, total: st.total, blocked: st.blocked, finds, diglings, worlds: Object.values(worlds), diets: require('./creatureForage').dietList(), types: _types(diglings), quickTrial: _quickTrial(userId),
+    places: st.known.map(p => { const f = st.found.get(p.id); return { ..._pub(p), table: explore.placeTable(p, x), closed: s.closed.includes(p.id), discoveredMs: f?.discovered_ms ?? null, isNew: !!f && f.seen_ms == null }; }) };
 }
+const _types = list => { const own = new Set(list.map(d => d.type)); return require('./creatures').types().filter(t => own.has(t.id)).map(t => ({ id: t.id, icon: t.icon, names: t.names })); };
 const _quickTrial = uid => { try { return !!require('./activityTrials').summary(uid)?.includes('adventure'); } catch (_) { return false; } };
 /** Résumé pour l'entrée des pages Diglings et Maison ; null = fermé pour ce compte. */
 function summary(userId) {
@@ -176,6 +189,14 @@ function summary(userId) {
   const runs = conn().prepare("SELECT ends_ms FROM creature_explorations WHERE user_id = ? AND kind = 'adventure' AND status = 'away' ORDER BY ends_ms").all(userId), out = runs.filter(r => r.ends_ms > now);
   return { image: UNKNOWN.thumb, known: st.known.length, total: st.total, blocked: st.blocked, adventureMs: _adventureMs(s, st.found.size), adventureCost: s.adventureCost,
     found: [...st.found.values()].filter(r => r.seen_ms == null && byId(r.place_id)).length, back: runs.length - out.length, away: out.length, nextMs: out.length ? out[0].ends_ms - now : null };
+}
+
+/** #253 — ressources rapportées par au moins un lieu ouvert à ce joueur : les ateliers mènent au bon lieu quand il en manque. null = Exploration fermée. */
+function findable(userId) {
+  if (!allowed(userId)) return null;
+  const x = explore.settings(), out = new Set();
+  for (const p of [...explore.startZones(x), ...openPlaces(userId)]) { const t = explore.placeTable(p, x); if (t) for (const e of [...t.rewards, ...(t.build ? t.build.items : []), ...(t.forage ? [...t.forage.items, ...t.forage.seeds] : [])]) out.add(e.item); }
+  return [...out];
 }
 
 // ── Administration ───────────────────────────────────────────────────────────────
@@ -219,4 +240,4 @@ function applyRealOpening(d = REAL_OPENING) {
   }
 }
 
-module.exports = { KEY, DEFAULTS, LIMITS, REAL_OPENING, init, allowed, settings, updateSettings, openPlaces, depart, discover, seen, playerView, summary, adminView, applyRealOpening };
+module.exports = { KEY, DEFAULTS, LIMITS, REAL_OPENING, init, allowed, settings, updateSettings, openPlaces, depart, discover, seen, playerView, summary, findable, adminView, applyRealOpening };

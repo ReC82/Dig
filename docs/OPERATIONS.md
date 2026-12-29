@@ -738,6 +738,19 @@ entrée (salles enfouies) utilise `available` et `play`, sans second moteur ni s
 - Tri et favoris : gardés sur l'appareil (`dig_digling_sort`, `dig_digling_favs`), pas sur le compte.
 - Aucune migration ni drapeau. Retour arrière : redéployer la version précédente. Parcours réel : `test/e2e/mes-diglings-252.e2e.js`.
 
+## Exploration : expéditions par destination (ticket #253)
+
+- **Une seule table par lieu** : `server/creatureForage.js` (`DEFAULT_PUBLIC.tables`, réglages du panel par-dessus). `place()` (lieu sans Digling), `preview()` (un
+  Digling) et `roll()` (tirage) passent par `compatible()` : l'écran ne recalcule rien. Tout `pct` = vraie chance d'en rapporter au moins un.
+- **Régime** : il compte pour ce qui se mange ou se chasse. `CARRIED` (roseau, saxifrage) et les graines : tous les régimes. Nombre de trouvailles inchangé.
+- **Graines** : chance de base PAR LIEU (`forage.public.seedZones`, panel → Diglings → Régimes et butins → « Chaque lieu » ; vide = taux commun), puis niveau (+0,25 point).
+  Décision unique `issue253-seed-by-place-2026-12-30` : 12,5 % partout sauf les trois lieux à graine rare (6,25 %). Taux déjà réglé dans le panel → respecté.
+- **Durée d'une sortie** : `tripMs()` dans `creatureExplore.js`, seule formule (départ, sélecteur, aperçu). #254 et #256 la complètent là, jamais ailleurs.
+- **Plusieurs départs** : `POST /api/adventures/send`, 60 Diglings au plus, chacun par `depart` (transaction et clé propres) ; réponse `{ sent, refused }`.
+- **Client** : `public/js/adventures.js` (`DigAdventures.open(done, uuid, { tab, item })`). Un écran ouvert = un niveau de Retour (`data-back-depth`).
+- **Retour arrière** : redéployer la version précédente ; elle ignore `seedZones` et retrouve 6,25 %. Sorties en cours : lieu, fin et butin figés, inchangés.
+  Fermer la vue seule : drapeau `adventures` OFF, les expéditions restent sur la fiche. Parcours réel : `test/e2e/destinations-253.e2e.js`.
+
 ## Sceaux de maîtrise (ticket #232)
 
 Compétences de combat trouvées dans la mine et enseignées aux Diglings. Catalogue : `server/sealData.js` ; règles et stock : `server/seals.js` ; effets de
@@ -771,6 +784,7 @@ encore en place ; #269 les déplace dans Paramètres → Bêta et met ce tableau
 | Puits et cultures (#171, #172) | 4 h 30 | ≈ 25 s | Cultures, ou Puits | `crops_trial` |
 | Ferme (#227) | 4 h 30 | ≈ 25 s | Ferme | `farm_trial` |
 | Extensions de parcelles simultanées (#233) | 26 h pour trois | ≈ 40 s | Une parcelle à acheter ou en travaux | `parcels_trial` |
+| Expéditions par destination (#253) | 30 min par sortie | 3 s par sortie, ≈ 1 min en comparant | Paramètres → Bêta | `places_trial` |
 | Potions de Rage I, II, III (#228) | 1 h 10 | ≈ 15 s | Atelier d'alchimie → Potions de Rage | `potion_trial` |
 | Digling événementiel et son monde exclusif (#229) | 1 h 30 | ≈ 15 s | Fiche de Niviko → Monde de Niviko, ou Collection → Diglings (œufs de progression) | `world_trial` |
 | Œuf de Glace et chasse du carnivore (#224) | 3 h 30 | ≈ 20 s | Collection → Diglings (œufs de progression), ou Incubateur | `hunt_trial` |

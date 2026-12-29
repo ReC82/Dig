@@ -10,6 +10,9 @@
  *   - DEUX BARÈMES : recette (créature de test, jamais créditée) et PUBLIC (`forage.public`, expéditions de 2 h, inventaire réel).
  *     Le public est prêt mais fermé : seul creatureExplore.openPublicForage(), appelé par la décision conjointe #170/#171/#172,
  *     l'ouvre. D'ici là, aucune de ces ressources n'est au catalogue commun (`monuments.resources()`).
+ *   - TABLE PAR LIEU (#253) : la même liste sert à l'affichage et au tirage. Ce qui se mange ou se chasse dépend du régime ; graines et récoltes
+ *     non comestibles (`CARRIED`) sont pour tous. Chance de graine PAR LIEU (`seedZones`, sinon `seedChancePct`), jamais par espèce ; `pct` = vraie
+ *     chance d'en rapporter au moins un dans la sortie, nombre de trouvailles et poids compris.
  *   - GRAINES : contrat commun avec #171 (cultures) et #188 (aventures) : `seed = { plantId, harvest, zoneId }`.
  */
 
@@ -69,6 +72,15 @@ const RESOURCES = [
 ];
 const BY_ID = new Map(RESOURCES.map(r => [r.id, Object.freeze(r)]));
 const isNatural = id => BY_ID.has(id);
+/** #253 — plantes d'artisanat : elles se ramassent, tous les régimes en rapportent là où il y en a. Plume, cuir, croc et corne restent de la chasse. */
+const CARRIED = new Set(['roseau', 'saxifrage']);
+/** Graines de cultures longues (24 h, crops.js) : trois fois moins souvent que les autres quand un lieu en propose plusieurs (#253). */
+const RARE_SEEDS = new Set(['graine_lampiole', 'graine_racine_doree', 'graine_airelle']);
+/**
+ * #253 — chance de graine de base par lieu : 12,5 % là où pousse une culture ordinaire (GO du propriétaire du 29/12/2026, #227 et #253), 6,25 % là où
+ * il n'y a qu'une graine rare. Écrite par la décision `issue253-…` ; un lieu absent suit `seedChancePct`.
+ */
+const SEED_ZONES = { lisiere: 12.5, rives_lac: 12.5, carriere: 12.5, prairie_vent: 12.5, marais_lumineux: 12.5, foret_brumes: 12.5, verger_oublie: 12.5, vallon_lucioles: 6.25, ravin_racines: 6.25, hautes_terres: 6.25 };
 
 /** Destination propre aux butins naturels, ajoutée aux zones #158 quand ils sont ouverts (recette, puis public). */
 const TEST_ZONES = [
@@ -102,7 +114,7 @@ const DEFAULT_FORAGE = {
  * `issue205-…` de creatureExplore.js (même chance de graine par heure de sortie + repos). Le Mousselin (herbivore, premier œuf garanti à chaque compte) en rend les trois accessibles à tous.
  */
 const DEFAULT_PUBLIC = {
-  enabled: false, openedAt: null, findsMin: null, finds: 3, seedChancePct: 25,
+  enabled: false, openedAt: null, findsMin: null, finds: 3, seedChancePct: 25, seedZones: {},
   tables: {
     lisiere: [...DEFAULT_FORAGE.tables.lisiere, { item: 'graine_ble', min: 1, max: 1 }, { item: 'croc', min: 1, max: 1 }, { item: 'corne', min: 1, max: 1 }],
     rives_lac: [...DEFAULT_FORAGE.tables.rives_lac.filter(e => e.item !== 'graine_roseau'), { item: 'graine_lampiole', min: 1, max: 1 }, { item: 'graine_ble', min: 1, max: 1 }],
@@ -124,53 +136,85 @@ function diet(key) {
   const d = spec ?? base;
   return { key: spec ? `${id}/${detail}` : id, id, detail: spec ? detail : null, icon: d.icon, names: d.names, eats: d.eats };
 }
+/** Régimes et spécialisations, pour dire qui rapporte une ressource (#253). */
+const dietList = () => DIET_KEYS.map(k => { const d = diet(k); return { key: k, icon: d.icon, names: d.names }; });
 /** Vue joueur du régime d'une espèce (carte après éclosion, bestiaire découvert). */
 function dietView(sp) {
   const d = diet(dietKey(sp));
   return d ? { id: d.id, detail: d.detail, icon: d.icon, names: d.names } : null;
 }
 
-/** Entrées d'un lieu pour un régime : { finds: compatibles, seeds: toutes celles du lieu }. */
+/**
+ * Entrées d'un lieu pour un régime : { finds: compatibles, seeds: toutes celles du lieu, blank }. `blank` = poids d'une trouvaille vide, seulement quand
+ * rien du lieu ne convient à son régime : une récolte ouverte à tous garde alors une chance ordinaire au lieu de devenir certaine (#253).
+ */
 function compatible(cfg, zoneId, key) {
   const d = diet(key);
-  const out = { finds: [], seeds: [] };
+  const out = { finds: [], seeds: [], blank: 0 };
+  let own = false;
   for (const e of cfg.tables?.[zoneId] ?? []) {
-    const r = BY_ID.get(e.item);
-    if (!r || (r.food !== 'seed' && !d?.eats.includes(r.food))) continue;   // #227 : une graine se transporte, elle ne se mange pas
+    const r = BY_ID.get(e.item), eats = !!r && !!d?.eats.includes(r.food);
+    if (!r || (r.food !== 'seed' && !eats && !CARRIED.has(r.id))) continue;   // #227 : une graine se transporte, elle ne se mange pas
     const x = { item: r.id, min: e.min, max: e.max, rarity: e.rarity ?? r.rarity };
-    if (r.food === 'seed') out.seeds.push(x);
-    else if (cfg.rarityWeights[x.rarity] > 0) out.finds.push(x);
+    if (r.food === 'seed') out.seeds.push({ ...x, weight: RARE_SEEDS.has(r.id) ? 1 : 3 });
+    else if (cfg.rarityWeights[x.rarity] > 0) { out.finds.push(x); own ||= eats; }
   }
+  if (new Set(out.seeds.map(x => x.weight)).size === 1) for (const x of out.seeds) x.weight = 1;
+  if (out.finds.length && !own) out.blank = cfg.rarityWeights.commun || 1;
   return out;
 }
+/** Chance de graine d'une sortie dans un lieu (%) : base du lieu, plus les points du niveau (`seedBonus`, #227). 0 = pas de jet. */
+const seedBase = (cfg, zoneId) => cfg.seedZones?.[zoneId] ?? cfg.seedChancePct;
+const seedPct = (cfg, zoneId) => { const b = seedBase(cfg, zoneId); return b > 0 ? Math.min(100, _r2(b + (cfg.seedBonus ?? 0))) : 0; };
+const _r2 = n => Math.round(n * 100) / 100;
 
 /** #205 — nombre de trouvailles tiré entre `findsMin` et `finds` ; sans `findsMin`, toujours `finds`. */
 const _findsMin = cfg => Math.min(cfg.finds, cfg.findsMin ?? cfg.finds);
 
-/** Aperçu exact des quantités d'UNE sortie (toutes trouvailles cumulées) pour la fiche ; `pct` = chance de CHAQUE graine (jet unique partagé). */
+/** Vraie chance (%) d'en rapporter au moins un : `share` = part d'une trouvaille, sur chaque nombre de trouvailles possible ; une quantité tirée à 0 ne compte pas. */
+function _atLeastOne(share, x, cfg) {
+  const hit = share * (x.min > 0 ? 1 : x.max / (x.max + 1)), least = _findsMin(cfg);
+  let miss = 0;
+  for (let k = least; k <= cfg.finds; k++) miss += (1 - hit) ** k;
+  return _r2(100 * (1 - miss / (cfg.finds - least + 1)));
+}
+/** Aperçu exact d'UNE sortie (toutes trouvailles cumulées) ; `pct` = vraie chance d'en rapporter ; graines : chance de CHACUNE (jet unique partagé). */
 function preview(cfg, zoneId, key) {
-  const c = compatible(cfg, zoneId, key);
-  const only = c.finds.length === 1, least = _findsMin(cfg);
+  const c = compatible(cfg, zoneId, key), least = _findsMin(cfg), chance = seedPct(cfg, zoneId);
+  const only = c.finds.length === 1 && !c.blank, total = c.blank + c.finds.reduce((a, x) => a + cfg.rarityWeights[x.rarity], 0), seeds = c.seeds.reduce((a, x) => a + x.weight, 0);
   return {
     finds: cfg.finds, findsMin: least,
-    items: c.finds.map(x => ({ item: x.item, rarity: x.rarity, min: only ? x.min * least : x.min, max: x.max * cfg.finds })),
-    seeds: cfg.seedChancePct > 0 ? c.seeds.map(x => ({ item: x.item, rarity: x.rarity, min: x.min, max: x.max, pct: Math.round(cfg.seedChancePct * 10 / c.seeds.length) / 10 })) : [],
-    seedChancePct: c.seeds.length ? cfg.seedChancePct : 0,
+    items: c.finds.map(x => ({ item: x.item, rarity: x.rarity, min: only ? x.min * least : x.min, max: x.max * cfg.finds, pct: _atLeastOne(cfg.rarityWeights[x.rarity] / total, x, cfg) })),
+    seeds: chance > 0 ? c.seeds.map(x => ({ item: x.item, rarity: x.rarity, min: x.min, max: x.max, pct: _r2(chance * x.weight / seeds) })) : [],
+    seedChancePct: c.seeds.length ? chance : 0,
+    ...(cfg.seedBonus > 0 && chance > 0 && c.seeds.length ? { seedBonus: cfg.seedBonus } : {}),
   };
+}
+/**
+ * #253 — un lieu vu sans choisir de Digling : chaque trouvaille avec les régimes qui la rapportent (null = tous) et l'intervalle de leurs vraies chances ;
+ * graines à la chance de base du lieu. Calculé avec `preview`, donc avec les règles du tirage.
+ */
+function place(cfg, zoneId) {
+  const per = DIET_KEYS.map(k => [k, preview(cfg, zoneId, k)]), base = preview({ ...cfg, seedBonus: 0 }, zoneId, null), items = [];
+  for (const e of cfg.tables?.[zoneId] ?? []) {
+    const by = per.map(([k, p]) => [k, p.items.find(x => x.item === e.item)]).filter(x => x[1]);
+    if (!by.length) continue;
+    const pct = by.map(x => x[1].pct);
+    items.push({ item: e.item, rarity: by[0][1].rarity, food: BY_ID.get(e.item).food, min: e.min, max: e.max * cfg.finds, diets: by.length === DIET_KEYS.length ? null : by.map(x => x[0]), pctMin: Math.min(...pct), pctMax: Math.max(...pct) });
+  }
+  return { finds: cfg.finds, findsMin: _findsMin(cfg), items, seeds: base.seeds, seedChancePct: base.seedChancePct };
 }
 
 /** Tirage d'une sortie : `rand(n)` = entier uniforme 0…n-1. Une graine au plus, toujours en plus des trouvailles. */
 function roll(cfg, zoneId, key, rand) {
-  const c = compatible(cfg, zoneId, key);
+  const c = compatible(cfg, zoneId, key), chance = seedPct(cfg, zoneId);
   const out = {};
   const add = x => { const q = x.min + rand(x.max - x.min + 1); if (q > 0) out[x.item] = (out[x.item] ?? 0) + q; };
-  const total = c.finds.reduce((a, x) => a + cfg.rarityWeights[x.rarity], 0);
+  const pick = (list, weight, total) => { let n = rand(total); return list.find(x => (n -= weight(x)) < 0); };   // undefined = trouvaille vide
+  const w = x => cfg.rarityWeights[x.rarity], total = c.blank + c.finds.reduce((a, x) => a + w(x), 0);
   const least = _findsMin(cfg), finds = total > 0 && least < cfg.finds ? least + rand(cfg.finds - least + 1) : cfg.finds;
-  if (total > 0) for (let i = 0; i < finds; i++) {
-    let n = rand(total);
-    add(c.finds.find(x => (n -= cfg.rarityWeights[x.rarity]) < 0));
-  }
-  if (c.seeds.length && cfg.seedChancePct > 0 && rand(10_000) < Math.round(cfg.seedChancePct * 100)) add(c.seeds[rand(c.seeds.length)]);
+  if (total > 0) for (let i = 0; i < finds; i++) { const x = pick(c.finds, w, total); if (x) add(x); }
+  if (c.seeds.length && chance > 0 && rand(10_000) < Math.round(chance * 100)) add(pick(c.seeds, x => x.weight, c.seeds.reduce((a, x) => a + x.weight, 0)));
   return out;
 }
 
@@ -179,7 +223,7 @@ function normalize(raw) {
   const d = raw && typeof raw === 'object' ? raw : {};
   const read = (raw, defs) => Object.fromEntries(Object.entries(defs).map(([z, def]) => [z, (Array.isArray(raw?.[z]) ? raw[z] : def).filter(e => isNatural(e?.item))]));
   const tables = read(d.tables, DEFAULT_FORAGE.tables);
-  const pub = { ...DEFAULT_PUBLIC, ...(d.public ?? {}), tables: read(d.public?.tables, DEFAULT_PUBLIC.tables) };
+  const pub = { ...DEFAULT_PUBLIC, ...(d.public ?? {}), tables: read(d.public?.tables, DEFAULT_PUBLIC.tables), seedZones: { ...(d.public?.seedZones ?? {}) } };
   return { ...DEFAULT_FORAGE, ...d, public: pub, simulateDiet: diet(d.simulateDiet)?.key ?? null, rarityWeights: { ...DEFAULT_FORAGE.rarityWeights, ...(d.rarityWeights ?? {}) }, tables };
 }
 
@@ -206,21 +250,29 @@ function _checkTables(input, out, int, fail, zones) {
 
 /** Contrôle d'une saisie du panel ; `fail(message, code)` doit lever l'erreur du module appelant. */
 function check(input, before, fail) {
-  const next = { ...before, rarityWeights: { ...before.rarityWeights }, tables: { ...before.tables }, public: { ...before.public, tables: { ...before.public.tables } } };
+  const next = { ...before, rarityWeights: { ...before.rarityWeights }, tables: { ...before.tables }, public: { ...before.public, tables: { ...before.public.tables }, seedZones: { ...before.public.seedZones } } };
   const int = (v, min, max, label) => { const n = Number(v); if (v === null || v === '' || !Number.isSafeInteger(n) || n < min || n > max) fail(`${label} : entier entre ${min} et ${max}.`, 'bad_setting'); return n; };
   const pub = input.public;
   if (pub !== undefined && (!pub || typeof pub !== 'object' || Array.isArray(pub))) fail('Butins naturels publics : réglages invalides.', 'bad_forage');
   // Première ouverture : jamais depuis le panel (les graines doivent servir) ; ensuite, OFF/ON d'urgence libre
   if (pub?.enabled === true && !next.public.openedAt) fail('Butins naturels publics : ouverts seulement avec les cultures et le puits (#171).', 'public_locked');
+  const rate = (v, label) => {   // #205 : au centième (6,25 %)
+    const n = Number(v);
+    if (v === null || v === '' || !(n >= 0 && n <= 100) || Math.abs(n * 100 - Math.round(n * 100)) > 1e-6) fail(`${label} : entre 0 et 100, deux décimales au plus.`, 'bad_setting');
+    return _r2(n);
+  };
   for (const [src, dst] of [[input, next], [pub ?? {}, next.public]]) {
     if (src.enabled !== undefined) dst.enabled = src.enabled === true;
     if (src.finds !== undefined) dst.finds = int(src.finds, 1, MAX_FINDS, 'Trouvailles par sortie');
-    if (src.seedChancePct !== undefined) {   // #205 : au centième (6,25 %)
-      const n = Number(src.seedChancePct);
-      if (src.seedChancePct === null || src.seedChancePct === '' || !(n >= 0 && n <= 100) || Math.abs(n * 100 - Math.round(n * 100)) > 1e-6) fail('Chance de graine (%) : entre 0 et 100, deux décimales au plus.', 'bad_setting');
-      dst.seedChancePct = Math.round(n * 100) / 100;
-    }
+    if (src.seedChancePct !== undefined) dst.seedChancePct = rate(src.seedChancePct, 'Chance de graine (%)');
     if (src.tables !== undefined) _checkTables(src.tables, dst.tables, int, fail, src === pub ? DEFAULT_PUBLIC.tables : DEFAULT_FORAGE.tables);
+  }
+  if (pub?.seedZones !== undefined) {   // #253 : chance par lieu ; null = retour au taux commun
+    if (!pub.seedZones || typeof pub.seedZones !== 'object' || Array.isArray(pub.seedZones)) fail('Chance de graine par lieu : objet { lieu: % }.', 'bad_forage');
+    for (const [z, v] of Object.entries(pub.seedZones)) {
+      if (!Object.hasOwn(DEFAULT_PUBLIC.tables, z)) fail(`Chance de graine par lieu : lieu inconnu (${z}).`, 'bad_forage');
+      if (v === null) delete next.public.seedZones[z]; else next.public.seedZones[z] = rate(v, `Chance de graine, ${z} (%)`);
+    }
   }
   if (pub?.findsMin !== undefined) next.public.findsMin = pub.findsMin === null ? null : int(pub.findsMin, 1, next.public.finds, 'Trouvailles minimum par sortie');
   else if (next.public.findsMin > next.public.finds) next.public.findsMin = next.public.finds;
@@ -236,4 +288,4 @@ function check(input, before, fail) {
 }
 
 module.exports = { publicCfg, DEFAULT_PUBLIC, CONTRACT_VERSION, DIETS, DIET_DETAILS, DIET_KEYS, SPECIES_DIETS, RESOURCES, TEST_ZONES, DEFAULT_FORAGE, isNatural, resource: id => BY_ID.get(id) ?? null,
-  dietKey, diet, dietView, compatible, preview, roll, normalize, check };
+  dietKey, diet, dietView, dietList, CARRIED, RARE_SEEDS, SEED_ZONES, seedPct, compatible, preview, place, roll, normalize, check };

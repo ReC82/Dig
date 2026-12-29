@@ -426,6 +426,15 @@ const FEATURES = {
     description: 'Paramètres → Bêta : aider le chantier d\'un ami simulé, puis recevoir trois coups de main sur un chantier d\'essai. Mêmes règles que le vrai jeu, durées ÷ 180. TEST : aucun ami, chantier ni quota réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/friends-247.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
   },
+  places_trial: {
+    label: 'Expéditions par destination (essai rapide)',
+    ticket: 253,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Essai rapide (#253) : TEST gratuit seulement. Les vraies expéditions suivent les réglages des Diglings.',
+    description: 'Paramètres → Bêta : deux Diglings prêtés, de régimes différents, et deux lieux ; on compare ce que chacun rapporte. Tables et tirage du vrai jeu, durée ÷ 720. TEST : aucune stamina, aucun gain ni XP réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
+  },
   parcels_trial: {
     label: 'Extensions simultanées (essai rapide)',
     ticket: 233,

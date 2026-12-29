@@ -371,22 +371,25 @@ function seedSources(userId = null) {
   const out = {};
   try {
     const x = require('./creatureExplore').settings(), f = x.forage.public;
-    if (!x.normal.enabled || !f.enabled || !(f.seedChancePct > 0)) return out;
+    if (!x.normal.enabled || !f.enabled) return out;
     const zones = new Map([...forage.TEST_ZONES, ...x.zones, ...(userId == null ? [] : require('./adventures').openPlaces(userId))].map(z => [z.id, z]));
     for (const [id, list] of Object.entries(f.tables)) {
       const z = zones.get(id);
-      if (z?.status === 'active') for (const e of list) if (SEEDS.includes(e.item)) (out[e.item] ??= []).push(z.names);
+      if (z?.status === 'active' && forage.seedPct(f, id) > 0) for (const e of list) if (SEEDS.includes(e.item)) (out[e.item] ??= []).push(z.names);
     }
   } catch (_) { /* exploration non chargée : aucune source affichée */ }
   return out;
 }
 
-/** #227 — chance qu'une expédition rapporte une graine, et ce que le niveau du Digling y ajoute (points) ; null si les butins sont en pause. */
-function seedTrip() {
+/** #227/#253 — chance qu'une expédition rapporte une graine dans le meilleur lieu connu du compte, et ce que le niveau du Digling y ajoute (points) ; null si les butins sont en pause. */
+function seedTrip(userId = null) {
   try {
     const x = require('./creatureExplore').settings(), f = x.forage.public;
-    if (!x.normal.enabled || !f.enabled || !(f.seedChancePct > 0)) return null;
-    return { pct: f.seedChancePct, levelMax: x.harvest.activeAt && require('./previews').settings('training').mode === 'public' ? require('./training').settings().harvest.seedMax / 100 : 0 };
+    if (!x.normal.enabled || !f.enabled) return null;
+    const known = [...forage.TEST_ZONES, ...x.zones, ...(userId == null ? [] : require('./adventures').openPlaces(userId))].filter(z => z.status === 'active' && (f.tables[z.id] ?? []).some(e => SEEDS.includes(e.item)));
+    const pct = Math.max(0, ...known.map(z => forage.seedPct(f, z.id)));
+    if (!(pct > 0)) return null;
+    return { pct, levelMax: x.harvest.activeAt && require('./previews').settings('training').mode === 'public' ? require('./training').settings().harvest.seedMax / 100 : 0 };
   } catch (_) { return null; }
 }
 
@@ -405,7 +408,7 @@ function villageView(userId, villageScope, buildings = []) {
     plants: PLANTS.filter(shown).map(p => ({ id: p.id, seed: p.seed, harvest: forage.resource(p.seed).seed.harvest, names: p.names, ...s.plants[p.id],
       durationMs: durationOf(s.plants[p.id].minutes, scope, s), sources: sources[p.seed] ?? [], chancePct: seedChance(s.plants[p.id], farm) })),
     farmBonus: farm,   // #227 : points de la Ferme, déjà comptés dans chancePct
-    seedTrip: scope === 'real' ? seedTrip() : null,
+    seedTrip: scope === 'real' ? seedTrip(userId) : null,
     plots: plots.map(_pub), well: require('./well').villageView(userId, scope) };
 }
 

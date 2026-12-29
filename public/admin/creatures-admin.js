@@ -427,6 +427,13 @@ function _creForage(x) {
   _creEl('cre-fo-pfmin').value = p.findsMin ?? p.finds; _creEl('cre-fo-pfinds').value = p.finds; _creEl('cre-fo-pseed').value = p.seedChancePct;
   _creEl('cre-fo-ptables').value = JSON.stringify(p.tables, null, 1);
   const name = id => f.resources.find(r => r.id === id)?.name ?? id;
+  const spots = _creEl('cre-fo-places'); spots.textContent = '';   // #253 : chance de graine et butin réel de chaque lieu
+  for (const [z, v] of Object.entries(f.places || {})) {
+    const row = document.createElement('tr'), td = document.createElement('td'), inp = document.createElement('input');
+    Object.assign(inp, { type: 'number', min: 0, max: 100, step: '0.01', value: v.own ?? '', placeholder: String(p.seedChancePct) }); inp.dataset.seedZone = z; inp.style.width = '6em'; inp.setAttribute('aria-label', `Chance de graine, ${v.name} (%)`); td.appendChild(inp);
+    const n2 = x => Number(x.toFixed(2)), span = i => (n2(i.pctMin) === n2(i.pctMax) ? `${n2(i.pctMax)} %` : `${n2(i.pctMin)}–${n2(i.pctMax)} %`);
+    mbCell(row, v.name); row.appendChild(td); mbCell(row, [...v.items.map(i => `${name(i.item)} ×${i.min}–${i.max} : ${span(i)} (${i.diets ? i.diets.join(', ') : 'tous'})`), ...v.seeds.map(i => `${name(i.item)} ${n2(i.pct)} %`)].join(' · ') || 'rien'); spots.appendChild(row);
+  }
   const cell = z => (!z ? '—' : [...z.items.map(i => `${name(i.item)} ${i.min}–${i.max} (${i.rarity})`), ...z.seeds.map(i => `${name(i.item)} ${i.pct} %`)].join(', ') || 'rien pour son régime');
   const body = _creEl('cre-fo-rows'); body.textContent = '';
   for (const sp of f.species) {
@@ -443,7 +450,8 @@ function creaturesAdminForageSave() {
   return _creSend('PUT', '/api/admin/creatures/explore', { harvest: { wood: { min: n('cre-hv-w0'), max: n('cre-hv-w1') }, givreWood: { min: n('cre-hv-g0'), max: n('cre-hv-g1') },
     build: { enabled: _creEl('cre-hv-on').checked, chancePct: n('cre-hv-pct'), tables: btables } }, forage: { enabled: _creEl('cre-fo-on').checked, simulateDiet: _creEl('cre-fo-sim').value || null, finds: n('cre-fo-finds'),
     seedChancePct: n('cre-fo-seed'), rarityWeights: Object.fromEntries(_CRE_FO_W.map(([id, k]) => [k, n(id)])), tables,
-    public: { ...(_creEl('cre-fo-pon').disabled ? {} : { enabled: _creEl('cre-fo-pon').checked }), findsMin: n('cre-fo-pfmin'), finds: n('cre-fo-pfinds'), seedChancePct: n('cre-fo-pseed'), tables: ptables } } }, 'Butins naturels enregistrés (les sorties en cours gardent leur butin).');
+    public: { ...(_creEl('cre-fo-pon').disabled ? {} : { enabled: _creEl('cre-fo-pon').checked }), findsMin: n('cre-fo-pfmin'), finds: n('cre-fo-pfinds'), seedChancePct: n('cre-fo-pseed'), tables: ptables,
+      seedZones: Object.fromEntries([...document.querySelectorAll('#cre-fo-places [data-seed-zone]')].map(i => [i.dataset.seedZone, i.value.trim() === '' ? null : Number(i.value)])) } } }, 'Butins naturels enregistrés (les sorties en cours gardent leur butin).');
 }
 function creaturesAdminExploreSave() {
   const n = id => Number(_creEl(id).value);

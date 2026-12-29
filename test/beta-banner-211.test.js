@@ -72,7 +72,7 @@ test('règle durable et aucun défilement horizontal dans les listes corrigées'
   const md = read('CLAUDE.md').replace(/\s+/g, ' ');
   assert.match(md, /Aucun défilement horizontal imposé/); assert.match(md, /Bêta dite une fois/);
   assert.match(read('docs/UX-MOBILE.md'), /\| U16 \|/);
-  for (const [f, sel] of [['adventures', '.adv-team'], ['wild-cave', '.wc-team'], ['monuments', '#inventory-panel .mon-tabs']]) {
+  for (const [f, sel] of [['adventures', '.dst-chips'], ['wild-cave', '.wc-team'], ['monuments', '#inventory-panel .mon-tabs']]) {
     const css = read(`public/css/${f}.css`), rule = css.slice(css.indexOf(`${sel} {`)).split('}')[0];
     assert.ok(/flex-wrap: wrap/.test(rule) && !/overflow-x/.test(rule), `${sel} : ${rule}`);
   }

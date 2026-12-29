@@ -137,9 +137,9 @@ test('ancien ouvrage à 2 roseaux : récupéré tel quel, sans complément ; le 
   leather.updateSettings({ recipes: { [ITEM]: { materials: { roseau: 3 } } } }); assert.strictEqual(leather.settings().version, 3);
 });
 
-test('source des roseaux : Rives du lac, herbivore ou omnivore, jamais carnivore ; rien si les expéditions sont fermées', () => {
+test('source des roseaux : Rives du lac, tous les régimes (#253 : ils se transportent) ; rien si les expéditions sont fermées', () => {
   const u = player(), src = () => village.playerView(u).leather.sources;
-  assert.deepStrictEqual(Object.entries(src()).map(([k, l]) => [k, l.map(z => [z.id, z.diets.map(d => d.id)])]), [['roseau', [['rives_lac', ['herbivore', 'omnivore']]]]]);
+  assert.deepStrictEqual(Object.entries(src()).map(([k, l]) => [k, l.map(z => [z.id, z.diets.map(d => d.id)])]), [['roseau', [['rives_lac', ['herbivore', 'carnivore', 'omnivore']]]]]);
   for (const l of ['fr', 'en', 'nl', 'es']) assert.ok(src().roseau[0].names[l] && src().roseau[0].diets.every(d => d.names[l]), l);
   explore.updateSettings({ normal: { enabled: false } }); assert.deepStrictEqual(src(), {});
   explore.updateSettings({ normal: { enabled: true }, go: 'GO', note: 'test #213' });
