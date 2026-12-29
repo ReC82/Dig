@@ -1,6 +1,89 @@
-# Ticket #225 — [P2][Diglings] Bestiaire complet, une espèce par type et par rareté (lots 1 à 3)
+# Ticket #225 — [P2][Diglings] Bestiaire complet, une espèce par type et par rareté (lots 1 à 4, complet)
 
 https://github.com/ReC82/Dig/issues/225 · Sessions DIGORCH des 28 et 29/12/2026
+
+## Lot 4, le dernier — session du 29/12/2026 (nuit)
+
+### État réel
+**EN LIGNE — BÊTA RÉELLE (tous)**, SHA servi `ea92dd5`. L'essai rapide reste en **TEST GRATUIT (tous)**. Classement : après lancement.
+
+Déjà livré : 39 cases du bestiaire sur 45 → Cette session : **45 sur 45**, avec six nouvelles espèces épiques. Toutes les espèces demandées par le ticket existent et ont une source.
+
+### Test à faire en jeu (1 min)
+1. Recharge le jeu → **Collection → Inventaire → Objets spéciaux → « Œufs cachés »** : 24 œufs, dont six épiques à partir de 350 m.
+2. **Collection → Diglings → Bestiaire → « Rechercher et filtrer »** → rareté « Épique » : les six nouvelles silhouettes, nom secret avant l'éclosion.
+
+L'essai « Essayer un œuf caché (1 min) » n'a pas changé : inutile de le refaire s'il a déjà été validé.
+
+### Les six espèces
+| Digling | Type | Rareté | Régime | Dès |
+|---|---|---|---|---|
+| **Mossaro**, loup de mousse | Nature | Épique | **Carnivore généraliste** | 350 m |
+| **Loambo**, coati de terre cuite | Terre | Épique | Omnivore | 400 m |
+| **Tidalo**, tortue à récif | Eau | Épique | Omnivore | 400 m |
+| **Tuskino**, morse aux défenses de glace | Glace | Épique | Piscivore | 450 m |
+| **Nimbato**, pélican à nuage | Air | Épique | Piscivore | 500 m |
+| **Joltelo**, cerf aux bois d'éclair | Foudre | Épique | Herbivore | 600 m |
+
+- **Chances** : 0,1 % par bloc, garanti au 2 000e bloc éligible, comme prévu au lot 1. Mêmes blocs, mêmes exclusions, un œuf par espèce et par compte. Réglables dans le panel (🥚 Diglings → 🌱 Premier œuf & types).
+- **Incubation** : 24 h et 24 charbons, avec un soin toutes les 12 h (réglable dans la fiche de l'espèce).
+- **Profondeurs** : entre 350 et 600 m, car les meilleurs joueurs ont fini leurs dernières semaines entre 439 et 880 m.
+- **Rythme** (simulation de 400 joueurs, 150 blocs à la main par semaine, profondeur supposée atteinte) : le premier épique après environ six semaines en moyenne, 4 sur 6 en six mois, presque tous en un an.
+- **Statistiques** : entre 167 et 171 points au total, sous la moyenne des légendaires.
+- **Noms** : inventés, identiques dans toutes les langues. Une recherche web par nom, sans collision trouvée ; ce n'est pas une recherche de marque déposée. « Ampero », envisagé pour le cerf, a été écarté : c'est une marque de matériel de guitare.
+
+![Les six Diglings et leurs œufs](img/2026-12-29_ticket-225-lot4.jpg)
+
+### Couverture : 45 cases sur 45
+Les neuf types ont au moins une espèce commune, peu commune, rare, épique et légendaire.
+
+**Une limite à connaître** : la case Cristal épique ne tient que par l'espèce de Noël, Niviko, et son œuf n'est distribué que jusqu'au 31/12. Le panel la compte comme remplie, mais on ne pourra plus l'obtenir ensuite hors événement. Un épique Cristal permanent demanderait une septième espèce, au-delà des six par lot prévues par le ticket (question ci-dessous).
+
+Les légendaires restent les fossiles en édition limitée : quotas et tirage inchangés.
+
+### Validation
+- **Tests locaux** : profil CRITIQUE, 333/333 fichiers, **2 606/2 606 verts**, 18 min 14 s (arbre `6948fcaa6c5d`). Preuve réutilisée pour `develop` et la mise en ligne, arbre identique.
+- **GitHub Actions** : branche, success (https://github.com/ReC82/Dig/actions/runs/52412226855) ; `develop` au SHA livré, success (https://github.com/ReC82/Dig/actions/runs/52414892529) ; `main`, success (https://github.com/ReC82/Dig/actions/runs/52415271128).
+- **Version servie** : `1.0.0+ea92dd5` sur les deux adresses.
+- **Nouveau test** : aucun épique avant 350 m, garantie exacte au 2 000e bloc réellement tiré, nom secret. Précision : quand une sauvegarde donne un œuf, les blocs suivants de cette même sauvegarde ne sont pas comptés (comportement en place depuis le lot 1, quelques blocs au plus en jeu normal).
+- **Parcours navigateur** : 79 contrôles sur 79, en 320 (FR, ES), 390 (NL), PC (EN), et panel en 390 et PC.
+- **Recette rapide** : l'essai de l'œuf caché, rejoué dans ce parcours (moins de 90 s). Il fait trouver Delvo (lot 1) ; le mécanisme est le même pour les nouvelles espèces.
+- **À observer à l'usage, sans bloquer** : un premier vrai œuf épique et son éclosion de 24 h.
+- **Non testé** : téléphone réel.
+
+### Déploiement
+- Mise en ligne le 29/12 à 01:15. Sauvegarde vérifiée : `dig-20261229-011513-pre-deploy-ea92dd5.sqlite`.
+- **Données** : comptes, sauvegardes, classements, saisons, œufs, Diglings, incubations, expéditions et inventaires identiques avant et après sur la copie. Même comparaison sur la base réelle après la mise en ligne : identiques aussi. Seules les six espèces, leurs éditions et leurs images s'ajoutent.
+- **Couverture sur la copie de production** : 45 / 45.
+- **Retour arrière** : `b348fc7`, démarré sur la copie déjà migrée, données inchangées. En cas de souci, l'interrupteur du panel suffit.
+- Branche : `feature/225-bestiaire-complet`.
+
+### Recette UX (captures relues : 320 FR et ES, 390 NL ; PC et panel contrôlés automatiquement)
+- **Tenus** : quatre langues, aucun défilement horizontal, boutons d'au moins 44 px, illustrations définitives (U13), découverte volontaire (U14), essai court (U17). Aucun visuel provisoire.
+- **Réserve** : la carte passe de 435 à **524 px** de haut avec 24 œufs. À 320 px, il faut défiler pour la voir en entier et pour atteindre l'essai.
+
+### API IA
+12 appels `gpt-image-2.5-sunburst`, 12 images gardées (6 Diglings, 6 œufs), aucune refaite : **0,94 USD** estimés. Provenance dans `art/creatures/<espèce>/provenance.json`.
+
+### Changelog, Bientôt, drapeaux
+- Changelog : `2026-12-29-oeufs-caches-lot-4` (nouveauté, majeure, inscrits), publié après 10 min de service.
+- Bientôt : rien, le lot est livré dans la même session. Pas de point « nouveau » : aucun nouvel écran.
+- Drapeaux : aucun changement ; audit : 0 restriction, 0 à examiner.
+
+### Question facultative (ne bloque rien)
+1. Ajouter un Digling **épique Cristal permanent**, pour que cette case reste accessible après Noël ? Recommandation : oui, un seul Digling de plus sous les blocs ordinaires, mêmes chances.
+
+### Reste à faire
+Rien dans le ticket, sauf réponse positive à la question. Hors ticket : trois fichiers de tests de calendrier échoueront le 1er janvier (détail au lot 3), ticket court proposé ; retrait des Opalisse d'essai (#230) ; accès direct au bestiaire (#220).
+
+### Stockage
+**Nettoyage fin de ticket #225** : 2 élément(s) supprimé(s) (356.9 Mo) · libre 20.32 Go → 20.67 Go · conservés 1 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-225-6kpIE2 (23.9 Mo)
+- supprimé : worktree de release /home/ubuntu/dig-worktrees/release-ea92dd5 (333.1 Mo)
+- conservé : /home/ubuntu/dig-worktrees/ticket-225 — worktree du ticket conservé (ajouter --remove-worktree une fois tout intégré)
+- supprimés aussi : copies de la base et worktree de retour arrière ; worktree `ticket-225` retiré après intégration
+
+---
 
 ## Lot 3 — session du 29/12/2026 (nuit)
 
