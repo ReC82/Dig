@@ -5114,7 +5114,7 @@ body.has-top-strip.top-strip-collapsed header { padding-top: calc(14px + env(saf
 @media (max-width: 340px) { .coll-tab { font-size: 0.72rem; padding: 6px 2px; } }
 /* #132 : 4e onglet « 🎒 Inventaire » quand le serveur l'ouvre à ce compte — quatre touches égales sur une ligne */
 .coll-tabs.has-inv { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-@media (max-width: 400px) { .coll-tabs.has-inv .coll-tab { font-size: 0.72rem; padding: 4px 2px; } .coll-tabs.has-inv .ui-ico { width: 1.4em; height: 1.4em; } }   /* #167 : image aussi grande que l'emoji des onglets voisins */
+@media (max-width: 400px) { .coll-tabs.has-inv .coll-tab { font-size: 0.72rem; padding: 4px 2px; } }
 .coll-tabs.has-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* #187 : Amélios — Améliorations | Reliques, puis le ? de l'onglet affiché, sur une seule ligne collée en haut */
 .upg-bar {
