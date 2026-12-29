@@ -146,7 +146,8 @@ const best = uid => conn().prepare('SELECT COALESCE(MAX(waves), 0) n FROM surviv
 /** Adversaires possibles : faune commune et espèces déjà obtenues par ce joueur, sans celle du Digling engagé. */
 function _pool(uid, own) {
   const mine = conn().prepare("SELECT species_id s, MIN(hatched_at) t FROM creatures WHERE scope = 'real' AND owner_id = ? AND test = 0 AND retired_at IS NULL GROUP BY species_id ORDER BY t, s").all(uid).map(r => r.s);
-  return [...new Set([...FAUNA, ...mine])].filter(id => { try { return id !== own && !!creatures.speciesView(id, true).image; } catch (_) { return false; } }).slice(0, POOL_MAX);
+  const seen = [...new Set([...FAUNA, ...mine])].filter(id => { try { return id !== own && !!creatures.speciesView(id, true).image; } catch (_) { return false; } });
+  return (seen.length ? seen : FAUNA.filter(id => id !== own)).slice(0, POOL_MAX);   // catalogue sans illustration : l'icône de l'espèce suffit
 }
 
 /** Commence une épreuve. Même clé de requête = même épreuve, stamina débitée une fois. */

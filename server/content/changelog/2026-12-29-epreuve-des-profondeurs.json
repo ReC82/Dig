@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-29-epreuve-des-profondeurs",
+  "ticket": 245,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🕳️",
+  "link": "creatures",
+  "audience": "registered",
+  "image": "/assets/creatures/caves/v4/profondeurs.webp",
+  "titles": {
+    "fr": "🕳️ Épreuve des profondeurs : combien de vagues ton Digling tiendra-t-il ?",
+    "en": "🕳️ Trial of the Depths: how many waves can your Digling survive?",
+    "nl": "🕳️ Proef van de diepte: hoeveel golven houdt jouw Digling vol?",
+    "es": "🕳️ Prueba de las profundidades: ¿cuántas oleadas aguantará tu Digling?"
+  },
+  "summaries": {
+    "fr": "Dans Mes Diglings, engage un Digling contre des adversaires de plus en plus forts, avec un gardien toutes les cinq vagues. Ses points de vie ne remontent pas entre deux vagues : choisis bien entre soin et bouclier. Les paliers donnent chaque jour de l'expérience et des ressources, et tu ne perds jamais ton Digling.",
+    "en": "In My Diglings, send a Digling against stronger and stronger opponents, with a guardian every five waves. Its health does not come back between waves: choose wisely between healing and a shield. Milestones give experience and resources every day, and you never lose your Digling.",
+    "nl": "Stuur in Mijn Diglings een Digling het gevecht in tegen steeds sterkere tegenstanders, met elke vijf golven een bewaker. Zijn levenspunten herstellen niet tussen de golven: kies slim tussen genezing en een schild. De mijlpalen geven elke dag ervaring en grondstoffen, en je verliest je Digling nooit.",
+    "es": "En Mis Diglings, envía un Digling contra rivales cada vez más fuertes, con un guardián cada cinco oleadas. Sus puntos de vida no se recuperan entre oleadas: elige bien entre curación y escudo. Los hitos dan experiencia y recursos cada día, y nunca pierdes a tu Digling."
+  }
+}

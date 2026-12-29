@@ -115,3 +115,4 @@ p.fil-left.fil-left { align-self: center; width: 100%; max-width: 430px; box-siz
 .sv-rec { font-weight: 700; color: #c9cddb; } .sv-rec.is-new { color: #ffcf7a; font-size: 1.1rem; animation: fyd-pop 0.6s ease-out; }
 .sv-end .wc-result-pic { width: 96px; height: 96px; } .sv-end .fyd-row { width: 100%; }
 @media (prefers-reduced-motion: reduce) { .sv-rec.is-new { animation: none; } }
+@media (max-width: 350px) { .sv-box .wc-act b { font-size: 0.74rem; } }
