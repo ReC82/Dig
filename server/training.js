@@ -8,7 +8,7 @@
  *     branchée, muette tant que la portée « real » est fermée), séance du camp. Jamais une créature de recette, Niviko (expéditions
  *     d'événement), un essai gratuit ni un abandon. Un seul crédit par source : UNIQUE (source, ref) de `creature_xp_log`.
  *   - RÉCOLTE : `flat` de creatureExplore.applyYield, +`wood` bois tous les `everyLevels` niveaux, au plus `max`. Figé au départ, jamais
- *     multiplié, s'ajoute à la sacoche (#213). Durée, stamina, trouvailles et matériaux de construction inchangés. Combats inchangés.
+ *     multiplié, s'ajoute à la sacoche (#213). Chance de graine (#227) : +`seedStep` centièmes de point par niveau après le premier, `seedMax` au plus. Durée, stamina, trouvailles et matériaux de construction inchangés. Combats inchangés.
  *   - CAMP (`camp_entrainement`, type « training ») : une séance à la fois par village. Pièces débitées au lancement ; XP, coût et durée figés ;
  *     fin calculée par le serveur (hors ligne compris) ; récupération volontaire, unique, sans limite de temps. Le Digling n'est retenu que
  *     jusqu'à la fin de la séance (ni expédition ni grotte) ; sa stamina remonte normalement. Arrêt possible : ni XP ni remboursement.
@@ -35,14 +35,14 @@ const PROGRAMS = [
 const DEFAULTS = {
   xp: { expedition: 5, cave: 10 },
   curve: { base: 20, step: 10, maxLevel: 10 },
-  harvest: { everyLevels: 3, wood: 1, max: 3 },
+  harvest: { everyLevels: 3, wood: 1, max: 3, seedStep: 25, seedMax: 225 },   // graines (#227) en centièmes de point : 0,25 par niveau, 2,25 au plus
   buildMinutes: 10,
   programs: { court: { enabled: true, minutes: 60, xp: 10, coins: 500 }, long: { enabled: true, minutes: 480, xp: 40, coins: 2000 } },
 };
 const LIMITS = {
   xp: { expedition: [0, 100], cave: [0, 100] },
   curve: { base: [1, 10_000], step: [0, 10_000], maxLevel: [2, 50] },
-  harvest: { everyLevels: [1, 50], wood: [0, 5], max: [0, 10] },
+  harvest: { everyLevels: [1, 50], wood: [0, 5], max: [0, 10], seedStep: [0, 100], seedMax: [0, 500] },
   buildMinutes: [0, 1440],
   program: { minutes: [1, 1440], xp: [1, 1000], coins: [0, 1_000_000] },
 };
@@ -164,6 +164,9 @@ const xpFor = (level, c) => { const n = level - 1; return n * c.base + c.step * 
 function levelAt(xp, c) { let l = 1; while (l < c.maxLevel && xp >= xpFor(l + 1, c)) l++; return l; }
 const woodAt = (level, h) => Math.min(h.max, Math.floor((level - 1) / h.everyLevels) * h.wood);
 
+/** #227 — points de pourcentage ajoutés à la chance de graine d'une expédition. */
+const seedAt = (level, h = settings().harvest) => Math.min(h.seedMax, (level - 1) * h.seedStep) / 100;
+
 /** Progression affichée. `level` acquis conservé même si la courbe a été relevée ensuite (barre alors à zéro). */
 function progress({ level, xp }, s = settings()) {
   const c = s.curve, max = level >= c.maxLevel, from = xpFor(level, c), need = max ? 0 : xpFor(level + 1, c) - from;
@@ -212,6 +215,11 @@ function yieldFor(uuid) {
   const row = _row(uuid);
   if (!eligible(row) || !open(row.owner_id)) return [];
   return sourceOf(row);
+}
+/** Bonus de graine d'un départ (#227) ; 0 = drapeau fermé ou créature qui ne progresse pas. */
+function seedBonus(uuid) {
+  const row = _row(uuid);
+  return eligible(row) && open(row.owner_id) ? seedAt(row.level) : 0;
 }
 /** Effet d'un niveau, seule fabrique : vrai Digling et essai rapide (#219). */
 function sourceOf(row) {
@@ -326,7 +334,7 @@ function creatureView(uuid) {
   const on = open(row.owner_id);
   if (!on && row.level === 1 && !row.xp) return null;
   const s = settings(), j = _activeOf(uuid);
-  return { open: on, buildType: TYPE, ...progress(row, s), expeditionXp: on ? preview(row, s.xp.expedition, s).gain : 0, session: on ? _jobView(j) : null };
+  return { open: on, buildType: TYPE, ...progress(row, s), seedBonus: on ? seedAt(row.level, s.harvest) : 0, expeditionXp: on ? preview(row, s.xp.expedition, s).gain : 0, session: on ? _jobView(j) : null };
 }
 
 /** Ce Digling réel ne gagne jamais d'XP (Niviko, recette) : dit sur sa fiche au lieu d'un niveau (#222). */
@@ -388,7 +396,7 @@ function adminView() {
   const name = id => { try { return db.getUserById(id)?.username ?? `#${id}`; } catch (_) { return `#${id}`; } };
   return {
     feature: previews.settings(KEY).mode, settings: s, defaults: DEFAULTS, limits: LIMITS, programs: PROGRAMS,
-    table: Array.from({ length: s.curve.maxLevel }, (_, i) => ({ level: i + 1, total: xpFor(i + 1, s.curve), wood: woodAt(i + 1, s.harvest) })),
+    table: Array.from({ length: s.curve.maxLevel }, (_, i) => ({ level: i + 1, total: xpFor(i + 1, s.curve), wood: woodAt(i + 1, s.harvest), seed: seedAt(i + 1, s.harvest) })),
     stats: {
       camps: one("SELECT COUNT(*) n FROM village_buildings WHERE scope = 'real' AND type = ?", TYPE),
       running: one("SELECT COUNT(*) n FROM training_sessions WHERE status = 'active'"), done: one("SELECT COUNT(*) n FROM training_sessions WHERE status = 'done'"),
@@ -434,4 +442,4 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
 }
 
 module.exports = { KEY, TYPE, KIND, PROGRAMS, DEFAULTS, LIMITS, OWNER_DECISIONS, init, applyOwnerDecisions, isPublic, open, settings, updateSettings, xpFor, levelAt, woodAt,
-  progress, preview, grant, expeditionXp, yieldFor, sourceOf, caveWon, busyMs, start, collect, stop, cancelFor, buildSec, villageView, creatureView, neverGains, history, HISTORY_PAGE, adminView };
+  progress, preview, grant, expeditionXp, seedAt, seedBonus, yieldFor, sourceOf, caveWon, busyMs, start, collect, stop, cancelFor, buildSec, villageView, creatureView, neverGains, history, HISTORY_PAGE, adminView };

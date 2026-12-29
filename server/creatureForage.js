@@ -6,7 +6,7 @@
  *   - RÉGIME : propre à l'espèce (jamais tiré par individu, jamais déduit du type ni de la rareté) ; 3 régimes principaux et
  *     des spécialisations extensibles (insectivore, piscivore). Descriptif : ni faim, ni nourrissage, ni malus d'absence.
  *   - RESSOURCES NATURELLES : petit catalogue à identifiants STABLES. Le LIEU fixe ce qui s'y trouve, le régime filtre ce que
- *     l'espèce rapporte. Rien de minable ; les ressources exclusives de Niviko (#168) n'en font pas partie.
+ *     l'espèce rapporte ; les GRAINES, objets transportés, sont pour TOUS les régimes (#227). Rien de minable ; les ressources exclusives de Niviko (#168) n'en font pas partie.
  *   - DEUX BARÈMES : recette (créature de test, jamais créditée) et PUBLIC (`forage.public`, expéditions de 2 h, inventaire réel).
  *     Le public est prêt mais fermé : seul creatureExplore.openPublicForage(), appelé par la décision conjointe #170/#171/#172,
  *     l'ouvre. D'ici là, aucune de ces ressources n'est au catalogue commun (`monuments.resources()`).
@@ -94,8 +94,8 @@ const DEFAULT_FORAGE = {
 /**
  * Barème PUBLIC (sorties de 2 h, ⚡40) : raisonnable, réversible, réglable dans le panel. 3 trouvailles au lieu de 2, et une graine
  * toutes les 4 sorties en moyenne : à 5 %, une parcelle resterait vide pendant des jours. Chaque culture #171 a une source : roncier
- * en Lisière, lampiole au lac, blé aux deux. La graine de roseau n'y est pas : aucune culture ne l'utilise encore. Un carnivore ne
- * rapporte pas de graine ; #205 (27/12/2026) : sorties de 30 min, 1 à 2 trouvailles et 6,25 % de graine, écrits par la décision
+ * en Lisière, lampiole au lac, blé aux deux. La graine de roseau n'y est pas : aucune culture ne l'utilise encore.
+ * #205 (27/12/2026) : sorties de 30 min, 1 à 2 trouvailles et 6,25 % de graine, écrits par la décision
  * `issue205-…` de creatureExplore.js (même chance de graine par heure de sortie + repos). Le Mousselin (herbivore, premier œuf garanti à chaque compte) en rend les trois accessibles à tous.
  */
 const DEFAULT_PUBLIC = {
@@ -127,14 +127,13 @@ function dietView(sp) {
   return d ? { id: d.id, detail: d.detail, icon: d.icon, names: d.names } : null;
 }
 
-/** Entrées d'un lieu compatibles avec un régime : { finds: […], seeds: […] }. */
+/** Entrées d'un lieu pour un régime : { finds: compatibles, seeds: toutes celles du lieu }. */
 function compatible(cfg, zoneId, key) {
   const d = diet(key);
   const out = { finds: [], seeds: [] };
-  if (!d) return out;
   for (const e of cfg.tables?.[zoneId] ?? []) {
     const r = BY_ID.get(e.item);
-    if (!r || !d.eats.includes(r.food)) continue;
+    if (!r || (r.food !== 'seed' && !d?.eats.includes(r.food))) continue;   // #227 : une graine se transporte, elle ne se mange pas
     const x = { item: r.id, min: e.min, max: e.max, rarity: e.rarity ?? r.rarity };
     if (r.food === 'seed') out.seeds.push(x);
     else if (cfg.rarityWeights[x.rarity] > 0) out.finds.push(x);

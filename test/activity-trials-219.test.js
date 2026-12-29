@@ -140,6 +140,9 @@ test('cultures : une graine, un seau, pousse à l\'arrêt sans eau, récolte uni
   assert.deepStrictEqual([view('crops', other).step, view('crops', other).stock.materials.seau_eau], ['water', 1]); run('crops', 'water', other); assert.strictEqual(view('crops', other).stock.materials.seau_eau, 0);
   const w = view('crops', other); assert.deepStrictEqual([w.step, w.job.endsAt - clock, w.steps.water.durationSec], ['grow', 20_000, 4 * 3600]); until('crops', other, 'harvest');
   const v = view('crops', other); assert.ok(v.qty >= 3 && v.qty <= 5); assert.strictEqual(v.stock.materials.ble, v.qty); err(() => run('crops', 'harvest', other), 'stale');
+  // #227 : graine retrouvée à coup sûr dans l'essai, chance réelle affichée, et le cycle recommence
+  assert.deepStrictEqual([v.seedQty, v.stock.materials.graine_ble, v.chancePct], [1, 1, 60]); run('crops', 'plant', other);
+  const again = view('crops', other); assert.deepStrictEqual([again.step, again.stock.materials.graine_ble, again.qty], ['well', 0, 0]);
   crops.updateSettings({ plants: { ble: { water: 3 } } }); run('crops', 'reset', novice); run('crops', 'plant', novice);
   for (let i = 0; i < 3; i++) { run('crops', 'lower', novice); until('crops', novice, 'raise'); run('crops', 'water', novice); clock = view('crops', novice).job.endsAt; }
   assert.strictEqual(view('crops', novice).step, 'ripe');

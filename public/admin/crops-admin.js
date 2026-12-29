@@ -5,7 +5,7 @@
 'use strict';
 
 const _crpZone = typeof admZone === 'function' ? admZone(document.getElementById('crp-card')) : null;   // saisie protégée (#61)
-const _CRP_FIELDS = [['minutes', 'minutes'], ['water', 'seaux'], ['min', 'récolte min'], ['max', 'récolte max']];
+const _CRP_FIELDS = [['minutes', 'minutes'], ['water', 'seaux'], ['min', 'récolte min'], ['max', 'récolte max'], ['seedPct', 'chance de retrouver la graine (%)'], ['seedCap', 'plafond de graine, bonus compris (%)']];
 const _CRP_STATES = { sown: 'semée (à arroser)', growing: 'en pousse', thirsty: 'en pause (eau)', ripe: 'mûre', harvest: 'récoltée', uproot: 'déterrée' };
 
 async function cropsAdminLoad() {
@@ -61,7 +61,7 @@ function renderCropsAdmin(d, form = true) {
   rec.textContent = '';
   for (const c of d.recent) {
     const tr = document.createElement('tr');
-    for (const v of [c.plantedAt.slice(0, 16).replace('T', ' '), `${c.username}${c.scope === 'sandbox' ? ' 🧪' : ''}`, c.plant, `${c.px},${c.py}`, c.water, _CRP_STATES[c.state] ?? c.state, c.qty == null ? '' : `+${c.qty}`]) mbCell(tr, v);
+    for (const v of [c.plantedAt.slice(0, 16).replace('T', ' '), `${c.username}${c.scope === 'sandbox' ? ' 🧪' : ''}`, c.plant, `${c.px},${c.py}`, c.water, _CRP_STATES[c.state] ?? c.state, c.qty == null ? '' : `+${c.qty}`, c.seedPct == null ? '—' : `${c.seedPct} %${c.seedBack == null ? '' : c.seedBack ? ' → +1' : ' → 0'}`]) mbCell(tr, v);
     rec.appendChild(tr);
   }
   const wells = document.getElementById('crp-wells');

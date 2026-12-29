@@ -154,8 +154,8 @@ function playerView(userId) {
   const now = Date.now(), s = settings(), st = _state(userId, s), x = explore.settings(), finds = {};
   const diglings = _own(userId).map(uuid => {
     const c = creatures.creature(uuid), sp = creatures.speciesView(c.speciesId, false), view = explore.creatureState({ uuid }, userId, { nowMs: now, s: x });
-    const rest = explore.restOf(uuid, s.adventureCost, now), camp = training.busyMs(uuid, now), diet = sp.diet ? `${sp.diet.id}/${sp.diet.detail ?? ''}` : '';
-    if (view?.mode === 'normal') finds[diet] ??= Object.fromEntries(view.zones.map(z => [z.id, { rewards: z.rewards, build: z.build ?? null, forage: z.forage ?? null }]));   // mêmes chances pour un même régime
+    const rest = explore.restOf(uuid, s.adventureCost, now), camp = training.busyMs(uuid, now), pts = view?.mode === 'normal' ? training.seedBonus(uuid) : 0, diet = `${sp.diet ? `${sp.diet.id}/${sp.diet.detail ?? ''}` : ''}${pts ? `+${pts}` : ''}`;   // #227 : le niveau change la chance de graine
+    if (view?.mode === 'normal') finds[diet] ??= Object.fromEntries(view.zones.map(z => [z.id, { rewards: z.rewards, build: z.build ?? null, forage: z.forage ?? null }]));   // mêmes chances pour un même régime et un même bonus de niveau
     return { id: uuid, names: c.nickname ? { fr: c.nickname } : sp.names, image: sp.image, icon: sp.icon, facing: sp.facing ?? 'left', variant: c.variant ?? 'normal', resonance: c.resonance ?? 'normal', diet, dietNames: sp.diet?.names ?? null,
       ordinary: view?.mode === 'normal', stamina: rest.stamina, staminaMax: rest.staminaMax, adventureInMs: rest.state === 'tired' ? rest.readyInMs : 0,
       expeditionInMs: view?.mode === 'normal' && !view.current ? view.staminaReadyInMs : 0, campMs: camp, inCave: explore.inCave(uuid),

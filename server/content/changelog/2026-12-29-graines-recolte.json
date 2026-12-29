@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-29-graines-recolte",
+  "ticket": 227,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🌱",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "🌱 Tes récoltes peuvent rendre une graine",
+    "en": "🌱 Your harvests can give a seed back",
+    "nl": "🌱 Je oogst kan een zaad teruggeven",
+    "es": "🌱 Tus cosechas pueden devolver una semilla"
+  },
+  "summaries": {
+    "fr": "En récoltant, tu as maintenant une chance de retrouver la graine que tu plantes, en plus de ta récolte : elle est affichée avant de planter. Tous tes Diglings, même carnivores, peuvent aussi trouver des graines en expédition, un peu plus souvent à chaque niveau.",
+    "en": "When you harvest, you now have a chance to get the seed you plant back, on top of your harvest: it is shown before planting. All your Diglings, even carnivores, can also find seeds on expeditions, a little more often with each level.",
+    "nl": "Bij het oogsten heb je nu kans om het zaad dat je plant terug te krijgen, boven op je oogst: je ziet de kans voor je plant. Al je Diglings, ook vleeseters, kunnen op expeditie zaden vinden, iets vaker met elk niveau.",
+    "es": "Al cosechar, ahora puedes recuperar la semilla que plantas, además de la cosecha: la probabilidad se ve antes de plantar. Todos tus Diglings, incluso los carnívoros, pueden traer semillas de sus expediciones, un poco más a menudo con cada nivel."
+  }
+}
