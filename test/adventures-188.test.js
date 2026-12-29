@@ -83,7 +83,7 @@ test('ouverture : réelle pour tous une seule fois, OFF du panel respecté ; anc
 });
 
 test('catalogue : huit lieux illustrés et traduits, butin propre, rien de minable ni d\'exclusif à Niviko, chaque ressource utile', () => {
-  const winter = [...explore.HOLIDAY_RESOURCES.map(r => r.id), ...explore.GIVRE_ZONES.map(z => z.id)], s = alchemy.settings(), used = new Set(alchemy.ITEMS.flatMap(i => Object.keys(s.recipes[i.id].natural.materials)));
+  const winter = explore.WORLDS.flatMap(w => [...w.resources, ...w.zones].map(r => r.id)), s = alchemy.settings(), used = new Set(alchemy.ITEMS.flatMap(i => Object.keys(s.recipes[i.id].natural.materials)));
   assert.strictEqual(new Set(ALL).size, 8);
   for (const p of D.PLACES) {
     for (const o of [p.names, p.descriptions]) for (const l of LANGS) assert.ok(o[l], `${p.id} ${l}`);
@@ -140,16 +140,16 @@ test('exclusions : fatigue, déjà dehors, camp, grotte, Digling d\'autrui, d\'e
   try { s = snap(u); err(() => go(u, g), 'in_training'); assert.strictEqual(snap(u), s); } finally { training.busyMs = busy; } assert.strictEqual(typeof inCave, 'function');
 });
 
-test('lieux découverts : expéditions de 30 min du seul compte, butin du lieu selon le régime ; Niviko découvre sans changer de destinations', () => {
-  const u = newUser('voyageur'), d = hatched(u), od = hatched(other, 'mousselin'), nv = hatched(u, 'givrelutin'), before = zonesOf(u, nv);
+test('lieux découverts : expéditions de 30 min du seul compte, butin du lieu selon le régime ; Niviko y part aussi, son monde inchangé', () => {
+  const u = newUser('voyageur'), d = hatched(u), od = hatched(other, 'mousselin'), nv = hatched(u, 'givrelutin'), world = () => explore.creatureState({ uuid: nv }, u).world.zones.map(z => z.id), before = world();
   assert.deepStrictEqual(zonesOf(u, d), ['lisiere', 'rives_lac']); let s = snap(u); err(() => expe(u, d, 'verger_oublie'), 'bad_zone'); assert.strictEqual(snap(u), s);
   give(u, 'verger_oublie'); assert.deepStrictEqual(zonesOf(u, d), ['lisiere', 'rives_lac', 'verger_oublie']); assert.ok(!zonesOf(other, od).includes('verger_oublie')); err(() => expe(other, od, 'verger_oublie'), 'bad_zone');
   const seen = new Set();
   for (let i = 0; i < 40; i++) { expe(u, d, 'verger_oublie'); const e = rows(u).at(-1); assert.deepStrictEqual([e.kind, e.ends_ms - e.started_ms, e.stamina_cost], ['expedition', 30 * MIN, 10]); clock += 30 * MIN; for (const k of Object.keys(claim(u, d).result.loot)) seen.add(k); clock += HOUR; }
   assert.ok(seen.has('pomme') && seen.has('bois') && (seen.has('argile') || seen.has('pierre')), [...seen].join()); assert.ok([...seen].every(k => ['pomme', 'baies', 'insectes', 'viande', 'graine_pommier', 'bois', 'argile', 'pierre'].includes(k)), [...seen].join());
   assert.ok(monuments.stockOf('real', u).pomme > 0, 'inventaire réel');
-  assert.deepStrictEqual(zonesOf(u, nv), before, 'zones d\'hiver exclusives'); go(u, nv); assert.strictEqual(rows(u).at(-1).kind, 'adventure'); clock += 2 * HOUR; claim(u, nv); assert.strictEqual(known(u).length, 2);
-  assert.strictEqual(adv.playerView(u).diglings.find(x => x.id === nv).ordinary, false);
+  assert.deepStrictEqual([world(), zonesOf(u, nv)], [before, ['lisiere', 'rives_lac', 'verger_oublie']], '#229 : lieux connus du compte, monde exclusif à part'); go(u, nv); assert.strictEqual(rows(u).at(-1).kind, 'adventure'); clock += 2 * HOUR; claim(u, nv); assert.strictEqual(known(u).length, 2);
+  assert.strictEqual(adv.playerView(u).diglings.find(x => x.id === nv).ordinary, true);
 });
 
 test('cultures et alchimie : montrées une fois le lieu connu, recette naturelle sans gemme, proportionnelle, débit unique', () => {

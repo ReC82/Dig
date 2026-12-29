@@ -1,6 +1,6 @@
 /**
  * #222 — Historique d'XP d'un Digling : lecture seule du journal de crédit (#214). Contexte (lieu, séance, grotte et étape), niveau atteint, plafond,
- * pages, filtre, accès réservé au propriétaire, aucun doublon, Niviko et recette sans gain, essai gratuit absent, journal incomplet annoncé, 4 langues.
+ * pages, filtre, accès réservé au propriétaire, aucun doublon, recette sans gain, essai gratuit absent, journal incomplet annoncé, 4 langues.
  */
 'use strict';
 const test   = require('node:test');
@@ -91,7 +91,7 @@ test('expédition, entraînement, grotte : gain exact, contexte et niveau, du pl
 });
 
 test('chaque lieu d\'expédition, de départ, à découvrir ou d\'événement, a son nom et son image', () => {
-  const u = player(), ids = [...new Set([...explore.startZones(), ...require('../server/adventureData').PLACES, ...explore.GIVRE_ZONES].map(z => z.id))];
+  const u = player(), ids = [...new Set([...explore.startZones(), ...require('../server/adventureData').PLACES, ...explore.WORLDS.flatMap(w => w.zones)].map(z => z.id))];
   assert.ok(ids.includes('rives_lac') && ids.length > 8, ids.join());
   for (const id of ids) {
     const a = digling(u), e = crypto.randomUUID();
@@ -134,11 +134,12 @@ test('journal incomplet : total du Digling conservé, date du premier gain connu
   trip(u, a); const h = hist(u, a); assert.deepStrictEqual([h.partial, h.xp, h.level, h.since], [true, 95, 4, h.items[0].at]);
 });
 
-test('Niviko et recette : aucun gain, dit clairement ; grotte d\'essai : aucune ligne', () => {
+test('recette : aucun gain, dit clairement ; Niviko gagne comme les autres (#229) ; grotte d\'essai : aucune ligne', () => {
   const u = player(), n = digling(u, 'givrelutin'), t = digling(u, 'opalisse', true), a = digling(u);
-  for (const [x, stage] of [[n, 'entree'], [t, 'galerie']]) { assert.strictEqual(won(u, x, 'real', stage), null); assert.deepStrictEqual(hist(u, x), { gains: false, items: [], sources: [], next: null, since: null }); assert.strictEqual(training.neverGains(x), true); }
+  assert.ok(won(u, n, 'real', 'entree').xp > 0); assert.strictEqual(training.neverGains(n), false);
+  for (const [x, stage] of [[t, 'galerie']]) { assert.strictEqual(won(u, x, 'real', stage), null); assert.deepStrictEqual(hist(u, x), { gains: false, items: [], sources: [], next: null, since: null }); assert.strictEqual(training.neverGains(x), true); }
   assert.strictEqual(won(u, a, 'sandbox', 'galerie'), null); assert.deepStrictEqual([hist(u, a).items, training.neverGains(a)], [[], false]);
-  const v = creatures.playerView(u).creatures; assert.deepStrictEqual([n, t, a].map(x => v.find(o => o.uuid === x).noXp), [true, true, false]);
+  const v = creatures.playerView(u).creatures; assert.deepStrictEqual([n, t, a].map(x => v.find(o => o.uuid === x).noXp), [false, true, false]);
 });
 
 test('accès : propriétaire seulement, y compris par l\'API ; arrêt d\'urgence : historique conservé', async () => {

@@ -5,8 +5,8 @@
  *   - PROGRESSION : `creatures.level` et `creatures.xp` (XP CUMULÉE, colonnes de #135, 1 et 0 pour tous avant ce ticket). Un niveau acquis ne
  *     baisse jamais, même si la courbe du panel change. Aucune saison, aucune remise à zéro, stamina et compagnons intacts.
  *   - SOURCES : butin récupéré d'une expédition ordinaire (XP figée au DÉPART), victoire dans une VRAIE grotte (#184, encore en essai gratuit :
- *     branchée, muette tant que la portée « real » est fermée), séance du camp. Jamais une créature de recette, Niviko (expéditions
- *     d'événement), un essai gratuit ni un abandon. Un seul crédit par source : UNIQUE (source, ref) de `creature_xp_log`.
+ *     branchée, muette tant que la portée « real » est fermée), séance du camp. Sortie d'un monde exclusif (#229) :
+ *     XP plus modeste (`xp.event`). Jamais une créature de recette, un essai gratuit ni un abandon. Un seul crédit par source : UNIQUE (source, ref) de `creature_xp_log`.
  *   - RÉCOLTE : `flat` de creatureExplore.applyYield, +`wood` bois tous les `everyLevels` niveaux, au plus `max`. Figé au départ, jamais
  *     multiplié, s'ajoute à la sacoche (#213). Chance de graine (#227) : +`seedStep` centièmes de point par niveau après le premier, `seedMax` au plus. Durée, stamina, trouvailles et matériaux de construction inchangés. Combats inchangés.
  *   - CAMP (`camp_entrainement`, type « training ») : une séance à la fois par village. Pièces débitées au lancement ; XP, coût et durée figés ;
@@ -33,14 +33,14 @@ const PROGRAMS = [
 ];
 /** Barème de départ (tools/balance/training-214-sim.js), réglable au panel. Passer du niveau n au suivant : base + step × (n − 1) XP. */
 const DEFAULTS = {
-  xp: { expedition: 5, cave: 10 },
+  xp: { expedition: 5, cave: 10, event: 2 },   // event (#229) : sortie de 15 min d'un monde exclusif, sous le rythme d'une expédition ordinaire (5 XP en 30 min)
   curve: { base: 20, step: 10, maxLevel: 10 },
   harvest: { everyLevels: 3, wood: 1, max: 3, seedStep: 25, seedMax: 225 },   // graines (#227) en centièmes de point : 0,25 par niveau, 2,25 au plus
   buildMinutes: 10,
   programs: { court: { enabled: true, minutes: 60, xp: 10, coins: 500 }, long: { enabled: true, minutes: 480, xp: 40, coins: 2000 } },
 };
 const LIMITS = {
-  xp: { expedition: [0, 100], cave: [0, 100] },
+  xp: { expedition: [0, 100], cave: [0, 100], event: [0, 100] },
   curve: { base: [1, 10_000], step: [0, 10_000], maxLevel: [2, 50] },
   harvest: { everyLevels: [1, 50], wood: [0, 5], max: [0, 10], seedStep: [0, 100], seedMax: [0, 500] },
   buildMinutes: [0, 1440],
@@ -182,7 +182,7 @@ function preview({ level, xp }, gain, s = settings()) {
 }
 
 const _row = uuid => conn().prepare('SELECT uuid, scope, owner_id, species_id, test, retired_at, level, xp FROM creatures WHERE uuid = ?').get(uuid) ?? null;
-/** Digling qui progresse : réel, ni recette ni Niviko (ses expéditions d'événement ne changent pas). */
+/** Digling qui progresse : réel, hors recette ; les espèces événementielles aussi (#229). */
 const eligible = row => !!row && _explore().isOrdinary(row);
 
 /**
@@ -203,12 +203,12 @@ function grant(uuid, source, ref, amount) {
 
 // ── Branchements : expéditions et grottes ───────────────────────────────────────
 
-/** XP d'une expédition ordinaire, à figer au départ. 0 = drapeau fermé, niveau maximum ou créature qui ne progresse pas. */
-function expeditionXp(uuid) {
+/** XP d'une sortie, à figer au départ ; `kind` = clé du barème (ordinaire, ou monde exclusif #229). 0 = drapeau fermé, niveau maximum ou créature qui ne progresse pas. */
+function expeditionXp(uuid, kind = 'expedition') {
   const row = _row(uuid);
   if (!eligible(row) || !open(row.owner_id)) return 0;
   const s = settings();
-  return preview(row, s.xp.expedition, s).gain;
+  return preview(row, s.xp[kind], s).gain;
 }
 /** Source de rendement d'un départ (contrat de creatureExplore.applyYield). */
 function yieldFor(uuid) {
@@ -327,7 +327,7 @@ function villageView(userId, buildings = [], nowMs = Date.now()) {
   };
 }
 
-/** Bloc `training` d'une fiche de Digling ; null = ne progresse pas (Niviko, recette) ou drapeau fermé et rien d'acquis. */
+/** Bloc `training` d'une fiche de Digling ; null = ne progresse pas (recette) ou drapeau fermé et rien d'acquis. */
 function creatureView(uuid) {
   const row = _row(uuid);
   if (!eligible(row)) return null;
@@ -337,7 +337,7 @@ function creatureView(uuid) {
   return { open: on, buildType: TYPE, ...progress(row, s), seedBonus: on ? seedAt(row.level, s.harvest) : 0, expeditionXp: on ? preview(row, s.xp.expedition, s).gain : 0, session: on ? _jobView(j) : null };
 }
 
-/** Ce Digling réel ne gagne jamais d'XP (Niviko, recette) : dit sur sa fiche au lieu d'un niveau (#222). */
+/** Ce Digling réel ne gagne jamais d'XP (recette) : dit sur sa fiche au lieu d'un niveau (#222). */
 const neverGains = uuid => { const row = _row(uuid); return !!row && row.scope === 'real' && !eligible(row); };
 
 // ── Historique des gains (#222) : lecture seule de creature_xp_log, écrit par grant() dans la transaction du crédit ──

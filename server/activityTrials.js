@@ -11,6 +11,7 @@
  *   - `potion_trial` (#228) : préparer puis récupérer les potions de Rage I, II et III, avec leurs vraies recettes.
  *   - `adventure_trial` (#188) : partir à l'aventure, découvrir un lieu, y faire une expédition, puis fabriquer un catalyseur avec ses ressources.
  *   - `farm_trial` (#227) : construire la Ferme, passer au niveau 2, planter, récolter : la chance de graine monte à chaque étape.
+ *   - `world_trial` (#229) : un Digling événementiel part en expédition ordinaire (XP, niveau), fait ses sorties du jour dans son monde, puis repart en ordinaire.
  * Moteurs partagés : creatureExplore.trialTrip (tirage d'une sortie), leather.sourceOf, training.preview / sourceOf, crops.yieldOf / watered,
  * villageGrid.cropState / wellState. Digling prêté : Mousselin, jamais une créature du joueur (#224 : le Digling de Glace, en silhouette tant que
  * le vrai n'a pas éclos).
@@ -40,7 +41,7 @@ const base = (trial, userId, s) => ({ mode: trial.mode(userId), now: trial.now()
 
 /** Noms et images des objets qui ne sont pas des blocs (les blocs : catalogue du navigateur). */
 function itemsOf(...ids) {
-  const own = { [explore.WOOD.id]: { ...explore.WOOD, names: { fr: 'Bois', en: 'Wood', nl: 'Hout', es: 'Madera' } }, [crops.WATER]: crops.WATER_ITEM, ...Object.fromEntries(leather.ITEMS.map(i => [i.id, i])) };
+  const own = { [explore.WOOD.id]: { ...explore.WOOD, names: { fr: 'Bois', en: 'Wood', nl: 'Hout', es: 'Madera' } }, [crops.WATER]: crops.WATER_ITEM, ...Object.fromEntries([...leather.ITEMS, ...explore.WORLDS.flatMap(w => w.resources)].map(i => [i.id, i])) };
   const out = {};
   for (const id of ids.flat()) { const r = own[id] ?? forage.resource(id); if (r) out[id] = { names: r.names, image: r.image, icon: r.icon }; }
   return out;
@@ -278,13 +279,43 @@ function potionView(userId) {
     items: { ...itemsOf(rage.POTIONS.flatMap(x => Object.keys(potionRecipe(x.id).recipe.materials))), ...Object.fromEntries(rage.POTIONS.map(x => [x.id, { names: x.names, image: `/assets/rage/${x.id}-128.webp`, icon: x.icon }])) } };
 }
 
+// ── Digling événementiel (#229) : ordinaire comme les autres, plus son monde et sa limite du jour ──
+const WORLD = explore.WORLDS[0], worldCfg = () => explore.settings()[WORLD.id];
+const event = Quick.create({
+  key: 'world_trial',
+  // Prêté juste avant le niveau 2 : la première expédition ordinaire suffit à le faire monter
+  fresh: () => { const cfg = training.settings(), xp = Math.max(0, training.xpFor(2, cfg.curve) - cfg.xp.expedition); return { stock: kit(), job: null, pet: { level: training.levelAt(xp, cfg.curve), xp }, used: 0, after: false, trip: null }; },
+  actions: {
+    depart(s, now) { free(s); leave(s, now, training.sourceOf(s.pet), { seedPts: training.seedAt(s.pet.level), xp: gain(s.pet, training.settings().xp.expedition).xp }, WORLD.speciesId); },
+    special(s, now) {
+      free(s);
+      if (s.used >= worldCfg().dailyMax) throw new village.VillageError(409, 'Plus de sortie spéciale aujourd\'hui.', 'daily_limit');
+      const zone = WORLD.zones[s.used % WORLD.zones.length], t = explore.trialWorldTrip(WORLD.id, zone.id, n => crypto.randomInt(n));   // un lieu, puis l'autre
+      begin(s, 'special', t.durationSec, now, { loot: t.loot, bonus: {}, xp: gain(s.pet, training.settings().xp[WORLD.xpKey]).xp }); s.used++;
+    },
+    claim(s, now) {
+      const kind = s.job?.kind ?? 'trip', j = finish(s, kind, now), g = gain(s.pet, j.xp);
+      add(s, j.loot); s.trip = { kind, loot: j.loot, bonus: j.bonus, xp: g.xp, from: g.from, level: g.level }; s.pet = g.pet;
+      if (kind === 'trip' && s.used >= worldCfg().dailyMax) s.after = true;
+    },
+  },
+});
+function eventView(userId) {
+  const s = event.read(userId), cfg = worldCfg(), sp = creatures.speciesView(WORLD.speciesId, false), known = creatures.hasHatched(userId, WORLD.speciesId);
+  return { ...base(event, userId, s), step: s.job ? s.job.kind : s.after ? 'done' : 'start',
+    digling: { names: known ? sp.names : null, image: known ? sp.image : creatures.silhouetteUrl(sp.image), progress: training.progress(s.pet) }, trip: s.trip, used: s.used, max: cfg.dailyMax,
+    place: WORLD.zones[(s.job?.kind === 'special' ? s.used - 1 : s.used) % WORLD.zones.length].names,
+    steps: { start: stepView({}, tripSec()), special: stepView({}, cfg.durationMinutes * 60) }, items: itemsOf(Object.keys(s.trip?.loot ?? {})) };
+}
+
 // ── Accès, ouverture, routes ──
 const TRIALS = { satchel: { trial: satchel, view: satchelView }, camp: { trial: camp, view: campView }, crops: { trial: field, view: cropsView }, farm: { trial: farming, view: farmView, opening: {
   id: 'issue227-farm-free-test-2026-12-29', note: 'GO écrit du propriétaire du 28/12/2026 (#227) : essai public isolé de 1 à 3 minutes de la Ferme, TEST gratuit pour tous les inscrits' } }, hunt: { trial: hunt, view: huntView, opening: {
   id: 'issue224-hunt-free-test-2026-12-28', note: 'GO écrit du propriétaire du 28/12/2026 (#224) : recette accélérée publique isolée du carnivore de Glace (incubation, éclosion, chasse en Lisière), TEST gratuit pour tous les inscrits' } }, hidden: { trial: seek, view: hiddenView, opening: {
   id: 'issue225-hidden-free-test-2026-12-28', note: 'Ticket #225 du propriétaire (28/12/2026) : acquisition, incubation et chasse testables en 1 à 3 minutes dans le bac à sable public isolé, TEST gratuit pour tous les inscrits' } }, adventure: { trial: adventure, view: adventureView, opening: {
   id: 'issue188-adventure-quick-trial-2026-12-28', note: 'Règle permanente du propriétaire du 28/12/2026 (#219) et GO du 27/12/2026 (#188) : essai rapide isolé des aventures, TEST gratuit pour tous les inscrits' } }, potion: { trial: potion, view: potionView, opening: {
-  id: 'issue228-potion-free-test-2026-12-29', note: 'GO écrit du propriétaire du 28/12/2026 (#228) : essai public isolé de 1 à 3 minutes de la fabrication des potions de Rage, TEST gratuit pour tous les inscrits' } } };
+  id: 'issue228-potion-free-test-2026-12-29', note: 'GO écrit du propriétaire du 28/12/2026 (#228) : essai public isolé de 1 à 3 minutes de la fabrication des potions de Rage, TEST gratuit pour tous les inscrits' } }, world: { trial: event, view: eventView, opening: {
+  id: 'issue229-world-free-test-2026-12-29', note: 'GO écrit du propriétaire du 28/12/2026 (#229) : essais publics isolés de 1 à 3 minutes du Digling événementiel (expédition ordinaire, monde exclusif, limite du jour), TEST gratuit pour tous les inscrits' } } };
 /** Essais ouverts à ce compte, pour les entrées du village ; null = aucun. */
 function summary(userId) {
   const on = Object.keys(TRIALS).filter(k => TRIALS[k].trial.allowed(userId));

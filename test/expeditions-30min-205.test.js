@@ -149,8 +149,8 @@ test('Niviko : même cycle, sa ressource + bois 1–2, jamais de matériau de mi
   // Limite par jour (minuit à Bruxelles) : l'horloge avancée par les essais précédents ne doit pas franchir minuit ici → 8 h UTC suivantes
   const day = 24 * 60 * MIN, at8 = 8 * 60 * MIN, now = Date.now();
   travel((at8 - now % day + day) % day);
-  const x = state(niv, nivCr);
-  assert.deepStrictEqual([x.mode, x.rules.durationMinutes, x.rules.staminaCost, x.daily.max], ['givre', 15, 30, 2]);
+  const x = state(niv, nivCr).world;
+  assert.deepStrictEqual([x.id, x.rules.durationMinutes, x.rules.staminaCost, x.daily.max], ['givre', 15, 30, 2]);
   assert.deepStrictEqual(x.zones.map(z => [z.rewards.map(r => r.item), z.build]), [[['glace_antique', 'bois'], undefined], [['eclat_etoile_noel', 'bois'], undefined]]);
   for (const z of x.zones) {
     rest(nivCr); go(niv, nivCr, z.id); travel(16 * MIN);

@@ -166,8 +166,10 @@ const DigAdventures = (() => {
     if (!data.blocked) { const b = goButton('adv-go', d, r.adventureMs, r.adventureCost, d.adventureInMs, false, () => go('depart', d)); b.dataset.k = 'main'; b.setAttribute('aria-label', `${tr('adv')} · ${b.textContent}`); t.appendChild(b); }
     c.appendChild(t); body.appendChild(c);
   }
+  /** Lieu d'une sortie : connu, ou décrit par le serveur (monde exclusif d'un Digling événementiel, #229) ; null = aventure. */
+  const _runPlace = run => (run.placeId ? place(run.placeId) || run.place || null : null);
   function drawRun(d, run) {
-    const left = leftOf(run), p = run.placeId ? place(run.placeId) : null, c = el('section', 'wc-card adv-run');
+    const left = leftOf(run), p = _runPlace(run), c = el('section', 'wc-card adv-run');
     c.dataset.run = run.uuid;
     const sc = DigCreatures.scene(p || data.unknown, { variant: d.variant, resonance: d.resonance, species: { image: d.image, icon: d.icon, facing: d.facing } }), row = el('div', 'crx-row'), bar = el('div', 'cr-bar crx-bar');
     row.append(el('span', 'crx-state'), el('span', 'crx-left')); bar.appendChild(el('span')); c.append(sc, row, bar);
@@ -175,7 +177,7 @@ const DigAdventures = (() => {
     body.appendChild(c); stage(c, run);
   }
   function stage(c, run) {
-    const left = leftOf(run), f = Math.min(1, 1 - left / Math.max(1, run.durationMs)), ph = DigCreatures.sceneAt(c.querySelector('.crx-scene'), f), p = run.placeId ? place(run.placeId) : null;
+    const left = leftOf(run), f = Math.min(1, 1 - left / Math.max(1, run.durationMs)), ph = DigCreatures.sceneAt(c.querySelector('.crx-scene'), f), p = _runPlace(run);
     c.querySelector('.crx-state').textContent = ph === 'back' ? tr('back') : tr(`${p ? 'e' : 'w'}_${{ depart: 'out', explore: 'there', return: 'home' }[ph]}`, { p: p ? loc(p.names) : '' });
     c.querySelector('.crx-left').textContent = left > 0 ? tr('left', { t: dur(left) }) : '';
     c.querySelector('.crx-bar > span').style.width = `${(f * 100).toFixed(2)}%`;

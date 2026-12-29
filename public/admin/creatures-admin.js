@@ -337,7 +337,7 @@ function _creHoliday(d) {
   _creEl('cre-hol-start').value = s.startsAt; _creEl('cre-hol-end').value = s.endsAt;
   if (g) {
     _creEl('cre-gv-on').checked = !!g.enabled;
-    _creEl('cre-gv-dur').value = g.durationMinutes; _creEl('cre-gv-cost').value = g.staminaCost; _creEl('cre-gv-regen').value = g.staminaRegenPerHour; _creEl('cre-gv-max').value = g.dailyMax;
+    _creEl('cre-gv-dur').value = g.durationMinutes; _creEl('cre-gv-cost').value = g.staminaCost; _creEl('cre-gv-max').value = g.dailyMax;
   }
 }
 function creaturesAdminHolidaySave() {
@@ -347,7 +347,7 @@ function creaturesAdminHolidaySave() {
 function creaturesAdminGivreSave() {
   const n = id => Number(_creEl(id).value);
   return _creSend('PUT', '/api/admin/creatures/explore', { givre: { enabled: _creEl('cre-gv-on').checked, durationMinutes: n('cre-gv-dur'), staminaCost: n('cre-gv-cost'),
-    staminaRegenPerHour: n('cre-gv-regen'), dailyMax: n('cre-gv-max') } }, 'Expéditions hivernales enregistrées (une expédition en cours garde ses paramètres).');
+    dailyMax: n('cre-gv-max') } }, 'Expéditions hivernales enregistrées (une expédition en cours garde ses paramètres).');
 }
 /** #158 — exploration de recette : état, réglages (GO + note à l'ouverture), zones, remise à zéro, journal. */
 function _creExplore(d) {

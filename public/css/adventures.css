@@ -8,7 +8,7 @@
 .adv-tile-txt .adv-tile-state { color: #ffe3b0; font-weight: 600; }
 .adv-tile-chev { font-size: 1.6rem; }
 @media (min-width: 720px) { .cr-pane > .adv-tile { grid-column: 1 / -1; } }
-.adv-short { width: 100%; min-height: 44px; margin-top: 8px; }
+.adv-short { width: 100%; min-height: 44px; margin-top: 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.24); color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
 
 .adv-team { display: flex; flex-wrap: wrap; gap: 8px; }
 .adv-dig { display: flex; align-items: center; gap: 8px; flex: 1 1 128px; min-width: 0; min-height: 52px; padding: 4px 12px 4px 6px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.05); color: inherit; font: inherit; text-align: left; cursor: pointer; }

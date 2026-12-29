@@ -51,7 +51,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     await page.screenshot({ path: `${SHOTS}/exp205-${n}-${tag}.png` });
   } await page.setViewportSize({ width: 390, height: 844 }); };
   await open();
-  const zones = () => page.evaluate(() => [...document.querySelectorAll('.crx:not(.is-givre) .crx-zone')].map(z => ({ go: z.querySelector('.crx-go').textContent, wood: z.querySelector('.crx-loot').textContent, build: (z.querySelector('.crx-build') || {}).textContent, imgs: z.querySelectorAll('.crx-build .crx-blk').length, fo: (z.querySelector('.crx-fo-title') || {}).textContent })));
+  const zones = () => page.evaluate(() => [...document.querySelectorAll('.cr-creature')].filter(c => !c.querySelector('.is-givre')).flatMap(c => [...c.querySelectorAll('.crx-zone')]).map(z => ({ go: z.querySelector('.crx-go').textContent, wood: z.querySelector('.crx-loot').textContent, build: (z.querySelector('.crx-build') || {}).textContent, imgs: z.querySelectorAll('.crx-build .crx-blk').length, fo: (z.querySelector('.crx-fo-title') || {}).textContent })));
   let z = await zones();
   check('deux lieux, 30 min, ⚡10, bois 2–4', z.length === 2 && z.every(x => /30 min/.test(x.go) && /⚡10/.test(x.go) && /Bois 2–4/.test(x.wood)), z);
   check('matériaux de construction et 1–2 trouvailles', z.every(x => x.imgs === 2 && /ou/.test(x.build) && /1–2$/.test(x.build) && /^1–2 trouvailles/.test(x.fo)), z);

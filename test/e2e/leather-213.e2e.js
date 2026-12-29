@@ -1,7 +1,7 @@
 /**
  * Parcours Chromium réel #213 — Maroquinerie et sacoches (serveur de TEST, base neuve, décisions appliquées au démarrage) :
  * catalogue → construction → fabrication → récupération → fiche d'un Digling → départ → retour, sur 320 / 390 / PC et en 4 langues ;
- * double toucher, second appareil, F5 et hors ligne ; Niviko sans emplacement ; carte du panel.
+ * double toucher, second appareil, F5 et hors ligne ; Niviko comme les autres (#229) ; carte du panel.
  *
  *   DB_FILE=<base> PORT=3213 RATE_LIMIT=off DIG_HOLIDAY_GIFT=0 ADMIN_SECRET=<≥ 32 car.> node server/index.js
  *   DIG_E2E_BASE=http://127.0.0.1:3213 DIG_E2E_DB=<base> DIG_E2E_ADMIN=<secret> DIG_E2E_SHOTS=<dossier> DIG_E2E_CHROME=<binaire> NODE_PATH=<…> node test/e2e/leather-213.e2e.js
@@ -96,7 +96,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     await page.evaluate(() => { const t = [...document.querySelectorAll('button')].find(b => /Diglings/.test(b.textContent) && b.offsetParent); t && t.click(); }); await page.waitForSelector('.crx'); await pause(500); };
   const cards = () => page.evaluate(() => [...document.querySelectorAll('.cr-creature')].filter(e => e.offsetParent).map(e => ({ t: e.querySelector('strong').textContent, gear: e.querySelector('.cr-gear')?.innerText.replace(/\s+/g, ' ') ?? null, line: [...e.querySelectorAll('.crx-gear')].map(x => x.textContent) })));
   await card(); let cs = await cards();
-  check('emplacement sur les Diglings ordinaires, pas sur Niviko', cs.length === 3 && cs.filter(x => x.gear).length === 2 && cs.find(x => /Niviko/.test(x.t)).gear === null && cs.every(x => !x.line.length), cs);
+  check('emplacement sur les trois Diglings, Niviko compris (#229)', cs.length === 3 && cs.filter(x => x.gear).length === 3 && cs.every(x => !x.line.length), cs);
   await shots('fiche-vide', '.cr-gear');
   await page.evaluate(() => { const b = document.querySelector('.cr-gear-btn:not(.cr-train-btn)'); b.click(); b.click(); }); await pause(900); cs = await cards();
   const worn = db.prepare('SELECT creature_uuid u FROM leather_gear WHERE user_id = ?').get(uid).u;
@@ -105,7 +105,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
   const other = worn === moss ? lith : moss;
   r = await api('/api/creatures/gear', { creatureUuid: other, item: 'sacoche_recolte' });
   check('second appareil : la même sacoche refusée', r.code === 'gear_none' && db.prepare('SELECT creature_uuid u FROM leather_gear WHERE user_id = ?').get(uid).u === worn, r);
-  r = await api('/api/creatures/gear', { creatureUuid: niv, item: 'sacoche_recolte' }); check('Niviko : refusé', r.code === 'gear_unfit', r);
+  r = await api('/api/creatures/gear', { creatureUuid: niv, item: 'sacoche_recolte' }); check('Niviko : sacoche déjà portée ailleurs, pas « inadaptée » (#229)', r.code === 'gear_none', r);
   if (worn !== moss) { await api('/api/creatures/gear', { creatureUuid: lith, item: null }); await api('/api/creatures/gear', { creatureUuid: moss, item: 'sacoche_recolte' }); await card(); }
 
   for (const lang of ['en', 'nl', 'es']) {
@@ -132,7 +132,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
   check('retour : crédit unique, ligne de rapport', own('bois') - w === JSON.parse(e[0].loot).bois && cs.filter(x => x.line.length === 1).length === 1 && cs.every(x => x.line.length < 2), [own('bois') - w, e[0].loot, cs]);
   await shots('retour', '.cr-gear');
   await card(); await page.evaluate(() => [...document.querySelectorAll('.cr-gear-btn')].find(b => /Retirer/.test(b.textContent)).click()); await pause(900);
-  check('retirée : de nouveau disponible pour les deux', (await cards()).filter(x => /Mettre/.test(x.gear || '')).length === 2 && db.prepare('SELECT COUNT(*) n FROM leather_gear WHERE user_id = ? AND creature_uuid IS NULL').get(uid).n === 1);
+  check('retirée : de nouveau disponible pour les trois (#229)', (await cards()).filter(x => /Mettre/.test(x.gear || '')).length === 3 && db.prepare('SELECT COUNT(*) n FROM leather_gear WHERE user_id = ? AND creature_uuid IS NULL').get(uid).n === 1);
 
   // ── Panel ──
   if (ADMIN) {

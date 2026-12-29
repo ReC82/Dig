@@ -215,7 +215,7 @@ const FEATURES = {
     beta: true,
     items: 'none',
     ownEntry: true,
-    description: 'Mon village → Maroquinerie : bois + roseaux → sacoche de récolte, à mettre sur la fiche d\'un Digling (bois garanti en plus à chaque expédition ordinaire, figé au départ ; jamais Niviko). Réglages 🏡 Mon village → Niveaux & forge. OFF : construction, fabrication, port et bonus des NOUVEAUX départs suspendus ; sacoches, pièces en cours et sorties déjà parties conservées, retrait possible. Privé/pilote : RÉEL pour les comptes listés.',
+    description: 'Mon village → Maroquinerie : bois + roseaux → sacoche de récolte, à mettre sur la fiche d\'un Digling (bois garanti en plus à chaque expédition ordinaire, figé au départ ; jamais dans le monde de Niviko). Réglages 🏡 Mon village → Niveaux & forge. OFF : construction, fabrication, port et bonus des NOUVEAUX départs suspendus ; sacoches, pièces en cours et sorties déjà parties conservées, retrait possible. Privé/pilote : RÉEL pour les comptes listés.',
   },
   // #214 : niveaux, XP et camp d'entraînement (GO du propriétaire du 27/12/2026). Comme `leather` : en privé/pilote, RÉEL pour les comptes listés.
   training: {
@@ -224,7 +224,7 @@ const FEATURES = {
     beta: true,
     items: 'none',
     ownEntry: true,
-    description: 'XP à la récupération d\'une expédition ordinaire et au camp d\'entraînement du village (pièces + durée) → niveaux → bois en plus à chaque expédition, figé au départ ; jamais Niviko ni un essai gratuit. Réglages 🏡 Mon village → Niveaux & forge. OFF : construction, séances, XP et bonus des NOUVEAUX départs suspendus, aucun Digling retenu ; niveaux, XP, séances et sorties déjà parties conservés. Privé/pilote : RÉEL pour les comptes listés.',
+    description: 'XP à la récupération d\'une expédition ordinaire et au camp d\'entraînement du village (pièces + durée) → niveaux → bois en plus à chaque expédition, figé au départ ; Niviko compris depuis #229, jamais un essai gratuit. Réglages 🏡 Mon village → Niveaux & forge. OFF : construction, séances, XP et bonus des NOUVEAUX départs suspendus, aucun Digling retenu ; niveaux, XP, séances et sorties déjà parties conservés. Privé/pilote : RÉEL pour les comptes listés.',
   },
   // #183 : Sanctuaire de lithomancie (demande du propriétaire du 25/12/2026). Privé/pilote = stock de TEST, bâtiment et niveaux non débités.
   lithomancy: {
@@ -349,6 +349,16 @@ const FEATURES = {
     ownEntry: true,
     publicLocked: 'Essai rapide (#228) : TEST gratuit seulement. Les vraies potions ont leur propre drapeau, rage_potions.',
     description: 'Mon village → Atelier d\'alchimie → Potions : préparer puis récupérer Rage I, II et III. Recettes et durées du vrai jeu, durées ÷ 720 (3 à 30 s). TEST : aucun débit, potion, bloc ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
+  },
+  // #229/#219 : un Digling événementiel, expéditions ordinaires et monde exclusif. `publicLocked` : le réel n'a pas de drapeau, il suit creatureExplore.
+  world_trial: {
+    label: 'Digling événementiel et son monde (essai rapide)',
+    ticket: 229,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Essai rapide (#229) : TEST gratuit seulement. Les vraies sorties de Niviko se règlent dans Créatures (cadeau de Noël, exploration).',
+    description: 'Fiche de Niviko → Monde de Niviko, ou Collection → Diglings (œufs de progression) : expédition ordinaire (XP, niveau), deux sorties spéciales, limite du jour, puis encore une expédition ordinaire. Règles et barèmes du vrai jeu, durées ÷ 720 (3 à 30 s). TEST : aucun débit, gain, XP, créature, quota ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
   },
   crops_trial: {

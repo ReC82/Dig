@@ -49,7 +49,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
   await open(page);
   check('replié par défaut, bouton nommé, ≥ 44 px', await btn(page, moss).getAttribute('aria-expanded') === 'false' && !await page.locator(pan(moss)).isVisible() && (await btn(page, moss).boundingBox()).height >= 44 && /Historique d'XP/.test(await btn(page, moss).getAttribute('aria-label')));
   const never = await page.locator('.cr-noxp').allInnerTexts();
-  check('Niviko : ne gagne pas d\'XP, ni niveau ni bouton', never.length === 1 && /ne gagne pas d'XP/.test(never[0]) && await btn(page, nivi).count() === 0, never);
+  check('Niviko : niveau et historique comme les autres (#229)', never.length === 0 && await btn(page, nivi).count() === 1, never);
   await btn(page, moss).click(); await page.waitForSelector(`${pan(moss)} .cr-xh-row`);
   let r = await rows(page, moss);
   check('8 lignes, la plus récente en haut : grotte et étape, +10 XP', r.length === 8 && /Victoire en grotte\nGrotte des Karstos · Salle des piliers/.test(r[0]) && /\+10 XP/.test(r[0]), r);

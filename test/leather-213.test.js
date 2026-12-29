@@ -1,6 +1,6 @@
 /**
  * #213 — Maroquinerie et sacoches : construction (place, débit), fabrication (débit unique, attente, récupération unique, rejeu, deux appareils),
- * port par un seul Digling, bonus de bois exactement une fois et figé au départ, jamais pour Niviko, la recette ou une sortie déjà partie,
+ * port par un seul Digling, bonus de bois exactement une fois et figé au départ, jamais dans un monde exclusif, pour la recette ou une sortie déjà partie,
  * butin de base intact, réglages, arrêt d'urgence, créature retirée, saison, décision unique, textes et visuels.
  */
 'use strict';
@@ -189,12 +189,12 @@ test('expédition : +1 bois exactement, butin de base et trouvailles identiques,
   assert.strictEqual(explore.creatureState({ uuid: a }, u).stamina, 90, 'même coût en stamina qu\'une sortie sans sacoche');
 });
 
-test('jamais Niviko ni une créature de recette : pas d\'emplacement, pas de bonus', () => {
+test('jamais une créature de recette : pas d\'emplacement, pas de bonus', () => {
   const u = player(); make(u);
-  for (const cu of [digling(u, 'givrelutin'), digling(u, 'opalisse', true)]) {
+  for (const cu of [digling(u, 'opalisse', true)]) {
     assert.strictEqual(leather.slotOf(cu), null);
     refused(u, () => wear(u, cu), 'gear_unfit');
-    // Même une ligne forcée en base ne donne rien à une sortie d'événement ou de recette
+    // Même une ligne forcée en base ne donne rien à une sortie de recette
     c().prepare('UPDATE leather_gear SET creature_uuid = ? WHERE user_id = ?').run(cu, u);
     const zone = explore.creatureState({ uuid: cu }, u).zones[0].id; depart(u, cu, zone);
     const e = c().prepare("SELECT params FROM creature_explorations WHERE creature_uuid = ? AND status = 'away'").get(cu);

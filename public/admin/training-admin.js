@@ -6,7 +6,7 @@
 
 const _tnZone = typeof admZone === 'function' ? admZone(document.getElementById('trn-card')) : null;   // saisie protégée (#61)
 const _TN_FIELDS = [
-  ['xp', 'expedition', 'XP par expédition ordinaire'], ['xp', 'cave', 'XP par victoire en grotte (vraies grottes seulement)'],
+  ['xp', 'expedition', 'XP par expédition ordinaire'], ['xp', 'event', 'XP par sortie dans un monde exclusif (Niviko)'], ['xp', 'cave', 'XP par victoire en grotte (vraies grottes seulement)'],
   ['curve', 'base', 'XP du niveau 1 au niveau 2'], ['curve', 'step', 'XP en plus à chaque niveau suivant'], ['curve', 'maxLevel', 'Niveau maximum'],
   ['harvest', 'everyLevels', 'Bonus de bois tous les … niveaux'], ['harvest', 'wood', 'Bois ajouté à chaque palier'], ['harvest', 'max', 'Bois en plus, au maximum'],
   ['harvest', 'seedStep', 'Chance de graine en plus par niveau (centièmes de point)'], ['harvest', 'seedMax', 'Chance de graine en plus, au maximum (centièmes de point)'],

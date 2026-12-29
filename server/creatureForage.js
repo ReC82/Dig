@@ -40,7 +40,7 @@ const SPECIES_DIETS = {
   taupyre: { diet: 'carnivore', dietDetail: 'insectivore' },    // taupe
   opalisse: { diet: 'carnivore', dietDetail: 'insectivore' },   // pangolin
   mousselin: { diet: 'herbivore' },                             // boule de mousse et de trèfles
-  givrelutin: { diet: 'omnivore' },                             // Niviko : descriptif, ses expéditions (#168) ne changent pas
+  givrelutin: { diet: 'omnivore' },                             // Niviko : expéditions ordinaires (#229), jamais celles de son monde
   ambrelin: { diet: 'herbivore' },
 };
 
