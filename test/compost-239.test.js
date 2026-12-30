@@ -1,6 +1,6 @@
 /**
  * #239 — Composteur et engrais : catalogue, recettes sans graine ni ferme, débit atomique, un lot à la fois, échéance serveur, récupération unique ;
- * engrais posé une seule fois sur une culture arrosée qui pousse, −20 % du temps RESTANT exact pour toutes les cultures ; eau, récolte et graines inchangées.
+ * engrais cumulables sur une culture arrosée qui pousse, −20 % du temps RESTANT exact à chaque application, pour toutes les cultures ; eau, récolte et graines inchangées.
  */
 'use strict';
 const test   = require('node:test');
@@ -113,12 +113,39 @@ test('engrais : −20 % du temps restant sur TOUTES les cultures, au début comm
   }
 });
 
-test('une seule fois par culture, double envoi, deux appareils, rechargement ; cycle suivant de nouveau possible', () => {
-  const u = player({ stock: { engrais: 3 } }), id = crop(u), requestId = rid(), rev = v(u).rev; err(() => fert(u, id, {}, { mayWrite: () => false }), 'not_controller'); err(() => fert(u, id, { version: 99 }), 'compost_changed');
-  assert.strictEqual(fert(u, id, { requestId, expectRev: rev }).duplicate, false); assert.strictEqual(fert(u, id, { requestId, expectRev: rev }).duplicate, true); err(() => fert(u, id, { expectRev: rev }), 'stale'); err(() => fert(u, id), 'crop_fertilized');
-  assert.deepStrictEqual([own(u, 'engrais'), plot(u, id).boostPct], [2, 20]);
-  compost.updateSettings({ boostPct: 40 }); assert.strictEqual(plot(u, id).boostPct, 20, 'pourcentage figé'); compost.updateSettings({ boostPct: 20 });
-  clock += 192 * MIN; op(crops, 'harvest', u, { cropId: id }); assert.ok(v(u).crops.plots.every(p => p.id !== id)); const next = crop(u); fert(u, next); assert.strictEqual(own(u, 'engrais'), 1);
+test('cumul : blé 4 h → 3 h 12 → 2 h 33 min 36 s → 2 h 02 min 52,8 s ; un engrais par application, double envoi, deux appareils, rechargement', () => {
+  const u = player({ stock: { engrais: 5 } }), id = crop(u), requestId = rid(), rev = v(u).rev; err(() => fert(u, id, {}, { mayWrite: () => false }), 'not_controller'); err(() => fert(u, id, { version: 99 }), 'compost_changed');
+  assert.strictEqual(fert(u, id, { requestId, expectRev: rev }).duplicate, false); assert.strictEqual(fert(u, id, { requestId, expectRev: rev }).duplicate, true); err(() => fert(u, id, { expectRev: rev }), 'stale');
+  assert.deepStrictEqual([own(u, 'engrais'), left(u, id)], [4, 11_520_000], 'renvoi et second appareil : rien de plus');
+  for (const [ms, count, pct] of [[9_216_000, 2, 36], [7_372_800, 3, 48.8]]) { const r = fert(u, id).result; assert.deepStrictEqual([r.afterMs, left(u, id), r.count, r.totalPct, plot(u, id).boostCount, plot(u, id).boostPct], [ms, ms, count, pct, count, pct]); }
+  assert.strictEqual(own(u, 'engrais'), 2);
+  clock += 7_372_800 - 1; err(() => op(crops, 'harvest', u, { cropId: id }), 'not_ripe'); clock += 1; const q = own(u, 'ble'); op(crops, 'harvest', u, { cropId: id }); assert.deepStrictEqual([own(u, 'ble') - q, own(u, 'engrais')], [4, 2], 'récolte inchangée, engrais non rendu');
+  const next = crop(u); assert.strictEqual(plot(u, next).boostCount, 0); fert(u, next); assert.strictEqual(left(u, next), 192 * MIN);
+});
+
+test('cumul avec du temps entre deux : 20 % du temps qu\'il reste ALORS ; réglage du panel appliqué au suivant seulement', () => {
+  const u = player({ stock: { engrais: 3 } }), id = crop(u); fert(u, id); clock += 92 * MIN; assert.strictEqual(left(u, id), 100 * MIN);
+  compost.updateSettings({ boostPct: 40 }); assert.strictEqual(left(u, id), 100 * MIN, 'engrais posé : figé'); assert.strictEqual(fert(u, id).result.afterMs, 60 * MIN); compost.updateSettings({ boostPct: 20 }); assert.strictEqual(left(u, id), 60 * MIN);
+  clock += 60 * MIN; err(() => fert(u, id), 'crop_ripe'); assert.strictEqual(own(u, 'engrais'), 1);
+});
+
+test('presque mûre : jamais prolongée, refus sans débit sous une seconde gagnée ; stock épuisé refusé', () => {
+  const u = player({ stock: { engrais: 60 } }), id = crop(u); let k = 0, prev = left(u, id);
+  for (;; k++) { clock += 777; const before = left(u, id); if (!Grid.fertilized(plot(u, id), 20, clock).useful) break; const r = fert(u, id).result; assert.ok(r.afterMs <= before - 1000 && Math.abs(r.afterMs - before * 0.8) <= 2 && before < prev, `${k} : ${before} → ${r.afterMs}`); prev = before; }
+  assert.ok(k > 20 && left(u, id) > 0, `${k}`); const n0 = own(u, 'engrais'); assert.strictEqual(n0, 60 - k); err(() => fert(u, id), 'crop_soon'); assert.strictEqual(own(u, 'engrais'), n0);
+  clock += left(u, id); op(crops, 'harvest', u, { cropId: id });
+  const w = player({ stock: { engrais: 1 } }), one = crop(w); fert(w, one); const l = left(w, one); err(() => fert(w, one), 'no_fertilizer'); assert.deepStrictEqual([left(w, one), plot(w, one).boostCount], [l, 1]);
+});
+
+test('culture d\'avant le cumul (un engrais, sans compteur) : durée inchangée, de nouveau éligible, tout rendu en déterrant', () => {
+  const u = player({ stock: { engrais: 2 } }), id = crop(u); c().prepare('UPDATE village_crops SET boost_pct = 20 WHERE id = ?').run(id);
+  assert.deepStrictEqual([left(u, id), plot(u, id).boostCount, row(id).boost_count], [192 * MIN, 1, null]); crops.init(); assert.strictEqual(row(id).boost_count, null);
+  fert(u, id); assert.deepStrictEqual([left(u, id), row(id).boost_count, own(u, 'engrais')], [9_216_000, 2, 1]); assert.strictEqual(op(crops, 'uproot', u, { cropId: id }).result.fertilizer, 2); assert.strictEqual(own(u, 'engrais'), 3);
+});
+
+test('textes : plus de limite « une fois par culture », cinq langues', () => {
+  for (const f of ['public/js/village.js', 'public/js/activityTrials.js', 'public/admin/index.html']) assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), /une (seule )?fois par culture|once per crop|één keer per gewas|una (sola )?vez por cultivo|una sola volta per coltura|crop_fertilized/, f);
+  const src = fs.readFileSync(path.join(PUB, 'js/village.js'), 'utf8'); for (const k of ['cf_next', 'cf_at', 'cf_on', 'e_crop_soon']) assert.strictEqual(src.split(`${k}: '`).length - 1, 5, k);
 });
 
 test('sans effet possible : sec, assoiffé, mûr, disparu, sans engrais → refus sans débit', () => {
@@ -143,5 +170,5 @@ test('déterrer rend l\'engrais ; OFF : lot, stock et accélération conservés 
 });
 
 test('simulation : coup de pouce borné, jamais une production sans fin', () => {
-  const { rows } = require('../tools/balance/compost-239-sim'); assert.ok(rows.every(r => r.avec >= r.sans && r.gainPct <= 50), JSON.stringify(rows.filter(r => r.gainPct > 50 || r.avec < r.sans)));
+  const { rows } = require('../tools/balance/compost-239-sim'); assert.ok(rows.every(r => r.avec >= r.sans && r.gainPct <= (r.mode === 'cumul' ? 110 : 50) && r.engrais <= 15), JSON.stringify(rows.filter(r => r.gainPct > 50 || r.avec < r.sans)));
 });

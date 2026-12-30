@@ -1,6 +1,6 @@
 'use strict';
 /**
- * compost.js — Composteur du village : matières végétales → engrais, qui accélère UNE culture (#239, GO du propriétaire du 29/12/2026).
+ * compost.js — Composteur du village : matières végétales → engrais, qui accélère une culture (#239, GO du propriétaire du 29/12/2026).
  *
  *   - BÂTIMENT `composteur` (type « compost », 2×1) : placement et coût du moteur commun (server/village.js), un seul, sans niveau.
  *   - RECETTES : catalogue extensible (RECIPES). Végétaux seulement, d'expédition ou de culture : jamais une graine, un butin de chasse, une monnaie ni
@@ -8,7 +8,7 @@
  *   - FERMENTATION : un seul lot à la fois, tout débité au lancement, échéance serveur (hors ligne compris), récupération volontaire et unique.
  *     Coût, quantité, durée et version FIGÉS au lancement. Au plus `maxOwned` engrais, lot compris. Aucune relance automatique.
  *   - ENGRAIS (`engrais`) : inventaire permanent, ni vendu, ni échangé, ni miné. Son effet est dans crops.fertilize : `boostPct` % du temps restant en
- *     moins, une fois par culture. Il s'utilise même composteur en pause.
+ *     moins à chaque application, cumulable (GO du 30/12/2026). Il s'utilise même composteur en pause.
  *   - DRAPEAU `compost` (#131) : OFF = ni construction, ni lot, ni nouvel engrais posé ; composteurs, lots, stock et cultures accélérées conservés.
  * Chaque action passe par village.operate : transaction, clé de requête, main de jeu, révision (deux appareils), journal.
  */
@@ -198,7 +198,7 @@ function adminView() {
     ingredients: forage.RESOURCES.filter(r => isIngredient(r.id)).map(r => ({ id: r.id, name: r.names.fr })),
     stats: { buildings: one(`SELECT COUNT(*) n FROM village_buildings WHERE scope = 'real' AND type = '${TYPE}'`), made: one('SELECT COALESCE(SUM(qty), 0) n FROM compost_batches WHERE collected_ms IS NOT NULL'),
       players: one('SELECT COUNT(DISTINCT user_id) n FROM compost_batches'), stock: one(`SELECT COALESCE(SUM(qty), 0) n FROM inventory_stock WHERE item = '${FERTILIZER.id}'`),
-      used: one("SELECT COUNT(*) n FROM village_crops WHERE scope = 'real' AND boost_pct IS NOT NULL AND COALESCE(ended, '') <> 'uproot'") },
+      used: one("SELECT COALESCE(SUM(COALESCE(boost_count, 1)), 0) n FROM village_crops WHERE scope = 'real' AND boost_pct IS NOT NULL AND COALESCE(ended, '') <> 'uproot'") },
     recent: c.prepare('SELECT * FROM compost_batches ORDER BY id DESC LIMIT 30').all().map(r => ({ id: r.id, username: db.getUserById(r.user_id)?.username ?? `#${r.user_id}`, recipe: r.recipe, qty: r.qty,
       cost: _json(r.cost, null), startedAt: r.started_ms, readyAt: r.ready_ms, collectedAt: r.collected_ms })),
   };

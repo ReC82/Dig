@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-30-engrais-cumulables",
+  "ticket": 239,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🌱",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "Plusieurs engrais sur la même culture",
+    "en": "Several fertilisers on the same crop",
+    "nl": "Meerdere keren meststof op hetzelfde gewas",
+    "es": "Varios abonos en el mismo cultivo"
+  },
+  "summaries": {
+    "fr": "Tu peux maintenant mettre plusieurs engrais sur une culture arrosée. Chacun retire 20 % du temps qu'il lui reste : un blé de 4 h passe à 3 h 12, puis à 2 h 33. La récolte ne change pas.",
+    "en": "You can now use several fertilisers on a watered crop. Each one removes 20% of the time it has left: a 4 h wheat drops to 3 h 12, then 2 h 33. The harvest stays the same.",
+    "nl": "Je kunt nu meerdere keren meststof op een begoten gewas doen. Elke keer gaat er 20% van de resterende tijd af: tarwe van 4 u zakt naar 3 u 12 en dan naar 2 u 33. De oogst blijft gelijk.",
+    "es": "Ahora puedes poner varios abonos en un cultivo regado. Cada uno quita el 20 % del tiempo que le queda: un trigo de 4 h baja a 3 h 12 y luego a 2 h 33. La cosecha no cambia."
+  }
+}
