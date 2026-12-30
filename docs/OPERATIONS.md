@@ -777,10 +777,14 @@ combat : `server/wildCaveCombat.js` (`me.ability`, contrat commun à tout futur 
   Un effet est figé au départ du combat : aucun réglage ne touche un combat en cours.
 - **Trouvailles** : un tirage par bloc ordinaire validé et fini à la main (`creatures.ordinaryProgress`, preuve commune avec les œufs cachés, curseur propre
   `seal_cursors`). Premier sceau : une fois par compte dès 40 m, rétroactif.
+- **Emplacements (#255)** : attaque et protection spéciales dans `seal_slots`, talent dans `seal_active` (inchangé). Prêtes, elles remplacent le geste normal sous le même bouton ; en recharge, le geste
+  normal revient. Une compétence n'occupe qu'un emplacement. `seals.loadoutOf()` donne tout ce qu'un combat fige. Ajouter un sceau : `server/sealData.js`, son image, son geste (`combatArena.js`).
+- **Tirage (#255)** : la rareté d'abord (fréquence totale inchangée), puis le sceau selon son poids, ×3 si un Digling du joueur peut encore l'apprendre (« Priorité aux sceaux utiles »).
+- **Panel (#255)** : rareté, poids, affinités, niveau et effets, avec « Calculer l'aperçu sans enregistrer ». Chaque changement monte la version et reste dans `creature_audit`.
 - **Registre** : `seal_ledger` (ajout seul) porte l'origine de chaque unité (`intro`, `mine`, `learn`, `sell`). Une nouvelle source appelle `seals.grant()`.
 - **Couper** : drapeau `seals` sur OFF. Plus de trouvaille ni d'apprentissage, talent natal en combat ; stock et compétences apprises sont conservés.
 - **Retour arrière du code** : couper d'abord le drapeau, puis redéployer. Les tables `seal_*` sont ignorées ; un combat en cours continue avec le talent natal.
-- **Simulations** : `node tools/balance/seals-232-sim.js` (combats) et `--drops` (trouvailles et pièces par semaine).
+- **Simulations** : `node tools/balance/skills-255-sim.js` (emplacements, Épreuve, trouvailles), `node tools/balance/seals-232-sim.js` (combats) et `--drops` (trouvailles et pièces par semaine).
 
 ## Essais rapides (ticket #219)
 
@@ -802,6 +806,7 @@ encore en place ; #269 les déplace dans Paramètres → Bêta et met ce tableau
 | Ferme (#227) | 4 h 30 | ≈ 25 s | Ferme | `farm_trial` |
 | Extensions de parcelles simultanées (#233) | 26 h pour trois | ≈ 40 s | Une parcelle à acheter ou en travaux | `parcels_trial` |
 | Statistiques par niveau (#254) | 30 min par sortie, plusieurs jours pour monter de niveau | 15 à 18 s la course, ≈ 1 min avec les trois combats | Paramètres → Bêta | `stats_trial` |
+| Compétences par affinité : trois emplacements, puis un combat (#255) | trouvailles au hasard | ≈ 30 s par combat | Paramètres → Bêta → « Essayer les compétences de combat » | `skills_trial` |
 | Expéditions par destination (#253) | 30 min par sortie | 3 s par sortie, ≈ 1 min en comparant | Paramètres → Bêta | `places_trial` |
 | Potions de Rage I, II, III (#228) | 1 h 10 | ≈ 15 s | Atelier d'alchimie → Potions de Rage | `potion_trial` |
 | Digling événementiel et son monde exclusif (#229) | 1 h 30 | ≈ 15 s | Fiche de Niviko → Monde de Niviko, ou Collection → Diglings (œufs de progression) | `world_trial` |

@@ -190,7 +190,7 @@ test('réglages : bornes, séries croissantes, versions ; une épreuve en cours 
   assert.strictEqual(S.updateSettings({}).changed, false); const u = newUser(), v = begin(u, digling(u)), hp = v.battle.foe.hp, ver = S.settings().version;
   assert.strictEqual(S.updateSettings({ staminaCost: 10, rules: { foe: { hp: [60, 5] } } }).changed, true); assert.strictEqual(S.settings().version, ver + 1); assert.strictEqual(S.playerView(u).run.battle.foe.hp, hp);
   S.end(u, { runUuid: v.uuid }); assert.strictEqual(begin(u, digling(u)).battle.foe.hp, 60); S.updateSettings(DEFAULTS); assert.deepStrictEqual(S.settings().tiers, DEFAULTS.tiers);
-  const a = S.adminView(); assert.ok(a.stats.runs > 5 && a.recent.length && a.seals.length === 6);
+  const a = S.adminView(); assert.ok(a.stats.runs > 5 && a.recent.length && a.seals.length === 24);
 });
 
 test('grottes inchangées : même moteur, mêmes forces, aucun bonus de niveau de la Survie', () => {

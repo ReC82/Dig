@@ -205,7 +205,7 @@ function _fighter(id) {
   const sp = creatures.speciesView(loan ? TRIAL.loanSpeciesId : c.speciesId, loan || c.test), raw = loan ? sp.stats : c.stats;
   return { loan, level: c?.level ?? 1, names: c?.nickname ? { fr: c.nickname } : sp.names, variant: loan ? 'normal' : c.variant, sp, staminaMax: loan ? TRIAL.staminaMax : c.staminaMax,
     stats: Stats.effective({ birth: raw, level: c?.level ?? 1, sp }),   // #254 : mêmes valeurs que la fiche
-    skill: sp.skills.active.find(x => loan || c.skills.active.includes(x.id)) ?? null, ability: loan ? null : _seals(s => s.abilityOf(c.uuid)) };   // #232 : capacité apprise choisie, sinon talent natal
+    skill: sp.skills.active.find(x => loan || c.skills.active.includes(x.id)) ?? null, loadout: (loan ? null : _seals(s => s.loadoutOf(c.uuid))) ?? {} };   // #232, #255 : compétences choisies ; absente = coup, garde ou talent natal
 }
 /** #245 : mêmes Diglings et mêmes forces pour l'Épreuve des profondeurs. */
 const realFighters = uid => _fighters('real', uid);
@@ -250,10 +250,10 @@ function start(userId, body = {}) {
     if (!_fighters(scope, userId).includes(uuid)) throw new CaveError(404, 'Créature introuvable.', 'not_found');
     _spend(scope, userId, uuid, s.staminaCost, now);
     const f = _fighter(uuid), foe = { ...s.stages[cave.id][stage.id], typeId: creatures.speciesView(cave.speciesId, true).typeId };
-    const me = { ...f.stats, typeId: f.sp.typeId, ...(f.ability ? { ability: f.ability } : {}) };   // #232 : effets figés avec le combat
+    const me = { ...f.stats, typeId: f.sp.typeId, ...(_seals(x => x.fightOf(f.loadout)) ?? {}) };   // #232, #255 : effets figés avec le combat
     const id = crypto.randomUUID();
     conn().prepare(`INSERT INTO wild_cave_battles (uuid, scope, user_id, cave_id, stage_id, creature_uuid, request_id, state, params, stamina_cost, started_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      .run(id, scope, userId, cave.id, stage.id, uuid, req, JSON.stringify(Combat.begin(me, foe)), JSON.stringify({ me, foe, rules: Combat.RULES, version: s.version }), s.staminaCost, now);
+      .run(id, scope, userId, cave.id, stage.id, uuid, req, JSON.stringify(Combat.begin(me, foe)), JSON.stringify({ me, foe, rules: Combat.RULES, version: s.version, ...(f.loadout.sealsVersion !== undefined && { sealsVersion: f.loadout.sealsVersion }) }), s.staminaCost, now);
     return { duplicate: false, battle: id };
   });
 }
@@ -331,12 +331,12 @@ function cancelFor(creatureUuid) {
 
 // ── Vues ─────────────────────────────────────────────────────────────────────────
 
-const _abilityView = a => (a ? _seals(s => s.info(a.id)) : null);
+const _looks = me => _seals(s => s.looksOf(me)) ?? { ability: null, strike: null, cover: null };
 function _battleView(b) {
   if (!b) return null;
-  const st = _json(b.state), p = _json(b.params), f = _fighter(b.creature_uuid);
-  return { uuid: b.uuid, caveId: b.cave_id, stageId: b.stage_id, turn: st.turn, creatureUuid: b.creature_uuid, cooldown: st.cooldown, status: { ward: st.wardLeft ?? 0, thorns: st.thornsLeft ?? 0 },
-    me: { ...p.me, left: st.hp, shieldLeft: st.shield, names: f.names, image: f.sp.image, icon: f.sp.icon, color: f.sp.color, ability: _abilityView(p.me.ability), skill: _abilityView(p.me.ability)?.names ?? f.skill?.names ?? null,
+  const st = _json(b.state), p = _json(b.params), f = _fighter(b.creature_uuid), looks = _looks(p.me);
+  return { uuid: b.uuid, caveId: b.cave_id, stageId: b.stage_id, turn: st.turn, creatureUuid: b.creature_uuid, cooldown: st.cooldown, cds: st.cds ?? null, status: Combat.statusOf(st),
+    me: { ...p.me, left: st.hp, shieldLeft: st.shield, names: f.names, image: f.sp.image, icon: f.sp.icon, color: f.sp.color, ...looks, skill: looks.ability?.names ?? f.skill?.names ?? null,
       facing: f.sp.facing, skillId: p.me.ability?.id ?? f.skill?.id ?? null, anim: diglingAnim.forCreature(f.sp, { mode: creatures.settings().anim.mode, test: b.scope === 'sandbox' }) },   // #198 : rendu seulement
     foe: { ...Object.fromEntries(STATS.map(k => [k, p.foe[k]])), left: st.foeHp, shieldLeft: st.foeShield },
     forecast: Combat.forecast(st, p.me, p.foe, p.rules) };
@@ -366,7 +366,7 @@ function playerView(userId) {
     seals: scope === 'real' ? _seals(x => x.playerView(userId)) : null,   // #232 : choix de la capacité avant le combat
     fighters: _fighters(scope, userId).map(uuid => {
       const f = _fighter(uuid);
-      return { uuid, loan: f.loan, names: f.names, image: f.sp.image, icon: f.sp.icon, color: f.sp.color, variant: f.variant, stats: f.stats, skill: f.skill?.names ?? null, ability: _abilityView(f.ability), ..._restOf(scope, userId, uuid, s.staminaCost, now) };
+      return { uuid, loan: f.loan, names: f.names, image: f.sp.image, icon: f.sp.icon, color: f.sp.color, variant: f.variant, stats: f.stats, skill: f.skill?.names ?? null, ..._looks(f.loadout), ..._restOf(scope, userId, uuid, s.staminaCost, now) };
     }) };
 }
 /** Résumé pour l'entrée de la page des Diglings : niveau en cours, sinon le dernier terminé ; null = fermé pour ce compte. */

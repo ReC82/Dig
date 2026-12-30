@@ -28,9 +28,9 @@ const RULES = {
 const rulesOf = r => r.combat ?? Combat.LEGACY;
 
 /** Forces du Digling à l'entrée : statistiques, bonus de niveau, capacité choisie. */
-function fighter({ stats, level = 1, typeId = null, ability = null }, r = RULES) {
+function fighter({ stats, level = 1, typeId = null, ability = null, loadout = null }, r = RULES) {
   const k = 1 + r.levelPct * (Math.max(1, level) - 1) / 100;
-  return { ...stats, hp: Math.round(stats.hp * k), atk: Math.round(stats.atk * k * 10) / 10, typeId, ...(ability ? { ability } : {}) };
+  return { ...stats, hp: Math.round(stats.hp * k), atk: Math.round(stats.atk * k * 10) / 10, typeId, ...(ability ? { ability } : {}), ...loadout };   // #255 : attaque, protection et talent choisis
 }
 const isBoss = (wave, r = RULES) => wave % r.bossEvery === 0;
 /** Adversaire d'une vague. `pool` : identifiants d'espèces ; deux vagues de suite n'ont jamais la même dès qu'il y en a deux. */
@@ -70,7 +70,7 @@ function reads(st, me, foe, r = RULES) {
   const i = Combat.intentOf(foe, st.turn), f = Combat.forecast(st, me, foe, rulesOf(r));
   if (f.attack >= st.foeHp + st.foeShield && f.first === 'me' && i !== 'shell') return 'attack';
   if (Combat.ready(st, me)) {
-    if (me.ability?.heal) { if (st.hp <= me.hp * (1 - me.ability.heal / 100)) return 'skill'; } else if (me.ability?.ward || me.ability?.thorns) { if (i !== 'shell') return 'skill'; } else if (i !== 'smash' && (i !== 'shell' || me.ability?.pierce)) return 'skill';
+    if (me.ability?.heal) { if (st.hp <= me.hp * (1 - me.ability.heal / 100)) return 'skill'; } else if (me.ability?.focus && !me.ability.mult) { if (i === 'shell' || i === 'gather') return 'skill'; } else if (me.ability?.ward || me.ability?.thorns) { if (i !== 'shell') return 'skill'; } else if (i !== 'smash' && (i !== 'shell' || me.ability?.pierce)) return 'skill';
   }
   return i === 'smash' ? 'guard' : i === 'shell' && st.cooldown > 1 ? 'guard' : 'attack';
 }

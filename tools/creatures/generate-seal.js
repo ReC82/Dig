@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * tools/creatures/generate-seal.js — illustrations des sceaux de maîtrise (#232), UNE image par appel, hors ligne.
- * Autorisation : ticket #232 du propriétaire (29/12/2026, « assets originaux définitifs via API #154 ») et politique #154. Crédits prépayés
+ * tools/creatures/generate-seal.js — illustrations des sceaux de maîtrise (#232, #255), UNE image par appel, hors ligne.
+ * Autorisation : tickets #232 et #255 du propriétaire (29/12/2026, « assets originaux définitifs via API #154 ») et politique #154. Crédits prépayés
  * seulement, aucun nouvel essai automatique, au plus 2 essais par sceau. Clé lue par tools/icons/openai-images.js, jamais affichée.
  *
  * Usage : node tools/creatures/generate-seal.js <sceau> [--dry-run]  → art/creatures/seals/source/<sceau>-<horodatage>.webp
@@ -25,6 +25,25 @@ const SEALS = {
   second_souffle: STYLE + 'The disc is pale blue-white stone with a silver rim. Emblem: a plump glowing coral-pink heart-shaped ember, wrapped by one swirling breath of turquoise light.',
   elan_cristallin: STYLE + 'The disc is deep violet stone with a bright silver rim. Emblem: one huge faceted magenta and lavender crystal spear rushing diagonally up to the right, with small crystal shards trailing behind.',
   rempart_astral: STYLE + 'The disc is midnight blue stone sprinkled with tiny golden specks, with a radiant gold rim. Emblem: a tall golden crenellated rampart under a domed arc of glowing pale blue starlight.',
+  // #255 : catalogue par affinité
+  garde_profonde: STYLE + 'The disc is dark blue-grey slate with a worn iron rim. Emblem: a thick round iron miner shield half buried in stacked flat stones.',
+  eclat_schiste: STYLE + 'The disc is warm brown sandstone with a dark slate rim. Emblem: a burst of three large sharp flat slate shards flying outwards from one point.',
+  heurt_argile: STYLE + 'The disc is cream limestone with a terracotta rim. Emblem: a massive rounded terracotta clay ram head shaped like a simple battering block, with two big impact chips.',
+  manteau_ecorce: STYLE + 'The disc is pale moss green stone with a rough brown bark rim. Emblem: a folded cloak made of thick overlapping brown bark plates with one bright green leaf as its clasp.',
+  onde_cavernes: STYLE + 'The disc is deep navy stone with a turquoise rim. Emblem: one big curling turquoise wave with a white crest rolling to the right.',
+  flamme_forge: STYLE + 'The disc is black basalt with a glowing copper rim. Emblem: a tall bold orange and yellow flame rising from a small dark anvil.',
+  voute_glaise: STYLE + 'The disc is light ochre stone with a dark clay rim. Emblem: a sturdy arch vault built of chunky reddish clay bricks.',
+  remous_protecteur: STYLE + 'The disc is pale aqua stone with a deep blue rim. Emblem: a flat round whirlpool of blue water spiralling around a smooth white pebble.',
+  tourbillon_garde: STYLE + 'The disc is soft sky blue stone with a pewter rim. Emblem: a compact upright whirlwind of white and pale grey air ribbons, wide at the top and narrow at the bottom.',
+  concentration: STYLE + 'The disc is dark plum stone with a brass rim. Emblem: three concentric golden rings tightening around one bright glowing amber bead.',
+  aiguille_polaire: STYLE + 'The disc is dark teal stone with a frosted white rim. Emblem: one long sharp pale blue icicle needle pointing down to the left, with two small snow crystals.',
+  rafale_cisaillante: STYLE + 'The disc is slate blue stone with a light silver rim. Emblem: two crossing crescent blades made of white wind, sweeping to the right.',
+  couronne_braises: STYLE + 'The disc is charcoal stone with a dark red rim. Emblem: a wide open crown whose five points are glowing red-orange embers.',
+  carapace_givre: STYLE + 'The disc is midnight blue stone with an icy blue rim. Emblem: a domed turtle-like shell made of thick faceted pale ice plates.',
+  arc_profondeurs: STYLE + 'The disc is very dark indigo stone with a bright yellow brass rim. Emblem: one thick jagged bright yellow lightning arc jumping between two small dark metal posts.',
+  ecran_conducteur: STYLE + 'The disc is dark grey stone with a copper rim. Emblem: a rectangular copper lattice screen with small yellow electric sparks running along its bars.',
+  elan_echo: STYLE + 'The disc is dusty rose stone with a silver rim. Emblem: three bold chevrons pointing right, each one fainter than the one before, in glowing mint green.',
+  rayon_prismatique: STYLE + 'The disc is pearl white opal stone with a radiant gold rim. Emblem: a clear triangular crystal prism splitting one white beam into three wide bands of magenta, gold and cyan light.',
 };
 const latest = id => fs.readdirSync(SRC).filter(f => f.startsWith(`${id}-2`)).sort().pop();
 
