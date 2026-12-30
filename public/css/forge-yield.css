@@ -86,3 +86,8 @@
 /* Petit téléphone : l'en-tête du bâtiment cède la place, l'action réelle reste visible sous l'encart */
 @media (max-width: 480px) and (max-height: 700px) { .vil-hero-compact:has(~ .vil-scr-body > .fyd-try) .vil-hero-art { height: 72px; } }
 @media (max-width: 480px) and (max-height: 600px) { .vil-hero-compact:has(~ .vil-scr-body > .fyd-try) .vil-desc { display: none; } }
+/* #266 : essai « actuel / proposé » du minage profond */
+.mt-cols { align-items: start; }
+.mt-cols .fyd-card { min-width: 0; }
+.mt-stat { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 0.85rem; }
+.mt-stat b { color: #ffe08a; font-variant-numeric: tabular-nums; }

@@ -435,6 +435,15 @@ const FEATURES = {
     description: 'Paramètres → Bêta : aider le chantier d\'un ami simulé, puis recevoir trois coups de main sur un chantier d\'essai. Mêmes règles que le vrai jeu, durées ÷ 180. TEST : aucun ami, chantier ni quota réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/friends-247.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
   },
+  mining_trial: {
+    label: 'Minage profond : actuel / proposé (essai rapide)',
+    ticket: 266,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Essai rapide (#266) : TEST gratuit seulement. La vraie mine garde ses PV : la bascule demande la décision du propriétaire, puis une livraison.',
+    description: 'Paramètres → Bêta : la même suite de blocs à 250, 530 ou 900 m, 40 s avec les PV actuels puis 40 s avec les PV proposés, et une pioche prêtée. Tirage du vrai jeu. TEST : aucun bloc, matériau, œuf, statistique ni classement réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    testReady: 'test/deep-mining-266.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
+  },
   stats_trial: {
     label: 'Statistiques par niveau (essai rapide)',
     ticket: 254,
