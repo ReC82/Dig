@@ -262,6 +262,10 @@ const DigBeta = (() => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'beta-ghost-btn'; b.id = 'btn-trial-places'; b.textContent = `🧺 ${DigActivityTrials.tr('try_places')}`;
       b.addEventListener('click', () => DigActivityTrials.open('places')); trials.appendChild(b);
     }
+    if (trials && loggedIn && typeof DigActivityTrials !== 'undefined') {   // #227
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'beta-ghost-btn'; b.id = 'btn-trial-seeds'; b.textContent = `🌱 ${DigActivityTrials.tr('try_seeds')}`;
+      b.addEventListener('click', () => DigActivityTrials.open('seeds')); trials.appendChild(b);
+    }
     if (trials && loggedIn && typeof DigStatsTrial !== 'undefined') {   // #254
       const b = document.createElement('button'); b.type = 'button'; b.className = 'beta-ghost-btn'; b.id = 'btn-trial-stats'; b.textContent = `📈 ${DigStats.tr('try_it')}`;
       b.addEventListener('click', () => DigStatsTrial.open()); trials.appendChild(b);

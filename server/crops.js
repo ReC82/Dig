@@ -389,7 +389,8 @@ function seedTrip(userId = null) {
     const known = [...forage.TEST_ZONES, ...x.zones, ...(userId == null ? [] : require('./adventures').openPlaces(userId))].filter(z => z.status === 'active' && (f.tables[z.id] ?? []).some(e => SEEDS.includes(e.item)));
     const pct = Math.max(0, ...known.map(z => forage.seedPct(f, z.id)));
     if (!(pct > 0)) return null;
-    return { pct, levelMax: x.harvest.activeAt && require('./previews').settings('training').mode === 'public' ? require('./training').settings().harvest.seedMax / 100 : 0 };
+    const series = userId == null ? null : require('./creatureExplore').seedSeries(userId, x);
+    return { pct, ...(series ? { series } : {}), levelMax: x.harvest.activeAt && require('./previews').settings('training').mode === 'public' ? require('./training').settings().harvest.seedMax / 100 : 0 };
   } catch (_) { return null; }
 }
 

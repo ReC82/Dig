@@ -177,7 +177,7 @@ function _playerView(userId) {
   });
   return { mode: previews.playerMode(KEY, userId), nowMs: now, unknown: UNKNOWN,
     rules: { adventureMs: _adventureMs(s, st.found.size), adventureCost: s.adventureCost, expeditionMs: x.normal.durationMinutes * MIN, expeditionCost: x.normal.staminaCost, regenPerHour: x.normal.staminaRegenPerHour },
-    known: st.known.length, total: st.total, blocked: st.blocked, finds, diglings, worlds: Object.values(worlds), diets: require('./creatureForage').dietList(), types: _types(diglings), quickTrial: _quickTrial(userId), bags: (() => { try { const v = require('./leather').creaturesView(userId); return v && { items: v.items.filter(i => i.owned > 0) }; } catch (_) { return null; } })(),   // #256
+    known: st.known.length, total: st.total, blocked: st.blocked, seedSeries: explore.seedSeries(userId, x), finds, diglings, worlds: Object.values(worlds), diets: require('./creatureForage').dietList(), types: _types(diglings), quickTrial: _quickTrial(userId), bags: (() => { try { const v = require('./leather').creaturesView(userId); return v && { items: v.items.filter(i => i.owned > 0) }; } catch (_) { return null; } })(),   // #256
     places: st.known.map(p => { const f = st.found.get(p.id); return { ..._pub(p), table: explore.placeTable(p, x), closed: s.closed.includes(p.id), discoveredMs: f?.discovered_ms ?? null, isNew: !!f && f.seen_ms == null }; }) };
 }
 const _types = list => { const own = new Set(list.map(d => d.type)); return require('./creatures').types().filter(t => own.has(t.id)).map(t => ({ id: t.id, icon: t.icon, names: t.names })); };

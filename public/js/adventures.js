@@ -23,7 +23,7 @@ const DigAdventures = (() => {
       n_seed: 'une au plus par sortie', name: 'Nom ou numéro', need: 'Il faut : {d}', net: 'Pas de réseau : réessaie.', no_runs: 'Personne n\'est en route.', nobody: 'Aucun {DIGLING} ne correspond.',
       none: 'Fais éclore un œuf : ton premier {DIGLING} pourra partir à l\'aventure.', not_sent: '{d} n\'est pas parti : {r}', nowhere: 'Dans aucun lieu connu. Pars à l\'aventure pour en découvrir d\'autres.', places: '{k}/{n} lieux',
       ready_n: '{n} de retour', rest: 'Repos · {t}', s_adv: 'En aventure', s_cave: 'Au combat', s_exp: 'En expédition', s_found: 'Lieu découvert', s_loot: 'Butin prêt', search: 'Que cherches-tu ?',
-      seed_up: 'Le niveau du {DIGLING} ajoute un peu de chance de graine.', seed_why: 'Graine : {b} % dans ce lieu, +{l} point(s) grâce au niveau.', send_one: 'Envoyer {d}', sent_1: '{d} est en route.',
+      seed_run: 'Série sans graine : {n}\u00a0/\u00a0{m} retours. Graine garantie au {m}e.', seed_next: 'Graine garantie au retour de ta prochaine expédition vers ce lieu.', seed_not: 'Graine rare seulement : ce lieu ne compte pas pour la graine garantie.', seed_up: 'Le niveau du {DIGLING} ajoute un peu de chance de graine.', seed_why: 'Graine : {b} % dans ce lieu, +{l} point(s) grâce au niveau.', send_one: 'Envoyer {d}', sent_1: '{d} est en route.',
       sent_n: '{n} {DIGLINGS} sont en route.', sort: 'Trier', special: 'Spécialité du lieu', t_away: 'Retour dans {t}', t_back: 'Un {DIGLING} a trouvé un lieu', t_found: 'Nouveau lieu découvert !', t_open: 'Des lieux restent à découvrir',
       tab_adv: 'Aventures', tab_exp: 'Expéditions', tab_runs: 'En cours', there: '{n} sur place', title: 'Exploration', type: 'Type', w_home: 'Sur le chemin du retour', w_out: 'En route vers l\'inconnu', w_there: 'Explore les environs',
       wait: 'Repos : {t}', who_adv: 'Qui part à l\'aventure ?', who_exp: 'Qui part en expédition ?'
@@ -43,7 +43,7 @@ const DigAdventures = (() => {
       n_seed: 'one at most per trip', name: 'Name or number', need: 'You need: {d}', net: 'No connection: try again.', no_runs: 'Nobody is out.', nobody: 'No {DIGLING} matches.',
       none: 'Hatch an egg: your first {DIGLING} can then go on an adventure.', not_sent: '{d} did not leave: {r}', nowhere: 'In none of your known places. Go on an adventure to discover more.', places: '{k}/{n} places',
       ready_n: '{n} back', rest: 'Resting · {t}', s_adv: 'On an adventure', s_cave: 'In a fight', s_exp: 'On an expedition', s_found: 'Place discovered', s_loot: 'Loot ready', search: 'What are you looking for?',
-      seed_up: 'The {DIGLING}\'s level adds a little seed chance.', seed_why: 'Seed: {b}% in this place, +{l} point(s) from its level.', send_one: 'Send {d}', sent_1: '{d} is on the way.', sent_n: '{n} {DIGLINGS} are on the way.',
+      seed_run: 'Without a seed: {n}\u00a0/\u00a0{m} returns. Seed guaranteed on return {m}.', seed_next: 'Seed guaranteed when your next expedition to this place returns.', seed_not: 'Rare seed only: this place does not count towards the guaranteed seed.', seed_up: 'The {DIGLING}\'s level adds a little seed chance.', seed_why: 'Seed: {b}% in this place, +{l} point(s) from its level.', send_one: 'Send {d}', sent_1: '{d} is on the way.', sent_n: '{n} {DIGLINGS} are on the way.',
       sort: 'Sort', special: 'Local speciality', t_away: 'Back in {t}', t_back: 'A {DIGLING} has found a place', t_found: 'New place discovered!', t_open: 'There are places left to discover', tab_adv: 'Adventures', tab_exp: 'Expeditions',
       tab_runs: 'Under way', there: '{n} there now', title: 'Exploration', type: 'Type', w_home: 'On the way home', w_out: 'Heading into the unknown', w_there: 'Exploring the area', wait: 'Resting: {t}',
       who_adv: 'Who is going on the adventure?', who_exp: 'Who is going on the expedition?'
@@ -64,7 +64,7 @@ const DigAdventures = (() => {
       n_seed: 'hoogstens één per tocht', name: 'Naam of nummer', need: 'Nodig: {d}', net: 'Geen verbinding: probeer opnieuw.', no_runs: 'Niemand is onderweg.', nobody: 'Geen enkele {DIGLING} komt overeen.',
       none: 'Laat een ei uitkomen: je eerste {DIGLING} kan dan op avontuur.', not_sent: '{d} is niet vertrokken: {r}', nowhere: 'In geen enkele bekende plek. Ga op avontuur om er meer te ontdekken.', places: '{k}/{n} plekken',
       ready_n: '{n} terug', rest: 'Rust · {t}', s_adv: 'Op avontuur', s_cave: 'In gevecht', s_exp: 'Op expeditie', s_found: 'Plek ontdekt', s_loot: 'Buit klaar', search: 'Wat zoek je?',
-      seed_up: 'Het niveau van de {DIGLING} geeft iets meer kans op zaad.', seed_why: 'Zaad: {b}% op deze plek, +{l} punt(en) door het niveau.', send_one: 'Stuur {d}', sent_1: '{d} is onderweg.', sent_n: '{n} {DIGLINGS} zijn onderweg.',
+      seed_run: 'Zonder zaadje: {n}\u00a0/\u00a0{m} terugkeren. Zaadje gegarandeerd bij terugkeer {m}.', seed_next: 'Zaadje gegarandeerd bij de terugkeer van je volgende expeditie naar deze plek.', seed_not: 'Alleen een zeldzaam zaadje: deze plek telt niet mee voor het gegarandeerde zaadje.', seed_up: 'Het niveau van de {DIGLING} geeft iets meer kans op zaad.', seed_why: 'Zaad: {b}% op deze plek, +{l} punt(en) door het niveau.', send_one: 'Stuur {d}', sent_1: '{d} is onderweg.', sent_n: '{n} {DIGLINGS} zijn onderweg.',
       sort: 'Sorteren', special: 'Specialiteit van de plek', t_away: 'Terug over {t}', t_back: 'Een {DIGLING} heeft een plek gevonden', t_found: 'Nieuwe plek ontdekt!', t_open: 'Er zijn nog plekken te ontdekken', tab_adv: 'Avonturen',
       tab_exp: 'Expedities', tab_runs: 'Onderweg', there: '{n} ter plaatse', title: 'Verkenning', type: 'Type', w_home: 'Op weg naar huis', w_out: 'Op weg naar het onbekende', w_there: 'Verkent de omgeving', wait: 'Rust: {t}',
       who_adv: 'Wie gaat op avontuur?', who_exp: 'Wie gaat op expeditie?'
@@ -85,7 +85,7 @@ const DigAdventures = (() => {
       n_seed: 'una como máximo por salida', name: 'Nombre o número', need: 'Hace falta: {d}', net: 'Sin conexión: inténtalo de nuevo.', no_runs: 'Nadie está en camino.', nobody: 'Ningún {DIGLING} coincide.',
       none: 'Haz nacer un huevo: tu primer {DIGLING} podrá ir de aventura.', not_sent: '{d} no ha salido: {r}', nowhere: 'En ningún lugar conocido. Ve de aventura para descubrir más.', places: '{k}/{n} lugares', ready_n: '{n} de vuelta',
       rest: 'Descanso · {t}', s_adv: 'De aventura', s_cave: 'En combate', s_exp: 'De expedición', s_found: 'Lugar descubierto', s_loot: 'Botín listo', search: '¿Qué buscas?',
-      seed_up: 'El nivel del {DIGLING} añade un poco de probabilidad de semilla.', seed_why: 'Semilla: {b} % en este lugar, +{l} punto(s) por el nivel.', send_one: 'Enviar a {d}', sent_1: '{d} está en camino.',
+      seed_run: 'Sin semilla: {n}\u00a0/\u00a0{m} regresos. Semilla garantizada en el regreso {m}.', seed_next: 'Semilla garantizada al volver tu próxima expedición a este lugar.', seed_not: 'Solo semilla rara: este lugar no cuenta para la semilla garantizada.', seed_up: 'El nivel del {DIGLING} añade un poco de probabilidad de semilla.', seed_why: 'Semilla: {b} % en este lugar, +{l} punto(s) por el nivel.', send_one: 'Enviar a {d}', sent_1: '{d} está en camino.',
       sent_n: '{n} {DIGLINGS} están en camino.', sort: 'Ordenar', special: 'Especialidad del lugar', t_away: 'Vuelve en {t}', t_back: 'Un {DIGLING} ha encontrado un lugar', t_found: '¡Nuevo lugar descubierto!',
       t_open: 'Quedan lugares por descubrir', tab_adv: 'Aventuras', tab_exp: 'Expediciones', tab_runs: 'En curso', there: '{n} en el lugar', title: 'Exploración', type: 'Tipo', w_home: 'De camino a casa', w_out: 'Rumbo a lo desconocido',
       w_there: 'Explora los alrededores', wait: 'Descanso: {t}', who_adv: '¿Quién va de aventura?', who_exp: '¿Quién va de expedición?'
@@ -106,7 +106,7 @@ const DigAdventures = (() => {
       n_seed: 'al massimo uno per uscita', name: 'Nome o numero', need: 'Serve: {d}', net: 'Nessuna connessione: riprova.', no_runs: 'Nessuno è in viaggio.', nobody: 'Nessun {DIGLING} corrisponde.',
       none: 'Fai schiudere un uovo: il tuo primo {DIGLING} potrà esplorare.', not_sent: '{d} non è partito: {r}', nowhere: 'In nessun luogo conosciuto. Parti all\'avventura per scoprirne altri.', places: '{k}/{n} luoghi',
       ready_n: '{n} di ritorno', rest: 'A riposo · {t}', s_adv: 'In avventura', s_cave: 'In combattimento', s_exp: 'In spedizione', s_found: 'Luogo scoperto', s_loot: 'Bottino pronto', search: 'Che cosa cerchi?',
-      seed_up: 'Il livello del {DIGLING} aggiunge un po\' di probabilità di seme.', seed_why: 'Seme: {b}% in questo luogo, +{l} punto/i grazie al livello.', send_one: 'Manda {d}', sent_1: '{d} è in viaggio.',
+      seed_run: 'Senza semi: {n}\u00a0/\u00a0{m} ritorni. Seme garantito al ritorno {m}.', seed_next: 'Seme garantito al ritorno della tua prossima spedizione in questo luogo.', seed_not: 'Solo seme raro: questo luogo non conta per il seme garantito.', seed_up: 'Il livello del {DIGLING} aggiunge un po\' di probabilità di seme.', seed_why: 'Seme: {b}% in questo luogo, +{l} punto/i grazie al livello.', send_one: 'Manda {d}', sent_1: '{d} è in viaggio.',
       sent_n: '{n} {DIGLINGS} sono in viaggio.', sort: 'Ordina', special: 'Specialità del luogo', t_away: 'Torna tra {t}', t_back: 'Un {DIGLING} ha trovato un luogo', t_found: 'Nuovo luogo scoperto!', t_open: 'Restano luoghi da scoprire',
       tab_adv: 'Avventure', tab_exp: 'Spedizioni', tab_runs: 'In corso', there: '{n} sul posto', title: 'Esplorazione', type: 'Tipo', w_home: 'Sulla via del ritorno', w_out: 'Verso l\'ignoto', w_there: 'Esplora i dintorni',
       wait: 'Riposo: {t}', who_adv: 'Chi parte all\'avventura?', who_exp: 'Chi parte in spedizione?'
@@ -273,7 +273,7 @@ const DigAdventures = (() => {
   }
   async function claimAll(zoneId) {
     const r = await go('claim-all', zoneId || '', zoneId ? { zoneId } : {}); if (!r) return;
-    report = { loot: r.result.loot, who: tr('got_n', { n: num(r.result.count) }) }; _stock(); draw(true);
+    report = { loot: r.result.loot, seedSure: r.result.seedSure, who: tr('got_n', { n: num(r.result.count) }) }; _stock(); draw(true);
   }
   async function send() {
     const { kind, placeId, sel } = pick, ids = [...sel];
@@ -421,10 +421,12 @@ const DigAdventures = (() => {
     const all = lines(p.table), f = p.table && p.table.forage;
     for (const g of GROUPS) {
       const l = all.filter(x => x.g === g); if (!l.length) continue;
-      const box = el('section', `dst-loot is-${g}`), h = el('h4', null, tr(`g_${g}`)), note = g === 'build' ? tr('n_build') : g === 'seed' ? tr('n_seed') : g === 'plant' || g === 'hunt' ? tr('n_finds', { n: qty(f.findsMin, f.finds) }) : '';
+      const box = el('section', `dst-loot is-${g}`), h = el('h4', null, tr(`g_${g}`)), note = g === 'build' ? tr('n_build') : g === 'seed' ? `${pct(f.seedChancePct, f.seedChancePct, 2)} · ${tr('n_seed')}` : g === 'plant' || g === 'hunt' ? tr('n_finds', { n: qty(f.findsMin, f.finds) }) : '';
       if (note) h.appendChild(el('small', null, note)); box.appendChild(h);
       const ul = el('ul'); l.forEach(x => ul.appendChild(lootRow(p, x))); box.appendChild(ul);
       if (g === 'seed') box.appendChild(el('p', 'dst-hint', tr('seed_up')));
+      const run = g === 'seed' && !p.world && data.seedSeries;   // #227 : garantie au plus tard au retour n° max
+      if (run) box.appendChild(el('p', 'dst-hint dst-sure', !f.seedCounts ? tr('seed_not') : run.n + 1 >= run.max ? `🌱 ${tr('seed_next')}` : tr('seed_run', { n: num(run.n), m: num(run.max) })));
       body.appendChild(box);
     }
   }
