@@ -280,12 +280,13 @@ function _vilLevels(d) {
       for (const k of eff) { const td = document.createElement('td'); td.appendChild(_vilInput('number', r.effects?.[k] ?? 0, { 'data-eff': k, class: 'vil-lv-eff', style: 'width:5em' })); tr.appendChild(td); }
       tb.appendChild(tr);
     };
+    if (t.lands) { const p = document.createElement('p'); p.className = 'muted vil-lands'; p.textContent = `Parcelles possibles par niveau (selon le tableau des extensions, la couronne et le maximum) : ${t.lands.map(([l, n]) => `niv. ${l} = ${n}`).join(' · ')}. Pour en ouvrir, demande ce niveau de maison dans de nouvelles lignes d'extension.`; wrap.appendChild(p); }   // #258
     for (const r of (t.levels.length ? t.levels : [{ level: 1, effects: {} }])) addRow(r);
     table.appendChild(tb);
     const sc = document.createElement('div'); sc.style.overflowX = 'auto'; sc.appendChild(table);
     wrap.appendChild(sc);
     const add = document.createElement('button'); add.type = 'button'; add.className = 'btn btn-sm'; add.textContent = '＋ Niveau';
-    add.addEventListener('click', () => addRow({ recipe: { coins: 0 }, durationSec: 0, effects: {} }));
+    add.addEventListener('click', () => { const last = tb.lastElementChild, effects = {}; if (last) for (const i of last.querySelectorAll('.vil-lv-eff')) effects[i.dataset.eff] = Number(i.value); addRow({ recipe: { coins: 0 }, durationSec: 0, effects }); });
     const del = document.createElement('button'); del.type = 'button'; del.className = 'btn btn-sm'; del.textContent = '− Dernier niveau';
     del.addEventListener('click', () => { if (tb.children.length > 1) tb.lastElementChild.remove(); });
     const save = document.createElement('button'); save.type = 'button'; save.className = 'btn btn-primary btn-sm'; save.textContent = `Enregistrer les niveaux de ${t.type}`;

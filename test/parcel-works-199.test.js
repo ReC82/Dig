@@ -248,7 +248,7 @@ test('réglages : valeurs refusées, accès fermé, vue du panel', () => {
     assert.throws(() => village.updateSettings({ parcelRanks: bad }), e => e.status === 400);
   }
   const a = village.adminView();
-  assert.strictEqual(a.proposedParcelRanks.length, 12); assert.ok('parcelWorks' in a.stats);
+  assert.strictEqual(a.proposedParcelRanks.length, 48); assert.ok('parcelWorks' in a.stats);
   assert.ok(keys.adminView().items.some(i => i.id === 'planche_bois' && i.blockId === null));
   // Aucune croissance : les matériaux bruts restent bornés à chaque rang
   for (const r of Parcels.RANKS_199) assert.ok(Object.entries(r.materials).reduce((s, [k, q]) => s + (Parcels.CRAFTED.includes(k) ? 0 : q), 0) <= 40);

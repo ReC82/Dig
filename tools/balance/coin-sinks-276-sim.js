@@ -98,4 +98,4 @@ if (require.main === module) {
   console.log('\n## 3. Ce qui bloque les projets encore à faire (nouveaux coûts, part des joueurs simulés touchés)');
   table(['Joueur', 'Fin saison 1', `Fin saison ${SEASONS}`], Object.entries(data).map(([n, d]) => [n, ...at.map(i => { const c = {}; for (const s of d[1]) for (const k of Object.keys(build(s, true).res[i].why)) c[k] = (c[k] || 0) + 1; return Object.entries(c).sort((a, b) => b[1] - a[1]).map(([k, x]) => `${k} ${f(100 * x / RUNS)} %`).join(', ') || 'rien'; })]));
 }
-module.exports = { chains, build };
+module.exports = { chains, build, play, PROFILES };
