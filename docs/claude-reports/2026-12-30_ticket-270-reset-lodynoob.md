@@ -73,4 +73,4 @@ U13, U14 : sans objet, aucun nouvel élément de jeu. Captures 320, 390 et PC re
 - **API IA** : aucun appel IA.
 - **Changelog joueur** : aucun (outil réservé à un compte). **Bientôt** : aucune annonce, pour la même raison. **Drapeaux** : aucun changé.
 - **Retour arrière** : `63774d8`. Pour retirer seulement le droit : supprimer la ligne de `qa_accounts`.
-- **Nettoyage** : @@MENAGE@@
+- **Nettoyage** : 3 éléments supprimés (26,2 Mo : dossier de session avec les copies de la production, deux bases de test), 0 échec ; worktrees de livraison et du ticket retirés après intégration.
