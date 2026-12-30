@@ -211,7 +211,7 @@ test('remise à zéro complète : toutes les familles, comptes tiers intacts, co
   const fresh = await player('qafresh'); await play(fresh, id()); await fresh.call('GET', '/api/me');
   await p.call('GET', '/api/me'); await play(p, id());
   assert.deepStrictEqual(rows(p.id), rows(fresh.id));
-  const norm = x => JSON.stringify(x, (k, v) => (/uuid|At$|_at$|Ms$|_ms$|^now$|serial|^id$|^t$|seed/i.test(k) ? undefined : v));
+  const norm = x => JSON.stringify(x, (k, v) => (/uuid|At$|_at$|Ms$|_ms$|^now$|serial|^id$|^t$|seed/i.test(k) || (typeof v === 'string' && /^20\d\d-\d\d-\d\d[ T]\d\d:/.test(v)) ? undefined : v));   // heures : jamais égales à la seconde près
   for (const url of ['/api/village', '/api/creatures', '/api/monuments', '/api/runes', '/api/me/badges', '/api/me/tutorial', '/api/discover']) {
     const [a, b] = await Promise.all([p.call('GET', url), fresh.call('GET', url)]);
     assert.strictEqual(a.status, 200, url); assert.strictEqual(b.status, 200, url); assert.strictEqual(norm(a.body), norm(b.body), url);
@@ -233,7 +233,9 @@ test('concurrence, réponse perdue, ancien appareil, sauvegarde hors ligne', asy
   const body = { confirmUsername: p.name, password: PASS, expectedRevision: rev, requestId, controllerId: pc };
   const both = await Promise.all([p.call('POST', '/api/me/qa-reset', body), p.call('POST', '/api/me/qa-reset', body), p.call('POST', '/api/me/qa-reset', { ...body, requestId: id() })]);
   assert.strictEqual(raw.prepare('SELECT COUNT(*) n FROM player_test_runs WHERE user_id = ?').get(p.id).n, 1, `une seule remise à zéro : ${JSON.stringify(both.map(x => x.status))}`);
-  const again = await p.call('POST', '/api/me/qa-reset', body);
+  // Peu importe laquelle des deux demandes a gagné : la rejouer ne doit rien effacer de plus
+  const won = raw.prepare('SELECT request_id r FROM player_test_runs WHERE user_id = ?').get(p.id).r;
+  const again = await p.call('POST', '/api/me/qa-reset', { ...body, requestId: won });
   assert.ok(again.status === 200 && again.body.replayed, 'réponse perdue : même résultat, rien de plus');
   // Anciennes pages (téléphone, PC, client sans révision, PWA hors ligne) : refusées, la partie reste neuve
   for (const [controllerId, baseRevision] of [[phone, oldRev], [phone, save(p.id).version], [pc, rev], [undefined, undefined]]) {
