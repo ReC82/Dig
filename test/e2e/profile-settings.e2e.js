@@ -109,7 +109,7 @@ const check = (tag, name, cond, extra = '') => { results.push(`${cond ? 'OK  ' :
     await tap('#btn-profile-back');
 
     // D. Ergonomie
-    for (const id of ['btn-help', 'btn-news', 'btn-shop', 'btn-account']) {
+    for (const id of ['btn-news', 'btn-shop', 'btn-account']) {
       const b = await page.$eval(`#${id}`, e => { const r = e.getBoundingClientRect(); return [r.width, r.height]; });
       check(tag, `D ${id} ≥ 44 px`, b[0] >= 44 && b[1] >= 44, b.join('×'));
     }

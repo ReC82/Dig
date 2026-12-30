@@ -33,7 +33,7 @@ const DigTutorial = (() => {
       done:  () => _viewActive('upgrades') },
     { id: 'autodig', targets: ['#upgrades-list .help-tip-btn[data-help="autodig"]@.upgrade-card', '.nav-btn[data-view="upgrades"]'] },
     { id: 'ranking', targets: ['#btn-season'] },
-    { id: 'more',    targets: ['.nav-btn[data-view="collection"]', '#btn-help'] },
+    { id: 'more',    targets: ['.nav-btn[data-view="collection"]', '#btn-account'] },
   ];
 
   const $ = id => document.getElementById(id);

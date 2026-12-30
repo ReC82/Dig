@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-30-logo-digling-de-feu",
+  "ticket": 264,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🔥",
+  "link": "settings",
+  "audience": "all",
+  "image": "/assets/logo/digling-feu-carre.webp",
+  "titles": {
+    "fr": "Un nouveau logo avec un Digling de feu",
+    "en": "A new logo with a fire Digling",
+    "nl": "Een nieuw logo met een vuur-Digling",
+    "es": "Un nuevo logo con un Digling de fuego"
+  },
+  "summaries": {
+    "fr": "DIG! a un nouveau logo, plus large et plus aventurier. Pour lui faire de la place, l'aide générale se trouve maintenant dans Profil, puis Paramètres. Les petits « ? » à côté des titres restent là où tu en as besoin.",
+    "en": "DIG! has a new logo, wider and more adventurous. To make room for it, the general help is now in Profile, then Settings. The small “?” buttons next to titles stay right where you need them.",
+    "nl": "DIG! heeft een nieuw logo, breder en avontuurlijker. Om plaats te maken staat de algemene hulp nu bij Profiel, dan Instellingen. De kleine „?” naast de titels blijven staan waar je ze nodig hebt.",
+    "es": "DIG! tiene un nuevo logo, más ancho y más aventurero. Para dejarle sitio, la ayuda general está ahora en Perfil y luego Ajustes. Los pequeños «?» junto a los títulos siguen donde los necesitas."
+  }
+}

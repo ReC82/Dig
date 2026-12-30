@@ -7673,6 +7673,7 @@ function renderSettings() {
   // Compte en premier → plus visible, puis langue
   container.innerHTML = `
     <div class="view-title-bar">${t('settings.title')}</div>
+    <div class="prof-rows help-entry">${_profileRow(`id="help-open" aria-haspopup="dialog" aria-label="${escapeHtml(t('help.btn_aria'))}"`, UiIcons.html('aide', '?'), t('help.title'), escapeHtml(t('help.intro.title')))}</div>
     ${accountHtml}
     ${typeof DigPush !== 'undefined' ? `<div class="prof-rows push-entry" data-disc-node="set:push">${_profileRow('id="push-open" aria-haspopup="dialog"', '📳', t('push.title'), escapeHtml(DigPush.rowState()))}</div>` : ''}
     <div class="settings-section settings-section-lang">
@@ -7714,6 +7715,7 @@ function renderSettings() {
   _bindLangPicker(container);
 
   _bindAccountSection(container);
+  document.getElementById('help-open').addEventListener('click', e => DigHelp.open(null, e.currentTarget));   // Aide générale (#264, ancien « ? » de l'en-tête)
   // Notifications du téléphone (#209) : fenêtre dédiée, rien n'est demandé au navigateur avant le bouton « Activer »
   document.getElementById('push-open')?.addEventListener('click', () => { DigPush.open(); if (typeof DigDiscover !== 'undefined') DigDiscover.visit('set:push'); });
   if (typeof DigDiscover !== 'undefined') setTimeout(() => DigDiscover.render(), 0);

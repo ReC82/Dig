@@ -408,10 +408,10 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
   .header-left        { left: 4px; }
   .header-left button { width: 40px; }
 }
-/* #194/#231 : très petits écrans — trois boutons à gauche (40 px), deux à droite (44 px) : le logo se loge entre les deux
-   groupes, à peine réduit ; les zones tactiles gardent leur taille */
+/* #264 : très petits écrans — deux boutons à gauche (40 px), deux à droite (44 px) : le logo, à sa taille normale, est centré
+   entre les deux groupes ; les zones tactiles gardent leur taille */
 @media (max-width: 340px) {
-  header { padding-left: 48px; }
+  header { padding-left: 4px; padding-right: 12px; }
 }
 /* ── Boutique en rayons exclusifs (#134, 18/12) : barre d'onglets collée en haut, sans défilement latéral (#208) ── */
 .shop-tabs {
@@ -459,10 +459,9 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 .matshop-shortcut:hover, .matshop-shortcut:focus-visible { background: rgba(245, 197, 24, 0.24); }
 .matshop .inv-search { min-height: 40px; margin: 6px 0; }
 
-/* Logo image (#41) : A « Lingot » par défaut, ou aperçu ?logo=… ; même encombrement que l'ancien titre. */
+/* Logo image (#264) : B « Digling de feu » par défaut, ou aperçu ?logo=… ; 40 px de haut, comme l'ancien logo. */
 #game-logo.logo-img, #game-logo.logo-preview { line-height: 0; text-shadow: none; letter-spacing: 0; }
 #game-logo.logo-img img, #game-logo.logo-preview img { height: 40px; width: auto; max-width: calc(100vw - 120px); display: block; }
-@media (max-width: 340px) { #game-logo.logo-img img, #game-logo.logo-preview img { height: 36px; margin: 2px 0; } }   /* #231 : la marge garde la hauteur de l'en-tête */
 
 /* ── Vue Paramètres ──────────────────────────── */
 .settings-section {
@@ -4386,11 +4385,9 @@ body.has-top-strip.top-strip-collapsed header { padding-top: calc(14px + env(saf
 @media (prefers-reduced-motion: reduce) { .pick-reserve-bar i { transition: none; } }
 
 /* ── Aide du joueur (#78) ───────────────────────────────────────────────────
-   Bouton ? de l'en-tête (tout à gauche, avant la cloche), fiche « Comment jouer ? » par-dessus le jeu,
+   Ligne « Aide » des Paramètres (#264), fiche « Comment jouer ? » par-dessus le jeu,
    petits ? contextuels à côté des titres et leur bulle (sans voile : le défilement et les boutons du
    jeu restent utilisables). */
-.header-left .hdr-btn-help .hdr-ico { width: 24px; height: 24px; }
-.header-left .hdr-btn-help[aria-expanded="true"] { color: var(--text); background: rgba(255,255,255,0.10); }
 
 /* ? contextuel : pastille discrète de 18 px, zone tactile de 28 px (WCAG 2.2 ≥ 24 px) */
 .help-tip-btn {
@@ -5609,7 +5606,7 @@ button.collection-week-season { font: inherit; font-size: 0.66rem; background: n
 @media (prefers-reduced-motion: reduce) { #discovery-inner.disc-xmas::after { animation: none; display: none; } }
 
 /* ── Notifications du téléphone (#209) ─────────────────────── */
-.push-entry { margin: 0 0 14px; }
+.push-entry, .help-entry { margin: 0 0 14px; }
 #push-modal { position: fixed; inset: 0; z-index: 515; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(0, 0, 0, 0.8); }
 #push-modal[hidden] { display: none; }
 #push-inner {

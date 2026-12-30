@@ -1,0 +1,70 @@
+{
+ "ticket": 264,
+ "authorization": "ticket #264 du propriétaire (29/12/2026, choix du logo B) + politique #154",
+ "calls": [
+  {
+   "at": "2026-12-30T03:28:49.047Z",
+   "source": "logo-264",
+   "target": "logo:b-feu:large",
+   "model": "gpt-image-2.5-sunburst",
+   "endpoint": "images/edits",
+   "params": {
+    "size": "1536x1024",
+    "quality": "high",
+    "background": "transparent",
+    "reference": "reference-b.png"
+   },
+   "ok": true,
+   "file": "large-20261230T032849.png",
+   "cost_usd": 0.0629,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 27537,
+   "usage": {
+    "input_tokens": 905,
+    "input_tokens_details": {
+     "image_tokens": 704,
+     "text_tokens": 201
+    },
+    "output_tokens": 1372,
+    "output_tokens_details": {
+     "image_tokens": 1372,
+     "text_tokens": 0
+    },
+    "total_tokens": 2277
+   },
+   "prompt": "Reproduce this exact game logo as a clean, sharp, high resolution asset on a true transparent alpha background. This is a faithful restoration, not a redesign: keep the same composition, proportions, spacing, colours and drawing. On the left, the same orange fire creature head turned three quarters to the right, with the same maroon and orange faceted rock crest, the same large brown eyes, the same open smile with small fangs, slightly overlapping the letter D. Then the same thick faceted golden yellow capital letters D, I, G and an exclamation mark whose dot is one small turquoise diamond gem. Keep the same thick dark brown outline around everything. Do not make the creature cuter, rounder or fluffier. The whole logo fits inside the frame on one horizontal line, with an empty margin on every side. No other text, no background, no glow, no cast shadow, no frame."
+  },
+  {
+   "at": "2026-12-30T03:30:01.588Z",
+   "source": "logo-264",
+   "target": "logo:b-feu:carre",
+   "model": "gpt-image-2.5-sunburst",
+   "endpoint": "images/edits",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent",
+    "reference": "large-20261230T032849.png"
+   },
+   "ok": true,
+   "file": "carre-20261230T033001.png",
+   "cost_usd": 0.0867,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 31484,
+   "usage": {
+    "input_tokens": 1751,
+    "input_tokens_details": {
+     "image_tokens": 1536,
+     "text_tokens": 215
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3507
+   },
+   "prompt": "Rearrange this exact game logo into a compact stacked square emblem on a true transparent alpha background. Same drawing, same colours, same facets, same thick dark brown outline: only the layout changes. Top: the same orange fire creature head turned three quarters to the right, large and centred, with the same maroon and orange faceted rock crest, the same large brown eyes and the same open smile with small fangs. Bottom: the same thick faceted golden yellow letters D, I, G and the exclamation mark whose dot is one small turquoise diamond gem, on one horizontal line, as wide as possible; the chin of the head slightly overlaps the top of the letters. Head and word form one single compact silhouette, roughly as wide as tall, fully inside the frame with an empty margin on every side. Do not make the creature cuter, rounder or fluffier. No body, no other text, no background, no glow, no cast shadow, no frame."
+  }
+ ]
+}

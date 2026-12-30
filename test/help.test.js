@@ -47,16 +47,25 @@ function load(lang = 'fr') {
 const LANGS = ['fr', 'en', 'nl', 'es', 'it'];
 const sentences = s => s.split(/(?<=[.!?…])\s+(?=\p{Lu}|«|“|„|¿|¡)/u).filter(x => x.trim()).length;
 
-test('en-tête : bouton Aide tout à gauche, avant la cloche, intitulé accessible et fiche modale', () => {
-  const left = html.slice(html.indexOf('<div class="header-left">'), html.indexOf('<h1 id="game-logo"'));
-  assert.ok(left.indexOf('id="btn-help"') > 0 && left.indexOf('id="btn-help"') < left.indexOf('id="btn-news"'), 'Aide avant la cloche');
-  const btn = left.slice(left.indexOf('<button id="btn-help"'), left.indexOf('</button>', left.indexOf('id="btn-help"')));
-  for (const a of ['type="button"', 'aria-label="Aide — comment jouer"', 'data-i18n-aria="help.btn_aria"', 'aria-haspopup="dialog"', 'aria-controls="help-panel"', 'aria-expanded="false"'])
-    assert.ok(btn.includes(a), a);
-  assert.ok(/<svg class="hdr-ico"[^>]*aria-hidden="true"/.test(btn), 'pictogramme décoratif');
+test('Aide générale : plus de « ? » dans l\'en-tête (#264), première ligne des Paramètres, fiche modale conservée', () => {
+  const header = html.slice(html.indexOf('<header>'), html.indexOf('</header>'));
+  assert.doesNotMatch(header, /btn-help"|data-ui-icon="aide"/);
+  assert.deepStrictEqual([...header.matchAll(/<button id="([\w-]+)"/g)].map(m => m[1]), ['btn-news', 'btn-shop', 'btn-season', 'btn-account']);
+  const row = main.match(/<div class="prof-rows help-entry">.*<\/div>/)[0];
+  for (const a of ['id="help-open"', 'aria-haspopup="dialog"', "t('help.btn_aria')", "UiIcons.html('aide', '?')", "t('help.title')"]) assert.ok(row.includes(a), a);
+  assert.match(main, /getElementById\('help-open'\)\.addEventListener\('click', e => DigHelp\.open\(null, e\.currentTarget\)\)/);
   assert.match(html, /<div id="help-panel" hidden role="dialog" aria-modal="true" aria-labelledby="help-panel-title">/);
   assert.ok(html.indexOf('js/help.js') > 0 && html.indexOf('js/help.js') < html.indexOf('js/main.js'), 'help.js chargé avant main.js');
   assert.match(main, /DigHelp\.init\(\)/);
+});
+
+test('tutoriel : la dernière étape mène à l\'Aide par Profil → Paramètres, avec les libellés réels de chaque langue (#264)', () => {
+  for (const lang of LANGS) {
+    const c = load(lang), txt = c.t('tutorial.steps.more', { tab_collection: 'x', tab_upgrades: 'y' });
+    assert.ok(txt.includes(c.t('account.header_aria')) && txt.includes(c.t('settings.title')), `${lang} : ${txt}`);
+    assert.ok(!txt.includes('?'), `${lang} : plus de renvoi au « ? » retiré`);
+  }
+  assert.match(read('public/js/tutorial.js'), /id: 'more',\s+targets: \['\.nav-btn\[data-view="collection"\]', '#btn-account'\]/);
 });
 
 test('source unique : chaque rubrique et chaque question existent dans toutes les langues du jeu', () => {

@@ -1,5 +1,5 @@
 /**
- * help.js — Aide du joueur (#78) : bouton ? en haut à gauche de l'en-tête, fiche « Comment jouer ? »
+ * help.js — Aide du joueur (#78) : ligne « Aide » des Paramètres (#264), fiche « Comment jouer ? »
  * en rubriques repliables, et petits ? contextuels à côté des titres (Collection, Reliques…).
  *
  * - Source unique : chaque rubrique est une entrée de TOPICS ; ses textes sont les clés
@@ -244,7 +244,6 @@ const DigHelp = (() => {
     _panelOpener = opener || document.activeElement;
     _renderPanel();
     panel.hidden = false;
-    $('btn-help')?.setAttribute('aria-expanded', 'true');
     document.addEventListener('keydown', _onKey);
     const d = topicId && (TOPICS[topicId] ? $(`help-topic-${topicId}`) : $(`help-faq-${topicId}`));
     if (d) {
@@ -261,7 +260,6 @@ const DigHelp = (() => {
     const panel = $('help-panel');
     if (!panel || panel.hidden) return;
     panel.hidden = true;
-    $('btn-help')?.setAttribute('aria-expanded', 'false');
     document.removeEventListener('keydown', _onKey);
     const o = _panelOpener;
     _panelOpener = null;
@@ -283,7 +281,6 @@ const DigHelp = (() => {
   }
 
   function init() {
-    $('btn-help')?.addEventListener('click', () => (isOpen() ? close() : open(null, $('btn-help'))));
     $('btn-help-close')?.addEventListener('click', close);
     $('help-panel')?.addEventListener('click', e => { if (e.target.id === 'help-panel') close(); });
     $('help-body')?.addEventListener('click', e => {

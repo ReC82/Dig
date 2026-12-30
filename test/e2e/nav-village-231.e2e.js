@@ -77,10 +77,10 @@ const SIZES = [[320, 640], [390, 844], [1280, 900]];
         if (btns.some(b => r(b).width < 44 || r(b).height < 44)) out.push('zone tactile');
         for (const b of btns) { const l = b.querySelector('.nav-label'); if (l.scrollWidth > l.clientWidth + 1) out.push(`libellé coupé ${l.textContent}`); if (r(l).bottom > nav.bottom || r(b.querySelector('.nav-icon-wrap')).top < nav.top) out.push(`dépasse ${l.textContent}`); }
         if (document.documentElement.scrollWidth > innerWidth) out.push('débordement');
-        const seq = ['#btn-help', '#btn-news', '#btn-shop', '#game-logo img', '#btn-season', '#btn-account'].map(s => r(q(s)));
-        seq.forEach((x, i) => { if (i && seq[i - 1].right > x.left + 0.5) out.push(`en-tête chevauché ${i}`); if (i !== 3 && (x.width < 40 || x.height < 44)) out.push(`en-tête petit ${i}`); });
+        const seq = ['#btn-news', '#btn-shop', '#game-logo img', '#btn-season', '#btn-account'].map(s => r(q(s)));
+        seq.forEach((x, i) => { if (i && seq[i - 1].right > x.left + 0.5) out.push(`en-tête chevauché ${i}`); if (i !== 2 && (x.width < 40 || x.height < 44)) out.push(`en-tête petit ${i}`); });
         const ban = q('#beta-banner'); if (ban && r(ban).height && seq.some(x => x.bottom > r(ban).top + 0.5)) out.push('mord sur le bandeau bêta');
-        if (seq[5].right > innerWidth) out.push('Profil hors écran');
+        if (seq[4].right > innerWidth) out.push('Profil hors écran');
         const b = r(q('#block')); if (b.bottom > nav.top || !document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)?.closest('#block')) out.push('bloc masqué');
         if (!q('#btn-season').getAttribute('aria-label') || /undefined|nav\./.test(q('#btn-season').getAttribute('aria-label'))) out.push('nom accessible');
         return out.join(', ');

@@ -44,7 +44,7 @@ const check = (tag, name, cond, extra = '') => { results.push(`${cond ? 'OK  ' :
     if (NONE) {
       check(tag, 'Actualités : aucun bouton Discord sans lien', await a.count() === 0);
       await page.keyboard.press('Escape');
-      await page.click('#btn-help');
+      await page.evaluate(() => switchView('settings')); await page.click('#help-open');
       check(tag, 'Aide : aucune section Communauté sans lien', await page.locator('.help-community, #help-body a[href*="discord"]').count() === 0);
       await page.screenshot({ path: `${SHOTS}/discord-none-${tag}.png` });
       await ctx.close();
@@ -73,7 +73,7 @@ const check = (tag, name, cond, extra = '') => { results.push(`${cond ? 'OK  ' :
     await page.keyboard.press('Escape');
     const hpAfter = await snap();
     check(tag, 'même bloc et mêmes PV au retour', hpBefore === hpAfter, `${hpBefore} / ${hpAfter}`);
-    await page.click('#btn-help');
+    await page.evaluate(() => switchView('settings')); await page.click('#help-open');
     await page.waitForTimeout(200);
     const ha = page.locator('#help-body .help-community a.news-discord');
     check(tag, 'Aide : section Communauté avec le lien', await ha.count() === 1 && await ha.getAttribute('href') === URL_OK);

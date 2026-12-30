@@ -11037,11 +11037,11 @@
    "at": "2026-11-05T17:34:15.700Z"
   },
   "tutorial.steps.more": {
-   "text": "Ritrovamenti ed eventi: «{tab_collection}»; reliquie: «{tab_upgrades}»; il ? in alto riapre l’aiuto e questo tutorial.",
-   "src": "f4be41ea12a0",
+   "text": "Ritrovamenti ed eventi: «{tab_collection}»; reliquie: «{tab_upgrades}»; aiuto e tutorial: Profilo, poi Impostazioni.",
+   "src": "230696978022",
    "origin": "ai",
-   "by": "claude-opus-5-6 (session #192)",
-   "at": "2026-12-26T20:44:06.671Z"
+   "by": "claude-opus-5-6 (session #264, relu)",
+   "at": "2026-12-30T03:30:55.570Z"
   },
   "tutorial.steps.ranking": {
    "text": "Nella classifica della stagione contano solo i blocchi rotti a mano, non la profondità.",

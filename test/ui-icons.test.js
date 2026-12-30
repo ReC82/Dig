@@ -264,7 +264,7 @@ test('recette #67-B : nouvelles cibles raccordées (aide, information, saison, b
     'coffres', 'argent_reel', 'pack_gems_5', 'pack_gems_20', 'pack_gems_60', 'pioche_entretien', 'pioche_reserve', 'pioche_vitesse',
     'pioche_recharge', 'fragments', 'objectifs', 'reliques', 'badges', 'evenements']) assert.ok(ids.has(id), `cible ${id}`);
   // Aide : l'apparence seule change — le bouton, son aria-label, sa zone tactile et son comportement restent
-  assert.match(html, /<button id="btn-help"[^>]*aria-label="[^"]+"[\s\S]{0,300}<span class="hdr-ico-wrap" data-ui-icon="aide"><svg/);
+  assert.match(main, /id="help-open"[^`]*aria-label=[\s\S]{0,120}UiIcons\.html\('aide', '\?'\)/);   // #264 : ligne des Paramètres
   assert.match(help, /class="help-tip-btn"[^`]*aria-label="\$\{label\}"[\s\S]{0,200}UiIcons\.html\('aide_contextuelle', '\?'\)/);
   const staticTips = html.match(/class="help-tip-btn"[^>]*><span[^>]*>\?<\/span><\/button>/g) || [];
   // #114 : le ? « Badges » de Collection est retiré (les badges vivent dans le Profil)
@@ -312,7 +312,7 @@ test('lecture propriétaire du 10/11 : « Actuelle en jeu » = ce que le jeu des
   const html = fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8');
   const by = id => uiOrigin(UI_TARGETS.find(u => u.id === id));
   // Boutons ronds de l'en-tête : dessins vectoriels du jeu (et non 👤 ⚙ 🔔 ?)
-  for (const id of ['aide', 'profil', 'actualites']) {
+  for (const id of ['profil', 'actualites']) {
     const o = by(id);
     assert.strictEqual(o.kind, 'svg', id);
     assert.match(o.svg, /^<svg\b[\s\S]*<\/svg>$/);
