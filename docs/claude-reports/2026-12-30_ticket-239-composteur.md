@@ -1,4 +1,118 @@
-# #239 — Composteur : fabriquer de l'engrais et accélérer une culture
+# #239 — Composteur : engrais cumulables
+
+Ticket : [#239 — [P2][Agriculture] Composteur — engrais cumulables, −20 % du temps restant à chaque application](https://github.com/ReC82/Dig/issues/239)
+
+> Section du 30/12/2026 (soir) : suite au GO du propriétaire de 17:54. La première livraison (composteur, une fois par culture) est décrite plus bas ; sa règle « une fois par culture » est remplacée.
+
+## État réel
+
+**Engrais cumulables : EN LIGNE — BÊTA RÉELLE (tous). Essai rapide : EN LIGNE — TEST GRATUIT (tous).** Version servie `020bd64`, depuis le 30/12/2026 à 21:28 (Bruxelles). En attente de recette.
+
+- SHA sur `develop` et `main` : `020bd6492c4ebcea2e28fe322cd9bc207067fd07`
+- Branche : `feature/239-composteur`
+
+Déjà livré : le composteur, ses deux recettes et l'engrais utilisable une fois par culture → Cette session : on peut mettre autant d'engrais qu'on veut sur la même culture.
+
+Classement : **Après lancement**.
+
+## Ce qui change pour les joueurs
+
+- Chaque engrais retire **20 % du temps qu'il reste à ce moment-là**, et coûte un engrais. Un blé tout juste arrosé : 4 h → 3 h 12 → 2 h 33 min 36 s → 2 h 02 min 52,8 s. Aucun maximum par culture, aucun délai entre deux.
+- La fiche de la culture montre les engrais déjà posés, la réduction totale, et le gain du **prochain** engrais avec l'heure de maturité. Ces valeurs suivent l'horloge. L'heure n'est affichée que si l'eau déjà versée suffit et si la récolte a lieu dans les 24 h.
+- La confirmation donne le temps exact avant et après, à la seconde.
+- Les cultures qui avaient déjà un engrais avant la mise en ligne peuvent en recevoir d'autres. Leur temps restant n'a pas été recalculé.
+- Inchangés : recettes, 20 min de fabrication, un lot à la fois, 10 engrais au plus, eau, récolte, graine rendue, Ferme.
+
+Refus sans rien débiter : culture sèche, mûre, stock vide, ou gain de moins d'une seconde (il reste alors environ 5 s de pousse).
+
+## Équilibre (aucune valeur modifiée)
+
+`node tools/balance/compost-239-sim.js` : 28 jours simulés, 1, 3 ou 6 champs, trois rythmes de visite.
+
+| Engrais posés d'affilée sur un blé de 4 h | Temps restant | Gain de cet engrais |
+|---|---|---|
+| 1 | 3 h 12 | 48 min |
+| 2 | 2 h 34 | 38 min |
+| 3 | 2 h 03 | 31 min |
+| 4 | 1 h 38 | 25 min |
+| 5 | 1 h 19 | 20 min |
+| 10 (stock plein) | 26 min | 6 min |
+
+- Fabriquer un engrais prend 20 min : **à partir du 5ᵉ**, il fait gagner moins de temps qu'il n'en a demandé (19,7 min). Préparer du stock à l'avance reste utile, car la fabrication continue hors ligne.
+- Le cumul n'augmente les récoltes que pour un joueur qui passe souvent et a peu de champs : +25 % sur un champ de blé, +51 % sur un roncier, +104 % sur une lampiole, avec une visite par heure. Avec trois visites par jour, ou avec six champs de blé, le gain est nul.
+- La limite naturelle est la fabrication : un lot par visite, donc 15 engrais par jour au plus dans la simulation (45 herbes et 30 baies).
+- Limites du modèle : visites à heures fixes, un seul lot lancé par visite, eau et graines supposées suffisantes.
+
+## Choix techniques
+
+- Une seule formule (`VillageGrid.fertilized`) pour le serveur, l'écran et l'essai rapide.
+- Base : une colonne ajoutée, `boost_count` (nombre d'engrais posés). Rien de réécrit : une culture traitée avant cette version compte pour un engrais.
+- Déterrer une culture rend **tous** les engrais posés, dans la continuité de la règle existante.
+- Le pourcentage est celui du panel au moment où l'engrais est posé ; un changement ne touche pas les engrais déjà posés.
+- Un double appui ou un second appareil ne débite qu'un engrais : clé de requête et numéro de version du village, comme avant.
+- Seuil d'une seconde pour « effet mesurable » : c'est la plus petite durée affichée.
+
+## Vérifications
+
+- **Tests locaux** : profil CRITIQUE, 378 fichiers sur 378, 3011/3011 verts en 21 min 21 s (arbre `eb3232b51ba8`). Preuve réutilisée pour develop et la release, au contenu identique.
+- **GitHub Actions** : [branche](https://github.com/ReC82/Dig/actions/runs/52830048028), [develop](https://github.com/ReC82/Dig/actions/runs/52833716977) et [main](https://github.com/ReC82/Dig/actions/runs/52833717623), tous « success ».
+- **Version servie** : `1.0.0+020bd64` sur les deux domaines.
+
+- **Tests ajoutés ou adaptés** (`test/compost-239.test.js`, `test/activity-trials-219.test.js`) : 80 %, 64 % et 51,2 % exacts, temps réel passé entre deux engrais, cas proche de zéro (jamais prolongée), stock épuisé, double envoi, second appareil, anciennes cultures, récolte inchangée, engrais rendus en déterrant, arrêt d'urgence.
+- **Navigateur** (`test/e2e/compost-239.e2e.js`) : 87 contrôles verts en 320, 390 et PC, dont deux engrais à la suite, un double appui sur la confirmation, l'essai rapide complet (27 s) et la carte du panel. Au premier passage, la partie panel avait échoué parce que mon secret de test était trop court ; relancé en entier avec un secret valable.
+- **Non vérifié** : téléphone réel.
+
+## Déploiement
+
+- Répétition sur une copie de la vraie base : démarrage correct, neuf tables identiques (comptes, sauvegardes, classements, saisons, ligues, clics, cultures, compost, inventaire), copie supprimée.
+- Sauvegarde : `~/backups/dig/dig-20261230-212814-pre-deploy-020bd64.sqlite`.
+- Après la mise en ligne : deux domaines en 200, `quick_check` ok, les neuf mêmes tables identiques à la sauvegarde, aucune erreur dans le journal. Trois cultures avaient déjà un engrais en cours : durée conservée.
+- Retour arrière : version précédente `108ca92`. Elle lit correctement les cultures à plusieurs engrais, mais n'en rendrait qu'un en déterrant. Arrêt d'urgence : drapeau `compost` sur OFF.
+
+## Test à faire dans le jeu
+
+1. Village → un champ avec une culture **arrosée** → « 🌱 Engrais ». Coût : 1 engrais par application (3 herbes + 2 baies, ou 2 blés + 2 herbes, 20 min au composteur).
+2. Lis le temps avant et après, confirme, puis recommence sur la même culture.
+3. Attendu : chaque engrais retire 20 % du temps restant, le compteur « Engrais posés » monte, et la récolte est la même.
+
+Facultatif, essai rapide (30 s) : Paramètres → Bêta → « Essais rapides » → **Composteur**. Tu as trois engrais pour le champ de gauche, celui de droite sert de témoin.
+
+## Recette UX
+
+Captures relues en 320, 390 et PC.
+
+- Tenus : bouton visible sans défiler, aucun débordement horizontal, confirmation avant dépense, durées jamais coupées, aucun mot « bêta » dans les écrans, illustrations existantes réutilisées (U13).
+- Animation (U14) : aucune ajoutée ; le message « Gagné : … » confirme chaque engrais.
+- Non tenu, déjà signalé : sur téléphone, le titre est coupé dans l'en-tête commun du village.
+
+## Changelog, Bientôt, drapeaux, API IA
+
+- Changelog joueur : `2026-12-30-engrais-cumulables` (nouveauté, mineure).
+- Bientôt : aucune annonce, la règle est active dès la livraison.
+- Drapeaux : aucun changé (`compost` et `compost_trial` restent ouverts à tous).
+- API IA : aucun appel IA.
+
+## Décisions demandées au propriétaire
+
+Aucune décision utilisateur nécessaire.
+
+## Reste à réaliser
+
+Rien dans ce ticket.
+
+## Nettoyage
+
+**Nettoyage fin de ticket #239** : 2 élément(s) supprimé(s) (46.9 Mo) · libre 18.74 Go → 18.78 Go · conservés 3 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-239-kWrI4h (46.0 Mo)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-239/server/data/test-trial-hub-269-4148471.sqlite (912 Ko)
+- conservé : /tmp/dig-session-239-bilan.txt — pas un dossier ordinaire
+- conservé : /tmp/dig-session-239-section.md — pas un dossier ordinaire
+- conservé : /home/ubuntu/dig-worktrees/ticket-239 — worktree du ticket conservé (ajouter --remove-worktree une fois tout intégré)
+- worktree de release `release-020bd64` supprimé ; worktree du ticket supprimé après intégration de ce rapport
+
+---
+
+# Première livraison (30/12/2026, 17:15) — fabriquer de l'engrais et accélérer une culture
 
 Ticket : [#239 — [P2][Agriculture] Composteur — fabriquer de l'engrais pour accélérer une culture](https://github.com/ReC82/Dig/issues/239)
 
