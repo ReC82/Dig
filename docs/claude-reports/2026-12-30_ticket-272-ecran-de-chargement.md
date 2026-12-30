@@ -62,7 +62,7 @@ fichier manquant puis Réessayer ; hors ligne ; première visite ; session et bl
 **Tests** : profil CRITIQUE (service worker modifié).
 - Local : 368/368 fichiers, 2922/2922 verts en 19 min 46 s ; preuve de l'arbre `7742f6e932a5` réutilisée pour develop et la release.
 - GitHub Actions : branche success (https://github.com/ReC82/Dig/actions/runs/52725268336), develop success (https://github.com/ReC82/Dig/actions/runs/52727746172),
-  main encore en cours à la rédaction (même contenu déjà vert sur develop et la branche) (https://github.com/ReC82/Dig/actions/runs/52728095721).
+  main success (https://github.com/ReC82/Dig/actions/runs/52728095721).
 - Version réellement servie : `1.0.0+aa97acf` sur les deux domaines.
 
 **Non vérifié**
