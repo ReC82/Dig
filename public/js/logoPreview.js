@@ -1,7 +1,8 @@
 /**
  * logoPreview.js — aperçu des propositions de logo DIG! dans le véritable en-tête (#41).
  *
- * Logo par défaut : A « Lingot », choisi par le propriétaire le 03/11/2026 (index.html).
+ * Logo par défaut : B « Digling de feu », choisi par le propriétaire le 29/12/2026 (#264, index.html).
+ * Les propositions de #41 restent en aperçu ; `a` est l'ancien logo (« Lingot », du 03/11 au 30/12/2026).
  * L'aperçu d'une autre proposition ne s'active que par l'URL et n'est pas mémorisé :
  *   ?logo=a | b | c | d      → propositions SVG de public/assets/logo/
  *   ?logo=media:<sha16>      → proposition générée dans l'atelier d'icônes (#40, cible « logo »)

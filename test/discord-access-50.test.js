@@ -93,7 +93,7 @@ function fakeDom() {
     getElementById: id => byId.get(id) || null,
     querySelectorAll: () => [], addEventListener() {}, removeEventListener() {}, activeElement: null,
   };
-  for (const id of ['news-body', 'news-panel', 'btn-news', 'news-badge', 'help-body', 'help-panel', 'help-panel-inner', 'btn-help']) {
+  for (const id of ['news-body', 'news-panel', 'btn-news', 'news-badge', 'help-body', 'help-panel', 'help-panel-inner']) {
     const el = new El('div'); el.id = id;
   }
   return doc;

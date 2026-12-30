@@ -95,20 +95,22 @@ function inventory(view) {
     const page = await ctx.newPage();
     watch(page, tag);
     await page.goto(`${BASE}/`);
-    await page.waitForFunction(() => document.querySelector('#btn-help img.ui-ico')?.complete);
+    await page.evaluate(() => switchView('settings'));
+    await page.waitForFunction(() => document.querySelector('#help-open img.ui-ico')?.complete);
     await page.evaluate(() => document.querySelectorAll('.tutorial-overlay, #tutorial, .tuto').forEach(e => e.remove()));
 
     // B. Aide générale : image, même bouton, même texte accessible, même comportement
-    const helpBtn = await page.$eval('#btn-help', b => { const r = b.getBoundingClientRect(); return { label: b.getAttribute('aria-label'), w: r.width, h: r.height, img: !!b.querySelector('img.ui-ico[alt=""]'), svg: !!b.querySelector('svg') }; });
-    check(tag, 'B ? de l\'en-tête : image appliquée, bouton et aria-label conservés', helpBtn.img && !helpBtn.svg && /Aide/.test(helpBtn.label) && helpBtn.w >= 24 && helpBtn.h >= 24, JSON.stringify(helpBtn));
-    await page.click('#btn-help');
-    check(tag, 'B ? de l\'en-tête : ouvre toujours l\'aide', await page.getAttribute('#btn-help', 'aria-expanded') === 'true');
+    const helpBtn = await page.$eval('#help-open', b => { const r = b.getBoundingClientRect(); return { label: b.getAttribute('aria-label'), w: r.width, h: r.height, img: !!b.querySelector('img.ui-ico[alt=""]'), svg: !!b.querySelector('svg') }; });
+    check(tag, 'B Aide des Paramètres : image appliquée, bouton et aria-label conservés', helpBtn.img && !helpBtn.svg && /Aide/.test(helpBtn.label) && helpBtn.w >= 24 && helpBtn.h >= 24, JSON.stringify(helpBtn));
+    await page.click('#help-open');
+    check(tag, 'B Aide des Paramètres : ouvre toujours l\'aide', await page.isVisible('#help-panel'));
     await page.keyboard.press('Escape');
-    await page.focus('#btn-help');
+    await page.focus('#help-open');
     await page.keyboard.press('Enter');
-    check(tag, 'B ? de l\'en-tête : ouverture au clavier', await page.getAttribute('#btn-help', 'aria-expanded') === 'true');
+    check(tag, 'B Aide des Paramètres : ouverture au clavier', await page.isVisible('#help-panel'));
     await page.keyboard.press('Escape');
 
+    await page.evaluate(() => switchView('dig'));
     // C. Carte FRAGS : libellé seul, comme les quatre autres cartes (#108 : pioche et dégâts réunis)
     const labels = await page.$$eval('#stats .stat .label', ls => ls.map(l => l.textContent.trim()));
     check(tag, 'C barre du haut : aucun pictogramme dans les libellés (FRAGS compris)', labels.length === 5 && labels.every(l => !/\p{Extended_Pictographic}/u.test(l)) && labels[4] === 'Frags', labels.join(' | '));
@@ -199,7 +201,8 @@ function inventory(view) {
     const page = await ctx.newPage();
     watch(page, 'E');
     await page.goto(`${BASE}/`);
-    await page.waitForFunction(() => document.querySelector('#btn-help img.ui-ico'));
+    await page.evaluate(() => switchView('settings'));
+    await page.waitForFunction(() => document.querySelector('#help-open img.ui-ico'));
     await page.evaluate(() => switchView('season'));
     await page.waitForSelector('#view-season .season-info-card');
     await page.waitForTimeout(800);

@@ -36,12 +36,12 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     await page.evaluate(l => { I18n.setLang(l); switchView('profile'); }, lang); await pause(200);
     const bad = await page.evaluate(() => {
       const q = s => document.querySelector(s).getBoundingClientRect(), out = [];
-      const seq = ['#btn-help', '#btn-news', '#btn-shop', '#game-logo img', '#btn-season', '#btn-account'].map(q), row = q('#prof-row-settings'), label = document.querySelector('.beta-banner-label');
+      const seq = ['#btn-news', '#btn-shop', '#game-logo img', '#btn-season', '#btn-account'].map(q), row = q('#prof-row-settings'), label = document.querySelector('.beta-banner-label');
       if (document.documentElement.scrollWidth > innerWidth) out.push('débordement');
       if (label.scrollWidth > label.clientWidth) out.push('bandeau tronqué');
       if (seq.some((x, i) => i && seq[i - 1].right > x.left + 0.5)) out.push('chevauchement');
       if (seq.some(x => x.bottom > q('#beta-banner').top + 0.5)) out.push('mord sur le bandeau');
-      if (seq.some((x, i) => i !== 3 && (x.width < 40 || x.height < 44))) out.push('bouton trop petit');
+      if (seq.some((x, i) => i !== 2 && (x.width < 40 || x.height < 44))) out.push('bouton trop petit');
       if (row.height < 44 || row.bottom > q('#bottom-nav').top) out.push('Paramètres hors écran');
       return out.join(', ');
     });

@@ -135,7 +135,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     check(tag, 'C rechargement : pas relancé', !(await P.card()));
 
     // D. Reprise depuis l'Aide (après Passer à l'étape 3) ; Recommencer ; Échap
-    await P.tap('#btn-help');
+    await P.page.evaluate(() => switchView('settings')); await P.tap('#help-open');
     let hb = await P.page.textContent('#help-body');
     check(tag, 'D Aide : « Recommencer le tutoriel » après un Passer immédiat', /Recommencer le tutoriel/.test(hb) && !/Reprendre/.test(hb));
     await P.tap('#help-body [data-tuto-help="restart"]');
@@ -146,7 +146,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await P.tap('#tuto-card [data-tuto="skip"]');
     await sleep(500);
     check(tag, 'D Passer à l\'étape 3 : « skipped », étape 3', (await P.rec())?.state === 'skipped' && (await P.rec())?.step === 3);
-    await P.tap('#btn-help');
+    await P.page.evaluate(() => switchView('settings')); await P.tap('#help-open');
     hb = await P.page.textContent('#help-body');
     check(tag, 'D Aide : « Reprendre (étape 3/6) »', /Reprendre \(étape 3\/6\)/.test(hb), hb.slice(0, 200));
     await P.page.screenshot({ path: `${SHOTS}/79-${tag}-aide.png` });
@@ -157,7 +157,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await P.page.reload(); await P.page.waitForSelector('#block-name:not(:empty)');
     c = await P.waitCard(/3\/6/);
     check(tag, 'E rechargement en cours : reprise à la même étape', !!c);
-    await P.tap('#btn-help');
+    await P.page.evaluate(() => switchView('settings')); await P.tap('#help-open');
     await sleep(500);
     check(tag, 'E carte cachée derrière la fiche Aide', !(await P.card()) && await P.page.evaluate(() => document.getElementById('tuto-card').classList.contains('is-behind')));
     await P.page.keyboard.press('Escape');

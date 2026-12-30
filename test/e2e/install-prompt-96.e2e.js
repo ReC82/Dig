@@ -180,7 +180,7 @@ async function checkLayout(p, w, h) {
     p = await open(C);
     assert.strictEqual(await mine(C, 6, () => cardOpen(p)), false, '« Ne plus me le proposer » définitif');
     // Entrée permanente dans l'Aide
-    await p.click('#btn-help');
+    await p.evaluate(() => switchView('settings')); await p.click('#help-open');
     await p.waitForSelector('#help-panel:not([hidden]) [data-install-help]');
     await p.screenshot({ path: `${OUT}/96-320-iphone-aide.png` });
     await p.click('[data-install-help]');
@@ -244,7 +244,7 @@ async function checkLayout(p, w, h) {
     await register(p, `i96d${stamp}`);
     p = await open(C);
     assert.strictEqual(await mine(C, INSTALL_FIRST + 4, () => cardOpen(p)), false, 'application installée : aucune invitation');
-    await p.click('#btn-help');
+    await p.evaluate(() => switchView('settings')); await p.click('#help-open');
     await p.waitForSelector('#help-panel:not([hidden])');
     assert.strictEqual(await p.$('[data-install-help]'), null, 'pas d\'entrée Aide dans l\'application installée');
     log('D 390 application installée : ni invitation ni entrée Aide, navigation normale');
@@ -258,7 +258,7 @@ async function checkLayout(p, w, h) {
     await register(p, `i96e${stamp}`);
     p = await open(C);
     assert.strictEqual(await mine(C, INSTALL_FIRST + 4, () => cardOpen(p)), false, 'PC : pas d\'invitation mobile');
-    await p.click('#btn-help');
+    await p.evaluate(() => switchView('settings')); await p.click('#help-open');
     await p.waitForSelector('#help-panel:not([hidden])');
     assert.strictEqual(await p.$('[data-install-help]'), null, 'PC sans prompt natif : pas d\'entrée');
     log('E 1280 ordinateur : aucune invitation, aucune entrée sans prompt natif');

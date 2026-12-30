@@ -156,13 +156,13 @@ async function player(browser, db, name, opts) {
   await back(); check('Retour : Quotidien → Dig', await view() === 'dig');
 
   // ⑤ Fenêtres par-dessus le minage
-  for (const [btn, modal] of [['#btn-help', '#help-panel'], ['#btn-minelog', '#minelog-panel'], ['[data-hud]', '#hud-modal'], ['#btn-news', '#news-panel']]) {
+  for (const [btn, modal] of [['#btn-minelog', '#minelog-panel'], ['[data-hud]', '#hud-modal'], ['#btn-news', '#news-panel']]) {
     await open(btn);
     const was = await page.locator(`${modal}:visible`).count();
     await back();
     check(`${modal} : ouvert puis fermé par Retour, jeu affiché`, was === 1 && !await page.locator(`${modal}:visible`).count() && await view() === 'dig' && await pos() === 0);
   }
-  await open('#btn-help'); await open('#btn-help-close');
+  await page.evaluate(() => DigHelp.open()); await pause(400); await open('#btn-help-close');
   check('fermé par la croix : plus aucune entrée', await pos() === 0);
 
   // ⑥ Signalement commencé : la saisie n'est pas perdue
@@ -193,7 +193,7 @@ async function player(browser, db, name, opts) {
   await Q.back(); check('PC : Retour → Dig', await Q.view() === 'dig');
   await Q.page.goForward({ timeout: 3000 }).catch(() => null); await pause(500);
   check('PC : Suivant sans effet, jeu stable', await Q.view() === 'dig' && await Q.pos() === 0);
-  await Q.open('#btn-help'); await Q.page.keyboard.press('Escape'); await pause(400);
+  await Q.page.evaluate(() => DigHelp.open()); await pause(400); await Q.page.keyboard.press('Escape'); await pause(400);
   check('PC : Échap ferme et retire l\'entrée', await Q.pos() === 0 && !await Q.page.locator('#help-panel:visible').count());
   await Q.back(); check('PC : racine → page précédente', Q.page.url() === 'about:blank');
   check('PC : aucune erreur JavaScript', Q.errors.length === 0, Q.errors.join(' | '));
