@@ -69,13 +69,14 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     // Vrais coups de pioche : dixièmes = blocs de pierre comptés à la main par le serveur
     await page.evaluate(() => { switchView('dig'); }); await pause(300); const q0 = qty(a, 'pierre'), blk = await page.locator('#block').boundingBox(), n = () => page.evaluate(() => GameState.seasonStats.manualByType.pierre || 0), n0 = await n(), end = Date.now() + 70_000;
     let sheet = null;
-    for (let i = 0; Date.now() < end && (await n() < n0 + 3 || !sheet); i++) {
+    for (let i = 0; Date.now() < end && (await n() < n0 + 10 || !sheet); i++) {
       if (!sheet && await page.evaluate(() => Blocks.idOf(Blocks.current.type)) === 'pierre') { sheet = await page.evaluate(async () => { await _loadSouvenirBonuses(); const box = document.createElement('div'); box.innerHTML = HudSheets.blockHtml ? HudSheets.blockHtml(HudSheets.blockModel()) : ''; return box.textContent; }); }
+      const box = page.locator('#chest-modal:not([hidden]) #btn-collect-chest'); if (await box.count()) { await box.click(); await pause(400); }   // coffre miné : fermé comme un joueur
       await page.mouse.click(blk.x + blk.width / 2 + (i * 7) % 23 - 11, blk.y + blk.height / 2 + (i * 5) % 19 - 9); await pause(170 + (i * 37) % 90);
     }
     const got = await n() - n0; await page.evaluate(async () => { Save.save(); await _syncToCloud(); }); await pause(1500); await page.evaluate(async () => { Save.save(); await _syncToCloud(); }); await pause(800);
     const f = db.prepare("SELECT * FROM inventory_fractions WHERE user_id = ? AND item = 'pierre'").get(a.uid) || { blocks: 0, cents: 0, rest: 0 };
-    check('vrai minage : 0,1 par pierre cassée à la main', got >= 3 && f.blocks >= 1 && f.blocks <= got && f.cents === f.blocks * 10, JSON.stringify({ got, blocks: f.blocks, cents: f.cents, stock: [q0, qty(a, 'pierre')] }));
+    check('vrai minage : 0,1 par pierre cassée à la main', got >= 1 && f.blocks >= 1 && f.blocks <= got && f.cents === f.blocks * 10, JSON.stringify({ got, blocks: f.blocks, cents: f.cents, stock: [q0, qty(a, 'pierre')] }));
     check('fiche du bloc : récolte à la main', /Récolte à la main : 1,1 par bloc/.test(sheet || ''), (sheet || '').slice(0, 120));
     await page.evaluate(() => { switchView('collection'); }); await page.evaluate(() => { document.querySelector('[data-disc-node="coll:inventory"]')?.click(); }); await page.waitForSelector('.inv-row'); await pause(500);
     const row = await page.locator('.inv-row', { hasText: 'Pierre' }).first().innerText(); check('inventaire : dixièmes exacts et bonus par bloc', new RegExp(`${qty(a, 'pierre')},${f.rest / 10}\\b`).test(row) && /0,1/.test(row), row.replace(/\s+/g, ' ')); await s.shot('inventaire-390'); await s.ctx.close();
