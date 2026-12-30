@@ -333,7 +333,8 @@ function deliverInto(referrerId, data, now = new Date()) {
 /** Vue du joueur connecté (compteurs agrégés seulement). */
 function playerView(userId, baseUrl) {
   const s = getSettings();
-  const blocked = _isBlocked(userId);
+  const ineligible = require('./qaAccount').isQa(userId);   // #270 : le lien du compte de recette n'inscrit personne, il n'est donc pas proposé
+  const blocked = ineligible || _isBlocked(userId);
   const code = s.enabled && !blocked ? codeFor(userId) : null;
   const c = conn().prepare(`SELECT COUNT(*) AS registered,
         SUM(CASE WHEN status = 'registered' THEN 1 ELSE 0 END) AS waiting,
@@ -343,6 +344,7 @@ function playerView(userId, baseUrl) {
       FROM referrals WHERE referrer_id = ? AND revoked_at IS NULL`).get(userId);
   return {
     enabled: s.enabled && !blocked,
+    ...(ineligible ? { ineligible: true } : {}),
     link: code ? `${baseUrl}/?ref=${code}` : null,
     registered: c.registered || 0,
     waiting: c.waiting || 0,

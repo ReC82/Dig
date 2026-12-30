@@ -424,8 +424,8 @@ test('main.js : code envoyé avec l\'inscription seulement, oublié après créa
   assert.doesNotMatch(main, /'\/api\/login', \{[^}]*refCode/);
   assert.match(main, /DigReferral\.clear\(\)/);
   assert.match(main, /'\/api\/me\/referral\/collect'/);
-  assert.match(main, /navigator\.share/);
-  assert.match(main, /navigator\.clipboard\.writeText/);
+  assert.match(main, /DigReferral\.share\(/);    // #278 : partage et copie dans referral.js
+  assert.match(main, /DigReferral\.copy\(/);
   const html = read('public/index.html');
   assert.ok(html.indexOf('js/referral.js') > 0 && html.indexOf('js/referral.js') < html.indexOf('js/main.js'));
 });

@@ -692,8 +692,9 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 .profile-link:hover { background: rgba(255,255,255,0.08); }
 .profile-to-settings { margin-bottom: 10px; }
 /* Parrainage bêta (#99) : carte « Inviter des amis » du Profil */
-.referral-link-row { padding: 0 16px 8px; }
-.referral-link-row .referral-link { width: 100%; box-sizing: border-box; font-size: 0.8rem; margin: 0; }
+/* #278 : message prêt à envoyer, sélectionnable à la main */
+.referral-message { margin: 0 16px 10px; padding: 10px 12px; border-radius: 12px 12px 12px 3px; background: rgba(255, 255, 255, 0.07); font-size: 0.86rem; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
+.referral-message .referral-link { color: var(--gold); -webkit-user-select: text; user-select: text; }
 .referral-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 6px; }
 /* Œuf de parrainage (#157) : progression compacte, règles à la demande */
 .referral-egg { display: flex; align-items: center; gap: 10px; margin: 2px 16px 8px; padding: 8px 10px; border-radius: 12px; background: rgba(255, 140, 60, 0.08); border: 1px solid rgba(255, 140, 60, 0.3); }
@@ -706,7 +707,11 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 .referral-egg-done { margin: 4px 0 0; padding: 0; }
 .referral-egg-rules summary { cursor: pointer; display: inline-flex; min-height: 28px; align-items: center; font-size: 0.85rem; opacity: 0.8; }
 .referral-egg-rules .profile-note { padding: 0; margin: 2px 0 0; }
-.referral-actions .account-submit-btn { flex: 1 1 140px; width: auto; margin: 0; min-height: 44px; }
+.referral-actions .account-submit-btn { flex: 1 1 120px; width: auto; margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; text-align: center; text-decoration: none; font-family: inherit; }
+.referral-actions .referral-main { flex-basis: 100%; }
+.referral-actions .referral-wa { flex-basis: 100%; background: #25d366; color: #06280f; }
+.referral-actions .referral-alt { background: rgba(255, 255, 255, 0.1); color: inherit; }
+.referral-rules { padding: 0 16px 8px; }
 .referral-msg { padding: 0 16px; min-height: 1.2em; margin: 0 0 6px; }
 .referral-reward { font-weight: 600; }
 /* Compte Discord lié (#104) */

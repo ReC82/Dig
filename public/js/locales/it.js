@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1748/1748 textes. Absents → français. */
+/* Italian (preview) : 1755/1755 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -1530,7 +1530,8 @@ I18n.registerLocale("it", {
   "cap_rule": "Al massimo {cap} amici ricevono una ricompensa ogni 7 giorni; gli altri vengono conteggiati, ma senza frammenti.",
   "copied": "Link copiato ✔",
   "copy": "Copia il link",
-  "copy_failed": "Copia non riuscita: seleziona il link e copialo a mano.",
+  "copy_failed": "Copia non riuscita: seleziona il testo e copialo a mano.",
+  "copy_message": "Copia il messaggio",
   "count_capped": "Contati senza frammento (limite di 7 giorni)",
   "count_fragments": "Frammenti ricevuti",
   "count_registered": "Amici iscritti grazie a te",
@@ -1543,14 +1544,20 @@ I18n.registerLocale("it", {
   "egg_title": "Uovo degli inviti",
   "error": "Impossibile caricare il tuo link ora. Riprova più tardi.",
   "form_notice": "🤝 Invito di un amico: la tua iscrizione sarà collegata a lui o lei.",
-  "intro": "Condividi il tuo link personale con gli amici (SMS, WhatsApp, Discord…). Ogni amico che crea un account da questo link viene collegato al tuo.",
+  "ineligible": "Gli inviti non sono disponibili per questo account.",
+  "intro": "Il messaggio è pronto: scegli a chi inviarlo. Non parte nulla senza di te.",
   "link_label": "Il tuo link di invito",
+  "message": "Ciao! Sto giocando a DIG! ⛏️ Un gioco gratuito in cui scavi la tua miniera, costruisci il tuo villaggio, scopri i {DIGLINGS} e affronti sfide. Vieni a esplorare le profondità con me!\n👉 {link}\n(Il gioco è in beta e si evolve regolarmente.)",
+  "message_copied": "Messaggio copiato ✔ Incollalo dove vuoi.",
+  "message_label": "Il tuo messaggio di invito",
   "no_reward": "Al momento, invitare un amico non dà ricompense.",
+  "paste_hint": "Discord, SMS, e-mail: copia il messaggio e incollalo nella conversazione che preferisci.",
   "reward_rule": "+{n} frammento per ogni amico che si iscrive e inizia a giocare ({blocks} blocchi scavati a mano, verificati dal server).",
-  "share": "Condividi",
-  "share_text": "Vieni a scavare con me su DIG! (gioco gratuito in beta):",
+  "rules": "Regole degli inviti",
+  "share": "Condividi il mio invito",
   "title": "Invita amici",
-  "welcome": "Un amico ti ha invitato a scoprire DIG! Prova la miniera, poi crea il tuo account per conservare i tuoi progressi."
+  "welcome": "Un amico ti ha invitato a scoprire DIG! Prova la miniera, poi crea il tuo account per conservare i tuoi progressi.",
+  "whatsapp_aria": "Invia il mio invito su WhatsApp"
  },
  "relic": {
   "ancient_engine": {
