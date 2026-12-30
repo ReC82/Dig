@@ -2,6 +2,8 @@
 
 Ticket : [#233, [P2][Village] Autoriser plusieurs extensions de parcelles simultanées](https://github.com/ReC82/Dig/issues/233)
 
+> **Version actuelle : `0e50f27` (30/12/2026).** Le nombre d'extensions en même temps suit maintenant le niveau de la maison : voir la mise à jour en fin de rapport. La suite ci-dessous décrit la première livraison, du 29/12.
+
 **EN LIGNE — BÊTA RÉELLE (tous)** pour les extensions, **EN LIGNE — TEST GRATUIT (tous)** pour l'essai rapide. SHA servi : `73bf009`.
 
 **État réel** : déployé en production (SHA `73bf0099de8cd0a2e4c786271b5f8c601b4fc4e2`), en attente de recette. Classement : après lancement.
@@ -106,3 +108,101 @@ Rien dans ce ticket.
 ## Nettoyage
 
 Dossier de session supprimé (24,3 Mo), worktree de release retiré, base de test supprimée, aucun échec. Le worktree du ticket est retiré après l'intégration de ce rapport ; la branche est conservée.
+
+---
+
+# Mise à jour du 30/12/2026 : chantiers en même temps = niveau de la maison
+
+**EN LIGNE — BÊTA RÉELLE (tous)** pour la règle, **EN LIGNE — TEST GRATUIT (tous)** pour l'essai rapide. SHA servi : `0e50f27`.
+
+**État réel** : déployé en production (SHA `0e50f2732b7b38606aa668af7821350a8b8bb3bc`), en attente de recette. Classement : après lancement.
+
+Déjà livré : plusieurs extensions en même temps, sans limite de nombre → Cette session : le nombre suit le niveau acquis de la maison, comme demandé dans la description le 29/12.
+
+## Résultat
+
+- Maison niveau 1 : un aménagement à la fois. Niveau 2 : deux. Niveau 3 : trois, et ainsi de suite. La formule n'a pas de maximum.
+- Seul le niveau **terminé** compte. À la fin des travaux de la maison, la nouvelle place s'ouvre sans recharger la page.
+- La fin d'un aménagement libère sa place à l'heure exacte du serveur.
+- Des chantiers lancés avant la règle, au-delà de la limite, vont jusqu'au bout. Aucun nouveau départ n'est possible tant qu'une place manque. Aucun compte n'est dans ce cas en production.
+- Prix, durées, rangs, positions et 13 parcelles au plus : inchangés. Cultures, fabrications et améliorations de bâtiments ne prennent pas de place.
+
+À l'écran :
+
+- carte : « Aménagements en cours : 1/2 » ;
+- parcelle libre quand tout est pris : le coût reste visible, puis « Tous les emplacements de travaux sont occupés (1/1) » et le bouton « Améliorer la maison » si un niveau suivant existe, sinon « Attends la fin d'un chantier » ;
+- fiche de la maison : « Extensions en même temps : 1 », et « 1 → 2 » dans l'amélioration.
+
+**Limite actuelle** : la maison s'arrête au niveau 2 en jeu, donc deux chantiers au plus. Les niveaux suivants relèvent de #258 et ouvriront leurs places sans modifier cette règle.
+
+## Procédure de test
+
+`node --test test/parcels-parallel-233.test.js test/activity-trials-219.test.js`, puis `test/e2e/village-parallel-233.e2e.js` sur un serveur de test. Attendu : tout vert.
+
+## Vérifications
+
+- **Tests locaux** : profil CRITIQUE, 370/370 fichiers, 2944/2944 tests verts en 19 min 40 s (arbre `2a547bc8ca69`). Preuve réutilisée sur `develop` et sur la release, au contenu identique.
+- **GitHub Actions** : succès sur les trois envois. [Branche `e250f3a`](https://github.com/ReC82/Dig/actions/runs/52758207305), [develop `0e50f27`](https://github.com/ReC82/Dig/actions/runs/52761554892), [main `0e50f27`](https://github.com/ReC82/Dig/actions/runs/52761958326).
+- **Version servie** : `1.0.0+0e50f27`
+- Vérifié automatiquement : niveaux 1 à 4 avec refus du chantier de trop sans débit ; refus 1 ms avant la fin, acceptation à l'heure ; niveau futur non compté ; chantiers au-delà de la limite conservés à l'identique ; deux appareils sur la dernière place, un seul débit.
+- Navigateur : parcours #233 (quatre comptes ; 320, 390 et PC ; FR, EN, NL, ES) et parcours #199 (30 contrôles), réussis. Au premier passage de #233, deux contrôles d'affichage avaient échoué : l'un est corrigé, l'autre était un défaut antérieur (voir Recette UX). Les parcours à 320 px ont été rejoués ; ceux à 390 et PC datent d'avant ces retouches d'affichage.
+- Non vérifié : un vrai chantier de plusieurs heures en production, à observer à l'usage.
+
+## Déploiement
+
+- Déployé le 30/12/2026 à 14:40 (Bruxelles) : `eff860b` → `0e50f27`.
+- Sauvegarde vérifiée : `~/backups/dig/dig-20261230-144054-pre-deploy-0e50f27.sqlite`.
+- Copie de la base de production : démarrage correct, 15 tables joueurs et village identiques avant et après.
+- Production après déploiement : mêmes 15 tables identiques à la sauvegarde, `quick_check` = ok, les deux domaines répondent 200, aucune erreur au journal. Aucune migration.
+
+Retour arrière : `git -C /home/ubuntu/Dig reset --keep eff860b`, puis redémarrage de `dig`. La base n'est jamais restaurée ; la limite disparaît simplement.
+
+## Test à faire dans le jeu
+
+**Essai rapide, environ 1 min** : Profil → Paramètres → Bêta → Essais rapides → « Plusieurs extensions ».
+
+1. Aménage une parcelle : « 1/1 », la suivante est refusée.
+2. Améliore la maison au niveau 2 : deux chantiers possibles.
+3. Améliore-la au niveau 3 : trois chantiers, trois temps différents.
+4. Continue jusqu'à « Tes 6 parcelles sont prêtes ! ». Rien de réel n'est utilisé.
+
+**Réel, si tu as les ressources** : ta maison est au niveau 2. Lance deux extensions ; la troisième doit afficher « occupés (2/2) ».
+
+## Recette UX
+
+Captures relues à 320, 390 et 1280 px.
+
+- U2, U15, U16 : action visible sans défiler, pas de défilement horizontal, aucun mot « bêta » ajouté.
+- U13, U14 : visuels existants réutilisés ; le panneau 🚧 reste un emoji depuis #199. Aucune nouvelle animation.
+- U17 : essai joué en 64 s au navigateur.
+- Corrigé : bouton de l'essai sous l'écran à 320 px en néerlandais.
+- Défaut antérieur, non corrigé ici : à 320 px, les noms « Granite » et « Minerai de fer » sont coupés dans le coût d'amélioration de la maison. À reprendre avec #258.
+
+## API IA
+
+Aucun appel IA.
+
+## Changelog, Bientôt, drapeaux
+
+- Changelog : `2026-12-30-extensions-niveau-maison`.
+- Bientôt : aucune annonce, la règle est active dès la livraison.
+- Drapeaux : aucun changement.
+
+## Choix techniques
+
+- La limite est contrôlée dans la transaction qui débite : deux appareils ne peuvent pas prendre la même place.
+- Le niveau de maison exigé par le rang passe avant le manque de place : le joueur voit d'abord la raison qui durera.
+- L'essai prépare un niveau 3 avec le coût et la durée du niveau 2, car le vrai niveau 3 n'existe pas encore. Ses attentes durent 12 à 30 s, pour laisser le temps de voir un refus.
+- Un essai commencé avant cette version repart du début.
+
+## Décisions demandées
+
+Aucune décision utilisateur nécessaire.
+
+## Reste à réaliser
+
+Rien dans ce ticket. Les niveaux de maison au-delà de 2 sont dans #258.
+
+## Nettoyage
+
+Dossier de session et bases de test supprimés (42,6 Mo), worktree de release retiré, aucun échec. Le worktree du ticket est retiré après l'intégration de ce rapport ; la branche est conservée.
