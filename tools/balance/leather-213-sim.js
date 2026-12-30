@@ -18,7 +18,7 @@ const quant = (f, q) => { const a = Array.from({ length: 5000 }, f).sort((x, y) 
 /** Sorties au lac jusqu'à pouvoir payer `need` (roseaux tirés, bois compté). */
 const tripsFor = (need, diet) => { const have = {}; let n = 0; while (Object.entries(need).some(([k, q]) => (have[k] ?? 0) < q)) { for (const [k, q] of Object.entries(trip('rives_lac', diet))) have[k] = (have[k] ?? 0) + q; n++; } return n; };
 
-console.log(`Bâtiment : ${B.coins} pièces, ${JSON.stringify(B.materials)} · Sacoche : ${JSON.stringify(R.materials)}, ${R.minutes} min, +${R.bonus.bois} bois`);
+console.log(`Bâtiment : ${B.coins} pièces, ${JSON.stringify(B.materials)} · Sacoche : ${JSON.stringify(R.materials)}, ${R.minutes} min, +${R.qty} bois`);
 console.log(`Régimes qui trouvent des roseaux : ${diets.join(', ')}`);
 const all = { bois: B.materials.bois + R.materials.bois, roseau: R.materials.roseau };
 for (const d of diets) {
@@ -26,7 +26,7 @@ for (const d of diets) {
   console.log(`${d} — par sortie au lac : ${r2(w)} bois, ${r2(reed)} roseau · sorties pour la sacoche seule : médiane ${quant(() => tripsFor(R.materials, d), 0.5)}, 90 % ${quant(() => tripsFor(R.materials, d), 0.9)}`
     + ` · bâtiment + sacoche : médiane ${quant(() => tripsFor(all, d), 0.5)}, 90 % ${quant(() => tripsFor(all, d), 0.9)}`);
 }
-const base = (wood.min + wood.max) / 2, up = R.bonus.bois / base;
-console.log(`Effet : ${base} → ${base + R.bonus.bois} bois par sortie (+${Math.round(up * 100)} %), rien d'autre · rentabilisée (bois) en ${Math.ceil(R.materials.bois / R.bonus.bois)} sorties`);
+const base = (wood.min + wood.max) / 2, up = R.qty / base;
+console.log(`Effet : ${base} → ${base + R.qty} bois par sortie (+${Math.round(up * 100)} %), rien d'autre · rentabilisée (bois) en ${Math.ceil(R.materials.bois / R.qty)} sorties`);
 // Rythme de fond : 20 stamina/h hors sortie, ⚡10 → 30 min dehors + 30 min de repos = 1 sortie / h ; jamais plus de 24 / jour et par Digling
-for (const [p, n] of [['occasionnel', 3], ['régulier', 8], ['assidu', 16], ['plafond physique', 24]]) console.log(`${p} : ${n} sorties/jour/Digling → +${n * R.bonus.bois} bois/jour (base ${n * base})`);
+for (const [p, n] of [['occasionnel', 3], ['régulier', 8], ['assidu', 16], ['plafond physique', 24]]) console.log(`${p} : ${n} sorties/jour/Digling → +${n * R.qty} bois/jour (base ${n * base})`);

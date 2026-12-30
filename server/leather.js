@@ -321,7 +321,8 @@ function release(creatureUuid, ref = 'retired') {
 
 /** Sources de rendement d'un départ ordinaire : [] sans sacoche, ou drapeau fermé. Potentiel seulement : `resolve` décide après le tirage. */
 function yieldFor(row) {
-  const worn = _worn(row.uuid); if (!worn.length || !open(row.owner_id)) return [];
+  if (!open(row.owner_id)) return [];
+  const worn = _worn(row.uuid); if (!worn.length) return [];
   const s = settings();
   return worn.flatMap(g => sourceOf(g.item, g.id, s));
 }

@@ -738,6 +738,21 @@ entrée (salles enfouies) utilise `available` et `play`, sans second moteur ni s
 - Tri et favoris : gardés sur l'appareil (`dig_digling_sort`, `dig_digling_favs`), pas sur le compte.
 - Aucune migration ni drapeau. Retour arrière : redéployer la version précédente. Parcours réel : `test/e2e/mes-diglings-252.e2e.js`.
 
+## Deux sacoches par Digling (ticket #256)
+
+- **Emplacements** : `leather_gear.slot` = `sacoche` (1) ou `sacoche_2` (2). La base refuse elle-même un troisième objet, un même objet porté deux fois et deux
+  modèles identiques sur un Digling (index `idx_leather_gear_model`). La sacoche d'avant #256 reste à l'emplacement 1.
+- **Modèles** : `ITEMS` et `DEFAULTS` de `server/leather.js` (12 modèles ; ressource visée, quantité, chance, charge, niveau d'atelier 1 / 2 / 3). Un modèle de plus :
+  une ligne dans chacun, ses noms en cinq langues, son image (`tools/creatures/generate-satchel.js`).
+- **Butin** : tiré comme avant, puis `leather.resolve` ajoute le bonus à UNE ressource visée réellement obtenue. Jamais deux sacoches sur la même ressource, jamais
+  un tirage de plus ; Poche à graines : 25 % de chance d'une graine identique si une graine a été trouvée.
+- **Charge** : figée au départ avec les sacoches (`params.load`), transmise à `diglingStats.tripMs`. Réservé aux expéditions ordinaires de récolte.
+- **Panel** : 🏡 Mon village → Niveaux & forge → Maroquinerie : quantité, chance, charge, niveau, recette, activation par modèle, plafond total ; « Aperçu » montre
+  les durées avant d'enregistrer. Un réglage vaut pour les fabrications et départs suivants ; les objets possédés restent.
+- **Mesures** : `node tools/balance/bags-256-sim.js`. Parcours réel : `test/e2e/bags-256.e2e.js`.
+- **Retour arrière** : d'abord mettre quantité 0 et charge 0 (ou désactiver le modèle), sans toucher aux possessions. L'ancien code ne connaît pas l'emplacement 2 : si la
+  version précédente doit être redéployée, les objets restent en base et ne sont pas perdus.
+
 ## Statistiques des Diglings par espèce et niveau (ticket #254)
 
 Une seule formule, `server/diglingStats.js`, lue par la fiche, les grottes, l'Épreuve des profondeurs et les expéditions.
@@ -748,7 +763,7 @@ Une seule formule, `server/diglingStats.js`, lue par la fiche, les grottes, l'É
 - **Initiative** : naissance + 1 par niveau. Le plus rapide agit en premier, une action chacun par tour ; égalité : le joueur aux tours impairs, l'adversaire aux
   tours pairs. Un combat commencé avant la mise en service garde l'ancien ordre (`Combat.LEGACY`).
 - **Vitesse d'expédition** : 0,5 à 5 % selon le type, + 1,5 point par niveau, 20 % au plus. Durée = base × (1 + charge) / (1 + vitesse), à la seconde, jamais sous
-  5/6 de la base (25 min pour 30). Récoltes ordinaires seulement. `charge` vaut 0 jusqu'aux sacoches (#256), qui doivent passer `load` à `tripMs`.
+  5/6 de la base (25 min pour 30). Récoltes ordinaires seulement. `charge` = poids des sacoches portées (#256), 12 % au plus.
 - **Épreuve des profondeurs** : l'ancien +3 % par niveau (`levelPct`) ne sert plus que si la progression est coupée ; jamais les deux à la fois.
 - **Panel** : 🏡 Mon village → Niveaux & forge → 📈 Statistiques des Diglings (bornes serveur, tableau aux niveaux 1 / 5 / 10, journal). Un réglage vaut pour les
   combats et départs suivants. Table `digling_stats_settings`, en ajout seul.
@@ -801,6 +816,7 @@ encore en place ; #269 les déplace dans Paramètres → Bêta et met ce tableau
 | Forge, Rendement (#204, pas encore réel) | — | ≈ 1 min | Forge → Pierre | `forge_yield` |
 | Fonderie (#203) | 15 min par lingot | 15 s par lingot | Fonderie, ou Fonte | `foundry` |
 | Sacoche (#213) | 50 min | ≈ 10 s | Maroquinerie | `satchel_trial` |
+| Deux sacoches : fabriquer, en porter deux, comparer durée et butin (#256) | 20 min de fabrication, puis 30 min de sortie | ≈ 30 s | Paramètres → Bêta → « Essayer deux sacoches » | `bags_trial` |
 | Camp d'entraînement (#214) | 1 h 40 | ≈ 15 s | Camp d'entraînement | `camp_trial` |
 | Puits et cultures (#171, #172) | 4 h 30 | ≈ 25 s | Cultures, ou Puits | `crops_trial` |
 | Ferme (#227) | 4 h 30 | ≈ 25 s | Ferme | `farm_trial` |
