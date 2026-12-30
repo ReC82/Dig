@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-30-citerne",
+  "ticket": 238,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🛢️",
+  "image": "/assets/village/v1/cistern-1-256.webp",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "🛢️ Une citerne à poser dans ton village",
+    "en": "🛢️ A cistern to place in your village",
+    "nl": "🛢️ Een waterton voor je dorp",
+    "es": "🛢️ Una cisterna para tu aldea"
+  },
+  "summaries": {
+    "fr": "Un nouveau bâtiment gratuit t'attend dans ton village, rayon Cultures. Pour l'instant, la citerne ne stocke pas d'eau : cette fonction viendra plus tard. Tu peux la déplacer comme les autres bâtiments.",
+    "en": "A new free building awaits in your village, under Crops. For now, the cistern does not store water: that feature will come later. You can move it like any other building.",
+    "nl": "Er wacht een nieuw gratis gebouw in je dorp, bij Gewassen. Voorlopig slaat de waterton geen water op: die functie volgt later. Je kunt hem verplaatsen zoals elk ander gebouw.",
+    "es": "Un nuevo edificio gratuito te espera en tu aldea, en Cultivos. Por ahora, la cisterna no almacena agua: esa función llegará más adelante. Puedes moverla como los demás edificios."
+  }
+}

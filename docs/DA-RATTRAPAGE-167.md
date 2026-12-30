@@ -98,6 +98,7 @@ Les dégâts affichés sous le bloc réutilisent `upgrade_pickaxe` (#195, aucun 
 | Butins naturels d'expédition (#170) | ✅ 8 ressources + 2 graines (`public/assets/creatures/resources/v1/`), destination `rives_lac` | — |
 | Cultures du village (#171, recette) | ✅ 7 stades sur parcelle (`crop-*`), 2 graines, 2 récoltes, seau d'eau | lampiole mûre : sillon avant sans fleur |
 | Puits (#172, recette) | ✅ bâtiment `well-1`, conduit `well-shaft`, seau vide / plein `well-bucket-*` | — |
+| Citerne (#238) | ✅ bâtiment `cistern-1` (30/12) | — |
 | Fonte de la Forge (#181, recette) | ✅ fourneau `furnace-off` / `furnace-on`, lingot `ingot-iron` | — |
 | Atelier d'artisanat et clés (#182, recette) | ✅ bâtiment `crafting-1`, clés `key-commun` / `key-rare` / `key-epique` | — |
 | Planche de bois (#199) | ✅ `planche_bois` (assortie au bois des expéditions) ; chantier de parcelle dessiné (canvas), pictogramme 🚧 | — |

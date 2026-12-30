@@ -67,6 +67,10 @@ const FEATURES = [
   { key: 'farm', since: '2026-12-29', minBlocks: 300, label: 'Village › Ferme',
     gate: uid => { try { return require('./farm').isPublic() && _villageReal(uid) && _building('ferme', uid); } catch (_) { return false; } },
     evidence: "SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'ferme' AND state IS NULL LIMIT 1" },
+  // #238 (30/12) : Citerne, bâtiment constructible dont la fonction viendra plus tard
+  { key: 'cistern', since: '2026-12-30', minBlocks: 300, label: 'Village › Citerne',
+    gate: uid => _villageReal(uid) && _building('citerne', uid),
+    evidence: "SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'citerne' LIMIT 1" },
   // #181/#182 (26/12) : atelier d'artisanat (clés de coffre) et onglet Fonte de la Forge, seulement si leurs drapeaux sont PUBLICS
   { key: 'craft_workshop', since: '2026-12-26', minBlocks: 300, label: 'Village › Atelier d\'artisanat',
     gate: uid => { try { return require('./chestKeys').isPublic() && _villageReal(uid) && _building('artisanat', uid); } catch (_) { return false; } },

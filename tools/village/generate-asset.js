@@ -374,6 +374,20 @@ PROMPTS['farm-1'] = {
     'square. Fully transparent background: no ground, no grass, no terrain, no cast shadow on the ground, no smoke, no text, no icon, no ' +
     'emoji, no border, no frame.',
 };
+// #238 (GO du propriétaire du 29/12/2026 + politique #154) : Citerne niveau 1 (emprise 2×2), dans la famille du puits.
+PROMPTS['cistern-1'] = {
+  kind: 'building', ref: 'well-1',
+  prompt: 'Original game asset in the exact same style as the reference image (same stylized low-poly rendering, same high ' +
+    'top-down camera at about 65 degrees, orthographic, same soft daylight from the top-left, same stone, timber and scale logic). ' +
+    'Do NOT copy the well: create a different building of the same family, a small level-1 water cistern (storage tank) for a cozy village-builder ' +
+    'game, compact, whose footprint reads as a square that fits a square grid of 2 by 2 tiles. Exactly the same viewing direction as the reference: ' +
+    'perfectly frontal, left-right symmetric framing, no three-quarter or isometric rotation. One big, wide, stout round barrel-shaped tank made of thick ' +
+    'warm timber staves held by two broad dark iron hoops, standing on a low square grey-stone plinth. It is CLOSED on top by a flat round wooden plank lid ' +
+    'with a small iron-hinged hatch and a ring handle, so no water is visible. On the front, near the bottom, one small brass tap; four short stone corner ' +
+    'posts around the plinth. No roof, no rope, no winch, no bucket, no open water, no puddle, no gauge, no pipe network, no wheel, no egg, no person. ' +
+    'Centered, the cistern fills about 90% of the square. Fully transparent background: no ground, no grass, no terrain, no cast shadow on the ground, ' +
+    'no text, no icon, no emoji, no border, no frame.',
+};
 // #203 (demande du propriétaire du 27/12/2026 + politique #154) : Fonderie niveau 1 (emprise 2×2), autour du fourneau de la Fonte (#181).
 PROMPTS['foundry-1'] = {
   kind: 'building', ref: 'furnace-on',
