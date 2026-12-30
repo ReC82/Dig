@@ -211,9 +211,9 @@ séparation dev/test/production, #140), l'objectif est de tester les **mécaniqu
   le vrai moteur, jamais recopiés ; état de départ préparé, sans prérequis réel. Une maquette ne valide rien. Essai public (mode `test` #139),
   jamais réservé à un compte ni outil de triche ; aucun débit, gain, XP, classement, mission ni notification réels.
 - **Accès volontaire, jamais dans le jeu normal** (retour du 29/12/2026 à 18:41, compte neuf ; remplace la règle « encart avant le vrai lancement » du même
-  jour) : **aucun nouveau** bouton « Essayer », encart `DigQuickTrial.strip` ou raccourci d'essai visible par défaut sur un écran de jeu, surtout avant l'achat
-  du premier terrain. L'entrée d'un essai va dans **Paramètres → Bêta**, ouverte à tous, même sans village. #269 crée cet espace et y déplace les boutons
-  existants ; si un ticket a besoin d'une entrée avant lui, il la pose à cet endroit. Les essais eux-mêmes restent en ligne et isolés.
+  jour) : **aucun** bouton « Essayer », encart ou raccourci d'essai sur un écran de jeu, surtout avant l'achat du premier terrain. Tests **disponibles, jamais
+  imposés ni mélangés au jeu**. Seul accès (#269) : **Paramètres → Bêta → « Essais rapides »**, ouvert à tous les inscrits, même sans village ; un nouvel
+  essai = une ligne dans `public/js/trialHub.js` (contrôlé par `test/trial-hub-269.test.js`). Donner ce chemin exact dans rapports, mails et commentaires.
 - **Le vrai jeu ne change pas** : ni durée, ni équilibre, ni travail en cours raccourcis. Bêta réelle déjà ouverte → l'essai s'ajoute à côté.
 - **Échéances réelles prouvées par tests automatiques** (refus 1 ms avant, acceptation à l'heure, hors ligne, une seule récupération).
 - **Seulement quand c'est utile** : pas d'essai pour une fonction simple, un cycle court ou déjà validé ; ne pas redemander une étape validée.

@@ -3276,6 +3276,7 @@ require('./adventureRoutes').register(app, { limit, requireAdmin, actorOf: req =
 require('./foundryRoutes').register(app, { limit });   // essai gratuit de la Fonderie (#203)
 require('./forgePower').register(app, { limit });   // essai rapide du +1 dégât de la Forge (#180)
 require('./activityTrials').register(app, { limit });   // essais rapides : sacoche, camp, cultures (#219)
+require('./trialHub').register(app, { limit });   // liste des essais ouverts, Paramètres → Bêta (#269)
 require('./forgeYieldRoutes').register(app, { limit });   // essai gratuit du Rendement de la Forge (#204)
 require('./ownerGallery').register(app, { limit });   // galerie privée du propriétaire (#178) : lecture seule, session joueur du propriétaire
 // Pass VIP (#130) : avant-première « vip_pass » OFF par défaut (404) ; aucun paiement, aucun avantage branché

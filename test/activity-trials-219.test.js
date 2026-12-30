@@ -88,11 +88,12 @@ test.after(() => T._setNow(null));
 
 test('ouverture : fermé, puis TEST pour tous une seule fois ; OFF du panel respecté ; jamais réel ; invité refusé', () => {
   for (const k of KINDS) err(() => view(k, lody), 'preview_off');
-  assert.strictEqual(village.playerView(lody).quickTrials, null);
+  const open = u => require('../server/trialHub').view(u).open.filter(k => FLAGS.includes(k)).sort();
+  assert.deepStrictEqual(open(lody), []);
   assert.deepStrictEqual(T.applyTrialOpenings().map(r => Object.values(r.done)[0]), KINDS.map(() => 'test')); assert.deepStrictEqual(T.applyTrialOpenings(), []);
-  for (const u of [lody, other, novice]) assert.deepStrictEqual(village.playerView(u).quickTrials, KINDS);
+  for (const u of [lody, other, novice]) assert.deepStrictEqual(open(u), [...FLAGS].sort());
   previews.updateSettings('camp_trial', { mode: 'off' });
-  assert.deepStrictEqual(T.applyTrialOpenings(), []); assert.deepStrictEqual(village.playerView(other).quickTrials, ['satchel', 'crops', 'farm', 'hunt', 'hidden', 'adventure', 'potion', 'world', 'parcels', 'places', 'seeds']); err(() => run('camp', 'build', other), 'preview_off');
+  assert.deepStrictEqual(T.applyTrialOpenings(), []); assert.deepStrictEqual(open(other), FLAGS.filter(f => f !== 'camp_trial').sort()); err(() => run('camp', 'build', other), 'preview_off');
   previews.updateSettings('camp_trial', { mode: 'test', note: 'test 219' });
   for (const f of FLAGS) {
     err(() => previews.updateSettings(f, { mode: 'public', go: 'GO', note: 'essai' }), 'public_locked');
@@ -204,16 +205,11 @@ test('double envoi : un seul effet ; le butin tiré n\'est pas dévoilé avant l
   run('satchel', 'reset', other); assert.strictEqual(run('satchel', 'craft', other, k).duplicate, true); assert.strictEqual(view('satchel', other).step, 'start');
 });
 
-test('écran : quatre langues complètes, images présentes, module chargé, entrées du village', () => {
+test('écran : quatre langues complètes, images présentes, module chargé (accès : test/trial-hub-269.test.js)', () => {
   const X = UI._test.TXT, keys = Object.keys(X.fr).sort(), marks = s => (s.match(/\{\w+\}/g) || []).sort();
   for (const l of ['en', 'nl', 'es']) { assert.deepStrictEqual(Object.keys(X[l]).sort(), keys, l); for (const k of keys) assert.deepStrictEqual(marks(X[l][k]), marks(X.fr[k]), `${l}.${k}`); }
   for (const k of KINDS) for (const [id, it] of Object.entries(view(k, other).items)) { assert.ok(fs.existsSync(path.join(PUB, it.image)), `${id} : ${it.image}`); for (const l of ['fr', 'en', 'nl', 'es']) assert.ok(it.names[l], `${id}.${l}`); }
   assert.match(fs.readFileSync(path.join(PUB, 'index.html'), 'utf8'), /js\/quickTrial\.js[^]*js\/activityTrials\.js/);
-  // Accès (retour du 29/12) : partout le même encart, jamais dans les actions secondaires du bas ; « la vraie durée ne change pas » en quatre langues
-  const src = f => fs.readFileSync(path.join(PUB, 'js', f), 'utf8'), V = src('village.js'), Q = require('../public/js/quickTrial')._test.TXT;
-  assert.doesNotMatch(V, /foot\.appendChild\(_(quick|foundry|power)Btn/); assert.doesNotMatch(V, /(_sheet|box|card)\.appendChild\(_(quick|power)Btn\((?!\))/);
-  for (const [f, cls] of [['adventures.js', 'adv-short'], ['creatures.js', 'crx-trial']]) assert.match(src(f).split('\n').find(l => l.includes(cls)), /DigQuickTrial\.strip\(b\)/, f);
-  for (const [l, re] of Object.entries({ fr: /vraie durée ne change pas/, en: /real duration stays the same/, nl: /echte duur blijft gelijk/, es: /duración real no cambia/ })) assert.match(Q[l].apart, re);
 });
 
 test('destinations (#253) : chances du vrai lieu pour deux régimes, même graine pour les deux, choix inconnu refusé, retours gardés pour comparer', () => {

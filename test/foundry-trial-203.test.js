@@ -62,14 +62,14 @@ test.before(() => {
 test.after(() => { village._setNow(null); foundry._setNow(null); });
 
 test('ouverture : fermé, puis TEST pour tous une seule fois ; OFF du panel respecté ; réel verrouillé', () => {
-  err(() => view(lody), 'preview_off'); err(() => melt(lody), 'preview_off'); assert.strictEqual(foundry.summary(lody), null); assert.strictEqual(village.playerView(lody).foundry, null);
+  err(() => view(lody), 'preview_off'); err(() => melt(lody), 'preview_off'); assert.ok(!require('../server/trialHub').view(lody).open.includes('foundry'));
   assert.deepStrictEqual(foundry.applyTrialOpening().done, { foundry: 'test' }); assert.strictEqual(foundry.applyTrialOpening(), null);
   previews.updateSettings('foundry', { mode: 'off' });
   assert.strictEqual(foundry.applyTrialOpening({ ...foundry.TRIAL_OPENING, id: 'essai-off' }).done.foundry, 'inchangé (off)'); err(() => view(other), 'preview_off');
   previews.updateSettings('foundry', { mode: 'test', note: 'test 203' });
   err(() => previews.updateSettings('foundry', { mode: 'public', go: 'GO', note: 'essai' }), 'public_locked');
   for (const guest of [0, null, undefined]) err(() => view(guest), 'preview_off');
-  for (const u of [lody, other, novice, full]) assert.deepStrictEqual([view(u).mode, village.playerView(u).foundry.started], ['test', false]);
+  for (const u of [lody, other, novice, full]) assert.deepStrictEqual([view(u).mode, require('../server/trialHub').view(u).open.includes('foundry')], ['test', true]);
   assert.strictEqual(audit.inventory(c()).find(x => x.id === 'preview:foundry').status, 'EN LIGNE — TEST GRATUIT (tous)');
   err(() => village.build(lody, { type: 'foundry', x: 12, y: 16, requestId: rid() }), 'unavailable');
 });
@@ -80,7 +80,6 @@ test('isolation : parcours complet, base entière identique (lody, compte standa
     const v = view(u); melt(u, 2); go('place', u, v.land.suggest); clock += 60_000;
     assert.deepStrictEqual(go('collect', u).result, { item: 'lingot_fer', qty: 2 });
     assert.deepStrictEqual(view(u).stock, { lingot_fer: 2, minerai_fer: 54, charbon: 18 });
-    foundry.summary(u);
   }
   assert.deepStrictEqual(fingerprint(), before);
   for (const u of [lody, other, novice, full]) go('reset', u);
@@ -149,13 +148,10 @@ test('réinitialisation du panel limitée à l\'essai du compte', () => {
   assert.deepStrictEqual([view(lody).job, view(other).job.qty], [null, 1]); go('reset', other);
 });
 
-test('écran : quatre langues complètes, visuels présents, module chargé, entrées sans village et depuis la Fonte', () => {
+test('écran : quatre langues complètes, visuels présents, module chargé, entrée dans Paramètres → Bêta seulement (#269 : test/trial-hub-269.test.js)', () => {
   const T = require('../public/js/foundryTrial')._test.TXT, keys = Object.keys(T.fr).sort();
   for (const l of ['en', 'nl', 'es']) assert.deepStrictEqual(Object.keys(T[l]).sort(), keys, l);
   for (const l of Object.keys(T)) for (const k of keys) assert.deepStrictEqual((T[l][k].match(/\{\w+\}/g) || []).sort(), (T.fr[k].match(/\{\w+\}/g) || []).sort(), `${l}.${k}`);
   const art = Assets.buildingAsset({ type: 'foundry', kind: 'foundry', level: 1 }); for (const s of [256, 768]) assert.ok(fs.existsSync(path.join(PUB, Assets.buildingUrl(art.file, s).split('?')[0])));
   const html = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8'); assert.match(html, /js\/foundryTrial\.js/); assert.match(html, /css\/foundry-trial\.css/);
-  const js = fs.readFileSync(path.join(PUB, 'js/village.js'), 'utf8');
-  assert.strictEqual((js.match(/_foundryBtn\('/g) || []).length, 3); assert.match(js, /\(_inSmelt\(\) \|\| b\.kind === 'foundry'\) && _foundry\(\)\) body\.appendChild\(DigQuickTrial\.strip\(_foundryBtn/);   // #219 : une seule ligne pour la Fonte et la Fonderie
-  assert.match(js, /_foundryOpen, 'vil-foundry-go'\)/);   // #212 : dans le catalogue, une ligne compacte
 });

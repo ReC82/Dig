@@ -297,7 +297,8 @@ const DigMatShop = (() => {
     const n = Math.ceil(Number(missing) || 0);
     if (allowed !== true || !(n > 0) || !item) return null;
     const pool = poolOf(item);
-    const b = el('button', 'matshop-shortcut', pool === 0 ? `🛒 ${tr('out')}` : `🛒 ${tr('buy')}`); b.type = 'button';
+    if (pool === 0) { const o = el('span', 'matshop-out', tr('out')); o.title = tr('out_long'); return o; }   // #269 : une information, pas une action
+    const b = el('button', 'matshop-shortcut', `🛒 ${tr('buy')}`); b.type = 'button';
     b.title = tr('need', { n: num(n), m: _name(item) });
     b.setAttribute('aria-label', `${tr('buy_title', { m: _name(item) })} — ${tr('need', { n: num(n), m: _name(item) })}`);
     b.addEventListener('click', e => { e.stopPropagation(); open(item, n, source); });

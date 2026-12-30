@@ -6,18 +6,16 @@
 const DigQuickTrial = (() => {
   'use strict';
   const TXT = {
-    fr: { close: 'Fermer', loading: 'Chargement…', net: 'Pas de réseau : réessaie.', retry: 'Réessayer', reset: 'Recommencer l\'essai', times: 'En vrai : {real} · Ici : {here}', stone: 'Pierre d\'affinité', apart: 'La vraie durée ne change pas.' },
-    en: { close: 'Close', loading: 'Loading…', net: 'No connection: try again.', retry: 'Try again', reset: 'Restart the trial', times: 'For real: {real} · Here: {here}', stone: 'Affinity stone', apart: 'The real duration stays the same.' },
-    nl: { close: 'Sluiten', loading: 'Laden…', net: 'Geen verbinding: probeer opnieuw.', retry: 'Opnieuw proberen', reset: 'Opnieuw beginnen', times: 'In het echt: {real} · Hier: {here}', stone: 'Affiniteitssteen', apart: 'De echte duur blijft gelijk.' },
-    es: { close: 'Cerrar', loading: 'Cargando…', net: 'Sin conexión: inténtalo de nuevo.', retry: 'Reintentar', reset: 'Reiniciar la prueba', times: 'De verdad: {real} · Aquí: {here}', stone: 'Piedra de afinidad', apart: 'La duración real no cambia.' },
+    fr: { close: 'Fermer', loading: 'Chargement…', net: 'Pas de réseau : réessaie.', retry: 'Réessayer', reset: 'Recommencer l\'essai', times: 'En vrai : {real} · Ici : {here}', stone: 'Pierre d\'affinité' },
+    en: { close: 'Close', loading: 'Loading…', net: 'No connection: try again.', retry: 'Try again', reset: 'Restart the trial', times: 'For real: {real} · Here: {here}', stone: 'Affinity stone' },
+    nl: { close: 'Sluiten', loading: 'Laden…', net: 'Geen verbinding: probeer opnieuw.', retry: 'Opnieuw proberen', reset: 'Opnieuw beginnen', times: 'In het echt: {real} · Hier: {here}', stone: 'Affiniteitssteen' },
+    es: { close: 'Cerrar', loading: 'Cargando…', net: 'Sin conexión: inténtalo de nuevo.', retry: 'Reintentar', reset: 'Reiniciar la prueba', times: 'De verdad: {real} · Aquí: {here}', stone: 'Piedra de afinidad' },
   };
   const lang = () => { try { return I18n.getCurrent(); } catch (_) { return 'fr'; } };
   const translator = T => (k, v = {}) => String((T[lang()] || T.en)[k] ?? T.fr[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
   const tr = translator(TXT);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const btn = (cls, text, fn, k) => { const b = el('button', cls, text); b.type = 'button'; if (k) b.dataset.k = k; b.addEventListener('click', fn); return b; };
-  /** Encart d'accès, placé AVANT le lancement de la vraie activité longue (#219, retour du 29/12) : bouton(s) d'essai et rappel que rien n'est accéléré. */
-  const strip = (...btns) => { const d = el('div', 'fyd-try'); d.append(...btns, el('small', null, tr('apart'))); return d; };
   const reqId = () => { try { return crypto.randomUUID().replace(/-/g, ''); } catch (_) { return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`; } };
   const num = n => { try { return n.toLocaleString(lang()); } catch (_) { return String(n); } };
   const dur = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h} h${m ? ` ${String(m).padStart(2, '0')}` : ''}` : m ? `${m} min` : `${s} s`; };
@@ -95,6 +93,7 @@ const DigQuickTrial = (() => {
     }
     function render() {
       if (!root) return;
+      const over = shown && document.activeElement && document.activeElement.closest('[role="dialog"]');   // relecture sous une autre fenêtre : le focus y reste
       const kept = shown && document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null;   // premier affichage : l'action, pas ✕
       shown = !!data;
       halt(); body.textContent = '';
@@ -104,7 +103,7 @@ const DigQuickTrial = (() => {
       const m = el('p', `wc-msg${msg ? '' : ' is-empty'}`, msg || ''); m.setAttribute('role', 'status'); body.appendChild(m);
       if (data) draw(ui);
       else body.appendChild(msg ? btn('btn btn-primary wc-go', tr('retry'), () => { msg = null; render(); load(); }, 'main') : el('p', 'wc-note', tr('loading')));
-      (body.querySelector(`[data-k="${kept || 'main'}"]:not(:disabled)`) || body.querySelector('[data-k="main"]:not(:disabled)') || x).focus({ preventScroll: true });
+      (body.querySelector(`[data-k="${kept || 'main'}"]:not(:disabled)`) || body.querySelector('[data-k="main"]:not(:disabled)') || x)[over && over !== root ? 'blur' : 'focus']({ preventScroll: true });
       if (typeof DigBack !== 'undefined' && DigBack.sync) DigBack.sync();
     }
     /** Objets décrits par l'essai (`items` : noms, image) ; les blocs viennent du catalogue du jeu. */
@@ -136,6 +135,6 @@ const DigQuickTrial = (() => {
     const ui = { get data() { return data; }, get body() { return body; }, left, act, cost, progress, name: nameOf, pick, el, btn, icon: iconOf, num, dur, tr, redraw: () => render() };
     return { open, close, redraw: render, reload: load, isOpen: () => !!root };
   }
-  return { create, translator, strip, el, btn, _test: { TXT } };
+  return { create, translator, el, btn, _test: { TXT } };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = DigQuickTrial;

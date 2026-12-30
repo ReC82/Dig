@@ -133,5 +133,5 @@ test('écran : cinq langues, accès depuis la fiche et les ateliers, distinction
   for (const l of ['en', 'nl', 'es', 'it']) { assert.deepStrictEqual(Object.keys(_txt[l]).sort(), keys, l); for (const k of keys) assert.deepStrictEqual(marks(_txt[l][k]), marks(_txt.fr[k]), `${l}.${k}`); }
   assert.ok(!/run\.durationMs (>|<|===)/.test(js) && /run\.kind === 'adventure'/.test(js)); assert.doesNotMatch(read('public/css/adventures.css'), /overflow-x|text-overflow|white-space: nowrap;[^}]*overflow: hidden/);
   assert.match(vil, /DigAdventures\.open\([^]*?\{ item: id \}\)/); assert.match(vil, /_canFind\('seeds'\)/); assert.match(read('public/js/creatures.js'), /DigAdventures\.open\(_again, c\.uuid\)/);
-  assert.match(read('public/js/beta.js'), /btn-trial-places/); assert.doesNotMatch(js, /'places_trial'|open\('places'\)/, 'essai : Paramètres → Bêta seulement');
+  assert.match(read('public/js/trialHub.js'), /'places_trial'/); assert.doesNotMatch(js, /'places_trial'|open\('places'\)/, 'essai : Paramètres → Bêta seulement');
 });

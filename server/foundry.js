@@ -125,13 +125,6 @@ function playerView(userId) {
     cap: CAP, out: s.out, job: s.job ? smelting.jobView(s.job, s.job, s.out, _steps(s.job.unitMs)) : null,
     stock: Object.fromEntries(smelting.itemIds().map(id => [id, s.stock[id] ?? 0])) };
 }
-/** Résumé pour la carte du catalogue et l'écran Fonte ; null = fermé. */
-function summary(userId) {
-  if (!allowed(userId)) return null;
-  const s = _load(Number(userId));
-  return { test: true, ...SIZE, started: !!(s.spot || s.job || s.lastId) };
-}
-
 // ── Ouverture de l'essai (une fois) ──────────────────────────────────────────────
 
 /** Demande écrite du propriétaire (#203) et règle #139 : essai isolé ouvert à tous, une fois, seulement si le drapeau n'a jamais été touché. */
@@ -158,4 +151,4 @@ function applyTrialOpening(d = TRIAL_OPENING) {
   }
 }
 
-module.exports = { KEY, SIZE, TRIAL_OPENING, allowed, place, start, collect, reset, playerView, summary, applyTrialOpening, _setNow };
+module.exports = { KEY, SIZE, TRIAL_OPENING, allowed, place, start, collect, reset, playerView, applyTrialOpening, _setNow };

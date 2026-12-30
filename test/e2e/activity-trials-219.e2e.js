@@ -6,6 +6,7 @@
  *   DIG_E2E_BASE=http://127.0.0.1:3119 DIG_E2E_DB=<base> DIG_E2E_SHOTS=<dossier> NODE_PATH=<playwright-core> node test/e2e/activity-trials-219.e2e.js
  */
 const { chromium } = require('playwright-core');
+const openTrial = require('./_trial-hub');   // #269 : essais dans Paramètres → Bêta
 const fs = require('fs');
 const path = require('path');
 const Database = require(path.join(__dirname, '..', '..', 'node_modules', 'better-sqlite3'));
@@ -51,10 +52,10 @@ const ALL = [['maroquinerie', 16, 12, 2], ['camp_entrainement', 18, 12, 2], ['pu
       await page.addStyleTag({ content: '#pvp-intro, #discovery-modal, #news-modal, #soon-modal, #whatsnew-modal { display: none !important; }' });
       await page.waitForFunction(() => DigVillage.isAllowed()); await page.evaluate(() => switchView('village')); await page.waitForSelector(sel || '.vil-dock'); await pause(700);
     };
-    const start = async k => { const b = page.locator(`.vil-quick-go[data-trial="${k}"]:visible`).first(); await b.scrollIntoViewIfNeeded(); await b.click(); await page.waitForSelector('.fyd-pic'); await pause(500); };
+    const start = async k => { await openTrial(page, `${k}_trial`); await page.waitForSelector('.fyd-pic'); await pause(500); };
     const txt = s => page.innerText(s || '.fyd-box');
     const press = async re => { await page.waitForFunction(r => new RegExp(r).test(document.querySelector('.fyd-box [data-k="main"]')?.textContent || ''), re, { timeout: 35000 }); await page.click('.fyd-box [data-k="main"]'); };
-    const close = async () => { await page.click('.fyd-box [data-k="close"]'); await pause(200); };
+    const close = async () => { await page.click('.fyd-box [data-k="close"]'); await page.evaluate(() => switchView('village')); await pause(500); };
     return { ctx, page, village, start, txt, press, close, shot: n => page.screenshot({ path: `${SHOTS}/a219-${n}.png` }) };
   };
   /** Aucun débordement, boutons d'au moins 44 px, rien de coupé, images chargées, action principale visible sans défiler. */
@@ -67,17 +68,8 @@ const ALL = [['maroquinerie', 16, 12, 2], ['camp_entrainement', 18, 12, 2], ['pu
     if (/\b(sacoche_recolte|graine_|seau_eau|undefined|NaN|BÊTA|TEST)\b/.test(box.innerText)) return `texte brut : ${box.innerText}`;
     return !m || (go && go.getBoundingClientRect().bottom <= innerHeight) || 'action sous l\'écran';
   }, main); check(`${name} : tient à l'écran`, r === true, r === true ? '' : String(r)); };
-  /** Accès (retour du 29/12) : encart d'essai entièrement visible sans défiler, avant le lancement réel, avec le rappel de durée. */
-  const entry = async (s, k, name, launch) => { const r = await s.page.evaluate(([key, sel]) => {
-    const g = [...document.querySelectorAll(`.vil-quick-go[data-trial="${key}"]`)].find(b => b.getClientRects().length), box = g && g.closest('.fyd-try'); if (!box) return 'encart absent';
-    const x = box.getBoundingClientRect(), go = sel && [...document.querySelectorAll(sel)].find(b => b.getClientRects().length);
-    if (box.scrollWidth > box.clientWidth || document.documentElement.scrollWidth > innerWidth) return 'déborde';
-    if (g.offsetHeight < 43) return `petit : ${g.offsetHeight}`;
-    if (!/vraie durée ne change pas|real duration stays|echte duur blijft|duración real no cambia/.test(box.innerText)) return `texte : ${box.innerText}`;
-    if (sel && !go) return `lancement absent : ${sel}`;
-    if (go && go.getBoundingClientRect().top < x.bottom) return 'après le lancement réel';
-    const hit = document.elementFromPoint(x.left + x.width / 2, x.bottom - 4); return (x.top >= 0 && x.bottom <= innerHeight && box.contains(hit)) || `hors écran : ${Math.round(x.top)}–${Math.round(x.bottom)} / ${innerHeight}`;
-  }, [k, launch]); check(`accès ${name}`, r === true, r === true ? '' : String(r)); };
+  /** #269 : l'écran réel est là, sans aucun bouton d'essai. */
+  const entry = async (s, k, name, launch) => { if (launch) await s.page.locator(launch).first().waitFor({ timeout: 6000 }).catch(() => {}); const r = await s.page.evaluate(sel => { const odd = [...document.querySelectorAll('.view:not(.hidden) button')].filter(b => b.getClientRects().length && /essa|\(1 min\)|\btry\b|proberen|probeer|probar/i.test(b.textContent)).map(b => b.textContent); return odd.length ? `essai : ${odd.join()}` : !sel || [...document.querySelectorAll(sel)].some(b => b.getClientRects().length) || `lancement absent : ${sel}`; }, launch); check(`jeu normal ${name} : aucun essai`, r === true, r === true ? '' : String(r)); };
   const LAUNCH = { satchel: '.vil-mq-act', crops: '.vil-well-act', camp: null };
   const jobs = {
     a: async () => {
@@ -86,7 +78,7 @@ const ALL = [['maroquinerie', 16, 12, 2], ['camp_entrainement', 18, 12, 2], ['pu
       const end = async (k, t0) => { await s.page.waitForSelector('.fyd-done'); await pause(500); await fits(s, `${k} fin`); await s.shot(`${k}-fin-390`); check(`${k} : cycle en moins de 60 s`, Date.now() - t0 < 60000, `${Math.round((Date.now() - t0) / 1000)} s`); };
       let t = await go('maroquinerie', 'satchel');
       await s.page.locator('.fyd-box [data-k="main"]').dblclick(); await s.page.waitForSelector('.fyd-busy'); await s.shot('satchel-attente-390'); await s.press('Récupérer la sacoche'); await s.press('Mettre'); await s.page.waitForSelector('.fyd-over'); await s.shot('satchel-portee-390'); await s.press('Partir');
-      await s.page.waitForSelector('.fyd-busy'); await s.page.goBack(); await pause(400); check('Retour du téléphone : ferme l\'essai, bâtiment intact', await s.page.locator('#trial-satchel-modal').count() === 0 && await s.page.locator('.vil-quick-go:visible').count() === 1);
+      await s.page.waitForSelector('.fyd-busy'); await s.page.goBack(); await pause(400); check('Retour du téléphone : ferme l\'essai, bâtiment intact', await s.page.locator('#trial-satchel-modal').count() === 0);
       await s.start('satchel'); await s.press('butin'); await end('satchel', t); check('sacoche : +1 bois expliqué', /Dont \+1 bois grâce à la sacoche/.test(await s.txt())); await s.close();
       t = await go('camp_entrainement', 'camp'); check('camp : vraies durées affichées', /En vrai : 10 min · Ici : 3 s/.test(await s.txt()));
       await s.press('Construire'); await s.press('Entraîner'); await s.press('Récupérer \\+10 XP'); await s.page.waitForFunction(() => /Niveau 4 atteint/.test(document.querySelector('.fyd-box').innerText)); await fits(s, 'camp niveau'); await s.shot('camp-niveau-390');
@@ -99,12 +91,12 @@ const ALL = [['maroquinerie', 16, 12, 2], ['camp_entrainement', 18, 12, 2], ['pu
     },
     b: async () => {
       const s = await open(A.b.USER, 320, 568, true); await s.village();
-      await s.page.click('.vil-crops-open'); await pause(300); await entry(s, 'crops', 'cultures 320', '.vil-sheet .vil-btn-primary'); await s.page.locator('.vil-quick-go').first().scrollIntoViewIfNeeded(); await s.shot('cultures-320'); await s.page.locator('.vil-sheet .vil-btn-primary').first().click(); await pause(400); await entry(s, 'crops', 'choix de la graine 320', '.vil-crop-list'); await s.shot('graine-320'); await s.start('crops'); await fits(s, '320 cultures'); await s.shot('crops-320'); await s.close();
+      await s.page.click('.vil-crops-open'); await pause(300); await entry(s, 'crops', 'cultures 320', '.vil-sheet .vil-btn-primary'); await s.shot('cultures-320'); await s.page.locator('.vil-sheet .vil-btn-primary').first().click(); await pause(400); await entry(s, 'crops', 'choix de la graine 320', '.vil-crop-list'); await s.shot('graine-320'); await s.start('crops'); await fits(s, '320 cultures'); await s.shot('crops-320'); await s.close();
       for (const [type, k] of [['maroquinerie', 'satchel'], ['camp_entrainement', 'camp']]) { await s.page.evaluate(t => DigVillage.goTo(t), type); await pause(400); await entry(s, k, `catalogue ${k} 320`, '.vil-cat-go'); await s.shot(`catalogue-${k}-320`); await s.start(k); await fits(s, `320 ${k} sans bâtiment`); await s.shot(`${k}-320`); await s.close(); }
       await s.ctx.close();
     },
     c: async () => {
-      const s = await open(A.c.USER, 1280, 900, false); await s.village('.vil-acq'); check('sans village : essais repliés', await s.page.locator('.vil-quick-go:visible').count() === 0); await s.page.click('.vil-quick-all summary'); await s.shot('terrain-pc'); await s.start('satchel'); await fits(s, 'PC'); await s.shot('pc');
+      const s = await open(A.c.USER, 1280, 900, false); await s.village('.vil-acq'); await entry(s, 'satchel', 'sans village'); await s.shot('terrain-pc'); await s.start('satchel'); await fits(s, 'PC'); await s.shot('pc');
       await s.page.keyboard.press('Enter'); await s.page.waitForFunction(() => /Récupérer/.test(document.querySelector('.fyd-box').innerText)); check('sans village, au clavier : sacoche fabriquée', true); await s.page.keyboard.press('Escape'); await pause(200); check('Échap ferme', await s.page.locator('#trial-satchel-modal').count() === 0); await s.ctx.close();
     },
     d: async () => {

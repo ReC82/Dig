@@ -3,6 +3,7 @@
  * Serveur de TEST seulement : DIG_E2E_BASE, DIG_E2E_DB, DIG_E2E_SHOTS.
  */
 const { chromium } = require('playwright-core');
+const openTrial = require('./_trial-hub');   // #269 : essais dans Paramètres → Bêta
 const fs = require('fs'), path = require('path'), Database = require(path.join(__dirname, '..', '..', 'node_modules', 'better-sqlite3'));
 const BASE = process.env.DIG_E2E_BASE || 'http://127.0.0.1:3101', DBF = process.env.DIG_E2E_DB;
 if (/:3000\b|lodygames|lodylands/.test(BASE) || !DBF || /\/home\/ubuntu\/Dig\//.test(DBF)) throw new Error('Serveur et base de TEST obligatoires.');
@@ -26,7 +27,7 @@ const check = (n, ok, x = '') => out.push(`${ok ? 'OK  ' : 'FAIL'} ${n}${x !== '
     await p.evaluate(u => fetch('/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: u, email: `${u}@example.invalid`, password: 'secret123' }) }), user);
     await p.goto(BASE); await p.waitForFunction(() => typeof _account !== 'undefined' && _account && _cloudReady); await pause(500);
     const stats = () => p.evaluate(() => JSON.stringify([GameState.stats, GameState.depth, GameState.coins])), before = await stats();
-    await p.evaluate(() => switchView('settings')); await pause(900); await p.locator('#btn-trial-mining').scrollIntoViewIfNeeded(); await press('#btn-trial-mining'); const t0 = Date.now();
+    await p.evaluate(() => switchView('settings')); await pause(900); await openTrial(p, 'mining_trial'); const t0 = Date.now();
     await p.waitForSelector(`${M} .mt-cols`); await pause(300); await fits('accueil'); await shot('1-accueil');
     check(`${id} action visible sans défiler`, await p.locator(`${M} [data-k="main"]`).evaluate(e => e.getBoundingClientRect().bottom <= innerHeight));
     for (const side of ['now', 'next']) {

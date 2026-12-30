@@ -5,6 +5,7 @@
  *   DIG_E2E_BASE=… DIG_E2E_DB=<base> DIG_E2E_SHOTS=<dossier> DIG_E2E_ADMIN=<secret> NODE_PATH=<playwright-core> node test/e2e/survival-245.e2e.js
  */
 const { chromium } = require('playwright-core');
+const openTrial = require('./_trial-hub');   // #269 : essais dans Paramètres → Bêta
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
@@ -41,7 +42,7 @@ const check = (n, ok, x = '') => out.push(`${ok ? 'OK  ' : 'FAIL'} ${n}${x !== '
     const uuid = crypto.randomUUID(), egg = crypto.randomUUID(), n = db.prepare('SELECT COUNT(*) n FROM creature_eggs').get().n + 5000;
     db.prepare("INSERT INTO creature_eggs (uuid, scope, synthetic, edition_id, species_id, serial, channel, owner_id, original_owner_id, status, creature_uuid, test) VALUES (?, 'real', 0, 'parrains', 'mousselin', ?, 'admin', ?, ?, 'hatched', ?, 0)").run(egg, n, uid, uid, uuid);
     db.prepare("INSERT INTO creatures (uuid, scope, synthetic, egg_uuid, edition_id, species_id, serial, owner_id, original_owner_id, sex, rarity, variant, birth_stats, skills, stamina, stamina_max, test) VALUES (?, 'real', 0, ?, 'parrains', 'mousselin', ?, ?, ?, 'm', 'commun', 'normal', ?, '{\"active\":[],\"passive\":[]}', 100, 100, 0)").run(uuid, egg, n, uid, uid, JSON.stringify({ hp: 90, atk: 12, def: 12, shield: 10, speed: 14 }));
-    const load = async () => { await p.goto(BASE); await p.waitForFunction(() => typeof _account !== 'undefined' && _account && _cloudReady && _invAccess.creatures); await pause(700); await p.evaluate(() => document.querySelectorAll('.modal, #discovery-modal').forEach(m => m.id === 'discovery-modal' && m.classList.add('hidden')));
+    const load = async () => { await p.goto(BASE); await p.waitForFunction(() => typeof _account !== 'undefined' && _account && _cloudReady && _invAccess.creatures); await p.addStyleTag({ content: '#pvp-intro, #news-modal, #soon-modal, #whatsnew-modal, #whatsnew-recap { display: none !important; }' }); await pause(700); await p.evaluate(() => document.querySelectorAll('.modal, #discovery-modal').forEach(m => m.id === 'discovery-modal' && m.classList.add('hidden')));
       await p.evaluate(() => { switchView('collection'); _setCollectionTab('creatures', { focus: true }); }); await p.waitForSelector('[data-disc-node="cre:survival"]'); await pause(500); };
     const run1 = () => db.prepare('SELECT * FROM survival_runs WHERE user_id = ? ORDER BY id DESC LIMIT 1').get(uid), B = '.sv-box';
     /** Joue jusqu'à `until()` ; attend la fin de l'animation entre deux tours. */
@@ -57,7 +58,7 @@ const check = (n, ok, x = '') => out.push(`${ok ? 'OK  ' : 'FAIL'} ${n}${x !== '
     await press('[data-disc-node="cre:survival"]'); await p.waitForSelector('.sv-hero'); await pause(500); await fits('accueil'); await shot('1-accueil');
     check(`${id} « Commencer » visible sans défiler`, await p.evaluate(() => document.querySelector('.sv-box .wc-go').getBoundingClientRect().bottom <= innerHeight));
     // Essai gratuit, chronométré
-    const m0 = mine(), t0 = Date.now(); await press(`${B} [data-k="try"]`); await p.waitForSelector(`${B} .wc-go`); await pause(400); await fits('essai accueil'); await shot('2-essai'); await press(`${B} .wc-go`); await p.waitForSelector(`${B} .wc-acts`);
+    const m0 = mine(), t0 = Date.now(); await openTrial(p, 'survival_trial'); await p.waitForSelector(`${B} .wc-go`); await pause(400); await fits('essai accueil'); await shot('2-essai'); await press(`${B} .wc-go`); await p.waitForSelector(`${B} .wc-acts`);
     const a = await play('essai', () => p.locator(`${B} .sv-end`).count()), secs = Math.round((Date.now() - t0) / 1000); await pause(500); await fits('essai bilan'); await shot('3-essai-bilan');
     check(`${id} essai joué jusqu'à la défaite, sous 3 min, rien de réel`, a.choices >= 1 && secs < 180 && mine() === m0, `${secs} s, ${a.turns} tours, ${a.choices} choix`);
     await press(`${B} .sv-end [data-k="main"]`); await p.waitForSelector(`${B} .wc-acts`); check(`${id} essai : rejouer`, true); await press(`${B} [data-k="stop"]`); await p.waitForSelector('.sl-ask'); await press('.sl-ask [data-k="yes"]'); await p.waitForSelector(`${B} .sv-end`);

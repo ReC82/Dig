@@ -175,11 +175,14 @@ const DigBeta = (() => {
     modal.addEventListener('click', e => { if (e.target === modal) close(); });
     modal.addEventListener('keydown', e => {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
-      else if (e.key === 'Tab') { e.preventDefault(); ok.focus(); }   // une seule action : le focus reste dans la fenêtre
+      else if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === ok && hub ? hub : ok).focus(); }   // deux actions au plus : le focus reste dans la fenêtre
     });
     document.body.appendChild(modal);
     const ok = modal.querySelector('#btn-beta-about-ok');
     ok.addEventListener('click', close);
+    // #269 : accès volontaire aux essais, pour un compte connecté
+    const hub = typeof DigTrialHub !== 'undefined' && typeof _account !== 'undefined' && _account ? DigTrialHub.entry(true) : null;
+    if (hub) { hub.id = 'btn-beta-about-trials'; hub.addEventListener('click', close, true); ok.before(hub); }
     ok.focus({ preventScroll: true });
   }
 
@@ -188,7 +191,8 @@ const DigBeta = (() => {
   function _active() { return !!(_config && (_config.banner || _config.discordUrl)); }
 
   function settingsSectionHtml() {
-    if (!_active()) return '';
+    const trials = '<div class="beta-actions" id="beta-trials"></div>';
+    if (!_active()) return `<div class="settings-section settings-section-beta"><div class="settings-section-label">${escapeHtml(t('beta.section'))}</div>${trials}</div>`;
     const policy = _config.resetPolicy || t('beta.policy_default');
     const known = _config.knownIssues
       ? `<div class="beta-known"><div class="beta-known-title">${escapeHtml(t('beta.known_title'))}</div>
@@ -201,10 +205,10 @@ const DigBeta = (() => {
       <div class="settings-section-label">${escapeHtml(t('beta.section'))}</div>
       <p class="beta-text">${escapeHtml(policy)}</p>
       <div class="beta-actions"><button type="button" class="beta-ghost-btn" id="btn-beta-about">ⓘ ${escapeHtml(t('beta.about_open'))}</button></div>
+      ${trials}
       ${known}
       <p class="beta-version">${escapeHtml(t('beta.version', { v: window.APP_VERSION || '—' }))}</p>
       <div class="beta-actions">${report}${discord}</div>
-      <div class="beta-actions" id="beta-trials"></div>
       <div id="beta-mine"></div>
     </div>`;
   }
@@ -236,52 +240,9 @@ const DigBeta = (() => {
   function bindSettings(container, loggedIn) {
     container.querySelector('#btn-beta-report')?.addEventListener('click', openReport);
     container.querySelector('#btn-beta-about')?.addEventListener('click', openAbout);
-    // Essais gratuits ouverts à tous les inscrits, même sans village (#247) ; l'espace complet viendra ici.
+    // #269 : un seul accès aux essais isolés, même sans village et même si le bandeau de bêta est coupé dans le panel
     const trials = container.querySelector('#beta-trials');
-    if (trials && loggedIn && typeof DigFriends !== 'undefined') {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'beta-ghost-btn'; b.id = 'btn-trial-friends'; b.textContent = `🤝 ${DigFriends.trialText()}`;
-      b.addEventListener('click', () => DigFriends.openTrial()); trials.appendChild(b);
-    }
-    if (trials && loggedIn && typeof DigBrotherhood !== 'undefined') {   // #248
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'beta-ghost-btn'; b.id = 'btn-trial-brotherhood'; b.textContent = `🏮 ${DigBrotherhood.trialText()}`;
-      b.addEventListener('click', () => DigBrotherhood.openTrial()); trials.appendChild(b);
-    }
-    if (trials && loggedIn && typeof DigRooms !== 'undefined') {   // #249
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'beta-ghost-btn'; b.id = 'btn-trial-rooms'; b.textContent = `🚪 ${DigRooms.trialText()}`;
-      b.addEventListener('click', () => DigRooms.openTrial()); trials.appendChild(b);
-    }
-    if (trials && loggedIn && typeof DigGalleries !== 'undefined') {   // #251
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'beta-ghost-btn'; b.id = 'btn-trial-galleries'; b.textContent = `🧭 ${DigGalleries.trialText()}`;
-      b.addEventListener('click', () => DigGalleries.openTrial()); trials.appendChild(b);
-    }
-    if (trials && loggedIn && typeof DigPlays !== 'undefined') {   // #260
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'beta-ghost-btn'; b.id = 'btn-trial-plays'; b.textContent = `🎟 ${DigPlays.trialText()}`;
-      b.addEventListener('click', () => DigPlays.openTrial()); trials.appendChild(b);
-    }
-    if (trials && loggedIn && typeof DigActivityTrials !== 'undefined') {   // #253
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'beta-ghost-btn'; b.id = 'btn-trial-places'; b.textContent = `🧺 ${DigActivityTrials.tr('try_places')}`;
-      b.addEventListener('click', () => DigActivityTrials.open('places')); trials.appendChild(b);
-    }
-    if (trials && loggedIn && typeof DigActivityTrials !== 'undefined') {   // #227
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'beta-ghost-btn'; b.id = 'btn-trial-seeds'; b.textContent = `🌱 ${DigActivityTrials.tr('try_seeds')}`;
-      b.addEventListener('click', () => DigActivityTrials.open('seeds')); trials.appendChild(b);
-    }
-    if (trials && loggedIn && typeof DigStatsTrial !== 'undefined') {   // #254
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'beta-ghost-btn'; b.id = 'btn-trial-stats'; b.textContent = `📈 ${DigStats.tr('try_it')}`;
-      b.addEventListener('click', () => DigStatsTrial.open()); trials.appendChild(b);
-    }
-    if (trials && loggedIn && typeof DigMiningTrial !== 'undefined') {   // #266
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'beta-ghost-btn'; b.id = 'btn-trial-mining'; b.textContent = `⛏ ${DigMiningTrial.tr('try_it')}`;
-      b.addEventListener('click', () => DigMiningTrial.open()); trials.appendChild(b);
-    }
-    if (trials && loggedIn && typeof DigBagsTrial !== 'undefined') {   // #256
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'beta-ghost-btn'; b.id = 'btn-trial-bags'; b.textContent = `👜 ${DigBagsTrial.tr('try_it')}`;
-      b.addEventListener('click', () => DigBagsTrial.open()); trials.appendChild(b);
-    }
-    if (trials && loggedIn && typeof DigSkillTrial !== 'undefined') {   // #255
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'beta-ghost-btn'; b.id = 'btn-trial-skills'; b.textContent = `⚔️ ${DigSeals.tr('k_try')}`;
-      b.addEventListener('click', () => DigSkillTrial.open()); trials.appendChild(b);
-    }
+    if (trials && typeof DigTrialHub !== 'undefined') trials.appendChild(DigTrialHub.entry(loggedIn));
     _loadMine(loggedIn);
   }
 

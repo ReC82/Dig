@@ -84,14 +84,14 @@ test('éligibilité : à la main et bloc mixte seulement ; toutes les autres sou
 // ── Essai ──
 
 test('ouverture : fermé, puis TEST pour tous une seule fois ; OFF du panel respecté ; réel verrouillé', () => {
-  err(() => view(lody), 'preview_off'); err(() => go('mine', lody), 'preview_off'); assert.strictEqual(village.playerView(lody).forgeYield, null);
+  err(() => view(lody), 'preview_off'); err(() => go('mine', lody), 'preview_off'); assert.ok(!require('../server/trialHub').view(lody).open.includes('forge_yield'));
   assert.deepStrictEqual(trial.applyTrialOpening().done, { forge_yield: 'test' }); assert.strictEqual(trial.applyTrialOpening(), null);
   previews.updateSettings('forge_yield', { mode: 'off' });
   assert.strictEqual(trial.applyTrialOpening({ ...trial.TRIAL_OPENING, id: 'essai-off' }).done.forge_yield, 'inchangé (off)'); err(() => view(other), 'preview_off');
   previews.updateSettings('forge_yield', { mode: 'test', note: 'test 204' });
   err(() => previews.updateSettings('forge_yield', { mode: 'public', go: 'GO', note: 'essai' }), 'public_locked');
   for (const guest of [0, null, undefined]) err(() => view(guest), 'preview_off');
-  for (const u of [lody, other, novice]) assert.deepStrictEqual([view(u).mode, village.playerView(u).forgeYield.started], ['test', false]);
+  for (const u of [lody, other, novice]) assert.deepStrictEqual([view(u).mode, require('../server/trialHub').view(u).open.includes('forge_yield')], ['test', true]);
   assert.strictEqual(audit.inventory(c()).find(x => x.id === 'preview:forge_yield').status, 'EN LIGNE — TEST GRATUIT (tous)');
 });
 
@@ -165,5 +165,4 @@ test('écran : quantités exactes et localisées, quatre langues complètes, mod
   for (const l of ['en', 'nl', 'es']) assert.deepStrictEqual(Object.keys(T[l]).sort(), keys, l);
   for (const l of Object.keys(T)) for (const k of keys) assert.deepStrictEqual((T[l][k].match(/\{\w+\}/g) || []).sort(), (T.fr[k].match(/\{\w+\}/g) || []).sort(), `${l}.${k}`);
   const html = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8'); assert.match(html, /js\/forgeYield\.js/); assert.match(html, /css\/forge-yield\.css/);
-  assert.strictEqual((fs.readFileSync(path.join(PUB, 'js/village.js'), 'utf8').match(/_yieldBtn\('/g) || []).length, 3);
 });

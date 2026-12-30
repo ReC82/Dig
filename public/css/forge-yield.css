@@ -58,7 +58,6 @@
 .fyd-per.fx-gain { animation: fyd-pop 0.4s ease-out; }
 .fyd-loot { justify-content: center; }
 .fyd-card > .fyd-got { min-height: 0; text-align: center; }
-.vil-quick-all > .vil-btn { margin-top: 6px; }
 @media (prefers-reduced-motion: reduce) { .fyd-pic.is-new, .fyd-per.fx-gain, .fyd-done, .fyd-block.is-hit .fyd-ico, .fyd-block.is-new .fyd-ico, .fyd-stock b.fx-gain { animation: none; } }
 .fyd-prey { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 4px; }
 .fyd-prey > .fyd-note { width: 100%; }
@@ -79,13 +78,6 @@
 .fyd-plot .fyd-bar { height: 6px; background: rgba(0, 0, 0, 0.6); }
 .fyd-land-n { text-align: center; }
 
-/* #219 : encart d'accès à l'essai rapide, avant le lancement de la vraie activité */
-.fyd-try { display: flex; flex-direction: column; gap: 3px; margin: 8px 0; padding: 6px; border: 1px solid rgba(120, 200, 255, 0.45); border-radius: 12px; background: rgba(70, 120, 180, 0.2); }
-.fyd-try > button { width: 100%; margin: 0; border-color: rgba(120, 200, 255, 0.6); }
-.fyd-try > small { font-size: 0.8rem; line-height: 1.25; text-align: center; color: #cfe3f5; }
-/* Petit téléphone : l'en-tête du bâtiment cède la place, l'action réelle reste visible sous l'encart */
-@media (max-width: 480px) and (max-height: 700px) { .vil-hero-compact:has(~ .vil-scr-body > .fyd-try) .vil-hero-art { height: 72px; } }
-@media (max-width: 480px) and (max-height: 600px) { .vil-hero-compact:has(~ .vil-scr-body > .fyd-try) .vil-desc { display: none; } }
 /* #266 : essai « actuel / proposé » du minage profond */
 .mt-cols { align-items: start; }
 .mt-cols .fyd-card { min-width: 0; }

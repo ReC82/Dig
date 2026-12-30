@@ -4,6 +4,7 @@
  * Serveur de TEST seulement. 320 FR · 390 NL (tactile) · PC EN (souris et clavier). Même mise en route que tower-246.e2e.js.
  */
 const { chromium } = require('playwright-core');
+const openTrial = require('./_trial-hub');   // #269 : essais dans Paramètres → Bêta
 const fs = require('fs'), path = require('path');
 const Database = require(path.join(__dirname, '..', '..', 'node_modules', 'better-sqlite3'));
 const BASE = process.env.DIG_E2E_BASE || 'http://127.0.0.1:3101', DBF = process.env.DIG_E2E_DB;
@@ -43,7 +44,7 @@ const check = (n, ok, x = '') => out.push(`${ok ? 'OK  ' : 'FAIL'} ${n}${x !== '
     await load(); check(`${id} aucune porte au départ`, await p.locator('#room-spot').isHidden());
 
     // Essai gratuit (Paramètres → Bêta)
-    await p.evaluate(() => { switchView('settings'); }); await p.locator('#btn-trial-rooms').scrollIntoViewIfNeeded(); await press('#btn-trial-rooms'); const t0 = Date.now();
+    await p.evaluate(() => { switchView('settings'); }); await openTrial(p, 'buried_rooms_trial'); const t0 = Date.now();
     await p.waitForSelector('.rm-mine'); await fits('essai, blocs'); await shot('1-essai'); for (let i = 0; i < 3; i++) { await press('.rm-mine'); await pause(350); }
     await p.waitForSelector('.rm-door'); await fits('essai, porte'); check(`${id} porte et retour visibles sans défiler`, await seen('.rm-door') && await seen('.wc-box [data-k="later"]')); await shot('2-porte'); await hit(6);
     await p.waitForSelector('.rm-open'); await pause(500); await fits('essai, salle'); await shot('3-salle'); check(`${id} « Entrer » visible sans défiler`, await seen('.wc-box .wc-go')); await press('.wc-box .wc-go'); await p.waitForSelector('#tower-trial-modal .tw-pick'); check(`${id} essai : porte → Tour d'essai, rien de réel`, !doors().length && !db.prepare('SELECT 1 FROM tower_attempts WHERE user_id = ?').get(uid), `${Math.round((Date.now() - t0) / 1000)} s`);

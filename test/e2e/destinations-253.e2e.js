@@ -6,6 +6,7 @@
  * DIG_E2E_PARTS=a,b… : seulement ces parties (chacune a ses comptes, elles tournent en parallèle).
  */
 const { chromium } = require('playwright-core');
+const openTrial = require('./_trial-hub');   // #269 : essais dans Paramètres → Bêta
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const ROOT = path.join(__dirname, '..', '..'), Database = require(path.join(ROOT, 'node_modules', 'better-sqlite3')), { PLACES } = require(path.join(ROOT, 'server', 'adventureData.js'));
 const BASE = process.env.DIG_E2E_BASE || 'http://127.0.0.1:3253', DBF = process.env.DIG_E2E_DB, SHOTS = process.env.DIG_E2E_SHOTS || '/tmp';
@@ -124,7 +125,7 @@ async function _account(part, n, runs = {}, village = true, sps = []) {
     // ⑤ Essai court : Paramètres → Bêta, compte neuf sans village ; rien de réel ; aucun bouton d'essai ajouté ailleurs
     async e() {
       const acc = await account('e', 0, {}, false), d = await device(acc, 390, 844), { p, shot, fits } = d, before = JSON.stringify([runs(acc), db.prepare('SELECT * FROM inventory_stock WHERE user_id = ?').all(acc.uid)]); await open(d); check('sans Digling : lieux visibles, œuf expliqué dans la fiche', await p.locator('.dst-card').count() === 2); await p.locator('.dst-card').first().click(); check('aucun départ proposé', await p.locator('.dst-choose').count() === 0 && await p.locator('.adv-none').count() === 1); await shot('zero-390'); await p.keyboard.press('Escape'); await p.keyboard.press('Escape');
-      await p.evaluate(() => switchView('settings')); await p.waitForSelector('#btn-trial-places'); await p.locator('#btn-trial-places').scrollIntoViewIfNeeded(); await shot('parametres-390'); const t0 = Date.now(), T = '#trial-places-modal'; await p.click('#btn-trial-places'); await p.waitForSelector(`${T} .fyd-opt`); await pause(300); await shot('essai-390'); await fits('essai 390');
+      await p.evaluate(() => switchView('settings'));  const t0 = Date.now(), T = '#trial-places-modal'; await openTrial(p, 'places_trial'); await p.waitForSelector(`${T} .fyd-opt`); await pause(300); await shot('essai-390'); await fits('essai 390');
       for (const [w, z] of [[0, 'lisiere'], [1, 'lisiere'], [1, 'rives_lac']]) { await p.click(`${T} [data-k="who-${w}"]`); await p.click(`${T} [data-k="place-${z}"]`); await p.click(`${T} [data-k="main"]`); await p.waitForSelector(`${T} .fyd-busy`); await p.waitForSelector(`${T} [data-k="main"]:not(:disabled)`, { timeout: 40000 }); await p.click(`${T} [data-k="main"]`); await p.waitForSelector(`${T} .fyd-loot`); await pause(250); }
       const s = Math.round((Date.now() - t0) / 1000); check('trois sorties comparées en moins de 3 min', s < 180 && await p.locator(`${T} .fyd-loot`).count() === 3, `${s} s`); note(`essai joué en ${s} s`); await p.locator(`${T} .fyd-loot`).last().scrollIntoViewIfNeeded(); await shot('essai-fin-390'); check('essai : rien de réel', JSON.stringify([runs(acc), db.prepare('SELECT * FROM inventory_stock WHERE user_id = ?').all(acc.uid)]) === before); await p.setViewportSize({ width: 320, height: 640 }); await fits('essai 320'); await d.ctx.close();
     },

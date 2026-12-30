@@ -4,6 +4,7 @@
  * galerie du jour, salle enfouie, retour, panel. Serveur de TEST seulement. 320 FR · 390 NL (tactile) · PC EN (clavier). Mise en route : filons-159.e2e.js.
  */
 const { chromium } = require('playwright-core');
+const openTrial = require('./_trial-hub');   // #269 : essais dans Paramètres → Bêta
 const fs = require('fs');
 const path = require('path');
 const Database = require(path.join(__dirname, '..', '..', 'node_modules', 'better-sqlite3'));
@@ -93,7 +94,7 @@ const check = (n, ok, x = '') => out.push(`${ok ? 'OK  ' : 'FAIL'} ${n}${x !== '
     await press(`${M} .fil-row`); await p.waitForSelector(`${M} .gal-board`); await p.goBack(); await p.waitForSelector(`${M} .fil-levels`); await p.goBack(); await p.waitForSelector('#challenges-modal .ch-card'); const st = await p.innerText('.ch-card >> nth=1'); check(`${id} résumé à jour`, /6 \/ 6/.test(st), st.replace(/\s+/g, ' ')); await p.goBack(); await pause(500);
     check(`${id} retour à Dig, mine inchangée`, await p.locator('.wc-modal').count() === 0 && depth === await mine());
     // L'entrée de l'essai est dans Paramètres → Bêta, nulle part ailleurs
-    await p.evaluate(() => { const d = document.createElement('div'); d.innerHTML = '<div id="beta-trials"></div>'; d.id = 'e2e-beta'; document.body.appendChild(d); DigBeta.bindSettings(d, true); }).catch(e => check(`${id} entrée de l'essai`, false, e.message)); check(`${id} bouton d'essai dans l'espace Bêta`, await p.locator('#e2e-beta #btn-trial-galleries').count() === 1);
+    await openTrial(p, 'galleries_trial'); check(`${id} essai ouvert depuis Paramètres → Bêta`, await p.locator('#galleries-trial-modal').count() === 1);
     await ctx.close();
   };
   const admin = async w => {

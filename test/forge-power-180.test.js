@@ -62,14 +62,14 @@ test.before(() => {
 test.after(() => { village._setNow(null); power._setNow(null); });
 
 test('ouverture : fermé, puis TEST pour tous une seule fois ; OFF du panel respecté ; jamais réel', () => {
-  err(() => view(lody), 'preview_off'); err(() => run('incant', lody), 'preview_off'); assert.strictEqual(village.playerView(lody).forgePower, null);
+  err(() => view(lody), 'preview_off'); err(() => run('incant', lody), 'preview_off'); assert.ok(!require('../server/trialHub').view(lody).open.includes('forge_power'));
   assert.deepStrictEqual(power.applyTrialOpening().done, { forge_power: 'test' }); assert.strictEqual(power.applyTrialOpening(), null);
   previews.updateSettings('forge_power', { mode: 'off' });
   assert.strictEqual(power.applyTrialOpening({ ...power.TRIAL_OPENING, id: 'essai-off' }).done.forge_power, 'inchangé (off)'); err(() => view(other), 'preview_off');
   previews.updateSettings('forge_power', { mode: 'test', note: 'test 180' });
   err(() => previews.updateSettings('forge_power', { mode: 'public', go: 'GO', note: 'essai' }), 'public_locked');
   for (const guest of [0, null, undefined]) err(() => view(guest), 'preview_off');
-  for (const u of [lody, other, novice]) assert.deepStrictEqual([view(u).mode, village.playerView(u).forgePower], ['test', { test: true, material: 'pierre', gain: 1 }]);
+  for (const u of [lody, other, novice]) assert.deepStrictEqual([view(u).mode, view(u).material, view(u).gain, require('../server/trialHub').view(u).open.includes('forge_power')], ['test', 'pierre', 1, true]);
   assert.strictEqual(audit.inventory(c()).find(x => x.id === 'preview:forge_power').status, 'EN LIGNE — TEST GRATUIT (tous)');
 });
 
@@ -120,11 +120,10 @@ test('barème changé au panel : l\'essai suit, et reste court', () => {
   assert.deepStrictEqual([1800, 4 * 3600, 1].map(Quick.trialMs), [3000, 20_000, 3000]);
 });
 
-test('écran : quatre langues complètes, modules chargés dans l\'ordre, trois entrées', () => {
+test('écran : quatre langues complètes, modules chargés dans l\'ordre', () => {
   for (const T of [UI._test.TXT, Shell._test.TXT]) {
     const keys = Object.keys(T.fr).sort();
     for (const l of ['en', 'nl', 'es']) { assert.deepStrictEqual(Object.keys(T[l]).sort(), keys, l); for (const k of keys) assert.deepStrictEqual((T[l][k].match(/\{\w+\}/g) || []).sort(), (T.fr[k].match(/\{\w+\}/g) || []).sort(), `${l}.${k}`); }
   }
   assert.match(fs.readFileSync(path.join(PUB, 'index.html'), 'utf8'), /js\/quickTrial\.js[^]*js\/forgePower\.js/);
-  assert.strictEqual((fs.readFileSync(path.join(PUB, 'js/village.js'), 'utf8').match(/appendChild\((?:DigQuickTrial\.strip\()?_powerBtn\(/g) || []).length, 3);   // #219 : encart sur la fiche
 });

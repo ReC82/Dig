@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-30-essais-rapides-regroupes",
+  "ticket": 269,
+  "kind": "fix",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🧪",
+  "link": "settings",
+  "audience": "registered",
+  "titles": {
+    "fr": "🧪 Les essais rapides ne se mélangent plus au jeu",
+    "en": "🧪 Quick trials no longer mixed into the game",
+    "nl": "🧪 Snel uitproberen staat niet meer tussen het spel",
+    "es": "🧪 Las pruebas rápidas ya no se mezclan con el juego"
+  },
+  "summaries": {
+    "fr": "Le problème des boutons d'essai affichés au milieu du village et de la Collection est corrigé. Tu retrouves tous les essais gratuits au même endroit : Paramètres, Bêta, Essais rapides.",
+    "en": "The problem of trial buttons showing up in the village and the Collection is fixed. You will find all the free trials in one place: Settings, Beta, Quick trials.",
+    "nl": "Het probleem met proefknoppen midden in het dorp en de Collectie is opgelost. Je vindt alles om gratis uit te proberen op één plek: Instellingen, Bèta, Snel uitproberen.",
+    "es": "El problema de los botones de prueba en medio de la aldea y la Colección está corregido. Encuentras todas las pruebas gratis en un solo sitio: Ajustes, Beta, Pruebas rápidas."
+  }
+}

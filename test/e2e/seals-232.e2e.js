@@ -5,6 +5,7 @@
  *   DIG_E2E_BASE=… DIG_E2E_DB=<base> DIG_E2E_SHOTS=<dossier> DIG_E2E_ADMIN=<secret> NODE_PATH=<playwright-core> node test/e2e/seals-232.e2e.js
  */
 const { chromium } = require('playwright-core');
+const openTrial = require('./_trial-hub');   // #269 : essais dans Paramètres → Bêta
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
@@ -69,7 +70,7 @@ const check = (n, ok, x = '') => out.push(`${ok ? 'OK  ' : 'FAIL'} ${n}${x !== '
     await p.keyboard.press('Escape'); await pause(300); check(`${id} retour à l'étagère`, await p.locator('.sl-grid').count() === 1);
     // Essai rapide
     const t0 = Date.now(), real = () => JSON.stringify(['seal_ledger', 'seal_ops', 'wild_cave_battles'].map(x => db.prepare(`SELECT COUNT(*) n FROM ${x} WHERE user_id = ?`).get(uid).n)), r0 = real(), M = '#seal-trial-modal';
-    await press('[data-k="try"]'); await p.waitForSelector(`${M} .sl-block`); await pause(300); await fits('essai : mine'); await shot('9-essai-mine'); await press(`${M} [data-k="main"]`); await p.waitForSelector(`${M} .is-new`); await fits('essai : sceau'); await shot('10-essai-sceau');
+    await openTrial(p, 'seals_trial'); await p.waitForSelector(`${M} .sl-block`); await pause(300); await fits('essai : mine'); await shot('9-essai-mine'); await press(`${M} [data-k="main"]`); await p.waitForSelector(`${M} .is-new`); await fits('essai : sceau'); await shot('10-essai-sceau');
     await press(`${M} [data-k="main"]`); await p.waitForSelector(`${M} [data-k="pick:native"]`); await fits('essai : choix'); await press(`${M} [data-k="pick:native"]`); await pause(400);
     const fight = async (root, name) => { let shots = 0, turns = 0; await p.waitForSelector(`${root} .wc-acts`); await pause(500);
       while (await p.locator(`${root} .wc-acts`).count() && turns < 40) {

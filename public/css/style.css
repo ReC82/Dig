@@ -457,6 +457,7 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 .matshop-shortcut { min-height: 36px; padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(245, 197, 24, 0.55); background: rgba(245, 197, 24, 0.12);
   color: var(--text, #f1f5ec); font-size: 0.78rem; white-space: nowrap; cursor: pointer; touch-action: manipulation; }
 .matshop-shortcut:hover, .matshop-shortcut:focus-visible { background: rgba(245, 197, 24, 0.24); }
+.matshop-out { padding: 4px 6px; font-size: 0.78rem; color: #c9cddb; white-space: nowrap; }
 .matshop .inv-search { min-height: 40px; margin: 6px 0; }
 
 /* Logo image (#264) : B « Digling de feu » par défaut, ou aperçu ?logo=… ; 40 px de haut, comme l'ancien logo. */

@@ -409,11 +409,6 @@ const TRIALS = { satchel: { trial: satchel, view: satchelView }, camp: { trial: 
   id: 'issue233-parcels-free-test-2026-12-29', note: 'GO écrit du propriétaire du 28/12/2026 (#233) : essai public isolé de 1 à 3 minutes de plusieurs extensions de parcelles en même temps, TEST gratuit pour tous les inscrits' } }, places: { trial: where, view: placesView, opening: {
   id: 'issue253-places-free-test-2026-12-29', note: 'GO écrit du propriétaire du 29/12/2026 (#253) : essai public isolé de 1 à 3 minutes des expéditions par destination (deux régimes, deux lieux), TEST gratuit pour tous les inscrits' } }, seeds: { trial: spell, view: seedsView, opening: {
   id: 'issue227-seeds-free-test-2026-12-30', note: 'GO écrit du propriétaire du 29/12/2026 (#227) : essai public isolé de 1 à 3 minutes de la graine garantie au dixième retour, TEST gratuit pour tous les inscrits' } } };
-/** Essais ouverts à ce compte, pour les entrées du village ; null = aucun. */
-function summary(userId) {
-  const on = Object.keys(TRIALS).filter(k => TRIALS[k].trial.allowed(userId));
-  return on.length ? on : null;
-}
 const NOTE = 'Demande écrite du propriétaire du 28/12/2026 (#219, issuecomment-8153144589 et description) : essais courts isolés des activités à longue attente, ouverts à tous les inscrits en TEST gratuit';
 const openingOf = k => TRIALS[k].opening ?? ({ id: `issue219-${k}-free-test-2026-12-28`, note: NOTE });
 const applyTrialOpenings = () => Object.entries(TRIALS).map(([k, t]) => t.trial.applyOpening(openingOf(k))).filter(Boolean);
@@ -422,4 +417,4 @@ function register(app, { limit }) {
 }
 const _setNow = fn => { for (const t of Object.values(TRIALS)) t.trial._setNow(fn); };
 
-module.exports = { itemsOf,  TRIALS, SPECIES, openingOf, summary, applyTrialOpenings, register, _setNow };
+module.exports = { itemsOf,  TRIALS, SPECIES, openingOf, applyTrialOpenings, register, _setNow };

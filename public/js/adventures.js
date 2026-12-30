@@ -529,10 +529,6 @@ const DigAdventures = (() => {
   }
 
   // ── Aventures ──
-  function quick() {
-    if (!data.quickTrial || typeof DigActivityTrials === 'undefined') return;
-    const b = btn('btn btn-secondary adv-short', DigActivityTrials.tr('try_adventure'), () => DigActivityTrials.open('adventure'), 'trial'); body.appendChild(DigQuickTrial.strip(b));
-  }
   function drawAdventure() {
     const c = el('section', `adv-hero${data.blocked ? ' is-off' : ''}`), t = el('div', 'adv-hero-txt'), r = data.rules, w = with_ && dig(with_), out = outs().filter(d => d.run.kind === 'adventure').sort((a, b) => leftOf(a.run) - leftOf(b.run));
     c.style.backgroundImage = `linear-gradient(180deg, rgba(16, 20, 32, 0) 15%, rgba(16, 20, 32, 0.78) 50%, rgba(16, 20, 32, 0.94)), url("${data.unknown.image}")`;
@@ -543,7 +539,6 @@ const DigAdventures = (() => {
     const g = el('div', 'adv-grid'); body.append(el('p', 'dst-known', `${tr('count')} : ${num(data.known)}/${num(data.total)}`), g);
     for (const p of data.places) { const b = btn('adv-tilep', null, () => { tab = 'exp'; nav = [{ k: 'place', id: p.id }]; draw(true); }, `known-${p.id}`); b.style.backgroundImage = `linear-gradient(180deg, transparent 40%, rgba(12, 15, 25, 0.9)), url("${p.thumb}")`; b.appendChild(el('span', null, loc(p.names))); g.appendChild(b); }
     for (let i = data.known; i < data.total; i++) { const q = el('span', 'adv-tilep is-unknown', '?'); q.setAttribute('role', 'img'); q.setAttribute('aria-label', tr('mystery')); g.appendChild(q); }
-    quick();
   }
 
   // ── Sorties en cours ──

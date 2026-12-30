@@ -288,7 +288,7 @@ function playerView(userId) {
   let run = null;
   if (row) { const p = _json(row.params); run = runView({ uuid: row.uuid, run: _json(row.state), me: p.me, rules: p.rules, who: whoOf(caves.fighterOf(row.creature_uuid)) }); }
   const entry = plays.view(userId, KEY, now);
-  return { trial: false, ...(entry ? { plays: entry } : {}), canTry: _trialOpen(userId), mode: previews.playerMode(KEY, userId), staminaCost: s.staminaCost, arena: ARENA.image, choiceEvery: s.rules.choiceEvery, bossEvery: s.rules.bossEvery, maxWaves: s.rules.maxWaves,
+  return { trial: false, ...(entry ? { plays: entry } : {}), mode: previews.playerMode(KEY, userId), staminaCost: s.staminaCost, arena: ARENA.image, choiceEvery: s.rules.choiceEvery, bossEvery: s.rules.bossEvery, maxWaves: s.rules.maxWaves,
     run, best: top ? _past(top) : null, tiers: s.tiers.map(t => ({ ...t, done: paid.has(t.wave) })), leftMs: dayEnd(now) - now, firsts: s.firsts.map(f => _sealView({ ...f, done: got.has(f.wave) })), items: itemsView([...s.tiers, ...(row ? _json(row.params).tiers : []), ...(res ? [{ items: Object.fromEntries(res.items.map(i => [i.item, 1])) }] : [])]),
     last: res ? { uuid: last.uuid, creatureUuid: last.creature_uuid, ...res, seals: res.seals.map(_sealView) } : null,
     history: c.prepare("SELECT * FROM survival_runs WHERE user_id = ? AND status IN ('lost', 'left', 'capped') ORDER BY ended_ms DESC, id DESC LIMIT ?").all(userId, HISTORY).map(_past),
@@ -298,7 +298,6 @@ function playerView(userId) {
       return { uuid, level: f.level, names: f.names, image: f.sp.image, icon: f.sp.icon, skill: f.skill?.names ?? null, ...(_seals(x => x.looksOf(f.loadout)) ?? { ability: null }), ...explore.restOf(uuid, s.staminaCost, now) };
     }) };
 }
-function _trialOpen(userId) { try { return require('./survivalTrial').trial.allowed(userId); } catch (_) { return false; } }
 
 /** Résumé pour les Épreuves, la page des Diglings et toute autre entrée (#249). `eligible` : au moins un Digling à engager. */
 function summary(userId) {

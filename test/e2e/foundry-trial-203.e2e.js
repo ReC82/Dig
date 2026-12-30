@@ -5,6 +5,7 @@
  *   DIG_E2E_BASE=http://127.0.0.1:3203 DIG_E2E_DB=<base> DIG_E2E_SHOTS=<dossier> NODE_PATH=<playwright-core> node test/e2e/foundry-trial-203.e2e.js
  */
 const { chromium } = require('playwright-core');
+const openTrial = require('./_trial-hub');   // #269 : essais dans Paramètres → Bêta
 const fs = require('fs');
 const path = require('path');
 const Database = require(path.join(__dirname, '..', '..', 'node_modules', 'better-sqlite3'));
@@ -48,7 +49,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
       await page.waitForFunction(() => DigVillage.isAllowed()); await page.evaluate(() => switchView('village')); await page.waitForSelector(sel || '.vil-dock'); await pause(700);
     };
     const craft = async () => { await page.click('.vil-bub-build'); await page.click('[data-tab="craft"]'); await pause(300); await page.click('[data-type="fonderie"] .vil-cat-row'); await pause(300); };   // vraie Fonderie : l'essai est dans sa fiche
-    const start = async () => { await page.locator('.vil-foundry-go').scrollIntoViewIfNeeded(); await page.click('.vil-foundry-go'); await page.waitForSelector('.fdt-map, .fdt-scene'); await pause(400); };
+    const start = async () => { await openTrial(page, 'foundry'); await page.waitForSelector('.fdt-map, .fdt-scene'); await pause(400); };
     const txt = () => page.innerText('.fdt-box'), k = n => page.click(`.fdt-box [data-k="${n}"]`);
     return { ctx, page, village, craft, start, txt, k, shot: n => page.screenshot({ path: `${SHOTS}/f203-${n}.png` }) };
   };
@@ -63,7 +64,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
   const jobs = {
     a: async () => {
       const s = await open(A.a.USER, 390, 844, true), before = real(A.a.uid); await s.village(); await s.craft();
-      await s.page.locator('.vil-foundry-go').scrollIntoViewIfNeeded(); check('fiche de la Fonderie : essai accéléré', /accéléré/.test(await s.page.innerText('.vil-foundry-go'))); await s.shot('catalogue-390');
+      
       await s.start(); check('phrase d\'essai à l\'entrée', /Essai gratuit : aucune ressource réelle/.test(await s.txt())); await fits(s, '390 pose'); await s.shot('pose-390');
       check('place proposée libre', /Place libre/.test(await s.txt()) && await s.page.locator('.fdt-bld').count() === 3);
       const map = await s.page.locator('.fdt-map').boundingBox(); await s.page.touchscreen.tap(map.x + map.width / 2, map.y + map.height / 4); await pause(150);
@@ -72,9 +73,9 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
       await s.k('more'); await s.page.locator('[data-k="main"]').dblclick(); await pause(600); check('lot ×2 lancé une fois', /Prochain lingot[\s\S]*Lot : 0 \/ 2/.test(await s.txt())); await s.shot('fusion-390');
       await s.k('spot'); await pause(300); await s.k('main'); await pause(900); check('Fonderie posée, lot conservé', /Fonte dans ta Fonderie[\s\S]*continue ici[\s\S]*Lot : \d \/ 2/.test(await s.txt())); await s.shot('posee-390');
       await s.page.waitForFunction(() => /Stock prêt : 2/.test(document.querySelector('.fdt-box').innerText), null, { timeout: 40000 }); await fits(s, '390 prêt'); await s.shot('pret-390'); await s.k('main'); await pause(900); check('2 lingots d\'essai', /Inventaire d'essai : 2/.test(await s.txt())); await s.shot('gain-390');
-      await s.page.goBack(); await pause(400); check('Retour du téléphone : ferme l\'essai, catalogue intact', await s.page.locator('#foundry-modal').count() === 0 && await s.page.locator('.vil-cat-detail').count() === 1);
+      await s.page.goBack(); await pause(400); check('Retour du téléphone : ferme l\'essai seul', await s.page.locator('#foundry-modal').count() === 0 && await s.page.evaluate(() => !document.getElementById('view-settings').classList.contains('hidden')));
       check('vrai village et inventaire identiques', real(A.a.uid) === before);
-      await s.page.goBack(); await pause(200); await s.page.goBack(); await pause(300); await s.page.evaluate(() => DigVillage.goTo('forge')); await s.page.click('.vil-fg-smelt'); await pause(400); check('entrée depuis la vraie Fonte', await s.page.locator('.fyd-try .vil-foundry-go').count() === 1 && await s.page.locator('.vil-smelt').count() === 1); await s.page.locator('.fyd-try').scrollIntoViewIfNeeded(); await s.shot('vraie-fonte-390');
+      await s.page.goBack(); await pause(200); await s.page.goBack(); await pause(300); await s.page.evaluate(() => DigVillage.goTo('forge')); await s.page.click('.vil-fg-smelt'); await pause(400); check('vraie Fonte : aucun essai proposé', await s.page.locator('.vil-smelt').count() === 1 && await s.page.locator('.vil-foundry-go').count() === 0);
       await s.ctx.close();
     },
     b: async () => {
