@@ -61,5 +61,5 @@ test('HTTP : inviter, visiter, aider ; tout le reste est refusé', { timeout: 90
 test('interface : script et style chargés avant main.js, entrées branchées', () => {
   const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), html = read('public/index.html');
   assert.ok(html.includes('css/friends.css')); assert.ok(html.indexOf('js/friends.js') > html.indexOf('js/quickTrial.js') && html.indexOf('js/friends.js') < html.indexOf('js/main.js'));
-  assert.match(read('public/js/village.js'), /discNode = 'vil:friends'/); assert.match(read('public/js/beta.js'), /openTrial/); assert.match(read('public/js/main.js'), /DigFriends\.profileRow/); assert.ok(read('public/admin/index.html').includes('friends-admin.js'));
+  assert.match(read('public/js/village.js'), /discNode = 'vil:friends'/); assert.match(read('public/js/trialHub.js'), /DigFriends\.openTrial/); assert.match(read('public/js/main.js'), /DigFriends\.profileRow/); assert.ok(read('public/admin/index.html').includes('friends-admin.js'));
 });

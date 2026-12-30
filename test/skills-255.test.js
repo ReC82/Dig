@@ -194,7 +194,7 @@ test('essai rapide : affinité, trois emplacements, combat ; base entière incha
 });
 
 test('écrans : entrée de l\'essai seulement dans Paramètres → Bêta ; compteurs et cartes branchés', () => {
-  const users = fs.readdirSync(path.join(PUB, 'js')).filter(f => f.endsWith('.js') && fs.readFileSync(path.join(PUB, 'js', f), 'utf8').includes('DigSkillTrial.open')); assert.deepStrictEqual(users, ['beta.js']);
+  const users = fs.readdirSync(path.join(PUB, 'js')).filter(f => f.endsWith('.js') && fs.readFileSync(path.join(PUB, 'js', f), 'utf8').includes('DigSkillTrial.open')); assert.deepStrictEqual(users, ['trialHub.js']);
   const index = fs.readFileSync(path.join(__dirname, '../server/index.js'), 'utf8'); assert.ok(index.indexOf("require('./skillTrial').register") < index.indexOf('Route inconnue'));
   const T = require('../public/js/wildCave')._txt; for (const l of ['fr', 'en', 'nl', 'es']) for (const k of ['a_first', 'special', 'sh_up', 'a_focus', 'st_swift', 'st_focus']) assert.ok(T[l][k], `${l}.${k}`);
 });
