@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-30-puits-evolutif",
+  "ticket": 236,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🪣",
+  "image": "/assets/village/v1/well-bucket-full-256.webp",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "🪣 Ton puits peut remonter jusqu'à 5 seaux à la fois",
+    "en": "🪣 Your well can bring up to 5 buckets at once",
+    "nl": "🪣 Je waterput haalt tot 5 emmers tegelijk op",
+    "es": "🪣 Tu pozo puede subir hasta 5 cubos a la vez"
+  },
+  "summaries": {
+    "fr": "Améliore ton puits du niveau 1 au niveau 5 : chaque niveau ajoute un seau à chaque collecte, sans attendre plus longtemps. Touche ton puits dans le village pour voir le prochain niveau et son coût. Il reste utilisable pendant les travaux.",
+    "en": "Upgrade your well from level 1 to level 5: each level adds one bucket to every collection, with no extra waiting. Tap your well in the village to see the next level and its cost. You can keep using it during the works.",
+    "nl": "Verbeter je waterput van niveau 1 tot niveau 5: elk niveau geeft één emmer extra per keer, zonder langer te wachten. Tik op je waterput in het dorp om het volgende niveau en de kosten te zien. Je kunt hem tijdens de werken blijven gebruiken.",
+    "es": "Mejora tu pozo del nivel 1 al nivel 5: cada nivel añade un cubo a cada recogida, sin esperar más. Toca tu pozo en la aldea para ver el siguiente nivel y su coste. Puedes seguir usándolo durante las obras."
+  }
+}

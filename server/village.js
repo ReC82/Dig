@@ -72,6 +72,8 @@ const LEVEL_EFFECTS = {
   incubator: { slots: { min: 1, max: 12, label: 'emplacements d\'œufs' } },
   // Ferme (#227) : points ajoutés à la chance de retrouver la graine à la récolte (server/farm.js), dans la limite du plafond de chaque plante.
   farm: { seedBonus: { min: 0, max: 35, label: 'points de chance de graine à la récolte' } },
+  // Puits (#236) : seaux remontés par cycle manuel (server/well.js), figés à la descente. Borné à 5 (GO du propriétaire).
+  well: { buckets: { min: 1, max: 5, label: 'seaux par collecte' } },
 };
 
 /**
@@ -291,7 +293,18 @@ const LEATHER_LEVELS = [
   { level: 2, durationSec: 1800, effects: { tier: 2 }, recipe: { coins: 8_000, gems: 0, fragments: 0, materials: { pierre: 40, bois: 10 } } },
   { level: 3, durationSec: 3600, effects: { tier: 3 }, recipe: { coins: 15_000, gems: 0, fragments: 0, materials: { granite: 25, gres: 20, bois: 16 } } },
 ];
-const LEVELS_ON = ['sanctuaire', 'artisanat', 'incubateur', 'fonderie', 'ferme', 'maroquinerie'];
+/**
+ * Niveaux du Puits (#236, GO du propriétaire du 29/12/2026) : un seau de plus par cycle et par niveau, durée du cycle inchangée. Le niveau 2 ne demande que
+ * les matériaux de la construction ; planches puis lingots de fer ensuite. Coûts sous la Ferme (l'eau n'est qu'un moyen), réversibles au panel.
+ */
+const WELL_LEVELS = [
+  { level: 1, durationSec: 0, effects: { buckets: 1 }, recipe: { coins: 0, gems: 0, fragments: 0, materials: {} } },
+  { level: 2, durationSec: 1800, effects: { buckets: 2 }, recipe: { coins: 8_000, gems: 0, fragments: 0, materials: { pierre: 40, argile: 10 } } },
+  { level: 3, durationSec: 3600, effects: { buckets: 3 }, recipe: { coins: 20_000, gems: 0, fragments: 0, materials: { pierre: 60, planche_bois: 4 } } },
+  { level: 4, durationSec: 2 * 3600, effects: { buckets: 4 }, recipe: { coins: 50_000, gems: 0, fragments: 0, materials: { pierre: 80, planche_bois: 6, lingot_fer: 2 } } },
+  { level: 5, durationSec: 4 * 3600, effects: { buckets: 5 }, recipe: { coins: 100_000, gems: 0, fragments: 0, materials: { pierre: 120, planche_bois: 8, lingot_fer: 4 } } },
+];
+const LEVELS_ON = ['sanctuaire', 'artisanat', 'incubateur', 'fonderie', 'ferme', 'maroquinerie', 'puits'];
 
 /**
  * Maison évolutive (#136, GO du propriétaire du 18/12/2026) : le niveau de la maison fixe le nombre MAXIMAL
@@ -330,6 +343,7 @@ const DEFAULT_LEVELS = {
   fonderie: FOUNDRY_LEVELS,
   ferme: FARM_LEVELS,
   maroquinerie: LEATHER_LEVELS,
+  puits: WELL_LEVELS,
 };
 /**
  * Barème des extensions PROPOSÉ au propriétaire (#136, retour du 20/12/2026 : « ~12 000 pièces beaucoup trop bon

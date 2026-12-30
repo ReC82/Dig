@@ -12,6 +12,7 @@
  *   - `adventure_trial` (#188) : partir à l'aventure, découvrir un lieu, y faire une expédition, puis fabriquer un catalyseur avec ses ressources.
  *   - `farm_trial` (#227) : construire la Ferme, passer au niveau 2, planter, récolter : la chance de graine monte à chaque étape.
  *   - `world_trial` (#229) : un Digling événementiel part en expédition ordinaire (XP, niveau), fait ses sorties du jour dans son monde, puis repart en ordinaire.
+ *   - `well_trial` (#236) : améliorer le puits de 1 à 5 et récolter autant de seaux par cycle ; un cycle lancé avant la fin des travaux garde sa quantité.
  *   - `parcels_trial` (#233) : améliorer la maison de 1 à 3 et aménager autant de parcelles en même temps, chacune au prix de son rang et avec son propre compte à rebours.
  *   - `places_trial` (#253) : deux Diglings prêtés de régimes différents, deux lieux ; on compare les chances affichées et ce qui revient.
  *   - `seeds_trial` (#227) : un Digling prêté par régime, des retours sans graine (malchance préparée), puis la graine garantie. Même tirage, même règle.
@@ -26,6 +27,7 @@ const leather   = require('./leather');
 const training  = require('./training');
 const crops     = require('./crops');
 const farm      = require('./farm');
+const well      = require('./well');
 const forage    = require('./creatureForage');
 const hiddenEggs = require('./hiddenEggs225');
 const explore   = require('./creatureExplore');
@@ -131,7 +133,7 @@ const field = Quick.create({
       s.got = s.seedQty = 0;   // #227 : replanter la graine retrouvée
       s.crop = { durationMs: Quick.trialMs(c.minutes * 60), waterNeeded: c.water, waterGiven: 0, grownMs: 0, sinceMs: now, qty: crops.yieldOf(c) };
     },
-    lower(s, now) { must(thirsty(s, now) && !s.bucket && !water(s)); const w = crops.settings().well; s.bucket = { qty: w.qty, startedMs: now, readyMs: now + Quick.trialMs(w.minutes * 60) }; },
+    lower(s, now) { must(thirsty(s, now) && !s.bucket && !water(s)); const w = crops.settings().well; s.bucket = { qty: well.bucketsAt(1), startedMs: now, readyMs: now + Quick.trialMs(w.minutes * 60) }; },
     raise(s, now) {
       must(s.bucket);
       if (Grid.wellState(s.bucket, now).state !== 'ready') throw new village.VillageError(409, 'Le seau se remplit encore.', 'wait');
@@ -162,6 +164,30 @@ function cropsView(userId) {
     waterGiven: s.crop?.waterGiven ?? 0, waterNeeded: s.crop?.waterNeeded ?? c.water,
     steps: { start: stepView({ materials: { [p.seed]: 1 } }, 0), well: stepView({}, cfg.well.minutes * 60), water: stepView({ materials: { [crops.WATER]: 1 } }, c.minutes * 60) },
     items: itemsOf(p.seed, harvest, crops.WATER) };
+}
+
+// ── Puits évolutif (#236) : vraie table des niveaux ; collecte et travaux avancent en même temps, comme au village ──
+const wellRows = () => village.levels(well.TYPE), wellUp = s => wellRows().find(r => r.level === s.level + 1) ?? null;
+const shaft = Quick.create({
+  key: 'well_trial',
+  fresh: () => ({ stock: kit({ materials: { [crops.WATER]: 0 } }, ...wellRows().slice(1).map(r => r.recipe)), job: null, level: 1, bucket: null, got: 0, best: 0 }),
+  settle: (s, now) => { if (s.job?.kind === 'works' && now >= s.job.endsAt) { s.level++; s.job = null; } },
+  actions: {
+    upgrade(s, now) { free(s); const up = wellUp(s); must(up); pay(s, up.recipe); begin(s, 'works', up.durationSec, now); },
+    lower(s, now) { must(!s.bucket); s.got = 0; s.bucket = { qty: well.bucketsAt(s.level), startedMs: now, readyMs: now + Quick.trialMs(crops.settings().well.minutes * 60) }; },
+    raise(s, now) {
+      must(s.bucket);
+      if (Grid.wellState(s.bucket, now).state !== 'ready') throw new village.VillageError(409, 'Le seau se remplit encore.', 'wait');
+      s.got = s.bucket.qty; s.best = Math.max(s.best, s.got); add(s, { [crops.WATER]: s.got }); s.bucket = null;
+    },
+  },
+});
+function wellView(userId) {
+  const s = shaft.read(userId), now = shaft.now(), up = wellUp(s), qty = well.bucketsAt(s.level), full = !up && s.best >= qty;
+  return { ...base(shaft, userId, s), step: full ? 'done' : 'start', level: s.level, max: wellRows().at(-1)?.level ?? 1, qty, next: up && well.bucketsAt(s.level + 1), got: s.got, water: water(s),
+    bucket: s.bucket && { qty: s.bucket.qty, state: Grid.wellState(s.bucket, now).state, startedAt: s.bucket.startedMs, endsAt: s.bucket.readyMs },
+    steps: { start: stepView({}, crops.settings().well.minutes * 60), ...(up ? { up: stepView(up.recipe, up.durationSec) } : {}) },
+    items: { ...itemsOf(crops.WATER), ...refinedOf(up?.recipe) } };
 }
 
 // ── Ferme (#227) ──
@@ -315,6 +341,7 @@ function eventView(userId) {
 // ── Extensions simultanées (#233) : maison niveau 1 → 3, autant de chantiers à la fois que son niveau ──
 const LAND = [[0, 0], [1, 0], [-1, 0]], SITES = 6, HOUSE_MAX = 3, MAP = 2;   // MAP : le petit plan montre deux parcelles autour de la maison
 const REFINED = [require('./smelting').INGOT, require('./chestKeys').PLANK];   // hors catalogue des blocs : noms et images fournis ici
+const refinedOf = recipe => Object.fromEntries(REFINED.filter(i => recipe?.materials?.[i.id]).map(i => [i.id, { names: i.names, image: i.image, icon: i.icon }]));
 const landHome = st => Grid.firstParcel(st.gridParcels);
 const landStart = st => { const o = landHome(st); return LAND.map(([x, y], i) => ({ px: o.px + x, py: o.py + y, ordinal: i })); };
 const landNext = (s, st) => village.parcelRules.next(s, st, village.parcelRules.house(s, st), {});   // recette telle quelle : lingots et planches sont fournis par l'essai
@@ -421,7 +448,8 @@ function seedsView(userId) {
 }
 
 // ── Accès, ouverture, routes ──
-const TRIALS = { satchel: { trial: satchel, view: satchelView }, camp: { trial: camp, view: campView }, crops: { trial: field, view: cropsView }, farm: { trial: farming, view: farmView, opening: {
+const TRIALS = { well: { trial: shaft, view: wellView, opening: {
+  id: 'issue236-well-free-test-2026-12-30', note: 'GO écrit du propriétaire du 29/12/2026 (#236) : essai public isolé de 1 à 3 minutes du puits amélioré du niveau 1 au niveau 5, TEST gratuit pour tous les inscrits' } }, satchel: { trial: satchel, view: satchelView }, camp: { trial: camp, view: campView }, crops: { trial: field, view: cropsView }, farm: { trial: farming, view: farmView, opening: {
   id: 'issue227-farm-free-test-2026-12-29', note: 'GO écrit du propriétaire du 28/12/2026 (#227) : essai public isolé de 1 à 3 minutes de la Ferme, TEST gratuit pour tous les inscrits' } }, hunt: { trial: hunt, view: huntView, opening: {
   id: 'issue224-hunt-free-test-2026-12-28', note: 'GO écrit du propriétaire du 28/12/2026 (#224) : recette accélérée publique isolée du carnivore de Glace (incubation, éclosion, chasse en Lisière), TEST gratuit pour tous les inscrits' } }, hidden: { trial: seek, view: hiddenView, opening: {
   id: 'issue225-hidden-free-test-2026-12-28', note: 'Ticket #225 du propriétaire (28/12/2026) : acquisition, incubation et chasse testables en 1 à 3 minutes dans le bac à sable public isolé, TEST gratuit pour tous les inscrits' } }, adventure: { trial: adventure, view: adventureView, opening: {

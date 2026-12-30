@@ -74,9 +74,9 @@ const DEFAULTS = {
     racine_doree: { enabled: true, minutes: 1440, water: 3, min: 2, max: 4, seedPct: 45, seedCap: 70 },
     airelle:      { enabled: true, minutes: 1440, water: 3, min: 2, max: 4, seedPct: 45, seedCap: 70 },
   },
-  well: { enabled: true, minutes: 30, qty: 1 },   // #172 : un seau = 30 min réelles, 1 seau d'eau
+  well: { enabled: true, minutes: 30 },   // #172 : un cycle = 30 min réelles ; seaux par cycle : niveau du puits (#236)
 };
-const LIMITS = { speed: [1, 3600], minutes: [1, 20160], water: [0, 10], min: [1, 99], max: [1, 99], seedPct: [0, 95], seedCap: [0, 95], wellMinutes: [1, 1440], wellQty: [1, 20] };
+const LIMITS = { speed: [1, 3600], minutes: [1, 20160], water: [0, 10], min: [1, 99], max: [1, 99], seedPct: [0, 95], seedCap: [0, 95], wellMinutes: [1, 1440] };
 const KIT = { graine_ble: 3, graine_roncier: 2, graine_lampiole: 2 };
 
 // ── Schéma (ajout seul, idempotent) ─────────────────────────────────────────────
@@ -210,7 +210,7 @@ function settings() {
   const d = _json(r?.data, {}) || {};
   const plants = {};
   for (const p of PLANTS) plants[p.id] = { ...DEFAULTS.plants[p.id], ...(d.plants?.[p.id] ?? {}) };
-  return { speed: d.speed ?? DEFAULTS.speed, plants, well: { ...DEFAULTS.well, ...(d.well ?? {}) }, version: r?.version ?? 0, updatedAt: r?.updated_at ?? null, updatedBy: r?.updated_by ?? null };
+  return { speed: d.speed ?? DEFAULTS.speed, plants, well: { enabled: d.well?.enabled ?? DEFAULTS.well.enabled, minutes: d.well?.minutes ?? DEFAULTS.well.minutes }, version: r?.version ?? 0, updatedAt: r?.updated_at ?? null, updatedBy: r?.updated_by ?? null };
 }
 
 function _audit(action, details, actor) {
@@ -246,7 +246,6 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     next.well.enabled = input.well.enabled;
   }
   if (input.well?.minutes !== undefined) next.well.minutes = int(input.well.minutes, LIMITS.wellMinutes, 'Puits : minutes');
-  if (input.well?.qty !== undefined) next.well.qty = int(input.well.qty, LIMITS.wellQty, 'Puits : seaux par remontée');
   const changes = {};
   if (JSON.stringify(next.well) !== JSON.stringify(before.well)) changes.well = { from: before.well, to: next.well };
   if (next.speed !== before.speed) changes.speed = { from: before.speed, to: next.speed };
@@ -465,7 +464,7 @@ function villageView(userId, villageScope, buildings = []) {
       durationMs: durationOf(s.plants[p.id].minutes, scope, s), sources: sources[p.seed] ?? [], chancePct: seedChance(s.plants[p.id], farm) })),
     farmBonus: farm,   // #227 : points de la Ferme, déjà comptés dans chancePct
     seedTrip: scope === 'real' ? seedTrip(userId) : null,
-    plots: plots.map(_pub), fields: emptyFields(scope, userId, villageScope, village.settings().parcelSize), well: require('./well').villageView(userId, scope) };
+    plots: plots.map(_pub), fields: emptyFields(scope, userId, villageScope, village.settings().parcelSize), well: require('./well').villageView(userId, scope, buildings) };
 }
 
 function adminView() {
