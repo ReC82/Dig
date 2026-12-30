@@ -2546,6 +2546,27 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "chest_odds.hist": {
+   "text": "I miei ultimi forzieri",
+   "src": "8b996edb23c3",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #274, relu)",
+   "at": "2026-12-30T16:27:34.064Z"
+  },
+  "chest_odds.hist_error": {
+   "text": "Impossibile caricare l’elenco. Riprova tra un attimo.",
+   "src": "31236366535a",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #274, relu)",
+   "at": "2026-12-30T16:27:34.064Z"
+  },
+  "chest_odds.hist_none": {
+   "text": "Nessun forziere per ora.",
+   "src": "7618cdae9f01",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #274, relu)",
+   "at": "2026-12-30T16:27:34.064Z"
+  },
   "chest_odds.how": {
    "text": "ℹ️ Come funzionano le ricompense?",
    "src": "fa7d2a7f6cc8",
@@ -2574,6 +2595,13 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "chest_odds.lot_title": {
+   "text": "In più, un lotto di materiali",
+   "src": "6b008ca2ef05",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #274, relu)",
+   "at": "2026-12-30T16:27:34.064Z"
+  },
   "chest_odds.mined_meta": {
    "text": "Gratis: rompilo mentre scavi.",
    "src": "a1631a39dbf2",
@@ -2594,6 +2622,13 @@
    "origin": "ai",
    "by": "claude-opus-5-6 (session #147, relu)",
    "at": "2026-12-28T14:58:58.010Z"
+  },
+  "chest_odds.mined_summary_lot": {
+   "text": "Un forziere = una ricompensa della prima tabella, più un lotto di materiali. Né la Sacca né i boost cambiano le sue monete, solo Tesori.",
+   "src": "4397b3e7a2be",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #274, relu)",
+   "at": "2026-12-30T16:27:34.064Z"
   },
   "chest_odds.mined_title": {
    "text": "Forzieri della miniera",
@@ -2697,6 +2732,13 @@
    "by": "Claude (session #147, sans IA)",
    "at": "2026-12-20T03:55:39.554Z"
   },
+  "chest_odds.rule_lot": {
+   "text": "Ogni forziere trovato scavando ne dà uno, estratto a parte: le altre probabilità non cambiano. Va nel tuo inventario. Né la Forgia né Tesori lo moltiplicano. Serve un account.",
+   "src": "77ffa6fe96ae",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #274, relu)",
+   "at": "2026-12-30T16:27:34.064Z"
+  },
   "chest_odds.rune": {
    "text": "🔮 Runa {tier} × {n} (rara)",
    "src": "01f4fac62ad1",
@@ -2745,6 +2787,13 @@
    "origin": "human",
    "by": "Claude (session #147, sans IA)",
    "at": "2026-12-20T03:55:39.327Z"
+  },
+  "chest_odds.sec_lot": {
+   "text": "🧱 Lotto di materiali",
+   "src": "2d17ad7a53bd",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #274, relu)",
+   "at": "2026-12-30T16:27:34.064Z"
   },
   "chest_odds.summary": {
    "text": "Un’apertura = una sola ricompensa, estratta a sorte secondo queste probabilità. Le monete di un forziere non vengono moltiplicate né dalla Sacca né dai boost.",
@@ -11203,6 +11252,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
+  },
+  "ui.chest_lot_refused": {
+   "text": "I materiali di un forziere non sono stati aggiunti.",
+   "src": "c4771796c684",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #274, relu)",
+   "at": "2026-12-30T16:27:34.063Z"
   },
   "ui.chest_reward_bomb": {
    "text": "{icon} {name} × {n} — nella tua scorta",

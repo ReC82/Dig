@@ -106,9 +106,15 @@ function claimInto(userId, data) {
   return out;
 }
 
-/** POST /api/me/chest/claim { controllerId } : coffres notés dans la sauvegarde qui vient d'être envoyée. */
-function register(app, deps) {
-  treasure.saveRoute(app, deps, '/api/me/chest/claim', deps.limit.chest, 'bombes et runes de la mine', claimInto);
+/** Réclamation commune : bombes et runes (#147), puis lots de matériaux (#274, `lots`), dans la même transaction. */
+function claimAll(userId, data) {
+  const loot = claimInto(userId, data), lots = require('./mineLots').claimInto(userId, data);
+  return { ...loot, lots: lots.results, changed: loot.changed || lots.changed };
 }
 
-module.exports = { init, register, claimInto };
+/** POST /api/me/chest/claim { controllerId } : coffres notés dans la sauvegarde qui vient d'être envoyée. */
+function register(app, deps) {
+  treasure.saveRoute(app, deps, '/api/me/chest/claim', deps.limit.chest, 'coffres de la mine', claimAll);
+}
+
+module.exports = { init, register, claimInto, claimAll };

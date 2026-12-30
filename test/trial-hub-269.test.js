@@ -47,7 +47,7 @@ test('catalogue : chaque essai du serveur a sa ligne, son nom en cinq langues et
 
 test('jeu normal : aucun écran n\'ouvre un essai ; seul le catalogue le fait, depuis Paramètres → Bêta', () => {
   // Fichiers qui définissent un essai, ou l'enchaînent à l'intérieur d'un autre essai (salle enfouie → Tour)
-  const opens = /Dig(?:ActivityTrials|ForgePower|Yield|Foundry|BagsTrial|StatsTrial|SkillTrial|SealTrial|MiningTrial)\.open\(|\.openTrial\(/;
+  const opens = /Dig(?:ActivityTrials|ForgePower|Yield|Foundry|BagsTrial|StatsTrial|SkillTrial|SealTrial|MiningTrial|ChestTrial)\.open\(|\.openTrial\(/;
   assert.deepStrictEqual(fs.readdirSync(JS).filter(f => f.endsWith('.js') && opens.test(read(f))).sort(), ['rooms.js', 'trialHub.js']);
   assert.strictEqual(read('rooms.js').split('.openTrial(').length - 1, 1); assert.match(read('rooms.js'), /ui\.act\('enter'\)[^\n]*DigTower\.openTrial/);
   assert.deepStrictEqual(fs.readdirSync(JS).filter(f => f.endsWith('.js') && /DigTrialHub\.(entry|open)\(/.test(read(f))), ['beta.js']);

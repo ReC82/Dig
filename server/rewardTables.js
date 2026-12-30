@@ -16,6 +16,7 @@
  * atteint son prix est refusée (boucle de profit).
  *
  * Contenu : { shop: { simple|rare|antique: { cost?, maxPerSeason, table } }, mined: { commun|rare|epique: table } }
+ *           + materials? : { commun|rare|epique: [{ weight, items: [{ item, min, max }] }] } (#274 : lot EN PLUS de la ligne tirée, server/mineLots.js)
  * Ligne : { weight, type: coins{min,max,jackpot?} | relics{amount} | boost{mult,minutes} | collection{amount:1}
  *           | bomb{item,qty} | rune{tier,qty} (#147 : versés par server/chestLoot.js, coffres minés par server/mineLoot.js) }
  */
@@ -30,6 +31,7 @@ const db        = require('./db');
 const chestShop = require('./chestShop');
 const { getEconomy } = require('./economy');
 const chestLoot = require('./chestLoot');
+const Lots      = require('../public/js/chestLots');
 
 const _bombIds = () => require('./bombs').BOMBS.map(b => b.id);
 
@@ -40,7 +42,7 @@ const MINED_TYPES = ['coins', 'relics', 'boost', 'bomb', 'rune'];
 const MAX_ROWS = 20;
 const LIMITS = {
   weight: [0.0001, 1_000_000], coins: [1, 1_000_000_000], relics: [1, 10_000],
-  mult: [1.1, 5], minutes: [1, 240], maxPerSeason: [1, 1000], cost: [1, 1_000_000_000],
+  mult: [1.1, 5], minutes: [1, 240], maxPerSeason: [1, 1000], cost: [1, 1_000_000_000], lotQty: [1, 100],
 };
 /** Au-delà de cette part du prix rendue en pièces, avertissement (la boucle de profit est à 100 %). */
 const HIGH_RATIO = 0.8;
@@ -317,6 +319,9 @@ function getDraft() {
   return r ? { tables: JSON.parse(r.tables), basedOn: r.based_on, updatedAt: r.updated_at } : null;
 }
 
+/** Lots de matériaux publiés (#274) ; {} avant leur mise en service. */
+function publicMaterials() { return getPublished().tables.materials ?? {}; }
+
 /** Tables des coffres minés publiées (jeu : GET /api/shop/chests, champ `mined`). */
 function publicMined() {
   return getPublished().tables.mined;
@@ -326,6 +331,29 @@ function publicMined() {
 
 const _num = (v, [min, max]) => typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max;
 const _int = (v, range) => Number.isInteger(v) && _num(v, range);
+
+/** Lots de matériaux (#274) : absents = aucune clé (versions d'avant) ; liste vide = pas de lot pour ce coffre. */
+function _normMaterials(raw, errors) {
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) { errors.push('Lots de matériaux : contenu invalide.'); return {}; }
+  const out = {};
+  for (const k of Object.keys(raw)) if (!MINED_IDS.includes(k)) errors.push(`Lots de matériaux : coffre inconnu « ${k} ».`);
+  for (const id of MINED_IDS) {
+    const lots = raw[id] ?? [], where = `Lot du coffre miné ${id}`;
+    if (!Array.isArray(lots) || lots.length > MAX_ROWS) { errors.push(`${where} : liste de ${MAX_ROWS} lots au plus attendue.`); out[id] = []; continue; }
+    out[id] = lots.map((l, i) => {
+      const at = `${where}, ligne ${i + 1}`, weight = Number(l?.weight), items = Array.isArray(l?.items) ? l.items : [];
+      if (!_num(weight, LIMITS.weight)) errors.push(`${at} : poids > 0 attendu (au plus ${LIMITS.weight[1]}).`);
+      if (!items.length || items.length > 2 || new Set(items.map(x => x?.item)).size !== items.length) errors.push(`${at} : un ou deux matériaux différents attendus.`);
+      return { weight: Math.round(weight * 10_000) / 10_000, items: items.slice(0, 2).map(x => {
+        const item = String(x?.item ?? ''), min = Number(x?.min), max = Number(x?.max);
+        if (!Lots.ITEMS.includes(item)) errors.push(`${at} : matériau « ${item} » non autorisé (${Lots.ITEMS.join(', ')}).`);
+        if (!_int(min, LIMITS.lotQty) || !_int(max, LIMITS.lotQty) || min > max) errors.push(`${at} : quantités entières entre ${LIMITS.lotQty[0]} et ${LIMITS.lotQty[1]}, minimum ≤ maximum.`);
+        return { item, min, max };
+      }) };
+    });
+  }
+  return out;
+}
 
 /** Normalise une ligne (seuls les champs utiles à son type sont gardés) ; erreurs ajoutées à `errors`. */
 function _normRow(row, where, allowed, errors) {
@@ -478,6 +506,7 @@ function validateTables(raw, { costs = getEconomy({}).chestCosts } = {}) {
     const t = tables.mined[id];
     if (t.some(r => r.type === 'bomb' || r.type === 'rune') && !t.some(r => r.type === 'coins')) errors.push(`Coffre miné ${id} : une bombe ou une rune demande au moins une ligne de pièces (rendue à la place si elle ne peut pas être versée).`);
   }
+  if (raw.materials !== undefined) tables.materials = _normMaterials(raw.materials, errors);
   const extra = [...Object.keys(raw.shop).filter(k => !SHOP_IDS.includes(k)), ...Object.keys(raw.mined).filter(k => !MINED_IDS.includes(k))];
   if (extra.length) errors.push(`Coffres inconnus : ${extra.join(', ')} (ajout de coffre non pris en charge).`);
   return { tables, errors, warnings, issues, notices };
@@ -517,6 +546,8 @@ function diff(from, to) {
   for (const id of MINED_IDS) {
     const rows = one(id, from.mined[id] ?? [], to.mined[id] ?? []);
     if (rows.length) out.push({ family: 'mined', id, rows });
+    const lots = one(id, from.materials?.[id] ?? [], to.materials?.[id] ?? []);
+    if (lots.length) out.push({ family: 'materials', id, rows: lots });
   }
   return out;
 }
@@ -550,7 +581,12 @@ function simulate(tables, { n = 10_000, seed = 37 } = {}) {
   };
   return [
     ...SHOP_IDS.map(id => ({ ...one('shop', id, tables.shop[id].table), cost: tables.shop[id].cost ?? null })),
-    ...MINED_IDS.map(id => one('mined', id, tables.mined[id])),
+    ...MINED_IDS.map(id => {
+      const lots = tables.materials?.[id] ?? [], got = {};
+      const main = one('mined', id, tables.mined[id]);
+      for (let k = 0; k < n; k++) for (const i of Lots.roll(lots, rnd)) got[i.item] = (got[i.item] ?? 0) + i.qty;
+      return { ...main, materials: Object.entries(Lots.stats(lots).mean).map(([item, expected]) => ({ item, expected, observed: Math.round((got[item] ?? 0) / n * 100) / 100 })) };
+    }),
   ];
 }
 
@@ -561,6 +597,8 @@ function simulate(tables, { n = 10_000, seed = 37 } = {}) {
  * illisible). Un prix proposé égal au prix en vigueur n'est pas gardé (rien à publier pour lui).
  */
 function saveDraft(raw, { costs = getEconomy({}).chestCosts } = {}) {
+  // Contenu sans lots (#274 : préréglage, page ouverte avant) : ceux en jeu sont gardés, jamais retirés sans le dire
+  if (raw && typeof raw === 'object' && raw.materials === undefined && getPublished().tables.materials) raw = { ...raw, materials: getPublished().tables.materials };
   const v = validateTables(raw, { costs });
   if (!v.tables) throw new RewardError(400, 'Contenu invalide.', v.errors);
   for (const id of SHOP_IDS) if (v.tables.shop[id]?.cost === costs[id]) delete v.tables.shop[id].cost;
@@ -731,11 +769,24 @@ const V4_MINED = (() => {
   return t;
 })();
 
+/**
+ * Lots de matériaux (#274, GO du 30/12/2026) : quantités de départ de la demande du propriétaire, pierre environ deux fois sur trois.
+ * Chiffrage : tools/balance/chest-materials-274-sim.js.
+ */
+const _lot = (weight, ...items) => ({ weight, items: items.map(([item, min, max]) => ({ item, min, max })) });
+const V5_MATERIALS = {
+  commun: [_lot(65, ['pierre', 3, 6]), _lot(35, ['charbon', 2, 4])],
+  rare:   [_lot(60, ['pierre', 5, 10]), _lot(40, ['charbon', 3, 6])],
+  epique: [_lot(40, ['pierre', 8, 14]), _lot(30, ['charbon', 5, 8]), _lot(30, ['pierre', 6, 10], ['charbon', 3, 5])],
+};
+
 const OWNER_DECISIONS = [
   { id: 'issue147-shop-chest-loot-2026-12-20', from: V2_SHOP, to: V3_SHOP,
     note: 'GO du propriétaire du 19/12/2026 (#147) : coffre simple < 80 % (300–400), runes et bombes rares dans les coffres de la boutique (§ 7.1 actualisé après ×10 #146), plafond 10 consommables/saison' },
   { id: 'issue147-mine-chest-loot-2026-12-28', family: 'mined', from: V3_MINED, to: V4_MINED,
     note: 'GO du propriétaire des 19/12 et 28/12/2026 (#147, phase 2) : bombes et runes rares dans les coffres de la mine (§ 7.1), plafond commun de 10 par saison' },
+  { id: 'issue274-mine-chest-materials-2026-12-30', family: 'materials', to: V5_MATERIALS,
+    note: 'GO du propriétaire du 30/12/2026 (#274) : un lot de pierre ou de charbon en plus dans chaque coffre trouvé en minant ; autres récompenses et chances inchangées' },
 ];
 
 const _shopKey = shop => JSON.stringify(SHOP_IDS.map(id => [shop?.[id]?.maxPerSeason ?? null,
@@ -759,14 +810,15 @@ function applyOwnerDecisions(list = OWNER_DECISIONS, { costs = getEconomy({}).ch
         const current = getPublished();
         const mark = (outcome, nv) => c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
           .run(d.id, 'reward_tables', `v${current.version}`, nv, outcome);
-        const mined = d.family === 'mined';
-        if (mined ? _minedKey(current.tables.mined) !== _minedKey(d.from) : _shopKey(current.tables.shop) !== _shopKey(d.from)) {
+        const mined = d.family === 'mined', lots = d.family === 'materials';
+        if (lots ? current.tables.materials !== undefined : mined ? _minedKey(current.tables.mined) !== _minedKey(d.from) : _shopKey(current.tables.shop) !== _shopKey(d.from)) {
           mark('skipped', 'tables modifiées depuis le panel : rien écrasé');
           _audit('owner_decision', current.version, { id: d.id, outcome: 'skipped' });
           return { id: d.id, skipped: true };
         }
         const next = structuredClone(current.tables);
-        if (mined) next.mined = structuredClone(d.to);
+        if (lots) next.materials = structuredClone(d.to);
+        else if (mined) next.mined = structuredClone(d.to);
         else for (const id of SHOP_IDS) next.shop[id] = { ...next.shop[id], maxPerSeason: d.to[id].maxPerSeason, table: structuredClone(d.to[id].table) };
         const v = validateTables(next, { costs });
         if (v.errors.length) throw new Error(v.errors.join(' | '));
@@ -803,7 +855,7 @@ function buildAdminView({ costs = getEconomy({}).chestCosts } = {}) {
   const withStats = t => ({
     shop: Object.fromEntries(SHOP_IDS.map(id => [id, { ...t.shop[id],
       stats: tableStats(t.shop[id].table, _vals()), balance: balanceAdvice(t.shop[id].table, t.shop[id].cost) }])),
-    mined: Object.fromEntries(MINED_IDS.map(id => [id, { table: t.mined[id], stats: tableStats(t.mined[id], _vals()) }])),
+    mined: Object.fromEntries(MINED_IDS.map(id => [id, { table: t.mined[id], stats: tableStats(t.mined[id], _vals()), lots: Lots.stats(t.materials?.[id]) }])),
   });
   const pubTables = withCosts(published.tables, costs, { override: true });
   const pubCheck = validateTables(pubTables, { costs });
@@ -821,7 +873,7 @@ function buildAdminView({ costs = getEconomy({}).chestCosts } = {}) {
     draft: draftView,
     versions: listVersions(),
     costs,
-    shopIds: SHOP_IDS, minedIds: MINED_IDS, shopTypes: SHOP_TYPES, minedTypes: MINED_TYPES, limits: LIMITS,
+    shopIds: SHOP_IDS, minedIds: MINED_IDS, shopTypes: SHOP_TYPES, minedTypes: MINED_TYPES, limits: LIMITS, lotItems: Lots.ITEMS,
     // #147 : choix des lignes consommables et leur valeur au prix boutique (aperçu d'équilibre du panel)
     loot: { bombs: (() => { try { return require('./bombs').BOMBS.map(b => ({ item: b.id, icon: b.icon, name: b.names.fr })); } catch (_) { return []; } })(),
       runeTiers: chestLoot.RUNE_TIERS, maxQty: chestLoot.MAX_QTY, seasonCap: chestLoot.SEASON_CAP, values: chestLoot.values() },
@@ -831,8 +883,8 @@ function buildAdminView({ costs = getEconomy({}).chestCosts } = {}) {
 
 module.exports = {
   RewardError, SHOP_IDS, MINED_IDS, LIMITS, PRESETS, presetTables, applyPreset,
-  init, originTables, getPublished, getVersion, getDraft, listVersions, publicMined,
+  init, originTables, getPublished, getVersion, getDraft, listVersions, publicMined, publicMaterials,
   validateTables, tableStats, balanceAdvice, withCosts, diff, simulate,
   saveDraft, discardDraft, publishDraft, rollbackTo, listAudit, buildAdminView,
-  V2_SHOP, V3_SHOP, V3_MINED, V4_MINED, OWNER_DECISIONS, applyOwnerDecisions,
+  V2_SHOP, V3_SHOP, V3_MINED, V4_MINED, V5_MATERIALS, OWNER_DECISIONS, applyOwnerDecisions,
 };

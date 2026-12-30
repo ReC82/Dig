@@ -462,6 +462,15 @@ const FEATURES = {
     description: 'Paramètres → Bêta → Essais rapides : aider le chantier d\'un ami simulé, puis recevoir trois coups de main sur un chantier d\'essai. Mêmes règles que le vrai jeu, durées ÷ 180. TEST : aucun ami, chantier ni quota réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/friends-247.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
   },
+  chests_trial: {
+    label: 'Coffres de la mine (essai rapide)',
+    ticket: 274,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Essai rapide (#274) : TEST gratuit seulement. Les vrais coffres suivent les tables de Coffres & drops.',
+    description: 'Paramètres → Bêta → Essais rapides : ouvrir les trois coffres de la mine, à la main ou avec une clé prêtée, et voir la récompense et le lot de matériaux. Tables du vrai jeu. TEST : aucune pièce, clé, bombe, rune ni matériau réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    testReady: 'test/chest-materials-274.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
+  },
   mining_trial: {
     label: 'Minage profond : actuel / proposé (essai rapide)',
     ticket: 266,

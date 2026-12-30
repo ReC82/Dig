@@ -42,7 +42,7 @@ function page({ storage = new Map(), owned = [] } = {}) {
     nextBlock: () => calls.push(['next']), Save: { save: () => calls.push(['save']) }, _logMineEvent() {}, showAchievement() {},
     _apiFetch: async (m, u, b) => { calls.push([m, u, b]); return { ok: true, data: {} }; } });
   vm.runInContext([cut('function _badgeText(map)', "/** Critère d'un badge"), cut('function _onEventFinds(list)', 'let _eventsReq = 0;'),
-    cut('function handleFindDrop(find)', '// ── Particules'), cut('function showChestPopup(', '// ── Pioche à charges (#71)'),
+    cut('function handleFindDrop(find)', '// ── Particules'), cut('function _renderChestLot(', '// ── Pioche à charges (#71)'),
     'this.unknown = ms => { _rageUnknownUntil = Date.now() + ms; };'].join('\n'), ctx);
   const tick = ms => { const end = now + ms; for (;;) { const i = timers.map((x, k) => [x.at, k]).filter(x => x[0] <= end).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0]; if (!i) break; const x = timers.splice(i[1], 1)[0]; now = Math.max(now, x.at); x.fn(); } now = end; };
   const find = id => { ctx.GameState.collection.push(id); ctx.handleFindDrop(finds.find(f => f.id === id)); };

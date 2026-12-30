@@ -80,6 +80,7 @@ const Save = {
       // Coffres de la mine dont le bonus Trésors attend le serveur (#147)
       ...(GameState.treasureClaims?.length ? { treasureClaims: GameState.treasureClaims.map(c => ({ ...c })) } : {}),
       ...(GameState.lootClaims?.length ? { lootClaims: GameState.lootClaims.map(c => ({ ...c })) } : {}),   // bombes et runes des coffres de la mine
+      ...(GameState.lotClaims?.length ? { lotClaims: GameState.lotClaims.map(c => ({ ...c })) } : {}),   // lots de matériaux des coffres de la mine (#274)
       dailyMissions: {
         date:     GameState.dailyMissions.date,
         missions: GameState.dailyMissions.missions.map(m => ({
@@ -159,6 +160,7 @@ const Save = {
     const claims = l => (Array.isArray(l) ? l : []).filter(c => c && Number.isSafeInteger(c.seq) && Number.isSafeInteger(c.depth)).slice(-100);
     GameState.treasureClaims = claims(data.treasureClaims);
     GameState.lootClaims     = claims(data.lootClaims);
+    GameState.lotClaims      = claims(data.lotClaims);
     GameState.upgrades.autodig       = u.autodig       ?? 0;
     GameState.upgrades.fragment_shop = u.fragment_shop ?? 0;
     GameState.upgrades.block_reroll  = u.block_reroll  ?? 0;
