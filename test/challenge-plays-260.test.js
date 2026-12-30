@@ -212,9 +212,11 @@ test('essai isolé : gratuit, 1, 2, 4, solde trop court, minuit, une récompense
 });
 
 test('écran : cinq langues complètes, prix courts, pas de jargon ; chaque épreuve annonce la règle', () => {
+  const pub = f => fs.readFileSync(path.join(__dirname, '..', 'public', f), 'utf8');
   const keys = Object.keys(UI._txt.fr).sort(); for (const [l, t] of Object.entries(UI._txt)) { assert.deepStrictEqual(Object.keys(t).sort(), keys, l); for (const k of keys) { assert.deepStrictEqual((t[k].match(/\{\w+\}/g) || []).sort(), (UI._txt.fr[k].match(/\{\w+\}/g) || []).sort(), `${l}.${k}`); assert.ok(!/\bb[êe]ta\b|quota|session/i.test(t[k]), t[k]); } }
-  assert.deepStrictEqual([UI.price(null), UI.price({ price: 0 }), UI.price({ price: 4 }), UI.price({ price: null }), UI.tag(undefined)], ['', 'Gratuit', '4 💎', 'Demain', '']);
+  assert.deepStrictEqual([UI.price(null), UI.price({ price: 0 }), UI.price({ price: 4 }), UI.price({ price: null }), UI.tag(undefined)], ['', 'Gratuit', '4\u00a0💎', 'Demain', '']);
+  assert.strictEqual(T.view(newUser()).trial, true); assert.ok(pub('js/plays.js').includes('read: d => (d.trial === true ? d : d.trial)'), 'la lecture de l\'essai rend la vue elle-même');
   const r = UI.rules(plays.offer(0, plays.DEFAULTS, 'j', NOON)); assert.strictEqual(r.length, 2); assert.ok(r[1].includes('1, 2, 4, 8…'));
-  const pub = f => fs.readFileSync(path.join(__dirname, '..', 'public', f), 'utf8'), html = pub('index.html'); assert.ok(html.indexOf('js/plays.js') > 0 && html.indexOf('js/plays.js') < html.indexOf('js/challenges.js') && html.indexOf('js/plays.js') < html.indexOf('js/logicGame.js') + 1e6);
+  const html = pub('index.html'); assert.ok(html.indexOf('js/plays.js') > 0 && html.indexOf('js/plays.js') < html.indexOf('js/challenges.js'));
   for (const f of ['js/tower.js', 'js/survival.js', 'js/logicGame.js']) { assert.ok(pub(f).includes('P.rules(') && pub(f).includes('P.ask('), f); assert.ok(!/illimité|unlimited|onbeperkt|ilimitad|illimitat/i.test(pub(f)), f); }
 });

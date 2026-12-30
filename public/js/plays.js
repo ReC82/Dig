@@ -32,13 +32,14 @@ const DigPlays = (() => {
       e_no_gems: 'Non hai abbastanza gemme.', e_price_changed: 'Il prezzo è cambiato: controlla prima di iniziare.', e_day_full: 'Limite del giorno raggiunto: torna dopo mezzanotte.', e_no_play: 'Questa partita è finita.', e_busy: 'C\'è già una partita in corso.', e_stale: 'Già fatto: schermo aggiornato.',
       t_open: 'Prova le partite gratis e a pagamento', t_title: 'Partite del giorno: prova', t_day: 'Giorno {n}', t_play: 'Una prova', t_run: 'Partita {n} in corso', t_run_h: 'Chiudi e riapri: la partita ti aspetta, senza pagare di nuovo.', t_win: 'Vinci la partita', t_quit: 'Abbandona', t_won: 'Partita vinta!', t_lost: 'Partita abbandonata. Resta contata.', t_first: 'Ricompensa di prova, non versata', t_mid: 'Passa la mezzanotte', t_gems: 'Gemme di prova: {n} 💎' },
   };
-  const tr = Q.translator(TXT), REST_MS = 500;
+  const say = Q.translator(TXT), REST_MS = 500, NB = '\u00a0';
+  const tr = (k, v) => say(k, v).replace(/ (?=💎)/g, NB), span = (ui, ms) => ui.dur(ms).replace(/ /g, NB);   // un prix ou une durée ne se coupe pas en fin de ligne
   let hooks = { pay: null, gems: () => 0 };
   const init = h => { hooks = { ...hooks, ...h }; };
   const errorText = code => (TXT.fr[`e_${code}`] ? tr(`e_${code}`) : null);
 
   /** Prix court : « Gratuit », « 2 💎 », « Demain ». Sans règle d'entrée (essai, règle coupée) : rien. */
-  const price = p => (!p ? '' : p.price === null ? tr('full_s') : p.price ? `${p.price} 💎` : tr('free'));
+  const price = p => (!p ? '' : p.price === null ? tr('full_s') : p.price ? `${p.price}${NB}💎` : tr('free'));
   const tag = p => (p ? ` · ${price(p)}` : '');
   const blocked = p => !!p && p.price === null;
   const paying = p => !!p && p.price > 0;
@@ -47,7 +48,7 @@ const DigPlays = (() => {
   /** État du jour : partie gratuite à prendre, sinon le retour de la gratuité et le solde. */
   function line(ui, p) {
     if (!p) return null;
-    const d = ui.el('p', `pl-line${p.freeLeft ? ' is-free' : ''}`), t = ui.dur(p.leftMs);
+    const d = ui.el('p', `pl-line${p.freeLeft ? ' is-free' : ''}`), t = span(ui, p.leftMs);
     d.appendChild(ui.el('b', null, p.freeLeft ? tr(p.freeLeft > 1 ? 'freen' : 'free1', { n: p.freeLeft }) : tr(blocked(p) ? 'full' : 'next', { t })));
     if (!p.freeLeft && !blocked(p)) d.appendChild(ui.el('span', null, tr('have', { n: ui.num(have(ui)) })));
     return d;
@@ -62,8 +63,8 @@ const DigPlays = (() => {
   function ask(ui, p, { head = null, got = false, resumable = false, yes, no }) {
     const c = ui.el('section', 'wc-card pl-ask'), row = ui.el('div', 'fyd-row'), mine = have(ui), short = paying(p) ? Math.max(0, p.price - mine) : 0; c.setAttribute('role', 'group');
     if (head) c.appendChild(head);
-    c.appendChild(ui.el('h3', 'sl-h', blocked(p) ? tr('full', { t: ui.dur(p.leftMs) }) : paying(p) ? tr('ask', { n: ui.num(p.price) }) : tr('ask_free')));
-    if (paying(p)) { const b = ui.el('p', short ? 'pl-lack' : null); b.append(ui.el('b', null, short ? tr('lack', { n: ui.num(short) }) : tr('after', { n: ui.num(mine - p.price) })), ` ${tr('midnight', { t: ui.dur(p.leftMs) })}`); c.appendChild(b); }
+    c.appendChild(ui.el('h3', 'sl-h', blocked(p) ? tr('full', { t: span(ui, p.leftMs) }) : paying(p) ? tr('ask', { n: ui.num(p.price) }) : tr('ask_free')));
+    if (paying(p)) { const b = ui.el('p', short ? 'pl-lack' : null); b.append(ui.el('b', null, short ? tr('lack', { n: ui.num(short) }) : tr('after', { n: ui.num(mine - p.price) })), ` ${tr('midnight', { t: span(ui, p.leftMs) })}`); c.appendChild(b); }
     if (got) c.appendChild(ui.el('p', 'pl-got', `✓ ${tr('got')}`));
     if (!blocked(p) && !short) c.appendChild(ui.el('p', 'fyd-note', tr(resumable ? 'keep' : 'quit')));
     const go = ui.btn('btn btn-primary', tr('yes', { p: price(p) }), () => yes(p), 'main'), back = ui.btn(`btn ${short || blocked(p) ? 'btn-primary' : 'btn-secondary'}`, tr('no'), no, short || blocked(p) ? 'main' : 'no'); back.dataset.navBack = '';
@@ -80,7 +81,7 @@ const DigPlays = (() => {
 
   // ── Essai isolé ──
   let asking = false;
-  const trial = Q.create({ id: 'plays-trial-modal', api: '/api/quick-trial/plays', title: () => tr('t_title'), errorText, draw, back: () => { if (!asking) return false; asking = false; trial.redraw(); return true; } });
+  const trial = Q.create({ id: 'plays-trial-modal', api: '/api/quick-trial/plays', read: d => (d.trial === true ? d : d.trial), title: () => tr('t_title'), errorText, draw, back: () => { if (!asking) return false; asking = false; trial.redraw(); return true; } });
   function draw(ui) {
     const v = ui.data, p = v.plays, el = ui.el, top = el('div', 'pl-top'); top.append(el('b', null, tr('t_day', { n: v.day })), el('span', null, tr('t_gems', { n: ui.num(v.stock.gems) }))); ui.body.appendChild(top);
     if (v.run) {

@@ -18,6 +18,7 @@ const check = (n, ok, x = '') => out.push(`${ok ? 'OK  ' : 'FAIL'} ${n}${x !== '
 
 (async () => {
   const db = new Database(DBF, { readonly: true }); db.pragma('busy_timeout = 5000');
+  { const w = new Database(DBF); w.pragma('busy_timeout = 5000'); w.prepare("INSERT INTO challenge_play_settings (id, data, version) VALUES (1, ?, 1) ON CONFLICT(id) DO UPDATE SET data = excluded.data, version = version + 1").run(JSON.stringify(Object.fromEntries(['filons', 'galleries', 'survival', 'tower'].map(k => [k, { enabled: false }])))); w.close(); }   // #260 : parties libres ici, la règle a son parcours (plays-260)
   const browser = await chromium.launch({ executablePath: EXE });
   const page = async (w, h, lang, state) => {
     const touch = w < 800, ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch, deviceScaleFactor: touch ? 2 : 1, serviceWorkers: 'block', storageState: state });
