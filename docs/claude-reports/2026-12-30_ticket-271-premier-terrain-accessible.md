@@ -101,3 +101,10 @@ Aucune décision utilisateur nécessaire. Choix faits seul : prix du terrain sou
 ## 11. Reste à réaliser
 
 Rien dans ce ticket.
+
+## 12. Nettoyage de fin de ticket
+
+**Nettoyage fin de ticket #271** : 3 élément(s) supprimé(s) (373.0 Mo) · libre 19.25 Go → 19.61 Go · conservés 0 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-271-49Jbxs (18.8 Mo)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-271/server/data/test-trial-hub-269-3789817.sqlite (912 Ko)
+- supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-271 (353.3 Mo)
