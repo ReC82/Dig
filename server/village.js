@@ -1222,7 +1222,17 @@ function _houseInfo(state, userId, st = settings()) {
   const minLocked = locked.length ? Math.min(...locked.map(p => p.ring)) : null;
   return { buildingId: house.id, type: house.type, level: house.level, levelsOn: on, maxRing, extensions, open: split.open, locked,
     needLevel: minLocked != null ? needFor(minLocked) : null,
-    capReached: split.capReached };
+    capReached: split.capReached, works: _siteInfo(state, house.level, rows) };
+}
+/**
+ * Aménagements de parcelles en même temps = niveau ACQUIS de la maison (#233, décision du propriétaire du 29/12/2026) : une amélioration en cours ne compte
+ * pas encore. Formule unique, sans niveau maximum. Des chantiers lancés avant cette règle peuvent dépasser `max` : ils se terminent, aucun autre ne part.
+ * `needLevel` = premier niveau existant qui rouvrirait une place ; null = attendre la fin d'un chantier.
+ */
+const siteSlots = level => Math.max(1, level);
+function _siteInfo(state, level, rows) {
+  const active = state.parcelWorks.length, max = siteSlots(level);
+  return { active, max, full: active >= max, needLevel: rows.find(r => r.level > level && siteSlots(r.level) > active)?.level ?? null };
 }
 /** Parcelles voisines : `open` à aménager maintenant, `locked` au-delà de la maison. Une parcelle en travaux (#233) est réservée, mais n'ouvre encore aucune voisine. */
 function _lands(state, st, maxRing) {
@@ -1557,7 +1567,8 @@ function playerView(userId) {
     incubations: a.scope !== 'real' ? [] : (() => { try { return require('./creatures').mapIncubations(userId, now); } catch (_) { return []; } })(),   // #191 : jauges de la carte
     land: s.stage === 'none' ? { recipe: st.landRecipe, check: _cmp(st.landRecipe, have) } : null,
     nextParcel: next ? { ...next, check: _cmp(next.recipe, have),
-      blocked: house && house.level < next.houseLevel ? { reason: 'house_level', needLevel: next.houseLevel } : capBlocked ? { reason: 'house_level', maxRing: house.maxRing, needLevel: house.needLevel } : null } : null,
+      blocked: house && house.level < next.houseLevel ? { reason: 'house_level', needLevel: next.houseLevel } : capBlocked ? { reason: 'house_level', maxRing: house.maxRing, needLevel: house.needLevel }
+        : next.durationSec > 0 && house?.works.full ? { reason: 'parcel_works_full', ...house.works } : null } : null,
     catalog: cat.map(c => ({ ...c, offer: _offerOf(c, a.scope, userId, s) })).map(c => ({ id: c.id, kind: c.kind, w: c.w, h: c.h, maxCount: c.maxCount, status: shown(c), test: _isTestKind(c.kind), icon: c.icon, color: c.color, image: c.image,
       names: c.names, descriptions: c.descriptions, recipe: c.offer ? FREE_RECIPE : c.recipe, ...(c.offer ? { free: c.offer } : {}), ...(c.kind === 'training' ? { buildSec: require('./training').buildSec() } : {}), built: counts[c.id] ?? 0, check: _cmp(c.offer ? FREE_RECIPE : c.recipe, have),
       ...(shown(c) === 'active' && s.stage !== 'none' && !(c.maxCount > 0 && (counts[c.id] ?? 0) >= c.maxCount) ? { room: room(c) } : {}) })),
@@ -1666,7 +1677,7 @@ function buyLand(userId, body = {}, opts = {}) {
 /**
  * Extension : une parcelle adjacente, après la maison, dans la limite du nombre de parcelles. #199 : tout est vérifié puis débité au lancement ;
  * la parcelle n'est possédée (donc constructible, cultivable, voisine d'une autre) qu'à la fin des travaux. Ni accélération ni annulation.
- * #233 : autant de chantiers à la fois que de positions admissibles, chacun avec son rang, son prix et son échéance.
+ * #233 : autant de chantiers à la fois que le niveau acquis de la maison, chacun avec son rang, son prix et son échéance.
  * `version` = ce que le joueur avait sous les yeux : refus sans débit si le coût, la durée ou la condition a changé.
  */
 function buyParcel(userId, body = {}, opts = {}) {
@@ -1679,6 +1690,7 @@ function buyParcel(userId, body = {}, opts = {}) {
     _checkParcel(state, st, house, px, py);
     const next = _nextParcel(scope, userId, state, st, house, monuments.stockOf(scope, userId, stockKey));
     _checkRank(next, house);
+    _checkSites(next, house);
     const { index, recipe, durationSec } = next;   // 1 = première extension
     if (body.version !== undefined && body.version !== next.version) throw new VillageError(409, 'Le coût vient de changer : vérifie-le avant de confirmer.', 'recipe_changed');
     const paid = _pay(scope, userId, stockKey, recipe, req);
@@ -1709,17 +1721,23 @@ function _checkRank(next, house) {
   if (!next) throw new VillageError(409, 'Nombre maximum de parcelles atteint.', 'max_parcels');
   if (house && house.level < next.houseLevel) throw new VillageError(409, `Maison niveau ${next.houseLevel} nécessaire pour cette parcelle.`, 'house_level', { needLevel: next.houseLevel });
 }
+/** Place de travaux libre (#233), contrôlée dans la transaction du lancement. Achat immédiat (ancien barème) : aucun chantier, aucune place. */
+function _checkSites(next, house) {
+  if (!house || !(next.durationSec > 0) || !house.works.full) return;
+  const { active, max, needLevel } = house.works;
+  throw new VillageError(409, `Tous les emplacements de travaux sont occupés (${active}/${max}).`, 'parcel_works_full', { active, max, needLevel });
+}
 /**
- * Règles des extensions pour l'essai rapide (#233), sans compte ni écriture : maison au dernier niveau du barème, ateliers supposés construits.
- * `state` = { parcels: [{ px, py, ordinal }], parcelWorks }.
+ * Règles des extensions pour l'essai rapide (#233), sans compte ni écriture : ateliers supposés construits, maison au niveau `houseLevel`.
+ * `state` = { parcels: [{ px, py, ordinal }], parcelWorks, houseLevel }.
  */
 const parcelRules = {
   house(state, st) {
-    const type = catalog().find(c => c.kind === 'house')?.id, rows = levels(type), level = rows.at(-1)?.level ?? 1, maxRing = _effectsAt(rows, level)?.maxRing ?? null;
-    return { type, level, levelsOn: rows.length > 0, maxRing, ..._lands(state, st, maxRing) };
+    const type = catalog().find(c => c.kind === 'house')?.id, rows = levels(type), level = state.houseLevel, maxRing = _effectsAt(rows, level)?.maxRing ?? null;
+    return { type, level, levelsOn: rows.length > 0, maxRing, ..._lands(state, st, maxRing), works: _siteInfo(state, level, rows) };
   },
   next: (state, st, house, stock) => _nextParcel('trial', null, { ...state, buildings: [] }, st, house, stock, () => ({ type: null, built: true, needs: [] })),
-  check(state, st, house, next, px, py) { _checkParcel(state, st, house, px, py); _checkRank(next, house); },
+  check(state, st, house, next, px, py) { _checkParcel(state, st, house, px, py); _checkRank(next, house); _checkSites(next, house); },
 };
 
 /** Construction d'un bâtiment du catalogue à la position (x, y), contrôlée ici (collisions, terrain, maison). */

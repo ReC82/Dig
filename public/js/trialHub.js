@@ -41,7 +41,7 @@ const DigTrialHub = (() => {
   const ITEMS = [
     ['forge_power', 'village', '🔨', 30, () => DigForgePower.open()], ['forge_yield', 'village', '⚒️', 60, () => DigYield.open()], ['foundry', 'village', '🔥', 30, () => DigFoundry.open()],
     ['satchel_trial', 'village', '👝', 15, act('satchel')], ['bags_trial', 'village', '👜', 30, () => DigBagsTrial.open()], ['potion_trial', 'village', '🧪', 15, act('potion')],
-    ['crops_trial', 'village', '🌾', 30, act('crops')], ['farm_trial', 'village', '🚜', 30, act('farm')], ['parcels_trial', 'village', '🏗️', 40, act('parcels')],
+    ['crops_trial', 'village', '🌾', 30, act('crops')], ['farm_trial', 'village', '🚜', 30, act('farm')], ['parcels_trial', 'village', '🏗️', 90, act('parcels')],
     ['hunt_trial', 'diglings', '🍖', 20, act('hunt')], ['hidden_trial', 'diglings', '🥚', 60, act('hidden')], ['world_trial', 'diglings', '❄️', 15, act('world')],
     ['adventure_trial', 'diglings', '🗺️', 15, act('adventure')], ['places_trial', 'diglings', '🧺', 60, act('places')], ['seeds_trial', 'diglings', '🌱', 15, act('seeds')],
     ['camp_trial', 'diglings', '🎯', 15, act('camp')], ['stats_trial', 'diglings', '📈', 60, () => DigStatsTrial.open()], ['skills_trial', 'diglings', '⚔️', 30, () => DigSkillTrial.open()],

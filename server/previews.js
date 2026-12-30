@@ -495,7 +495,7 @@ const FEATURES = {
     items: 'none',
     ownEntry: true,
     publicLocked: 'Essai rapide (#233) : TEST gratuit seulement. Les vraies extensions suivent le drapeau village.',
-    description: 'Paramètres → Bêta → Essais rapides : aménager trois parcelles en même temps, au prix de leur rang, avec trois comptes à rebours. Règles et barèmes du vrai jeu, durées ÷ 720 (3 à 30 s). TEST : aucun débit, gain, parcelle ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    description: 'Paramètres → Bêta → Essais rapides : aménager une, deux puis trois parcelles en même temps selon le niveau de la maison, au prix de leur rang. Règles et barèmes du vrai jeu, durées raccourcies (12 à 30 s) ; le niveau 3 de la maison reprend le coût du dernier niveau ouvert. TEST : aucun débit, gain, parcelle ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
   },
   // #203 : essai accéléré et isolé de la Fonderie, TEST gratuit pour tous. `publicLocked` : le réel est `foundry_building`.

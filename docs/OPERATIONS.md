@@ -865,7 +865,7 @@ tous les inscrits, même sans village ; aucun écran de jeu ne propose d'essai e
 | Camp d'entraînement (#214) | 1 h 40 | ≈ 15 s | Camp d'entraînement | `camp_trial` |
 | Puits et cultures (#171, #172) | 4 h 30 | ≈ 25 s | Puits et cultures | `crops_trial` |
 | Ferme (#227) | 4 h 30 | ≈ 25 s | Ferme | `farm_trial` |
-| Extensions de parcelles simultanées (#233) | 26 h pour trois | ≈ 40 s | Plusieurs extensions | `parcels_trial` |
+| Extensions de parcelles simultanées (#233) | 28 h et deux niveaux de maison | ≈ 90 s | Plusieurs extensions | `parcels_trial` |
 | Statistiques par niveau (#254) | 30 min par sortie, plusieurs jours pour monter de niveau | 15 à 18 s la course, ≈ 1 min avec les trois combats | Statistiques | `stats_trial` |
 | Compétences par affinité : trois emplacements, puis un combat (#255) | trouvailles au hasard | ≈ 30 s par combat | Compétences | `skills_trial` |
 | Expéditions par destination (#253) | 30 min par sortie | 3 s par sortie, ≈ 1 min en comparant | Destinations | `places_trial` |
