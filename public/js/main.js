@@ -10034,10 +10034,17 @@ function _showLangPickScreen(onPicked) {
 
 // ── Initialisation ────────────────────────────────────────────────────────────
 
+/** Écran de chargement (#272) : retiré dès que le joueur peut agir, sans attendre le réseau. */
+function _splashDone() {
+  if (typeof DigSplash !== 'undefined') DigSplash.ready();
+  else document.getElementById('dig-splash')?.remove();
+}
+
 function init() {
   // Premier lancement : aucune langue enregistrée → afficher le sélecteur
   if (!I18n.hasStoredLang()) {
     _showLangPickScreen(init);
+    _splashDone();
     return;
   }
 
@@ -10088,6 +10095,7 @@ function init() {
   Blocks.resume(Save.loadedBlock, GameState.depth); DigFestive.link(Blocks.current);   // bloc sauvegardé repris à l'identique (#35)
   renderBlock();
   renderStats();
+  _splashDone();           // bloc affiché et jouable ; session et sauvegarde du compte suivent en arrière-plan
 
   updateDailyBadge();
   _relicBadge();

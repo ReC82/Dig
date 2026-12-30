@@ -13,8 +13,41 @@
   <meta name="apple-mobile-web-app-title" content="DIG!">
   <link rel="canonical" href="https://dig.lodygames.com/">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="assets/pwa/icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/pwa/digling-192.png">
   <link rel="apple-touch-icon" href="assets/pwa/apple-touch-icon.png">
+  <!-- #272 : style de l'écran de chargement, dans la page pour s'afficher avant tout autre fichier -->
+  <style>
+    html { background: #1d120b; }
+    #dig-splash { position: fixed; inset: 0; z-index: 2147483000; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: auto;
+      padding: calc(16px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left));
+      background: radial-gradient(circle at 50% 40%, rgba(255, 159, 56, .17), rgba(255, 159, 56, 0) min(62vw, 46vh)) #1d120b;
+      color: #ffe9c7; font: 600 1.05rem/1.4 'Segoe UI', system-ui, -apple-system, sans-serif; text-align: center; }
+    #dig-splash.is-ready { opacity: 0; pointer-events: none; transition: opacity .18s ease-out; }
+    .spl-logo { display: block; flex-shrink: 0; width: min(66vw, 44vh, 320px); height: auto; aspect-ratio: 1; }
+    .spl-status { margin: 22px 0 0; max-width: 24em; text-wrap: balance; }
+    .spl-dots i { display: inline-block; width: 5px; height: 5px; margin-left: 5px; border-radius: 50%; background: #3fe0d0; animation: spl-dot 1.4s ease-in-out infinite; }
+    .spl-dots i:nth-child(2) { animation-delay: .2s; } .spl-dots i:nth-child(3) { animation-delay: .4s; }
+    .is-failed .spl-dots { display: none; }
+    .spl-phrase { margin: 8px 0 0; max-width: 21em; min-height: 2.8em; color: #d9b98f; font-size: .95rem; font-weight: 400; text-wrap: balance; overflow-wrap: anywhere; }
+    .spl-retry { min-height: 48px; margin: 8px 0 0; padding: 0 28px; border: 0; border-radius: 12px; background: #f5c518; color: #2a1606; font: inherit; font-weight: 700; cursor: pointer; }
+    .spl-retry[hidden] { display: none; }
+    .spl-retry:focus-visible { outline: 3px solid #3fe0d0; outline-offset: 3px; }
+    @keyframes spl-dot { 0%, 70%, 100% { opacity: .25; } 35% { opacity: 1; } }
+    @media (max-height: 440px) { .spl-status { margin-top: 10px; } .spl-phrase { margin-top: 2px; } }
+    @media (prefers-reduced-motion: reduce) { .spl-dots i { animation: none; } #dig-splash.is-ready { transition: none; } }
+  </style>
+</head>
+<body>
+  <!-- ── Écran de chargement (#272) : premier élément affiché ; js/splash.js le retire dès que le jeu répond ── -->
+  <div id="dig-splash">
+    <img class="spl-logo" src="assets/logo/digling-feu-demarrage.webp" alt="DIG!" width="720" height="720" fetchpriority="high">
+    <p class="spl-status" role="status"><span class="spl-text">Chargement</span><span class="spl-dots" aria-hidden="true"><i></i><i></i><i></i></span></p>
+    <p class="spl-phrase" aria-hidden="true"></p>
+    <button class="spl-retry" type="button" hidden>Réessayer</button>
+    <noscript>DIG! a besoin de JavaScript · DIG! needs JavaScript</noscript>
+  </div>
+  <script src="js/splash.js"></script>
+  <!-- Feuilles du jeu après l'écran de chargement : elles ne retardent plus le premier affichage (#272) -->
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/gemCallout.css">
   <link rel="stylesheet" href="css/pvp.css">
@@ -40,8 +73,6 @@
   <link rel="stylesheet" href="css/trades.css">
   <link rel="stylesheet" href="css/digCard.css">
   <link rel="stylesheet" href="css/discover.css">
-</head>
-<body>
   <div id="app">
 
     <header>
@@ -548,8 +579,7 @@
   <!-- ── Écran de sélection de langue (premier lancement) ──────────────────── -->
   <div id="lang-pick-screen" hidden role="dialog" aria-modal="true" aria-label="Langue · Language · Taal · Idioma">
     <div id="lang-pick-inner">
-      <div id="lang-pick-logo">⛏</div>
-      <div id="lang-pick-title">DIG!</div>
+      <img id="lang-pick-logo" src="assets/logo/digling-feu-demarrage.webp" alt="DIG!" width="720" height="720">
       <div id="lang-pick-subtitle">Choisis ta langue · Choose your language · Kies je taal · Elige tu idioma</div>
       <div id="lang-pick-list"></div>
     </div>

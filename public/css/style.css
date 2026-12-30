@@ -3273,19 +3273,10 @@ button.streak-day:focus-visible { outline: 2px solid var(--gold); outline-offset
   width: 100%;
 }
 
-#lang-pick-logo {
-  font-size: 3.2rem;
-  line-height: 1;
-  filter: drop-shadow(0 4px 14px rgba(245,197,24,0.35));
-}
-
-#lang-pick-title {
-  font-size: 2.4rem;
-  font-weight: 900;
-  letter-spacing: 6px;
-  color: var(--gold);
-  text-shadow: 0 0 30px rgba(245,197,24,0.3);
-  margin-top: -8px;
+#lang-pick-logo {   /* #272 : même emblème que l'écran de chargement */
+  display: block;
+  width: min(52vw, 34vh, 220px);
+  height: auto;
 }
 
 #lang-pick-subtitle {

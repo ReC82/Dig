@@ -95,7 +95,7 @@ self.addEventListener('push', (event) => {
   try { m = event.data?.json() || {}; } catch (_) { /* message illisible : texte neutre, une notification est toujours due */ }
   const text = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
   event.waitUntil(self.registration.showNotification(text(m.t, 120) || 'DIG!', {
-    body: text(m.b, 500), tag: text(m.g, 60) || 'dig', icon: '/assets/pwa/icon-192.png', badge: '/assets/pwa/badge-96.png',
+    body: text(m.b, 500), tag: text(m.g, 60) || 'dig', icon: '/assets/pwa/digling-192.png', badge: '/assets/pwa/badge-96.png',
     data: { url: GO_RE.test(m.u) ? m.u : '/' },
   }));
 });

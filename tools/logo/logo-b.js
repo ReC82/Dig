@@ -65,6 +65,7 @@ async function exportAll() {
   await out('digling-feu-entete.webp', large, { height: 120 }, 88);
   await out('digling-feu-large.webp', large, { width: 960 }, 86);
   await out('digling-feu-carre.webp', carre, { width: 512, height: 512, fit: 'contain' }, 86);
+  await out('digling-feu-demarrage.webp', carre, { width: 720, height: 720, fit: 'contain' }, 80);   // écran de chargement (#272), net jusqu'à 3 pixels par point
 }
 
 const arg = process.argv.indexOf('--generate');
