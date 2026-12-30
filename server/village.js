@@ -64,6 +64,8 @@ const LEVEL_EFFECTS = {
   sanctuary: { tier: { min: 1, max: 5, label: 'raretés de pierres ouvertes (1 commun … 5 légendaire)' } },
   // Atelier d'artisanat (#182) : niveau du bâtiment → clés ouvertes, dans l'ordre des coffres de la mine (server/chestKeys.js).
   crafting: { tier: { min: 1, max: 3, label: 'clés ouvertes (1 vieille caisse, 2 + coffre en bois, 3 + coffre en fer)' } },
+  // Maroquinerie (#256) : niveau du bâtiment → sacoches ouvertes (server/leather.js).
+  leather: { tier: { min: 1, max: 3, label: 'sacoches ouvertes (1 simples, 2 + spécialisées, 3 + grandes)' } },
   // Fonderie (#203) : taille du stock de lingots prêts et minutes gagnées par lingot (server/smelting.js, au plus 20 % de la durée de base).
   foundry: { stock: { min: 1, max: 100, label: 'lingots gardés en stock' }, savedMin: { min: 0, max: 60, label: 'minutes gagnées par lingot' } },
   // Incubateur (#216) : niveau du bâtiment → œufs couvés en même temps (server/creatures.js). Sans table (événementiel) : un seul.
@@ -126,6 +128,8 @@ const FORGE_DESC = N('Le feu de ta forge renforce ta pioche, matériau par maté
 const NO_USE_YET = ['Fonction à venir : aucun effet de jeu pour l\'instant.', 'Feature to come: no gameplay effect yet.',
   'Functie volgt later: nog geen effect in het spel.', 'Función por venir: aún sin efecto en el juego.'];
 /** Catalogue initial (inséré une fois, jamais réécrit ensuite : le panel fait foi). */
+const LEATHER_DESC = { fr: 'Fabrique des sacoches pour tes Diglings : bois, plantes, insectes, cuir, pierre…', en: 'Craft satchels for your Diglings: wood, plants, insects, leather, stone…',
+  nl: 'Maak tassen voor je Diglings: hout, planten, insecten, leer, steen…', es: 'Fabrica zurrones para tus Diglings: madera, plantas, insectos, cuero, piedra…' };
 const DEFAULT_CATALOG = [
   { id: 'maison', kind: 'house', w: 4, h: 4, maxCount: 1, status: 'active', sort: 10, icon: '🏠', color: '#c0703a',
     names: N('Maison principale', 'Main house', 'Hoofdhuis', 'Casa principal'),
@@ -191,8 +195,7 @@ const DEFAULT_CATALOG = [
   // #213 (GO du propriétaire du 27/12/2026) : sacoches des Diglings (server/leather.js). Ni planche ni lingot : aucun autre atelier exigé.
   { id: 'maroquinerie', kind: 'leather', w: 2, h: 2, maxCount: 1, status: 'active', sort: 81, icon: '👜', color: '#a5602f',
     names: N('Maroquinerie', 'Leather workshop', 'Leerbewerkerij', 'Marroquinería'),
-    descriptions: N('Fabrique des sacoches pour rapporter plus de bois d\'expédition.', 'Craft satchels that bring back more wood from expeditions.',
-      'Maak tassen die meer hout van expeditie meebrengen.', 'Fabrica zurrones para traer más madera de las expediciones.'),
+    descriptions: LEATHER_DESC,
     recipe: { coins: 4000, gems: 0, fragments: 0, materials: { pierre: 20, bois: 6 } } },
   // #214 (GO du propriétaire du 27/12/2026) : niveaux des Diglings (server/training.js). Chantier de quelques minutes réglé dans ce module.
   { id: 'camp_entrainement', kind: 'training', w: 2, h: 2, maxCount: 1, status: 'active', sort: 82, icon: '🎯', color: '#3f8f7a',
@@ -276,7 +279,13 @@ const FARM_LEVELS = [
   { level: 4, durationSec: 2 * 3600, effects: { seedBonus: 20 }, recipe: { coins: 150_000, gems: 0, fragments: 0, materials: { granite: 20, minerai_fer: 15 } } },
   { level: 5, durationSec: 4 * 3600, effects: { seedBonus: 25 }, recipe: { coins: 350_000, gems: 0, fragments: 0, materials: { minerai_fer: 20, minerai_or: 5 } } },
 ];
-const LEVELS_ON = ['sanctuaire', 'artisanat', 'incubateur', 'fonderie', 'ferme'];
+/** Niveaux de la Maroquinerie (#256, GO du propriétaire du 29/12/2026) : sacoches simples, spécialisées, grandes. Coûts sous l'Incubateur, réversibles au panel. */
+const LEATHER_LEVELS = [
+  { level: 1, durationSec: 0, effects: { tier: 1 }, recipe: { coins: 0, gems: 0, fragments: 0, materials: {} } },
+  { level: 2, durationSec: 1800, effects: { tier: 2 }, recipe: { coins: 8_000, gems: 0, fragments: 0, materials: { pierre: 40, bois: 10 } } },
+  { level: 3, durationSec: 3600, effects: { tier: 3 }, recipe: { coins: 15_000, gems: 0, fragments: 0, materials: { granite: 25, gres: 20, bois: 16 } } },
+];
+const LEVELS_ON = ['sanctuaire', 'artisanat', 'incubateur', 'fonderie', 'ferme', 'maroquinerie'];
 
 /**
  * Maison évolutive (#136, GO du propriétaire du 18/12/2026) : le niveau de la maison fixe le nombre MAXIMAL
@@ -314,6 +323,7 @@ const DEFAULT_LEVELS = {
   incubateur: INCUBATOR_LEVELS,
   fonderie: FOUNDRY_LEVELS,
   ferme: FARM_LEVELS,
+  maroquinerie: LEATHER_LEVELS,
 };
 /**
  * Barème des extensions PROPOSÉ au propriétaire (#136, retour du 20/12/2026 : « ~12 000 pièces beaucoup trop bon
@@ -631,6 +641,14 @@ const OWNER_DECISIONS = [
       conn().prepare("UPDATE village_catalog SET descriptions = ?, updated_at = datetime('now'), updated_by = ? WHERE id = ?").run(JSON.stringify(N(...NO_USE_YET)), `décision ${d.id}`, id);
       return [id, 'description'];
     })) },
+  { id: 'issue256-leather-text-2026-12-30', configKey: 'village_catalog_maroquinerie',
+    note: 'GO du propriétaire du 29/12/2026 (#256) : la Maroquinerie ne fabrique plus seulement une sacoche à bois (texte seul, sauf s\'il a été réécrit au panel)',
+    apply: d => {
+      const it = catalog().find(c => c.id === 'maroquinerie');
+      if (it?.descriptions?.fr !== 'Fabrique des sacoches pour rapporter plus de bois d\'expédition.') return { maroquinerie: 'inchangé (texte à jour ou du panel)' };
+      conn().prepare("UPDATE village_catalog SET descriptions = ?, updated_at = datetime('now'), updated_by = ? WHERE id = ?").run(JSON.stringify(LEATHER_DESC), `décision ${d.id}`, it.id);
+      return { maroquinerie: 'description' };
+    } },
   { id: 'issue218-retire-old-plot-2026-12-28', configKey: 'village_catalog_champ',
     note: 'Demande du propriétaire du 28/12/2026 (#218) : ancienne décoration « Parcelle cultivable » retirée de la construction ; exemplaires posés retirés et remboursés à l\'ouverture du village',
     apply: d => {
@@ -1513,7 +1531,7 @@ function playerView(userId) {
     chestKeys: (() => { try { return require('./chestKeys').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #182 : null = clés fermées
     lithomancy: (() => { try { return require('./lithomancy').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #183 : null = sanctuaire fermé
     findable: (() => { try { return a.scope === 'real' ? require('./adventures').findable(userId) : null; } catch (_) { return null; } })(),   // #253 : ressources à aller chercher en expédition, null = Exploration fermée
-    leather: (() => { try { return require('./leather').villageView(userId); } catch (_) { return null; } })(),   // #213 : null = maroquinerie fermée
+    leather: (() => { try { return require('./leather').villageView(userId, a.scope === 'real' ? s.buildings : []); } catch (_) { return null; } })(),   // #213 : null = maroquinerie fermée
     training: (() => { try { return a.scope === 'real' ? require('./training').villageView(userId, s.buildings, now) : null; } catch (err) { console.error('[village] camp', err.message); return null; } })(),   // #214 : null = camp fermé
     foundry: (() => { try { return require('./foundry').summary(userId); } catch (_) { return null; } })(),   // #203 : essai gratuit de la Fonderie, null = fermé
     forgeYield: (() => { try { return require('./forgeYield').summary(userId); } catch (_) { return null; } })(),   // #204 : essai gratuit du Rendement, null = fermé

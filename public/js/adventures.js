@@ -8,6 +8,7 @@ const DigAdventures = (() => {
   'use strict';
   const TXT = {
     fr: {
+      bag_no: 'rien pour elle ici', bags_n: '{n} sacoche(s) portée(s)', load: 'charge +{n} %',
       adv: 'Partir à l\'aventure', adv_t: 'Découvre un lieu inconnu, garanti.', all_discovered: 'Tous les lieux sont découverts.', all_free: 'Tous les disponibles ({n})', all_res: 'Toutes les ressources',
       all_reserved: 'Tes aventures en cours visent déjà les derniers lieux.', any: 'Tous', any_seed: 'Toutes les graines', back_nav: 'Retour', busy_one: 'Une sortie est déjà en cours dans ces lieux.', by_base: 'Ordre habituel',
       by_bonus: 'Bonus de bois', by_chance: 'Chance', by_level: 'Niveau', by_name: 'Nom', by_new: 'Découverts récemment', by_stamina: 'Énergie', camp: 'Au camp · {t}', choose: 'Choisir un {DIGLING}', claim: 'Récupérer le butin',
@@ -28,6 +29,7 @@ const DigAdventures = (() => {
       wait: 'Repos : {t}', who_adv: 'Qui part à l\'aventure ?', who_exp: 'Qui part en expédition ?'
     },
     en: {
+      bag_no: 'nothing for it here', bags_n: '{n} satchel(s) worn', load: 'load +{n}%',
       adv: 'Go on an adventure', adv_t: 'Discover an unknown place, guaranteed.', all_discovered: 'Every place has been discovered.', all_free: 'All available ({n})', all_res: 'All resources',
       all_reserved: 'Your current adventures are already heading for the last places.', any: 'All', any_seed: 'All seeds', back_nav: 'Back', busy_one: 'A trip to these places is already under way.', by_base: 'Usual order',
       by_bonus: 'Wood bonus', by_chance: 'Chance', by_level: 'Level', by_name: 'Name', by_new: 'Recently discovered', by_stamina: 'Energy', camp: 'At camp · {t}', choose: 'Choose a {DIGLING}', claim: 'Collect the loot',
@@ -47,6 +49,7 @@ const DigAdventures = (() => {
       who_adv: 'Who is going on the adventure?', who_exp: 'Who is going on the expedition?'
     },
     nl: {
+      bag_no: 'hier niets voor', bags_n: '{n} tas(sen) gedragen', load: 'last +{n}%',
       adv: 'Op avontuur gaan', adv_t: 'Ontdek gegarandeerd een onbekende plek.', all_discovered: 'Alle plekken zijn ontdekt.', all_free: 'Alle beschikbare ({n})', all_res: 'Alle grondstoffen',
       all_reserved: 'Je lopende avonturen gaan al naar de laatste plekken.', any: 'Alle', any_seed: 'Alle zaden', back_nav: 'Terug', busy_one: 'Er is al een tocht naar deze plekken bezig.', by_base: 'Gewone volgorde',
       by_bonus: 'Houtbonus', by_chance: 'Kans', by_level: 'Niveau', by_name: 'Naam', by_new: 'Onlangs ontdekt', by_stamina: 'Energie', camp: 'In het kamp · {t}', choose: 'Kies een {DIGLING}', claim: 'Buit ophalen',
@@ -67,6 +70,7 @@ const DigAdventures = (() => {
       who_adv: 'Wie gaat op avontuur?', who_exp: 'Wie gaat op expeditie?'
     },
     es: {
+      bag_no: 'nada para él aquí', bags_n: '{n} zurrón(es) puesto(s)', load: 'carga +{n} %',
       adv: 'Ir de aventura', adv_t: 'Descubre un lugar desconocido, garantizado.', all_discovered: 'Todos los lugares están descubiertos.', all_free: 'Todos los disponibles ({n})', all_res: 'Todos los recursos',
       all_reserved: 'Tus aventuras en curso ya van a los últimos lugares.', any: 'Todos', any_seed: 'Todas las semillas', back_nav: 'Volver', busy_one: 'Ya hay una salida en curso en estos lugares.', by_base: 'Orden habitual',
       by_bonus: 'Bono de madera', by_chance: 'Probabilidad', by_level: 'Nivel', by_name: 'Nombre', by_new: 'Descubiertos hace poco', by_stamina: 'Energía', camp: 'En el campo · {t}', choose: 'Elegir un {DIGLING}',
@@ -87,6 +91,7 @@ const DigAdventures = (() => {
       w_there: 'Explora los alrededores', wait: 'Descanso: {t}', who_adv: '¿Quién va de aventura?', who_exp: '¿Quién va de expedición?'
     },
     it: {
+      bag_no: 'qui nulla per lei', bags_n: '{n} borsa/e indossata/e', load: 'carico +{n}%',
       adv: 'Partire all\'avventura', adv_t: 'Scopri un luogo sconosciuto, garantito.', all_discovered: 'Tutti i luoghi sono scoperti.', all_free: 'Tutti i disponibili ({n})', all_res: 'Tutte le risorse',
       all_reserved: 'Le tue avventure in corso puntano già agli ultimi luoghi.', any: 'Tutti', any_seed: 'Tutti i semi', back_nav: 'Indietro', busy_one: 'C\'è già un\'uscita in corso in questi luoghi.', by_base: 'Ordine abituale',
       by_bonus: 'Bonus legno', by_chance: 'Probabilità', by_level: 'Livello', by_name: 'Nome', by_new: 'Scoperti di recente', by_stamina: 'Energia', camp: 'Al campo · {t}', choose: 'Scegli un {DIGLING}',
@@ -491,6 +496,7 @@ const DigAdventures = (() => {
       else if (p) {
         const l = item && found(lootOf(d, p), item), x = p.world ? [] : Object.entries(d.bonus || {}).map(([i, q]) => `+${num(q)} ${iname(i).toLowerCase()}`);
         t.appendChild(el('small', 'dst-yes', [exact(p.world ? rulesOf(p).ms : d.tripMs), ...x].join(' · ')));
+        if (!p.world && d.gear && data.bags) { const g = hide(el('span', 'dst-bags')); for (const b of d.gear.bags) g.appendChild(DigBags.pic(DigBags.find(data.bags, b.item), 'bg-mini')); g.appendChild(el('small', null, tr('load', { n: num(d.gear.load) }))); t.appendChild(g); }   // #256
         if (item) t.appendChild(el('small', l ? 'dst-chance' : 'dst-no', l ? (l.g === 'sure' ? tr('g_sure') : pct(l.lo, l.hi, l.g === 'seed' ? 2 : 1)) : '0\u00a0%'));
       }
       b.append(pic(d, 'dst-dig-pic'), t, hide(el('span', 'dst-check', on ? '✓' : ''))); return b;
@@ -514,6 +520,9 @@ const DigAdventures = (() => {
     const f = n === 1 && (lootOf(sel[0], p) || {}).forage, xp = sel.reduce((a, d) => a + (p.world ? d.worldXp || 0 : d.xp || 0), 0);
     if (f && f.seedBonus && f.seeds.length) box.appendChild(el('p', 'dst-hint', tr('seed_why', { b: num(f.seedChancePct - f.seedBonus, 2), l: num(f.seedBonus, 2) })));
     if (xp) box.appendChild(el('p', 'dst-hint', `+${num(xp)} XP`));
+    const packs = p.world || !data.bags ? [] : sel.flatMap(d => (d.gear ? d.gear.bags.map(b => ({ d, b, it: DigBags.find(data.bags, b.item) })) : [])).filter(x => x.it);   // #256 : effet visé, et s'il peut servir dans ce lieu pour ce Digling
+    if (n > 1 && packs.length) box.appendChild(el('p', 'dst-hint', tr('bags_n', { n: num(packs.length) })));
+    else for (const { d, b, it } of packs) if (it.target !== 'wood') { const ok = b.items.some(i => found(lootOf(d, p), i)), l = el('p', `dst-hint dst-bag${ok ? '' : ' is-off'}`); l.append(DigBags.pic(it, 'bg-mini'), el('span', null, `${loc(it.names)} : ${ok ? loc(it.effect) : tr('bag_no')}`)); box.appendChild(l); }
     return box;
   }
 

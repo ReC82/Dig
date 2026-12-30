@@ -54,7 +54,7 @@ const digling = () => { const sp = creatures.speciesView(SPECIES, false); return
 const tripSec = () => explore.settings().normal.durationMinutes * 60;
 function leave(s, now, sources, extra = {}, speciesId = SPECIES, zoneId = null) {
   const t = explore.trialTrip(speciesId, sources, n => crypto.randomInt(n), zoneId, extra.seedPts);
-  begin(s, 'trip', t.durationSec, now, { loot: t.loot, bonus: sources[0]?.flat ?? {}, ...extra });
+  begin(s, 'trip', t.durationSec, now, { loot: t.loot, bonus: t.bonus[0]?.flat ?? {}, ...extra });
 }
 function comeBack(s, now) {
   const j = finish(s, 'trip', now);
@@ -79,7 +79,7 @@ const satchel = Quick.create({
 function satchelView(userId) {
   const s = satchel.read(userId), r = recipe();
   return { ...base(satchel, userId, s), step: s.job ? s.job.kind : s.trip ? 'done' : s.worn ? 'worn' : s.owned ? 'owned' : 'start',
-    item: SATCHEL, bonus: r.bonus, owned: s.owned, worn: s.worn, trip: s.trip, digling: digling(),
+    item: SATCHEL, bonus: { bois: r.qty }, owned: s.owned, worn: s.worn, trip: s.trip, digling: digling(),
     steps: { start: stepView({ materials: r.materials }, r.minutes * 60), worn: stepView({}, tripSec()) },
     items: itemsOf(SATCHEL, Object.keys(r.materials), Object.keys(s.trip?.loot ?? {})) };
 }
@@ -391,4 +391,4 @@ function register(app, { limit }) {
 }
 const _setNow = fn => { for (const t of Object.values(TRIALS)) t.trial._setNow(fn); };
 
-module.exports = { TRIALS, SPECIES, openingOf, summary, applyTrialOpenings, register, _setNow };
+module.exports = { itemsOf,  TRIALS, SPECIES, openingOf, summary, applyTrialOpenings, register, _setNow };

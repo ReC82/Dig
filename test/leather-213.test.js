@@ -139,7 +139,8 @@ test('ancien ouvrage à 2 roseaux : récupéré tel quel, sans complément ; le 
 
 test('source des roseaux : Rives du lac, tous les régimes (#253 : ils se transportent) ; rien si les expéditions sont fermées', () => {
   const u = player(), src = () => village.playerView(u).leather.sources;
-  assert.deepStrictEqual(Object.entries(src()).map(([k, l]) => [k, l.map(z => [z.id, z.diets.map(d => d.id)])]), [['roseau', [['rives_lac', ['herbivore', 'carnivore', 'omnivore']]]]]);
+  assert.deepStrictEqual(src().roseau.map(z => [z.id, z.diets.map(d => d.id)]), [['rives_lac', ['herbivore', 'carnivore', 'omnivore']]]);
+  assert.deepStrictEqual(Object.keys(src()).sort(), ['cuir', 'roseau', 'soie'], '#256 : chaque ingrédient naturel des douze modèles a une source ouverte');
   for (const l of ['fr', 'en', 'nl', 'es']) assert.ok(src().roseau[0].names[l] && src().roseau[0].diets.every(d => d.names[l]), l);
   explore.updateSettings({ normal: { enabled: false } }); assert.deepStrictEqual(src(), {});
   explore.updateSettings({ normal: { enabled: true }, go: 'GO', note: 'test #213' });
@@ -180,12 +181,12 @@ test('expédition : +1 bois exactement, butin de base et trouvailles identiques,
   assert.deepStrictEqual([claim(u, a).gear, explore.creatureState({ uuid: a }, u).last.gear], [undefined, undefined]);
   // Sortie partie AVEC : ni retrait en route, ni échange, ni changement du barème ; F5 = un seul crédit
   depart(u, a); refused(u, () => wear(u, a, null), 'gear_away'); refused(u, () => wear(u, b), 'gear_none');
-  leather.updateSettings({ recipes: { [ITEM]: { bonus: { bois: 5 } } } });
+  leather.updateSettings({ recipes: { [ITEM]: { qty: 5 } } });
   assert.deepStrictEqual(explore.creatureState({ uuid: a }, u).current.gear, [{ item: ITEM, bonus: { bois: 1 } }]);
   assert.strictEqual(explore.creatureState({ uuid: a }, u).current.loot, undefined, 'butin toujours caché');
   travel(31 * MIN); const k = rid(), w = stock(u).bois, r = claim(u, a, k);
   assert.deepStrictEqual([r.loot.bois, explore.claim(u, { creatureUuid: a, requestId: k }).duplicate, stock(u).bois - w], [3, true, 3]);
-  leather.updateSettings({ recipes: { [ITEM]: { bonus: { bois: 1 } } } });
+  leather.updateSettings({ recipes: { [ITEM]: { qty: 1 } } });
   assert.strictEqual(explore.creatureState({ uuid: a }, u).stamina, 90, 'même coût en stamina qu\'une sortie sans sacoche');
 });
 
@@ -228,17 +229,17 @@ test('recette suspendue si l\'effet annoncé n\'existe pas : pause, bonus nul ou
   const off = (set, back) => { set(); assert.strictEqual(item().enabled, false); refused(u, () => start(u), 'recipe_off'); back(); assert.strictEqual(item().enabled, true); };
   const R = x => () => leather.updateSettings({ recipes: { [ITEM]: x } });
   off(R({ enabled: false }), R({ enabled: true }));
-  off(R({ bonus: { bois: 0 } }), R({ bonus: { bois: 1 } }));
+  off(R({ qty: 0 }), R({ qty: 1 }));
   off(() => explore.updateSettings({ normal: { enabled: false } }), () => explore.updateSettings({ normal: { enabled: true }, go: 'GO', note: 'test #213' }));
-  for (const x of [{ minutes: 0 }, { minutes: 2000 }, { bonus: { bois: 6 } }, { bonus: { bois: -1 } }, { materials: { bois: 0 } }, { materials: { bois: 1.5 } }, { enabled: 'oui' }]) err(R(x), 'bad_setting');
-  for (const x of [{ bonus: { diamant: 1 } }, { bonus: { graine_ble: 1 } }, { materials: { planche_bois: 1 } }]) err(R(x), 'bad_recipe');
+  for (const x of [{ minutes: 0 }, { minutes: 2000 }, { qty: 6 }, { qty: -1 }, { chance: 101 }, { load: 11 }, { tier: 4 }, { materials: { bois: 0 } }, { materials: { bois: 1.5 } }, { enabled: 'oui' }]) err(R(x), 'bad_setting');
+  for (const x of [{ bonus: { bois: 1 } }, { materials: { diamant: 1 } }, { materials: { planche_bois: 1 } }]) err(R(x), 'bad_recipe');
   err(() => leather.updateSettings({ recipes: { autre: {} } }), 'bad_item');
 });
 
 test('vues : fiche, atelier, panel ; créature retirée du jeu = sacoche rendue ; changement de saison sans effet', () => {
   const u = player(), a = digling(u); make(u); wear(u, a);
   const v = creatures.playerView(u), cr = v.creatures.find(x => x.uuid === a);
-  assert.deepStrictEqual([cr.gear, v.gear.open, v.gear.built, v.gear.items[0].owned, v.gear.items[0].free, v.gear.items[0].bonus], [{ item: ITEM }, true, true, 1, 0, { bois: 1 }]);
+  assert.deepStrictEqual([cr.gear, v.gear.open, v.gear.built, v.gear.items[0].owned, v.gear.items[0].free, v.gear.items[0].bonus], [{ item: ITEM, slots: [ITEM, null] }, true, true, 1, 0, { bois: 1 }]);
   const w = village.playerView(u);
   assert.deepStrictEqual([w.leather.items[0].owned, w.leather.job, w.modes.leather, w.resources.roseau.names.fr], [1, null, 'beta', 'Roseaux']);
   assert.ok(leather.adminView().recent.some(r => r.kind === 'equip'));
@@ -251,6 +252,6 @@ test('textes FR/EN/NL/ES et visuels présents', () => {
   const files = [...Assets.BUILDING_SIZES.map(s => Assets.buildingUrl('leather-1', s).split('?')[0]), leather.ITEMS[0].image, leather.ITEMS[0].image.replace('-256', '-128')];
   for (const f of files) assert.ok(fs.statSync(path.join(PUB, f)).size < 120_000, f);
   assert.strictEqual(Assets.buildingFor ? Assets.buildingFor('leather', 1).file : 'leather-1', 'leather-1');
-  for (const n of [leather.ITEMS[0].names, village.catalog().find(x => x.id === leather.TYPE).names]) assert.deepStrictEqual(Object.keys(n), ['fr', 'en', 'nl', 'es']);
-  for (const [f, re, n] of [['js/village.js', /mq_off: .*mq_help: .*e_leather_required: /g, 4], ['js/creatures.js', /g_title: .*e_gear_unfit: /g, 4]]) assert.strictEqual(fs.readFileSync(path.join(PUB, f), 'utf8').match(re).length, n, f);
+  assert.deepStrictEqual(Object.keys(village.catalog().find(x => x.id === leather.TYPE).names), ['fr', 'en', 'nl', 'es']);
+  for (const [f, re, n] of [['js/village.js', /mq_off: .*mq_help: .*e_leather_required: /g, 4], ['js/creatures.js', /e_gear_full: .*e_gear_away: /g, 5]]) assert.strictEqual(fs.readFileSync(path.join(PUB, f), 'utf8').match(re).length, n, f);
 });

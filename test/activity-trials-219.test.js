@@ -115,14 +115,14 @@ test('sacoche : vraie recette, même bonus et même tirage qu\'une vraie expédi
   run('satchel', 'reset', other); let v = view('satchel', other); const r = leather.settings().recipes.sacoche_recolte;
   assert.deepStrictEqual([v.steps.start.recipe.materials, v.steps.start.durationSec, v.steps.worn.durationSec], [r.materials, r.minutes * 60, 1800]);
   err(() => run('satchel', 'equip', other), 'stale'); err(() => run('satchel', 'depart', other), 'stale'); CYCLE.satchel(other); v = view('satchel', other);
-  assert.deepStrictEqual(v.trip.bonus, r.bonus); assert.ok(v.trip.loot.bois >= 2 + r.bonus.bois);
-  assert.deepStrictEqual(leather.sourceOf('sacoche_recolte', 0)[0].flat, r.bonus);
+  assert.deepStrictEqual(v.trip.bonus, { bois: r.qty }); assert.ok(v.trip.loot.bois >= 2 + r.qty);
+  assert.deepStrictEqual([leather.sourceOf('sacoche_recolte', 0)[0].items, leather.sourceOf('sacoche_recolte', 0)[0].qty], [['bois'], r.qty]);
   // Même graine : l'essai et le vrai départ tirent exactement le même butin, au premier lieu ouvert
   const cu = digling(other), rand = () => 0, zone = explore.trialTrip('mousselin', [], rand).zone.id;
   explore.depart(other, { creatureUuid: cu, zoneId: zone, requestId: rid() }, { rand });
   const real = JSON.parse(c().prepare('SELECT loot FROM creature_explorations WHERE creature_uuid = ?').get(cu).loot);
   assert.deepStrictEqual(explore.trialTrip('mousselin', [], rand).loot, real);
-  assert.deepStrictEqual(explore.trialTrip('mousselin', leather.sourceOf('sacoche_recolte', 0), rand).loot, { ...real, bois: real.bois + r.bonus.bois });
+  assert.deepStrictEqual(explore.trialTrip('mousselin', leather.sourceOf('sacoche_recolte', 0), rand).loot, { ...real, bois: real.bois + r.qty });
 });
 
 test('camp : coûts et séance du panel, niveau atteint par le vrai calcul, bois du niveau au retour', () => {

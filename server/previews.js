@@ -444,6 +444,15 @@ const FEATURES = {
     description: 'Paramètres → Bêta : un Digling prêté dont on choisit l\'affinité, trois emplacements (attaque, protection, talent) et un combat court. Effets et moteur du vrai jeu. TEST : aucun sceau, stamina, gain ni XP réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/skills-255.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
   },
+  bags_trial: {
+    label: 'Deux sacoches par Digling (essai rapide)',
+    ticket: 256,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Essai rapide (#256) : TEST gratuit seulement. Les vraies sacoches ont leur propre drapeau, leather.',
+    description: 'Paramètres → Bêta : fabriquer une sacoche, en choisir deux pour un Digling prêté, partir et comparer le butin avec et sans elles. Barème, charge et tirage du vrai jeu, durées ÷ 720 ; la ressource visée est toujours trouvée. TEST : aucun débit, gain ni XP réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    testReady: 'test/bags-256.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
+  },
   places_trial: {
     label: 'Expéditions par destination (essai rapide)',
     ticket: 253,
