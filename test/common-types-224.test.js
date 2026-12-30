@@ -103,7 +103,7 @@ test('Glace : 3 h exactement avec 3 charbons, éclosion ordinaire, vraie sortie 
     assert.strictEqual(cr.speciesId, 'sleeto');
     assert.ok(!['faible', 'forte', 'parfaite'].includes(cr.resonance) && !creatures.playerView(u).creatures[0].resonance?.level, 'jamais de Résonance rare pour un œuf garanti');
     const r = explore.depart(u, { creatureUuid: cr.uuid, zoneId: 'lisiere', requestId: rid() }).result;
-    assert.strictEqual(new Date(r.endsAt).getTime() - (t0 + 3 * H), 30 * 60_000);
+    assert.strictEqual(new Date(r.endsAt).getTime() - (t0 + 3 * H), 1_765_000, 'Glace niveau 1 : 30 min / 1,02 (#254)');
     const loot = JSON.parse(c().prepare('SELECT loot FROM creature_explorations WHERE creature_uuid = ?').get(cr.uuid).loot);
     assert.ok(loot.bois >= 2 && loot.bois <= 4 && (loot.pierre || loot.granite), JSON.stringify(loot));
     // Tirage réel : une graine est possible pour toute espèce depuis #227 (6,25 %), les baies et herbes restent exclues

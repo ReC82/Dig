@@ -70,7 +70,7 @@ test('décision unique : 30 min, ⚡10, 1 à 2 trouvailles, graine 6,25 % ; sort
   assert.strictEqual(explore.applyOwnerDecisions(DEC).length, 0, 'jamais rejouée');
   // Ancienne sortie : même retour, même butin, aucune stamina rendue
   assert.deepStrictEqual(row(), before);
-  assert.strictEqual(before.ends_ms - before.started_ms, 120 * MIN);
+  assert.strictEqual(before.ends_ms - before.started_ms, 6_990_000, 'Mousselin niveau 1 : 2 h / 1,03 (#254)');
   assert.strictEqual(state(old, oldCr).stamina, left);
   travel(31 * MIN);
   err(() => claim(old, oldCr), 'not_back');
@@ -105,7 +105,7 @@ test('chaque lieu et chaque régime : bois 2–4 toujours, un seul matériau de 
       for (let i = 0; i < 40; i++) {
         rest(cu); go(u, cu, z.id);
         const e = db.getDb().prepare("SELECT * FROM creature_explorations WHERE creature_uuid = ? AND status = 'away'").get(cu), loot = JSON.parse(e.loot), params = JSON.parse(e.params);
-        assert.strictEqual(e.ends_ms - e.started_ms, 30 * MIN);
+        const st = require('../server/diglingStats'); assert.strictEqual(e.ends_ms - e.started_ms, st.tripMs(30 * MIN, st.speedAt(creatures.speciesView(sp, true), 1)));   // #254
         assert.ok(loot.bois >= 2 && loot.bois <= 4, e.loot);
         const mine = Object.keys(loot).filter(i => monuments.materials().has(i));
         assert.ok(mine.length === 1 && z.build.items.some(i => i.item === mine[0]) && loot[mine[0]] >= 1 && loot[mine[0]] <= 2, e.loot);
