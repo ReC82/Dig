@@ -865,7 +865,7 @@ function sync(now = new Date()) {
 /** Après une sauvegarde : palier de profondeur VALIDÉE par le serveur (jamais la valeur déclarée). */
 function onSave(userId, now = new Date()) {
   const s = settings();
-  if (!s.playerEvents || !s.depthMilestones.length) return 0;
+  if (!s.playerEvents || !s.depthMilestones.length || require('./qaAccount').isQa(userId)) return 0;   // #270 : compte de recette jamais annoncé
   const season = db.getActiveSeason();
   const t = db.getDepthTracking(userId);
   if (!season || !t || t.season_id !== season.id) return 0;

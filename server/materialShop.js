@@ -134,6 +134,8 @@ function poolOf(scope) {
 
 /** Mouvement du stock commun avec sa ligne de journal ; `ref` unique par portée (renvoi = aucun effet, null). */
 function _poolAdjust(scope, item, delta, { kind, ref, userId = null }) {
+  // Compte de recette (#270) : achat ou vente simulé côté stock commun, qui reste celui des autres joueurs
+  if (scope === 'real' && require('./qaAccount').isQa(userId)) return poolOf(scope)[item] ?? 0;
   if (conn().prepare('SELECT 1 FROM material_pool_ledger WHERE scope = ? AND ref = ?').get(scope, ref)) return null;
   const cur = conn().prepare('SELECT qty FROM material_pool WHERE scope = ? AND item = ?').get(scope, item)?.qty ?? 0;
   const qty = cur + delta;
@@ -155,7 +157,7 @@ function backfillFromSales() {
   return db.runTransaction(() => {
     const rows = conn().prepare(`SELECT s.id, s.item, s.qty, s.user_id FROM material_sales s
         WHERE s.scope = 'real' AND NOT EXISTS (SELECT 1 FROM material_pool_ledger l WHERE l.scope = 'real' AND l.ref = 'sale:' || s.id)
-        ORDER BY s.id`).all();
+          AND ${db.NOT_QA('s.user_id')} ORDER BY s.id`).all();
     for (const r of rows) creditFromSale('real', r.id, r.item, r.qty, r.user_id);
     if (rows.length) console.log(`[boutique] Reprise de ${rows.length} vente(s) réelle(s) dans le stock commun`);
     return rows.length;

@@ -83,6 +83,12 @@ function initDb() {
 
     -- ── Comptes joueurs ──────────────────────────────────────────────────────
     -- username stocké en minuscules pour une comparaison insensible à la casse.
+    -- Compte de recette hors classement (#270) : inscrit par qaAccount.js seulement, lié à une identité vérifiée
+    CREATE TABLE IF NOT EXISTS qa_accounts (
+      user_id   INTEGER PRIMARY KEY,
+      identity  TEXT NOT NULL,
+      added_at  TEXT NOT NULL DEFAULT (datetime('now'))
+    );
     CREATE TABLE IF NOT EXISTS users (
       id            INTEGER PRIMARY KEY AUTOINCREMENT,
       username      TEXT    NOT NULL UNIQUE,   -- toujours en minuscules
@@ -1637,8 +1643,10 @@ const RANK_ORDER_R = RANK_ORDER.replace(/\b(effective_manual_blocks|manual_block
  * manuel validé par le serveur (#73 : Auto-Dig seul ou blocs refusés par l'anti-autoclic → pas
  * de rang). Les instantanés gardent les participants non validés, exclus avec leur motif.
  */
-const RANKED_WHERE = 'is_active = 1 AND manual_blocks > 0 AND effective_manual_blocks > 0';
-const RANKED_WHERE_R = 'r.is_active = 1 AND r.manual_blocks > 0 AND r.effective_manual_blocks > 0';
+/** Compte de recette (#270) : jamais classé, compté ni proposé aux autres joueurs. `col` : colonne SQL, jamais une saisie. */
+const NOT_QA = col => `${col} NOT IN (SELECT user_id FROM qa_accounts)`;
+const RANKED_WHERE = `is_active = 1 AND manual_blocks > 0 AND effective_manual_blocks > 0 AND ${NOT_QA('user_id')}`;
+const RANKED_WHERE_R = `r.is_active = 1 AND r.manual_blocks > 0 AND r.effective_manual_blocks > 0 AND ${NOT_QA('r.user_id')}`;
 
 /**
  * Upsert les statistiques MANUELLES du joueur.
@@ -1797,7 +1805,7 @@ function getSeasonParticipantsRanked(seasonId) {
            r.max_depth_reached_at, r.manual_blocks_reached_at, (u.id IS NOT NULL) AS user_exists
     FROM season_rankings r
     LEFT JOIN users u ON u.id = r.user_id
-    WHERE r.season_id = ? AND r.is_active = 1 AND r.manual_blocks > 0
+    WHERE r.season_id = ? AND r.is_active = 1 AND r.manual_blocks > 0 AND ${NOT_QA('r.user_id')}
     ORDER BY ${RANK_ORDER_R}
   `).all(seasonId);
 }
@@ -2099,7 +2107,7 @@ module.exports = {
   getUserLeague, setUserLeague,
   getAllActivePlayersInLeague,
   upsertSeasonRanking,
-  getSeasonLeaderboard, countSeasonActivePlayers, getPlayerSeasonRank,
+  NOT_QA, getSeasonLeaderboard, countSeasonActivePlayers, getPlayerSeasonRank,
   getLeagueLeaderboard, countLeaguePlayers, getPlayerLeagueRank,
   getPlayerSeasonEntry, getOrCreateSeasonEntry, updateAutoBlocksOnly,
   getAdminConfig, setAdminConfig, searchUsers, suggestUsers,

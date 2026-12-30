@@ -625,7 +625,7 @@ function propose(fromId, { to, offer, want, requestId = null, parentId = null } 
       const prev = conn().prepare('SELECT * FROM souvenir_trades WHERE from_user = ? AND request_id = ?').get(fromId, rid);
       if (prev) return _tradeView(prev, fromId);
     }
-    const dest = conn().prepare('SELECT id FROM users WHERE username = ?').get(String(to ?? '').trim().toLowerCase());
+    const dest = conn().prepare(`SELECT id FROM users WHERE username = ? AND ${db.NOT_QA('id')}`).get(String(to ?? '').trim().toLowerCase());
     if (!dest) throw new SouvenirError(404, 'Joueur introuvable.', 'no_user');
     if (dest.id === fromId) throw new SouvenirError(400, 'Échange avec soi-même : refusé.', 'self_trade');
     _assertAccess(dest.id, { peer: true, s });
@@ -1028,7 +1028,7 @@ function searchPlayers(viewerId, q, { nowMs = Date.now() } = {}) {
   const needle = String(q ?? '').trim().toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 24);
   if (needle.length < 2) return { players: [] };
   const like = `${needle.replace(/[\\%_]/g, c => `\\${c}`)}%`;
-  const rows = conn().prepare("SELECT id, username FROM users WHERE username LIKE ? ESCAPE '\\' AND id <> ? ORDER BY length(username), username LIMIT 30").all(like, viewerId);
+  const rows = conn().prepare(`SELECT id, username FROM users WHERE username LIKE ? ESCAPE '\\' AND id <> ? AND ${db.NOT_QA('id')} ORDER BY length(username), username LIMIT 30`).all(like, viewerId);
   const players = [];
   for (const u of rows) {
     if (!tradeAccess(u.id, s).allowed) continue;
@@ -1046,7 +1046,7 @@ function searchPlayers(viewerId, q, { nowMs = Date.now() } = {}) {
 function playerCards(viewerId, username, { nowMs = Date.now() } = {}) {
   const s = settings();
   _assertAccess(viewerId, { s });
-  const u = conn().prepare('SELECT id, username FROM users WHERE username = ?').get(String(username ?? '').trim().toLowerCase());
+  const u = conn().prepare(`SELECT id, username FROM users WHERE username = ? AND ${db.NOT_QA('id')}`).get(String(username ?? '').trim().toLowerCase());
   if (!u || u.id === viewerId || !tradeAccess(u.id, s).allowed) throw new SouvenirError(404, 'Joueur introuvable.', 'no_user');
   const mine = inventory(viewerId).items;
   const cards = tradeableCards(u.id).map(c => ({ ...c, iHave: mine[`${c.eventId}/${c.itemId}`]?.qty ?? 0 }));

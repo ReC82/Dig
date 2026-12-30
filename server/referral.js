@@ -216,7 +216,7 @@ function _usableCode(rawCode) {
   const code = normalizeCode(rawCode);
   if (!code || !getSettings().enabled) return null;
   const row = conn().prepare(`SELECT c.code, c.user_id FROM referral_codes c JOIN users u ON u.id = c.user_id
-      WHERE c.code = ? AND c.revoked_at IS NULL`).get(code);
+      WHERE c.code = ? AND c.revoked_at IS NULL AND ${db.NOT_QA('c.user_id')}`).get(code);
   if (!row || _isBlocked(row.user_id)) return null;
   return row;
 }

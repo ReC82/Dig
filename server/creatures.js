@@ -2265,20 +2265,24 @@ function mintEgg({ scope, userId, editionId, channel, provenance = null, mintKey
       const dup = conn().prepare('SELECT uuid FROM creature_eggs WHERE scope = ? AND mint_key = ?').get(scope, mintKey);
       if (dup) return { ..._egg(dup.uuid), duplicate: true };
     }
-    const synth = scope === 'sandbox' || synthetic ? 1 : 0;
+    // 2 = compte de recette (#270) : œuf jouable normalement, numéroté à part, sans entamer l'édition ni la série publique
+    const synth = scope === 'sandbox' || synthetic ? 1 : require('./qaAccount').isQa(userId) ? 2 : 0;
+    let minted = 0;
+    if (synth !== 1 && e.status !== 'active') return null;
     if (!synth) {
-      if (e.status !== 'active') return null;
       const r = conn().prepare('UPDATE creature_edition_channels SET issued = issued + 1 WHERE edition_id = ? AND channel = ? AND issued < quota').run(e.id, channel);
       if (r.changes !== 1) return null;
       const tot = conn().prepare('SELECT COALESCE(SUM(issued), 0) n FROM creature_edition_channels WHERE edition_id = ?').get(e.id).n;
       if (tot > e.cap) throw new CreatureError(409, 'Plafond global de l\'édition atteint.', 'cap_reached');   // annule toute la transaction
+      minted = tot;
     }
-    const serial = conn().prepare('SELECT COALESCE(MAX(serial), 0) + 1 n FROM creature_eggs WHERE scope = ? AND synthetic = ? AND edition_id = ?').get(scope, synth, e.id).n;
+    // Jamais un numéro déjà donné, même si l'œuf qui le portait a été effacé par une remise à zéro (#270)
+    const serial = Math.max(minted, conn().prepare('SELECT COALESCE(MAX(serial), 0) + 1 n FROM creature_eggs WHERE scope = ? AND synthetic = ? AND edition_id = ?').get(scope, synth, e.id).n);
     if (!synth && serial > e.cap) throw new CreatureError(409, 'Plafond global de l\'édition atteint.', 'cap_reached');
     const uuid = crypto.randomUUID();
     conn().prepare(`INSERT INTO creature_eggs (uuid, scope, synthetic, edition_id, species_id, serial, channel, owner_id, original_owner_id, mint_key, provenance, test)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(uuid, scope, synth, e.id, e.speciesId, serial, channel, userId, userId, mintKey, provenance ? JSON.stringify(provenance) : null, test ? 1 : 0);
-    _opLog(scope, userId, 'found', `mint-${uuid}`, uuid, { editionId: e.id, serial, channel, synthetic: !!synth, ...(test ? { test: true } : {}), provenance });
+    _opLog(scope, userId, 'found', `mint-${uuid}`, uuid, { editionId: e.id, serial, channel, synthetic: synth === 1, ...(synth === 2 ? { qa: true } : {}), ...(test ? { test: true } : {}), provenance });
     return _egg(uuid);
   });
 }
@@ -2323,7 +2327,7 @@ function claimVipEgg(userId, editionId, { now = new Date() } = {}) {
     // le canal VIP réserve un accès, il ne donne pas un œuf de PLUS que le gratuit.
     const lim = settings().drop.maxPerPlayerPerEdition;
     if (scope === 'real' && lim > 0) {
-      const mine = conn().prepare("SELECT COUNT(*) n FROM creature_eggs WHERE scope = 'real' AND synthetic = 0 AND edition_id = ? AND original_owner_id = ?").get(e.id, uid).n;
+      const mine = conn().prepare("SELECT COUNT(*) n FROM creature_eggs WHERE scope = 'real' AND synthetic <> 1 AND edition_id = ? AND original_owner_id = ?").get(e.id, uid).n;
       if (mine >= lim) return { egg: null, reason: 'player_limit' };
     }
     const egg = mintEgg({ scope, userId: uid, editionId: e.id, channel: 'vip', mintKey: `vip:${e.id}:${uid}:${have + 1}`,
@@ -2341,7 +2345,7 @@ function _opLog(scope, userId, kind, requestId, eggUuid, payload, result = null)
 function _egg(uuid) {
   const r = conn().prepare('SELECT * FROM creature_eggs WHERE uuid = ?').get(uuid);
   if (!r) return null;
-  return { uuid: r.uuid, scope: r.scope, synthetic: !!r.synthetic, editionId: r.edition_id, speciesId: r.species_id, serial: r.serial, channel: r.channel,
+  return { uuid: r.uuid, scope: r.scope, synthetic: r.synthetic === 1, qa: r.synthetic === 2, editionId: r.edition_id, speciesId: r.species_id, serial: r.serial, channel: r.channel,
     ownerId: r.owner_id, originalOwnerId: r.original_owner_id, status: r.status, provenance: _json(r.provenance, null), foundAt: r.found_at,
     hatchedAt: r.hatched_at, creatureUuid: r.creature_uuid, seenAt: r.seen_at ?? null, test: !!r.test, retiredAt: r.retired_at ?? null };
 }
@@ -2477,7 +2481,7 @@ function _poolOpen(s = settings().drop) {
 }
 /** Œufs réels (non synthétiques) d'une édition déjà obtenus par ce joueur (tous canaux). */
 function _ownedOfEdition(userId, editionId) {
-  return conn().prepare("SELECT COUNT(*) n FROM creature_eggs WHERE scope = 'real' AND synthetic = 0 AND edition_id = ? AND original_owner_id = ?").get(editionId, userId).n;
+  return conn().prepare("SELECT COUNT(*) n FROM creature_eggs WHERE scope = 'real' AND synthetic <> 1 AND edition_id = ? AND original_owner_id = ?").get(editionId, userId).n;
 }
 /**
  * Éditions ACCESSIBLES à ce joueur pour un bloc à `depth` m : ouvertes, stock minage restant, plafond global non atteint,
@@ -3411,7 +3415,7 @@ function hatch(userId, body = {}, { rand = Math.random, roll } = {}) {
     if (!st.ready) throw new CreatureError(409, 'L\'œuf n\'est pas encore prêt.', 'not_ready', { progress: st.progressMs / inc.params.durationMs });
     const sp = _species(egg.speciesId);
     if (!sp) throw new CreatureError(500, 'Espèce introuvable.', 'bad_species');
-    const synth = egg.synthetic ? 1 : 0;
+    const synth = egg.qa ? 2 : egg.synthetic ? 1 : 0;
     const d = _draw(scope, synth, sp, rand);
     const rez = resonance.draw(egg, _edition(egg.editionId), settings().resonance, roll);   // #215 : même transaction, donc jamais retiré
     const uuid = crypto.randomUUID();
@@ -3433,7 +3437,7 @@ function hatch(userId, body = {}, { rand = Math.random, roll } = {}) {
 function _creature(uuid) {
   const r = conn().prepare('SELECT * FROM creatures WHERE uuid = ?').get(uuid);
   if (!r) return null;
-  return { uuid: r.uuid, synthetic: !!r.synthetic, eggUuid: r.egg_uuid, editionId: r.edition_id, speciesId: r.species_id, serial: r.serial, sex: r.sex, rarity: r.rarity,
+  return { uuid: r.uuid, synthetic: r.synthetic === 1, eggUuid: r.egg_uuid, editionId: r.edition_id, speciesId: r.species_id, serial: r.serial, sex: r.sex, rarity: r.rarity,
     variant: r.variant, stats: _json(r.birth_stats, {}), skills: _json(r.skills, { active: [], passive: [] }), level: r.level, xp: r.xp, stamina: r.stamina,
     staminaMax: r.stamina_max, nickname: r.nickname, hatchedAt: r.hatched_at, originalOwnerId: r.original_owner_id, test: !!r.test, retiredAt: r.retired_at ?? null,
     publicNo: r.public_no ?? null, publicId: publicId(r.public_no), resonance: r.resonance ?? 'normal' };
@@ -3515,8 +3519,8 @@ function bestiary(userId) {
   const st = settings();
   const tps = types();
   const tmap = new Map(tps.map(t => [t.id, t]));
-  const mineC = conn().prepare("SELECT uuid FROM creatures WHERE scope = 'real' AND owner_id = ? AND synthetic = 0 AND test = 0 AND retired_at IS NULL ORDER BY public_no, hatched_at").all(userId).map(r => _creature(r.uuid));
-  const everC = new Set(conn().prepare("SELECT DISTINCT species_id FROM creatures WHERE scope = 'real' AND synthetic = 0 AND test = 0 AND (owner_id = ? OR original_owner_id = ?)").all(userId, userId).map(r => r.species_id));
+  const mineC = conn().prepare("SELECT uuid FROM creatures WHERE scope = 'real' AND owner_id = ? AND synthetic <> 1 AND test = 0 AND retired_at IS NULL ORDER BY public_no, hatched_at").all(userId).map(r => _creature(r.uuid));
+  const everC = new Set(conn().prepare("SELECT DISTINCT species_id FROM creatures WHERE scope = 'real' AND synthetic <> 1 AND test = 0 AND (owner_id = ? OR original_owner_id = ?)").all(userId, userId).map(r => r.species_id));
   const eggsHeld = new Map(conn().prepare("SELECT species_id, COUNT(*) n FROM creature_eggs WHERE scope = 'real' AND owner_id = ? AND test = 0 AND status != 'hatched' AND retired_at IS NULL GROUP BY species_id").all(userId).map(r => [r.species_id, r.n]));
   const RANK = Object.fromEntries(RARITIES.map((r, i) => [r, i]));
   const origin = new Map(editions().sort((a, b) => (a.status === 'active') - (b.status === 'active')).map(e => [e.speciesId, originOf(e)]));   // #206 : filtre par provenance ; l'édition ouverte prime (#225 : Opalisse)
