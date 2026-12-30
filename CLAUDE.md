@@ -91,7 +91,7 @@ Le propriétaire doit voir d'un coup d'œil ce qui est **déjà livré**, ce qui
   et historique. Pas de renommage à chaque étape ; jamais « création de X » si X est en ligne. Un titre changé ne relance,
   ne rouvre et ne ferme rien. Périmètre distinct et autonome → proposer un nouveau ticket, sans doublon.
 - **`summary`, rapport, commentaire** : après le statut obligatoire (#139), une phrase « Déjà livré : … → Cette session : … »,
-  puis la version servie et l'essai restant. `next_action` contient **l'essai lui-même** (« Collection → Diglings → Retour »), pas
+  puis la version servie et l'essai restant. `next_action` contient **l'essai lui-même, dans le vrai jeu** (« Collection → Diglings → Retour »), pas
   « voir le commentaire ». Ne jamais redemander une validation déjà consignée.
 - **Mots distincts** : en cours · prévu · bloqué · intégré, pas en ligne · en ligne, à essayer · en ligne, rien à essayer.
   Ticket technique : écrire « pas de test en jeu ».
@@ -195,30 +195,31 @@ séparation dev/test/production, #140), l'objectif est de tester les **mécaniqu
   code 1). Toute restriction voulue est ajoutée à `EXCEPTIONS` du script avec sa raison ; une ouverture décidée mais portée par un ticket, à
   `FOLLOWUPS` (retirée par le ticket qui ouvre). Lance-le à chaque livraison
   qui touche un drapeau et cite l'inventaire avant/après dans le rapport.
-- **Attente longue** : la recette passe par un essai court isolé, jamais par la durée réelle (#219, section suivante).
+- **Recette** : dans le vrai jeu, après la mise en ligne ; l'essai rapide isolé est facultatif (#219, section suivante).
 - **Rapport et mail** : SHA, drapeaux changés (avant → après), recette joueur concrète, entrée de changelog
   (`replacesSoon` si une annonce Bientôt existait). Ne signaler comme blocage que les vrais blocages (exceptions
   ci-dessus, information indispensable manquante).
 
-## Essais accélérés obligatoires pour toute attente longue (#219, règle permanente du propriétaire du 28/12/2026)
+## Recette dans le vrai jeu d'abord, essais rapides facultatifs (#219, décision du propriétaire du 30/12/2026)
 
-« Tant qu'un truc n'est pas validé, rien ne sert de mettre autant de temps d'attente. » Détails, parcours existants et mode d'emploi :
-`docs/OPERATIONS.md`, section « Essais rapides ».
+Remplace l'obligation du 28/12 (« essai accéléré avant toute sollicitation »). Le propriétaire préfère jouer directement aux fonctionnalités réelles
+livrées. Détails, essais existants et mode d'emploi : `docs/OPERATIONS.md`, section « Essais rapides ».
 
-- **Jamais** de recette qui oblige le propriétaire à attendre la durée réelle. Un cycle de **plus de 3 min** encore à valider a, **avant** de
-  le solliciter, un parcours court de **1 à 3 min au plus, réellement joué par la session**. Le préparer dès le développement, pas après.
+- **Nouveau lot explicitement GO** : mis en ligne **en réel** après contrôles techniques, tests automatiques, sauvegarde vérifiée et retour arrière prêt. Ni
+  recette accélérée humaine préalable, ni OK intermédiaire. Il joue ensuite, quand il veut ; une attente réelle ne bloque ni le ticket ni les suivants.
+- **Exceptions intactes** : concepts (`backlog:concept`), exceptions de #139 et activations économiques ou compétitives que le propriétaire a réservées à une
+  date ou à sa validation (ex. #266, reset du 04/01). Cette règle n'en ouvre aucune.
+- **Rapport, commentaire, mail, `next_action` et `--test`** : **d'abord le chemin réel** (« Village → Puits → … »), le coût et la durée réels, et ce qu'il
+  doit voir ; **ensuite seulement, si utile**, une ligne « Facultatif, essai rapide : Paramètres → Bêta → Essais rapides → … ». Jamais l'essai rapide seul
+  pour une fonction ouverte en réel. Séparer aussi ce qui est vérifié automatiquement de ce qui s'observe à l'usage. Ne pas redemander une étape validée.
+- **Quand créer un essai isolé** : seulement s'il aide vraiment, pour une attente longue ou un scénario dangereux pour les données. Son absence ne bloque
+  jamais une livraison. S'il est créé, la session le joue elle-même, 1 à 3 min au plus.
 - **Même logique serveur, état isolé** : `server/quickTrial.js` + `public/js/quickTrial.js` (durées ÷ 720, 3 à 30 s), règles et barèmes lus dans
-  le vrai moteur, jamais recopiés ; état de départ préparé, sans prérequis réel. Une maquette ne valide rien. Essai public (mode `test` #139),
-  jamais réservé à un compte ni outil de triche ; aucun débit, gain, XP, classement, mission ni notification réels.
-- **Accès volontaire, jamais dans le jeu normal** (retour du 29/12/2026 à 18:41, compte neuf ; remplace la règle « encart avant le vrai lancement » du même
-  jour) : **aucun** bouton « Essayer », encart ou raccourci d'essai sur un écran de jeu, surtout avant l'achat du premier terrain. Tests **disponibles, jamais
-  imposés ni mélangés au jeu**. Seul accès (#269) : **Paramètres → Bêta → « Essais rapides »**, ouvert à tous les inscrits, même sans village ; un nouvel
-  essai = une ligne dans `public/js/trialHub.js` (contrôlé par `test/trial-hub-269.test.js`). Donner ce chemin exact dans rapports, mails et commentaires.
-- **Le vrai jeu ne change pas** : ni durée, ni équilibre, ni travail en cours raccourcis. Bêta réelle déjà ouverte → l'essai s'ajoute à côté.
-- **Échéances réelles prouvées par tests automatiques** (refus 1 ms avant, acceptation à l'heure, hors ligne, une seule récupération).
-- **Seulement quand c'est utile** : pas d'essai pour une fonction simple, un cycle court ou déjà validé ; ne pas redemander une étape validée.
-- **Rapport et commentaire** séparent : vérifié automatiquement · recette accélérée (chemin, durée exacte, attendu, données isolées, limites) ·
-  réel à observer à l'usage, sans jamais bloquer le ticket ni les suivants.
+  le vrai moteur, jamais recopiés. Ouvert à tous les inscrits (mode `test` #139) ; aucun débit, gain, XP, classement, mission ni notification réels.
+- **Jamais dans le jeu normal** (retour du 29/12 à 18:41, #269) : aucun bouton, encart ou raccourci d'essai sur un écran de jeu. Seul accès : **Paramètres →
+  Bêta → « Essais rapides »**, même sans village ; un nouvel essai = une ligne dans `public/js/trialHub.js` (contrôlé par `test/trial-hub-269.test.js`).
+- **Conservés** : l'espace Bêta et ses essais existants, les durées réelles (aucune réduction globale), les travaux en cours.
+- **Toujours obligatoire** : échéances réelles prouvées par tests automatiques (refus 1 ms avant, acceptation à l'heure, hors ligne, une seule récupération).
 
 ## API IA autorisées par défaut dans les crédits disponibles (#154, décision du propriétaire du 19/12/2026)
 
