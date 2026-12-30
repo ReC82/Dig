@@ -3940,6 +3940,9 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0
 require('./ragePotionCraft').init();   // Potions de Rage fabriquées à l'Atelier d'alchimie (#228) : tables en ajout seul, recettes réglables
 require('./leather').init();     // Maroquinerie et sacoches des Diglings (#213) : tables en ajout seul ; ouverte à tous (GO du 27/12), une fois
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./leather').applyOwnerDecisions();
+require('./diglingStats').init();
+require('./diglingStats').register(app, { requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Statistiques des Diglings par espèce et niveau (#254)
+require('./statsTrial').register(app, { limit });
 require('./training').init();     // Niveaux des Diglings et camp d'entraînement (#214) : tables en ajout seul ; ouvert à tous (GO du 27/12), une fois
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./training').applyOwnerDecisions();
 creatures.init();                // Œufs fossilisés, incubateur, éclosion (#135) : ajout seul ; drop réel OFF (verrou GO)
@@ -3952,6 +3955,7 @@ require('./filons').init();      // Résonance des filons (#159) : tables en ajo
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./filons').applyOpening();
 require('./galleries').init();   // Les Galeries oubliées (#251) : tables en ajout seul ; bêta réelle et essai rapide ouverts une fois (GO du 29/12)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./galleries').applyOpening(); require('./galleryTrial').applyOpening(); }
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./statsTrial').applyOpening();   // #254 : essai rapide, ouvert une fois (GO du 29/12)
 require('./survival').init();    // Épreuve des profondeurs (#245) : tables en ajout seul ; bêta réelle et essai rapide ouverts une fois (GO du 29/12)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./survival').applyOpening(); require('./survivalTrial').applyOpening(); }
 require('./friends').init();     // Amis (#247) : tables en ajout seul ; bêta réelle et essai rapide ouverts une fois (GO du 29/12)

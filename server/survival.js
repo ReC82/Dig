@@ -21,6 +21,7 @@ const explore   = require('./creatureExplore');
 const caves     = require('./wildCave');
 const Combat    = require('./wildCaveCombat');
 const Core      = require('./survivalCore');
+const stats     = require('./diglingStats');
 const { posesOf } = require('./wildCaveData');
 const { ARENA, FAUNA, POOL_MAX, DEFAULTS, REWARD_ITEMS, LIMITS } = require('./survivalData');
 const { dayOf, dayEnd } = require('./filons');
@@ -161,9 +162,10 @@ function start(userId, body = {}) {
     const uuid = String(body.creatureUuid ?? ''), now = _now(), s = settings();
     if (!caves.realFighters(userId).includes(uuid)) throw new SurvivalError(404, 'Créature introuvable.', 'not_found');
     explore.spendForCave(uuid, s.staminaCost, now);   // refuse aussi : camp, expédition, grotte
-    const f = caves.fighterOf(uuid), pool = _pool(userId, f.sp.id), me = Core.fighter({ stats: f.stats, level: f.level, typeId: f.sp.typeId, ability: f.ability }, s.rules);
+    const f = caves.fighterOf(uuid), pool = _pool(userId, f.sp.id), rules = { ...s.rules, combat: Combat.RULES };
+    const me = Core.fighter({ stats: f.stats, level: stats.settings().enabled ? 1 : f.level, typeId: f.sp.typeId, ability: f.ability }, rules);   // #254 : niveau déjà compris dans f.stats
     conn().prepare('INSERT INTO survival_runs (uuid, user_id, creature_uuid, request_id, state, params, stamina_cost, started_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-      .run(crypto.randomUUID(), userId, uuid, req, JSON.stringify(Core.begin(me, s.rules, pool)), JSON.stringify({ me, level: f.level, speciesId: f.sp.id, rules: s.rules, tiers: s.tiers, pool, version: s.version }), s.staminaCost, now);
+      .run(crypto.randomUUID(), userId, uuid, req, JSON.stringify(Core.begin(me, rules, pool)), JSON.stringify({ me, level: f.level, speciesId: f.sp.id, rules, tiers: s.tiers, pool, version: s.version }), s.staminaCost, now);
     _firsts(userId, now);   // lot resté en attente (sceaux fermés, seuil ajouté depuis)
     return { duplicate: false };
   });
@@ -256,13 +258,13 @@ const _look = id => { const s = creatures.speciesView(id, true); return { names:
 /** Vue d'une épreuve en cours, commune au réel et à l'essai. `who` : apparence du Digling. La scène reprend le contrat des grottes (DigWildCave.fight). */
 function runView({ uuid, run, me, rules, who }) {
   const c = run.combat, foe = run.foe, look = _look(foe.speciesId), ability = me.ability ? _seals(s => s.info(me.ability.id)) : null, fight = run.phase === 'fight';
-  return { uuid, wave: run.wave, cleared: run.cleared, phase: run.phase, danger: Core.danger(run, me), boons: run.phase === 'choice' ? Core.boons(me, rules) : null, bossEvery: rules.bossEvery,
+  return { uuid, wave: run.wave, cleared: run.cleared, phase: run.phase, danger: Core.danger(run, me, rules), boons: run.phase === 'choice' ? Core.boons(me, rules) : null, bossEvery: rules.bossEvery,
     me: { names: who.names, image: who.image, icon: who.icon, left: c.hp, hp: me.hp, shieldLeft: c.shield, cooldown: c.cooldown },
     foe: { ...look, wave: fight ? run.wave : run.wave + 1, boss: foe.boss, hp: foe.hp, atk: Combat.damage(foe.atk, me.def, 1), shield: foe.shield },
     cave: { id: ARENA.id, images: { arena: ARENA.image }, colony: look, stages: [{ id: 'vague', level: run.wave, guardian: foe.boss }] },
     battle: !fight ? null : { uuid: `${uuid}:${run.wave}`, stageId: 'vague', turn: c.turn, cooldown: c.cooldown, status: { ward: c.wardLeft ?? 0, thorns: c.thornsLeft ?? 0 },
       me: { ...me, left: c.hp, shieldLeft: c.shield, ...who, ability, skill: ability?.names ?? who.skill, skillId: ability?.id ?? who.skillId },
-      foe: { hp: foe.hp, atk: foe.atk, def: foe.def, shield: foe.shield, speed: foe.speed, left: c.foeHp, shieldLeft: c.foeShield }, forecast: Combat.forecast(c, me, foe) } };
+      foe: { hp: foe.hp, atk: foe.atk, def: foe.def, shield: foe.shield, speed: foe.speed, left: c.foeHp, shieldLeft: c.foeShield }, forecast: Combat.forecast(c, me, foe, Core.rulesOf(rules)) } };
 }
 const whoOf = f => ({ names: f.names, image: f.sp.image, icon: f.sp.icon, color: f.sp.color, facing: f.sp.facing, skill: f.skill?.names ?? null, skillId: f.skill?.id ?? null });
 /** Noms et images des ressources gagnées. */

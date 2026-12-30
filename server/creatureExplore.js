@@ -423,7 +423,7 @@ function staminaAt({ stamina, staminaMax, staminaMs }, regenPerHour, nowMs) {
 // ── Accès ──────────────────────────────────────────────────────────────────────
 
 function _creatureRow(uuid) {
-  return conn().prepare('SELECT uuid, scope, owner_id, egg_uuid, test, retired_at, stamina, stamina_max, stamina_ms, species_id FROM creatures WHERE uuid = ?').get(uuid);
+  return conn().prepare('SELECT uuid, scope, owner_id, egg_uuid, test, retired_at, stamina, stamina_max, stamina_ms, species_id, level FROM creatures WHERE uuid = ?').get(uuid);
 }
 /** Mode des sorties ORDINAIRES d'une créature : 'test' (recette) ou 'normal', sinon null avec la raison. La même règle pour toutes les espèces (#229). */
 function _mode(row, s = settings()) {
@@ -609,8 +609,10 @@ function assertFree(uuid, nowMs) {
   const camp = _campMs(uuid, nowMs);
   if (camp) throw new ExploreError(409, 'Cette créature s\'entraîne au camp.', 'in_training', { readyInMs: camp });   // #214
 }
-/** Durée d'une expédition pour CE Digling : seule formule, du départ comme de l'affichage (#253 ; vitesse #254 et charge #256 s'y ajouteront). */
-const tripMs = (row, params) => Math.round(params.durationMinutes * MIN);
+/** Vitesse d'expédition d'un Digling (%, #254) : récoltes ordinaires seulement, jamais une recette, un monde exclusif ni une aventure. */
+const _speedOf = (row, mode) => (mode === 'normal' && isOrdinary(row) ? require('./diglingStats').speedAt(require('./creatures').speciesView(row.species_id, false), row.level) : 0);
+/** Durée d'une expédition pour CE Digling, du départ comme de l'affichage : formule unique de diglingStats.tripMs (charge des sacoches #256 : `load`). */
+const tripMs = (row, params, mode, load = 0) => require('./diglingStats').tripMs(params.durationMinutes * MIN, _speedOf(row, mode), load);
 /** Butin complet d'une sortie, tiré au départ : lieu, matériau de construction, trouvailles du régime (#170), puis rendement. N'écrit rien. */
 function _rollTrip(mode, zone, s, dietOf, bonus, rand, seedPts = 0) {
   const { rewards, build } = _harvestOf(mode, zone, s);
@@ -663,7 +665,7 @@ function depart(userId, body = {}, { rand = _rand } = {}) {
       const d = worldUsedToday(userId, w.id, nowMs);
       if (d.used >= p.dailyMax) throw new ExploreError(409, 'Plus d\'expédition spéciale aujourd\'hui : reviens demain.', 'daily_limit', { used: d.used, max: p.dailyMax, resetInMs: d.resetMs - nowMs });
     }
-    const durationMs = tripMs(row, p);
+    const speed = _speedOf(row, m.mode), durationMs = tripMs(row, p, m.mode);
     const endsMs = nowMs + durationMs;
     const before = spendForTrip(row, p.staminaCost, nowMs, endsMs, regen);
     const bonus = yieldSources(row, m.mode, s);
@@ -672,7 +674,7 @@ function depart(userId, body = {}, { rand = _rand } = {}) {
     const uuid = crypto.randomUUID();
     const params = { mode: m.mode, durationMinutes: p.durationMinutes, staminaCost: p.staminaCost, staminaRegenPerHour: regen, rewards,
       ...(s.harvest.activeAt && m.mode !== 'test' ? { rev: HARVEST_REV, ...(build ? { build } : {}), yield: bonus, ...(xp ? { xp } : {}) } : {}),
-      ...(special ? { dailyMax: p.dailyMax } : {}), ...(natural ? { forage: natural } : {}) };
+      ...(speed ? { speed, durationMs } : {}), ...(special ? { dailyMax: p.dailyMax } : {}), ...(natural ? { forage: natural } : {}) };
     const id = Number(conn().prepare(`INSERT INTO creature_explorations (uuid, user_id, creature_uuid, test, zone_id, started_ms, ends_ms, stamina_cost, loot, params)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(uuid, userId, row.uuid, row.test ? 1 : 0, zone.id, nowMs, endsMs, p.staminaCost, JSON.stringify(loot), JSON.stringify(params)).lastInsertRowid);
     return { payload: { exploration: uuid, zone: zone.id, mode: m.mode, durationMinutes: p.durationMinutes, staminaCost: p.staminaCost, staminaBefore: before },
@@ -834,7 +836,7 @@ function creatureState(creature, userId, { nowMs = Date.now(), s = settings() } 
   return {
     mode: m.mode ?? 'world', stamina: st.value, staminaMax: row.stamina_max, staminaFullInMs: st.fullInMs,
     staminaReadyInMs: readyIn(p.staminaCost),
-    rules: { durationMinutes: p.durationMinutes, staminaCost: p.staminaCost, staminaRegenPerHour: regen },
+    rules: { durationMinutes: p.durationMinutes, durationMs: m.mode ? tripMs(row, p, m.mode) : p.durationMinutes * MIN, staminaCost: p.staminaCost, staminaRegenPerHour: regen },
     zones: !m.mode ? [] : _zonesOf(m.mode, s, userId).filter(z => z.status === 'active').map(z => ({ ..._zonePublic(z), ..._harvestView(m.mode, z, s), ...(fc ? { forage: forage.preview(fc, z.id, dk) } : {}) })),
     ...(fc ? { forage: { diet: forage.dietView(forage.diet(dk) && { diet: forage.diet(dk).id, dietDetail: forage.diet(dk).detail }), simulated: !!row.test && !!s.forage.simulateDiet } } : {}),
     ...(open ? { world: _worldView(w, row, userId, nowMs, s, readyIn) } : {}),
@@ -864,7 +866,7 @@ function placeTable(zone, s = settings()) {
 function tripFacts(uuid, s = settings()) {
   const row = _creatureRow(uuid), bonus = {};
   for (const x of yieldSources(row, 'normal', s)) for (const [item, q] of Object.entries(x.flat ?? {})) bonus[item] = (bonus[item] ?? 0) + q;
-  return { ms: tripMs(row, s.normal), bonus, xp: s.harvest.activeAt ? require('./training').expeditionXp(uuid, 'expedition') : 0 };
+  return { ms: tripMs(row, s.normal, 'normal'), bonus, xp: s.harvest.activeAt ? require('./training').expeditionXp(uuid, 'expedition') : 0 };
 }
 
 /** Noms et icônes des objets que les zones peuvent rapporter (affichage du joueur). */

@@ -13,7 +13,7 @@ const { ARENA, FAUNA } = require('./survivalData');
 const { TRIAL } = require('./wildCaveData');
 const { VillageError } = require('./village');
 
-const RULES = { ...Core.RULES, choiceEvery: 2, bossEvery: 3, maxWaves: 12, foe: { hp: [22, 6], atk: [6, 1.9], def: [5, 1], shield: [0, 1], speed: [8, 0.3] } };
+const RULES = { ...Core.RULES, combat: Combat.RULES, choiceEvery: 2, bossEvery: 3, maxWaves: 12, foe: { hp: [22, 6], atk: [6, 1.9], def: [5, 1], shield: [0, 1], speed: [8, 0.3] } };
 const WAVES = [1, 2, 3, 4, 5];   // seuils ramenés à la durée de l'essai ; lots du vrai barème
 const stale = Quick.stale, must = ok => { if (!ok) throw stale(); };
 const loan = () => creatures.speciesView(TRIAL.loanSpeciesId, false);

@@ -23,6 +23,7 @@ const previews  = require('./previews');
 const creatures = require('./creatures');
 const explore   = require('./creatureExplore');
 const Combat    = require('./wildCaveCombat');
+const Stats     = require('./diglingStats');
 const diglingAnim = require('./diglingAnim');   // #185 : Opalisse respire et cligne pendant le combat
 const { posesOf, CAVES, LEVELS, TRIAL, KARSTO, PROVISIONAL, VISUALS } = require('./wildCaveData');
 
@@ -203,7 +204,7 @@ function _fighter(id) {
   const loan = id === LOAN, c = loan ? null : creatures.creature(id.startsWith(COPY) ? id.slice(COPY.length) : id);
   const sp = creatures.speciesView(loan ? TRIAL.loanSpeciesId : c.speciesId, loan || c.test), raw = loan ? sp.stats : c.stats;
   return { loan, level: c?.level ?? 1, names: c?.nickname ? { fr: c.nickname } : sp.names, variant: loan ? 'normal' : c.variant, sp, staminaMax: loan ? TRIAL.staminaMax : c.staminaMax,
-    stats: Object.fromEntries(STATS.map(k => [k, Math.max(k === 'hp' || k === 'atk' ? 1 : 0, Number(raw[k]) || 0)])),
+    stats: Stats.effective({ birth: raw, level: c?.level ?? 1, sp }),   // #254 : mêmes valeurs que la fiche
     skill: sp.skills.active.find(x => loan || c.skills.active.includes(x.id)) ?? null, ability: loan ? null : _seals(s => s.abilityOf(c.uuid)) };   // #232 : capacité apprise choisie, sinon talent natal
 }
 /** #245 : mêmes Diglings et mêmes forces pour l'Épreuve des profondeurs. */

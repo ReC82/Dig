@@ -53,7 +53,7 @@ const DigCreatures = (() => {
       rz_s_rare: 'Rare', rz_s_epique: 'Épique', rz_s_legendaire: 'Légendaire', rz_rare: 'Résonance rare', rz_epique: 'Résonance épique', rz_legendaire: 'Résonance légendaire', rz_aria: 'Filtrer par Résonance', rz_all: 'Tous', rz_help_btn: 'Résonances',
       rz_help: 'Un {DIGLING} né d\'un {src} porte parfois une Résonance : rare {r} %, épique {e} %, légendaire {l} %. Elle change seulement son apparence et reste pour toujours. Les autres œufs n\'en donnent pas.', rz_src: 'œuf trouvé en minant', rz_src_cave: 'œuf trouvé en minant ou gagné dans une grotte',
       male: '♂ Mâle', female: '♀ Femelle', level: 'Niveau {n}', stamina: 'Stamina {a} / {b}', variant: 'Variante : {v}', born: 'Éclos le {d}', from_egg: 'Né de l\'œuf n° {n}, trouvé le {d}',
-      stats: 'Statistiques', s_hp: 'PV', s_atk: 'Attaque', s_def: 'Défense', s_shield: 'Bouclier', s_speed: 'Vitesse', skills: 'Compétences', active: 'Active', passive: 'Passive',
+      stats: 'Statistiques', s_hp: 'PV', s_atk: 'Attaque', s_def: 'Défense', s_shield: 'Bouclier', s_speed: 'Initiative', skills: 'Compétences', active: 'Active', passive: 'Passive',
       cost_cd: 'coût {c} · recharge {s} s', test: 'TEST', soon_note: 'Bientôt : niveaux, expéditions et plus encore. Pour l\'instant, ton {DIGLING} est une pièce unique de ta collection.',
       disc_title: 'Œuf fossilisé découvert !', disc_story: 'Une forme ovale et lourde, fissurée d\'ambre, s\'est détachée de la roche. Quelque chose dort à l\'intérieur depuis des millénaires…',
       disc_note: 'Il est rangé dans Collection → 🎒 Inventaire → 🥚 Objets spéciaux. Son numéro est unique et le restera.', disc_edition: '{e} · n° {n} / {c}',
@@ -159,7 +159,7 @@ const DigCreatures = (() => {
       rz_s_rare: 'Rare', rz_s_epique: 'Epic', rz_s_legendaire: 'Legendary', rz_rare: 'Rare Resonance', rz_epique: 'Epic Resonance', rz_legendaire: 'Legendary Resonance', rz_aria: 'Filter by Resonance', rz_all: 'All', rz_help_btn: 'Resonances',
       rz_help: 'A {DIGLING} hatched from an {src} sometimes carries a Resonance: rare {r}%, epic {e}%, legendary {l}%. It only changes how it looks and lasts forever. Other eggs never give one.', rz_src: 'egg found while mining', rz_src_cave: 'egg found while mining or won in a cave',
       male: '♂ Male', female: '♀ Female', level: 'Level {n}', stamina: 'Stamina {a} / {b}', variant: 'Variant: {v}', born: 'Hatched on {d}', from_egg: 'Born from egg No. {n}, found on {d}',
-      stats: 'Stats', s_hp: 'HP', s_atk: 'Attack', s_def: 'Defense', s_shield: 'Shield', s_speed: 'Speed', skills: 'Skills', active: 'Active', passive: 'Passive',
+      stats: 'Stats', s_hp: 'HP', s_atk: 'Attack', s_def: 'Defense', s_shield: 'Shield', s_speed: 'Initiative', skills: 'Skills', active: 'Active', passive: 'Passive',
       cost_cd: 'cost {c} · cooldown {s} s', test: 'TEST', soon_note: 'Coming soon: levels, expeditions and more. For now, your {DIGLING} is a unique piece of your collection.',
       disc_title: 'Fossil egg discovered!', disc_story: 'A heavy oval shape, cracked with amber, came loose from the rock. Something has been sleeping inside for millennia…',
       disc_note: 'It is stored in Collection → 🎒 Inventory → 🥚 Special items. Its number is unique and will stay that way.', disc_edition: '{e} · No. {n} / {c}',
@@ -262,7 +262,7 @@ const DigCreatures = (() => {
       rz_s_rare: 'Zeldzaam', rz_s_epique: 'Episch', rz_s_legendaire: 'Legendarisch', rz_rare: 'Zeldzame Resonantie', rz_epique: 'Epische Resonantie', rz_legendaire: 'Legendarische Resonantie', rz_aria: 'Filteren op Resonantie', rz_all: 'Alle', rz_help_btn: 'Resonanties',
       rz_help: 'Een {DIGLING} uit een {src} draagt soms een Resonantie: zeldzaam {r}%, episch {e}%, legendarisch {l}%. Ze verandert alleen het uiterlijk en blijft voor altijd. Andere eieren geven er geen.', rz_src: 'ei dat je tijdens het mijnen vond', rz_src_cave: 'ei dat je tijdens het mijnen vond of in een grot won',
       male: '♂ Mannetje', female: '♀ Vrouwtje', level: 'Niveau {n}', stamina: 'Uithouding {a} / {b}', variant: 'Variant: {v}', born: 'Uitgekomen op {d}', from_egg: 'Geboren uit ei nr. {n}, gevonden op {d}',
-      stats: 'Statistieken', s_hp: 'LP', s_atk: 'Aanval', s_def: 'Verde\u00ADdiging', s_shield: 'Schild', s_speed: 'Snelheid', skills: 'Vaardigheden', active: 'Actief', passive: 'Passief',
+      stats: 'Statistieken', s_hp: 'LP', s_atk: 'Aanval', s_def: 'Verde\u00ADdiging', s_shield: 'Schild', s_speed: 'Initiatief', skills: 'Vaardigheden', active: 'Actief', passive: 'Passief',
       cost_cd: 'kost {c} · herlaad {s} s', test: 'TEST', soon_note: 'Binnenkort: niveaus, expedities en meer. Voorlopig is je {DIGLING} een uniek stuk van je collectie.',
       disc_title: 'Fossiel ei ontdekt!', disc_story: 'Een zware ovale vorm vol barnsteenbarsten kwam los uit de rots. Er slaapt al millennia iets in…',
       disc_note: 'Het ligt in Collectie → 🎒 Inventaris → 🥚 Speciale voorwerpen. Het nummer is uniek en blijft dat ook.', disc_edition: '{e} · nr. {n} / {c}',
@@ -365,7 +365,7 @@ const DigCreatures = (() => {
       rz_s_rare: 'Rara', rz_s_epique: 'Épica', rz_s_legendaire: 'Legendaria', rz_rare: 'Resonancia rara', rz_epique: 'Resonancia épica', rz_legendaire: 'Resonancia legendaria', rz_aria: 'Filtrar por Resonancia', rz_all: 'Todos', rz_help_btn: 'Resonancias',
       rz_help: 'Un {DIGLING} nacido de un {src} a veces lleva una Resonancia: rara {r} %, épica {e} %, legendaria {l} %. Solo cambia su aspecto y dura para siempre. Los demás huevos no la dan.', rz_src: 'huevo encontrado al minar', rz_src_cave: 'huevo encontrado al minar o ganado en una cueva',
       male: '♂ Macho', female: '♀ Hembra', level: 'Nivel {n}', stamina: 'Energía {a} / {b}', variant: 'Variante: {v}', born: 'Eclosionó el {d}', from_egg: 'Nacido del huevo n.º {n}, encontrado el {d}',
-      stats: 'Estadísticas', s_hp: 'PV', s_atk: 'Ataque', s_def: 'Defensa', s_shield: 'Escudo', s_speed: 'Velocidad', skills: 'Habilidades', active: 'Activa', passive: 'Pasiva',
+      stats: 'Estadísticas', s_hp: 'PV', s_atk: 'Ataque', s_def: 'Defensa', s_shield: 'Escudo', s_speed: 'Iniciativa', skills: 'Habilidades', active: 'Activa', passive: 'Pasiva',
       cost_cd: 'coste {c} · recarga {s} s', test: 'PRUEBA', soon_note: 'Próximamente: niveles, expediciones y más. Por ahora, tu {DIGLING} es una pieza única de tu colección.',
       disc_title: '¡Huevo fósil descubierto!', disc_story: 'Una forma ovalada y pesada, agrietada de ámbar, se ha desprendido de la roca. Algo duerme dentro desde hace milenios…',
       disc_note: 'Está guardado en Colección → 🎒 Inventario → 🥚 Objetos especiales. Su número es único y lo seguirá siendo.', disc_edition: '{e} · n.º {n} / {c}',
@@ -899,7 +899,7 @@ const DigCreatures = (() => {
     const det = el('details', 'cr-details');
     det.appendChild(el('summary', null, `${tr('stats')} · ${tr('skills')}`));
     const grid = el('dl', 'cr-stats');
-    for (const k of STATS) { grid.appendChild(el('dt', null, tr(`s_${k}`))); grid.appendChild(el('dd', null, num(c.stats[k]))); }
+    for (const k of STATS) { grid.appendChild(el('dt', null, tr(`s_${k}`))); grid.appendChild(el('dd', null, num(c.stats[k], 1))); }
     det.append(grid, _skillList(c));
     if (c.species.descriptions) det.appendChild(el('p', 'cr-line muted', loc(c.species.descriptions)));
     det.appendChild(el('p', 'cr-line muted', `${tr('born', { d: day(c.hatchedAt) })} · ${loc(c.edition.names)}`));
@@ -908,7 +908,7 @@ const DigCreatures = (() => {
   }
 
   // ── #252 : fiche d'un Digling — grande carte, puis rubriques courtes ; blocs et transactions existants ─────────────
-  const STATS = ['hp', 'atk', 'def', 'shield', 'speed'], _STAT_ICON = { hp: '❤️', atk: '⚔️', def: '🛡️', shield: '🔰', speed: '💨' };
+  const STATS = ['hp', 'atk', 'def', 'shield', 'speed'];
   const _name = c => c.nickname || loc(c.species.names);
   const _again = () => load().then(_redraw);
   let _tabSel = 'act';
@@ -1013,9 +1013,7 @@ const DigCreatures = (() => {
     if (c.training) card.appendChild(_levelRow(c)); else card.appendChild(el('p', 'cr-line', tr('level', { n: num(c.level) })));
     const sta = c.exploration ? c.exploration.stamina : c.stamina, sb = el('div', 'cr-bar cr-stamina'), f = el('span'), sl = el('div', 'dgs-sta'); f.style.width = `${Math.round((sta / Math.max(1, c.staminaMax)) * 100)}%`; sb.appendChild(f);
     sl.append(el('span', 'cr-line', tr('stamina', { a: num(sta), b: num(c.staminaMax) })), sb); card.appendChild(sl);
-    const grid = el('dl', 'dgs-stats');
-    for (const k of STATS) { const d = el('div'), i = el('span', null, _STAT_ICON[k]); i.setAttribute('aria-hidden', 'true'); const dt = el('dt', null, tr(`s_${k}`)); dt.prepend(i); d.append(dt, el('dd', null, num(c.stats[k]))); grid.appendChild(d); }
-    card.appendChild(grid);
+    if (typeof DigStats !== 'undefined') card.append(...DigStats.block(c));   // #254 : valeurs du niveau, les mêmes qu'en combat
     for (const n of [_ability(c), _harvest(c)]) if (n) card.appendChild(n);
     const gear = _gearRow(c), panes = [['act', '⏱️', () => _actPane(c)], ['about', '📜', () => _aboutPane(c)], ['skill', '✨', () => _skillPane(c)], ['train', '🎯', () => _trainPane(c)], ['gear', '👜', () => gear && [gear]]].map(([k, i, fn]) => [k, i, fn()]).filter(p => p[2]);
     const nav = el('div', 'dgs-tabs'), pane = el('div', 'dgs-pane'); nav.setAttribute('role', 'tablist'); nav.setAttribute('aria-label', tr('tb_aria')); pane.setAttribute('role', 'tabpanel'); pane.id = 'dgs-pane';
@@ -1506,7 +1504,7 @@ const DigCreatures = (() => {
     info.append(el('strong', null, `${z.icon ? z.icon + ' ' : ''}${loc(z.names)}`), ..._sureLines(z));
     t.append(th, info);
     if (z.forage) t.appendChild(_forageBlock(z.forage, x));
-    const b = el('button', 'btn btn-primary crx-go', tr('x_go', { t: dur(rules.durationMinutes * 60_000), c: rules.staminaCost })); b.type = 'button';
+    const b = el('button', 'btn btn-primary crx-go', tr('x_go', { t: rules.durationMs && typeof DigStats !== 'undefined' ? DigStats.exact(rules.durationMs) : dur(rules.durationMinutes * 60_000), c: rules.staminaCost })); b.type = 'button';
     b.setAttribute('aria-label', `${loc(z.names)} · ${b.textContent}`);
     b.disabled = busy || off || (!z.rewards.length && !!z.forage && !z.forage.items.length && !z.forage.seeds.length);   // #170 : rien à y trouver
     b.addEventListener('click', () => _xact('explore', c, { zoneId: z.id }));

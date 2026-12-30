@@ -9,7 +9,9 @@
  *   Adversaire  strike : coup ×1 · gather : prépare un coup puissant, sans frapper · smash : coup ×2,6 · shell : carapace, dégâts subis ×0,35
  *
  * Dégâts = attaque × 2 × multiplicateur × 40 / (40 + défense), arrondis, 1 au minimum. Le bouclier absorbe les premiers dégâts du
- * combat. La vitesse décide qui agit en premier (égalité : le joueur). Aucune affinité de type dans ce lot : `typeMultiplier`
+ * combat. L'initiative (`speed`) décide qui agit en premier, une action chacun par tour ; égalité : le joueur aux tours impairs, l'adversaire aux tours pairs
+ * (#254 ; règles sans `tie`, figées par un combat plus ancien : toujours le joueur). Se protéger, se carapacer et les protections d'un talent valent pour le
+ * tour entier, même pour le plus lent. Un camp à zéro PV ne riposte pas. Aucune affinité de type dans ce lot : `typeMultiplier`
  * vaut toujours 1 et reste le seul endroit à compléter quand la matrice existera.
  *
  * CAPACITÉ APPRISE (#232) : `me.ability`, figée au départ, remplace la compétence de l'espèce sous la même action `skill` ; absente = règles
@@ -22,7 +24,9 @@
 
 const ACTIONS = ['attack', 'guard', 'skill'];
 const INTENTS = ['strike', 'gather', 'smash', 'shell'];
-const RULES = { version: 1, scale: 2, defenseBase: 40, skillMult: 1.9, skillCooldown: 3, skillFirst: 2, guardTaken: 0.3, guardRecharge: 1, smashMult: 2.6, shellTaken: 0.35, maxTurns: 60 };
+const RULES = { version: 2, tie: 'alternate', scale: 2, defenseBase: 40, skillMult: 1.9, skillCooldown: 3, skillFirst: 2, guardTaken: 0.3, guardRecharge: 1, smashMult: 2.6, shellTaken: 0.35, maxTurns: 60 };
+/** Règles d'avant #254, pour finir une épreuve commencée sous l'ancien ordre (elle ne les figeait pas). */
+const LEGACY = (({ tie, ...r }) => ({ ...r, version: 1 }))(RULES);
 
 const typeMultiplier = () => 1;
 const damage = (atk, def, mult, r = RULES) => Math.max(1, Math.round(atk * r.scale * mult * r.defenseBase / (r.defenseBase + def)));
@@ -43,12 +47,15 @@ const usesLeft = (st, me) => (me.ability?.uses ? Math.max(0, me.ability.uses - (
 const ready = (st, me) => st.cooldown <= 0 && usesLeft(st, me) !== 0;
 const intentOf = (foe, turn) => foe.pattern[(turn - 1) % foe.pattern.length];
 
+/** Qui agit en premier à ce tour : 'me' ou 'foe'. */
+const firstOf = (turn, me, foe, r = RULES) => (me.speed !== foe.speed ? (me.speed > foe.speed ? 'me' : 'foe') : r.tie === 'alternate' && turn % 2 === 0 ? 'foe' : 'me');
+
 /** Dégâts annoncés pour ce tour (avant bouclier) : ce que ferait chaque action, et ce que prépare l'adversaire. */
 function forecast(st, me, foe, r = RULES) {
   const intent = intentOf(foe, st.turn), taken = intent === 'shell' ? r.shellTaken : 1, tm = typeMultiplier(me.typeId, foe.typeId), a = me.ability ?? null;
   const mult = intent === 'strike' ? 1 : intent === 'smash' ? r.smashMult : 0, fm = typeMultiplier(foe.typeId, me.typeId);
   const ward = st.wardLeft > 0 ? st.ward : 1, foeHit = k => (mult ? damage(foe.atk, me.def, mult * fm * k, r) : 0);
-  const out = { intent, attack: damage(me.atk, foe.def, taken * tm, r), skill: damage(me.atk, foe.def, r.skillMult * taken * tm, r),
+  const out = { intent, first: firstOf(st.turn, me, foe, r), attack: damage(me.atk, foe.def, taken * tm, r), skill: damage(me.atk, foe.def, r.skillMult * taken * tm, r),
     incoming: foeHit(ward), guarded: foeHit(Math.min(ward, r.guardTaken)) };
   if (!a) return out;
   out.skill = a.mult ? damage(me.atk, foe.def * (1 - (a.pierce ?? 0)), a.mult * (a.pierce ? 1 : taken) * tm, r) : 0;
@@ -85,7 +92,8 @@ function play(st, action, me, foe, r = RULES) {
     else events.push({ who: 'foe', act: f.intent, ...hit('foe', action === 'guard' ? f.guarded : a ? f.ability.incoming : f.incoming, 'hp', 'shield') });
     if (f.incoming && s.hp > 0 && s.thornsLeft > 0) events.push({ who: 'me', act: 'thorns', ...hit('me', damage(me.atk, foe.def, s.thorns * typeMultiplier(me.typeId, foe.typeId), r), 'foeHp', 'foeShield') });
   };
-  const order = me.speed >= foe.speed ? [mine, theirs] : [theirs, mine];
+  // Une posture couvre tout le tour : elle se montre avant les coups, sans changer aucun chiffre
+  const lead = r.tie && action === 'guard' ? 'me' : r.tie && f.intent === 'shell' ? 'foe' : f.first, order = lead === 'me' ? [mine, theirs] : [theirs, mine];
   for (const act of order) {
     act();
     if (s.foeHp <= 0) { s.outcome = 'won'; break; }
@@ -99,4 +107,4 @@ function play(st, action, me, foe, r = RULES) {
   return { state: s, events };
 }
 
-module.exports = { ACTIONS, INTENTS, RULES, damage, typeMultiplier, begin, follow, usesLeft, ready, intentOf, forecast, play };
+module.exports = { ACTIONS, INTENTS, RULES, LEGACY, firstOf, damage, typeMultiplier, begin, follow, usesLeft, ready, intentOf, forecast, play };
