@@ -133,3 +133,16 @@ Aucune décision utilisateur nécessaire.
 
 - Faire reconnaître le label « à faire » par DIGORCH lui-même : modification de `/opt`, à joindre à l'installation de #101.
 - Alerte externe si le superviseur s'éteint : elle n'existe pas ; ticket à créer si tu la veux.
+
+## Livraison et contrôles
+
+- Branche `fix/268-file-nocturne`, SHA sur `develop` : `8a88a57`. Non déployé : aucun fichier du jeu ne change.
+- Tests locaux : profil STANDARD, 7/363 fichiers, 71/71 verts en 25 s, exécutés une fois puis preuve réutilisée (arbre `3997f82c4b76`).
+- GitHub Actions : success sur la branche (https://github.com/ReC82/Dig/actions/runs/52682606596) et sur develop (https://github.com/ReC82/Dig/actions/runs/52682613095).
+- Version servie, inchangée : `58d5122`.
+- Procédure de test : `node scripts/owner-status.js` ; un ticket livré qui porte encore « statut: à faire » apparaît dans la ligne « IGNORÉ PAR LA FILE ».
+
+Nettoyage :
+
+**Nettoyage fin de ticket #268** : 1 élément(s) supprimé(s) (352.8 Mo) · libre 19.41 Go → 19.75 Go · conservés 0 · échecs 0
+- supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-268 (352.8 Mo)
