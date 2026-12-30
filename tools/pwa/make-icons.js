@@ -1,50 +1,56 @@
 #!/usr/bin/env node
 /**
- * tools/pwa/make-icons.js — génère les icônes d'installation (PWA, iOS) de DIG! (#21)
+ * tools/pwa/make-icons.js — icônes d'installation (Android, iOS, PC) de DIG! : emblème du logo B (#272 ; pioche dorée avant, #21).
  *
- * Dessin vectoriel simple (pioche dorée sur le fond du jeu), sans police ni
- * service externe. Usage : node tools/pwa/make-icons.js (sharp en devDependency).
- * Les PNG produits sont versionnés dans public/assets/pwa/.
+ * Source : art/logo/b-feu/source/carre-*.png (#264), aucun appel réseau. Le fond est uni et identique au `background_color` du
+ * manifest : l'écran de démarrage composé par Android ne montre donc aucun carré autour de l'emblème.
+ * Les fichiers servis sont en cache pour un an : un nouveau dessin = un nouveau nom de fichier, sinon les applis installées gardent l'ancien.
+ * Usage : node tools/pwa/make-icons.js (sharp en devDependency). Les PNG produits sont versionnés dans public/assets/pwa/.
  */
 'use strict';
-
 const path  = require('path');
 const sharp = require('sharp');
 
-const OUT = path.join(__dirname, '..', '..', 'public', 'assets', 'pwa');
+const ROOT = path.join(__dirname, '..', '..');
+const OUT  = path.join(ROOT, 'public', 'assets', 'pwa');
+const SRC  = path.join(ROOT, 'art', 'logo', 'b-feu', 'source', 'carre-20261230T033001.png');
+const BG   = JSON.parse(require('fs').readFileSync(path.join(ROOT, 'public', 'manifest.webmanifest'), 'utf8')).background_color;
 
-/** Pioche dorée centrée ; `scale` < 1 laisse la marge exigée par les icônes « maskable ». */
-function svg(scale, rounded) {
-  const r = rounded ? 112 : 0;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="40%" r="70%">
-      <stop offset="0" stop-color="#22223a"/><stop offset="1" stop-color="#0f0f1a"/>
-    </radialGradient>
-    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#d4a000"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="${r}" fill="url(#bg)"/>
-  <g transform="translate(256 256) scale(${scale}) rotate(-45) translate(-256 -256)">
-    <rect x="236" y="150" width="40" height="300" rx="16" fill="#8b5a2b"/>
-    <rect x="236" y="150" width="14" height="300" rx="7" fill="#a8703a"/>
-    <path d="M86 196 Q256 66 426 196 L410 214 Q256 128 102 214 Z" fill="url(#gold)"
-          stroke="#7a5a00" stroke-width="6" stroke-linejoin="round"/>
-    <rect x="222" y="132" width="68" height="62" rx="12" fill="#6b7280" stroke="#374151" stroke-width="6"/>
-  </g>
-</svg>`;
+/** Plus petit cercle (centre approché) contenant tous les pixels visibles : sert à respecter la zone sûre ronde. */
+async function circle(png) {
+  const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const pts = [];
+  for (let y = 0; y < info.height; y += 2) {   // seuls les bords de chaque ligne comptent
+    const xs = [];
+    for (let x = 0; x < info.width; x++) if (data[(y * info.width + x) * 4 + 3] > 20) xs.push(x);
+    if (xs.length) pts.push([xs[0], y], [xs[xs.length - 1], y]);
+  }
+  let cx = info.width / 2, cy = info.height / 2, far;
+  for (let step = 0.1; step > 1e-4; step *= 0.98) {   // avance vers le point le plus éloigné, de moins en moins
+    far = pts.reduce((a, p) => (Math.hypot(p[0] - cx, p[1] - cy) > Math.hypot(a[0] - cx, a[1] - cy) ? p : a));
+    cx += (far[0] - cx) * step; cy += (far[1] - cy) * step;
+  }
+  return { cx, cy, r: Math.max(...pts.map(p => Math.hypot(p[0] - cx, p[1] - cy))), w: info.width };
 }
 
-async function render(file, size, scale, rounded) {
-  await sharp(Buffer.from(svg(scale, rounded))).resize(size, size).png({ compressionLevel: 9 })
-    .toFile(path.join(OUT, file));
-  console.log(`${file} (${size}×${size})`);
+/**
+ * `round` : l'emblème tient dans un cercle de diamètre `fill` × côté (zone sûre « maskable » : 0,8) ; sinon sa plus grande dimension
+ * vaut `fill` × côté, centrée.
+ */
+async function render(file, size, fill, radius, round = false) {
+  const png = await sharp(SRC).trim({ background: { r: 0, g: 0, b: 0, alpha: 0 }, threshold: 20 }).png().toBuffer();
+  const m = await sharp(png).metadata();
+  const c = round ? await circle(png) : { cx: m.width / 2, cy: m.height / 2, r: Math.max(m.width, m.height) / 2, w: m.width }, k = (size * fill / 2) / c.r;
+  const logo = await sharp(png).resize({ width: Math.round(c.w * k) }).toBuffer();
+  const bg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="${size * radius}" fill="${BG}"/></svg>`;
+  const i = await sharp(Buffer.from(bg)).composite([{ input: logo, left: Math.round(size / 2 - c.cx * k), top: Math.round(size / 2 - c.cy * k) }])
+    .png({ compressionLevel: 9, effort: 10 }).toFile(path.join(OUT, file));
+  console.log(`${file} (${size}×${size}, ${(i.size / 1024).toFixed(1)} Ko)`);
 }
 
 (async () => {
-  await render('icon-192.png',          192, 1.0,  true);
-  await render('icon-512.png',          512, 1.0,  true);
-  await render('icon-maskable-512.png', 512, 0.72, false);
-  await render('apple-touch-icon.png',  180, 0.9,  false);
+  await render('digling-192.png',          192, 0.86, 0.22);
+  await render('digling-512.png',          512, 0.86, 0.22);
+  await render('digling-maskable-512.png', 512, 0.79, 0, true);
+  await render('apple-touch-icon.png',     180, 0.84, 0);
 })().catch((err) => { console.error(err); process.exit(1); });

@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-30-ecran-de-chargement",
+  "ticket": 272,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🔥",
+  "link": "dig",
+  "audience": "all",
+  "image": "/assets/logo/digling-feu-carre.webp",
+  "titles": {
+    "fr": "Un vrai écran de chargement pour DIG!",
+    "en": "A real loading screen for DIG!",
+    "nl": "Een echt laadscherm voor DIG!",
+    "es": "Una auténtica pantalla de carga para DIG!"
+  },
+  "summaries": {
+    "fr": "Le Digling de feu t'accueille au lancement, avec une petite phrase différente à chaque fois. Si le chargement échoue, un bouton te permet de réessayer. L'icône du jeu change aussi ; sur un téléphone où DIG! est déjà installé, cela peut prendre quelques jours.",
+    "en": "The fire Digling welcomes you at launch, with a different little line each time. If loading fails, a button lets you try again. The game icon changes too; on a phone where DIG! is already installed, this can take a few days.",
+    "nl": "De vuur-Digling verwelkomt je bij de start, telkens met een ander zinnetje. Lukt het laden niet, dan kun je het met een knop opnieuw proberen. Ook het icoon verandert; op een telefoon waar DIG! al staat, kan dat enkele dagen duren.",
+    "es": "El Digling de fuego te recibe al abrir el juego, con una frase distinta cada vez. Si la carga falla, un botón te permite reintentarlo. El icono también cambia; en un teléfono con DIG! ya instalado puede tardar unos días."
+  }
+}
