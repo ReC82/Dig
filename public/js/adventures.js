@@ -121,7 +121,7 @@ const DigAdventures = (() => {
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const btn = (cls, text, fn, k) => { const b = el('button', cls, text); b.type = 'button'; if (fn) b.addEventListener('click', fn); if (k) b.dataset.k = k; return b; };
   const hide = n => { n.setAttribute('aria-hidden', 'true'); return n; };
-  const dur = ms => DigCreatures.dur(ms);
+  const dur = ms => DigCreatures.dur(ms), exact = ms => (typeof DigStats !== 'undefined' ? DigStats.exact(ms) : dur(ms));   // #254 : durée propre à chaque Digling, à la seconde
   const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   const reqId = () => { try { return crypto.randomUUID().replace(/-/g, ''); } catch (_) { return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`; } };
   const pic = (x, cls) => { const s = hide(el('span', cls)); if (x.image) { const i = el('img'); i.src = x.image; i.alt = ''; i.loading = 'lazy'; i.onerror = () => i.replaceWith(x.icon || ''); s.appendChild(i); } else s.textContent = x.icon || ''; return s; };
@@ -490,7 +490,7 @@ const DigAdventures = (() => {
       if (no) { const s = el('small', 'dst-no', `${no.i} ${no.t}`); s.dataset.why = d.id; t.appendChild(s); }
       else if (p) {
         const l = item && found(lootOf(d, p), item), x = p.world ? [] : Object.entries(d.bonus || {}).map(([i, q]) => `+${num(q)} ${iname(i).toLowerCase()}`);
-        t.appendChild(el('small', 'dst-yes', [dur(p.world ? rulesOf(p).ms : d.tripMs), ...x].join(' · ')));
+        t.appendChild(el('small', 'dst-yes', [exact(p.world ? rulesOf(p).ms : d.tripMs), ...x].join(' · ')));
         if (item) t.appendChild(el('small', l ? 'dst-chance' : 'dst-no', l ? (l.g === 'sure' ? tr('g_sure') : pct(l.lo, l.hi, l.g === 'seed' ? 2 : 1)) : '0\u00a0%'));
       }
       b.append(pic(d, 'dst-dig-pic'), t, hide(el('span', 'dst-check', on ? '✓' : ''))); return b;
@@ -500,7 +500,7 @@ const DigAdventures = (() => {
       foot.replaceChildren(); const sel = [...pick.sel].map(dig).filter(Boolean); foot.hidden = !sel.length; if (!sel.length) return;
       const n = sel.length;
       if (p) foot.appendChild(expected(sel, p));
-      const ms = p ? sel.map(d => (p.world ? rulesOf(p).ms : d.tripMs)) : [data.rules.adventureMs], lo = Math.min(...ms), hi = Math.max(...ms), v = { n: num(n), t: lo === hi ? dur(lo) : `${dur(lo)}–${dur(hi)}`, c: p ? rulesOf(p).cost : data.rules.adventureCost };
+      const ms = p ? sel.map(d => (p.world ? rulesOf(p).ms : d.tripMs)) : [data.rules.adventureMs], lo = Math.min(...ms), hi = Math.max(...ms), v = { n: num(n), t: lo === hi ? exact(lo) : `${exact(lo)} – ${exact(hi)}`, c: p ? rulesOf(p).cost : data.rules.adventureCost };
       const b = btn('btn btn-primary wc-go', tr(n > 1 ? 'confirm_n' : 'confirm', v), send, 'send'); b.disabled = busy; foot.appendChild(b);
     }
     paint();

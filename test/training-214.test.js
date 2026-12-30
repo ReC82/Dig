@@ -21,6 +21,7 @@ const explore = require('../server/creatureExplore');
 const leather = require('../server/leather');
 const training = require('../server/training');
 const cave = require('../server/wildCave');
+const Stats = require('../server/diglingStats');
 const Assets = require('../public/js/villageAssets');
 
 const MIN = 60_000, PUB = path.join(__dirname, '..', 'public');
@@ -121,7 +122,7 @@ test('récolte : +1 bois par palier, cumulé avec la sacoche, durée, stamina et
   const bare = trip(u, a); assert.strictEqual(bare.levelBonus, undefined);
   for (const [total, level, plus] of [[89, 3, 0], [90, 4, 1], [270, 7, 2], [540, 10, 3]]) {
     setXp(a, total); rest(a); const before = stock(u); depart(u, a);
-    const e = c().prepare("SELECT ends_ms - started_ms d, stamina_cost s FROM creature_explorations WHERE creature_uuid = ? AND status = 'away'").get(a); assert.deepStrictEqual([e.d, e.s], [30 * MIN, 10]);
+    const e = c().prepare("SELECT ends_ms - started_ms d, stamina_cost s FROM creature_explorations WHERE creature_uuid = ? AND status = 'away'").get(a); assert.deepStrictEqual([e.d, e.s], [Stats.tripMs(30 * MIN, Stats.speedAt(require('../server/creatures').speciesView(c().prepare('SELECT species_id s FROM creatures WHERE uuid = ?').get(a).s, true), level)), 10]);   // #254 : durée du niveau
     travel(31 * MIN); const got = claim(u, a).result;
     assert.deepStrictEqual(got.loot, { ...bare.loot, bois: bare.loot.bois + plus }, `niveau ${level}`);
     assert.deepStrictEqual(got.levelBonus, plus ? { level, bonus: { bois: plus } } : undefined); assert.strictEqual(stock(u) - before, got.loot.bois);

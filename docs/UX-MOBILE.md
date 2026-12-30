@@ -106,6 +106,7 @@ navigation globale et écran Amélios), pas dans un ticket dédié ni au fil des
 | Endroit | État | Ticket |
 |---------|------|--------|
 | Choix du Digling (Aventures, Grottes) | ✅ corrigé : retour à la ligne | #211 |
+| Fiche d'un Digling : statistiques et gains du niveau ; ordre du tour en combat ; essai des statistiques (320 / 390 / PC) | ✅ conforme U1–U17 | #254 |
 | Exploration : lieux, fiche de lieu, choix des Diglings, sorties en cours (320 / 390 / PC, 200 Diglings) | ✅ conforme U1–U17 | #253 |
 | Onglets de l'Inventaire | ✅ corrigé : retour à la ligne | #211 |
 | Rayons de la Boutique (`.shop-tabs`) | ✅ corrigé : un pictogramme par rayon, nom du rayon choisi dans le titre | #208 |

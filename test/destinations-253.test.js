@@ -77,10 +77,12 @@ test('régimes : même graine pour tous, roseaux et plantes d\'artisanat pour to
   const rand = rng(7); for (let i = 0; i < 300; i++) assert.ok(!Object.keys(forage.roll(bare, 'x', 'carnivore', rand)).some(k => k.startsWith('graine_')));
 });
 
+/** #254 : durée propre à l'espèce et au niveau. */
+const tripOf = (id, level) => { const S = require('../server/diglingStats'), ms = S.tripMs(30 * MIN, S.speedAt(require('../server/creatures').speciesView(id, true), level)); assert.ok(ms < 30 * MIN && ms >= 25 * MIN); return ms; };
 test('niveau et sacoche : +0,25 point par niveau sur la chance du lieu, bonus de bois montré et réellement rapporté', () => {
   const u = user('niveaux'), one = hatched(u), ten = hatched(u, 'sleeto', 10), z = id => explore.creatureState({ uuid: id }, u).zones.find(x => x.id === 'lisiere').forage;
   assert.deepStrictEqual([z(one).seedChancePct, z(ten).seedChancePct, z(ten).seedBonus], [12.5, 14.75, 2.25]);
-  const f = explore.tripFacts(ten), s = explore.settings(); assert.deepStrictEqual([f.ms, f.bonus], [s.normal.durationMinutes * MIN, training.yieldFor(10)?.bonus ?? f.bonus]); assert.ok(f.bonus.bois > 0); assert.deepStrictEqual(explore.tripFacts(one).bonus, {});
+  const f = explore.tripFacts(ten), s = explore.settings(); assert.deepStrictEqual([f.ms, f.bonus], [tripOf('sleeto', 10), training.yieldFor(10)?.bonus ?? f.bonus]); assert.ok(f.bonus.bois > 0); assert.deepStrictEqual(explore.tripFacts(one).bonus, {});
   explore.depart(u, { creatureUuid: ten, zoneId: 'lisiere', requestId: rid() }, { rand: () => 0 }); const l = JSON.parse(row(ten).loot), w = explore.placeTable({ id: 'lisiere', rewards: [] }).rewards[0]; assert.strictEqual(l.bois, w.min + f.bonus.bois); assert.strictEqual(row(ten).ends_ms - row(ten).started_ms, f.ms);
 });
 
@@ -107,7 +109,7 @@ test('vue du joueur : tables complètes des lieux connus, nombre seulement pour 
   assert.deepStrictEqual([v.places.map(p => p.id), v.known, v.total], [['lisiere', 'rives_lac', 'verger_oublie'], 3, 2 + PLACES.length]);
   for (const p of PLACES) if (p.id !== 'verger_oublie') assert.ok(!raw.includes(p.id) && !raw.includes(p.names.fr), `${p.id} jamais révélé, même réservé`);
   for (const p of v.places) { assert.deepStrictEqual(p.table, explore.placeTable({ id: p.id, rewards: [] })); for (const e of [...p.table.forage.items, ...p.table.forage.seeds]) assert.ok(v.items[e.item].names.fr && v.items[e.item].image, e.item); }
-  assert.deepStrictEqual([D(a).level, D(a).tripMs, D(a).bonus], [4, 30 * MIN, explore.tripFacts(a).bonus]); assert.strictEqual(D(b).run.kind, 'adventure'); assert.strictEqual(D(b).run.placeId, null);
+  assert.deepStrictEqual([D(a).level, D(a).tripMs, D(a).bonus], [4, tripOf('mousselin', 4), explore.tripFacts(a).bonus]); assert.strictEqual(D(b).run.kind, 'adventure'); assert.strictEqual(D(b).run.placeId, null);
   assert.deepStrictEqual(v.finds[D(a).diet].verger_oublie.forage, explore.creatureState({ uuid: a }, u).zones.find(z => z.id === 'verger_oublie').forage, 'même butin sur la fiche et dans le lieu');
   // Monde exclusif : à part, avec sa limite du jour (2 par compte, inchangée)
   assert.deepStrictEqual([v.worlds.length, v.worlds[0].zones.length, v.worlds[0].daily.used, v.worlds[0].daily.max, D(n2).world], [1, 2, 0, 2, v.worlds[0].id]); assert.strictEqual(D(a).world ?? null, null);

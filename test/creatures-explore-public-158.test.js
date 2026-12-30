@@ -109,9 +109,9 @@ test('départ public → retour 2 h → butin réel crédité UNE seule fois', (
   assert.strictEqual(Date.parse(d.result.endsAt) - Date.now() <= 120 * MIN, true);
   x = state(pub, pubCr);
   assert.deepStrictEqual([x.stamina, x.current.phase, x.current.loot], [60, 'depart', undefined]);
-  travel(119 * MIN);
+  travel(117 * MIN);   // Feu niveau 1 : 2 h / 1,025 = 117 min 4 s (#254)
   err(() => explore.claim(pub, { creatureUuid: pubCr, requestId: rid() }), 'not_back');
-  travel(MIN + 1000);
+  travel(5000);
   const ck = rid();
   const c1 = explore.claim(pub, { creatureUuid: pubCr, requestId: ck });
   assert.deepStrictEqual([c1.duplicate, c1.result.test, c1.result.credited, c1.result.loot], [false, false, true, { bois: 8 }]);
@@ -130,7 +130,7 @@ test('départ public → retour 2 h → butin réel crédité UNE seule fois', (
   explore.depart(pub, { creatureUuid: pubCr, zoneId: 'lisiere', requestId: rid() });
   assert.strictEqual(state(pub, pubCr).stamina, 20);
   assert.deepStrictEqual(state(pub, pubCr).last.loot, { bois: 8 }, 'dernier butin visible pendant la nouvelle sortie');
-  travel(121 * MIN);
+  travel(117 * MIN + 5000);   // rentré à l'instant (#254)
   explore.claim(pub, { creatureUuid: pubCr, requestId: rid() });
   err(() => explore.depart(pub, { creatureUuid: pubCr, zoneId: 'lisiere', requestId: rid() }), 'tired');
   travel(H);

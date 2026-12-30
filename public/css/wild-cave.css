@@ -172,3 +172,6 @@ button.wc-level { min-height: 44px; cursor: pointer; }
 .wc-modal.is-calm * { animation: none !important; transition: none !important; }
 @media (max-height: 700px) { .wc-nest { gap: 6px; padding: 8px 12px; } .wc-nest img { max-height: 104px; } .wc-nest-pic { width: 104px; height: 104px; } }
 @media (max-width: 359px) { .wc-intent { font-size: 0.75rem; } .wc-act b { font-size: 0.8rem; } .wc-act small { font-size: 0.75rem; } }
+/* #254 : ordre du tour, au-dessus de la fiche du joueur */
+.wc-first { position: absolute; z-index: 3; right: 8px; bottom: 62px; max-width: 70%; margin: 0; display: flex; flex-direction: column; align-items: flex-end; padding: 3px 9px; border-radius: 8px; background: rgba(16, 20, 32, 0.82); color: #e7eaf5; font-size: 0.74rem; line-height: 1.25; text-align: right; pointer-events: none; font-variant-numeric: tabular-nums; }
+.wc-first.is-me b { color: #a5e6c0; } .wc-first.is-foe b { color: #ffc09a; }

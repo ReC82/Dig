@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-30-statistiques-diglings",
+  "ticket": 254,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "📈",
+  "link": "creatures",
+  "audience": "registered",
+  "image": "/assets/village/v1/training-1-256.webp",
+  "titles": {
+    "fr": "📈 Tes Diglings deviennent plus forts à chaque niveau",
+    "en": "📈 Your Diglings get stronger with every level",
+    "nl": "📈 Je Diglings worden sterker bij elk niveau",
+    "es": "📈 Tus Diglings se hacen más fuertes con cada nivel"
+  },
+  "summaries": {
+    "fr": "PV, attaque, défense et initiative montent maintenant à chaque niveau : la fiche de ton Digling montre les prochains gains. En combat, le plus rapide agit en premier et l'ordre s'affiche à chaque tour. Les expéditions de récolte deviennent aussi plus courtes.",
+    "en": "HP, attack, defense and initiative now go up with every level, and your Digling's sheet shows what the next one will bring. In fights, the fastest acts first: the order is shown every turn. Diglings also come back sooner from gathering expeditions.",
+    "nl": "LP, aanval, verdediging en initiatief stijgen nu bij elk niveau: de fiche van je Digling toont wat het volgende oplevert. In gevechten handelt de snelste eerst en zie je de volgorde elke beurt. Oogstexpedities worden ook korter.",
+    "es": "PV, ataque, defensa e iniciativa suben ahora con cada nivel: la ficha de tu Digling muestra lo que dará el siguiente. En combate, el más rápido actúa primero y ves el orden en cada turno. Las expediciones de recolección también se acortan."
+  }
+}

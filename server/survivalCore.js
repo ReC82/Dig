@@ -17,12 +17,15 @@ const BOSS_PATTERNS = [['strike', 'gather', 'smash', 'shell', 'strike'], ['shell
 
 /** Barème de départ (tools/balance/survival-245-sim.js), réglable au panel, figé au départ de chaque épreuve. */
 const RULES = {
-  levelPct: 3,          // niveau du Digling : PV et attaque, par niveau après le premier (à revoir avec #254)
+  levelPct: 3,          // ancien bonus de niveau, seulement si la progression des statistiques (#254, diglingStats.js) est coupée : jamais les deux
   choiceEvery: 3, healPct: 10, shieldPct: 12, bossEvery: 5,
   maxWaves: 100,        // borne technique : au-delà, l'épreuve s'arrête sur une victoire annoncée
   foe: { hp: [30, 3.5], atk: [6, 0.5], def: [6, 0.4], shield: [0, 0.8], speed: [8, 0.3] },   // [vague 1, par vague]
   boss: { hp: 1.35, atk: 1.1 },
 };
+
+/** Règles de combat figées avec l'épreuve ; absentes = commencée avant #254. */
+const rulesOf = r => r.combat ?? Combat.LEGACY;
 
 /** Forces du Digling à l'entrée : statistiques, bonus de niveau, capacité choisie. */
 function fighter({ stats, level = 1, typeId = null, ability = null }, r = RULES) {
@@ -40,12 +43,12 @@ function foeOf(wave, r = RULES, pool = []) {
 }
 function begin(me, r = RULES, pool = []) {
   const foe = foeOf(1, r, pool);
-  return { wave: 1, cleared: 0, phase: 'fight', foe, own: me.shield, combat: Combat.begin(me, foe), end: null };
+  return { wave: 1, cleared: 0, phase: 'fight', foe, own: me.shield, combat: Combat.begin(me, foe, rulesOf(r)), end: null };
 }
 /** Un tour. Rend { run, events, won } ; `won` : vague gagnée à ce tour. */
 function act(run, action, me, r = RULES, pool = []) {
   if (run.phase !== 'fight') throw new Error('pas en combat');
-  const { state, events } = Combat.play(run.combat, action, me, run.foe), out = { ...run, combat: state };
+  const { state, events } = Combat.play(run.combat, action, me, run.foe, rulesOf(r)), out = { ...run, combat: state };
   if (!state.outcome) return { run: out, events, won: false };
   if (state.outcome === 'lost') return { run: { ...out, phase: 'over', end: 'lost' }, events, won: false };
   out.cleared = run.wave;
@@ -63,21 +66,21 @@ function next(run, choice, me, r = RULES) {
 const stop = run => (run.phase === 'over' ? run : { ...run, phase: 'over', end: 'left' });
 
 /** Façon de jouer simple et lisible : parer les coups puissants, placer le talent hors carapace. Sert aux prévisions et au calibrage. */
-function reads(st, me, foe) {
-  const i = Combat.intentOf(foe, st.turn), f = Combat.forecast(st, me, foe);
-  if (f.attack >= st.foeHp + st.foeShield && me.speed >= foe.speed && i !== 'shell') return 'attack';
+function reads(st, me, foe, r = RULES) {
+  const i = Combat.intentOf(foe, st.turn), f = Combat.forecast(st, me, foe, rulesOf(r));
+  if (f.attack >= st.foeHp + st.foeShield && f.first === 'me' && i !== 'shell') return 'attack';
   if (Combat.ready(st, me)) {
     if (me.ability?.heal) { if (st.hp <= me.hp * (1 - me.ability.heal / 100)) return 'skill'; } else if (me.ability?.ward || me.ability?.thorns) { if (i !== 'shell') return 'skill'; } else if (i !== 'smash' && (i !== 'shell' || me.ability?.pierce)) return 'skill';
   }
   return i === 'smash' ? 'guard' : i === 'shell' && st.cooldown > 1 ? 'guard' : 'attack';
 }
 /** Difficulté de l'adversaire à venir pour CE Digling, 1 (facile) à 4 (redoutable) : PV qu'un joueur attentif y laisserait. */
-function danger(run, me) {
+function danger(run, me, r = RULES) {
   let st = run.phase === 'fight' ? run.combat : Combat.follow(run.combat, me, run.foe);
   const hp = st.hp;
-  while (!st.outcome) st = Combat.play(st, reads(st, me, run.foe), me, run.foe).state;
+  while (!st.outcome) st = Combat.play(st, reads(st, me, run.foe, r), me, run.foe, rulesOf(r)).state;
   const lost = st.outcome === 'lost' ? 1 : (hp - st.hp) / hp;
   return lost >= 1 ? 4 : lost > 0.4 ? 3 : lost > 0.18 ? 2 : 1;
 }
 
-module.exports = { RULES, PATTERNS, BOSS_PATTERNS, STATS, fighter, isBoss, foeOf, begin, act, boons, next, stop, reads, danger };
+module.exports = { RULES, rulesOf, PATTERNS, BOSS_PATTERNS, STATS, fighter, isBoss, foeOf, begin, act, boons, next, stop, reads, danger };

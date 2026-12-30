@@ -426,6 +426,15 @@ const FEATURES = {
     description: 'Paramètres → Bêta : aider le chantier d\'un ami simulé, puis recevoir trois coups de main sur un chantier d\'essai. Mêmes règles que le vrai jeu, durées ÷ 180. TEST : aucun ami, chantier ni quota réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/friends-247.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
   },
+  stats_trial: {
+    label: 'Statistiques par niveau (essai rapide)',
+    ticket: 254,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Essai rapide (#254) : TEST gratuit seulement. Les vraies statistiques se règlent dans Mon village → Niveaux & forge.',
+    description: 'Paramètres → Bêta : un Digling prêté au niveau choisi, trois combats (adversaire plus lent, plus rapide, même initiative) et deux expéditions comparées. Formules du vrai jeu, expéditions ÷ 100. TEST : aucune stamina, aucun gain ni XP réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    testReady: 'test/digling-stats-254.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
+  },
   places_trial: {
     label: 'Expéditions par destination (essai rapide)',
     ticket: 253,

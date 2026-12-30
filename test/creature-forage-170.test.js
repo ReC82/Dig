@@ -270,7 +270,7 @@ test('public : 2 h, butin selon le régime et le lieu, crédité une seule fois 
     const before = stock(), k = rid();
     explore.depart(pub, { creatureUuid: pubCr, zoneId: zone, requestId: rid() }, { rand: () => 0 });   // tirage minimal : la graine tombe
     if (zone === 'rives_lac') explore.updateSettings({ forage: { public: { enabled: false } } });   // OFF pendant la sortie
-    travel(119 * MIN);
+    travel(116 * MIN);   // Nature niveau 1 : 2 h / 1,03 = 116 min 30 s (#254)
     err(() => explore.claim(pub, { creatureUuid: pubCr, requestId: rid() }), 'not_back');
     travel(2 * MIN);
     const c = explore.claim(pub, { creatureUuid: pubCr, requestId: k });

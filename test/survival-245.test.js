@@ -25,6 +25,7 @@ const S         = require('../server/survival');
 const T         = require('../server/survivalTrial');
 const Core      = require('../server/survivalCore');
 const Combat    = require('../server/wildCaveCombat');
+const Stats     = require('../server/diglingStats');
 const { DEFAULTS, FAUNA } = require('../server/survivalData');
 const audit     = require('../scripts/beta-flags-audit');
 const DigSurvival = require('../public/js/survival');
@@ -193,7 +194,8 @@ test('réglages : bornes, séries croissantes, versions ; une épreuve en cours 
 });
 
 test('grottes inchangées : même moteur, mêmes forces, aucun bonus de niveau de la Survie', () => {
-  const u = newUser(), d = digling(u, { level: 9 }); assert.deepStrictEqual(caves.fighterOf(d).stats, STATS);
+  const u = newUser(), d = digling(u, { level: 9 }); assert.deepStrictEqual(caves.fighterOf(d).stats, Stats.effective({ birth: STATS, level: 9, sp: creatures.speciesView('mousselin', true) }), 'formule commune (#254), sans levelPct');
+  const run = begin(u, digling(u, { level: 9 })); assert.strictEqual(run.battle.me.hp, caves.fighterOf(d).stats.hp, 'Survie : pas de double progression'); S.end(u, { runUuid: run.uuid });
   const foe = { hp: 40, atk: 9, def: 8, shield: 0, speed: 8, pattern: ['strike', 'gather', 'smash'] }, me = { ...STATS, typeId: null };
   assert.strictEqual(Combat.begin(me, foe).hp, 80); assert.strictEqual(S.settings().staminaCost, 15); assert.ok(!('levelPct' in Combat));
 });

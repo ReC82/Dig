@@ -3671,6 +3671,7 @@ function _playerView(userId, { nowMs = Date.now() } = {}) {
       // #158 — exploration (null tant qu'elle ne concerne pas cette créature : recette fermée, ou créature publique)
       exploration: _exploreState(c, userId, nowMs),
       training: (() => { try { return c.scope === 'real' ? require('./training').creatureView(c.uuid) : null; } catch (_) { return null; } })(),   // #214 : null = ne progresse pas
+      ..._growth(c, spView(c.speciesId, c.scope, c.test).typeId),   // #254 : statistiques du niveau, prochains gains, vitesse d'expédition
       noXp: (() => { try { return require('./training').neverGains(c.uuid); } catch (_) { return false; } })(),   // #222 : dit « ne gagne pas d'XP »
       gear: _gear(l => l.slotOf(c.uuid)) })),   // #213 : null = pas d'emplacement (recette, bac à sable)
     camp: crs.length ? (() => { try { return require('./training').publicPrograms(); } catch (_) { return null; } })() : null,   // #252 : séances ouvertes (durée, prix, XP), affichées sur la fiche
@@ -3854,6 +3855,12 @@ function retireTestEggs(uuids, { actor = 'admin', ref } = {}) {
 }
 
 /** Fiche d'espèce pour les grottes (#184) : publiée, ou brouillon en recette ; compétences comprises. */
+/** #254 — statistiques effectives d'un Digling pour sa fiche : celles du combat. `growth` null = progression coupée. */
+function _growth(c, typeId) {
+  const S = require('./diglingStats'), sp = { id: c.speciesId, typeId, stats: _species(c.speciesId)?.stats ?? {} }, t = require('./training'), x = { birth: c.stats, level: c.level, sp };
+  return { stats: S.effective(x), growth: S.growthView({ ...x, maxLevel: t.settings().curve.maxLevel, grows: c.scope === 'real' && !t.neverGains(c.uuid) }) };
+}
+
 function speciesView(id, draft = false) {
   const sp = _species(id);
   return { ..._speciesPublic(sp, draft && !sp.published ? 'sandbox' : 'real'), skills: sp.skills, stats: sp.stats };

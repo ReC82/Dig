@@ -70,10 +70,11 @@ test.after(() => { Date.now = realNow; });
 
 test('expédition ordinaire : mêmes lieux, durée, énergie, bois, trouvailles, graines et XP qu\'un autre Digling ; niveau dès la fiche', () => {
   const u = player(), n = digling(u), m = digling(u, 'lithor'), a = state(u, n), b = state(u, m);   // deux omnivores
-  assert.deepStrictEqual([a.mode, a.rules, a.zones, a.forage], [b.mode, b.rules, b.zones, b.forage]);
+  const own = ({ durationMs, speed, ...r }) => r;   // #254 : seule la vitesse de l'espèce change la durée
+  assert.deepStrictEqual([a.mode, own(a.rules), a.zones, a.forage], [b.mode, own(b.rules), b.zones, b.forage]); assert.deepStrictEqual([a.rules.durationMs, b.rules.durationMs], [1_773_000, 1_791_000]);
   assert.ok(a.zones.length >= 2 && a.zones.some(z => z.forage.seeds.length)); assert.deepStrictEqual([a.world.id, b.world], ['givre', undefined]);
   const view = creatures.playerView(u).creatures.find(x => x.uuid === n); assert.deepStrictEqual([view.training.level, view.training.xp, view.noXp, view.gear], [1, 0, false, { item: null }], 'aucune XP rétroactive');
-  depart(u, n, 'lisiere'); depart(u, m, 'lisiere'); const [pn, pm] = [params(n), params(m)]; assert.deepStrictEqual(pn, pm); assert.strictEqual(pn.mode, 'normal');
+  depart(u, n, 'lisiere'); depart(u, m, 'lisiere'); const [pn, pm] = [params(n), params(m)]; assert.deepStrictEqual(own(pn), own(pm)); assert.strictEqual(pn.mode, 'normal');
   clock += 31 * MIN; const rn = claim(u, n), rm = claim(u, m); assert.deepStrictEqual(rn.loot, rm.loot); assert.strictEqual(rn.gain.xp, training.settings().xp.expedition); assert.ok(rn.loot.bois >= 2);
   assert.deepStrictEqual(training.history(u, n).items.map(x => [x.source, x.xp]), [['expedition', 5]]);
   for (let i = 0; i < 3; i++) trip(u, n, 'rives_lac'); assert.deepStrictEqual(xp(n), [2, 20], 'niveau 2 atteint');

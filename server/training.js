@@ -8,7 +8,7 @@
  *     branchée, muette tant que la portée « real » est fermée), séance du camp. Sortie d'un monde exclusif (#229) :
  *     XP plus modeste (`xp.event`). Jamais une créature de recette, un essai gratuit ni un abandon. Un seul crédit par source : UNIQUE (source, ref) de `creature_xp_log`.
  *   - RÉCOLTE : `flat` de creatureExplore.applyYield, +`wood` bois tous les `everyLevels` niveaux, au plus `max`. Figé au départ, jamais
- *     multiplié, s'ajoute à la sacoche (#213). Chance de graine (#227) : +`seedStep` centièmes de point par niveau après le premier, `seedMax` au plus. Durée, stamina, trouvailles et matériaux de construction inchangés. Combats inchangés.
+ *     multiplié, s'ajoute à la sacoche (#213). Chance de graine (#227) : +`seedStep` centièmes de point par niveau après le premier, `seedMax` au plus. Stamina, trouvailles et matériaux de construction inchangés. Statistiques de combat et durée de récolte par niveau : diglingStats.js (#254).
  *   - CAMP (`camp_entrainement`, type « training ») : une séance à la fois par village. Pièces débitées au lancement ; XP, coût et durée figés ;
  *     fin calculée par le serveur (hors ligne compris) ; récupération volontaire, unique, sans limite de temps. Le Digling n'est retenu que
  *     jusqu'à la fin de la séance (ni expédition ni grotte) ; sa stamina remonte normalement. Arrêt possible : ni XP ni remboursement.
