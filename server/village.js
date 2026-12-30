@@ -1542,6 +1542,7 @@ function playerView(userId) {
     buyable: s.stage === 'developing' && next ? (house ? house.open.map(p => ({ px: p.px, py: p.py, ring: p.ring })) : _lands(s, st, null).open.map(p => ({ px: p.px, py: p.py }))) : [],
     lockedParcels: s.stage === 'developing' && next && house ? house.locked : [],
     forge: _forgeView(a.scope, userId, s, have, st, now),
+    yields: (() => { try { return require('./harvestYield').villageView(userId, a.scope); } catch (err) { console.error('[village] rendement', err.message); return null; } })(),   // #204 : null = fermé
     // #139 : pastille BÊTA / TEST de chaque atelier (null = aucune), identique pour tous les comptes
     modes: Object.fromEntries(['alchemy', 'crops', 'smelting', 'chest_keys', 'lithomancy', 'leather', 'training', 'foundry_building', 'farm'].map(k => [k, previews.playerMode(k, userId)])),
     alchemy: (() => { try { return require('./alchemy').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #169
@@ -1903,6 +1904,13 @@ function _trackUnlocked(tk, tier, owned) {
   if (owned || tk.legacy) return true;
   return tier.on && tier.tier >= tk.tier;
 }
+/** Porte d'un matériau de la Forge pour ce village, la même que pour la Puissance (#204) : { built, unlocked, needLevel }. */
+function forgeGate(userId, state, trackId) {
+  const f = _forgeType(), built = state.buildings.find(b => b.kind === 'forge') || null, tk = forgeTracks().find(t => t.id === trackId);
+  if (!f || !built || !tk) return { built: !!(f && built), unlocked: false, needLevel: null };
+  const tier = _forgeTierInfo(f, built, userId, settings()), owned = (_tracks('real', userId).get(trackId)?.level ?? 0) > 0;
+  return { built: true, unlocked: _trackUnlocked(tk, tier, owned), needLevel: _levelForTier(tier.on ? tier.rows : levels(f.id), tk.tier) };
+}
 /** Premier niveau du bâtiment qui ouvre ce palier (null si aucune ligne ne l'ouvre). */
 function _levelForTier(rows, t) {
   const r = (rows || []).find(x => Number(x.effects?.tier) >= t);
@@ -2102,5 +2110,5 @@ module.exports = {
   FORGE_TRACKS, FORGE_SLOTS, PROPOSED_PARCEL_FRAGMENTS, PROPOSED_PARCEL_COINS, nextParcelRecipe, forgeTracks, forgeRecipeSets, applyForgeRecipeSet,
   init, applyOwnerDecisions, applyParcelWorks, PARCEL_WORKS_DECISION, PARCEL_COSTS_DECISION, START_271, registerKindGate, registerBuildOffer, registerBeforeSettle, registerTestKind, registerOccupancy, settings, catalog, updateSettings, saveCatalogItem, access, playerView, landCopy, namesOf, worksOf, visitView, shorten,
   availability, buildingActive, buyLand, buyParcel, parcelRules, build, move, retireOld, RETIRED, upgrade, forgeUpgrade, trackLevel, trackBonus, forgeBonuses, forgeOwnedMax, levels, saveLevels, stats, adminView, parcelSeed, _setNow,
-  operate: _op, checkSpot, pay: _pay, checkRecipe: _checkRecipe,   // #169 : opérations des ateliers (même transaction, même journal)
+  operate: _op, forgeGate, checkSpot, pay: _pay, checkRecipe: _checkRecipe,   // #169 : opérations des ateliers (même transaction, même journal)
 };

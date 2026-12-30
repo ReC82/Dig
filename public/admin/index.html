@@ -4153,6 +4153,15 @@
       <details class="mb-fold"><summary>Journal des réglages (ajout seul)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Action</th><th>Détails</th><th>Par</th></tr></thead><tbody id="vil-audit"></tbody></table></div></details>
       </div>
     </div>
+    <div class="overview-card" id="fyr-card" data-sub="levels">
+      <!-- #204 : Rendement réel de la Forge -->
+      <h4 style="margin-top:10px">⚒️ Rendement de la Forge — pierre, grès, granite</h4>
+      <p id="fyr-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Chaque niveau ajoute 0,1 matériau par bloc cassé à la main (même règle que le classement, Rage naturelle comprise). Auto-Dig seul, bombes, runes, duels, expéditions et potions de Rage : récolte de base. Un seul travail à la fois par joueur, indépendant de la Puissance ; coût et durée figés au lancement. Le même barème sert aux trois matériaux et à l'essai rapide. Drapeau <code>harvest_yield</code> (🧪 Avant-premières) : OFF = plus de travaux ni de bonus, niveaux et dixièmes conservés.</p></div></details>
+      <div style="overflow-x:auto"><table><thead><tr><th>Niveau</th><th>Par bloc</th><th>Pièces</th><th>Pierres d'affinité</th><th>Charbon</th><th>Lingots de fer</th><th>Durée (min)</th></tr></thead><tbody id="fyr-rows"></tbody></table></div>
+      <button type="button" class="btn btn-primary" id="fyr-save" style="margin-top:8px">Enregistrer le rendement</button>
+      <p id="fyr-msg" class="hidden"></p>
+    </div>
     <div class="overview-card" id="smt-card" data-sub="levels">
       <!-- #181 : fonte de la Forge — recette privée tant que le barème n'est pas validé -->
       <h4 style="margin-top:10px">🔥 Fonte — Fonderie du village (ou Forge tant qu'elle n'est pas posée)</h4>
@@ -5318,6 +5327,7 @@
 <script src="village-admin.js"></script>
 <script src="alchemy-admin.js"></script>
 <script src="crops-admin.js"></script>
+<script src="yield-admin.js"></script>
 <script src="smelting-admin.js"></script>
 <script src="chest-keys-admin.js"></script>
 <script src="leather-admin.js"></script>

@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1752/1752 textes. Absents → français. */
+/* Italian (preview) : 1753/1753 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -330,6 +330,7 @@ I18n.registerLocale("it", {
   "dmg_title": "Danni del tuo prossimo colpo a mano",
   "footer": "Stesso calcolo del gioco per questo blocco, aggiornato in diretta (blocco successivo, fine di un boost, potenziamento).",
   "gem": "Gemma",
+  "harvest": "Raccolta a mano: {n} per blocco",
   "hits": "Colpi a mano per romperlo",
   "hits_est": "Stima: la tua riserva di cariche finirà prima del blocco, poi il piccone spuntato colpisce a 1.",
   "hp": "Punti vita",

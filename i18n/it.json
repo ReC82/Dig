@@ -2172,6 +2172,13 @@
    "by": "claude-opus-5-5 (session #133, relu)",
    "at": "2026-12-09T21:57:19.057Z"
   },
+  "blk.harvest": {
+   "text": "Raccolta a mano: {n} per blocco",
+   "src": "b6f139dbf65d",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #204, relu)",
+   "at": "2026-12-30T11:08:11.601Z"
+  },
   "blk.hits": {
    "text": "Colpi a mano per romperlo",
    "src": "353a9eb18afe",

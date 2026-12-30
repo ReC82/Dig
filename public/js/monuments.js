@@ -423,7 +423,7 @@ const DigMonuments = (() => {
   }
   let _drawList = () => {};
   /** Quantité ; les centièmes de bonus en attente (#210) sont montrés, jamais arrondis. */
-  const _qtyTxt = s => (s.rest > 0 ? (s.qty + s.rest / 100).toLocaleString(_lang(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : num(s.qty));
+  const _qtyTxt = s => (s.rest > 0 ? (s.qty + s.rest / 100).toLocaleString(_lang(), { maximumFractionDigits: 2 }) : num(s.qty));
 
   /** Temps restant jusqu'à la remise à zéro du plafond du jour (« 3 h 20 min » / « 12 min »). */
   function _until(iso) {

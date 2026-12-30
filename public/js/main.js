@@ -1819,13 +1819,14 @@ async function _creatureDiscoveries() {
 }
 
 async function _loadSouvenirBonuses() {
-  if (!_account) { GameState.setEventBonuses([], null); GameState.eventBonusLabels = {}; return; }
+  if (!_account) { GameState.setEventBonuses([], null); GameState.eventBonusLabels = {}; GameState.harvestCents = {}; return; }
   let res;
   try { res = await _apiFetch('GET', '/api/me/souvenir-bonuses'); } catch (_) { return; }
   if (res && res.ok && typeof GameState !== 'undefined' && typeof GameState.setDayBoost === 'function') GameState.setDayBoost(res.data.dayBoost);   // 🎁 bonus du jour (#68), même hors mode serveur
   if (res && res.ok && Array.isArray(res.data.bonuses)) {
     GameState.setEventBonuses(res.data.bonuses, res.data.caps);
     GameState.eventBonusLabels = res.data.labels && typeof res.data.labels === 'object' ? res.data.labels : {};   // #108 : noms des souvenirs possédés
+    GameState.harvestCents = res.data.harvest && typeof res.data.harvest === 'object' ? res.data.harvest : {};   // #204 : affichage seulement
     try { renderStats(); } catch (_) { /* jeu pas encore affiché : l'en-tête sera rendu au démarrage */ }
   }
 }

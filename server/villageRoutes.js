@@ -10,6 +10,7 @@
  *   POST /api/village/move            { buildingId, x, y, requestId, expectRev }       déplacement gratuit
  *   POST /api/village/retire          { requestId, controllerId, expectRev }           anciennes décorations retirées et remboursées (#218)
  *   POST /api/village/monument/place  { monumentId, x, y, requestId, expectRev } · /remove { buildingId, … } monument personnel (#210)
+ *   POST /api/village/yield           { material, level, version, requestId, controllerId, expectRev } Rendement de la Forge (#204)
  *   POST /api/village/alchemy         { item, qty, version, requestId, controllerId, expectRev } fabrication de catalyseurs (#169)
  *   POST /api/village/upgrade         { buildingId, requestId, controllerId, expectRev } amélioration (travaux)
  *   POST /api/village/crop/plant      { px, py, plant, version, requestId, controllerId, expectRev } cultures (#171, recette)
@@ -25,6 +26,7 @@
  *   POST /api/village/well/{lower,raise}  { buildingId, requestId, controllerId, expectRev } puits manuel (#172, recette)
  * Admin :
  *   GET/PUT /api/admin/crops, POST /api/admin/crops/kit { userId }   réglages et kit de recette des cultures (#171) et du puits (#172)
+ *   GET/PUT /api/admin/yield                                                coûts et durées du Rendement (#204)
  *   GET/PUT /api/admin/training                                             niveaux, XP et camp d'entraînement (#214)
  *   POST /api/village/potions/{start,collect}                               potions de Rage à l'Atelier d'alchimie (#228)
  *   GET/PUT /api/admin/potions                                              leurs recettes et limites (#228)
@@ -52,6 +54,7 @@ const training  = require('./training');
 const lithomancy = require('./lithomancy');
 const forgeTrial = require('./forgeTrial');
 const monumentParts = require('./monumentParts');
+const harvestYield = require('./harvestYield');
 
 function register(app, { limit, requireAdmin, actorOf, playSession, notControllerBody }) {
   const fail = (res, err, label) => {
@@ -102,6 +105,7 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
   action('/api/village/monument/remove', monumentParts.remove);
   action('/api/village/forge', village.forgeUpgrade);   // #136 : branche de Forge (améliorations permanentes de pioche)
 
+  action('/api/village/yield', harvestYield.upgrade);   // #204 : Rendement d'un matériau (404 si fermé pour ce compte)
   action('/api/village/alchemy', alchemy.craft);        // #169 : catalyseurs d'éclosion
 
   action('/api/village/crop/plant', crops.plant);       // #171 : cultures (recette seulement, 404 sinon)
@@ -151,6 +155,15 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
     res.setHeader('Cache-Control', 'no-store');
     try { const r = training.updateSettings(req.body ?? {}, { actor: actorOf(req) }); res.json({ ...r, ...training.adminView() }); }
     catch (err) { fail(res, err, 'PUT /api/admin/training'); }
+  });
+  app.get('/api/admin/yield', requireAdmin, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try { res.json(harvestYield.adminView()); } catch (err) { fail(res, err, 'GET /api/admin/yield'); }
+  });
+  app.put('/api/admin/yield', requireAdmin, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try { const r = harvestYield.updateSettings(req.body ?? {}, { actor: actorOf(req) }); res.json({ ...r, ...harvestYield.adminView() }); }
+    catch (err) { fail(res, err, 'PUT /api/admin/yield'); }
   });
   // #213 : maroquinerie
   app.get('/api/admin/potions', requireAdmin, (req, res) => {

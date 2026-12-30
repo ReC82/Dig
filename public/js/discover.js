@@ -30,6 +30,7 @@ const DigDiscover = (() => {
     craft_workshop: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:artisanat'] },   // #182
     smelting: { path: ['nav:village', 'vil:smelt'], leaves: ['vil:smelt'] },   // #181 : écran Fonte (Forge, puis Fonderie #203)
     rage_potions: { path: ['nav:village', 'vil:potions'], leaves: ['vil:potions'] },   // #228 : onglet de l'Atelier d'alchimie
+    forge_yield: { path: ['nav:village', 'vil:yield'], leaves: ['vil:yield'] },   // #204 : choix « Rendement » de la Forge
     friends: { path: ['nav:village', 'vil:friends'], leaves: ['vil:friends'] },   // #247
     brotherhoods: { path: ['hdr:profile', 'prof:brotherhood'], leaves: ['prof:brotherhood'] },   // #248
     crops: { path: ['nav:village', 'vil:crops'], leaves: ['vil:crops'] },   // #171

@@ -74,6 +74,10 @@ const FEATURES = [
   { key: 'smelting', since: '2026-12-26', minBlocks: 300, label: 'Village › Fonte',
     gate: uid => { try { return require('./smelting').isPublic() && _villageReal(uid) && _hasSmelter(uid); } catch (_) { return false; } },
     evidence: "SELECT 1 FROM village_smelts WHERE scope = 'real' AND user_id = ? LIMIT 1" },
+  // #204 (30/12) : Rendement, dans la Forge déjà construite
+  { key: 'forge_yield', since: '2026-12-30', minBlocks: 300, label: 'Village › Forge › Rendement',
+    gate: uid => { try { return require('./harvestYield').open(uid) && require('./harvestYield').isPublic() && !!db.getDb().prepare("SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'forge' LIMIT 1").get(uid); } catch (_) { return false; } },
+    evidence: 'SELECT 1 FROM village_yields WHERE user_id = ? LIMIT 1' },
   // #228 (29/12) : onglet Potions de Rage, pour qui a déjà l'atelier d'alchimie (sans atelier : point « alchemy » du catalogue)
   { key: 'rage_potions', since: '2026-12-29', minBlocks: 300, label: 'Village › Alchimie › Potions de Rage',
     gate: uid => { try { return require('./ragePotionCraft').isPublic() && _villageReal(uid) && !!db.getDb().prepare("SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'alchimie' LIMIT 1").get(uid); } catch (_) { return false; } },
