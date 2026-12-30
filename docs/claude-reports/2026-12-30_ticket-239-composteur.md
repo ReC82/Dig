@@ -107,4 +107,10 @@ Rien dans ce ticket.
 
 ## Nettoyage
 
-Bilan ajouté en fin de session.
+**Nettoyage fin de ticket #239** : 5 élément(s) supprimé(s) (402.9 Mo) · libre 18.87 Go → 19.26 Go · conservés 0 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-239-ujtp1U (33.4 Mo)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-239/server/data/test-239.sqlite (9.4 Mo)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-239/server/data/test-trial-hub-269-3996863.sqlite (912 Ko)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-239/server/data/test-trial-hub-269-4011871.sqlite (912 Ko)
+- supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-239 (358.2 Mo)
+- supprimé auparavant : worktree de release `release-e7ae735`
