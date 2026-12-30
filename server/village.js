@@ -1581,9 +1581,10 @@ function playerView(userId) {
     forge: _forgeView(a.scope, userId, s, have, st, now),
     yields: (() => { try { return require('./harvestYield').villageView(userId, a.scope); } catch (err) { console.error('[village] rendement', err.message); return null; } })(),   // #204 : null = fermé
     // #139 : pastille BÊTA / TEST de chaque atelier (null = aucune), identique pour tous les comptes
-    modes: Object.fromEntries(['alchemy', 'crops', 'smelting', 'chest_keys', 'lithomancy', 'leather', 'training', 'foundry_building', 'farm', 'compost'].map(k => [k, previews.playerMode(k, userId)])),
+    modes: Object.fromEntries(['alchemy', 'crops', 'smelting', 'chest_keys', 'lithomancy', 'leather', 'training', 'foundry_building', 'farm', 'compost', 'orchard'].map(k => [k, previews.playerMode(k, userId)])),
     alchemy: (() => { try { return require('./alchemy').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #169
     crops: (() => { try { return require('./crops').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #171 : null hors recette
+    orchard: (() => { try { return a.scope === 'real' ? require('./orchard').villageView(userId) : null; } catch (err) { console.error('[village] verger', err.message); return null; } })(),   // #241 : null = fermé
     compost: (() => { try { return a.scope === 'real' ? require('./compost').villageView(userId) : null; } catch (err) { console.error('[village] composteur', err.message); return null; } })(),   // #239 : null = fermé
     smelting: (() => { try { return require('./smelting').villageView(userId, a.scope, s.buildings, now); } catch (_) { return null; } })(),   // #181 : null = fonte fermée
     chestKeys: (() => { try { return require('./chestKeys').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #182 : null = clés fermées

@@ -209,6 +209,11 @@ function _buildings(index, ownerId) {
       state: cropMode === 'public' ? 'live' : cropMode === 'off' ? 'hidden' : 'test',
       steps: [['sown', 'Semé'], ['grow', 'Pousse'], ['ripe', 'Mûr']].map(([k, label]) => { const f = VillageAssets.cropFile(p.id, k); return _step(label, f ? asset(f) : null); }) });
   }
+  const orchard = require('./orchard'), orchardMode = previews.settings(orchard.KEY).mode;   // #241
+  for (const p of orchard.PLANTS) {
+    out.push({ id: `orchard:${p.id}`, group: 'crop', name: fr(p.names), description: '', icon: '🌳', state: orchardMode === 'public' ? 'live' : orchardMode === 'off' ? 'hidden' : 'test',
+      steps: [['ready', 'Terrain prêt', null], ['grow', 'Pousse', p.id], ['adult', 'Adulte', p.id], ['ripe', 'Fruits mûrs', p.id]].map(([k, label, id]) => _step(label, asset(VillageAssets.orchardFile(id, k)))) });
+  }
   return out;
 }
 

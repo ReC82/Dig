@@ -882,6 +882,7 @@ tous les inscrits, même sans village ; aucun écran de jeu ne propose d'essai e
 | Puits et cultures, champ gardé après la récolte (#171, #172, #235) | 4 h 30 | ≈ 25 s | Puits et cultures | `crops_trial` |
 | Puits évolutif, niveaux 1 à 5, récolte de 1 à 5 seaux (#236) | 7 h 30 de travaux, 30 min par collecte | ≈ 1 min | Puits amélioré | `well_trial` |
 | Composteur et engrais : composter, puis deux champs côte à côte, un à trois engrais sur l'un (#239) | 20 min de compost, 4 h de pousse | ≈ 45 s | Composteur | `compost_trial` |
+| Verger : préparer, planter, arroser, puis récolter deux fois la même plante (#241) | 30 min, 6 h de pousse, 4 h entre deux récoltes | ≈ 75 s | Verger | `orchard_trial` |
 | Ferme (#227) | 4 h 30 | ≈ 25 s | Ferme | `farm_trial` |
 | Extensions de parcelles simultanées (#233) | 28 h et deux niveaux de maison | ≈ 90 s | Plusieurs extensions | `parcels_trial` |
 | Statistiques par niveau (#254) | 30 min par sortie, plusieurs jours pour monter de niveau | 15 à 18 s la course, ≈ 1 min avec les trois combats | Statistiques | `stats_trial` |

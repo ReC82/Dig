@@ -189,10 +189,11 @@ function collect(userId, body = {}, opts = {}) {
 
 // ── Vue joueur ───────────────────────────────────────────────────────────────────
 
-/** Où trouver un ingrédient : lieux ouverts à CE joueur et régimes qui le rapportent (vraies tables), `crops` = se cultive aussi. */
+/** Où trouver un ingrédient (`crops` compte aussi le verger #241, une fois sa plante connue) : lieux ouverts à CE joueur et régimes qui le rapportent (vraies tables), `crops` = se cultive aussi. */
 function sourcesFor(userId, ids) {
   const explore = require('./creatureExplore'), crops = require('./crops');
   const grown = new Set(crops.scopeOf(userId, 'real') === 'real' ? crops.PLANTS.filter(p => crops.settings().plants[p.id].enabled).map(p => forage.resource(p.seed).seed.harvest) : []);
+  try { const o = require('./orchard'); if (o.open(userId)) for (const p of o.known(userId)) grown.add(p.fruit); } catch (_) { /* verger fermé */ }
   return Object.fromEntries([...new Set(ids)]
     .map(id => [id, { places: explore.sourcesOf(id, userId), crops: grown.has(id) }]));
 }

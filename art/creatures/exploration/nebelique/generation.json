@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-30T21:27:23.946Z",
+  "material": "nebelique",
+  "candidate": "nebelique-20261230-212652-a",
+  "ok": true,
+  "model": "gpt-image-2.5-sunburst",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "prompt": "One small cluster of magical mist berries, premium stylized 3D low-poly game resource icon. Five large round milky pearl-white berries with a faint cool inner glow on one short dark violet twig, with two curled dusky violet-blue leaves with silvery edges; clearly soft berries, not pearls, not grapes, not blueberries. A natural orchard resource of a mining game, clearly organic and not a stone, ore or gem. Palette: milky pearl white berries, pale lavender shadows, dusky violet-blue leaves, silver edges. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+    "size": "1024x1024",
+    "quality": "high",
+    "n": 1,
+    "background": "transparent",
+    "output_format": "png",
+    "reference": "pierre.png"
+  },
+  "prompt_sha256": "dc6b4c7b5227ec65ec7a1b033fe15d7c8014fdc2e1948a0822a6d81c87435eda",
+  "usage": {
+    "input_tokens": 1313,
+    "input_tokens_details": {
+      "image_tokens": 1024,
+      "text_tokens": 289
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+      "image_tokens": 1756,
+      "text_tokens": 0
+    },
+    "total_tokens": 3069
+  },
+  "cost_usd": 0.0819,
+  "cost_basis": "usage API × tarifs configurés (estimation)",
+  "duration_ms": 31133,
+  "raw_sha256": "9e8e75210aaea16898276968b9c72371b20927a94d863e53e587d8828a149caa",
+  "prompt": "One small cluster of magical mist berries, premium stylized 3D low-poly game resource icon. Five large round milky pearl-white berries with a faint cool inner glow on one short dark violet twig, with two curled dusky violet-blue leaves with silvery edges; clearly soft berries, not pearls, not grapes, not blueberries. A natural orchard resource of a mining game, clearly organic and not a stone, ore or gem. Palette: milky pearl white berries, pale lavender shadows, dusky violet-blue leaves, silver edges. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+  "prompt_source": "prompt-master.md",
+  "prompt_master_version": "v1.0",
+  "revised_prompt": null,
+  "reference": "art/icons/v1/reference/pierre.png",
+  "processing": {
+    "source": {
+      "file": "nebelique-brut.png",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "stats": {
+        "transparentRatio": 0.5914058685302734,
+        "partialRatio": 0.40859413146972656,
+        "cornersTransparent": true,
+        "bbox": {
+          "left": 117,
+          "top": 80,
+          "right": 947,
+          "bottom": 899,
+          "width": 831,
+          "height": 820
+        }
+      },
+      "ok": true,
+      "problems": []
+    },
+    "margins": {
+      "left": 0.1201171875,
+      "top": 0.125,
+      "right": 0.1201171875,
+      "bottom": 0.125,
+      "coverage": 0.759765625
+    },
+    "legibility": {
+      "objectMeanRgb": [
+        173,
+        163,
+        179
+      ],
+      "highlightRatio": 0.699,
+      "contrast": {
+        "bloc pierre (#4b5563)": 3.11,
+        "bloc pierre (#374151)": 4.24,
+        "page (#111827)": 7.3
+      }
+    },
+    "verify": {
+      "png": {
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 1045748,
+        "sha256": "aee80ddaa3d28f23449fc226c685c989d2de901c949c657b0b52e92c92fed9e3"
+      },
+      "webp256": {
+        "width": 256,
+        "height": 256,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 15384,
+        "sha256": "e393a761ed53c4efed3642d30ad4ca9c0af22dd5f8bd5e7d84b1a32f846db4b7"
+      },
+      "webp128": {
+        "width": 128,
+        "height": 128,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 6502,
+        "sha256": "31e8d1480ddadd88adbf07d339000c25002aaf46ab1f0c10e19ac1d0b83eba54"
+      }
+    }
+  },
+  "processing_error": null,
+  "tool": "tools/icons/generate.js",
+  "library": "v1"
+}

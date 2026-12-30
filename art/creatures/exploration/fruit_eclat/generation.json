@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-30T21:26:14.198Z",
+  "material": "fruit_eclat",
+  "candidate": "fruit_eclat-20261230-212543-a",
+  "ok": true,
+  "model": "gpt-image-2.5-sunburst",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "prompt": "One magical glint fruit, premium stylized 3D low-poly game resource icon. A single large teardrop-shaped fruit with thin smooth translucent honey-amber skin, soft glowing pulp with a few suspended golden seeds visible inside, hanging from a short silver-grey stem with two slender deep teal leaves; clearly a juicy fruit, not a gem, not an orange, not a pear. A natural orchard resource of a mining game, clearly organic and not a stone, ore or gem. Palette: translucent honey amber, warm golden glow, silver-grey stem, deep teal leaves. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+    "size": "1024x1024",
+    "quality": "high",
+    "n": 1,
+    "background": "transparent",
+    "output_format": "png",
+    "reference": "pierre.png"
+  },
+  "prompt_sha256": "d66f16ccfa5a51bb23941119b0c32814496273324750404c5899bbf77fcd9e2b",
+  "usage": {
+    "input_tokens": 1321,
+    "input_tokens_details": {
+      "image_tokens": 1024,
+      "text_tokens": 297
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+      "image_tokens": 1756,
+      "text_tokens": 0
+    },
+    "total_tokens": 3077
+  },
+  "cost_usd": 0.082,
+  "cost_basis": "usage API × tarifs configurés (estimation)",
+  "duration_ms": 30564,
+  "raw_sha256": "3defd25e2b56a183c67bd74470f4c393ae96b2484d20ada500e72779783832a7",
+  "prompt": "One magical glint fruit, premium stylized 3D low-poly game resource icon. A single large teardrop-shaped fruit with thin smooth translucent honey-amber skin, soft glowing pulp with a few suspended golden seeds visible inside, hanging from a short silver-grey stem with two slender deep teal leaves; clearly a juicy fruit, not a gem, not an orange, not a pear. A natural orchard resource of a mining game, clearly organic and not a stone, ore or gem. Palette: translucent honey amber, warm golden glow, silver-grey stem, deep teal leaves. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+  "prompt_source": "prompt-master.md",
+  "prompt_master_version": "v1.0",
+  "revised_prompt": null,
+  "reference": "art/icons/v1/reference/pierre.png",
+  "processing": {
+    "source": {
+      "file": "fruit_eclat-brut.png",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "stats": {
+        "transparentRatio": 0.6077299118041992,
+        "partialRatio": 0.3922700881958008,
+        "cornersTransparent": true,
+        "bbox": {
+          "left": 173,
+          "top": 75,
+          "right": 909,
+          "bottom": 949,
+          "width": 737,
+          "height": 875
+        }
+      },
+      "ok": true,
+      "problems": []
+    },
+    "margins": {
+      "left": 0.1806640625,
+      "top": 0.1201171875,
+      "right": 0.1796875,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+    },
+    "legibility": {
+      "objectMeanRgb": [
+        184,
+        138,
+        68
+      ],
+      "highlightRatio": 0.631,
+      "contrast": {
+        "bloc pierre (#4b5563)": 2.43,
+        "bloc pierre (#374151)": 3.31,
+        "page (#111827)": 5.7
+      }
+    },
+    "verify": {
+      "png": {
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 963280,
+        "sha256": "858f97fd21f0c08fe0dbe80a4aede8f6e8ce7abf82ac6fdb8e7384c2d7a6630a"
+      },
+      "webp256": {
+        "width": 256,
+        "height": 256,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 14834,
+        "sha256": "28c26d262d89b2f248cff99a636d02fbf3081695801e2471a2cf85afde646650"
+      },
+      "webp128": {
+        "width": 128,
+        "height": 128,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 6036,
+        "sha256": "ba0970924cc120f67b6d25ee3383a86826bb167654d9dbea9892945ddb8a7ece"
+      }
+    }
+  },
+  "processing_error": null,
+  "tool": "tools/icons/generate.js",
+  "library": "v1"
+}

@@ -438,6 +438,28 @@ PROMPTS['foundry-1'] = {
     'building fills about 90% of the square. Fully transparent background: no ground, no grass, no cast shadow on the ground, no smoke, no text, no ' +
     'icon, no emoji, no border, no frame.',
 };
+// #241 (demande du propriétaire du 29/12/2026 + politique #154) : verger. Même cadre pour tous les états d'une parcelle ; les états adultes partent du végétal chargé de fruits.
+const orchardPrompt = what => 'Keep the garden plot of the reference image exactly as it is: same square bed, same border, same size, same position in the frame, same ' +
+  'camera, same light, same stylized low-poly rendering. ' + what + ' One single plant only, centered on the plot, fully inside the image. ' + CROP_END;
+PROMPTS['orchard-ready'] = {
+  kind: 'building', ref: 'crop-sown',
+  prompt: 'Original game asset in the exact same style, camera, light, size and position as the reference image: one square garden plot for a cozy village-builder game, ' +
+    'seen from the same high top-down angle. Different content: NO furrows and NO seeds. The square is a flat bed of smooth raked rich brown soil with a thin neat border of ' +
+    'small rounded pale stones all around, and in the exact centre one single round planting hole with a low ring of loose dark earth around it, plus one short plain wooden stake ' +
+    'standing next to the hole. No plant, no fruit, no tree. ' + CROP_END };
+PROMPTS['orchard-eclatier-ripe'] = { kind: 'building', ref: 'orchard-ready', prompt: orchardPrompt('The hole is filled with earth and one single magical fruit TREE grows from the centre: a ' +
+  'sturdy visible twisted pale silver-grey trunk with three branches, a wide layered crown of small slender deep teal-green leaves, loaded with about ten large hanging translucent honey-amber teardrop-shaped ' +
+  'fruits that glow softly from inside. Clearly a tall tree with a visible trunk, about as high as the plot is wide. Not an apple tree, not an orange tree, no round red or orange fruit.') };
+PROMPTS['orchard-nebelis-ripe'] = { kind: 'building', ref: 'orchard-ready', prompt: orchardPrompt('The hole is filled with earth and one single magical berry BUSH grows from the centre: a low, wide, ' +
+  'dome-shaped bush without any trunk, curled dusky violet-blue leaves with silvery edges, covered with many clusters of large milky pearl-white luminous round berries with a faint cool glow. Clearly a low bush, ' +
+  'half as high as it is wide. Not a blueberry, not a raspberry.') };
+PROMPTS['orchard-eclatier-grow'] = { kind: 'building', ref: 'orchard-ready', prompt: orchardPrompt('The hole is filled with earth and one single very young magical tree sapling grows from the centre, tied to the wooden ' +
+  'stake: one thin pale silver-grey stem with about eight small slender deep teal-green leaves. No fruit at all, most of the soil clearly visible around it.') };
+PROMPTS['orchard-nebelis-grow'] = { kind: 'building', ref: 'orchard-ready', prompt: orchardPrompt('The hole is filled with earth and one single very young magical bush grows from the centre: a small tuft of three short stems ' +
+  'with curled dusky violet-blue leaves with silvery edges. No berries at all, most of the soil clearly visible around it.') };
+for (const [id, fruit] of [['eclatier', 'hanging amber fruits'], ['nebelis', 'pearl-white berries']]) PROMPTS[`orchard-${id}-adult`] = { kind: 'building', ref: `orchard-${id}-ripe`,
+  prompt: `Keep exactly the same image: same plot, same plant, same trunk or stems, same leaves, same shape, same size, same position, same camera, same light. Only remove ALL the ${fruit}: ` +
+    'where they were there are only leaves. No fruit, no berry, no flower, no glow anywhere. ' + CROP_END };
 PROMPTS['ritual-off'] = {
   kind: 'sprite',
   prompt: 'Original game asset, stylized low-poly rendering for a cozy mobile village-builder game, frontal view slightly from above: a friendly old ' +

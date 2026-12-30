@@ -352,6 +352,7 @@ function plant(userId, body = {}, opts = {}) {
     if (state.stage !== 'developing') throw new VillageError(409, 'Construis d\'abord ta maison principale.', 'house_required');
     if (!Grid.parcelFree(st, state.buildings, at)) throw new VillageError(409, 'Un bâtiment occupe cette parcelle.', 'parcel_built');
     if (active(scope, userId).some(x => x.px === at.px && x.py === at.py)) throw new VillageError(409, 'Une culture pousse déjà ici.', 'crop_here');
+    if (scope === 'real' && require('./orchard').occupies(userId, at)) throw new VillageError(409, 'Cette parcelle est un verger.', 'orchard_here');   // #241
     const s = settings(), c = s.plants[p.id];
     if (body.version !== undefined && body.version !== s.version) throw new VillageError(409, 'Les cultures viennent d\'être réglées : vérifie avant de planter.', 'crop_changed');
     if (!c.enabled) throw new VillageError(409, 'Cette plante est en pause.', 'crop_paused');
@@ -494,14 +495,14 @@ const _shown = (scope, own, sources, plots) => p => scope === 'sandbox' || !DISC
 /** #240 — récoltes de plantes encore inconnues de ce compte : une recette qui en demande n'est pas montrée. */
 function unknownHarvests(userId) {
   const own = stockOf('real', userId), know = _shown('real', own, seedSources(userId), active('real', userId));
-  return new Set(PLANTS.filter(p => !know(p)).map(p => forage.resource(p.seed).seed.harvest).filter(h => !(own[h] > 0)));
+  return new Set([...PLANTS.filter(p => !know(p)).map(p => forage.resource(p.seed).seed.harvest).filter(h => !(own[h] > 0)), ...require('./orchard').unknownFruits(userId)]);   // #241 : fruits du verger compris
 }
 /** #240 — à quoi sert chaque récolte, d'après les recettes ouvertes : { ressource: ['compost' | 'catalyst' | 'rage' | 'leather'] }. */
 function usesOf(userId) {
   const out = {}, add = (use, fn) => { try { for (const m of fn()) for (const k of Object.keys(m ?? {})) if (!(out[k] ??= []).includes(use)) out[k].push(use); } catch (_) { /* atelier non chargé : aucun usage affiché */ } };
   const on = s => Object.values(s.recipes).filter(r => r.enabled);
   add('compost', () => { const m = require('./compost'); return m.open(userId) ? on(m.settings()).map(r => r.materials) : []; });
-  add('catalyst', () => { const m = require('./alchemy'); return m.open(userId) ? on(m.settings()).flatMap(r => [r.natural?.materials, r.grown?.materials]) : []; });
+  add('catalyst', () => { const m = require('./alchemy'); return m.open(userId) ? on(m.settings()).flatMap(r => [r.natural?.materials, r.grown?.materials, r.orchard?.materials]) : []; });
   add('rage', () => { const m = require('./ragePotionCraft'); return m.open(userId) ? on(m.settings()).map(r => r.materials) : []; });
   add('leather', () => { const m = require('./leather'); return m.open(userId) ? on(m.settings()).map(r => r.materials) : []; });
   return out;

@@ -13,6 +13,7 @@
  *     + 2 charbons par tranche de 10 min, chacune des huit ressources servant une fois. Montrée quand le joueur connaît (ou possède) chaque ingrédient.
  *   - RECETTES CULTIVÉES (#240) : troisième choix facultatif, une seule plante rare du village par catalyseur, 1 unité + 2 charbons par tranche de 10 min
  *     (une récolte moyenne = 30 min). Montrée quand le joueur connaît la plante. Les deux autres recettes ne changent pas.
+ *   - RECETTES DU VERGER (#241) : quatrième choix facultatif, 2 fruits d'éclat + 2 charbons par tranche de 10 min. Montrée quand le joueur connaît l'Éclatier.
  *   - FABRICATION instantanée et volontaire, seulement avec l'atelier construit : débit (matériaux, gemmes) et stock dans
  *     la même transaction que le journal du village (même clé → même résultat, jamais deux débits). Aucune fabrication
  *     automatique, aucun achat de gemmes, aucune revente ni échange.
@@ -48,9 +49,9 @@ const _n = (charbon, plants) => ({ coins: 0, gems: 0, fragments: 0, materials: {
 const DEFAULTS = {
   maxCraft: 10,
   recipes: {
-    catalyst_1: { minutes: 10, enabled: true, recipe: _r(1, 2), natural: _n(2, { pomme: 2 }), grown: _n(2, { prismefleur: 1 }) },
-    catalyst_2: { minutes: 30, enabled: true, recipe: _r(3, 6), natural: _n(6, { saxifrage: 2, champignon: 2, algues: 2 }), grown: _n(6, { givretille: 3 }) },
-    catalyst_3: { minutes: 60, enabled: true, recipe: _r(6, 12), natural: _n(12, { racine_doree: 3, airelle: 3, luciole: 3, plume: 3 }), grown: _n(12, { sauge_lune: 6 }) },
+    catalyst_1: { minutes: 10, enabled: true, recipe: _r(1, 2), natural: _n(2, { pomme: 2 }), grown: _n(2, { prismefleur: 1 }), orchard: _n(2, { fruit_eclat: 2 }) },
+    catalyst_2: { minutes: 30, enabled: true, recipe: _r(3, 6), natural: _n(6, { saxifrage: 2, champignon: 2, algues: 2 }), grown: _n(6, { givretille: 3 }), orchard: _n(6, { fruit_eclat: 6 }) },
+    catalyst_3: { minutes: 60, enabled: true, recipe: _r(6, 12), natural: _n(12, { racine_doree: 3, airelle: 3, luciole: 3, plume: 3 }), grown: _n(12, { sauge_lune: 6 }), orchard: _n(12, { fruit_eclat: 12 }) },
   },
 };
 
@@ -171,7 +172,7 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
         throw new VillageError(400, `${it.names.fr} : une recette ne peut pas être gratuite.`, 'bad_recipe');
       }
     }
-    for (const [k, label] of [['natural', 'naturelle'], ['grown', 'cultivée']]) if (x?.[k] !== undefined) {   // null = recette retirée
+    for (const [k, label] of [['natural', 'naturelle'], ['grown', 'cultivée'], ['orchard', 'du verger']]) if (x?.[k] !== undefined) {   // null = recette retirée
       cur[k] = x[k] === null ? null : village.checkRecipe(x[k], `${it.names.fr}, recette ${label}`);
       if (cur[k] && !Object.keys(cur[k].materials).length) throw new VillageError(400, `${it.names.fr} : une recette ${label} demande des ressources.`, 'bad_recipe');
     }
@@ -218,12 +219,12 @@ function item(id, s = settings()) {
 function villageView(userId, scope) {
   if (!open(userId)) return null;
   const s = settings(), own = stockOf(scope, userId);
-  const items = ITEMS.map(it => ({ ...it, ...s.recipes[it.id], natural: _knows(userId, scope, s.recipes[it.id].natural), grown: _knowsGrown(userId, scope, s.recipes[it.id].grown), owned: own[it.id] ?? 0 }));
+  const items = ITEMS.map(it => ({ ...it, ...s.recipes[it.id], natural: _knows(userId, scope, s.recipes[it.id].natural), grown: _knowsGrown(userId, scope, s.recipes[it.id].grown), orchard: _knowsGrown(userId, scope, s.recipes[it.id].orchard), owned: own[it.id] ?? 0 }));
   // Noms et images des ingrédients naturels affichés : hors catalogue des blocs, inconnus du client
-  const forage = require('./creatureForage'), resources = {};
-  for (const it of items) for (const k of Object.keys({ ...it.natural?.materials, ...it.grown?.materials })) { const r = forage.resource(k); if (r) resources[k] = { names: r.names, image: r.image }; }
+  const forage = require('./creatureForage'), orchard = require('./orchard'), resources = {};
+  for (const it of items) for (const k of Object.keys({ ...it.natural?.materials, ...it.grown?.materials, ...it.orchard?.materials })) { const r = forage.resource(k) ?? orchard.resource(k); if (r) resources[k] = { names: r.names, image: r.image }; }
   const potions = (() => { try { return scope === 'real' ? require('./ragePotionCraft').villageView(userId) : null; } catch (err) { console.error('[village] potions', err.message); return null; } })();   // #228
-  for (const p of potions?.items ?? []) for (const k of Object.keys(p.materials)) { const r = forage.resource(k); if (r) resources[k] = { names: r.names, image: r.image }; }
+  for (const p of potions?.items ?? []) for (const k of Object.keys(p.materials)) { const r = forage.resource(k) ?? orchard.resource(k); if (r) resources[k] = { names: r.names, image: r.image }; }
   return { version: s.version, maxCraft: s.maxCraft, items, resources, potions };
 }
 /** Recette naturelle si le joueur peut réunir chaque ingrédient (possédé, ou trouvé dans un lieu qu'il connaît) ; sinon null, sans rien révéler. */
@@ -269,7 +270,7 @@ function craft(userId, body = {}, opts = {}) {
     if (body.version !== undefined && body.version !== s.version) throw new VillageError(409, 'La recette vient de changer : vérifie le nouveau coût.', 'recipe_changed');
     if (!r.enabled) throw new VillageError(409, 'Cette recette est en pause.', 'recipe_off');
     if (qty > s.maxCraft) throw new VillageError(400, `Au plus ${s.maxCraft} par fabrication.`, 'bad_qty');
-    const kind = body.grown === true ? 'grown' : body.natural === true ? 'natural' : null, recipe = r[kind ?? 'recipe'];
+    const kind = body.orchard === true ? 'orchard' : body.grown === true ? 'grown' : body.natural === true ? 'natural' : null, recipe = r[kind ?? 'recipe'];
     if (!recipe) throw new VillageError(409, 'Cette recette est en pause.', 'recipe_off');
     const cost = _times(recipe, qty);
     const paid = village.pay(scope, userId, stockKey, cost, req);

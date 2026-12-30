@@ -748,6 +748,10 @@ app.post('/api/me/save', limit.save, (req, res) => {
     let sealFinds = [];
     try { sealFinds = require('./seals').onSave(req.session.userId, { seasonStats: data.seasonStats }); }
     catch (err) { console.error('[POST /api/me/save] sceaux', err.message); }
+    // Graines du verger (#241) : tirage indépendant, curseur propre
+    let seedFinds = [], seedNews = [];   // seedNews : découvertes dont la fenêtre n'a pas encore été fermée (rechargement, autre appareil)
+    try { const o = require('./orchard'); seedFinds = o.onSave(req.session.userId, { seasonStats: data.seasonStats }); seedNews = o.discoveries(req.session.userId); }
+    catch (err) { console.error('[POST /api/me/save] verger', err.message); }
     // Salles enfouies (#249) : même preuve de blocs, curseur propre ; ne lit ni ne change le bloc suivant ou un autre tirage
     let doorFind = null;
     try { doorFind = require('./rooms').onSave(req.session.userId, { seasonStats: data.seasonStats }); }
@@ -772,7 +776,7 @@ app.post('/api/me/save', limit.save, (req, res) => {
     catch (err) { console.error('[POST /api/me/save] gemmes', err.message); }
     res.json({ ok: true, revision: version, version, ...(badgesEarned.length ? { badgesEarned } : {}), ...(eventFinds.length ? { eventFinds } : {}),
       ...(collectionFinds.length ? { collectionFinds } : {}), ...(weeklyTrophiesEarned.length ? { weeklyTrophies: weeklyTrophiesEarned } : {}),
-      ...(festiveSpawn ? { festiveSpawn } : {}), ...(creatureFind ? { creatureFind } : {}), ...(progressEggs.length ? { progressEggs } : {}), ...(sealFinds.length ? { sealFinds } : {}), ...(doorFind ? { doorFind } : {}), ...(pioneerNew ? { pioneer: pioneerNew } : {}),
+      ...(festiveSpawn ? { festiveSpawn } : {}), ...(creatureFind ? { creatureFind } : {}), ...(progressEggs.length ? { progressEggs } : {}), ...(sealFinds.length ? { sealFinds } : {}), ...(seedFinds.length ? { seedFinds } : {}), ...(seedNews.length ? { seedNews } : {}), ...(doorFind ? { doorFind } : {}), ...(pioneerNew ? { pioneer: pioneerNew } : {}),
       ...(gemsAuthoritative !== null ? { gems: gemsAuthoritative } : {}), ...(runeState ? { runes: runeState } : {}), ...(rageState ? { rage: rageState } : {}),
       antibot: antibotState, ...(antibotRecipe ? { antibotRecipe: true } : {}) });
   } catch (err) {
@@ -3993,6 +3997,8 @@ require('./adventures').init();  // Aventures de découverte (#188) : réelles p
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./adventures').applyRealOpening();
 require('./foundryBuilding').init();   // Vraie Fonderie (#203) : porte du bâtiment et droit gratuit des propriétaires de Forge ; ouverte à tous (GO du 28/12), une fois
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./foundryBuilding').applyOwnerDecisions();
+require('./orchard').init();   // Verger (#241) : tables en ajout seul ; ouvert à tous (GO du 29/12), une fois
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./orchard').applyOwnerDecisions();
 require('./compost').init();   // Composteur et engrais (#239) : table en ajout seul ; ouvert à tous (GO du 29/12), une fois
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./compost').applyOwnerDecisions();
 require('./farm').init();   // Ferme (#227) : porte du bâtiment ; ouverte à tous (GO du 28/12), une fois

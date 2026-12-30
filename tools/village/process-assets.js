@@ -220,6 +220,8 @@ async function main() {
   if (process.argv.includes('--cistern')) { console.log(JSON.stringify({ 'cistern-1': await processBuilding('cistern-1') }, null, 2)); return; }
   // --compost : composteur et engrais (#239)
   if (process.argv.includes('--compost')) { console.log(JSON.stringify({ 'compost-1': await processBuilding('compost-1'), fertilizer: await processBuilding('fertilizer', [256]) }, null, 2)); return; }
+  // --orchard : verger (#241), même cadre pour toutes les étapes
+  if (process.argv.includes('--orchard')) { const o = {}; for (const f of Assets.ORCHARD_FILES) o[f] = await processCrop(f); console.log(JSON.stringify(o, null, 2)); return; }
   // --keys : atelier d'artisanat et clés de coffre (#182)
   if (process.argv.includes('--keys')) {
     const out = {};

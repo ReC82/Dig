@@ -71,6 +71,10 @@ const FEATURES = [
   { key: 'compost', since: '2026-12-30', minBlocks: 300, label: 'Village › Composteur',
     gate: uid => { try { return require('./compost').isPublic() && _villageReal(uid) && _building('composteur', uid); } catch (_) { return false; } },
     evidence: "SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'composteur' LIMIT 1" },
+  // #241 (30/12) : Verger, une fois une première graine trouvée (aucun indice avant)
+  { key: 'orchard', since: '2026-12-30', minBlocks: 300, label: 'Village › Verger',
+    gate: uid => { try { const o = require('./orchard'); return o.isPublic() && _villageReal(uid) && o.known(uid).length > 0; } catch (_) { return false; } },
+    evidence: 'SELECT 1 FROM village_orchards WHERE user_id = ? LIMIT 1' },
   // #238 (30/12) : Citerne, bâtiment constructible dont la fonction viendra plus tard
   { key: 'cistern', since: '2026-12-30', minBlocks: 300, label: 'Village › Citerne',
     gate: uid => _villageReal(uid) && _building('citerne', uid),

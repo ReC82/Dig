@@ -154,12 +154,12 @@ const VillageGrid = (() => {
   function parcelRect(p, size) { return { id: `crop:${p.px},${p.py}`, x: p.px * size, y: p.py * size, w: size, h: size }; }
   /** Parcelle sans aucun bâtiment, même à cheval sur deux parcelles. */
   function parcelFree(cfg, buildings, p) { const r = parcelRect(p, cfg.parcelSize); return !(buildings || []).some(b => overlaps(r, b)); }
-  /** Placement d'un bâtiment en tenant compte des parcelles cultivées : raison `crop` si seule une culture gêne, `field` si ce n'est qu'un champ vide (#235). */
+  /** Placement d'un bâtiment en tenant compte des parcelles cultivées : raison `orchard` si c'est un verger (#241), `crop` si seule une culture gêne, `field` si ce n'est qu'un champ vide (#235). */
   function checkBuild(cfg, state, cand, crops) {
     const r = checkPlacement(cfg, state, cand);
     if (!r.ok || !(crops || []).length) return r;
     const c = checkPlacement(cfg, { parcels: state.parcels, buildings: crops }, { ...cand, ignoreId: null });
-    return c.ok ? r : { ...c, reason: crops.some(p => !p.empty && overlaps(cand, p)) ? 'crop' : 'field' };
+    return c.ok ? r : { ...c, reason: crops.some(p => p.orchard && overlaps(cand, p)) ? 'orchard' : crops.some(p => !p.empty && overlaps(cand, p)) ? 'crop' : 'field' };
   }
   /**
    * État d'une culture à l'instant `now` (ms serveur). L'eau versée plafonne la pousse : chaque seau en couvre 1/besoin.
@@ -187,6 +187,20 @@ const VillageGrid = (() => {
     const next = { boostPct: r6(100 - share), boostCount: (c.boostCount || 0) + 1, grownMs: st.grownMs, sinceMs: now };
     const afterMs = cropState({ ...c, ...next }, now).leftMs;
     return { state: st.state, beforeMs: st.leftMs, afterMs, next, useful: st.state === 'growing' && st.leftMs - afterMs >= 1000 };
+  }
+
+  /** Pousse initiale d'un verger (#241), vue comme une culture : mêmes règles d'eau et d'engrais. */
+  const orchardYoung = o => ({ durationMs: o.growMs, waterNeeded: o.waterNeeded, waterGiven: o.waterGiven, grownMs: o.grownMs, sinceMs: o.sinceMs, boostPct: o.boostPct, boostCount: o.boostPct ? 1 : 0 });
+  /**
+   * État d'une parcelle de verger (#241) à l'instant `now` : preparing | ready (attend une graine) | sown, growing, thirsty (pousse) | fruiting | ripe. Un seul lot de
+   * fruits à la fois : il part de la fin de la pousse, puis de la dernière récolte (`cycleMs`), et attend une fois mûr. leftMs = attente avant l'étape suivante.
+   */
+  function orchardState(o, now) {
+    if (!o.plant) { const leftMs = Math.max(0, o.readyMs - now); return { state: leftMs ? 'preparing' : 'ready', stage: 'ready', adult: false, leftMs, nextMs: leftMs || null, progress: 1 - Math.min(1, leftMs / (o.readyMs - o.prepMs)) }; }
+    const c = orchardYoung(o), young = cropState(c, now);
+    if (o.cycleMs == null && young.state !== 'ripe') return { ...young, stage: 'grow', adult: false };
+    const from = o.cycleMs ?? o.sinceMs + cropState(c, o.sinceMs).leftMs, leftMs = Math.max(0, from + o.fruitMs - now);
+    return { state: leftMs ? 'fruiting' : 'ripe', stage: leftMs ? 'adult' : 'ripe', adult: true, leftMs, nextMs: leftMs || null, progress: 1 - Math.min(1, leftMs / o.fruitMs) };
   }
 
   /** État d'un seau du puits (#172) à l'instant `now` (ms serveur) : empty (pas de seau) | down (se remplit) | ready. */
@@ -221,7 +235,7 @@ const VillageGrid = (() => {
     return { state, progress: Math.max(...all.filter(s => s.state === state).map(s => s.progress)), due: all.some(s => s.due), count: all.length, ready };
   }
 
-  return { incState, incGroup, wellState, parcelRect, parcelFree, checkBuild, cropState, fertilized, firstParcel, worldTiles, pkey, parcelOfTile, ownedSet, adjacentParcels, originOf, ringOf, splitByRing, isAdjacent, overlaps, checkPlacement, firstFreeSpot, scaleRecipe, compare };
+  return { incState, incGroup, wellState, parcelRect, parcelFree, checkBuild, cropState, fertilized, orchardYoung, orchardState, firstParcel, worldTiles, pkey, parcelOfTile, ownedSet, adjacentParcels, originOf, ringOf, splitByRing, isAdjacent, overlaps, checkPlacement, firstFreeSpot, scaleRecipe, compare };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = VillageGrid;
