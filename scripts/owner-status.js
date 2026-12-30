@@ -96,15 +96,26 @@ function remainingTest(t, b) {
   return a.replace(/^Recette( du propriétaire)?( en jeu)?\s*(\([^)]*\))?\s*[:.]\s*/i, '');
 }
 
+/**
+ * Ticket remis « à faire » sur GitHub alors que le superviseur le croit encore en attente (#268) : il ne relance un ticket
+ * livré ou bloqué que sur un COMMENTAIRE, jamais sur un label ou une description modifiée. Sans ce signal, il attend sans fin.
+ */
+function ignoredByQueue(t) {
+  if (!['WAITING_OWNER', 'BLOCKED', 'FAILED'].includes(t.status)) return false; // DONE : un ticket fermé garde parfois ce vieux label
+  try { return JSON.parse(t.gh_labels || '[]').includes('statut: à faire'); } catch { return false; }
+}
+
 function collect({ state = STATE, served = '', servedCheck = isServed, phase = measuredPhase } = {}) {
-  const tasks = sql('SELECT issue,title,status,priority,commit_sha,summary,blockers,next_action,questions,last_activity,updated_at FROM tasks WHERE issue > 0 ORDER BY priority, issue', state);
+  const tasks = sql('SELECT issue,title,status,priority,commit_sha,summary,blockers,next_action,questions,last_activity,updated_at,gh_labels FROM tasks WHERE issue > 0 ORDER BY priority, issue', state);
   const live = sql('SELECT issue,pid,started_at FROM sessions WHERE ended_at IS NULL ORDER BY started_at DESC', state)
     .find((s) => { try { process.kill(s.pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } });
-  const v = { served, active: null, tests: [], delivered: [], undeployed: [], unknown: [], planned: [], blocked: [] };
+  const v = { served, active: null, tests: [], delivered: [], undeployed: [], unknown: [], planned: [], blocked: [], ignored: [] };
   for (const t of tasks) {
     const b = readBrief(t.issue, state);
     const row = { issue: t.issue, title: cleanTitle(t.title), sha: sha7(t.commit_sha), brief: b, at: t.last_activity || t.updated_at || '', ...splitSummary(t.summary) };
-    if (live && live.issue === t.issue) {
+    const running = live && live.issue === t.issue;
+    if (!running && ignoredByQueue(t)) v.ignored.push(row);
+    if (running) {
       // La fiche d'une session précédente ne décrit pas le travail actuel : « now » et « phase » doivent dater d'elle.
       const fresh = b.updatedAt && Date.parse(b.updatedAt) >= Date.parse(live.started_at);
       v.active = { ...row, now: fresh ? b.now : '', phase: phase(t.issue) || (fresh ? b.phase : '') || '', before: b.before || (row.sha ? cut(row.text, 180) : '') };
@@ -136,6 +147,10 @@ function render(v, { embed = false } = {}) {
     if (a.phase) out.push(`  phase : ${a.phase}`);
   }
   out.push(`VERSION EN LIGNE : ${v.served || 'indisponible'}`);
+  if (v.ignored.length) {
+    out.push('', `REMIS « À FAIRE » MAIS IGNORÉ PAR LA FILE (${v.ignored.length}) : ${nums(v.ignored)}`);
+    out.push('  pour relancer : un commentaire sur le ticket (pris en compte à la synchronisation suivante), ou « digorch add <n> --prio <10 pour P1, 20 pour P2> »');
+  }
   const top = v.tests.slice(0, MAX_TESTS);
   out.push('', top.length ? `À ESSAYER EN PRIORITÉ (${top.length} plus récents sur ${v.tests.length})` : 'À ESSAYER : rien en attente.');
   top.forEach((t, i) => {

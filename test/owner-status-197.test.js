@@ -16,7 +16,7 @@ const view = () => S.collect({ state, served: 'aaaaaaa', servedCheck, phase: () 
 before(() => {
   state = makeTmpDir('dig-owner-status-');
   sqlite(`CREATE TABLE tasks(issue INTEGER PRIMARY KEY, title TEXT, status TEXT, priority INTEGER DEFAULT 20, commit_sha TEXT DEFAULT '',
-      summary TEXT DEFAULT '', blockers TEXT DEFAULT '', next_action TEXT DEFAULT '', questions TEXT DEFAULT '[]', last_activity TEXT DEFAULT '', updated_at TEXT DEFAULT '');
+      summary TEXT DEFAULT '', blockers TEXT DEFAULT '', next_action TEXT DEFAULT '', questions TEXT DEFAULT '[]', last_activity TEXT DEFAULT '', updated_at TEXT DEFAULT '', gh_labels TEXT DEFAULT '[]');
     CREATE TABLE sessions(id TEXT, issue INTEGER, pid INTEGER, started_at TEXT, ended_at TEXT);
     INSERT INTO sessions VALUES('orpheline', 9, 999999999, '2026-12-01T00:00:00Z', NULL);`);
   for (let i = 1; i <= 7; i++) {
@@ -78,4 +78,14 @@ test('fiche : ticket technique sans test en jeu, remplacement mutuel, options co
 test('la vue ne modifie pas l\'état du superviseur', () => {
   const read = () => fs.readFileSync(path.join(state, 'state.db'));
   const a = read(); view(); assert.ok(a.equals(read()));
+});
+
+test('#268 : ticket remis « à faire » sur GitHub mais resté en attente dans la file → signalé, avec la relance', () => {
+  assert.doesNotMatch(S.render(view()), /IGNORÉ PAR LA FILE/);
+  sqlite(`UPDATE tasks SET gh_labels='["P2", "statut: \\u00e0 faire"]' WHERE issue IN (3, 30, 41, 50)`); // 41 READY et 50 terminé : cas normaux
+  sqlite("UPDATE tasks SET gh_labels='illisible' WHERE issue=4");
+  try {
+    assert.deepEqual(view().ignored.map((t) => t.issue), [3, 30]);
+    for (const embed of [true, false]) assert.match(S.render(view(), { embed }), /IGNORÉ PAR LA FILE \(2\) : #3, #30\n.*un commentaire sur le ticket/);
+  } finally { sqlite("UPDATE tasks SET gh_labels='[]'"); }
 });

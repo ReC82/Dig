@@ -623,6 +623,8 @@ node /home/ubuntu/dig-worktrees/develop/scripts/owner-status.js
   restant) et prime sur la phase déclarée. Sans processus vivant : « aucune session active ».
 - **À essayer en priorité** : les 5 livraisons en ligne les plus récentes. « En ligne » est vérifié : le SHA du ticket doit être
   contenu dans la version servie ; sinon le ticket est classé « intégré, pas en ligne » ou « version non vérifiable ».
+- **Remis « à faire » mais ignoré par la file** (#268) : le superviseur relance un ticket livré ou bloqué seulement sur un
+  **commentaire** du propriétaire, pas sur un label ni une description modifiée. Cette ligne signale l'écart et la relance.
 - Puis : en ligne sans essai précisé, bloqué, prévu (« nouveau » ou « reprise ; déjà livré … »).
 
 **Source** : `state.db` du superviseur, complété par la fiche facultative `~/.local/state/dig-orch/briefs/<n>.json`, écrite par la
