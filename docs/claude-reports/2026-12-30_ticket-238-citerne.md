@@ -84,3 +84,12 @@ Aucune décision utilisateur nécessaire.
 ## Reste à réaliser
 
 Rien dans ce ticket. Le stockage et le puisage automatique restent suspendus dans #237.
+
+## Nettoyage
+
+**Nettoyage fin de ticket #238** : 5 élément(s) supprimé(s) (744.1 Mo) · libre 18.59 Go → 19.31 Go · conservés 0 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-238-wtSU6K (22.6 Mo)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-238/server/data/test-238.sqlite (9.4 Mo)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-238/server/data/test-trial-hub-269-3987657.sqlite (912 Ko)
+- supprimé : worktree de release /home/ubuntu/dig-worktrees/release-fb388e9 (355.6 Mo)
+- supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-238 (355.6 Mo)
