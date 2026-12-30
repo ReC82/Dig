@@ -863,7 +863,7 @@ tous les inscrits, même sans village ; aucun écran de jeu ne propose d'essai e
 | Sacoche (#213) | 50 min | ≈ 10 s | Sacoche | `satchel_trial` |
 | Deux sacoches : fabriquer, en porter deux, comparer durée et butin (#256) | 20 min de fabrication, puis 30 min de sortie | ≈ 30 s | Deux sacoches | `bags_trial` |
 | Camp d'entraînement (#214) | 1 h 40 | ≈ 15 s | Camp d'entraînement | `camp_trial` |
-| Puits et cultures (#171, #172) | 4 h 30 | ≈ 25 s | Puits et cultures | `crops_trial` |
+| Puits et cultures, champ gardé après la récolte (#171, #172, #235) | 4 h 30 | ≈ 25 s | Puits et cultures | `crops_trial` |
 | Ferme (#227) | 4 h 30 | ≈ 25 s | Ferme | `farm_trial` |
 | Extensions de parcelles simultanées (#233) | 28 h et deux niveaux de maison | ≈ 90 s | Plusieurs extensions | `parcels_trial` |
 | Statistiques par niveau (#254) | 30 min par sortie, plusieurs jours pour monter de niveau | 15 à 18 s la course, ≈ 1 min avec les trois combats | Statistiques | `stats_trial` |

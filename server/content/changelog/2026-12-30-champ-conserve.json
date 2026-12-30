@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-30-champ-conserve",
+  "ticket": 235,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🌱",
+  "image": "/assets/village/v1/crop-empty-256.webp",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "🌱 Ton champ reste en place après la récolte",
+    "en": "🌱 Your field stays after the harvest",
+    "nl": "🌱 Je veld blijft liggen na de oogst",
+    "es": "🌱 Tu campo se queda después de la cosecha"
+  },
+  "summaries": {
+    "fr": "Quand tu récoltes, le champ reste dans ton village, vide, et attend la graine de ton choix. Tu veux plutôt construire à cet endroit ? Touche le champ vide, puis « Réaffecter le terrain » : le terrain reste à toi.",
+    "en": "When you harvest, the field stays in your village, empty and ready for any seed you like. Would you rather build there? Tap the empty field, then “Free up this land”: the land stays yours.",
+    "nl": "Als je oogst, blijft het veld in je dorp liggen, leeg en klaar voor het zaadje dat je kiest. Wil je daar liever bouwen? Tik op het lege veld en dan op 'Terrein vrijmaken': het terrein blijft van jou.",
+    "es": "Cuando cosechas, el campo se queda en tu aldea, vacío y listo para la semilla que quieras. ¿Prefieres construir ahí? Toca el campo vacío y luego «Liberar el terreno»: el terreno sigue siendo tuyo."
+  }
+}

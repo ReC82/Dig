@@ -121,11 +121,11 @@ const field = Quick.create({
   key: 'crops_trial',
   fresh: () => {
     const cfg = crops.settings(), p = crops.PLANTS.find(x => cfg.plants[x.id].enabled) ?? crops.PLANTS[0];
-    return { stock: kit({ materials: { [p.seed]: 1, [crops.WATER]: 0 } }), job: null, plant: p.id, crop: null, bucket: null, got: 0, seedQty: 0 };
+    return { stock: kit({ materials: { [p.seed]: 1, [crops.WATER]: 0 } }), job: null, plant: p.id, crop: null, field: false, bucket: null, got: 0, seedQty: 0 };
   },
   actions: {
     plant(s, now) {
-      must(!s.crop);
+      must(!s.crop); s.field = true;   // #235 : la parcelle devient un champ et le reste
       const c = crops.settings().plants[s.plant];
       pay(s, { materials: { [plantOf(s.plant).seed]: 1 } });
       s.got = s.seedQty = 0;   // #227 : replanter la graine retrouvée
@@ -144,6 +144,7 @@ const field = Quick.create({
       s.got = s.crop.qty; add(s, { [forage.resource(plantOf(s.plant).seed).seed.harvest]: s.got }); s.crop = null;
       s.seedQty = 1; add(s, { [plantOf(s.plant).seed]: 1 });   // #227 : aucun hasard à rejouer dans l'essai
     },
+    clear(s) { must(s.field && !s.crop); s.field = false; s.got = s.seedQty = 0; },   // #235 : champ vide rendu au terrain libre
   },
 });
 const water = s => s.stock.materials[crops.WATER] ?? 0;
@@ -157,7 +158,7 @@ function cropsView(userId) {
   else if (st?.state === 'ripe') step = 'ripe';
   else if (st?.state === 'growing') { step = 'grow'; job = { kind: 'grow', startedAt: now - st.grownMs, endsAt: now + st.nextMs }; }
   else if (st) { step = water(s) ? 'water' : w.state === 'empty' ? 'well' : w.state === 'ready' ? 'bucket' : 'fill'; if (step === 'fill') job = { kind: 'fill', startedAt: s.bucket.startedMs, endsAt: s.bucket.readyMs }; }
-  return { ...base(field, userId, s), job, step, plant: p.id, seed: p.seed, harvest, water: crops.WATER, qty: s.got, seedQty: s.seedQty ?? 0, chancePct: crops.seedChance(c), stage: st?.stage ?? null,
+  return { ...base(field, userId, s), job, step, field: s.field === true, plant: p.id, seed: p.seed, harvest, water: crops.WATER, qty: s.got, seedQty: s.seedQty ?? 0, chancePct: crops.seedChance(c), stage: st?.stage ?? null,
     waterGiven: s.crop?.waterGiven ?? 0, waterNeeded: s.crop?.waterNeeded ?? c.water,
     steps: { start: stepView({ materials: { [p.seed]: 1 } }, 0), well: stepView({}, cfg.well.minutes * 60), water: stepView({ materials: { [crops.WATER]: 1 } }, c.minutes * 60) },
     items: itemsOf(p.seed, harvest, crops.WATER) };

@@ -343,7 +343,8 @@ html.vil-open, html.vil-open body { overscroll-behavior: none; }
 
 /* Cultures (#171, recette) */
 .vil-crop-ico { width: 44px; height: 44px; object-fit: contain; flex: 0 0 auto; display: grid; place-items: center; font-size: 1.6rem; }
-.vil-crop-list .vil-cat-item { grid-template-columns: 44px 1fr auto; }
+.vil-crop-list { grid-template-columns: 1fr; }
+.vil-crop-list .vil-cat-item { display: grid; grid-template-columns: 44px 1fr auto; gap: 4px 10px; align-items: center; }
 .vil-crop-list .vil-cat-item.is-empty { opacity: 0.6; }
 .vil-crop-list .vil-muted { font-size: 0.74rem; margin: 0; }
 .vil-crop-st { display: block; }
