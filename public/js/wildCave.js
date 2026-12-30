@@ -74,6 +74,9 @@ const DigWildCave = (() => {
     return s.replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
   }
   const loc = o => (o && (o[lang()] || o.en || o.fr)) || '';
+  const num = n => { try { return Number(n).toLocaleString(lang()); } catch (_) { return String(n); } };
+  /** Coupures permises dans les mots plus larges qu'une carte à 320 px. */
+  const LONG = /(Concentra|Leisteen|Bescher|Profundi|Mineraal|Schors|Prisma)(?=tion|ción|tie|splinter|mende|dades|sluier|mantel|straal)/gi, soft = s => s.replace(LONG, '$1\u00AD');
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
   const dur = ms => (typeof DigCreatures !== 'undefined' ? DigCreatures.dur(ms) : `${Math.ceil(ms / 60000)} min`);
@@ -316,7 +319,7 @@ const DigWildCave = (() => {
   /** Protections en cours sur mon Digling (#232). */
   function statusOf(b) {
     const w = el('span', 'wc-status');
-    for (const [k, ico] of [['ward', '🛡'], ['thorns', '🌿'], ['swift', '💨'], ['focus', '✨']]) { const n = b.status ? b.status[k] : 0; if (n > 0) w.append(el('span', 'sr-only', tr(`st_${k}`, { n })), aria(el('span', `is-${k}`, `${ico} ${k === 'focus' ? '×' : ''}${n}`))); }
+    for (const [k, ico] of [['ward', '🛡'], ['thorns', '🌿'], ['swift', '💨'], ['focus', '✨']]) { const n = b.status ? b.status[k] : 0; if (n > 0) w.append(el('span', 'sr-only', tr(`st_${k}`, { n: num(n) })), aria(el('span', `is-${k}`, `${ico} ${k === 'focus' ? '×' : ''}${num(n)}`))); }
     return w.childNodes.length ? w : null;
   }
   /** Ordre du tour (#254) : initiatives des deux camps et qui agit en premier. */
@@ -333,7 +336,7 @@ const DigWildCave = (() => {
     if (cut && a.incoming < f.incoming) out.push(`🛡 ${f.incoming} → ${a.incoming}`);
     if (a.shield) out.push(tr('sh_up', { n: a.shield }));
     if (a.thorns) out.push(tr('thorn', { n: a.thorns }));
-    if (a.focus) out.push(tr('a_focus', { n: a.focus }));
+    if (a.focus) out.push(tr('a_focus', { n: num(a.focus) }));
     if (a.first === 'me' && f.first === 'foe') out.push(tr('a_first'));
     return out;
   }
@@ -362,7 +365,7 @@ const DigWildCave = (() => {
     const row = el('div', 'wc-acts');
     const add = (k, label, subs, cooling, image) => {
       const x = btn(`wc-act is-${k}${cooling ? ' is-cooling' : ''}`, null, () => onAct(k)), i = el('img', 'wc-act-pic'); x.dataset.k = k === 'attack' ? 'main' : k; x.disabled = !!cooling;
-      i.src = image || ACT_IMG(k); i.alt = ''; i.decoding = 'sync'; x.append(i, el('b', null, label), ...[].concat(subs).map(t => el('small', null, t))); row.appendChild(x); return x;
+      i.src = image || ACT_IMG(k); i.alt = ''; i.decoding = 'sync'; x.append(i, el('b', null, soft(label)), ...[].concat(subs).map(t => el('small', null, t))); row.appendChild(x); return x;
     };
     const at = slotCard(b, 'attack'), gd = slotCard(b, 'guard'), parry = f.incoming ? tr('parry', { a: f.incoming, b: f.guarded }) : tr('parry0'), more = gd.plan ? planLines(f, gd.plan, false) : [], extra = x => (x.wait ? [x.wait] : []);
     for (const [k, x, lines] of [['attack', at, [...(at.plan ? planLines(f, at.plan) : [dmg(f.attack)]), ...extra(at)]], ['guard', gd, [...(more.length && !f.incoming ? [] : [parry]), ...more, ...extra(gd)]]]) {

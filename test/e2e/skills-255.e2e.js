@@ -16,7 +16,7 @@ const SHOTS = process.env.DIG_E2E_SHOTS || '/tmp', RUN = Date.now() % 1e6, out =
 const check = (n, ok, x = '') => out.push(`${ok ? 'OK  ' : 'FAIL'} ${n}${x !== '' ? ' — ' + x : ''}`), pause = ms => new Promise(r => setTimeout(r, ms));
 
 (async () => {
-  const db = new Database(DBF); db.pragma('busy_timeout = 5000');
+  const db = new Database(DBF); db.pragma('busy_timeout = 5000'); db.prepare('UPDATE beta_settings SET banner_enabled = 1').run();
   const browser = await chromium.launch({ executablePath: EXE });
   const page = async (w, h, lang) => {
     const touch = w < 800, ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch, deviceScaleFactor: touch ? 2 : 1, serviceWorkers: 'block' });
@@ -34,7 +34,7 @@ const check = (n, ok, x = '') => out.push(`${ok ? 'OK  ' : 'FAIL'} ${n}${x !== '
       return document.documentElement.scrollWidth > innerWidth || x.scrollWidth > x.clientWidth ? 'déborde' : bad.length ? `coupé ${bad}` : low.length ? `petit ${low}` : img.length ? `image ${img}` : /undefined|\bNaN\b|\{|\bk_|\bf_/.test(x.innerText) ? x.innerText : ''; }, box); check(`${id} ${n} : tient à l'écran`, !r, r); };
     const press = async s => { const l = p.locator(s).first(); await l.waitFor(); if (touch) await l.click(); else { await l.focus(); await p.keyboard.press('Enter'); } };
     await p.goto(BASE);
-    await p.evaluate(u => fetch('/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: u, email: `${u}@example.invalid`, password: 'secret123' }) }), user);
+    await p.evaluate(u => fetch('/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: u, email: `${u}@example.invalid`, password: 'secret123' }) }).then(r => r.text()), user).then(r => { if (!db.prepare('SELECT 1 FROM users WHERE username = ?').get(user)) throw new Error(`inscription : ${r}`); });
     const uid = db.prepare('SELECT id FROM users WHERE username = ?').get(user).id, uuid = crypto.randomUUID(), egg = crypto.randomUUID(), n = 5000 + db.prepare('SELECT COUNT(*) n FROM creature_eggs').get().n;
     db.prepare("INSERT INTO creature_eggs (uuid, scope, synthetic, edition_id, species_id, serial, channel, owner_id, original_owner_id, status, creature_uuid, test) VALUES (?, 'real', 0, 'parrains', 'mousselin', ?, 'admin', ?, ?, 'hatched', ?, 0)").run(egg, n, uid, uid, uuid);
     db.prepare("INSERT INTO creatures (uuid, scope, synthetic, egg_uuid, edition_id, species_id, serial, owner_id, original_owner_id, sex, rarity, variant, birth_stats, skills, stamina, stamina_max, test, level) VALUES (?, 'real', 0, ?, 'parrains', 'mousselin', ?, ?, ?, 'm', 'commun', 'normal', ?, '{\"active\":[],\"passive\":[]}', 100, 100, 0, 5)").run(uuid, egg, n, uid, uid, JSON.stringify({ hp: 90, atk: 12, def: 12, shield: 10, speed: 14 }));
@@ -69,7 +69,7 @@ const check = (n, ok, x = '') => out.push(`${ok ? 'OK  ' : 'FAIL'} ${n}${x !== '
     await p.evaluate(() => DigWildCave.open()); await p.waitForSelector('.sl-trio'); await pause(500); await p.locator('.sl-trio').scrollIntoViewIfNeeded(); await fits('avant le combat', '.wc-card'); await shot('8-avant'); await press('.wc-go'); const g = await fight('#wild-cave-modal', 'grotte'); await pause(500); await shot('9-resultat');
     const b = db.prepare('SELECT * FROM wild_cave_battles WHERE user_id = ?').get(uid); check(`${id} vraie grotte : ${g.t} tours, trois choix figés`, ['strike', 'cover', 'ability'].every(k => JSON.parse(b.params).me[k]) && g.seen.has('a1') && g.seen.has('a0') && b.status !== 'active', `${b.status} ${[...g.seen]}`);
     await p.evaluate(() => document.querySelector('#wild-cave-modal .wc-close')?.click()); await pause(300);
-    await p.evaluate(() => DigSurvival.open()); await p.waitForSelector('#survival-modal .sl-trio'); await press('#survival-modal .wc-go'); const v = await fight('#survival-modal', 'survie', 2); check(`${id} Épreuve : mêmes compétences`, v.seen.has('a1'), [...v.seen].join());
+    await p.evaluate(() => DigSurvival.open()); await p.waitForSelector('#survival-modal .sl-trio'); await press('#survival-modal .wc-go'); const v = await fight('#survival-modal', 'survie', 5); { const me = JSON.parse(db.prepare('SELECT params FROM survival_runs WHERE user_id = ? ORDER BY rowid DESC').get(uid).params).me; check(`${id} Épreuve : mêmes compétences`, v.seen.has('g1') && !!me.strike && !!me.cover && !!me.ability, [...v.seen].join()); }
     await ctx.close();
   };
   const admin = async () => {

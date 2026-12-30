@@ -714,6 +714,37 @@
     "total_tokens": 1945
    },
    "prompt": "A single ancient mastery medallion for a cozy mobile mining game, stylized softly faceted low-poly illustration, one thick round disc seen from the front and slightly from above, with a wide bevelled rim, a small loop of braided leather cord at the top, and ONE bold raised emblem filling its centre, chunky simple shapes that stay readable at 48 pixels, crisp facets, soft warm light from the upper left, rich colours, centred, filling about 85 percent of the frame. True transparent alpha background. No creature, no person, no hand, no text, no letters, no numbers, no runes, no frame, no floor, no cast shadow. An original object, not resembling any existing franchise item. The disc is dusty rose stone with a silver rim. Emblem: three bold chevrons pointing right, each one fainter than the one before, in glowing mint green."
+  },
+  {
+   "at": "2026-12-30T01:02:33.975Z",
+   "source": "seals-232",
+   "target": "seal:rayon_prismatique",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "rayon_prismatique-20261230T010233.webp",
+   "cost_usd": 0.0712,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 50420,
+   "usage": {
+    "input_tokens": 192,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 192
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1948
+   },
+   "prompt": "A single ancient mastery medallion for a cozy mobile mining game, stylized softly faceted low-poly illustration, one thick round disc seen from the front and slightly from above, with a wide bevelled rim, a small loop of braided leather cord at the top, and ONE bold raised emblem filling its centre, chunky simple shapes that stay readable at 48 pixels, crisp facets, soft warm light from the upper left, rich colours, centred, filling about 85 percent of the frame. True transparent alpha background. No creature, no person, no hand, no text, no letters, no numbers, no runes, no frame, no floor, no cast shadow. An original object, not resembling any existing franchise item. The disc is pearl white opal stone with a radiant gold rim. Emblem: a clear triangular crystal prism splitting one white beam into three wide bands of magenta, gold and cyan light."
   }
  ]
 }

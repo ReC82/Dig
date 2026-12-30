@@ -49,16 +49,16 @@ function renderSealsAdmin(d, form = true) {
       for (const q of d.rarities) { const o = document.createElement('option'); o.value = q; o.textContent = q; o.selected = q === v.rarity; sel.appendChild(o); } rt.appendChild(sel); tr.appendChild(rt);
       input(tr, 'weight', v.weight, d.limits.weight, `${x.name} : poids`, 0.5);
       input(tr, 'minLevel', v.minLevel, d.limits.minLevel, `${x.name} : niveau`);
-      const ty = document.createElement('td'), tl = document.createElement('div'); tl.style.cssText = 'display:flex;flex-wrap:wrap;gap:2px 8px;min-width:15em';
-      for (const t of d.types) { const lab = document.createElement('label'), i = document.createElement('input'); i.type = 'checkbox'; i.dataset.type = t.id; i.checked = !!v.types && v.types.includes(t.id); lab.append(i, ` ${t.name}`); tl.appendChild(lab); } ty.appendChild(tl); tr.appendChild(ty);
-      const line = document.createElement('div'); line.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px 10px;min-width:22em;align-items:end'; fx.appendChild(line);
+      const ty = document.createElement('td'), tl = document.createElement('div'); tl.style.cssText = 'display:flex;flex-wrap:wrap;gap:2px 8px;min-width:11em';
+      for (const t of d.types) { const lab = document.createElement('label'), i = document.createElement('input'); lab.style.cssText = 'display:inline-flex;gap:3px;align-items:center'; i.type = 'checkbox'; i.dataset.type = t.id; i.checked = !!v.types && v.types.includes(t.id); lab.append(i, ` ${t.name}`); tl.appendChild(lab); } ty.appendChild(tl); tr.appendChild(ty);
+      const line = document.createElement('div'); line.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px 10px;min-width:18em;align-items:end'; fx.appendChild(line);
       for (const [k, n] of Object.entries(v.effect)) {
         const lab = document.createElement('label'), i = document.createElement('input'), [min, max] = d.limits.effect[k];
         i.type = 'number'; i.min = String(min); i.max = String(max); i.step = d.decimals.includes(k) ? '0.05' : '1'; i.value = String(n); i.dataset.fx = k; i.style.width = '5em';
         lab.append(`${_SEA_FX[k] || k} `, i); line.appendChild(lab);
       }
+      const pv = document.createElement('div'); pv.dataset.preview = '1'; pv.style.cssText = 'margin-top:6px;max-width:26em'; _seaPreview(pv, d.preview[x.id]); fx.appendChild(pv);
       tr.appendChild(fx);
-      const pv = document.createElement('td'); pv.dataset.preview = '1'; _seaPreview(pv, d.preview[x.id]); tr.appendChild(pv);
       for (const k of ['intro', 'mine', 'learned', 'sold', 'stock']) mbCell(tr, String(x.stats[k]));
       $('sea-rows').appendChild(tr);
     }
