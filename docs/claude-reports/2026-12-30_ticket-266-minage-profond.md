@@ -287,3 +287,10 @@ Classement : **Après lancement**.
 - **Recette UX** : captures 320 / 390 / PC revues par contrôle automatique (débordement, texte coupé, boutons d'au moins 44 px), et à l'œil en 320 et 390. Action visible sans défiler, une phrase d'essai, détails repliés. U13 tenu (images de blocs existantes), U14 tenu (réaction au coup, mouvement réduit respecté).
 - **Changelog joueur** : `2026-12-30-essai-minage-profond` (nouveauté mineure). **Bientôt** : aucune annonce, bascule non décidée.
 - **Drapeaux** : `mining_trial` absent → test gratuit. Aucun autre drapeau changé.
+
+## Nettoyage de fin de ticket
+
+**Nettoyage fin de ticket #266** : 2 élément(s) supprimé(s) (354.0 Mo) · libre 19.41 Go → 19.76 Go · conservés 0 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-266-b8o2nJ (1.2 Mo)
+- supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-266 (352.8 Mo)
+- supprimé aussi : worktree de release `release-58d5122`
