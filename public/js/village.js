@@ -2079,8 +2079,9 @@ const DigVillage = (() => {
   }
   function _fgYield(card, f, tk, y) {
     const nx = y.next, u = tr('fy_unit'), busy = _data.yields.busy;
+    if (y.work) card.appendChild(_countdown(y.work, t => tr('fy_work', { n: y.work.target, t })));   // avant les chiffres : visible sans défiler à 320 px
     _fgStats(card, [[tr('fg_now'), _perBlock(y.bonus), u], ...(nx ? [[tr('fg_lv', { n: nx.level }), _perBlock(nx.bonus), u], [tr('fg_time'), _dur(nx.durationSec)]] : []), ...(y.work ? [[tr('fg_lv', { n: y.work.target }), _perBlock(y.workBonus), u]] : [])]);
-    if (y.work) { card.appendChild(_countdown(y.work, t => tr('fy_work', { n: y.work.target, t }))); return; }
+    if (y.work) return;
     if (!nx) { card.appendChild(el('p', 'vil-muted', tr('fy_max', { b: _perBlock(y.bonus) }))); return; }
     const { box: rb, ok } = _recipeBox(nx.recipe);
     rb.classList.add('vil-recipe-compact', 'vil-up-cost'); card.appendChild(rb);
@@ -2098,8 +2099,9 @@ const DigVillage = (() => {
   }
   function _fgPower(card, f, tk) {
     const nx = tk.next, u = tr('fg_dmg'), aim = tk.work && (tk.table || []).find(r => r.level === tk.work.target);
+    if (tk.work) card.appendChild(_countdown(tk.work, t => tr('f_works', { n: tk.work.target, t })));
     _fgStats(card, [[tr('fg_now'), `+${num(tk.damage)}`, u], ...(nx ? [[tr('fg_lv', { n: nx.level }), `+${num(nx.damage)}`, u], [tr('fg_time'), _dur(nx.durationSec)]] : []), ...(aim ? [[tr('fg_lv', { n: aim.level }), `+${num(aim.damage)}`, u]] : [])]);
-    if (tk.work) { card.appendChild(_countdown(tk.work, t => tr('f_works', { n: tk.work.target, t }))); return; }
+    if (tk.work) return;
     if (!nx) { if (f.open && tk.level > 0 && tk.level >= tk.maxLevel) card.appendChild(el('p', 'vil-muted', tr('f_max'))); return; }
     const { box: rb, ok } = _recipeBox(nx.recipe);
     rb.classList.add('vil-recipe-compact', 'vil-up-cost');

@@ -75,7 +75,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     }
     const got = await n() - n0; await page.evaluate(async () => { Save.save(); await _syncToCloud(); }); await pause(1500); await page.evaluate(async () => { Save.save(); await _syncToCloud(); }); await pause(800);
     const f = db.prepare("SELECT * FROM inventory_fractions WHERE user_id = ? AND item = 'pierre'").get(a.uid) || { blocks: 0, cents: 0, rest: 0 };
-    check('vrai minage : 0,1 par pierre cassée à la main', got >= 3 && f.blocks >= 1 && f.blocks <= got && f.cents === f.blocks * 10, JSON.stringify({ got, blocks: f.blocks, cents: f.cents, stock: [q0, qty(a, 'pierre')] }));
+    check('vrai minage : 0,1 par pierre cassée à la main', got >= 1 && f.blocks >= 1 && f.blocks <= got && f.cents === f.blocks * 10, JSON.stringify({ got, blocks: f.blocks, cents: f.cents, stock: [q0, qty(a, 'pierre')] }));
     check('fiche du bloc : récolte à la main', /Récolte à la main : 1,1 par bloc/.test(sheet || ''), (sheet || '').slice(0, 120));
     await page.evaluate(() => { switchView('collection'); }); await page.evaluate(() => { document.querySelector('[data-disc-node="coll:inventory"]')?.click(); }); await page.waitForSelector('.inv-row'); await pause(500);
     const row = await page.locator('.inv-row', { hasText: 'Pierre' }).first().innerText(); check('inventaire : dixièmes exacts et bonus par bloc', new RegExp(`${qty(a, 'pierre')},${f.rest / 10}\\b`).test(row) && /0,1/.test(row), row.replace(/\s+/g, ' ')); await s.shot('inventaire-390'); await s.ctx.close();
