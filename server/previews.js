@@ -272,7 +272,7 @@ const FEATURES = {
     beta: true,
     items: 'none',
     ownEntry: true,
-    description: 'Dig → Épreuves : six niveaux permanents et un filon du jour, sans chronomètre ni coût. Une récompense par niveau et par jour, en ressources ordinaires, versée dans l\'inventaire réel. OFF : l\'épreuve disparaît des Épreuves (et leur bouton, si c\'est la seule) ; réussites et grilles commencées conservées. Barème : 🧩 Épreuves. Privé/pilote : RÉEL pour les comptes listés.',
+    description: 'Dig → Épreuves : six niveaux permanents et un filon du jour, sans chronomètre ; une partie gratuite par jour, puis en gemmes (#260). Une récompense par niveau et par jour, en ressources ordinaires, versée dans l\'inventaire réel. OFF : l\'épreuve disparaît des Épreuves (et leur bouton, si c\'est la seule) ; réussites et grilles commencées conservées. Barème : 🧩 Épreuves. Privé/pilote : RÉEL pour les comptes listés.',
   },
   // #251 : Les Galeries oubliées, BÊTA réelle pour tous (GO du propriétaire du 29/12/2026). Comme `leather` : en privé/pilote, RÉEL pour les comptes listés.
   galleries: {
@@ -281,7 +281,7 @@ const FEATURES = {
     beta: true,
     items: 'none',
     ownEntry: true,
-    description: 'Dig → Épreuves : six niveaux permanents et une galerie du jour, sans chronomètre ni coût : un chemin à tracer de l\'entrée à la sortie, balises dans l\'ordre, nombre de pas exact. Une récompense par niveau et par jour, en ressources ordinaires, versée dans l\'inventaire réel. OFF : épreuve et salle enfouie « Galerie des balises » absentes ; réussites et chemins commencés conservés. Barème : 🧩 Épreuves. Privé/pilote : RÉEL pour les comptes listés.',
+    description: 'Dig → Épreuves : six niveaux permanents et une galerie du jour, sans chronomètre ; une partie gratuite par jour, puis en gemmes (#260) : un chemin à tracer de l\'entrée à la sortie, balises dans l\'ordre, nombre de pas exact. Une récompense par niveau et par jour, en ressources ordinaires, versée dans l\'inventaire réel. OFF : épreuve et salle enfouie « Galerie des balises » absentes ; réussites et chemins commencés conservés. Barème : 🧩 Épreuves. Privé/pilote : RÉEL pour les comptes listés.',
   },
   galleries_trial: {
     label: 'Les Galeries oubliées (essai rapide)',
@@ -317,7 +317,7 @@ const FEATURES = {
     beta: true,
     items: 'none',
     ownEntry: true,
-    description: 'Dig → Épreuves : six étages (un nombre de frappes dans un temps donné) et un défi du jour, sans adversaire, coût ni quota. Une récompense par étage et par jour, en ressources ordinaires, versée dans l\'inventaire réel. OFF : mode absent des Épreuves ; réussites et records conservés. Barème : 🧩 Épreuves. Privé/pilote : RÉEL pour les comptes listés.',
+    description: 'Dig → Épreuves : six étages (un nombre de frappes dans un temps donné) et un défi du jour, sans adversaire ; une partie gratuite par jour, puis en gemmes (#260). Une récompense par étage et par jour, en ressources ordinaires, versée dans l\'inventaire réel. OFF : mode absent des Épreuves ; réussites et records conservés. Barème : 🧩 Épreuves. Privé/pilote : RÉEL pour les comptes listés.',
   },
   tower_trial: {
     label: 'Tour des mineurs (essai rapide)',
@@ -327,6 +327,15 @@ const FEATURES = {
     publicLocked: 'Essai rapide (#246) : TEST gratuit seulement. Le vrai mode a son propre drapeau, tower.',
     description: 'Écran de la Tour des mineurs : deux étages de 10 s, jugés par les mêmes règles que le vrai mode, avec record et récompense simulée. TEST : aucun débit, gain ni record réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/tower-246.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
+  },
+  plays_trial: {
+    label: 'Parties du jour des Épreuves (essai rapide)',
+    ticket: 260,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Essai rapide (#260) : TEST gratuit seulement. La vraie règle se règle dans 🧩 Épreuves → Parties du jour.',
+    description: 'Paramètres → Bêta : une journée de parties avec des gemmes d\'essai : la première gratuite, les suivantes aux vrais prix, un solde trop court, puis minuit. TEST : aucune gemme, partie ni récompense réelles. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    testReady: 'test/challenge-plays-260.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
   },
   // #249 : salles enfouies, BÊTA réelle pour tous (GO du propriétaire du 29/12/2026). Comme `leather` : en privé/pilote, RÉEL pour les comptes listés.
   buried_rooms: {

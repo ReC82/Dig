@@ -9,38 +9,39 @@
 const DigTower = (() => {
   'use strict';
   const Q = typeof DigQuickTrial !== 'undefined' ? DigQuickTrial : require('./quickTrial');
+  const P = typeof DigPlays !== 'undefined' ? DigPlays : require('./plays');   // droit d'entrée (#260)
   const API = '/api/challenges/tower', TRY = '/api/quick-trial/tower', IMG = '/assets/challenges/v1/', RUNS = 'dig_tower_runs', KEEP_MS = 3 * 3_600_000, GUARD_MS = 800;
   const FLOORS = ['terre_meuble', 'argile', 'pierre', 'charbon', 'minerai_fer', 'diamant'];   // matériau de chaque étage, du pied au sommet
   const TXT = {
     fr: { title: 'Tour des mineurs', line: 'Frappe assez vite pour monter d\'étage. Sans adversaire.', status: '{a} étages sur {b}', day_open: 'défi du jour à faire', day_done: 'défi du jour réussi', climbed: '{a} / {b} étages', master: 'Maître de la Tour', trial: 'Essai de la Tour',
       floor: 'Étage {n}', daily: 'Défi du jour', goal: '{n} frappes en {s} s', goal_s: '{n} frappes · {s} s', start: 'Commencer', got: 'Récompense reçue', locked: 'Réussis l\'étage {n}', best: 'Record : {n}', near: 'Meilleur essai : {n}', last: 'Dernier : {n}', free: 'Essayer gratuitement (1 min)', real: 'Jouer pour de vrai', ends: 'Encore {t}',
-      help: 'Règles', h1: 'Frappe la cible du doigt, à la souris ou avec la barre d\'espace. Chaque frappe compte pour un point, quelle que soit ta pioche.', h2: 'La partie s\'arrête à la dernière frappe de l\'objectif : l\'étage est gagné. Ton record est ton meilleur temps.', h3: 'Essais illimités et gratuits. La récompense tombe une fois par étage, et une fois par jour pour le défi du jour.', h4: 'Le temps continue si tu quittes l\'écran. Aucun effet sur ta mine, tes duels ni ton classement.',
+      help: 'Règles', h1: 'Frappe la cible du doigt, à la souris ou avec la barre d\'espace. Chaque frappe compte pour un point, quelle que soit ta pioche.', h2: 'La partie s\'arrête à la dernière frappe de l\'objectif : l\'étage est gagné. Ton record est ton meilleur temps.', h3: 'La récompense tombe une fois par étage, et une fois par jour pour le défi du jour.', h4: 'Le temps continue si tu quittes l\'écran. Aucun effet sur ta mine, tes duels ni ton classement.',
       ready: 'Prépare-toi', tap: 'Frappe !', left: '{n} encore', reached: 'Objectif atteint !', time: 'Temps', hits: 'Frappes', quit: 'Abandonner', sending: 'Envoi du résultat…', e_wait: 'Pas de réseau : ton résultat est gardé et partira dès son retour.', target: 'Cible à frapper',
-      win: 'Étage {n} réussi !', win_day: 'Défi du jour réussi !', win_all: 'Tu as conquis la Tour !', score: '{n} frappes', reach: 'Objectif atteint en {t} s', lose: 'Il manquait {n} frappes', lose1: 'Il manquait 1 frappe', bad: 'Essai non validé', bad_t: 'Ces frappes n\'ont pas pu être validées. Rien n\'est perdu : recommence quand tu veux.', rec: 'Nouveau record', gain: 'Ajouté à ton inventaire', sim: 'Récompense d\'essai, non versée', next: 'Étage suivant', again: 'Rejouer', back: 'Retour', rune: 'Rune : {s}',
+      win: 'Étage {n} réussi !', win_day: 'Défi du jour réussi !', win_all: 'Tu as conquis la Tour !', score: '{n} frappes', reach: 'Objectif atteint en {t} s', lose: 'Il manquait {n} frappes', lose1: 'Il manquait 1 frappe', bad: 'Essai non validé', bad_t: 'Ces frappes n\'ont pas pu être validées.', rec: 'Nouveau record', gain: 'Ajouté à ton inventaire', sim: 'Récompense d\'essai, non versée', next: 'Étage suivant', again: 'Rejouer', back: 'Retour', rune: 'Rune : {s}',
       other: 'Un essai est déjà en cours, peut-être sur un autre appareil.', e_busy: 'Un essai est déjà en cours.', e_too_late: 'Le résultat est arrivé trop tard pour être compté.', e_not_found: 'Cet essai n\'existe plus.', e_already_submitted: 'Cet essai est déjà terminé.', e_day_over: 'Ce défi du jour est passé : voici le nouveau.', e_antibot: 'Une vérification t\'attend dans la mine : termine-la, puis reviens.', e_too_early: 'Envoi du résultat…', e_stale: 'Cet essai est déjà terminé.' },
     en: { title: 'Miners\' Tower', line: 'Hit fast enough to climb each floor. No opponent.', status: '{a} floors out of {b}', day_open: 'daily challenge to do', day_done: 'daily challenge done', climbed: '{a} / {b} floors', master: 'Master of the Tower', trial: 'Tower trial',
       floor: 'Floor {n}', daily: 'Daily challenge', goal: '{n} hits in {s} s', goal_s: '{n} hits · {s} s', start: 'Start', got: 'Reward received', locked: 'Clear floor {n}', best: 'Best: {n}', near: 'Best try: {n}', last: 'Last: {n}', free: 'Try for free (1 min)', real: 'Play for real', ends: '{t} left',
-      help: 'Rules', h1: 'Hit the target with your finger, the mouse or the space bar. Every hit is worth one point, whatever your pickaxe.', h2: 'The game stops on the last hit of the goal: the floor is won. Your record is your best time.', h3: 'Unlimited free attempts. The reward comes once per floor, and once a day for the daily challenge.', h4: 'Time keeps running if you leave the screen. No effect on your mine, duels or ranking.',
+      help: 'Rules', h1: 'Hit the target with your finger, the mouse or the space bar. Every hit is worth one point, whatever your pickaxe.', h2: 'The game stops on the last hit of the goal: the floor is won. Your record is your best time.', h3: 'The reward comes once per floor, and once a day for the daily challenge.', h4: 'Time keeps running if you leave the screen. No effect on your mine, duels or ranking.',
       ready: 'Get ready', tap: 'Hit!', left: '{n} to go', reached: 'Goal reached!', time: 'Time', hits: 'Hits', quit: 'Give up', sending: 'Sending the result…', e_wait: 'No connection: your result is saved and will be sent once you are back online.', target: 'Target to hit',
-      win: 'Floor {n} cleared!', win_day: 'Daily challenge done!', win_all: 'You conquered the Tower!', score: '{n} hits', reach: 'Goal reached in {t} s', lose: '{n} hits short', lose1: '1 hit short', bad: 'Attempt not validated', bad_t: 'These hits could not be validated. Nothing is lost: try again whenever you like.', rec: 'New record', gain: 'Added to your inventory', sim: 'Trial reward, not paid', next: 'Next floor', again: 'Play again', back: 'Back', rune: 'Rune: {s}',
+      win: 'Floor {n} cleared!', win_day: 'Daily challenge done!', win_all: 'You conquered the Tower!', score: '{n} hits', reach: 'Goal reached in {t} s', lose: '{n} hits short', lose1: '1 hit short', bad: 'Attempt not validated', bad_t: 'These hits could not be validated.', rec: 'New record', gain: 'Added to your inventory', sim: 'Trial reward, not paid', next: 'Next floor', again: 'Play again', back: 'Back', rune: 'Rune: {s}',
       other: 'An attempt is already running, maybe on another device.', e_busy: 'An attempt is already running.', e_too_late: 'The result arrived too late to count.', e_not_found: 'This attempt no longer exists.', e_already_submitted: 'This attempt is already over.', e_day_over: 'That daily challenge is over: here is the new one.', e_antibot: 'A check is waiting in the mine: complete it, then come back.', e_too_early: 'Sending the result…', e_stale: 'This attempt is already over.' },
     nl: { title: 'Mijnwerkerstoren', line: 'Sla snel genoeg om te klimmen. Zonder tegenstander.', status: '{a} van {b} etages', day_open: 'daguitdaging te doen', day_done: 'daguitdaging gehaald', climbed: '{a} / {b} etages', master: 'Meester van de Toren', trial: 'Proef van de Toren',
       floor: 'Etage {n}', daily: 'Daguitdaging', goal: '{n} slagen in {s} s', goal_s: '{n} slagen · {s} s', start: 'Beginnen', got: 'Beloning ontvangen', locked: 'Haal etage {n}', best: 'Record: {n}', near: 'Beste poging: {n}', last: 'Laatste: {n}', free: 'Gratis proberen (1 min)', real: 'Echt spelen', ends: 'Nog {t}',
-      help: 'Regels', h1: 'Sla op het doel met je vinger, de muis of de spatiebalk. Elke slag telt voor één punt, welk houweel je ook hebt.', h2: 'Het spel stopt bij de laatste slag van het doel: de etage is gehaald. Je record is je beste tijd.', h3: 'Onbeperkt gratis pogingen. De beloning krijg je één keer per etage, en één keer per dag voor de daguitdaging.', h4: 'De tijd loopt door als je het scherm verlaat. Geen effect op je mijn, duels of klassement.',
+      help: 'Regels', h1: 'Sla op het doel met je vinger, de muis of de spatiebalk. Elke slag telt voor één punt, welk houweel je ook hebt.', h2: 'Het spel stopt bij de laatste slag van het doel: de etage is gehaald. Je record is je beste tijd.', h3: 'De beloning krijg je één keer per etage, en één keer per dag voor de daguitdaging.', h4: 'De tijd loopt door als je het scherm verlaat. Geen effect op je mijn, duels of klassement.',
       ready: 'Maak je klaar', tap: 'Slaan!', left: 'Nog {n}', reached: 'Doel bereikt!', time: 'Tijd', hits: 'Slagen', quit: 'Opgeven', sending: 'Resultaat verzenden…', e_wait: 'Geen verbinding: je resultaat is bewaard en wordt verzonden zodra je weer online bent.', target: 'Doel om op te slaan',
-      win: 'Etage {n} gehaald!', win_day: 'Daguitdaging gehaald!', win_all: 'Je hebt de Toren veroverd!', score: '{n} slagen', reach: 'Doel bereikt in {t} s', lose: '{n} slagen te weinig', lose1: '1 slag te weinig', bad: 'Poging niet goedgekeurd', bad_t: 'Deze slagen konden niet worden goedgekeurd. Je verliest niets: probeer opnieuw wanneer je wilt.', rec: 'Nieuw record', gain: 'Toegevoegd aan je inventaris', sim: 'Proefbeloning, niet uitbetaald', next: 'Volgende etage', again: 'Opnieuw', back: 'Terug', rune: 'Rune: {s}',
+      win: 'Etage {n} gehaald!', win_day: 'Daguitdaging gehaald!', win_all: 'Je hebt de Toren veroverd!', score: '{n} slagen', reach: 'Doel bereikt in {t} s', lose: '{n} slagen te weinig', lose1: '1 slag te weinig', bad: 'Poging niet goedgekeurd', bad_t: 'Deze slagen konden niet worden goedgekeurd.', rec: 'Nieuw record', gain: 'Toegevoegd aan je inventaris', sim: 'Proefbeloning, niet uitbetaald', next: 'Volgende etage', again: 'Opnieuw', back: 'Terug', rune: 'Rune: {s}',
       other: 'Er loopt al een poging, misschien op een ander toestel.', e_busy: 'Er loopt al een poging.', e_too_late: 'Het resultaat kwam te laat om mee te tellen.', e_not_found: 'Deze poging bestaat niet meer.', e_already_submitted: 'Deze poging is al voorbij.', e_day_over: 'Die daguitdaging is voorbij: hier is de nieuwe.', e_antibot: 'Er wacht een controle in de mijn: rond die af en kom terug.', e_too_early: 'Resultaat verzenden…', e_stale: 'Deze poging is al voorbij.' },
     es: { title: 'Torre de los mineros', line: 'Golpea lo bastante rápido para subir de piso. Sin rival.', status: '{a} pisos de {b}', day_open: 'reto del día pendiente', day_done: 'reto del día superado', climbed: '{a} / {b} pisos', master: 'Maestro de la Torre', trial: 'Prueba de la Torre',
       floor: 'Piso {n}', daily: 'Reto del día', goal: '{n} golpes en {s} s', goal_s: '{n} golpes · {s} s', start: 'Empezar', got: 'Recompensa recibida', locked: 'Supera el piso {n}', best: 'Récord: {n}', near: 'Mejor intento: {n}', last: 'Último: {n}', free: 'Probar gratis (1 min)', real: 'Jugar de verdad', ends: 'Quedan {t}',
-      help: 'Reglas', h1: 'Golpea la diana con el dedo, el ratón o la barra espaciadora. Cada golpe vale un punto, sea cual sea tu pico.', h2: 'La partida se para en el último golpe del objetivo: piso ganado. Tu récord es tu mejor tiempo.', h3: 'Intentos ilimitados y gratis. La recompensa llega una vez por piso, y una vez al día en el reto del día.', h4: 'El tiempo sigue si sales de la pantalla. No afecta a tu mina, tus duelos ni tu clasificación.',
+      help: 'Reglas', h1: 'Golpea la diana con el dedo, el ratón o la barra espaciadora. Cada golpe vale un punto, sea cual sea tu pico.', h2: 'La partida se para en el último golpe del objetivo: piso ganado. Tu récord es tu mejor tiempo.', h3: 'La recompensa llega una vez por piso, y una vez al día en el reto del día.', h4: 'El tiempo sigue si sales de la pantalla. No afecta a tu mina, tus duelos ni tu clasificación.',
       ready: 'Prepárate', tap: '¡Golpea!', left: 'Faltan {n}', reached: '¡Objetivo alcanzado!', time: 'Tiempo', hits: 'Golpes', quit: 'Abandonar', sending: 'Enviando el resultado…', e_wait: 'Sin conexión: tu resultado está guardado y se enviará cuando vuelva la red.', target: 'Diana para golpear',
-      win: '¡Piso {n} superado!', win_day: '¡Reto del día superado!', win_all: '¡Has conquistado la Torre!', score: '{n} golpes', reach: 'Objetivo alcanzado en {t} s', lose: 'Faltaron {n} golpes', lose1: 'Faltó 1 golpe', bad: 'Intento no validado', bad_t: 'Estos golpes no se han podido validar. No pierdes nada: vuelve a intentarlo cuando quieras.', rec: 'Nuevo récord', gain: 'Añadido a tu inventario', sim: 'Recompensa de prueba, no se entrega', next: 'Piso siguiente', again: 'Repetir', back: 'Volver', rune: 'Runa: {s}',
+      win: '¡Piso {n} superado!', win_day: '¡Reto del día superado!', win_all: '¡Has conquistado la Torre!', score: '{n} golpes', reach: 'Objetivo alcanzado en {t} s', lose: 'Faltaron {n} golpes', lose1: 'Faltó 1 golpe', bad: 'Intento no validado', bad_t: 'Estos golpes no se han podido validar.', rec: 'Nuevo récord', gain: 'Añadido a tu inventario', sim: 'Recompensa de prueba, no se entrega', next: 'Piso siguiente', again: 'Repetir', back: 'Volver', rune: 'Runa: {s}',
       other: 'Ya hay un intento en curso, quizá en otro dispositivo.', e_busy: 'Ya hay un intento en curso.', e_too_late: 'El resultado llegó demasiado tarde para contar.', e_not_found: 'Este intento ya no existe.', e_already_submitted: 'Este intento ya ha terminado.', e_day_over: 'Ese reto del día ya pasó: aquí está el nuevo.', e_antibot: 'Te espera una verificación en la mina: complétala y vuelve.', e_too_early: 'Enviando el resultado…', e_stale: 'Este intento ya ha terminado.' },
     it: { title: 'Torre dei minatori', line: 'Colpisci abbastanza in fretta per salire. Senza avversario.', status: '{a} piani su {b}', day_open: 'sfida del giorno da fare', day_done: 'sfida del giorno superata', climbed: '{a} / {b} piani', master: 'Maestro della Torre', trial: 'Prova della Torre',
       floor: 'Piano {n}', daily: 'Sfida del giorno', goal: '{n} colpi in {s} s', goal_s: '{n} colpi · {s} s', start: 'Inizia', got: 'Ricompensa ricevuta', locked: 'Supera il piano {n}', best: 'Record: {n}', near: 'Miglior tentativo: {n}', last: 'Ultimo: {n}', free: 'Prova gratis (1 min)', real: 'Gioca davvero', ends: 'Ancora {t}',
-      help: 'Regole', h1: 'Colpisci il bersaglio con il dito, il mouse o la barra spaziatrice. Ogni colpo vale un punto, qualunque sia il tuo piccone.', h2: 'La partita si ferma all\'ultimo colpo dell\'obiettivo: piano vinto. Il tuo record è il tuo miglior tempo.', h3: 'Tentativi illimitati e gratuiti. La ricompensa arriva una volta per piano, e una volta al giorno per la sfida del giorno.', h4: 'Il tempo continua se lasci lo schermo. Nessun effetto sulla tua miniera, sui duelli o sulla classifica.',
+      help: 'Regole', h1: 'Colpisci il bersaglio con il dito, il mouse o la barra spaziatrice. Ogni colpo vale un punto, qualunque sia il tuo piccone.', h2: 'La partita si ferma all\'ultimo colpo dell\'obiettivo: piano vinto. Il tuo record è il tuo miglior tempo.', h3: 'La ricompensa arriva una volta per piano, e una volta al giorno per la sfida del giorno.', h4: 'Il tempo continua se lasci lo schermo. Nessun effetto sulla tua miniera, sui duelli o sulla classifica.',
       ready: 'Preparati', tap: 'Colpisci!', left: 'Ancora {n}', reached: 'Obiettivo raggiunto!', time: 'Tempo', hits: 'Colpi', quit: 'Abbandona', sending: 'Invio del risultato…', e_wait: 'Nessuna rete: il risultato è salvato e partirà appena torna.', target: 'Bersaglio da colpire',
-      win: 'Piano {n} superato!', win_day: 'Sfida del giorno superata!', win_all: 'Hai conquistato la Torre!', score: '{n} colpi', reach: 'Obiettivo raggiunto in {t} s', lose: 'Mancavano {n} colpi', lose1: 'Mancava 1 colpo', bad: 'Tentativo non convalidato', bad_t: 'Questi colpi non sono stati convalidati. Non perdi nulla: riprova quando vuoi.', rec: 'Nuovo record', gain: 'Aggiunto al tuo inventario', sim: 'Ricompensa di prova, non versata', next: 'Piano successivo', again: 'Rigioca', back: 'Indietro', rune: 'Runa: {s}',
+      win: 'Piano {n} superato!', win_day: 'Sfida del giorno superata!', win_all: 'Hai conquistato la Torre!', score: '{n} colpi', reach: 'Obiettivo raggiunto in {t} s', lose: 'Mancavano {n} colpi', lose1: 'Mancava 1 colpo', bad: 'Tentativo non convalidato', bad_t: 'Questi colpi non sono stati convalidati.', rec: 'Nuovo record', gain: 'Aggiunto al tuo inventario', sim: 'Ricompensa di prova, non versata', next: 'Piano successivo', again: 'Rigioca', back: 'Indietro', rune: 'Runa: {s}',
       other: 'Un tentativo è già in corso, forse su un altro dispositivo.', e_busy: 'Un tentativo è già in corso.', e_too_late: 'Il risultato è arrivato troppo tardi per contare.', e_not_found: 'Questo tentativo non esiste più.', e_already_submitted: 'Questo tentativo è già finito.', e_day_over: 'Quella sfida del giorno è passata: ecco la nuova.', e_antibot: 'Una verifica ti aspetta in miniera: completala, poi torna.', e_too_early: 'Invio del risultato…', e_stale: 'Questo tentativo è già finito.' },
   };
   const tr = Q.translator(TXT), lang = () => { try { return I18n.getCurrent(); } catch (_) { return 'fr'; } };
@@ -66,19 +67,20 @@ const DigTower = (() => {
 
   /** Une fenêtre par source ; `st` : étage choisi, essai en cours, résultat affiché. */
   function make(id, api, isTrial, over) {
-    const st = { pick: null, play: null, seen: null, seenAt: 0, ui: null, n: null, raf: 0, end: 0, again: 0, saved: 0, trial: isTrial, api, win: null };
-    const win = Q.create({ id, api, title: () => tr(isTrial ? 'trial' : 'title'), draw: ui => draw(ui, st), errorText: code => (TXT.fr[`e_${code}`] ? tr(`e_${code}`) : null),
+    const st = { pick: null, play: null, seen: null, seenAt: 0, ask: null, ui: null, n: null, raf: 0, end: 0, again: 0, saved: 0, trial: isTrial, api, win: null };
+    const win = Q.create({ id, api, title: () => tr(isTrial ? 'trial' : 'title'), draw: ui => draw(ui, st), errorText: code => (TXT.fr[`e_${code}`] ? tr(`e_${code}`) : P.errorText(code)),
+      back: () => { if (!st.ask) return false; st.ask = null; win.redraw(); return true; },
       taken: v => { if (!st.play && !isTrial && v.active) { const r = runs()[v.active.id]; if (r && r.uid === uid) resume(st, r); } },
       replay: result => settle(st, result),
       // Résultat sans réponse : il repart seul, inutile de demander au joueur de réessayer
-      send: async (kind, body) => { let r = null; try { r = await _apiFetch('POST', `${api}/${kind}`, body); } catch (_) { r = null; } return kind === 'submit' && !(r && r.data) ? { ok: false, data: { code: 'wait' } } : r; }, ...over });
+      send: async (kind, body) => { let r = null; try { r = await (kind === 'start' && !isTrial ? P.send(api, body) : _apiFetch('POST', `${api}/${kind}`, body)); } catch (_) { r = null; } return kind === 'submit' && !(r && r.data) ? { ok: false, data: { code: 'wait' } } : r; }, ...over });
     win.st = st; st.win = win; return win;
   }
   const real = make('tower-modal', API, false, { read: d => d.view }), trial = make('tower-trial-modal', TRY, true, { read: d => (d.trial === true ? d : d.trial) });   // la lecture rend la vue elle-même, une action la range dans `trial`
 
   function open(done) {
     if (typeof DigDiscover !== 'undefined') DigDiscover.visit('ch:tower');   // #164
-    real.st.seen = null; real.open(done);
+    real.st.seen = null; real.st.ask = null; real.open(done);
   }
   function openTrial(done) { Object.assign(trial.st, { pick: null, seen: null }); stop(trial.st); trial.open(() => { stop(trial.st); if (done) done(); }); }
 
@@ -138,9 +140,21 @@ const DigTower = (() => {
     if (p.taps.length >= p.a.target) finish(st); else paint(st);
   }
 
+  /** Départ d'un étage : gratuit, il part aussitôt ; en gemmes, la confirmation d'abord (#260). */
+  function launch(ui, st, slot) {
+    const p = ui.data.plays;
+    if (P.paying(p)) { st.ask = slot; ui.redraw(); } else ui.act('start', { slot, ...(p ? { quote: p.quote } : {}) });
+  }
+
   // ── Dessin ──
   function draw(ui, st) {
     st.ui = ui; st.n = null;
+    const x = st.ask && !st.play && !ui.data.active && floorOf(ui.data, st.ask);
+    if (x && P.paying(ui.data.plays)) {
+      const head = ui.el('p', 'tw-name', `${nameOf(ui.data, x)} · ${tr('goal', { n: x.target, s: x.seconds })}`);
+      P.ask(ui, ui.data.plays, { head, got: x.cleared, yes: p => { st.ask = null; ui.act('start', { slot: x.slot, quote: p.quote }); }, no: () => { st.ask = null; ui.redraw(); } }); return;
+    }
+    st.ask = null;
     if (st.play) drawArena(ui, st); else if (st.seen) drawEnd(ui, st); else drawHome(ui, st);
   }
   const floorOf = (v, slot) => (v.daily && v.daily.slot === slot ? v.daily : v.stages.find(s => s.slot === slot)) || null;
@@ -165,7 +179,8 @@ const DigTower = (() => {
     let s = st.pick && floorOf(v, st.pick); if (!playable(s)) s = v.stages.find(x => x.unlocked && !x.cleared) || (playable(v.daily) && !v.daily.cleared ? v.daily : v.stages[v.stages.length - 1]);
     const c = el('section', 'wc-card tw-pick'), top = el('div', 'tw-pick-top'), t = el('div', 'fil-row-t'); t.append(el('b', null, nameOf(v, s)), el('span', null, tr('goal', { n: s.target, s: s.seconds })));
     if (s.record) t.appendChild(el('small', null, record(s.record, s.target))); top.append(pic(ui, s), t, s.cleared ? el('small', 'tw-got', `✓ ${tr('got')}`) : prizes(ui, s.reward));
-    c.append(top, ui.btn('btn btn-primary wc-go', tr('start'), () => ui.act('start', { slot: s.slot }), 'main')); ui.body.appendChild(c);
+    const go = ui.btn('btn btn-primary wc-go', `${tr('start')}${P.tag(v.plays)}`, () => launch(ui, st, s.slot), 'main'), day = P.line(ui, v.plays); go.disabled = P.blocked(v.plays);
+    c.append(top, go, ...(day ? [day] : [])); ui.body.appendChild(c);
     // La Tour, du sommet au pied ; le défi du jour au-dessus
     const list = el('ol', 'fil-levels tw-tower');
     const row = x => {
@@ -177,7 +192,7 @@ const DigTower = (() => {
     if (v.daily) list.appendChild(row(v.daily.locked ? { locked: true, stage: 2 } : v.daily));
     for (const x of [...v.stages].reverse()) list.appendChild(row(x));
     ui.body.appendChild(list);
-    const d = el('details', 'wc-help'); d.appendChild(el('summary', null, `ⓘ ${tr('help')}`)); for (const k of ['h1', 'h2', ...(v.trial ? [] : ['h3', 'h4'])]) d.appendChild(el('p', null, tr(k))); ui.body.appendChild(d);
+    const d = el('details', 'wc-help'); d.appendChild(el('summary', null, `ⓘ ${tr('help')}`)); for (const k of ['h1', 'h2', ...(v.trial ? [] : ['h3', 'h4'])]) d.appendChild(el('p', null, tr(k))); for (const x of P.rules(v.plays)) d.appendChild(el('p', null, x)); ui.body.appendChild(d);
     ui.body.appendChild(v.trial ? ui.btn('btn btn-secondary fyd-wide', tr('real'), () => { trial.close(); open(); }, 'real') : ui.btn('btn btn-secondary fyd-wide', tr('free'), () => { real.close(); openTrial(); }, 'try'));
   }
 
@@ -213,8 +228,8 @@ const DigTower = (() => {
       const ul = el('ul', 'fil-gains'); for (const x of e.reward) { const li = el('li'); li.append(ui.icon(x.item), el('b', null, `+${ui.num(x.qty)}`), el('span', null, x.rune ? tr('rune', { s: ui.name(x.item) }) : ui.name(x.item))); ul.appendChild(li); } c.append(ul, el('p', 'fyd-note', tr(v.trial ? 'sim' : 'gain')));
     }
     const next = won && e.slot[0] === 'e' ? v.stages.find(x => x.n === Number(e.slot.slice(1)) + 1) : null, row = el('div', 'fyd-row'), home = pick => { st.seen = null; st.pick = pick; ui.redraw(); };
-    const again = ui.btn(`btn ${next ? 'btn-secondary' : 'btn-primary'}`, tr('again'), () => ui.act('start', { slot: e.slot }), next ? 'again' : 'main'); again.hidden = !s;
-    row.append(...(next ? [again, ui.btn('btn btn-primary', tr('next'), () => home(next.slot), 'main')] : [ui.btn('btn btn-secondary', tr('back'), () => home(null), 'home'), again])); if (!s) row.classList.add('is-one'); c.appendChild(row);
+    const again = ui.btn(`btn ${next ? 'btn-secondary' : 'btn-primary'}`, `${tr('again')}${P.tag(v.plays)}`, () => launch(ui, st, e.slot), next ? 'again' : 'main'); again.hidden = !s || P.blocked(v.plays);
+    row.append(...(next ? [again, ui.btn('btn btn-primary', tr('next'), () => home(next.slot), 'main')] : [ui.btn('btn btn-secondary', tr('back'), () => home(null), 'home'), again])); if (again.hidden) row.classList.add('is-one'); c.appendChild(row);
     if (next) c.appendChild(ui.btn('sv-stop', tr('back'), () => home(null), 'home'));
     ui.body.appendChild(c);
     // Le doigt frappe encore quand le temps s'arrête : les boutons attendent un instant

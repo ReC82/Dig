@@ -6,6 +6,7 @@
 const DigSurvival = (() => {
   'use strict';
   const Q = typeof DigQuickTrial !== 'undefined' ? DigQuickTrial : require('./quickTrial');
+  const P = typeof DigPlays !== 'undefined' ? DigPlays : require('./plays');   // droit d'entrée (#260)
   const API = '/api/challenges/survival', TRY = '/api/quick-trial/survival', IMG = '/assets/creatures/caves/v4/profondeurs.webp', CSS = '/assets/creatures/combat/v1/';
   const TXT = {
     fr: { title: 'Épreuve des profondeurs', tag: 'Survie', line: 'Combien de vagues ton {DIGLING} tiendra-t-il ?', record: 'Record : vague {n}', record0: 'Pas encore de record', ongoing: 'Épreuve en cours', need: 'Fais éclore un {DIGLING} pour entrer.', by: '{d}, niveau {l}',
@@ -57,26 +58,38 @@ const DigSurvival = (() => {
 
   /** Une fenêtre par source ; `st` : choix du Digling, épreuve suivie à l'écran, confirmation d'arrêt. */
   function make(id, api, over) {
-    const st = { pick: null, live: null, seen: null, ask: false, changed: false, done: null };
+    const st = { pick: null, live: null, seen: null, ask: false, pay: null, changed: false, done: null };
     const win = Q.create({ id, api, title: () => tr('title'), replay, draw: ui => draw(ui, st, win),
-      errorText: code => (TXT.fr[`e_${code}`] ? tr(`e_${code}`) : null), back: () => { if (!st.ask) return false; st.ask = false; win.redraw(); return true; }, ...over });
+      errorText: code => (TXT.fr[`e_${code}`] ? tr(`e_${code}`) : P.errorText(code)), back: () => { if (!st.ask && !st.pay) return false; st.ask = false; st.pay = null; win.redraw(); return true; }, ...over });
     win.st = st;
     return win;
   }
-  const real = make('survival-modal', API, { read: d => d.view }), trial = make('survival-trial-modal', TRY, { read: d => (d.trial === true ? d : d.trial) });   // la lecture rend la vue elle-même, une action la range dans `trial`
+  const real = make('survival-modal', API, { read: d => d.view, send: (kind, body) => (kind === 'start' ? P.send(API, body) : _apiFetch('POST', `${API}/${kind}`, body)) }), trial = make('survival-trial-modal', TRY, { read: d => (d.trial === true ? d : d.trial) });   // la lecture rend la vue elle-même, une action la range dans `trial`
   function open(done) {
     if (typeof DigDiscover !== 'undefined') DigDiscover.visit('cre:survival');   // #164
-    Object.assign(real.st, { live: null, seen: null, ask: false, changed: false }); real.open(() => { if (done && real.st.changed) done(); });
+    Object.assign(real.st, { live: null, seen: null, ask: false, pay: null, changed: false }); real.open(() => { if (done && real.st.changed) done(); });
   }
   function openTrial(done) { Object.assign(trial.st, { live: null, seen: null, ask: false }); trial.open(done); }
 
   async function act(ui, st, kind, body) { st.changed = true; st.ask = false; await ui.act(kind, body); }
+  /** Départ : gratuit, il part aussitôt ; en gemmes, la confirmation d'abord (#260). */
+  function launch(ui, st, creatureUuid) {
+    const p = ui.data.plays;
+    if (P.paying(p)) { st.pay = creatureUuid; ui.redraw(); } else act(ui, st, 'start', { creatureUuid, ...(p ? { quote: p.quote } : {}) });
+  }
+  function drawPay(ui, st, f) {
+    const head = el('div', 'sv-foe'), t = el('div'); t.append(el('b', null, loc(f.names)), el('small', null, `${tr('lvl', { n: f.level })} · ⚡ ${ui.data.staminaCost}`)); head.append(pic(f, 'wc-pick-pic'), t);
+    P.ask(ui, ui.data.plays, { head, got: ui.data.tiers.every(x => x.done) && ui.data.firsts.every(x => x.done), yes: p => { st.pay = null; act(ui, st, 'start', { creatureUuid: f.uuid, quote: p.quote }); }, no: () => { st.pay = null; ui.redraw(); } });
+  }
   function draw(ui, st, win) {
     const v = ui.data, r = v.run;
     ui.body.classList.toggle('is-battle', !!(r && r.battle)); ui.body.classList.add('sv-box');
     if (r) { st.live = r.uuid; st.seen = null; }
     else if (st.live && v.last && v.last.uuid === st.live) { st.seen = v.last; st.live = null; }   // fin vue par CET écran, même si la réponse s'était perdue
     if (r && st.ask) return drawAsk(ui, st, r);
+    const f = !r && st.pay && P.paying(v.plays) && v.fighters.find(x => x.uuid === st.pay && x.state === 'ready');
+    if (f) return drawPay(ui, st, f);
+    st.pay = null;
     if (r && r.battle) drawFight(ui, st, r); else if (r) drawBetween(ui, st, r); else if (st.seen) drawEnd(ui, st, win); else drawHome(ui, st);
   }
 
@@ -93,14 +106,14 @@ const DigSurvival = (() => {
         t.append(el('b', null, loc(f.names)), el('small', null, f.loan ? tr('loan') : `${tr('lvl', { n: f.level })} · ${f.state === 'ready' ? `⚡ ${f.stamina}` : tr(f.camp ? 'camp' : f.state, { t: ui.dur(f.readyInMs) })}`)); b.append(pic(f, 'wc-pick-pic'), t); row.appendChild(b);
       }
       card.appendChild(row); const sk = skill(ui, st, v, sel); if (sk) card.appendChild(sk);
-      const go = ui.btn('btn btn-primary wc-go', v.trial ? tr('start') : `${tr('start')} · ⚡ ${v.staminaCost}`, () => act(ui, st, 'start', { creatureUuid: sel.uuid }), 'main'); go.disabled = sel.state !== 'ready'; card.appendChild(go); ui.body.appendChild(card);
+      const go = ui.btn('btn btn-primary wc-go', v.trial ? tr('start') : `${tr('start')} · ⚡ ${v.staminaCost}${P.tag(v.plays)}`, () => launch(ui, st, sel.uuid), 'main'), day = P.line(ui, v.plays); go.disabled = sel.state !== 'ready' || P.blocked(v.plays); card.appendChild(go); if (day) card.appendChild(day); ui.body.appendChild(card);
     }
     if (v.canTry) ui.body.appendChild(ui.btn('btn btn-secondary fyd-wide', tr('free'), () => { const d = st.done; real.close(); openTrial(d); }, 'try'));
     if (v.firsts.length) {
       const c = el('section', 'wc-card sv-firsts'); c.appendChild(el('h3', 'sl-h', tr('firsts'))); const ul = el('ul');
       for (const f of v.firsts) { const li = el('li', f.done ? 'is-done' : null); li.append(pic(f, 'sv-seal'), el('b', null, tr('wave', { n: f.wave })), el('small', null, f.done ? `✓ ${tr('first_ok')}` : loc(f.names))); ul.appendChild(li); } c.appendChild(ul); ui.body.appendChild(c);
     }
-    const d = el('details', 'wc-help'); d.appendChild(el('summary', null, `ⓘ ${tr('help')}`)); for (const k of ['h1', 'h2', ...(v.trial ? [] : ['h3', 'h4', 'h5'])]) d.appendChild(el('p', null, tr(k, { b: v.bossEvery, c: v.choiceEvery, m: v.maxWaves }))); ui.body.appendChild(d);
+    const d = el('details', 'wc-help'); d.appendChild(el('summary', null, `ⓘ ${tr('help')}`)); for (const k of ['h1', 'h2', ...(v.trial ? [] : ['h3', 'h4', 'h5'])]) d.appendChild(el('p', null, tr(k, { b: v.bossEvery, c: v.choiceEvery, m: v.maxWaves }))); for (const x of P.rules(v.plays)) d.appendChild(el('p', null, x)); ui.body.appendChild(d);
     if (v.history.length) {
       const h = el('details', 'wc-help'); h.appendChild(el('summary', null, tr('hist')));
       for (const x of v.history) h.appendChild(el('p', null, `${new Date(x.at).toLocaleDateString(lang())} · ${loc(x.names)} (${tr('lvl', { n: x.level })}) · ${tr('hist_l', { n: x.waves })}`)); ui.body.appendChild(h);
@@ -159,9 +172,9 @@ const DigSurvival = (() => {
       const ul = el('ul', 'fil-gains'); for (const x of e.items) { const li = el('li'); li.append(ui.icon(x.item), el('b', null, `+${ui.num(x.qty)}`), el('span', null, ui.name(x.item))); ul.appendChild(li); }
       for (const s of e.seals) { const li = el('li'); li.append(pic(s, 'sv-seal'), el('b', null, loc(s.names))); li.setAttribute('aria-label', `${tr('seal')} — ${loc(s.names)}`); ul.appendChild(li); } c.append(ul, el('p', 'fyd-note', tr(v.trial ? 'sim' : 'gains')));
     } else if (!e.gain) c.appendChild(el('p', 'fyd-note', v.tiers.length && e.waves < v.tiers[0].wave ? tr('nogain0', { n: v.tiers[0].wave }) : tr('nogain')));
-    const row = el('div', 'fyd-row'), can = f && f.state === 'ready';
+    const row = el('div', 'fyd-row'), can = f && f.state === 'ready' && !P.blocked(v.plays);
     row.append(ui.btn(`btn ${can ? 'btn-secondary' : 'btn-primary'}`, tr('back'), () => { st.seen = null; ui.redraw(); }, can ? 'home' : 'main'));
-    if (can) row.append(ui.btn('btn btn-primary', v.trial ? tr('again') : `${tr('again')} · ⚡ ${v.staminaCost}`, () => act(ui, st, 'start', { creatureUuid: f.uuid }), 'main')); else row.classList.add('is-one'); c.appendChild(row);
+    if (can) row.append(ui.btn('btn btn-primary', v.trial ? tr('again') : `${tr('again')} · ⚡ ${v.staminaCost}${P.tag(v.plays)}`, () => launch(ui, st, f.uuid), 'main')); else row.classList.add('is-one'); c.appendChild(row);
     if (v.trial && real.playable) c.appendChild(ui.btn('btn btn-secondary fyd-wide', tr('real'), () => { win.close(); open(); }, 'real'));
     ui.body.appendChild(c);
   }

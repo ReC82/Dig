@@ -166,3 +166,14 @@ p.fil-left.fil-left { align-self: center; width: 100%; max-width: 430px; box-siz
 @keyframes gal-in { from { transform: scale(0.7); } } @keyframes gal-win { 45% { background: #a8842e; border-color: #ffe3b0; transform: scale(1.06); } }
 @media (max-width: 359px) { .fil-board.gal-board.is-5 { --gap: 4px; } .fil-note.gal-note { min-height: 4.7em; font-size: 0.86rem; } }
 @media (prefers-reduced-motion: reduce) { .fil-cell > img.gal-miner, .gal-board.is-won .gal-cell.is-path { animation: none; } }
+
+/* Droit d'entrée (#260) : plays.js */
+.pl-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 12px; margin: 0; font-size: 0.86rem; color: #c9cddb; text-align: center; }
+.pl-line.is-free b { color: #8fe38f; }
+.pl-ask { gap: 8px; }
+.pl-ask p { margin: 0; font-size: 0.92rem; line-height: 1.4; }
+.pl-ask .pl-lack b { color: #ffb4a6; }
+.pl-got { color: #b9f0b9; }
+.pl-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
+.ch-txt small.pl-chip { align-self: flex-start; margin-top: 2px; padding: 2px 9px; border-radius: 999px; background: rgba(255, 207, 122, 0.16); color: #ffcf7a; }
+.ch-txt small.pl-chip.is-free { background: rgba(143, 227, 143, 0.16); color: #8fe38f; }

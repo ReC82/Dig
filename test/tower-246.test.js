@@ -54,7 +54,7 @@ function fingerprint() {
 }
 
 test.before(() => {
-  db.initDb(); require('../server/blockCatalog').init(); require('../server/badges').init(); previews.init(); monuments.init(); require('../server/gemLedger').init(); require('../server/village').init(); require('../server/creatures').init(); require('../server/creatureExplore').init(); require('../server/iconStudio').init(); filons.init(); pvp.init(); tower.init();
+  db.initDb(); require('./helpers/free-plays')(); require('../server/blockCatalog').init(); require('../server/badges').init(); previews.init(); monuments.init(); require('../server/gemLedger').init(); require('../server/village').init(); require('../server/creatures').init(); require('../server/creatureExplore').init(); require('../server/iconStudio').init(); filons.init(); pvp.init(); tower.init();
   c().exec('CREATE TABLE IF NOT EXISTS admin_config_decisions (id TEXT PRIMARY KEY, config_key TEXT, old_value TEXT, new_value TEXT, outcome TEXT)');
   previews.updateSettings('inventory', { mode: 'public', go: 'GO', note: 'test 246' });
   tower._setNow(() => clock); filons._setNow(() => clock); T.trial._setNow(() => clock);

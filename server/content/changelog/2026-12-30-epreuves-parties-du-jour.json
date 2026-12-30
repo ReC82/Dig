@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-30-epreuves-parties-du-jour",
+  "ticket": 260,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🎟️",
+  "link": "dig",
+  "audience": "registered",
+  "image": "/assets/challenges/v1/tour.webp",
+  "titles": {
+    "fr": "🎟️ Épreuves : une partie gratuite par jour dans chacune",
+    "en": "🎟️ Challenges: one free game a day in each",
+    "nl": "🎟️ Proeven: elke dag één gratis spel per proef",
+    "es": "🎟️ Pruebas: una partida gratis al día en cada una"
+  },
+  "summaries": {
+    "fr": "Chaque épreuve t'offre une partie par jour. Pour rejouer, c'est 1 gemme, puis 2, 4, 8… et tout repart à zéro à minuit. Le prix s'affiche toujours avant de lancer, et reprendre une partie commencée reste gratuit.",
+    "en": "Each challenge gives you one free game a day. Playing again costs 1 gem, then 2, 4, 8… and everything resets at midnight. The price is always shown before you start, and resuming a game stays free.",
+    "nl": "Elke proef geeft je één gratis spel per dag. Opnieuw spelen kost 1 edelsteen, daarna 2, 4, 8… en om middernacht begint alles opnieuw. Je ziet de prijs altijd vóór je start, en een begonnen spel hervatten blijft gratis.",
+    "es": "Cada prueba te da una partida gratis al día. Repetir cuesta 1 gema, luego 2, 4, 8… y todo vuelve a cero a medianoche. El precio se muestra siempre antes de empezar, y retomar una partida empezada sigue siendo gratis."
+  }
+}

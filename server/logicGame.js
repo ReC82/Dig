@@ -7,9 +7,11 @@
  *     puis gardée dans `<table>_daily`. Celle d'hier se termine encore pendant un jour : minuit ne fait perdre aucune grille.
  *   - Le navigateur reçoit les indices, jamais la solution ; il envoie un état complet, le serveur vérifie chaque contrainte.
  *   - RÉCOMPENSE : une seule fois par compte et par niveau, une fois par jour (clé primaire de `<table>_solves`, même transaction que le stock).
- *     Rejouer est libre et ne rapporte rien. Une demande renvoyée après coupure rend le même résultat (clé de requête).
+ *     Rejouer ne rapporte rien. Une demande renvoyée après coupure rend le même résultat (clé de requête).
  *   - BROUILLON : une grille commencée est gardée par compte ; `rev` refuse l'écriture d'un appareil en retard et lui rend l'état actuel.
- *   - Ni chronomètre, ni énergie, ni coût, ni quota d'essais ; aucun effet sur le minage, le classement, les missions, l'XP ou la sauvegarde.
+ *   - PARTIE (#260) : `start` ouvre un niveau ou la grille du jour, une gratuite par jour puis en gemmes (challengePlays.js). Elle se quitte, se reprend et se
+ *     recommence sans nouvelle entrée jusqu'à la réussite. Une grille commencée avant cette règle reste ouverte, sans frais.
+ *   - Ni chronomètre, ni énergie ; aucun effet sur le minage, le classement, les missions, l'XP ou la sauvegarde.
  *   - DRAPEAU `key` (#131) : OFF = mode absent des Épreuves ; réussites et brouillons conservés. Privé/pilote : RÉEL pour les comptes listés.
  */
 const db        = require('./db');
@@ -19,6 +21,7 @@ const monuments = require('./monuments');
 const DAY_MS = 86_400_000;
 const REQ_RE = /^[A-Za-z0-9_-]{8,64}$/, DAY_RE = /^j-(\d{4}-\d{2}-\d{2})$/, LEVEL_RE = /^n([1-9])$/;
 const conn = () => db.getDb();
+const plays = () => require('./challengePlays');   // #260 ; chargé à l'usage : il lit le jour de Bruxelles d'ici
 const _json = (s, d) => { try { return s ? JSON.parse(s) : d; } catch (_) { return d; } };
 class LogicError extends Error {
   constructor(status, message, code, extra = null) { super(message); this.status = status; this.code = code; this.extra = extra; }
@@ -179,7 +182,7 @@ function create({ key: KEY, table, ticket, event, dayLabel, opening, data, rules
     if (dj && s.daily.enabled) {
       const now = _now(), today = dayOf(now), eve = dayOf(Date.parse(`${today}T12:00:00Z`) - DAY_MS);
       // Hier : seulement une grille déjà commencée ou réussie ce jour-là
-      const late = dj[1] === eve && conn().prepare(`SELECT 1 FROM ${table}_drafts WHERE user_id = ? AND slot = ? UNION SELECT 1 FROM ${table}_solves WHERE user_id = ? AND slot = ?`).get(userId, slot, userId, slot);
+      const late = dj[1] === eve && (plays().isOpen(userId, KEY, slot) || conn().prepare(`SELECT 1 FROM ${table}_drafts WHERE user_id = ? AND slot = ? UNION SELECT 1 FROM ${table}_solves WHERE user_id = ? AND slot = ?`).get(userId, slot, userId, slot));
       if (dj[1] === today || late) return { slot, version: 1, ...dailyGrid(dj[1]), reward: s.daily.reward };
       throw new LogicError(409, 'Cette grille du jour est passée.', 'day_over');
     }
@@ -200,11 +203,30 @@ function create({ key: KEY, table, ticket, event, dayLabel, opening, data, rules
 
   // ── Jeu ──────────────────────────────────────────────────────────────────────────
 
+  /** Une partie est-elle ouverte sur cette grille ? Règle coupée : toujours. Brouillon sans partie : commencé avant la règle, il se termine librement. */
+  const _playing = (userId, p, cells = _draft(userId, p).cells) => !plays().on(KEY) || plays().isOpen(userId, KEY, p.slot) || cells !== _empty(p.grid);
+  function _mustPlay(userId, p) { if (!_playing(userId, p)) throw new LogicError(409, 'Aucune partie en cours sur cette grille.', 'no_play'); }
+
+  /** Ouvre une partie sur une grille (#260). Déjà ouverte : reprise, sans nouvelle entrée. */
+  function start(userId, body = {}, { mayWrite } = {}) {
+    _must(userId);
+    const req = String(body.requestId ?? '');
+    if (!REQ_RE.test(req)) throw new LogicError(400, 'Clé de requête invalide.', 'bad_request_id');
+    return db.runTransaction(() => {
+      const done = plays().receipt(userId, KEY, req);
+      if (done) return { slot: String(body.slot ?? ''), paid: done };
+      const p = _slot(userId, body.slot);
+      if (_playing(userId, p)) return { slot: p.slot, resumed: true, paid: null };
+      return { slot: p.slot, paid: plays().begin(userId, KEY, { requestId: req, quote: body.quote, slot: p.slot, open: true, mayWrite, now: _now() }) };
+    });
+  }
+
   /** Garde une grille commencée. `rev` : dernière version vue par cet appareil ; en retard → 409 avec l'état actuel. */
   function save(userId, body = {}) {
     _must(userId);
     return db.runTransaction(() => {
       const p = _slot(userId, body.slot), cells = _cells(body.cells, p.grid), cur = _draft(userId, p);
+      _mustPlay(userId, p);
       if (Number(body.rev) !== cur.rev) throw new LogicError(409, 'Grille modifiée sur un autre appareil.', 'stale', cur);
       conn().prepare(`INSERT INTO ${table}_drafts (user_id, slot, version, cells, rev, updated_ms) VALUES (?, ?, ?, ?, ?, ?)
         ON CONFLICT(user_id, slot) DO UPDATE SET version = excluded.version, cells = excluded.cells, rev = excluded.rev, updated_ms = excluded.updated_ms`).run(userId, p.slot, p.version, cells, cur.rev + 1, _now());
@@ -221,9 +243,11 @@ function create({ key: KEY, table, ticket, event, dayLabel, opening, data, rules
       const done = _solved(userId, String(body.slot ?? ''));
       if (done && done.request_id === req) return { duplicate: true, first: true, slot: done.slot, reward: _json(done.reward, []) };
       const p = _slot(userId, body.slot), cells = _cells(body.cells, p.grid), wrong = rules.left(p.grid, cells);
+      _mustPlay(userId, p);
       if (wrong) throw new LogicError(409, 'La grille n\'est pas encore résolue.', 'not_solved', { wrong });
       // Brouillon vidé, numéro conservé : un autre appareil resté sur cette grille ne peut pas la remettre
       conn().prepare(`UPDATE ${table}_drafts SET cells = '', rev = rev + 1, updated_ms = ? WHERE user_id = ? AND slot = ?`).run(_now(), userId, p.slot);
+      plays().close(userId, KEY, p.slot, _now());
       if (done) { conn().prepare(`UPDATE ${table}_solves SET replays = replays + 1 WHERE user_id = ? AND slot = ?`).run(userId, p.slot); return { first: false, slot: p.slot, reward: [] }; }
       const reward = _pay(userId, p.reward, `${KEY}:${userId}:${p.slot}`, KEY);
       conn().prepare(`INSERT INTO ${table}_solves (user_id, slot, version, reward, request_id, first_ms) VALUES (?, ?, ?, ?, ?, ?)`).run(userId, p.slot, p.version, JSON.stringify(reward), req, _now());
@@ -237,6 +261,7 @@ function create({ key: KEY, table, ticket, event, dayLabel, opening, data, rules
   function hint(userId, body = {}) {
     _must(userId);
     const p = _slot(userId, body.slot);
+    _mustPlay(userId, p);
     return { hint: rules.hint(p.grid, _cells(body.cells, p.grid)) };
   }
 
@@ -246,14 +271,18 @@ function create({ key: KEY, table, ticket, event, dayLabel, opening, data, rules
   function playerView(userId) {
     if (!open(userId)) return null;
     const now = _now(), s = settings(), solves = new Set(conn().prepare(`SELECT slot FROM ${table}_solves WHERE user_id = ?`).all(userId).map(r => r.slot));
-    const sheet = (p, extra) => { const d = _draft(userId, p); return { slot: p.slot, size: p.grid.size, grid: p.grid, cells: d.cells, rev: d.rev, started: d.cells !== _empty(p.grid), solved: solves.has(p.slot), reward: _rewardFor(userId, p.reward), ...extra }; };
+    const sheet = (p, extra) => { const d = _draft(userId, p); return { slot: p.slot, size: p.grid.size, grid: p.grid, cells: d.cells, rev: d.rev, started: d.cells !== _empty(p.grid), playing: _playing(userId, p, d.cells), solved: solves.has(p.slot), reward: _rewardFor(userId, p.reward), ...extra }; };
     const levels = LEVELS.map((l, i) => {
       const slot = `n${i + 1}`, unlocked = !i || solves.has(`n${i}`), base = { slot, spec: l.spec, version: l.version, grid: l.grid, reward: s.levels[i] };
       return unlocked ? sheet(base, { n: i + 1, unlocked }) : { slot, n: i + 1, size: l.grid.size, unlocked, solved: false, reward: _rewardFor(userId, s.levels[i]) };
     });
-    let daily = null;
-    if (s.daily.enabled) { const day = dayOf(now), slot = `j-${day}`; daily = sheet({ slot, version: 1, ...dailyGrid(day), reward: s.daily.reward }, { day, leftMs: dayEnd(now) - now }); }
-    return { levels, daily, done: levels.filter(l => l.solved).length, total: levels.length, items: _items([...s.levels, s.daily.reward, { bois: 1 }]) };
+    let daily = null, eve = null;
+    if (s.daily.enabled) { const day = dayOf(now), slot = `j-${day}`; daily = sheet({ slot, version: 1, ...dailyGrid(day), reward: s.daily.reward }, { day, leftMs: dayEnd(now) - now });
+      // Partie d'hier pas finie : elle garde sa grille et se termine encore aujourd'hui, sans nouvelle entrée
+      const was = dayOf(Date.parse(`${day}T12:00:00Z`) - DAY_MS), old = { slot: `j-${was}`, version: 1, reward: s.daily.reward };
+      if (!solves.has(old.slot) && (plays().isOpen(userId, KEY, old.slot) || conn().prepare(`SELECT 1 FROM ${table}_drafts WHERE user_id = ? AND slot = ? AND cells <> ''`).get(userId, old.slot))) eve = sheet({ ...old, ...dailyGrid(was) }, { day: was, eve: true, leftMs: dayEnd(now) - now }); }
+    const p = plays().view(userId, KEY, now);
+    return { ...(p ? { plays: p } : {}), levels, daily, eve, done: levels.filter(l => l.solved).length, total: levels.length, items: _items([...s.levels, s.daily.reward, { bois: 1 }]) };
   }
 
   /** Résumé pour la page Épreuves et pour toute autre entrée (salles enfouies #249). */
@@ -298,7 +327,7 @@ function create({ key: KEY, table, ticket, event, dayLabel, opening, data, rules
     }
   }
 
-  return { KEY, OPENING: opening, init, applyOpening, isPublic, open, settings, updateSettings, dailyGrid, save, solve, hint, playerView, summary, adminView, _setNow, checkReward: _checkReward };
+  return { KEY, OPENING: opening, init, applyOpening, isPublic, open, settings, updateSettings, dailyGrid, start, save, solve, hint, playerView, summary, adminView, _setNow, checkReward: _checkReward };
 }
 
 module.exports = { create, LogicError, dayOf, dayEnd, rewardFor: _rewardFor, pay: _pay, itemsView: _items };

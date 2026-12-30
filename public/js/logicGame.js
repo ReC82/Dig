@@ -8,6 +8,7 @@
 const DigLogicGame = (() => {
   'use strict';
   const Q = typeof DigQuickTrial !== 'undefined' ? DigQuickTrial : require('./quickTrial');
+  const P = typeof DigPlays !== 'undefined' ? DigPlays : require('./plays');   // droit d'entrée (#260)
   const COMMON = {
     fr: { status: '{a} / {b} niveaux', level: 'Niveau {n}', play: 'Jouer', go_on: 'Continuer', again: 'Rejouer', locked: 'Termine le niveau {n}', done: 'Résolu', left: 'Nouvelle grille dans {t}', got: 'Déjà gagné', hint: 'Indice',
       undo: 'Annuler', restart: 'Recommencer', rules: 'Règles', next: 'Niveau suivant', back: 'Retour', win_again: 'Encore réussi ! La récompense avait déjà été versée.', gain: 'Ajouté à ton inventaire', cell: 'Ligne {r}, colonne {c}',
@@ -40,13 +41,15 @@ const DigLogicGame = (() => {
    */
   function create(def) {
     const { api: API, tr, txt: TXT } = def;
+    let asked = null;   // grille choisie, en attente de confirmation (#260)
     let slot = null, g = null, won = null, saving = null, timer = null, onDone = null, changed = false;   // g : grille à l'écran { sheet, p, cells, undo, note, hint, refs }
-    const post = (kind, body) => _apiFetch('POST', `${API}/${kind}`, body), errorText = code => (TXT.fr[`e_${code}`] ? tr(`e_${code}`) : null);
+    const post = (kind, body) => _apiFetch('POST', `${API}/${kind}`, body), errorText = code => (TXT.fr[`e_${code}`] ? tr(`e_${code}`) : P.errorText(code));
     const win = Q.create({ id: def.id, api: API, title: def.title, draw, back, read: d => d.view || (d.levels ? d : d.trial || null), errorText,
-      send: async (kind, body) => { const r = await post(kind, body); if (kind === 'solve' && r && r.ok) { won = r.data.result || r.data; changed = true; } return r; } });
-    function open(done) { slot = null; g = null; won = null; changed = false; onDone = done || null; win.open(() => { flush(); slot = null; g = null; if (changed && onDone) onDone(); }); }
-    function back() { if (!slot) return false; flush(); slot = null; g = null; won = null; win.redraw(); return true; }
-    const sheetOf = v => (v.daily && v.daily.slot === slot ? v.daily : v.levels.find(l => l.slot === slot));
+      send: async (kind, body) => { const r = await (kind === 'start' ? P.send(API, body) : post(kind, body)); if (kind === 'start' && r && r.ok) { slot = body.slot; asked = null; g = null; won = null; changed = true; } if (kind === 'solve' && r && r.ok) { won = r.data.result || r.data; changed = true; } return r; } });
+    function open(done) { asked = null; slot = null; g = null; won = null; changed = false; onDone = done || null; win.open(() => { flush(); slot = null; g = null; if (changed && onDone) onDone(); }); }
+    function back() { if (asked) { asked = null; win.redraw(); return true; } if (!slot) return false; flush(); slot = null; g = null; won = null; win.redraw(); return true; }
+    const sheetOf = (v, k = slot) => [v.daily, v.eve, ...v.levels].find(s => s && s.slot === k);
+    const going = (v, s) => (v.plays ? s.playing : s.started);   // partie en cours sur cette grille
     const cx = { get won() { return won; }, busy: () => !!(won || !g || g.busy), moved, say: text => { if (g) { g.note = text; paint(); } } };
 
     // ── Enregistrement au fil des coups : un envoi à la fois, le dernier état gagne ──
@@ -73,7 +76,9 @@ const DigLogicGame = (() => {
 
     // ── Écrans ──
     function draw(ui) {
-      const v = ui.data;
+      const v = ui.data, a = asked && sheetOf(v, asked);
+      if (a && v.plays && !a.playing) { drawAsk(ui, v, a); return; }
+      asked = null;
       if (slot && (won || sheetOf(v))) { drawGrid(ui, sheetOf(v) || g.sheet); return; }
       slot = null; drawList(ui, v);
     }
@@ -82,20 +87,26 @@ const DigLogicGame = (() => {
       for (const [k, q] of Object.entries(reward)) { const li = ui.el('li'); li.append(ui.icon(k), ui.el('b', null, `×${ui.num(q)}`), ui.el('span', 'sr-only', ui.name(k))); ul.appendChild(li); }
       return ul;
     }
-    function enter(s) { slot = s.slot; won = null; g = null; win.redraw(); }
+    /** Ouvre une grille : partie en cours reprise aussitôt, sinon la confirmation d'une nouvelle partie. */
+    function enter(s, v) { won = null; g = null; if (v.plays && !s.playing) { asked = s.slot; slot = null; } else slot = s.slot; win.redraw(); }
+    function drawAsk(ui, v, s) {
+      const head = ui.el('div', 'fil-day-top'), t = ui.el('span', 'fil-row-t'); t.append(ui.el('b', null, s.n ? tr('level', { n: s.n }) : tr('daily')), ui.el('small', null, size(s.size))); head.appendChild(t); if (!s.solved) head.appendChild(prizes(ui, s.reward));
+      P.ask(ui, v.plays, { head, got: s.solved, resumable: true, yes: p => ui.act('start', { slot: s.slot, quote: p.quote }), no: back });
+    }
     const size = n => `${n} × ${n}`;
     function drawList(ui, v) {
-      const next = v.levels.find(l => l.unlocked && !l.solved);
+      const next = v.levels.find(l => l.unlocked && !l.solved), today = P.line(ui, v.plays); if (today) ui.body.appendChild(today);
+      if (v.eve) { const b = ui.btn('fil-row is-open', null, () => enter(v.eve, v), 'eve'), t = ui.el('span', 'fil-row-t'); t.append(ui.el('b', null, tr('daily')), ui.el('small', null, `${v.eve.day.split('-').reverse().slice(0, 2).join('/')} · ${tr('go_on')}`)); b.append(ui.el('span', 'fil-n', '☀'), t, prizes(ui, v.eve.reward), ui.el('span', 'fil-end', '›')); ui.body.appendChild(b); }
       if (v.daily) {
         const d = v.daily, c = ui.el('section', 'wc-card fil-day'), top = ui.el('div', 'fil-day-top'), t = ui.el('span', 'fil-row-t'), pic = ui.el('img');
         pic.alt = ''; pic.src = def.dayPic; t.append(ui.el('b', null, tr('daily')), ui.el('small', null, d.solved ? `✓ ${tr('done')} · ${tr('left', { t: ui.dur(d.leftMs) })}` : size(d.size)));
         top.append(pic, t); if (!d.solved) top.appendChild(prizes(ui, d.reward));
-        c.append(top, ui.btn(`btn ${d.solved ? 'btn-secondary' : 'btn-primary'} wc-go`, tr(d.solved ? 'again' : d.started ? 'go_on' : 'play'), () => enter(d), next ? 'daily' : 'main')); ui.body.appendChild(c);
+        c.append(top, ui.btn(`btn ${d.solved ? 'btn-secondary' : 'btn-primary'} wc-go`, tr(going(v, d) ? 'go_on' : d.solved ? 'again' : 'play') + (going(v, d) ? '' : P.tag(v.plays)), () => enter(d, v), next ? 'daily' : 'main')); ui.body.appendChild(c);
       }
       const ol = ui.el('ol', 'fil-levels');
       for (const l of v.levels) {
-        const li = ui.el('li'), b = ui.btn(`fil-row${l.solved ? ' is-done' : l.unlocked ? ' is-open' : ' is-locked'}`, null, () => enter(l), l === next ? 'main' : `l:${l.slot}`), n = ui.el('span', 'fil-n', String(l.n)), t = ui.el('span', 'fil-row-t');
-        t.append(ui.el('b', null, tr('level', { n: l.n })), ui.el('small', null, `${size(l.size)}${l.solved ? ` · ${tr('done')}` : l.started ? ` · ${tr('go_on')}` : ''}`)); if (!l.unlocked) b.title = tr('locked', { n: l.n - 1 });
+        const li = ui.el('li'), b = ui.btn(`fil-row${l.solved ? ' is-done' : l.unlocked ? ' is-open' : ' is-locked'}`, null, () => enter(l, v), l === next ? 'main' : `l:${l.slot}`), n = ui.el('span', 'fil-n', String(l.n)), t = ui.el('span', 'fil-row-t');
+        t.append(ui.el('b', null, tr('level', { n: l.n })), ui.el('small', null, `${size(l.size)}${l.unlocked && going(v, l) && (v.plays || !l.solved) ? ` · ${tr('go_on')}` : l.solved ? ` · ${tr('done')}` : ''}`)); if (!l.unlocked) b.title = tr('locked', { n: l.n - 1 });
         const end = ui.el('span', 'fil-end', l.solved ? '✓' : l.unlocked ? '›' : '🔒'); end.setAttribute('aria-hidden', 'true');
         b.append(n, t); if (!l.solved) b.appendChild(prizes(ui, l.reward)); b.appendChild(end); if (!l.unlocked) b.appendChild(ui.el('span', 'sr-only', tr('locked', { n: l.n - 1 }))); b.disabled = !l.unlocked; li.appendChild(b); ol.appendChild(li);
       }
@@ -103,7 +114,7 @@ const DigLogicGame = (() => {
     }
     function rules(ui, opened) {
       const d = ui.el('details', 'wc-help'), ul = ui.el('ul', 'fil-rules'); d.open = opened; d.append(ui.el('summary', null, `ⓘ ${tr('rules')}`));
-      for (const k of def.rules) ul.appendChild(ui.el('li', null, tr(k))); d.appendChild(ul); ui.body.appendChild(d);
+      for (const k of def.rules) ul.appendChild(ui.el('li', null, tr(k))); for (const x of P.rules(ui.data.plays)) ul.appendChild(ui.el('li', null, x)); d.appendChild(ul); ui.body.appendChild(d);
     }
 
     function drawGrid(ui, s) {
@@ -157,7 +168,7 @@ const DigLogicGame = (() => {
         c.append(ul, ui.el('p', 'fyd-note', tr(def.trial ? 'sim' : 'gain')));
       }
       const v = ui.data, next = s.n ? v.levels.find(l => l.n === s.n + 1 && l.unlocked) : null, row = ui.el('div', `fyd-row${next ? '' : ' is-one'}`);
-      row.appendChild(ui.btn(`btn ${next ? 'btn-secondary' : 'btn-primary'}`, tr('back'), back, next ? 'list' : 'win')); if (next) row.appendChild(ui.btn('btn btn-primary', tr('next'), () => enter(next), 'win'));
+      row.appendChild(ui.btn(`btn ${next ? 'btn-secondary' : 'btn-primary'}`, tr('back'), back, next ? 'list' : 'win')); if (next) row.appendChild(ui.btn('btn btn-primary', tr('next'), () => enter(next, v), 'win'));
       c.appendChild(row); ui.body.appendChild(c); setTimeout(() => { const b = ui.body && ui.body.querySelector('[data-k="win"]'); if (b) b.focus({ preventScroll: true }); }, 0);
     }
 

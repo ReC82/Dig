@@ -5,6 +5,7 @@
  *   - ÉPREUVE : un Digling, des vagues sans attente, jusqu'à la défaite ou l'arrêt choisi. Règles pures : survivalCore.js, moteur des grottes. Forces, talent,
  *     faune, barème : figés au départ dans `params`. Une seule épreuve en cours par compte ; fermer le jeu la suspend, sans limite de temps ni pénalité.
  *   - TOUR REJOUÉ : l'appel porte la vague et le tour vus ; en retard (double clic, second appareil) → 409 et la vue actuelle, rien n'est rejoué.
+ *   - ENTRÉE : une épreuve gratuite par jour, puis en gemmes (#260, challengePlays.js), en plus de la stamina.
  *   - STAMINA : débitée une fois au départ (creatureExplore.spendForCave). Le Digling est occupé jusqu'à la fin : ni expédition, ni grotte, ni camp.
  *   - RÉCOMPENSES, versées à la FIN (défaite ou arrêt), même transaction : seuils du jour (clé primaire compte + jour de Bruxelles + vague) → XP et ressources ;
  *     premières victoires (clé primaire compte + vague) → sceau, sur preuve du record. Sceaux fermés : le lot attend et sera versé une fois.
@@ -25,6 +26,7 @@ const stats     = require('./diglingStats');
 const { posesOf } = require('./wildCaveData');
 const { ARENA, FAUNA, POOL_MAX, DEFAULTS, REWARD_ITEMS, LIMITS } = require('./survivalData');
 const { dayOf, dayEnd } = require('./filons');
+const plays     = require('./challengePlays');
 
 const KEY = 'survival', REQ_RE = /^[A-Za-z0-9_-]{8,64}$/, HISTORY = 5;
 const conn = () => db.getDb();
@@ -152,22 +154,23 @@ function _pool(uid, own) {
 }
 
 /** Commence une épreuve. Même clé de requête = même épreuve, stamina débitée une fois. */
-function start(userId, body = {}) {
+function start(userId, body = {}, { mayWrite } = {}) {
   _must(userId);
   const req = String(body.requestId ?? '');
   if (!REQ_RE.test(req)) throw new SurvivalError(400, 'Clé de requête invalide.', 'bad_request_id');
   return db.runTransaction(() => {
-    if (conn().prepare('SELECT 1 FROM survival_runs WHERE user_id = ? AND request_id = ?').get(userId, req)) return { duplicate: true };
+    if (conn().prepare('SELECT 1 FROM survival_runs WHERE user_id = ? AND request_id = ?').get(userId, req)) return { duplicate: true, paid: plays.receipt(userId, KEY, req) };
     if (_active(userId)) throw new SurvivalError(409, 'Une épreuve est déjà en cours.', 'run_active');
     const uuid = String(body.creatureUuid ?? ''), now = _now(), s = settings();
     if (!caves.realFighters(userId).includes(uuid)) throw new SurvivalError(404, 'Créature introuvable.', 'not_found');
+    const paid = plays.begin(userId, KEY, { requestId: req, quote: body.quote, slot: uuid, mayWrite, now });
     explore.spendForCave(uuid, s.staminaCost, now);   // refuse aussi : camp, expédition, grotte
     const f = caves.fighterOf(uuid), pool = _pool(userId, f.sp.id), rules = { ...s.rules, combat: Combat.RULES };
     const me = Core.fighter({ stats: f.stats, level: stats.settings().enabled ? 1 : f.level, typeId: f.sp.typeId, loadout: _seals(x => x.fightOf(f.loadout)) ?? {} }, rules);   // #254 : niveau déjà compris dans f.stats
     conn().prepare('INSERT INTO survival_runs (uuid, user_id, creature_uuid, request_id, state, params, stamina_cost, started_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
       .run(crypto.randomUUID(), userId, uuid, req, JSON.stringify(Core.begin(me, rules, pool)), JSON.stringify({ me, level: f.level, speciesId: f.sp.id, rules, tiers: s.tiers, pool, version: s.version, ...(f.loadout.sealsVersion !== undefined && { sealsVersion: f.loadout.sealsVersion }) }), s.staminaCost, now);
     _firsts(userId, now);   // lot resté en attente (sceaux fermés, seuil ajouté depuis)
-    return { duplicate: false };
+    return { duplicate: false, paid };
   });
 }
 /** Épreuve en cours du joueur, vue à jour exigée. */
@@ -284,7 +287,8 @@ function playerView(userId) {
   const last = c.prepare("SELECT * FROM survival_runs WHERE user_id = ? AND status IN ('lost', 'left', 'capped') ORDER BY ended_ms DESC, id DESC LIMIT 1").get(userId), res = last && _json(last.result, null);
   let run = null;
   if (row) { const p = _json(row.params); run = runView({ uuid: row.uuid, run: _json(row.state), me: p.me, rules: p.rules, who: whoOf(caves.fighterOf(row.creature_uuid)) }); }
-  return { trial: false, canTry: _trialOpen(userId), mode: previews.playerMode(KEY, userId), staminaCost: s.staminaCost, arena: ARENA.image, choiceEvery: s.rules.choiceEvery, bossEvery: s.rules.bossEvery, maxWaves: s.rules.maxWaves,
+  const entry = plays.view(userId, KEY, now);
+  return { trial: false, ...(entry ? { plays: entry } : {}), canTry: _trialOpen(userId), mode: previews.playerMode(KEY, userId), staminaCost: s.staminaCost, arena: ARENA.image, choiceEvery: s.rules.choiceEvery, bossEvery: s.rules.bossEvery, maxWaves: s.rules.maxWaves,
     run, best: top ? _past(top) : null, tiers: s.tiers.map(t => ({ ...t, done: paid.has(t.wave) })), leftMs: dayEnd(now) - now, firsts: s.firsts.map(f => _sealView({ ...f, done: got.has(f.wave) })), items: itemsView([...s.tiers, ...(row ? _json(row.params).tiers : []), ...(res ? [{ items: Object.fromEntries(res.items.map(i => [i.item, 1])) }] : [])]),
     last: res ? { uuid: last.uuid, creatureUuid: last.creature_uuid, ...res, seals: res.seals.map(_sealView) } : null,
     history: c.prepare("SELECT * FROM survival_runs WHERE user_id = ? AND status IN ('lost', 'left', 'capped') ORDER BY ended_ms DESC, id DESC LIMIT ?").all(userId, HISTORY).map(_past),

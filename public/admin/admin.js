@@ -660,7 +660,7 @@ function loadCompaniesAdmin() { if (typeof companiesAdminLoad === 'function') co
 function loadPreviewsAdmin() { if (typeof previewsAdminLoad === 'function') previewsAdminLoad(); }
 /** Pass VIP (#130) : la rubrique vit dans vip-admin.js (chargé après admin.js). */
 function loadVipAdmin() { if (typeof vipAdminLoad === 'function') vipAdminLoad(); }
-function loadChallengesAdmin() { if (typeof filonsAdminLoad === 'function') { filonsAdminLoad(); galleriesAdminLoad(); survivalAdminLoad(); towerAdminLoad(); roomsAdminLoad(); } }   // #159, #245, #246, #249
+function loadChallengesAdmin() { if (typeof filonsAdminLoad === 'function') { playsAdminLoad(); filonsAdminLoad(); galleriesAdminLoad(); survivalAdminLoad(); towerAdminLoad(); roomsAdminLoad(); } }   // #260, #159, #245, #246, #249
 /** Monuments (#132) : la rubrique vit dans monuments-admin.js (chargé après admin.js). Scindée en 4 rubriques (#162). */
 function loadMonumentsAdmin() { if (typeof monumentsAdminLoad === 'function') monumentsAdminLoad(); }
 /** Mon village (#136) : village-admin.js. */
