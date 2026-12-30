@@ -38,6 +38,7 @@
   const REMARKABLE = Object.freeze({
     egg:        'œuf trouvé (premier œuf, fossile, événement)',
     seal:       'sceau de maîtrise trouvé',
+    orchard_seed: 'graine de verger trouvée',
     gem:        'gemme réellement créditée',
     find:       'objet de collection',
     souvenir:   'souvenir d\'événement mensuel',

@@ -882,6 +882,7 @@ tous les inscrits, même sans village ; aucun écran de jeu ne propose d'essai e
 | Puits et cultures, champ gardé après la récolte (#171, #172, #235) | 4 h 30 | ≈ 25 s | Puits et cultures | `crops_trial` |
 | Puits évolutif, niveaux 1 à 5, récolte de 1 à 5 seaux (#236) | 7 h 30 de travaux, 30 min par collecte | ≈ 1 min | Puits amélioré | `well_trial` |
 | Composteur et engrais : composter, puis deux champs côte à côte, un à trois engrais sur l'un (#239) | 20 min de compost, 4 h de pousse | ≈ 45 s | Composteur | `compost_trial` |
+| Verger : préparer, planter, arroser, puis récolter deux fois la même plante (#241) | 30 min, 6 h de pousse, 4 h entre deux récoltes | ≈ 75 s | Verger | `orchard_trial` |
 | Ferme (#227) | 4 h 30 | ≈ 25 s | Ferme | `farm_trial` |
 | Extensions de parcelles simultanées (#233) | 28 h et deux niveaux de maison | ≈ 90 s | Plusieurs extensions | `parcels_trial` |
 | Statistiques par niveau (#254) | 30 min par sortie, plusieurs jours pour monter de niveau | 15 à 18 s la course, ≈ 1 min avec les trois combats | Statistiques | `stats_trial` |
@@ -963,3 +964,16 @@ porte ni de liste, tout est conservé, les Épreuves restent accessibles ; à co
 - **Revenir au code d'avant #276** ne rend pas les anciens prix : mettre d'abord `jamais`.
 - **Simulateur** : `node tools/balance/coin-sinks-276-sim.js`. Plafond à respecter : un prix unique doit rester sous les pièces libres d'une semaine d'un
   joueur occasionnel, car les pièces repartent à zéro à chaque saison.
+
+## Verger du village (#241)
+
+`server/orchard.js` : une plante permanente par parcelle (`village_orchards`), graines trouvées seulement en minant (`orchard_finds`, curseur `orchard_cursors`).
+État calculé par `VillageGrid.orchardState` (temps serveur), aucune tâche planifiée. Réglages : panel → 🏡 Mon village → Cultures → 🌳 Verger.
+
+- **Barème de départ** : 0,2 % par bloc ordinaire fini à la main dès 50 m, un jet commun, Nébélis 3 parts / Éclatier 2 parts ; première graine du compte
+  garantie au 500e bloc éligible, une fois (0 = désactivée). Terrain : 250 pièces + 5 terre meuble, 30 min. Simulation : `node tools/balance/orchard-241-sim.js`.
+- **Arrêt d'urgence** : drapeau `orchard` sur OFF (ni graine, ni action ; arbres montrés, parcelles toujours occupées). **Jamais un retour du code seul** : la version
+  d'avant ignore les vergers et laisserait construire ou semer dessus. Pour arrêter seulement les graines : décocher « Graines en minant ».
+- **Ajouter une espèce** : une ligne dans `PLANTS`, ses deux `RESOURCES`, `DEFAULTS.plants`, `VillageAssets.ORCHARD` et ses images (`process-assets.js --orchard`),
+  `od_of_<id>` dans `village.js`, et au moins un usage de son fruit.
+- **Retrait par le joueur** : la ligne reste (`ended_ms`), le terrain redevient libre.

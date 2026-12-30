@@ -3678,6 +3678,7 @@ function _playerView(userId, { nowMs = Date.now() } = {}) {
       gear: _gear(l => l.slotOf(c.uuid)) })),   // #213 : null = pas d'emplacement (recette, bac à sable)
     camp: crs.length ? (() => { try { return require('./training').publicPrograms(); } catch (_) { return null; } })() : null,   // #252 : séances ouvertes (durée, prix, XP), affichées sur la fiche
     gear: crs.length ? _gear(l => l.creaturesView(userId)) : null,   // #213 : sacoches du joueur ; null = maroquinerie fermée et rien de possédé
+    seedNews: scope === 'real' ? (() => { try { return require('./orchard').discoveries(userId); } catch (_) { return []; } })() : [],   // #241 : graines de verger dont la fenêtre n'a pas été fermée (démarrage, autre appareil)
     seals: scope === 'real' ? (() => { try { return require('./seals').playerView(userId); } catch (_) { return null; } })() : null,   // #232 : sceaux et compétences apprises ; null = fermés
     badge: previews.playerMode(KEY, userId),   // #139 : pastille BÊTA / TEST
     caves: (() => { try { return require('./wildCave').summary(userId); } catch (_) { return null; } })(),   // #184 : null = grottes fermées pour ce compte

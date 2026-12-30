@@ -32,6 +32,7 @@ const RECIPES = [
   // #240 : une recette par plante ordinaire, montrée quand le joueur connaît la plante
   { id: 'radis', names: { fr: 'Radis d\'ambre', en: 'Amber radish', nl: 'Barnsteenradijs', es: 'Rábano de ámbar', it: 'Ravanello d\'ambra' } },
   { id: 'braise', names: { fr: 'Cendrelle', en: 'Emberleaf', nl: 'Gloeiblad', es: 'Brasilla', it: 'Bracella' } },
+  { id: 'nebelis', names: { fr: 'Nébélique', en: 'Nebelberry', nl: 'Nebelbes', es: 'Baya de nebelis', it: 'Bacca di nebelis' } },   // #241 : fruit du verger
   { id: 'perles', names: { fr: 'Perle des marais', en: 'Marsh pearl', nl: 'Moerasparel', es: 'Perla del pantano', it: 'Perla di palude' } },
 ];
 const BY_ID = new Map(RECIPES.map(r => [r.id, r]));
@@ -43,13 +44,16 @@ const DEFAULTS = {
     paille: { enabled: true, minutes: 20, output: 1, materials: { ble: 2, herbes: 2 } },
     radis:  { enabled: true, minutes: 20, output: 1, materials: { radis_ambre: 2, herbes: 1 } },
     braise: { enabled: true, minutes: 10, output: 1, materials: { cendrelle: 2 } },                 // la plus rapide
+    nebelis: { enabled: true, minutes: 20, output: 2, materials: { nebelique: 3, herbes: 1 } },
     perles: { enabled: true, minutes: 30, output: 2, materials: { perle_marais: 3, herbes: 2 } },   // deux engrais d'un coup
   },
 };
 const LIMITS = { boostPct: [1, 50], maxOwned: [1, 100], minutes: [1, 1440], output: [1, 10], material: [1, 1000] };
 const GLOBALS = { boostPct: 'Temps restant en moins (%)', maxOwned: 'Engrais au plus' };
+/** Végétal d'expédition, de culture ou du verger (#241). */
+const _res = id => forage.resource(id) ?? require('./orchard').resource(id);
 /** Ingrédient admis : végétal qui n'est pas une graine. */
-const isIngredient = id => forage.resource(id)?.food === 'plant';
+const isIngredient = id => _res(id)?.food === 'plant';
 
 // ── Schéma (ajout seul, idempotent) ─────────────────────────────────────────────
 
@@ -196,7 +200,7 @@ function villageView(userId) {
   return { type: TYPE, version: s.version, boostPct: s.boostPct, maxOwned: s.maxOwned, item: FERTILIZER, owned: stockOf(userId),
     recipes: shown.map(r => ({ ...r, ...s.recipes[r.id] })),
     sources: require('./ragePotionCraft').sourcesFor(userId, shown.flatMap(r => Object.keys(s.recipes[r.id].materials))),
-    resources: Object.fromEntries(shown.flatMap(r => Object.keys(s.recipes[r.id].materials)).map(k => [k, require('./creatureForage').resource(k)]).filter(x => x[1]).map(([k, r]) => [k, { names: r.names, image: r.image }])),   // #240 : nom et image de chaque ingrédient
+    resources: Object.fromEntries(shown.flatMap(r => Object.keys(s.recipes[r.id].materials)).map(k => [k, _res(k)]).filter(x => x[1]).map(([k, r]) => [k, { names: r.names, image: r.image }])),   // #240 : nom et image de chaque ingrédient
     job: j ? { id: j.id, recipe: j.recipe, qty: j.qty, startedAt: j.started_ms, endsAt: j.ready_ms } : null };
 }
 
@@ -204,7 +208,7 @@ function adminView() {
   const c = conn(), one = sql => c.prepare(sql).get().n;
   return {
     feature: previews.settings(KEY).mode, settings: settings(), defaults: DEFAULTS, limits: LIMITS, recipes: RECIPES.map(r => ({ id: r.id, name: r.names.fr })),
-    ingredients: forage.RESOURCES.filter(r => isIngredient(r.id)).map(r => ({ id: r.id, name: r.names.fr })),
+    ingredients: [...forage.RESOURCES, ...require('./orchard').RESOURCES].filter(r => isIngredient(r.id)).map(r => ({ id: r.id, name: r.names.fr })),
     stats: { buildings: one(`SELECT COUNT(*) n FROM village_buildings WHERE scope = 'real' AND type = '${TYPE}'`), made: one('SELECT COALESCE(SUM(qty), 0) n FROM compost_batches WHERE collected_ms IS NOT NULL'),
       players: one('SELECT COUNT(DISTINCT user_id) n FROM compost_batches'), stock: one(`SELECT COALESCE(SUM(qty), 0) n FROM inventory_stock WHERE item = '${FERTILIZER.id}'`),
       used: one("SELECT COALESCE(SUM(COALESCE(boost_count, 1)), 0) n FROM village_crops WHERE scope = 'real' AND boost_pct IS NOT NULL AND COALESCE(ended, '') <> 'uproot'") },

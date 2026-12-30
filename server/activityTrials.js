@@ -14,6 +14,7 @@
  *   - `world_trial` (#229) : un Digling événementiel part en expédition ordinaire (XP, niveau), fait ses sorties du jour dans son monde, puis repart en ordinaire.
  *   - `well_trial` (#236) : améliorer le puits de 1 à 5 et récolter autant de seaux par cycle ; un cycle lancé avant la fin des travaux garde sa quantité.
  *   - `compost_trial` (#239) : composter, semer deux champs identiques, poser un à trois engrais sur l'un et comparer jusqu'à la récolte.
+ *   - `orchard_trial` (#241) : préparer le terrain, planter la graine prêtée, arroser, puis récolter deux fois la même plante.
  *   - `parcels_trial` (#233) : améliorer la maison de 1 à 3 et aménager autant de parcelles en même temps, chacune au prix de son rang et avec son propre compte à rebours.
  *   - `places_trial` (#253) : deux Diglings prêtés de régimes différents, deux lieux ; on compare les chances affichées et ce qui revient.
  *   - `seeds_trial` (#227) : un Digling prêté par régime, des retours sans graine (malchance préparée), puis la graine garantie. Même tirage, même règle.
@@ -30,6 +31,7 @@ const crops     = require('./crops');
 const farm      = require('./farm');
 const well      = require('./well');
 const compost   = require('./compost');
+const orchard   = require('./orchard');
 const forage    = require('./creatureForage');
 const hiddenEggs = require('./hiddenEggs225');
 const explore   = require('./creatureExplore');
@@ -267,6 +269,38 @@ function compostView(userId) {
     items: { ...itemsOf(p.plant.seed, harvest, crops.WATER, Object.keys(p.r.materials)), [item.id]: { names: item.names, image: item.image, icon: item.icon } } };
 }
 
+// ── Verger (#241) : une plante, deux récoltes ; même calcul d'état que le vrai verger ──
+const GROVE_ROUNDS = 2;
+function grovePlan() { const s = orchard.settings(), p = orchard.PLANTS.find(x => s.plants[x.id].enabled) ?? orchard.PLANTS[0]; return { s, p, c: s.plants[p.id] }; }
+const grove = Quick.create({
+  key: 'orchard_trial',
+  fresh: () => { const { s, p, c } = grovePlan(); return { stock: kit(s.recipe, { materials: { [p.seed]: 1, [crops.WATER]: c.water } }), job: null, o: null, got: 0, last: 0 }; },
+  actions: {
+    prepare(s, now) { must(!s.o); const x = grovePlan().s; pay(s, x.recipe); s.o = { prepMs: now, readyMs: now + Quick.trialMs(x.prepMinutes * 60), plant: null, cycleMs: null, cycles: 0, boostPct: 0 }; },
+    plant(s, now) {
+      must(s.o && !s.o.plant); _ripe(s, now, 'ready');
+      const { p, c } = grovePlan(); pay(s, { materials: { [p.seed]: 1 } });
+      Object.assign(s.o, { plant: p.id, growMs: Quick.trialMs(c.growMinutes * 60), fruitMs: Quick.trialMs(c.fruitMinutes * 60), waterNeeded: c.water, waterGiven: 0, grownMs: 0, sinceMs: now });
+    },
+    water(s, now) {   // tous les seaux d'un coup : l'attente entre deux seaux n'est pas le sujet de cet essai
+      must(s.o?.plant && !s.o.waterGiven); pay(s, { materials: { [crops.WATER]: s.o.waterNeeded } }); Object.assign(s.o, { waterGiven: s.o.waterNeeded, sinceMs: now });
+    },
+    harvest(s, now) {
+      must(s.o?.plant && s.o.waterGiven && s.o.cycles < GROVE_ROUNDS); _ripe(s, now, 'ripe');
+      const { p, c } = grovePlan(); s.last = orchard.yieldOf(c); s.got += s.last; add(s, { [p.fruit]: s.last }); s.o.cycleMs = now; s.o.cycles++;
+    },
+  },
+});
+function _ripe(s, now, state) { if (Grid.orchardState(s.o, now).state !== state) throw new village.VillageError(409, 'Pas encore prêt.', 'wait'); }
+function groveView(userId) {
+  const s = grove.read(userId), now = grove.now(), { s: cfg, p, c } = grovePlan(), st = s.o && Grid.orchardState(s.o, now), done = s.o?.cycles >= GROVE_ROUNDS;
+  const step = !s.o ? 'start' : done ? 'done' : { preparing: 'prep', sown: 'water', growing: 'grow' }[st.state] ?? st.state;
+  return { ...base(grove, userId, s), step, job: st && !done && st.nextMs ? { kind: step, startedAt: now - Math.round(st.leftMs * st.progress / Math.max(1e-6, 1 - st.progress)), endsAt: now + st.nextMs } : null,
+    plant: p.id, names: p.names, stage: st?.stage ?? null, seed: p.seed, fruit: p.fruit, got: s.got, last: s.last, cycles: s.o?.cycles ?? 0, rounds: GROVE_ROUNDS, drop: cfg.drop.enabled ? { pct: cfg.drop.chancePerMillion / 10_000, depth: cfg.drop.minDepth } : null,
+    steps: { start: stepView(cfg.recipe, cfg.prepMinutes * 60), ready: stepView({ materials: { [p.seed]: 1 } }, 0), water: stepView({ materials: { [crops.WATER]: c.water } }, c.growMinutes * 60), fruiting: stepView({}, c.fruitMinutes * 60) },
+    items: { ...itemsOf(crops.WATER), ...Object.fromEntries([p.seed, p.fruit].map(id => { const r = orchard.resource(id); return [id, { names: r.names, image: r.image, icon: r.icon }]; })) } };
+}
+
 // ── Carnivore généraliste (#224) : l'œuf de Glace, puis la chasse en Lisière ──
 const HUNTER = 'sleeto', HUNT_ZONE = 'lisiere';
 /** Incubation réelle de l'espèce : durée et charbon de la fiche. */
@@ -488,7 +522,8 @@ function seedsView(userId) {
 }
 
 // ── Accès, ouverture, routes ──
-const TRIALS = { compost: { trial: rot, view: compostView, opening: {
+const TRIALS = { orchard: { trial: grove, view: groveView, opening: {
+  id: 'issue241-orchard-free-test-2026-12-30', note: 'GO écrit du propriétaire du 29/12/2026 (#241) : essai public isolé de 1 à 3 minutes du verger (préparation, plantation, deux récoltes), TEST gratuit pour tous les inscrits' } }, compost: { trial: rot, view: compostView, opening: {
   id: 'issue239-compost-free-test-2026-12-30', note: 'GO écrit du propriétaire du 29/12/2026 (#239) : essai public isolé de 1 à 3 minutes du composteur et de l\'engrais, TEST gratuit pour tous les inscrits' } }, well: { trial: shaft, view: wellView, opening: {
   id: 'issue236-well-free-test-2026-12-30', note: 'GO écrit du propriétaire du 29/12/2026 (#236) : essai public isolé de 1 à 3 minutes du puits amélioré du niveau 1 au niveau 5, TEST gratuit pour tous les inscrits' } }, satchel: { trial: satchel, view: satchelView }, camp: { trial: camp, view: campView }, crops: { trial: field, view: cropsView }, farm: { trial: farming, view: farmView, opening: {
   id: 'issue227-farm-free-test-2026-12-29', note: 'GO écrit du propriétaire du 28/12/2026 (#227) : essai public isolé de 1 à 3 minutes de la Ferme, TEST gratuit pour tous les inscrits' } }, hunt: { trial: hunt, view: huntView, opening: {

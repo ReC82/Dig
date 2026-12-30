@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-31-verger-magique",
+  "ticket": 241,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🌳",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "Un verger magique dans ton village",
+    "en": "A magic orchard in your village",
+    "nl": "Een magische boomgaard in je dorp",
+    "es": "Un huerto mágico en tu aldea"
+  },
+  "summaries": {
+    "fr": "En minant à la main, tu peux maintenant trouver des graines d'arbre et de buisson. Aménage une parcelle libre, plante, arrose une fois ou deux : la plante reste là et te redonne des fruits toutes les quelques heures. Ils servent à faire de l'engrais ou des catalyseurs.",
+    "en": "While mining by hand, you can now find tree and bush seeds. Prepare a free plot, plant, water once or twice: the plant stays and gives you fruit again every few hours. Use it to make fertiliser or catalysts.",
+    "nl": "Als je met de hand graaft, kun je nu zaden van een boom en een struik vinden. Bereid een vrij perceel voor, plant en geef een of twee keer water: de plant blijft staan en geeft om de paar uur opnieuw vruchten. Daar maak je meststof of katalysatoren van.",
+    "es": "Al picar a mano, ahora puedes encontrar semillas de árbol y de arbusto. Prepara una parcela libre, planta y riega una o dos veces: la planta se queda y vuelve a darte frutos cada pocas horas. Sirven para hacer abono o catalizadores."
+  }
+}

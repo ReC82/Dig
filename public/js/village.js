@@ -65,6 +65,8 @@ const DigVillage = (() => {
       scr_table: 'Progression', scr_table_row: 'Niv. {l} : {e}', scr_kept: 'Tes parcelles déjà achetées restent à toi.',
       scr_no_effect: 'Ce bâtiment n\'a pas encore d\'effet de jeu.',
       al_kind: 'Recette', al_classic: 'Classique', al_natural: 'Naturelle', al_grown: 'Cultivée',   // #188, #240
+      // #241 — verger
+      or_title: 'Verger', or_prep: '🌳 Préparer un verger', or_prep_txt: 'Un arbre ou un buisson y restera et redonnera des fruits, encore et encore.', or_prep_go: 'Préparer le terrain', or_prep_ask: 'Préparer ce terrain pour {cost} ? Durée : {t}.', or_preparing: 'Préparation : {t}', or_ready: 'Terrain prêt à planter', or_pick: 'Choisis une graine de verger', or_sown: 'Arrose pour lancer la pousse', or_thirsty: 'Il a soif : arrose', or_growing: 'Pousse : {t}', or_fruiting: 'Fruits en pousse : {t}', or_ripe: 'Fruits mûrs !', or_harvest: '🧺 Récolter les fruits', or_got: '+{n} {item}', or_stay: 'Il reste en place : de nouveaux fruits poussent.', or_remove: 'Retirer le verger', or_remove_ask: 'Retirer « {item} » pour de bon ? La plante et la préparation du terrain sont perdues, la graine n\'est pas rendue. Ton terrain reste à toi.', or_remove_ask0: 'Retirer ce verger ? La préparation est perdue et rien n\'est remboursé. Ton terrain reste à toi.', or_removed: 'Terrain libre.', or_bush: 'Buisson', or_tree: 'Arbre', or_meta: '⏱\u00a0{t} · 💧\u00a0{w} · puis {q} toutes les {f}', or_plant_ask: 'Planter « {item} » ici ? La graine est utilisée. La plante restera sur cette parcelle.', or_planted: '{item} : planté !', or_noseed: 'Pas encore de graine de verger. Tu peux en trouver en minant à la main, à partir de {m} m : {p} % de chance par bloc ordinaire.', or_noseed0: 'Pas encore de graine de verger.', or_have: 'Graines : {l}', or_cycles: 'Récoltes : {n}', or_open: '🌳 Mon verger', or_closed: 'Le verger est fermé pour l\'instant. Rien n\'est perdu.', or_fert: 'Engrais utilisé : −{p} %', or_help: 'Une plante par parcelle, pour toujours. Elle a besoin d\'eau pour grandir, plus jamais ensuite. Un seul lot de fruits à la fois : mûr, il t\'attend sans limite de temps, et le suivant commence à ta récolte. Un engrais au plus, pendant la pousse.', e_orchard_gone: 'Ce verger a changé : vue actualisée.', e_orchard_here: 'Un verger est déjà ici. Rien n\'a été débité.', e_orchard_wait: 'Le terrain n\'est pas encore prêt.', e_orchard_changed: 'Le verger vient d\'être réglé : vérifie avant de confirmer.', e_orchard_fed: 'Il a déjà reçu son engrais.', e_orchard_grown: 'L\'engrais ne sert que pendant la pousse.', od_kicker: '🌱 Découverte !', od_title: 'Tu as découvert une graine {of} !', od_story: 'Plante-la dans un terrain préparé de ton village : elle donnera des fruits régulièrement.', od_from: 'En minant · {d} m', od_from0: 'En minant · vers {d} m', od_note: 'Elle t\'attend dans ton inventaire.', od_note0: 'Elle t\'attend dans ton inventaire. Il te faudra un village avec sa maison et une parcelle libre.', od_ok: 'Continuer', od_go: 'Préparer un verger', od_go0: 'Voir mon village', od_log: 'Trouvé : {item} ({d} m)', od_of_eclatier: 'd\'éclatier', od_of_nebelis: 'de nébélis', al_orchard: 'Du verger', spot_orchard: '✕ Un verger occupe cette parcelle',
       cr_more: 'Autres graines ({n})', cr_use: 'Sert à : {l}', cr_use_compost: 'engrais', cr_use_catalyst: 'catalyseur', cr_use_rage: 'potion de Rage', cr_use_leather: 'sacoches',   // #240
       al_owned: 'En stock : {n}', al_minus: 'Un de moins', al_plus: 'Un de plus', al_go: 'Fabriquer ×{n}', al_off: 'Fabrication en pause. Ton stock est conservé.', al_paused: 'En pause',
       al_confirm: 'Fabriquer {n} × {item} (−{m} min chacun) pour {cost} ?', al_ok: 'C\'est prêt : {n} × {item} !',
@@ -151,6 +153,8 @@ const DigVillage = (() => {
       scr_table: 'Progression', scr_table_row: 'Lv. {l}: {e}', scr_kept: 'Plots you already bought stay yours.',
       scr_no_effect: 'This building has no gameplay effect yet.',
       al_kind: 'Recipe', al_classic: 'Classic', al_natural: 'Natural', al_grown: 'Grown',   // #188, #240
+      // #241 — verger
+      or_title: 'Orchard', or_prep: '🌳 Prepare an orchard', or_prep_txt: 'A tree or a bush will stay here and give fruit again and again.', or_prep_go: 'Prepare the land', or_prep_ask: 'Prepare this land for {cost}? Time: {t}.', or_preparing: 'Preparing: {t}', or_ready: 'Land ready for planting', or_pick: 'Choose an orchard seed', or_sown: 'Water it to start growing', or_thirsty: 'It is thirsty: water it', or_growing: 'Growing: {t}', or_fruiting: 'Fruit growing: {t}', or_ripe: 'Ripe fruit!', or_harvest: '🧺 Harvest the fruit', or_got: '+{n} {item}', or_stay: 'It stays in place: new fruit is growing.', or_remove: 'Remove the orchard', or_remove_ask: 'Remove “{item}” for good? The plant and the land preparation are lost, and the seed is not returned. The land stays yours.', or_remove_ask0: 'Remove this orchard? The preparation is lost and nothing is refunded. The land stays yours.', or_removed: 'The land is free.', or_bush: 'Bush', or_tree: 'Tree', or_meta: '⏱\u00a0{t} · 💧\u00a0{w} · then {q} every {f}', or_plant_ask: 'Plant “{item}” here? The seed is used. The plant will stay on this plot.', or_planted: '{item}: planted!', or_noseed: 'No orchard seed yet. You can find some by mining by hand, from {m} m down: {p}% chance per ordinary block.', or_noseed0: 'No orchard seed yet.', or_have: 'Seeds: {l}', or_cycles: 'Harvests: {n}', or_open: '🌳 My orchard', or_closed: 'The orchard is closed for now. Nothing is lost.', or_fert: 'Fertiliser used: −{p}%', or_help: 'One plant per plot, for good. It needs water to grow, then never again. One batch of fruit at a time: once ripe it waits for you with no time limit, and the next one starts when you harvest. One fertiliser at most, while it grows.', e_orchard_gone: 'This orchard has changed: view updated.', e_orchard_here: 'There is already an orchard here. Nothing was charged.', e_orchard_wait: 'The land is not ready yet.', e_orchard_changed: 'The orchard has just been adjusted: check before confirming.', e_orchard_fed: 'It has already had its fertiliser.', e_orchard_grown: 'Fertiliser only works while it grows.', od_kicker: '🌱 Discovery!', od_title: 'You discovered a {of} seed!', od_story: 'Plant it on prepared land in your village: it will give fruit regularly.', od_from: 'While mining · {d} m', od_from0: 'While mining · around {d} m', od_note: 'It is waiting in your inventory.', od_note0: 'It is waiting in your inventory. You will need a village with its house and a free plot.', od_ok: 'Continue', od_go: 'Prepare an orchard', od_go0: 'See my village', od_log: 'Found: {item} ({d} m)', od_of_eclatier: 'Glintwood', od_of_nebelis: 'Nebelis', al_orchard: 'Orchard', spot_orchard: '✕ An orchard is on this plot',
       cr_more: 'Other seeds ({n})', cr_use: 'Used for: {l}', cr_use_compost: 'fertiliser', cr_use_catalyst: 'catalyst', cr_use_rage: 'Rage potion', cr_use_leather: 'satchels',   // #240
       al_owned: 'In stock: {n}', al_minus: 'One less', al_plus: 'One more', al_go: 'Craft ×{n}', al_off: 'Crafting is paused. Your stock is kept.', al_paused: 'Paused',
       al_confirm: 'Craft {n} × {item} (−{m} min each) for {cost}?', al_ok: 'Ready: {n} × {item}!',
@@ -236,6 +240,8 @@ const DigVillage = (() => {
       scr_table: 'Verloop', scr_table_row: 'Niv. {l}: {e}', scr_kept: 'Percelen die je al kocht, blijven van jou.',
       scr_no_effect: 'Dit gebouw heeft nog geen spelfunctie.',
       al_kind: 'Recept', al_classic: 'Klassiek', al_natural: 'Natuurlijk', al_grown: 'Gekweekt',   // #188, #240
+      // #241 — verger
+      or_title: 'Boomgaard', or_prep: '🌳 Boomgaard voorbereiden', or_prep_txt: 'Een boom of struik blijft hier staan en geeft steeds opnieuw vruchten.', or_prep_go: 'Grond voorbereiden', or_prep_ask: 'Deze grond voorbereiden voor {cost}? Duur: {t}.', or_preparing: 'Voorbereiding: {t}', or_ready: 'Grond klaar om te planten', or_pick: 'Kies een boomgaardzaad', or_sown: 'Geef water om de groei te starten', or_thirsty: 'Hij heeft dorst: geef water', or_growing: 'Groei: {t}', or_fruiting: 'Vruchten groeien: {t}', or_ripe: 'Rijpe vruchten!', or_harvest: '🧺 Vruchten oogsten', or_got: '+{n} {item}', or_stay: 'De plant blijft staan: er groeien nieuwe vruchten.', or_remove: 'Boomgaard weghalen', or_remove_ask: '“{item}” voorgoed weghalen? De plant en de voorbereiding gaan verloren en je krijgt het zaad niet terug. De grond blijft van jou.', or_remove_ask0: 'Deze boomgaard weghalen? De voorbereiding gaat verloren en je krijgt niets terug. De grond blijft van jou.', or_removed: 'De grond is vrij.', or_bush: 'Struik', or_tree: 'Boom', or_meta: '⏱\u00a0{t} · 💧\u00a0{w} · daarna {q} elke {f}', or_plant_ask: '“{item}” hier planten? Het zaad wordt gebruikt. De plant blijft op dit perceel.', or_planted: '{item}: geplant!', or_noseed: 'Nog geen boomgaardzaad. Je kunt het vinden door met de hand te graven, vanaf {m} m diep: {p}% kans per gewoon blok.', or_noseed0: 'Nog geen boomgaardzaad.', or_have: 'Zaden: {l}', or_cycles: 'Oogsten: {n}', or_open: '🌳 Mijn boomgaard', or_closed: 'De boomgaard is nu gesloten. Er gaat niets verloren.', or_fert: 'Meststof gebruikt: −{p}%', or_help: 'Eén plant per perceel, voorgoed. Ze heeft water nodig om te groeien, daarna nooit meer. Eén lading vruchten tegelijk: rijp blijft ze zonder tijdslimiet op je wachten, en de volgende begint als je oogst. Hoogstens één meststof, tijdens de groei.', e_orchard_gone: 'Deze boomgaard is veranderd: weergave bijgewerkt.', e_orchard_here: 'Hier staat al een boomgaard. Er is niets afgeschreven.', e_orchard_wait: 'De grond is nog niet klaar.', e_orchard_changed: 'De boomgaard is net aangepast: kijk even na voor je bevestigt.', e_orchard_fed: 'Hij heeft al meststof gekregen.', e_orchard_grown: 'Meststof werkt alleen tijdens de groei.', od_kicker: '🌱 Ontdekking!', od_title: 'Je hebt een {of} ontdekt!', od_story: 'Plant het in voorbereide grond in je dorp: het geeft regelmatig vruchten.', od_from: 'Bij het graven · {d} m', od_from0: 'Bij het graven · rond {d} m', od_note: 'Het wacht in je inventaris.', od_note0: 'Het wacht in je inventaris. Je hebt een dorp met een huis en een vrij perceel nodig.', od_ok: 'Verder', od_go: 'Boomgaard voorbereiden', od_go0: 'Mijn dorp bekijken', od_log: 'Gevonden: {item} ({d} m)', od_of_eclatier: 'glinsterboomzaad', od_of_nebelis: 'nebeliszaad', al_orchard: 'Boomgaard', spot_orchard: '✕ Op dit perceel staat een boomgaard',
       cr_more: 'Andere zaden ({n})', cr_use: 'Voor: {l}', cr_use_compost: 'meststof', cr_use_catalyst: 'katalysator', cr_use_rage: 'woededrank', cr_use_leather: 'tassen',   // #240
       al_owned: 'In voorraad: {n}', al_minus: 'Eén minder', al_plus: 'Eén meer', al_go: 'Maak ×{n}', al_off: 'Het maken is gepauzeerd. Je voorraad blijft bewaard.', al_paused: 'Gepauzeerd',
       al_confirm: '{n} × {item} (elk −{m} min) maken voor {cost}?', al_ok: 'Klaar: {n} × {item}!',
@@ -321,6 +327,8 @@ const DigVillage = (() => {
       scr_table: 'Progresión', scr_table_row: 'Niv. {l}: {e}', scr_kept: 'Las parcelas que ya compraste siguen siendo tuyas.',
       scr_no_effect: 'Este edificio aún no tiene efecto en el juego.',
       al_kind: 'Receta', al_classic: 'Clásica', al_natural: 'Natural', al_grown: 'Cultivada',   // #188, #240
+      // #241 — verger
+      or_title: 'Huerto de frutales', or_prep: '🌳 Preparar un huerto de frutales', or_prep_txt: 'Un árbol o un arbusto se quedará aquí y dará frutos una y otra vez.', or_prep_go: 'Preparar el terreno', or_prep_ask: '¿Preparar este terreno por {cost}? Duración: {t}.', or_preparing: 'Preparación: {t}', or_ready: 'Terreno listo para plantar', or_pick: 'Elige una semilla de frutal', or_sown: 'Riega para que empiece a crecer', or_thirsty: 'Tiene sed: riégalo', or_growing: 'Crecimiento: {t}', or_fruiting: 'Frutos creciendo: {t}', or_ripe: '¡Frutos maduros!', or_harvest: '🧺 Cosechar los frutos', or_got: '+{n} {item}', or_stay: 'Se queda en su sitio: crecen nuevos frutos.', or_remove: 'Quitar el frutal', or_remove_ask: '¿Quitar «{item}» para siempre? Se pierden la planta y la preparación del terreno, y la semilla no se devuelve. El terreno sigue siendo tuyo.', or_remove_ask0: '¿Quitar este huerto? Se pierde la preparación y no se devuelve nada. El terreno sigue siendo tuyo.', or_removed: 'Terreno libre.', or_bush: 'Arbusto', or_tree: 'Árbol', or_meta: '⏱\u00a0{t} · 💧\u00a0{w} · luego {q} cada {f}', or_plant_ask: '¿Plantar «{item}» aquí? Se usa la semilla. La planta se quedará en esta parcela.', or_planted: '{item}: ¡plantado!', or_noseed: 'Aún no tienes semillas de frutal. Puedes encontrarlas picando a mano, a partir de {m} m: {p} % de probabilidad por bloque normal.', or_noseed0: 'Aún no tienes semillas de frutal.', or_have: 'Semillas: {l}', or_cycles: 'Cosechas: {n}', or_open: '🌳 Mis frutales', or_closed: 'El huerto de frutales está cerrado por ahora. No se pierde nada.', or_fert: 'Abono usado: −{p} %', or_help: 'Una planta por parcela, para siempre. Necesita agua para crecer y nunca más después. Un solo lote de frutos a la vez: ya maduro, te espera sin límite de tiempo, y el siguiente empieza cuando cosechas. Un abono como máximo, mientras crece.', e_orchard_gone: 'Este huerto ha cambiado: vista actualizada.', e_orchard_here: 'Ya hay un frutal aquí. No se ha cobrado nada.', e_orchard_wait: 'El terreno aún no está listo.', e_orchard_changed: 'El huerto se acaba de ajustar: revisa antes de confirmar.', e_orchard_fed: 'Ya recibió su abono.', e_orchard_grown: 'El abono solo sirve mientras crece.', od_kicker: '🌱 ¡Descubrimiento!', od_title: '¡Has descubierto una semilla de {of}!', od_story: 'Plántala en un terreno preparado de tu aldea: dará frutos con regularidad.', od_from: 'Picando · {d} m', od_from0: 'Picando · hacia los {d} m', od_note: 'Te espera en tu inventario.', od_note0: 'Te espera en tu inventario. Necesitarás una aldea con su casa y una parcela libre.', od_ok: 'Continuar', od_go: 'Preparar un huerto', od_go0: 'Ver mi aldea', od_log: 'Encontrado: {item} ({d} m)', od_of_eclatier: 'destellero', od_of_nebelis: 'nebelis', al_orchard: 'Del huerto', spot_orchard: '✕ Un huerto de frutales ocupa esta parcela',
       cr_more: 'Otras semillas ({n})', cr_use: 'Sirve para: {l}', cr_use_compost: 'abono', cr_use_catalyst: 'catalizador', cr_use_rage: 'poción de Furia', cr_use_leather: 'zurrones',   // #240
       al_owned: 'En reserva: {n}', al_minus: 'Uno menos', al_plus: 'Uno más', al_go: 'Fabricar ×{n}', al_off: 'Fabricación en pausa. Tu reserva se conserva.', al_paused: 'En pausa',
       al_confirm: '¿Fabricar {n} × {item} (−{m} min cada uno) por {cost}?', al_ok: '¡Listo: {n} × {item}!',
@@ -367,7 +375,8 @@ const DigVillage = (() => {
     },
   };
   /** Italien (langue en aperçu) : la Maroquinerie seulement (#256) ; le reste garde l'anglais. */
-  const IT = { cr_more: 'Altri semi ({n})', cr_use: 'Serve per: {l}', cr_use_compost: 'fertilizzante', cr_use_catalyst: 'catalizzatore', cr_use_rage: 'pozione di Rabbia', cr_use_leather: 'borse', al_grown: 'Coltivata', cp_open: 'Compostiera', cp_build: 'Costruisci una compostiera', cp_stock: 'In riserva: {n} / {m}', cp_eff: '−{p}% del tempo rimanente di una coltura', cp_pick: 'Cosa compostare?', cp_go: 'Composta', cp_confirm: 'Compostare {cost}? Durata: {t}.', cp_works: 'Compostaggio: {t}', cp_ready: 'Fertilizzante pronto!', cp_take: 'Ritira ×{n}', cp_got: '+{n} fertilizzante!', cp_full: 'Hai già {m} fertilizzanti: usane uno su una coltura.', cp_use: '🌱 Usa il fertilizzante', cp_help: 'Un lotto alla volta. Continua anche quando non ci sei, poi ti aspetta senza limiti di tempo. Il fertilizzante va su una coltura annaffiata che cresce, e puoi aggiungerne altro: ognuno riduce il tempo che resta in quel momento. Non sostituisce l\'acqua e non cambia né il raccolto né la probabilità di seme.', cp_closed: 'La compostiera è chiusa per ora.', cf_use: '🌱 Fertilizzante ({n})', cf_ask: 'Usare 1 fertilizzante? Tempo di crescita rimanente: {a} → {b}. (−{g}).{at}', cf_ok: 'Guadagnato: {t}!', cf_on: '🌱 Fertilizzanti usati: {n} · {p}% di tempo in meno in totale', cf_next: 'Prossimo fertilizzante: −{g}.{at}', cf_at: ' Maturo verso le {h}.', cf_make: '🌱 Fai del fertilizzante', cf_back: 'Riavrai anche tutto il fertilizzante.', e_crop_soon: 'Quasi matura: il fertilizzante non cambierebbe nulla. Nulla è stato addebitato.', e_crop_dry: 'Annaffia prima questa coltura. Nulla è stato addebitato.', e_no_fertilizer: 'Non hai fertilizzante.', e_compost_changed: 'Il fertilizzante è appena stato regolato: controlla prima di usarlo.', e_compost_busy: 'Un lotto sta già compostando. Nulla è stato addebitato.', e_compost_empty: 'Questo lotto è già stato ritirato.', e_compost_wait: 'Il compost non è ancora pronto.', e_compost_full: 'Hai già il massimo di fertilizzante. Nulla è stato addebitato.', e_compost_required: 'Costruisci prima la tua compostiera.',
+  const IT = { or_title: 'Frutteto', or_prep: '🌳 Prepara un frutteto', or_prep_txt: 'Un albero o un arbusto resterà qui e darà frutti ancora e ancora.', or_prep_go: 'Prepara il terreno', or_prep_ask: 'Preparare questo terreno per {cost}? Durata: {t}.', or_preparing: 'Preparazione: {t}', or_ready: 'Terreno pronto per piantare', or_pick: 'Scegli un seme da frutteto', or_sown: 'Annaffia per far partire la crescita', or_thirsty: 'Ha sete: annaffia', or_growing: 'Crescita: {t}', or_fruiting: 'Frutti in crescita: {t}', or_ripe: 'Frutti maturi!', or_harvest: '🧺 Raccogli i frutti', or_got: '+{n} {item}', or_stay: 'Resta al suo posto: crescono nuovi frutti.', or_remove: 'Rimuovi il frutteto', or_remove_ask: 'Rimuovere «{item}» per sempre? La pianta e la preparazione del terreno vanno perse e il seme non viene restituito. Il terreno resta tuo.', or_remove_ask0: 'Rimuovere questo frutteto? La preparazione va persa e nulla viene rimborsato. Il terreno resta tuo.', or_removed: 'Terreno libero.', or_bush: 'Arbusto', or_tree: 'Albero', or_meta: '⏱\u00a0{t} · 💧\u00a0{w} · poi {q} ogni {f}', or_plant_ask: 'Piantare «{item}» qui? Il seme viene usato. La pianta resterà su questo lotto.', or_planted: '{item}: piantato!', or_noseed: 'Ancora nessun seme da frutteto. Puoi trovarne scavando a mano, da {m} m in giù: {p}% di probabilità per blocco normale.', or_noseed0: 'Ancora nessun seme da frutteto.', or_have: 'Semi: {l}', or_cycles: 'Raccolti: {n}', or_open: '🌳 Il mio frutteto', or_closed: 'Il frutteto è chiuso per ora. Nulla va perso.', or_fert: 'Fertilizzante usato: −{p}%', or_help: 'Una pianta per lotto, per sempre. Ha bisogno di acqua per crescere, poi mai più. Un solo lotto di frutti alla volta: una volta maturo ti aspetta senza limiti di tempo, e il successivo parte quando raccogli. Un fertilizzante al massimo, durante la crescita.', e_orchard_gone: 'Questo frutteto è cambiato: vista aggiornata.', e_orchard_here: 'Qui c\'è già un frutteto. Nulla è stato addebitato.', e_orchard_wait: 'Il terreno non è ancora pronto.', e_orchard_changed: 'Il frutteto è appena stato regolato: controlla prima di confermare.', e_orchard_fed: 'Ha già ricevuto il fertilizzante.', e_orchard_grown: 'Il fertilizzante serve solo durante la crescita.', od_kicker: '🌱 Scoperta!', od_title: 'Hai scoperto un seme di {of}!', od_story: 'Piantalo in un terreno preparato del tuo villaggio: darà frutti regolarmente.', od_from: 'Scavando · {d} m', od_from0: 'Scavando · intorno a {d} m', od_note: 'Ti aspetta nel tuo inventario.', od_note0: 'Ti aspetta nel tuo inventario. Ti serviranno un villaggio con la casa e un lotto libero.', od_ok: 'Continua', od_go: 'Prepara un frutteto', od_go0: 'Vedi il mio villaggio', od_log: 'Trovato: {item} ({d} m)', od_of_eclatier: 'scintillero', od_of_nebelis: 'nebelis', al_orchard: 'Del frutteto', spot_orchard: '✕ Un frutteto occupa questo lotto',
+    cr_more: 'Altri semi ({n})', cr_use: 'Serve per: {l}', cr_use_compost: 'fertilizzante', cr_use_catalyst: 'catalizzatore', cr_use_rage: 'pozione di Rabbia', cr_use_leather: 'borse', al_grown: 'Coltivata', cp_open: 'Compostiera', cp_build: 'Costruisci una compostiera', cp_stock: 'In riserva: {n} / {m}', cp_eff: '−{p}% del tempo rimanente di una coltura', cp_pick: 'Cosa compostare?', cp_go: 'Composta', cp_confirm: 'Compostare {cost}? Durata: {t}.', cp_works: 'Compostaggio: {t}', cp_ready: 'Fertilizzante pronto!', cp_take: 'Ritira ×{n}', cp_got: '+{n} fertilizzante!', cp_full: 'Hai già {m} fertilizzanti: usane uno su una coltura.', cp_use: '🌱 Usa il fertilizzante', cp_help: 'Un lotto alla volta. Continua anche quando non ci sei, poi ti aspetta senza limiti di tempo. Il fertilizzante va su una coltura annaffiata che cresce, e puoi aggiungerne altro: ognuno riduce il tempo che resta in quel momento. Non sostituisce l\'acqua e non cambia né il raccolto né la probabilità di seme.', cp_closed: 'La compostiera è chiusa per ora.', cf_use: '🌱 Fertilizzante ({n})', cf_ask: 'Usare 1 fertilizzante? Tempo di crescita rimanente: {a} → {b}. (−{g}).{at}', cf_ok: 'Guadagnato: {t}!', cf_on: '🌱 Fertilizzanti usati: {n} · {p}% di tempo in meno in totale', cf_next: 'Prossimo fertilizzante: −{g}.{at}', cf_at: ' Maturo verso le {h}.', cf_make: '🌱 Fai del fertilizzante', cf_back: 'Riavrai anche tutto il fertilizzante.', e_crop_soon: 'Quasi matura: il fertilizzante non cambierebbe nulla. Nulla è stato addebitato.', e_crop_dry: 'Annaffia prima questa coltura. Nulla è stato addebitato.', e_no_fertilizer: 'Non hai fertilizzante.', e_compost_changed: 'Il fertilizzante è appena stato regolato: controlla prima di usarlo.', e_compost_busy: 'Un lotto sta già compostando. Nulla è stato addebitato.', e_compost_empty: 'Questo lotto è già stato ritirato.', e_compost_wait: 'Il compost non è ancora pronto.', e_compost_full: 'Hai già il massimo di fertilizzante. Nulla è stato addebitato.', e_compost_required: 'Costruisci prima la tua compostiera.',
     mq_off: 'La Pelletteria aprirà presto.', mq_pick: 'Scegli una borsa da creare', mq_small: 'Piccole', mq_large: 'Grandi', mq_need: '🔒 Pelletteria livello {n}', e_leather_locked: 'Migliora la tua Pelletteria per questo modello. Nulla è stato addebitato.', mq_ready: 'La tua borsa è finita!', mq_go: 'Crea', mq_collect: 'Ritira la borsa',
     mq_paused: 'Questa lavorazione è in pausa.', mq_wear: '🎒 Equipaggia un Digling', mq_find: '🌲 Manda un Digling a cercarne', e_leather_busy: 'Il laboratorio è già occupato. Nulla è stato addebitato.', e_leather_empty: 'Questa borsa è già stata ritirata.', e_leather_wait: 'La borsa non è ancora finita.', e_leather_required: 'Costruisci prima la tua Pelletteria.',
     mq_help: 'Ogni Digling può portare due borse diverse: sceglile nella sua scheda, sezione Equipaggiamento, prima della partenza. Non si consumano e puoi darle a un altro quando è tornato. Una borsa aggiunge il suo bonus solo se la risorsa viene trovata, e allunga un po\' la spedizione. Due borse non migliorano mai la stessa risorsa.' };
@@ -624,6 +633,22 @@ const DigVillage = (() => {
     openCatalog(type);
     if (typeof switchView === 'function') switchView('village');
   }
+  let _wantOrchard = false;
+  /** #241 : depuis la découverte d'une graine → parcelle libre et préparation du verger, sinon l'état du village. */
+  function goToOrchard() { _wantOrchard = true; if (_opened && _data) { _orGo(); return; } if (typeof switchView === 'function') switchView('village'); }
+  function _orGo() {
+    _wantOrchard = false;
+    if (!_or() || !_cr() || _data.stage !== 'developing') return;
+    if (_screen != null) _closeScreen(false);
+    const wait = _or().plots.find(o => _orSt(o).state === 'ready'), spot = wait || [...(_data.parcels || []).filter(p => !_cropAt(p.px, p.py) && !_orAt(p.px, p.py) && !_fieldAt(p.px, p.py) && G.parcelFree(_cfg(), _data.buildings, p)), ..._fields()][0];
+    _sel = spot ? { kind: 'parcel', px: spot.px, py: spot.py } : { kind: 'crops' }; _orAsk = spot && !wait ? { px: spot.px, py: spot.py } : null; _msg = null; render();
+  }
+  /** #241 : fenêtre de découverte d'une graine (première de chaque espèce). */
+  function seedSheet(f) {
+    return { kind: 'orchard_seed', seed: f.seed, image: f.image, title: tr('od_title', { of: tr(`od_of_${f.seed.replace('graine_', '')}`) }), rarity: f.rarity, kicker: tr('od_kicker'), context: tr(f.exact ? 'od_from' : 'od_from0', { d: num(f.depth) }),
+      story: tr('od_story'), note: tr(f.village ? 'od_note' : 'od_note0'), ok: tr('od_ok'), go: tr(f.village ? 'od_go' : 'od_go0') };
+  }
+  const seedLog = f => tr('od_log', { item: loc(f.names), d: `${f.exact ? '' : '≈\u00a0'}${num(f.depth)}` });
   let _wantBuilding = null;
   /** #191 : écran d'UN bâtiment précis (avis « prêt à éclore »), le village étant ouvert ou non ; absent → la carte. */
   function goToBuilding(id) {
@@ -674,6 +699,7 @@ const DigVillage = (() => {
     render();
     const target = built || (_wantBuilding != null && _data && (_data.buildings || []).find(x => x.id === _wantBuilding)); _wantBuilding = null;
     if (target) _openScreen(target.id);
+    if (_wantOrchard) _orGo();   // #241
   }
   function close() {
     _monLeave(); _pgLeave(false); _opened = false; _screen = null; _stopTick(); if (_cropTimer) { clearInterval(_cropTimer); _cropTimer = 0; } if (_pwTimer) { clearInterval(_pwTimer); _pwTimer = 0; } _pwFx = null; _incStop(); _cropGain = null; _cropFx = null;
@@ -1407,7 +1433,7 @@ const DigVillage = (() => {
     if (!_ghost || !G) return { ok: false, reason: 'bad_coords', blocked: [] };
     return G.checkBuild(_cfg(), _data, { x: _ghost.x, y: _ghost.y, w: _ghost.w, h: _ghost.h, kind: _ghost.kind, ignoreId: _ghost.buildingId ?? null }, _cropRects());
   }
-  const SPOT_TXT = { collision: 'spot_collision', not_owned: 'spot_not_owned', house_first_parcel: 'spot_house', out_of_world: 'spot_out', crop: 'spot_crop', field: 'spot_field' };
+  const SPOT_TXT = { collision: 'spot_collision', not_owned: 'spot_not_owned', house_first_parcel: 'spot_house', out_of_world: 'spot_out', crop: 'spot_crop', field: 'spot_field', orchard: 'spot_orchard' };
 
   function _sheetPlace(m) {
     const moving = _mode === 'move';
@@ -1447,7 +1473,7 @@ const DigVillage = (() => {
   const _cropAt = (px, py) => { const c = _cr(); return c ? c.plots.find(p => p.px === px && p.py === py) || null : null; };
   const _fields = () => (_cr() && _cr().fields) || [];   // #235 : champs vides, en attente de graine
   const _fieldAt = (px, py) => _fields().some(f => f.px === px && f.py === py);
-  const _cropRects = () => { const c = _cr(), at = p => G.parcelRect(p, _cfg().parcelSize); return c && G ? [...c.plots.map(at), ..._fields().map(f => ({ ...at(f), empty: true }))] : []; };
+  const _cropRects = () => { const c = _cr(), at = p => G.parcelRect(p, _cfg().parcelSize); return G ? [...(c ? [...c.plots.map(at), ..._fields().map(f => ({ ...at(f), empty: true }))] : []), ...(_or() ? _or().plots.map(o => ({ ...at(o), orchard: true })) : [])] : []; };
   const _crItem = id => (_cr() && _cr().items[id]) || { id, icon: '🌱', names: {} };
   const _crStock = id => (_cr() && _cr().stock[id]) || 0;
   const _crPlant = id => _cr().plants.find(p => p.id === id) || null;
@@ -1464,11 +1490,11 @@ const DigVillage = (() => {
   const _crDur = sec => (sec >= 3600 && sec % 3600 === 0 ? `${sec / 3600} h` : _dur(sec)).replace(/ 00( s)?$/, '');   // « 8 min », « 4 h » : pas de zéros inutiles
   let _cropTimer = 0, _cropSig = '', _cropGain = null, _cropFx = null;
   const _crSig = () => (_cr() ? _cr().plots.map(p => { const s = G.cropState(p, _srvNow()); return `${p.id}:${s.state}:${s.stage}`; })
-    .concat(_cr().well.buckets.map(w => `w${w.id}:${G.wellState(w, _srvNow()).state}`)).join() : '');
+    .concat(_cr().well.buckets.map(w => `w${w.id}:${G.wellState(w, _srvNow()).state}`)).join() : '') + (_or() ? _or().plots.map(o => `o${o.id}:${_orSt(o).state}`).join() : '');
   /** Minuterie unique (1 s) tant que la carte est visible et qu'une culture pousse ou qu'un seau se remplit ; changement de stade → redessin. */
   function _cropLive() {
     const on = _opened && _screen == null && _cr() && (_cr().plots.some(p => G.cropState(p, _srvNow()).state === 'growing')
-      || _cr().well.buckets.some(w => G.wellState(w, _srvNow()).state === 'down'));
+      || _cr().well.buckets.some(w => G.wellState(w, _srvNow()).state === 'down') || (_or() && _or().plots.some(o => _orSt(o).nextMs > 0)));
     if (!on) { if (_cropTimer) { clearInterval(_cropTimer); _cropTimer = 0; } return; }
     _cropSig = _crSig();
     if (_cropTimer) return;
@@ -1480,6 +1506,7 @@ const DigVillage = (() => {
         const p = _cr().plots.find(x => String(x.id) === n.dataset.crop);
         if (p) _crFill(n, G.cropState(p, _srvNow()));
       }
+      if (_sheet && _or()) for (const n of _sheet.querySelectorAll('[data-orch]')) { const o = _or().plots.find(x => String(x.id) === n.dataset.orch); if (o) _orFill(n, o); }   // #241
       if (_sheet && _data.compost) for (const n of _sheet.querySelectorAll('[data-fert]')) {   // #239 : gain du prochain engrais, à jour
         const p = _cr().plots.find(x => String(x.id) === n.dataset.fert);
         if (p) n.textContent = tr('cf_next', _fertNext(p));
@@ -1590,9 +1617,105 @@ const DigVillage = (() => {
     else if (house) box.appendChild(btn(tr('cr_diglings'), 'vil-btn vil-btn-primary vil-btn-wide', () => { _openScreen(house.id); _crOpen('list'); }));
     return box;
   }
+  // ── Verger (#241) : une plante permanente par parcelle ; tout vient du serveur, l'état est calculé par VillageGrid.orchardState ──
+  const _or = () => (_data && _data.orchard) || null;
+  const _orAt = (px, py) => (_or() && _or().plots.find(o => o.px === px && o.py === py)) || null;
+  const _orSt = o => G.orchardState(o, _srvNow());
+  const _orPlant = id => (_or() && _or().plants.find(p => p.id === id)) || null;
+  let _orAsk = null, _orGain = null;   // parcelle dont on regarde la préparation ; fruits tout juste récoltés (montrés une fois)
+  function _orImg(id, cls = '') {
+    const it = _or().items[id] || { icon: '🌳' }, im = el('img', `vil-crop-ico ${cls}`.trim()); im.src = it.image || ''; im.alt = ''; im.decoding = 'async';
+    im.addEventListener('error', () => im.replaceWith(el('span', 'vil-crop-ico', it.icon)), { once: true }); return im;
+  }
+  function _orFill(n, o) {
+    const st = _orSt(o); n.className = `vil-crop-st is-${st.state}`;
+    n.querySelector('.vil-crop-state').textContent = tr(`or_${st.state}`, { t: _dur(Math.ceil(st.leftMs / 1000)) });
+    const bar = n.querySelector('.vil-prog'); bar.hidden = st.state === 'ready'; bar.firstChild.style.width = `${Math.floor(st.progress * 100)}%`;
+  }
+  function _orStatus(o) {
+    const n = el('div'), bar = el('div', 'vil-prog'); n.dataset.orch = String(o.id); bar.appendChild(el('span', 'vil-prog-fill')); n.append(el('span', 'vil-crop-state'), bar); _orFill(n, o); return n;
+  }
+  function _orSend(path, body, ok, done, px, py) {
+    _crSend('', body, ok, done, px, py); _pending.path = `/api/village/orchard/${path}`;
+  }
+  const _orMeta = p => tr('or_meta', { t: _crDur(p.growMs / 1000).replace(/ /g, '\u00a0'), w: num(p.water), q: p.min === p.max ? num(p.min) : `${num(p.min)}–${num(p.max)}`, f: _crDur(p.fruitMs / 1000).replace(/ /g, '\u00a0') });
+  const _orUses = p => ((p.uses || []).length ? tr('cr_use', { l: p.uses.map(u => tr(`cr_use_${u}`)).join(', ') }) : '');
+  function _orHelp() { const h = el('details', 'vil-alch-help'); h.append(el('summary', null, `ⓘ ${tr('cr_help')}`), el('p', 'vil-muted', tr('or_help'))); return h; }
+  function _orNoSeed(O) { return el('p', 'vil-muted vil-or-noseed', O.drop ? tr('or_noseed', { m: num(O.drop.minDepth), p: num(O.drop.chancePct) }) : tr('or_noseed0')); }
+  /** Fiche d'une parcelle de verger : préparation, choix de la graine, pousse, fruits. */
+  function _sheetOrchard(o) {
+    const O = _or(), p = _orPlant(o.plant), st = _orSt(o), px = o.px, py = o.py;
+    if (typeof DigDiscover !== 'undefined') DigDiscover.visit('vil:orchard');
+    if (_orGain) {
+      const g = _orGain, box = el('div', 'vil-crop-gain'); _orGain = null; box.setAttribute('role', 'status');
+      box.append(_orImg(g.item, 'is-new'), el('b', null, tr('or_got', { n: num(g.qty), item: loc((O.items[g.item] || {}).names) }))); _sheet.append(box, el('p', 'vil-muted vil-crop-seed', tr('or_stay')));
+    }
+    _sheet.append(_sheetHead(p ? loc(p.names) : tr('or_title')), _orStatus(o));
+    if (O.closed) { _sheet.appendChild(el('p', 'vil-p', tr('or_closed'))); return; }
+    const row = el('div', 'vil-row vil-crop-acts'), act = (label, cls, run, off) => { const b = btn(label, `vil-btn ${cls}`, run); b.disabled = _busy || !!off; row.appendChild(b); };
+    if (st.state === 'ripe') act(tr('or_harvest'), 'vil-btn-primary vil-or-harvest', () => { _orSend('harvest', { orchardId: o.id }, '', d => { _orGain = d.result; _msg = null; }, px, py); _send(); });
+    if (st.state === 'ready') {
+      const own = O.plants.filter(x => x.seeds > 0);
+      _sheet.appendChild(own.length ? el('p', 'vil-muted', tr('or_pick')) : _orNoSeed(O));
+      const list = el('ul', 'vil-cat vil-crop-list');
+      for (const x of own) {
+        const li = el('li', 'vil-cat-item'), info = el('div', 'vil-cat-info'), name = loc(x.names);
+        info.append(el('strong', null, `${name} ×${num(x.seeds)}`), el('span', 'vil-cost', `${tr(`or_${x.kind}`)} · ${_orMeta(x)}`), el('span', 'vil-muted vil-crop-use', _orUses(x)));
+        const b = btn(tr(x.enabled ? 'cr_plant' : 'cr_paused'), 'vil-btn vil-btn-small vil-btn-primary vil-or-plant', () => {
+          _orSend('plant', { orchardId: o.id, plant: x.id, version: O.version }, tr('or_planted', { item: name }), null, px, py);
+          _confirm = { text: tr('or_plant_ask', { item: name }), run: () => _send() }; render();
+        }, `${tr('cr_plant')} — ${name}`);
+        b.disabled = !x.enabled || _busy; li.append(_orImg(x.seed), info, b); list.appendChild(li);
+      }
+      _sheet.appendChild(list);
+    }
+    const water = _cr() ? _crStock(_cr().water) : 0, dry = p && !st.adult && o.waterGiven < o.waterNeeded;
+    if (dry && water > 0) act(tr('cr_water', { n: num(water) }), 'vil-btn-primary', () => { _orSend('water', { orchardId: o.id }, tr('cr_ok_water'), null, px, py); _send(); });
+    else if (dry && _cr()) row.appendChild(_wellBtn('vil-btn vil-btn-primary'));
+    const C = _data.compost;
+    if (C && C.owned > 0 && st.state === 'growing' && !st.adult && !o.boostPct) {   // un engrais au plus, pendant la pousse
+      const next = _fertNext(G.orchardYoung(o));
+      if (next.useful) act(tr('cf_use', { n: num(C.owned) }), 'vil-fert-use', () => {
+        _orSend('fertilize', { orchardId: o.id, version: C.version }, '', d => { _msg = { text: `🌱 ${tr('cf_ok', { t: _exact(d.result.beforeMs - d.result.afterMs) })}`, kind: 'ok' }; }, px, py);
+        _confirm = { text: tr('cf_ask', _fertNext(G.orchardYoung(o))), run: () => _send() }; render();
+      });
+    }
+    if (st.state !== 'ripe') act(tr('or_remove'), 'vil-or-remove', () => {
+      _orSend('remove', { orchardId: o.id }, tr('or_removed')); _confirm = { text: p ? tr('or_remove_ask', { item: loc(p.names) }) : tr('or_remove_ask0'), run: () => _send() }; render();
+    });
+    if (row.children.length) _sheet.appendChild(row);
+    if (p) {
+      const notes = [!st.adult && tr('cr_water_n', { a: o.waterGiven, b: o.waterNeeded }), !st.adult && o.boostPct && tr('or_fert', { p: num(o.boostPct) }), o.cycles > 0 && tr('or_cycles', { n: num(o.cycles) }), _orUses(p)].filter(Boolean);
+      _sheet.appendChild(el('p', 'vil-muted', notes.join(' · ')));
+    }
+    _sheet.appendChild(_orHelp());
+  }
+  /** Préparation d'une parcelle libre ou d'un champ vide : ce que ça donne, coût, durée. Rien n'est débité avant la confirmation. */
+  function _sheetPrepare(px, py) {
+    const O = _or(), own = O.plants.filter(p => p.seeds > 0), t = _crDur(O.prepMs / 1000);
+    if (typeof DigDiscover !== 'undefined') DigDiscover.visit('vil:orchard');
+    _sheet.append(_sheetHead(tr('or_title')), el('p', 'vil-p', tr('or_prep_txt')));
+    _sheet.appendChild(own.length ? el('p', 'vil-muted', tr('or_have', { l: own.map(p => `${loc(p.names)} ×${num(p.seeds)}`).join(', ') })) : _orNoSeed(O));
+    const { box, ok } = _recipeBox(O.recipe); box.classList.add('vil-recipe-compact'); _sheet.append(box, el('p', 'vil-smelt-gives', `⏱\u00a0${t.replace(/ /g, '\u00a0')}`));
+    const go = btn(tr('or_prep_go'), 'vil-btn vil-btn-primary vil-btn-wide vil-or-go', () => {
+      _orSend('prepare', { px, py, version: O.version }, '', () => { _orAsk = null; }, px, py);
+      _confirm = { text: tr('or_prep_ask', { cost: _costText(O.recipe), t }), run: () => _send() }; render();
+    });
+    go.disabled = !ok || _busy; _sheet.append(go, btn(tr('cancel'), 'vil-btn vil-btn-wide', () => { _orAsk = null; _msg = null; render(); }), _orHelp());
+  }
+  /** Bouton « Préparer un verger » d'une parcelle ; mis en avant quand une graine attend. */
+  function _orBtn(px, py) {
+    const O = _or(); if (!O || O.closed) return null;
+    const seed = O.plants.some(p => p.seeds > 0) && !O.plots.some(o => _orSt(o).state === 'ready');
+    const b = btn(tr('or_prep'), `vil-btn vil-btn-wide vil-or-prep${seed ? ' vil-btn-primary' : ''}`, () => { _orAsk = { px, py }; _msg = null; render(); });
+    b.dataset.discNode = 'vil:orchard'; b.disabled = _busy; return b;
+  }
   /** Fiche d'une parcelle possédée : culture en cours, choix d'une graine, ou bâtiment présent. */
   function _sheetPlot(px, py, own) {
-    const crop = _cropAt(px, py), C = _cr();
+    const crop = _cropAt(px, py), C = _cr(), orch = _orAt(px, py);
+    if (orch) { _orAsk = null; _sheetOrchard(orch); return; }   // #241
+    if (_orAsk && (_orAsk.px !== px || _orAsk.py !== py || !_or() || _or().closed || crop)) _orAsk = null;
+    if (_orAsk) { _sheetPrepare(px, py); return; }
     if (_cropGain) {                                     // récolte : objet gagné affiché une seule fois, animé
       const g = _cropGain; _cropGain = null;
       const box = el('div', 'vil-crop-gain'); box.setAttribute('role', 'status');
@@ -1637,6 +1760,7 @@ const DigVillage = (() => {
     const field = _fieldAt(px, py);
     _sheet.appendChild(_sheetHead(tr(field ? 'cr_field' : 'parcel_owned', { i: own.ordinal + 1 })));
     if (!G.parcelFree(_cfg(), _data.buildings, { px, py })) { _sheet.appendChild(el('p', 'vil-p', tr('cr_built'))); return; }
+    const toOrch = _orBtn(px, py), first = toOrch && toOrch.classList.contains('vil-btn-primary'); if (first) _sheet.appendChild(toOrch);   // #241
     _sheet.appendChild(el('p', 'vil-muted', tr('cr_choose')));
     const list = el('ul', 'vil-cat vil-crop-list'), rest = el('ul', 'vil-cat vil-crop-list'), some = C.plants.some(p => _crStock(p.seed) > 0);
     for (const p of C.plants) {
@@ -1664,6 +1788,7 @@ const DigVillage = (() => {
       const more = el('details', 'vil-crop-more'); more.open = _crMore; more.addEventListener('toggle', () => { _crMore = more.open; });
       more.append(el('summary', null, tr('cr_more', { n: num(rest.children.length) })), rest); _sheet.appendChild(more);
     }
+    if (toOrch && !first) _sheet.appendChild(toOrch);
     if (field) {   // #235 : rendre le terrain constructible, sur demande et après confirmation
       const b = btn(tr('cr_clear'), 'vil-btn vil-btn-wide vil-field-clear', () => {
         _crSend('clear', { px, py }, tr('cr_ok_clear'));
@@ -1709,12 +1834,20 @@ const DigVillage = (() => {
       b.append(im, t, el('span', 'vil-dig-chev', '›'));
       _sheet.appendChild(b);
     }
+    for (const o of _or() ? _or().plots : []) {   // #241
+      const p = _orPlant(o.plant), name = p ? loc(p.names) : tr('or_title'), im = el('img', 'vil-crop-ico'), t = el('span', 'vil-crop-row-txt');
+      const b = btn('', 'vil-crop-row vil-or-row', () => { _sel = { kind: 'parcel', px: o.px, py: o.py }; _msg = null; render(); }, name);
+      im.src = A.buildingUrl(A.orchardFile(o.plant, _orSt(o).stage), 256); im.alt = ''; im.decoding = 'async';
+      t.append(el('b', null, name), _orStatus(o)); b.append(im, t, el('span', 'vil-dig-chev', '›')); _sheet.appendChild(b);
+    }
     if (_wellBuilding() || _cat(C.well.type)) _sheet.appendChild(_wellRow());
     if (_data.compost && (_compostB() || _cat(_data.compost.type))) _sheet.appendChild(_compostRow());   // #239
-    const free = _data.parcels.filter(p => !_cropAt(p.px, p.py) && !_fieldAt(p.px, p.py) && G.parcelFree(_cfg(), _data.buildings, p));
+    const free = _data.parcels.filter(p => !_cropAt(p.px, p.py) && !_orAt(p.px, p.py) && !_fieldAt(p.px, p.py) && G.parcelFree(_cfg(), _data.buildings, p));
     if (!C.plots.length && !_fields().length && free.length) _sheet.appendChild(el('p', 'vil-p', tr('cr_none')));
     if (free.length) _sheet.appendChild(btn(`${tr('cr_plant')} · ${tr('cr_free', { n: num(free.length) })}`, 'vil-btn vil-btn-primary vil-btn-wide', () => { _sel = { kind: 'parcel', px: free[0].px, py: free[0].py }; _msg = null; render(); }));
     else if (!_fields().length) _sheet.appendChild(el('p', 'vil-muted', tr('cr_full')));
+    const spot = [...free, ..._fields()][0], prep = spot && _or() && _or().plants.some(p => p.seeds > 0) ? _orBtn(spot.px, spot.py) : null;   // #241 : une graine de verger attend
+    if (prep) { prep.addEventListener('click', () => { _sel = { kind: 'parcel', px: spot.px, py: spot.py }; }, true); prep.classList.remove('vil-btn-primary'); _sheet.appendChild(prep); }
     _sheet.appendChild(_crHelp());
   }
   // ── Puits (#172, #236) : un seul cycle, de 1 à 5 seaux selon le niveau, descendus puis remontés à la main ; le serveur décide, l'état vient de VillageGrid.wellState ──
@@ -1872,8 +2005,8 @@ const DigVillage = (() => {
   };
   /** Dessin d'un champ vide (#235, `p` sans plante) ou d'une culture : carré de terre + plante du stade, pastille 💧 (soif) ou 🧺 (mûre), petit rebond après une action. */
   function _drawCrop(ctx, p, P, lw) {
-    const st = p.plant ? G.cropState(p, _srvNow()) : null;
-    const x = p.px * P, y = p.py * P, file = !A ? null : st ? A.cropFile(p.plant, st.stage) : A.FIELD_FILE;
+    const or = p.readyMs != null, st = or ? _orSt(p) : p.plant ? G.cropState(p, _srvNow()) : null;   // #241 : verger, même dessin
+    const x = p.px * P, y = p.py * P, file = !A ? null : or ? A.orchardFile(p.plant, st.stage) : st ? A.cropFile(p.plant, st.stage) : A.FIELD_FILE;
     const want = A ? A.pickSize(A.BUILDING_SIZES, P * cam.s * _dpr) : 0;
     const im = file ? (A.image(A.buildingUrl(file, want)) || A.BUILDING_SIZES.map(z => (z === want ? null : A.image(A.buildingUrl(file, z)))).find(Boolean)) : null;
     let k = 1;
@@ -1882,13 +2015,20 @@ const DigVillage = (() => {
       if (t >= 1 || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches)) _cropFx = null;
       else { k = 1 + Math.sin(t * Math.PI) * 0.07; requestAnimationFrame(() => _draw()); }
     }
-    if (im) { const s = P * k; ctx.drawImage(im, x + (P - s) / 2, y + (P - s) / 2, s, s); }
+    const tall = or && st.adult && A.ORCHARD_TALL.includes(p.plant);   // arbre adulte : sa terre garde la taille des autres, le feuillage dépasse
+    if (im && tall) { const s = P * 1.2 * k; ctx.drawImage(im, x + (P - s) / 2, y + P * 0.895 - s * 0.934, s, s); }
+    else if (im) { const s = P * k; ctx.drawImage(im, x + (P - s) / 2, y + (P - s) / 2, s, s); }
     else {
       ctx.fillStyle = '#5b3a22'; ctx.fillRect(x + P * 0.06, y + P * 0.06, P * 0.88, P * 0.88);
       ctx.font = `${P * 0.4}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      if (st) ctx.fillText(st.stage === 'sown' ? '🌱' : _crItem(p.harvest).icon, x + P / 2, y + P / 2);
+      if (st) ctx.fillText(or ? '🌳' : st.stage === 'sown' ? '🌱' : _crItem(p.harvest).icon, x + P / 2, y + P / 2);
     }
     if (!st) return;
+    if (or) {
+      if (st.state === 'preparing') _drawGauge(ctx, x, y, P, P, { state: 'run', progress: st.progress });
+      const m = { ripe: '🧺', ready: '🌱', sown: '💧', thirsty: '💧' }[st.state]; if (m) _mark(ctx, m, x + P, y, P, m === '🧺' ? '#ffd54a' : m === '💧' ? '#8fd3ff' : '#b7e08a', lw);
+      return;
+    }
     const mark = st.state === 'ripe' ? '🧺' : st.state === 'growing' ? null : '💧';
     if (mark) _mark(ctx, mark, x + P, y, P, st.state === 'ripe' ? '#ffd54a' : '#8fd3ff', lw);
   }
@@ -2796,7 +2936,7 @@ const DigVillage = (() => {
       card.appendChild(head);
       if (!it.enabled) { card.appendChild(el('p', 'vil-muted', tr('al_paused'))); box.appendChild(card); continue; }
       const n = Math.max(1, Math.min(al.maxCraft, _alQty[it.id] || 1));
-      const kinds = ['classic', ...['natural', 'grown'].filter(k => it[k])], kind = kinds.includes(_alKind[it.id]) ? _alKind[it.id] : 'classic';
+      const kinds = ['classic', ...['natural', 'grown', 'orchard'].filter(k => it[k])], kind = kinds.includes(_alKind[it.id]) ? _alKind[it.id] : 'classic';
       if (kinds.length > 1) {   // #188, #240 : ingrédients d'aventure ou plante du village connus → au choix, même catalyseur
         const g = el('div', 'vil-row vil-alch-kind'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', `${tr('al_kind')} — ${name}`);
         for (const v of kinds) { const b = btn(tr(`al_${v}`), `vil-btn${kind === v ? ' is-on' : ''}`, () => { _alKind[it.id] = v; _msg = null; render(); }); b.setAttribute('aria-pressed', String(kind === v)); b.disabled = _busy || !!_confirm; g.appendChild(b); }
@@ -3159,7 +3299,7 @@ const DigVillage = (() => {
     else if (code === 'no_save') _msg = { text: tr('e_no_save'), kind: 'err' };
     else if (code === 'max_parcels') _msg = { text: tr('parcel_max'), kind: 'err' };
     else if (['already_placed', 'house_level', 'parcel_busy', 'parcel_works_full', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required', 'forge_tier', 'recipe_changed', 'recipe_off', 'alchemy_required',
-      'crop_gone', 'crop_soon', 'crop_dry', 'no_fertilizer', 'compost_changed', 'compost_busy', 'compost_empty', 'compost_wait', 'compost_full', 'compost_required', 'field_gone', 'crop_here', 'crop_changed', 'crop_paused', 'crop_full', 'crop_ripe', 'not_ripe', 'no_seed', 'no_water', 'parcel_built', 'well_gone', 'well_busy', 'well_paused', 'well_empty', 'well_wait', 'smelt_busy', 'smelt_empty', 'smelt_wait', 'key_locked', 'key_busy', 'key_empty', 'key_wait', 'key_full', 'craft_required', 'train_required', 'train_site', 'train_busy', 'train_max', 'train_away', 'train_empty', 'train_wait', 'train_ready', 'incant_busy', 'incant_empty', 'incant_wait', 'stone_locked', 'sanctuary_required', 'trial_empty', 'trial_wait', 'potion_busy', 'potion_empty', 'potion_wait', 'potion_full', 'potion_daily'].includes(code)) _msg = { text: tr(`e_${code}`), kind: 'err' };
+      'orchard_gone', 'orchard_here', 'orchard_wait', 'orchard_changed', 'orchard_fed', 'orchard_grown', 'crop_gone', 'crop_soon', 'crop_dry', 'no_fertilizer', 'compost_changed', 'compost_busy', 'compost_empty', 'compost_wait', 'compost_full', 'compost_required', 'field_gone', 'crop_here', 'crop_changed', 'crop_paused', 'crop_full', 'crop_ripe', 'not_ripe', 'no_seed', 'no_water', 'parcel_built', 'well_gone', 'well_busy', 'well_paused', 'well_empty', 'well_wait', 'smelt_busy', 'smelt_empty', 'smelt_wait', 'key_locked', 'key_busy', 'key_empty', 'key_wait', 'key_full', 'craft_required', 'train_required', 'train_site', 'train_busy', 'train_max', 'train_away', 'train_empty', 'train_wait', 'train_ready', 'incant_busy', 'incant_empty', 'incant_wait', 'stone_locked', 'sanctuary_required', 'trial_empty', 'trial_wait', 'potion_busy', 'potion_empty', 'potion_wait', 'potion_full', 'potion_daily'].includes(code)) _msg = { text: tr(`e_${code}`), kind: 'err' };
     else if (SPOT_TXT[code]) _msg = { text: tr(SPOT_TXT[code]), kind: 'err' };
     else _msg = { text: tr('e_generic', { msg: d.error || r.status }), kind: 'err' };
     if (r.status === 404 && code === 'preview_off') { _setAllowed(false); return; }
@@ -3396,6 +3536,7 @@ const DigVillage = (() => {
     for (const w of _pws()) _drawWork(ctx, w, P);
     _drawPwFx(ctx, P, lw);
     if (_cr() && G) for (const p of [..._fields(), ..._cr().plots]) _drawCrop(ctx, p, P, lw);   // #171 : sous les bâtiments
+    if (_or() && G) for (const o of [..._or().plots].sort((a, b) => a.py - b.py)) _drawCrop(ctx, o, P, lw);   // #241
     for (const b of _data.buildings || []) {
       const c = _cat(b.type);
       const movingThis = _ghost && _ghost.buildingId === b.id;
@@ -3600,7 +3741,7 @@ const DigVillage = (() => {
   /** Après une sauvegarde ou un achat ailleurs : rafraîchir les compteurs affichés si le village est ouvert. */
   function refreshWallet() { if (_opened && !_busy) { const t = _root && _root.querySelector('.vil-top'); if (t) t.replaceWith(_top()); } }
 
-  return { init, onAccount, onAccess, open, openCatalog, openMonuments, goTo, goToBuilding, openDigling, close, isAllowed, backDepth, goUp, refreshWallet, _test: { TXT, tr, receive: _setData, secLeft: _secLeft, keysReady: _keysReady, catTab: _catTab, blockers: (d, id) => { const k = _data; _data = d; try { return _blockers(_cat(id)); } finally { _data = k; } }, listed: d => { const k = _data; _data = d; try { return { build: d.catalog.filter(_buildable).map(c => c.id), up: _upgradable().map(b => b.type) }; } finally { _data = k; } }, lock: (d, px, py) => { const k = _data; _data = d; try { return _parcelLock(px, py); } finally { _data = k; } }, cam: () => ({ ...cam }), mode: () => _mode, screen: () => _screen, openScreen: id => _openScreen(id), ghost: () => (_ghost ? { ..._ghost } : null), paintMs: () => _paintMs, incs: () => (_data ? _data.buildings.map(b => ({ id: b.id, type: b.type, ..._incOf(b) })).filter(s => s.state !== 'empty') : []), sel: () => (_sel ? { ..._sel } : null) } };
+  return { init, onAccount, onAccess, open, openCatalog, openMonuments, goTo, goToOrchard, seedSheet, seedLog, goToBuilding, openDigling, close, isAllowed, backDepth, goUp, refreshWallet, _test: { TXT, tr, receive: _setData, secLeft: _secLeft, keysReady: _keysReady, catTab: _catTab, blockers: (d, id) => { const k = _data; _data = d; try { return _blockers(_cat(id)); } finally { _data = k; } }, listed: d => { const k = _data; _data = d; try { return { build: d.catalog.filter(_buildable).map(c => c.id), up: _upgradable().map(b => b.type) }; } finally { _data = k; } }, lock: (d, px, py) => { const k = _data; _data = d; try { return _parcelLock(px, py); } finally { _data = k; } }, cam: () => ({ ...cam }), mode: () => _mode, screen: () => _screen, openScreen: id => _openScreen(id), ghost: () => (_ghost ? { ..._ghost } : null), paintMs: () => _paintMs, incs: () => (_data ? _data.buildings.map(b => ({ id: b.id, type: b.type, ..._incOf(b) })).filter(s => s.state !== 'empty') : []), sel: () => (_sel ? { ..._sel } : null) } };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = DigVillage;

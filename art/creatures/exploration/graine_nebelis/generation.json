@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-30T21:27:57.043Z",
+  "material": "graine_nebelis",
+  "candidate": "graine_nebelis-20261230-212728-a",
+  "ok": true,
+  "model": "gpt-image-2.5-sunburst",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "prompt": "One rare magical bush seed, premium stylized 3D low-poly game resource icon. A single small round seed with a wrinkled dusky violet shell split open at the top, showing a milky luminous white heart, one curled silvery violet-blue sprout coming out; it must read as a seed. A natural orchard resource of a mining game, clearly organic and not a stone, ore or gem. Palette: dusky violet shell, milky white glowing heart, silvery violet-blue sprout. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+    "size": "1024x1024",
+    "quality": "high",
+    "n": 1,
+    "background": "transparent",
+    "output_format": "png",
+    "reference": "pierre.png"
+  },
+  "prompt_sha256": "212599e2ac508725eb82e60eef92ef35a71dacb2ec94010c19a17d0ee4352bab",
+  "usage": {
+    "input_tokens": 1309,
+    "input_tokens_details": {
+      "image_tokens": 1024,
+      "text_tokens": 285
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+      "image_tokens": 1756,
+      "text_tokens": 0
+    },
+    "total_tokens": 3065
+  },
+  "cost_usd": 0.0819,
+  "cost_basis": "usage API × tarifs configurés (estimation)",
+  "duration_ms": 28650,
+  "raw_sha256": "8eaee3481153076284c5ee01df79fe324bc4056f815870e2d7e0c44caad61c85",
+  "prompt": "One rare magical bush seed, premium stylized 3D low-poly game resource icon. A single small round seed with a wrinkled dusky violet shell split open at the top, showing a milky luminous white heart, one curled silvery violet-blue sprout coming out; it must read as a seed. A natural orchard resource of a mining game, clearly organic and not a stone, ore or gem. Palette: dusky violet shell, milky white glowing heart, silvery violet-blue sprout. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+  "prompt_source": "prompt-master.md",
+  "prompt_master_version": "v1.0",
+  "revised_prompt": null,
+  "reference": "art/icons/v1/reference/pierre.png",
+  "processing": {
+    "source": {
+      "file": "graine_nebelis-brut.png",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "stats": {
+        "transparentRatio": 0.622685432434082,
+        "partialRatio": 0.37731456756591797,
+        "cornersTransparent": true,
+        "bbox": {
+          "left": 166,
+          "top": 116,
+          "right": 860,
+          "bottom": 928,
+          "width": 695,
+          "height": 813
+        }
+      },
+      "ok": true,
+      "problems": []
+    },
+    "margins": {
+      "left": 0.17578125,
+      "top": 0.1201171875,
+      "right": 0.1748046875,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+    },
+    "legibility": {
+      "objectMeanRgb": [
+        125,
+        102,
+        111
+      ],
+      "highlightRatio": 0.286,
+      "contrast": {
+        "bloc pierre (#4b5563)": 1.44,
+        "bloc pierre (#374151)": 1.97,
+        "page (#111827)": 3.39
+      }
+    },
+    "verify": {
+      "png": {
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 1061321,
+        "sha256": "1a2d268105652bfee60a04a81de719a5c334154d24c121c64b5b5cff747eb76d"
+      },
+      "webp256": {
+        "width": 256,
+        "height": 256,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 14592,
+        "sha256": "9f0512c7a95acb24da124507b46183366dc9bb598cbf54d8b041e51a070d22a8"
+      },
+      "webp128": {
+        "width": 128,
+        "height": 128,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 5584,
+        "sha256": "359d8eb1069325e5dd85e851eafbb2017473a31f6de128eaa49ca13f25bfd34e"
+      }
+    }
+  },
+  "processing_error": null,
+  "tool": "tools/icons/generate.js",
+  "library": "v1"
+}

@@ -17,7 +17,7 @@
 const VillageAssets = (() => {
   'use strict';
 
-  const ASSET_VERSION = '239-compost-1';
+  const ASSET_VERSION = '241-orchard-1';
   const BASE = 'assets/village/v1/';
   const CHUNK = 2;                       // cases couvertes par une tuile de texture (2 × 2)
   const TERRAIN_SIZES = [512, 128];      // zoom fort / vue d'ensemble
@@ -71,6 +71,12 @@ const VillageAssets = (() => {
   const CROP_FILES = ['crop-sown', ...CROPS.flatMap(p => [`crop-${p}-grow`, `crop-${p}-ripe`])];
   const FIELD_FILE = 'crop-empty';   // #235 : champ vide, tiré de crop-sown (tools/village/derive-empty-field.js)
   function cropFile(plant, stage) { return stage === 'sown' ? 'crop-sown' : CROPS.includes(plant) ? `crop-${plant}-${stage}` : null; }
+
+  /** Verger (#241) : terrain préparé, puis chaque espèce jeune, adulte et chargée de fruits ; même cadre pour toutes les images. */
+  const ORCHARD = ['nebelis', 'eclatier'];
+  const ORCHARD_TALL = ['eclatier'];   // feuillage plus large que la parcelle
+  const ORCHARD_FILES = ['orchard-ready', ...ORCHARD.flatMap(p => ['grow', 'adult', 'ripe'].map(s => `orchard-${p}-${s}`))];
+  function orchardFile(plant, stage) { return !plant ? 'orchard-ready' : ORCHARD.includes(plant) ? `orchard-${plant}-${stage}` : null; }
 
   /** Éléments naturels (#173) : `w` = largeur affichée en cases, `weight` = fréquence dans un bois. */
   const NATURE = {
@@ -145,7 +151,7 @@ const VillageAssets = (() => {
   /** Taille de texture adaptée à la taille affichée (pixels physiques). */
   function pickSize(sizes, devicePx) { for (let i = sizes.length - 1; i >= 0; i--) if (sizes[i] >= devicePx) return sizes[i]; return sizes[0]; }
 
-  return { ASSET_VERSION, BASE, CHUNK, TERRAIN, TERRAIN_SIZES, BUILDING_SIZES, BUILDINGS, NATURE, NATURE_SIZES, woodAt, WELL_FILES, SMELT_FILES, KEY_FILES, RITUAL_FILES, AFFINITY, AFFINITY_FILES, CROPS, CROP_FILES, FIELD_FILE, cropFile,
+  return { ASSET_VERSION, BASE, CHUNK, TERRAIN, TERRAIN_SIZES, BUILDING_SIZES, BUILDINGS, NATURE, NATURE_SIZES, woodAt, WELL_FILES, SMELT_FILES, KEY_FILES, RITUAL_FILES, AFFINITY, AFFINITY_FILES, CROPS, CROP_FILES, FIELD_FILE, cropFile, ORCHARD, ORCHARD_TALL, ORCHARD_FILES, orchardFile,
     hash2, terrainAt, terrainUrl, buildingAsset, buildingUrl, image, onReady, pickSize };
 })();
 

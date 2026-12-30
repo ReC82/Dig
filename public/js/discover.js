@@ -36,6 +36,7 @@ const DigDiscover = (() => {
     friends: { path: ['nav:village', 'vil:friends'], leaves: ['vil:friends'] },   // #247
     brotherhoods: { path: ['hdr:profile', 'prof:brotherhood'], leaves: ['prof:brotherhood'] },   // #248
     crops: { path: ['nav:village', 'vil:crops'], leaves: ['vil:crops'] },   // #171
+    orchard: { path: ['nav:village', 'vil:crops', 'vil:orchard'], leaves: ['vil:orchard'] },   // #241
     well: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:puits'] },   // #172
     inventory: { path: ['nav:collection', 'coll:inventory', 'inv:inv'], leaves: ['inv:inv'] },
     monuments: { path: ['nav:village', 'vil:mon'], leaves: ['vil:mon', 'inv:mon', 'inv:gal'] },   // #210 : bulle du village

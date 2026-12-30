@@ -1,6 +1,6 @@
 {
   "version": "v1",
-  "ticket": "158, 170, 171, 188, 228, 240",
+  "ticket": "158, 170, 171, 188, 228, 240, 241",
   "materials": {
     "bois": {
       "subject": "A small bundle of three freshly cut wooden logs, firewood gathered at the edge of a forest",
@@ -218,6 +218,26 @@
       "subject": "One rare magical moon sage seed",
       "details": "A single crescent-shaped plump seed with a matte lavender-grey shell, a pale moonlight-yellow glowing inner edge and one tiny silver-green two-leaf sprout on top; it must read as a seed. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem.",
       "palette": "Palette: lavender grey shell, pale moonlight yellow edge, silver green sprout."
+    },
+    "fruit_eclat": {
+      "subject": "One magical glint fruit",
+      "details": "A single large teardrop-shaped fruit with thin smooth translucent honey-amber skin, soft glowing pulp with a few suspended golden seeds visible inside, hanging from a short silver-grey stem with two slender deep teal leaves; clearly a juicy fruit, not a gem, not an orange, not a pear. A natural orchard resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: translucent honey amber, warm golden glow, silver-grey stem, deep teal leaves."
+    },
+    "graine_eclatier": {
+      "subject": "One rare magical tree seed",
+      "details": "A single large plump winged tree seed: a smooth oval honey-amber nut held in a silver-grey wooden cap, with one short curved translucent wing on the side and one tiny teal sprout on top; it must read as a tree seed. A natural orchard resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: honey amber nut, silver-grey cap, translucent pale gold wing, deep teal sprout."
+    },
+    "nebelique": {
+      "subject": "One small cluster of magical mist berries",
+      "details": "Five large round milky pearl-white berries with a faint cool inner glow on one short dark violet twig, with two curled dusky violet-blue leaves with silvery edges; clearly soft berries, not pearls, not grapes, not blueberries. A natural orchard resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: milky pearl white berries, pale lavender shadows, dusky violet-blue leaves, silver edges."
+    },
+    "graine_nebelis": {
+      "subject": "One rare magical bush seed",
+      "details": "A single small round seed with a wrinkled dusky violet shell split open at the top, showing a milky luminous white heart, one curled silvery violet-blue sprout coming out; it must read as a seed. A natural orchard resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: dusky violet shell, milky white glowing heart, silvery violet-blue sprout."
     }
   }
 }

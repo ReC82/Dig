@@ -4288,12 +4288,32 @@
       <p id="cmp-msg" class="hidden"></p>
       <details class="mb-fold"><summary>Derniers lots</summary><div style="overflow-x:auto"><table><thead><tr><th>Lancé (UTC)</th><th>Joueur</th><th>Recette</th><th>Coût</th><th>Engrais</th><th>Prêt (UTC)</th><th>Récupéré (UTC)</th></tr></thead><tbody id="cmp-recent"></tbody></table></div></details>
     </div>
+    <div class="overview-card" id="orc-card" data-sub="crops">
+      <!-- #241 : verger -->
+      <h4 style="margin-top:10px">🌳 Verger</h4>
+      <p id="orc-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Une plante permanente par parcelle. Graines trouvées <strong>seulement</strong> en minant à la main des blocs ordinaires : un jet commun par bloc, puis l'espèce selon sa part. « Première graine au plus tard » : bloc éligible qui donne à coup sûr la première graine du compte, une seule fois (0 = jamais). Durées, eau et récolte figées à la plantation : un changement ne vaut que pour les suivantes. Un seul lot de fruits à la fois. Recettes des fruits : Composteur et Alchimie. Arrêt d'urgence : drapeau <code>orchard</code> sur OFF (arbres et parcelles conservés).</p></div></details>
+      <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+        <label>Préparation (minutes)<br><input type="number" id="orc-prepMinutes" min="1" max="1440" style="width:5em"></label>
+        <label>Coût du terrain<br><input type="text" id="orc-recipe" style="width:18em"></label>
+      </div>
+      <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+        <label>Chance par bloc (par million)<br><input type="number" id="orc-chancePerMillion" min="0" max="100000" style="width:7em"></label>
+        <label>Profondeur minimum (m)<br><input type="number" id="orc-minDepth" min="1" max="5000" style="width:6em"></label>
+        <label>Première graine au plus tard (blocs)<br><input type="number" id="orc-firstGuarantee" min="0" max="100000" style="width:7em"></label>
+        <label><input type="checkbox" id="orc-drop"> Graines en minant</label>
+      </div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Plante</th><th>Part du jet</th><th>Seaux</th><th>Pousse (min)</th><th>Entre récoltes (min)</th><th>Récolte min</th><th>Récolte max</th><th>Ouverte</th></tr></thead><tbody id="orc-rows"></tbody></table></div>
+      <button type="button" class="btn btn-primary" id="orc-save">Enregistrer le verger</button>
+      <p id="orc-msg" class="hidden"></p>
+      <details class="mb-fold"><summary>Derniers vergers et graines trouvées</summary><div style="overflow-x:auto"><table><thead><tr><th>Préparé (UTC)</th><th>Joueur</th><th>Parcelle</th><th>Plante</th><th>État</th><th>Récoltes</th></tr></thead><tbody id="orc-recent"></tbody></table></div><div style="overflow-x:auto"><table><thead><tr><th>Trouvée (UTC)</th><th>Joueur</th><th>Graine</th><th>Profondeur</th><th>Bloc éligible</th><th>Garantie</th></tr></thead><tbody id="orc-finds"></tbody></table></div></details>
+    </div>
     <div class="overview-card" id="alc-card" data-sub="alchemy">
       <!-- #169 : atelier d'alchimie — recettes des catalyseurs d'éclosion -->
       <h4 style="margin-top:10px">⚗️ Atelier d'alchimie — catalyseurs d'éclosion</h4>
       <p id="alc-status" class="contest-banner"></p>
       <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Le joueur fabrique dans son atelier, puis utilise le catalyseur sur un œuf en incubation, au chaud et soigné : le temps restant baisse une seule fois. Recette : même format que le catalogue (gemmes, charbon…). Changer les minutes vaut aussi pour les catalyseurs déjà en stock. Décocher « Ouverte » met une recette en pause sans toucher aux stocks. Coût et statut du bâtiment : onglet Bâtiments (<code>alchimie</code>). Arrêt d'urgence : drapeau <code>alchemy</code> sur OFF.</p></div></details>
-      <div style="overflow-x:auto"><table><thead><tr><th>Catalyseur</th><th>Minutes retirées</th><th>Recette (1 unité)</th><th>Recette naturelle (vide = aucune)</th><th>Recette cultivée (vide = aucune)</th><th>Ouverte</th><th>Fabriqués / utilisés / en stock</th></tr></thead><tbody id="alc-rows"></tbody></table></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Catalyseur</th><th>Minutes retirées</th><th>Recette (1 unité)</th><th>Recette naturelle (vide = aucune)</th><th>Recette cultivée (vide = aucune)</th><th>Recette du verger (vide = aucune)</th><th>Ouverte</th><th>Fabriqués / utilisés / en stock</th></tr></thead><tbody id="alc-rows"></tbody></table></div>
       <p id="alc-prop" style="font-size:0.85rem"></p>
       <label>Quantité max par fabrication<br><input type="number" id="alc-max" min="1" max="99" style="width:5em"></label>
       <button type="button" class="btn btn-primary" id="alc-save">Enregistrer les recettes</button>
@@ -5349,6 +5369,7 @@
 <script src="alchemy-admin.js"></script>
 <script src="crops-admin.js"></script>
 <script src="compost-admin.js"></script>
+<script src="orchard-admin.js"></script>
 <script src="yield-admin.js"></script>
 <script src="smelting-admin.js"></script>
 <script src="chest-keys-admin.js"></script>

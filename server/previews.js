@@ -393,6 +393,23 @@ const FEATURES = {
     description: 'Mon village → Construire → Cultures : la Ferme 2×2 ajoute des points à la chance de retrouver la graine à chaque récolte (+5 par niveau, plafond de chaque plante). Niveaux et coûts : 🏡 Mon village ; chance de base et plafond : réglages des cultures. OFF : plus de construction ni de bonus pour les NOUVELLES plantations ; fermes, niveaux et cultures déjà semées conservés.',
   },
   // #239 : composteur et engrais (GO du propriétaire du 29/12/2026). Comme `farm` : en privé/pilote, RÉEL pour les comptes listés.
+  orchard: {
+    label: 'Verger du village (arbre et buisson fruitiers permanents)',
+    ticket: 241,
+    beta: true,
+    items: 'none',
+    ownEntry: true,
+    description: 'Mon village → parcelle libre ou champ vide → Préparer un verger ; graines trouvées seulement en minant à la main. Coût, durées, chance et récoltes : 🏡 Mon village → Cultures. OFF : ni graine trouvée, ni action ; arbres, stock et parcelles conservés, jamais recouverts.',
+  },
+  orchard_trial: {
+    label: 'Verger (essai rapide)',
+    ticket: 241,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Essai rapide (#241) : TEST gratuit seulement. Le vrai verger a son propre drapeau, orchard.',
+    description: 'Paramètres → Bêta → Essais rapides : préparer, planter, arroser et récolter deux fois le même arbre en une minute. TEST : aucune parcelle, graine, eau ni fruit réels.',
+    testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
+  },
   compost: {
     label: 'Composteur du village (engrais pour les cultures)',
     ticket: 239,

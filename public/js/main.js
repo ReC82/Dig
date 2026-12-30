@@ -1781,6 +1781,13 @@ function _queueDiscoveries(list) {
       _discQueue.push(d);
       continue;
     }
+    if (d.kind === 'orchard_seed') {   // #241 : première graine d'une espèce de verger, même fenêtre et même acquittement
+      const key = `orchard:${d.seed}`;
+      if (_discSeen.has(key)) continue;
+      _discSeen.add(key);
+      _discQueue.push(d);
+      continue;
+    }
     if (d.kind === 'collection') {
       // Objet de collection (#120) : acquisition déjà faite dans la sauvegarde (Collection.add / addServerFinds),
       // une fenêtre par objet et par page ; rien à acquitter côté serveur (un seul exemplaire, jamais redonné).
@@ -1829,6 +1836,7 @@ async function _creatureDiscoveries() {
     const eggs = d && Array.isArray(d.eggs) ? d.eggs.filter(e => e.real && !e.seen) : [];
     if (eggs.length) _queueDiscoveries(DigCreatures.discoveries(eggs));   // #206 : œufs de progression regroupés
     if (d && d.seals && typeof DigSeals !== 'undefined') _queueDiscoveries(d.seals.list.filter(s => !s.seen).map(s => DigSeals.sheet(s.id, d.seals)));   // #232
+    if (d && d.seedNews && typeof DigVillage !== 'undefined') _queueDiscoveries(d.seedNews.map(DigVillage.seedSheet));   // #241
   } finally { _creatureDiscBusy = false; }
 }
 
@@ -1913,7 +1921,7 @@ function _showNextDiscovery() {
   _discCur = d;
   const $ = id => document.getElementById(id);
   if (d.kind === 'egg') { _discArm(modal); _showEggDiscovery(modal, d); return; }
-  if (d.kind === 'seal') { _discArm(modal); _showEggDiscovery(modal, d); return; }   // #232 : même fenêtre volontaire
+  if (d.kind === 'seal' || d.kind === 'orchard_seed') { _discArm(modal); _showEggDiscovery(modal, d); return; }   // #232 : même fenêtre volontaire
   _discArmedAt = 0;   // souvenirs et collection (#56/#120) : comportement inchangé
   const art0 = $('discovery-art'); if (art0 && art0.classList) art0.classList.remove('disc-egg', 'disc-egg-group');
   const alt0 = $('btn-discovery-alt'); if (alt0) alt0.hidden = true;
@@ -2020,7 +2028,7 @@ function _showEggDiscovery(modal, d) {
   const C = typeof DigCreatures !== 'undefined' ? DigCreatures : null;
   const tr = (k, v) => (C ? C.tr(k, v) : k);
   // #168 : œuf de Noël → habillage festif (halo or/rouge, flocons légers) ; l'espèce reste secrète
-  const seal = d.kind === 'seal';   // #232
+  const seal = d.kind === 'seal' || d.kind === 'orchard_seed';   // #232, #241 : textes et boutons fournis par la découverte
   $('discovery-inner').className = seal ? `disc-rarity-${d.rarity}` : d.festive ? 'disc-rarity-egg disc-xmas' : 'disc-rarity-egg';
   $('discovery-preview').hidden = true;
   $('discovery-kicker').textContent = d.kicker || `🎉 ${tr('disc_congrats')}`;
@@ -2060,7 +2068,7 @@ function _showEggDiscovery(modal, d) {
   if (alt) {
     alt.hidden = false;
     alt.textContent = seal ? d.go : d.group ? `🎒 ${tr('pg_view')}` : tr('disc_inv');
-    alt.onclick = () => { if (!_discArmed()) return; _closeDiscovery(); if (seal) _openSeal(d); else _openEggInventory(); };
+    alt.onclick = () => { if (!_discArmed()) return; _closeDiscovery(); if (d.kind === 'orchard_seed') DigVillage.goToOrchard(); else if (seal) _openSeal(d); else _openEggInventory(); };
   }
   modal.onclick = null;
   modal.onkeydown = e => {
@@ -2105,6 +2113,7 @@ function _closeDiscovery() {
   if (d.kind === 'collection' && _account) _setColPending(_colPending().filter(id => id !== d.itemId));   // vue : plus jamais représentée
   // Œuf (#163) : vu seulement après une fermeture volontaire ; échec réseau → représenté au prochain chargement
   if (d.kind === 'seal') _apiFetch('POST', '/api/seals/seen', { sealIds: [d.sealId] }).catch(() => {});   // #232
+  else if (d.kind === 'orchard_seed') _apiFetch('POST', '/api/orchard/seen', { seeds: [d.seed] }).catch(() => {});   // #241
   else if (d.kind === 'egg') _apiFetch('POST', '/api/creatures/seen', { eggUuids: d.uuids || [d.uuid] }).catch(() => {});
   else if (!d.preview && d.kind !== 'collection') _apiFetch('POST', '/api/me/event-discoveries/ack', { ids: [d.discoveryId] }).catch(() => {});   // échec : représentée au prochain chargement
   if (_discQueue.length) { setTimeout(_showNextDiscovery, 200); return; }
@@ -5342,6 +5351,9 @@ async function _pushSave(retry) {
       for (const f of res.data.sealFinds) showAchievement('🔰', DigSeals.tr(f.qty > 1 ? 'got_n' : 'got', { s: DigSeals.loc(f.names), n: f.qty }), 'success', { cat: 'mine', ev: 'seal' });
       if (res.data.sealFinds.some(f => f.first)) { _creatureDiscoveries(); setNavBadge('collection'); }
     }
+    // Graines du verger (#241) : une ligne au journal par trouvaille ; fenêtre pour une espèce jamais vue (renvoyée par le serveur jusqu'à sa fermeture)
+    if (Array.isArray(res.data.seedFinds) && typeof DigVillage !== 'undefined') for (const f of res.data.seedFinds) { showAchievement('🌱', DigVillage.seedLog(f), 'success', { cat: 'mine', ev: 'orchard_seed' }); setNavBadge('collection'); }
+    if (Array.isArray(res.data.seedNews) && typeof DigVillage !== 'undefined') _queueDiscoveries(res.data.seedNews.map(DigVillage.seedSheet));
     if (res.data.doorFind && typeof DigRooms !== 'undefined') DigRooms.onFind(res.data.doorFind);   // #249 : repère discret, aucune fenêtre
     // Décembre festif (#103) : bloc festif tiré par le serveur → il sera le prochain bloc
     if (res.data.festiveSpawn && DigFestive.onSpawn(res.data.festiveSpawn)) showAchievement('🎄', t('festive.spawn_log'), 'success', { cat: 'mine', ev: 'festive_block' });
