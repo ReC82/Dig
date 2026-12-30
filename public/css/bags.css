@@ -16,7 +16,7 @@
 .bg-acts { display: flex; gap: 6px; margin-left: auto; }
 .bg-n { flex: none; font-weight: 700; color: #ffe08a; font-variant-numeric: tabular-nums; }
 .bg-choice { display: flex; flex-direction: column; gap: 6px; padding-top: 4px; }
-.bg-sure { display: flex; flex-direction: column; gap: 6px; padding: 2px 4px 6px; }
+.bg-sure { display: flex; flex-direction: column; gap: 6px; padding: 2px 4px 6px; scroll-margin: 220px 0 96px; }
 .bg-panel .bg-go, .bg-panel .bg-make { justify-content: center; width: 100%; }
 .bg-warn { color: #ffd28a; font-size: 0.88rem; }
 .bg-nil { color: #cfd3e2; font-weight: 400; }
