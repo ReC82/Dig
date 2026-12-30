@@ -2687,6 +2687,7 @@ async function loadPlayersList({ openSingle = false } = {}) {
     addCell(tr, plDate(p.lastActivityAt));
     const tags = [];
     if (p.testAccount) tags.push('🏷 compte de test');
+    if (p.qa) tags.push('🧪 recette, hors classement');   // #270
     if (p.beta === 'tester') tags.push('🧪 testeur bêta'); else if (p.beta === 'removed') tags.push('retiré de la bêta');
     if (p.suspended) tags.push('⛔ suspendu');
     addCell(tr, tags.join(' · ') || 'joueur');
@@ -3110,7 +3111,7 @@ document.getElementById('btn-confirm-player-reset').addEventListener('click', as
 // identifiant de requête (un double clic ou un renvoi réseau ne réinitialise jamais deux fois). Le serveur
 // refuse si la sauvegarde a changé depuis l'aperçu. Rendu en textContent uniquement (#15).
 
-const TR_END = { test_reset: 'Recommencé à zéro', restore: 'Restauration d\'un essai', season_reset_partial: 'Réinit. saisonnière partielle' };
+const TR_END = { test_reset: 'Recommencé à zéro', qa_reset: 'Remis à zéro par le compte de recette', restore: 'Restauration d\'un essai', season_reset_partial: 'Réinit. saisonnière partielle' };
 const TR_KEYS = { depth: 'Profondeur actuelle (m)', rankedMaxDepth: 'Profondeur classée (m)', manualBlocksValidated: 'Blocs manuels validés',
   manualClicks: 'Clics manuels', blocksDestroyed: 'Blocs détruits', pickaxeLevel: 'Niveau de pioche', autodigLevelEnd: 'Niveau Auto-Dig',
   autodigLevel: 'Niveau Auto-Dig', coins: 'Pièces', gems: 'Gemmes', relics: 'Reliques', riskScore: 'Score de risque', riskLevel: 'Niveau de risque' };

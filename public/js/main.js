@@ -5621,6 +5621,7 @@ function _restoreGuestBackup() {
  */
 async function _syncAfterLogin(forceCloud = false) {
   _cloudReady = false;
+  if (_account?.qa && (await _loadQaReset())?.onAccount(_account, _getCloudMeta()?.userId ?? null)) return new Promise(() => {});   // #270 : la page se recharge
   try {
     // Cette page prend la main sur le compte (#35) : les autres onglets et appareils
     // cessent de miner. La réponse contient la sauvegarde serveur à reprendre.
@@ -5740,12 +5741,13 @@ function _lockPlay(reason) {
   // 'reset' : un reset ou une restauration admin (#75) a repris la main — rechargement obligatoire
   const key = reason === 'reset' ? 'admin_reset' : reason === 'device' ? 'device_inactive' : 'tab_inactive';
   const icon = reason === 'reset' ? '🔄' : reason === 'device' ? '📱' : '🗂️';
-  NotifLog.add({ icon, type: 'warning', text: t(`ui.${key}_title`) });
+  const qaTxt = reason === 'reset' && _account?.qa && typeof DigQaReset !== 'undefined' ? DigQaReset : null;   // #270 : remise à zéro par le compte lui-même
+  NotifLog.add({ icon, type: 'warning', text: qaTxt ? qaTxt.tr('other_title') : t(`ui.${key}_title`) });
   const modal = document.getElementById('tab-inactive-modal');
   if (!modal) return;
   document.getElementById('tab-inactive-icon').textContent = icon;
-  document.getElementById('tab-inactive-title').textContent = t(`ui.${key}_title`);
-  document.getElementById('tab-inactive-text').textContent  = t(`ui.${key}_text`);
+  document.getElementById('tab-inactive-title').textContent = qaTxt ? qaTxt.tr('other_title') : t(`ui.${key}_title`);
+  document.getElementById('tab-inactive-text').textContent  = qaTxt ? qaTxt.tr('other_text') : t(`ui.${key}_text`);
   // Autre appareil (#150) : reprise explicite et immédiate, sans attendre l'expiration ni l'autre appareil
   const btn = document.getElementById('btn-tab-play-here');
   if (btn) btn.textContent = t(reason === 'device' ? 'ui.btn_resume_here' : 'ui.btn_play_here');
@@ -7702,9 +7704,9 @@ function renderSettings() {
     <div class="settings-section" id="notif-history"></div>
     ${DigAds.settingsSectionHtml()}
     <details class="settings-section settings-danger" id="settings-danger">
-      <summary class="settings-section-label">${t('settings.danger_title')}</summary>
+      ${_account?.qa ? '' : `<summary class="settings-section-label">${t('settings.danger_title')}</summary>
       <p class="settings-hint">${t('settings.reset_hint')}</p>
-      <button type="button" id="btn-reset">${t('ui.btn_reset')}</button>
+      <button type="button" id="btn-reset">${t('ui.btn_reset')}</button>`}
     </details>
     <p class="settings-legal"><a href="/legal/confidentialite" target="_blank" rel="noopener">${t('ads.privacy_link')}</a></p>
     <button class="settings-back-btn" id="btn-settings-back">
@@ -7732,6 +7734,7 @@ function renderSettings() {
   _refreshNotifHistory();
   DigAds.bindSettings(container, renderSettings);
   DigBeta.bindSettings(container, !!_account);
+  if (_account?.qa) _mountQaReset(document.getElementById('settings-danger'));   // #270
   container.querySelector('#btn-reset')?.addEventListener('click', _onResetClick);   // #155 : protections inchangées
 
   // Retour à la vue précédente
@@ -9957,6 +9960,26 @@ document.getElementById('btn-collection-badges')?.addEventListener('click', () =
 });
 
 // Reset (#155 : bouton déplacé dans Paramètres → zone repliée ; même confirmation qu'avant)
+/** Compte de recette (#270) : module demandé au serveur pour ce seul compte, jamais chargé chez les autres joueurs. */
+let _qaResetLoading = null;
+function _loadQaReset() {
+  return _qaResetLoading ??= new Promise(resolve => {
+    const s = document.createElement('script');
+    s.src = `js/qaReset.js?v=${encodeURIComponent(window.APP_VERSION || '')}`;
+    s.onload = () => resolve(typeof DigQaReset !== 'undefined' ? DigQaReset : null);
+    s.onerror = () => { _qaResetLoading = null; resolve(null); };
+    document.head.appendChild(s);
+  });
+}
+async function _mountQaReset(box) {
+  const qa = await _loadQaReset();
+  if (!qa || !box?.isConnected || !_account?.qa) return;
+  qa.mount(box, { account: _account, api: _apiFetch, controllerId: _tabId,
+    sync: async () => { Save.save(); await _syncToCloud(); if (Save.disabled) throw new Error('locked'); },
+    stop: () => { clearTimeout(_cloudTimer); _cloudTimer = null; Save.disabled = true; },
+    resume: () => { Save.disabled = false; } });
+}
+
 function _onResetClick() {
   if (!confirm(t('ui.confirm_reset'))) return;
   Save.reset();

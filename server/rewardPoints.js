@@ -563,7 +563,7 @@ function potentialFor(userId, settings = getSettings()) {
   if (!season || !settings.scale) return null;
   const n = conn().prepare(`
     SELECT COUNT(*) AS n FROM season_rankings r JOIN users u ON u.id = r.user_id
-    WHERE r.season_id = ? AND r.is_active = 1 AND r.manual_blocks > 0 AND r.effective_manual_blocks > 0`).get(season.id).n;
+    WHERE r.season_id = ? AND r.is_active = 1 AND r.manual_blocks > 0 AND r.effective_manual_blocks > 0 AND ${db.NOT_QA('r.user_id')}`).get(season.id).n;
   const entry = db.getPlayerSeasonEntry(season.id, userId);
   if (!entry || !entry.is_active || !(entry.effective_manual_blocks > 0) || !(entry.manual_blocks > 0)) {
     return { seasonId: season.id, seasonEnd: season.end_at, eligibleCount: n, rank: null, tier: null, points: 0 };
@@ -574,7 +574,7 @@ function potentialFor(userId, settings = getSettings()) {
   const tieRank = settings.scale.tiesShareTier ? conn().prepare(`
     SELECT COUNT(*) + 1 AS r FROM season_rankings r JOIN users u ON u.id = r.user_id
     WHERE r.season_id = ? AND r.is_active = 1 AND r.manual_blocks > 0 AND r.effective_manual_blocks > 0
-      AND r.effective_manual_blocks > ?`)
+      AND r.effective_manual_blocks > ? AND ${db.NOT_QA('r.user_id')}`)
     .get(season.id, entry.effective_manual_blocks).r : rank;
   const tier = rank ? tierForRank(settings.scale, Math.min(rank, tieRank), n) : null;
   const level = entry.league_id ? (_leagueLevels().get(entry.league_id) ?? 0) : 0;

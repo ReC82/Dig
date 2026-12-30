@@ -20,6 +20,7 @@
  *   RATE_INVITE_CHECK_MAX vérifications de lien d'invitation par IP / 15 min (défaut 30, #57)
  *   RATE_PUSH_MAX        réglages des notifications du téléphone par compte / minute (défaut 40, #209) ; RATE_PUSH_TEST_MAX : essais / 10 min (défaut 5)
  *   RATE_COMPANY_SEARCH_MAX suggestions de pseudos des Compagnies par compte / minute (défaut 30, #82)
+ *   RATE_QA_RESET_MAX    remises à zéro du compte de recette / 10 min (défaut 10, #270)
  *   RATE_LIMIT           « off » désactive toutes les limites (diagnostic uniquement)
  */
 
@@ -44,12 +45,12 @@ function tooManyRequests(req, res) {
 
 /**
  * Construit les trois limiteurs. Avec RATE_LIMIT=off, chaque limiteur est un middleware neutre.
- * @returns {{ login: Function, register: Function, save: Function, mail: Function, token: Function, chest: Function, social: Function, shop: Function, play: Function, icons: Function, feedback: Function, inviteCheck: Function, news: Function, push: Function, pushTest: Function, tutorial: Function, village: Function, creatures: Function, rage: Function, rageTest: Function, yieldTest: Function, challenges: Function }}
+ * @returns {{ login: Function, register: Function, save: Function, mail: Function, token: Function, chest: Function, social: Function, shop: Function, play: Function, icons: Function, feedback: Function, inviteCheck: Function, news: Function, push: Function, pushTest: Function, tutorial: Function, village: Function, creatures: Function, rage: Function, rageTest: Function, yieldTest: Function, challenges: Function, qaReset: Function }}
  */
 function createRateLimiters(env = process.env) {
   if (String(env.RATE_LIMIT || '').toLowerCase() === 'off') {
     const pass = (_req, _res, next) => next();
-    return { login: pass, register: pass, save: pass, mail: pass, token: pass, chest: pass, social: pass, shop: pass, play: pass, icons: pass, feedback: pass, inviteCheck: pass, news: pass, push: pass, pushTest: pass, tutorial: pass, profile: pass, pvp: pass, companies: pass, companySearch: pass, village: pass, creatures: pass, rage: pass, rageTest: pass, yieldTest: pass, challenges: pass };
+    return { login: pass, register: pass, save: pass, mail: pass, token: pass, chest: pass, social: pass, shop: pass, play: pass, icons: pass, feedback: pass, inviteCheck: pass, news: pass, push: pass, pushTest: pass, tutorial: pass, profile: pass, pvp: pass, companies: pass, companySearch: pass, village: pass, creatures: pass, rage: pass, rageTest: pass, yieldTest: pass, challenges: pass, qaReset: pass };
   }
 
   const common = {
@@ -158,6 +159,14 @@ function createRateLimiters(env = process.env) {
       ...common,
       windowMs:     MINUTE,
       limit:        intFromEnv(env, 'RATE_YIELD_TEST_MAX', 120),
+      keyGenerator: (req) => (req.session?.userId ? `u:${req.session.userId}` : `ip:${req.ip}`),
+    }),
+
+    // Remise à zéro du compte de recette (#270) : mot de passe vérifié, donc essais limités même en cas d'échec.
+    qaReset: rateLimit({
+      ...common,
+      windowMs:     10 * MINUTE,
+      limit:        intFromEnv(env, 'RATE_QA_RESET_MAX', 10),
       keyGenerator: (req) => (req.session?.userId ? `u:${req.session.userId}` : `ip:${req.ip}`),
     }),
 

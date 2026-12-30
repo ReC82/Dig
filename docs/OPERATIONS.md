@@ -425,6 +425,22 @@ Admin → Économie & joueurs → fiche du joueur → **🧪 Essais de test** :
 - Le bouton joueur « Réinitialiser la partie » (Paramètres du jeu) n'est **pas** un reset de test : il vide la
   progression locale mais garde les compteurs de saison, et le classement serveur reste inchangé.
 
+## Compte de recette LODYNOOB (ticket #270)
+
+Ce seul compte a dans **Paramètres → « Réinitialiser ma partie de test »** un bouton qui remet SA partie dans l'état d'une inscription
+neuve : pseudo exact et mot de passe demandés, instantané complet d'abord, une seule transaction. Code : `server/qaAccount.js`.
+
+- **Droit** : table `qa_accounts`, inscrite une fois au démarrage pour l'empreinte « identifiant | pseudo | date d'inscription » vérifiée.
+  Un compte recréé n'en hérite pas. Le retirer : supprimer la ligne `qa_accounts` ; il n'est jamais réinscrit.
+- **Effacé** : toutes les tables de progression (inventaire calculé sur le schéma). **Gardé** : liste `KEEP`, avec la raison de chaque table.
+- **Compte hors classement** : ni rang, ni lot, ni point ; introuvable par les autres. Amis, compagnies, confréries, échanges, duels, dons aux
+  monuments et commandes sont refusés (403 `qa_account`). Œufs numérotés à part (`synthetic = 2`) sans entamer l'édition ; stock commun de la
+  boutique inchangé. Ces parcours sociaux se testent donc avec deux autres comptes, ou avec les Essais rapides.
+- **Restaurer** : fiche du joueur → 🧪 Essais de test → Restaurer (toutes les tables reviennent).
+- **Nouvelle table liée à un joueur** (tout ticket) : `test/qa-reset-270.test.js` échoue tant qu'elle n'est pas rangée. Progression → ajouter son
+  nom à `test/fixtures/qa-reset-tables-270.json` ; compte, preuve ou donnée commune → `KEEP` ; autre colonne que `user_id` → `CUSTOM`.
+  Nouvelle action tournée vers un autre joueur → `SOCIAL_WRITES` ; nouvelle liste ou recherche de joueurs → `db.NOT_QA(colonne)`.
+
 ## Tests
 
 ```bash

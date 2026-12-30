@@ -2042,6 +2042,21 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 .settings-danger > summary::-webkit-details-marker { display: none; }
 .settings-danger > summary::after { content: '▾'; margin-left: auto; color: var(--muted); }
 .settings-danger[open] > summary::after { content: '▴'; }
+.qa-about { margin: 0 16px 12px; font-size: 0.8rem; color: var(--muted); }
+.qa-about > summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; list-style: none; }
+.qa-about ul { margin: 4px 0 0; padding-left: 18px; }
+.settings-danger .qa-start { margin: 0 16px 14px; font-size: 0.9rem; }
+.qa-start, .qa-row button { min-height: 44px; padding: 8px 14px; border-radius: 10px; font-family: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+.qa-start, .qa-go { background: #a32a2a; border: 1px solid #e07a7a; color: #fff; }
+.qa-cancel { background: transparent; border: 1px solid var(--muted); color: inherit; }
+.qa-go:disabled { opacity: 0.5; cursor: default; }
+.qa-form { margin: 0 16px 14px; display: grid; gap: 6px; font-size: 0.85rem; }
+.qa-form[hidden], .qa-start[hidden] { display: none; }
+.qa-form h3 { margin: 0; font-size: 1rem; }
+.qa-form p { margin: 0; }
+.qa-form input { min-height: 44px; width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--muted); background: #0006; color: inherit; font-size: 16px; }
+.qa-msg { color: #ff9b9b; min-height: 1.2em; }
+.qa-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 #btn-reset {
   display: block;
   margin: 8px auto 4px;

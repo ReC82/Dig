@@ -46,8 +46,10 @@ function _pioneer(userId) {
 function publicAccount(user) {
   // Pionnier de l'Early Access (#119) : { since, bonus, … } seulement s'il l'est (pseudo distinctif, fiche Profil)
   const pioneer = _pioneer(user.id);
+  const qa = require('./qaAccount').describe(user.id);   // #270 : compte de recette seulement
   return {
     ...(pioneer ? { pioneer } : {}),
+    ...(qa ? { qa } : {}),
     id:            user.id,
     username:      user.username,
     email:         user.email ?? null,

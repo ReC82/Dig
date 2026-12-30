@@ -114,7 +114,7 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
 // ── Lectures ─────────────────────────────────────────────────────────────────────
 
 const _count = (sql, ...a) => conn().prepare(sql).get(...a).n;
-const _user = name => conn().prepare('SELECT id, username FROM users WHERE lower(username) = lower(?)').get(String(name ?? '').trim().slice(0, 60)) ?? null;
+const _user = name => conn().prepare(`SELECT id, username FROM users WHERE lower(username) = lower(?) AND ${db.NOT_QA('id')}`).get(String(name ?? '').trim().slice(0, 60)) ?? null;
 const _name = id => conn().prepare('SELECT username FROM users WHERE id = ?').get(id)?.username ?? null;
 const areFriends = (a, b) => _count('SELECT COUNT(*) n FROM friend_links WHERE (user_id = ? AND friend_id = ?) OR (user_id = ? AND friend_id = ?)', a, b, b, a) === 2;
 const _friendCount = id => _count('SELECT COUNT(*) n FROM friend_links l JOIN users u ON u.id = l.friend_id WHERE l.user_id = ?', id);
@@ -200,7 +200,7 @@ function search(userId, q) {
   const term = String(q ?? '').trim().toLowerCase().slice(0, 40);
   if (term.length < SEARCH_MIN) return { players: [] };
   const players = [];
-  for (const u of conn().prepare("SELECT id, username FROM users WHERE username LIKE ? ESCAPE '\\' AND id <> ? ORDER BY length(username), username LIMIT 30").all(`${term.replace(/[\\%_]/g, x => `\\${x}`)}%`, userId)) {
+  for (const u of conn().prepare(`SELECT id, username FROM users WHERE username LIKE ? ESCAPE '\\' AND id <> ? AND ${db.NOT_QA('id')} ORDER BY length(username), username LIMIT 30`).all(`${term.replace(/[\\%_]/g, x => `\\${x}`)}%`, userId)) {
     if (_blocked(userId, u.id) || _blocked(u.id, userId) || _suspended(u.id)) continue;
     players.push({ username: u.username, status: areFriends(userId, u.id) ? 'friend' : _pending(userId, u.id) ? 'asked' : _pending(u.id, userId) ? 'asks' : null });
     if (players.length >= SEARCH_MAX) break;

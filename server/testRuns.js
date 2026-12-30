@@ -22,6 +22,9 @@
  * réécrit l'état archivé ; les lignes saisonnières ne reviennent que si l'instantané date de la
  * saison encore active.
  *
+ * Compte de recette (#270) : même transaction, mais l'instantané, la remise à zéro et la restauration couvrent TOUTES les tables
+ * de progression (inventaire de qaAccount.js) et la nouvelle partie est celle d'une inscription neuve. Autres comptes : inchangé.
+ *
  * Journal d'audit en ajout seul, chaîné par empreinte SHA-256 (toute modification se voit).
  */
 
@@ -31,6 +34,7 @@ const crypto = require('crypto');
 const Wallet = require('./wallet');
 const db = require('./db');
 const gemLedger = require('./gemLedger');
+const qaAccount = require('./qaAccount');   // #270 : compte de recette, toutes les tables de progression
 
 const SNAPSHOT_FORMAT = 1;
 const REQUEST_ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
@@ -137,7 +141,7 @@ const _sha = s => crypto.createHash('sha256').update(s).digest('hex');
 const _tableCache = new Map();
 function _columns(name) {
   if (_tableCache.has(name)) return _tableCache.get(name);
-  const cols = conn().prepare(`PRAGMA table_info(${name})`).all().map(c => c.name);
+  const cols = conn().prepare(`PRAGMA table_info("${name}")`).all().map(c => c.name);
   if (cols.length) _tableCache.set(name, cols);   // table absente : pas de cache (créée plus tard par son module)
   return cols;
 }
@@ -204,7 +208,12 @@ function collectState(userId) {
   const season = db.getActiveSeason();
   const saveRow = db.getUserSave(userId);
   const tables = {};
-  for (const t of STATE_TABLES) {
+  const full = qaAccount.isQa(userId);
+  if (full) for (const t of qaAccount.progressTables()) {
+    const rows = conn().prepare(`SELECT * FROM "${t.name}" WHERE ${t.where}`).all({ uid: userId });
+    if (rows.length) tables[t.name] = rows;
+  }
+  else for (const t of STATE_TABLES) {
     if (!_exists(t.name)) continue;
     tables[t.name] = conn().prepare(`SELECT * FROM ${t.name} WHERE user_id = ?`).all(userId);
   }
@@ -212,6 +221,7 @@ function collectState(userId) {
   const controller = conn().prepare('SELECT * FROM play_controllers WHERE user_id = ?').get(userId) ?? null;
   return {
     format: SNAPSHOT_FORMAT,
+    ...(full ? { full: true } : {}),
     takenAt: _nowIso(),
     userId,
     activeSeasonId: season?.id ?? null,
@@ -367,7 +377,7 @@ function archiveBefore(userId, { kind, reason = '', actor = 'admin' }) {
 
 // ── Écritures ────────────────────────────────────────────────────────────────
 
-function _validateCommon(userId, body) {
+function _validateCommon(userId, body, fixedReason = null) {
   const user = _user(userId);
   const b = body ?? {};
   if (typeof b.confirmUsername !== 'string' || b.confirmUsername !== user.username) {
@@ -379,7 +389,7 @@ function _validateCommon(userId, body) {
   if (typeof b.requestId !== 'string' || !REQUEST_ID_RE.test(b.requestId)) {
     throw new TestRunError(400, 'Identifiant de requête invalide.', 'request_id');
   }
-  const reason = typeof b.reason === 'string' ? b.reason.trim().slice(0, REASON_MAX) : '';
+  const reason = fixedReason ?? (typeof b.reason === 'string' ? b.reason.trim().slice(0, REASON_MAX) : '');
   if (reason.length < 3) throw new TestRunError(400, 'Motif obligatoire (3 caractères minimum).', 'reason');
   return { user, reason, requestId: b.requestId, expectedRevision: b.expectedRevision };
 }
@@ -399,7 +409,8 @@ function _checkRevision(userId, expected) {
   }
 }
 
-function _deleteState(userId, seasonId) {
+function _deleteState(userId, seasonId, runNo) {
+  if (qaAccount.isQa(userId)) { qaAccount.wipe(userId, runNo); return; }
   for (const t of STATE_TABLES) {
     if (!_exists(t.name)) continue;
     if (t.scope === 'season') {
@@ -415,7 +426,7 @@ function _insertRows(name, rows) {
   for (const row of rows) {
     const keys = Object.keys(row).filter(k => cols.has(k) && !(k === 'id' && name === 'season_rankings'));
     if (!keys.length) continue;
-    conn().prepare(`INSERT INTO ${name} (${keys.join(', ')}) VALUES (${keys.map(() => '?').join(', ')})`).run(...keys.map(k => row[k]));
+    conn().prepare(`INSERT INTO "${name}" (${keys.map(k => `"${k}"`).join(', ')}) VALUES (${keys.map(() => '?').join(', ')})`).run(...keys.map(k => row[k]));
   }
 }
 
@@ -469,7 +480,7 @@ function previewReset(userId) {
     after: { depth: 1, coins: 0, gems: 0, pickaxeLevel: 1, autodigLevel: 0, relics: 0, manualBlocksValidated: 0, rankedMaxDepth: 0, riskScore: 0,
       leagueId: lowest?.id ?? null, ranked: false },
     rowsToArchive: Object.fromEntries(Object.entries(state.tables).map(([k, v]) => [k, v.length])),
-    kept: ['compte, mot de passe, e-mail, connexions Google/X', 'invitation bêta', 'points de récompense, commandes, gagnants',
+    kept: state.full ? ['compte de recette : compte, connexions, droit de réinitialiser, preuves et journaux de sécurité, classements figés'] : ['compte, mot de passe, e-mail, connexions Google/X', 'invitation bêta', 'points de récompense, commandes, gagnants',
       'classements et instantanés des saisons clôturées', 'journaux anti-bot, de sécurité et d\'événements (rattachés à l\'essai archivé)',
       'achats cosmétiques, récompense quotidienne et missions déjà réclamées aujourd\'hui (aucun double gain)'],
   };
@@ -477,13 +488,18 @@ function previewReset(userId) {
 
 /**
  * Recommencer un test à zéro. body : { confirmUsername, expectedRevision, requestId, reason }.
- * Une transaction IMMEDIATE : tout ou rien.
+ * Une transaction IMMEDIATE : tout ou rien. `self` (#270) : demandée par le compte de recette lui-même, droit et liens relus dedans.
  */
-function resetPlayer(userId, body, { actor = 'admin' } = {}) {
+function resetPlayer(userId, body, { actor = 'admin', self = false } = {}) {
+  const kind = self ? 'qa_reset' : 'test_reset';
   const run = () => {
-    const { reason, requestId, expectedRevision } = _validateCommon(userId, body);
+    const qa = qaAccount.isQa(userId);
+    if (self && !qa) throw new TestRunError(404, 'Introuvable.', 'not_found');
+    const { reason, requestId, expectedRevision } = _validateCommon(userId, body, self ? 'Réinitialisation demandée par le compte de recette' : null);
     const replay = _replayed(userId, requestId);
     if (replay) return replay;
+    const links = qa ? qaAccount.activeLinks(userId) : [];
+    if (links.length) throw new TestRunError(409, `Lien encore actif avec un autre joueur : ${links.join(', ')}. Le défaire d'abord.`, 'active_links');
     _checkRevision(userId, expectedRevision);
     const season = db.getActiveSeason();
     const seasonId = season?.id ?? null;
@@ -491,17 +507,18 @@ function resetPlayer(userId, body, { actor = 'admin' } = {}) {
     const oldRisk = (before.tables.risk_scores ?? []).find(r => r.season_id === seasonId)?.score ?? null;
 
     const nextRevision = (before.save?.revision ?? 0) + 1;
-    const archived = _archive(userId, { kind: 'test_reset', reason, actor, requestId, revisionAfter: nextRevision });
-    const data = freshSave(before.save?.data, seasonId);
+    const archived = _archive(userId, { kind, reason, actor, requestId, revisionAfter: nextRevision });
+    const data = freshSave(qa ? null : before.save?.data, seasonId);   // compte de recette : rien n'est gardé, comme à l'inscription
     const { version } = db.upsertUserSave(userId, JSON.stringify(data));
     if (version !== nextRevision) throw new TestRunError(409, 'Révision inattendue : opération annulée.', 'revision_race');
-    _deleteState(userId, seasonId);
+    _deleteState(userId, seasonId, archived.runNo);
     const lowest = db.getLowestLeague?.() ?? null;
     conn().prepare('UPDATE users SET league_id = ? WHERE id = ?').run(lowest?.id ?? null, userId);
     gemLedger.onTestReset(userId, { revision: version, runId: archived.testRunId, balance: 0 });
-    _guard(userId, version, archived.id, 'test_reset');
-    db.logUserEvent(userId, 'admin_test_reset', { adminAction: true, testRunId: archived.testRunId, runNo: archived.runNo, revision: version });
-    _securityEvent('admin_test_reset', userId, seasonId, { testRunId: archived.testRunId, runNo: archived.runNo, newRunNo: archived.runNo + 1, revision: version }, oldRisk);
+    _guard(userId, version, archived.id, kind);
+    if (self) db.logUserEvent(userId, 'qa_self_reset', { testRunId: archived.testRunId, runNo: archived.runNo, revision: version });
+    else db.logUserEvent(userId, 'admin_test_reset', { adminAction: true, testRunId: archived.testRunId, runNo: archived.runNo, revision: version });
+    if (!self) _securityEvent('admin_test_reset', userId, seasonId, { testRunId: archived.testRunId, runNo: archived.runNo, newRunNo: archived.runNo + 1, revision: version }, oldRisk);
     _audit(userId, archived.id, 'reset', actor, { testRunId: archived.testRunId, revision: version, reason });
     return { ok: true, replayed: false, runId: archived.id, runNo: archived.runNo, testRunId: archived.testRunId, revision: version, newRunNo: archived.runNo + 1 };
   };
@@ -561,6 +578,8 @@ function restoreRun(userId, runId, body, { actor = 'admin' } = {}) {
 
     const nextRevision = (db.getUserSave(userId)?.version ?? 0) + 1;
     const archived = _archive(userId, { kind: 'restore', reason, actor, requestId, revisionAfter: nextRevision, restoredFrom: r.id });
+    const full = qaAccount.isQa(userId);
+    if (full !== !!snap.full) throw new TestRunError(409, 'Cet instantané ne couvre pas les mêmes données que le compte actuel : restauration refusée.', 'snapshot_scope');
     const data = { ...snap.save.data, lastSaveTime: Date.now() };
     if (!sameSeason) {
       // La saison a changé : la progression revient, les compteurs saisonniers repartent pour la saison active
@@ -568,8 +587,8 @@ function restoreRun(userId, runId, body, { actor = 'admin' } = {}) {
     }
     const { version } = db.upsertUserSave(userId, JSON.stringify(data));
     if (version !== nextRevision) throw new TestRunError(409, 'Révision inattendue : opération annulée.', 'revision_race');
-    _deleteState(userId, seasonId);
-    for (const t of STATE_TABLES) {
+    _deleteState(userId, seasonId, archived.runNo);
+    for (const t of full ? qaAccount.progressTables() : STATE_TABLES) {
       const rows = snap.tables?.[t.name];
       if (!Array.isArray(rows) || !_exists(t.name)) continue;
       let keep;

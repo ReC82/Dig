@@ -214,6 +214,7 @@ function listPlayers(opts = {}, now = Date.now()) {
     depth: Number.isFinite(r.depth) ? r.depth : null,
     seasonBlocks: r.season_blocks ?? null,
     testAccount: !!r.test_marked_at,
+    ...(require('./qaAccount').isQa(r.id) ? { qa: true } : {}),   // #270 : compte de recette hors classement
     beta: r.beta ?? null,
     suspended: !!r.suspended,
   }));

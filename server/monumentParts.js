@@ -109,7 +109,7 @@ const _has = t => !!conn().prepare("SELECT 1 FROM sqlite_master WHERE type = 'ta
 /** Joueurs inscrits ayant cassé un bloc à la main VALIDÉ ces 7 derniers jours, hors comptes de test et comptes suspendus. */
 function _activeIds(nowMs) {
   if (!_has('badge_tracking')) return [];
-  const w = ['bt.last_day >= ?'], args = [_day(nowMs - 6 * 86_400_000)];
+  const w = ['bt.last_day >= ?', db.NOT_QA('u.id')], args = [_day(nowMs - 6 * 86_400_000)];
   if (_has('test_accounts')) w.push('NOT EXISTS (SELECT 1 FROM test_accounts t WHERE t.user_id = u.id)');
   if (_has('antibot_suspensions')) { w.push("NOT EXISTS (SELECT 1 FROM antibot_suspensions a WHERE a.user_id = u.id AND a.status = 'active' AND a.ends_ms > ?)"); args.push(nowMs); }
   return conn().prepare(`SELECT u.id FROM badge_tracking bt JOIN users u ON u.id = bt.user_id WHERE ${w.join(' AND ')}`).all(...args).map(x => x.id);
@@ -214,7 +214,7 @@ function progress(m, scope = 'real') {
 }
 /** Contributeurs classés en parts (jamais en quantité de matériaux). */
 function contributors(m) {
-  return conn().prepare('SELECT user_id, COUNT(*) k, MIN(id) first FROM monument_parts WHERE monument_id = ? GROUP BY user_id ORDER BY k DESC, first').all(m.id)
+  return conn().prepare(`SELECT user_id, COUNT(*) k, MIN(id) first FROM monument_parts WHERE monument_id = ? AND user_id > 0 AND ${db.NOT_QA('user_id')} GROUP BY user_id ORDER BY k DESC, first`).all(m.id)
     .map((r, i) => ({ rank: i + 1, userId: r.user_id, units: r.k, share: Math.round(r.k / m.parts.total * 1000) / 10 }));
 }
 const recipeVersion = (rank, recipe) => crypto.createHash('sha1').update(JSON.stringify([rank, Object.entries(recipe).sort()])).digest('hex').slice(0, 10);

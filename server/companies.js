@@ -371,7 +371,7 @@ function searchInvitees(userId, q, { nowMs = Date.now() } = {}) {
   const rows = conn().prepare(`SELECT u.id, u.username,
       EXISTS (SELECT 1 FROM company_invites i WHERE i.company_id = ? AND i.invitee_id = u.id AND i.status = 'pending' AND i.expires_ms > ?) AS invited,
       EXISTS (SELECT 1 FROM company_members m WHERE m.user_id = u.id AND m.left_ms IS NULL) AS member
-    FROM users u WHERE u.username LIKE ? ESCAPE '\\' AND u.id <> ? ORDER BY length(u.username), u.username LIMIT 30`)
+    FROM users u WHERE u.username LIKE ? ESCAPE '\\' AND u.id <> ? AND ${db.NOT_QA('u.id')} ORDER BY length(u.username), u.username LIMIT 30`)
     .all(c.id, nowMs, `${term.replace(/[\\%_]/g, x => `\\${x}`)}%`, userId);
   const players = [];
   for (const u of rows) {
@@ -389,7 +389,7 @@ function inviteUser(userId, { username, nowMs = Date.now() } = {}) {
   return db.runTransaction(() => {
     const c = _founderCompany(userId);
     _seatFree(c.id);
-    const target = conn().prepare('SELECT id, username FROM users WHERE lower(username) = lower(?)').get(String(username ?? '').trim());
+    const target = conn().prepare(`SELECT id, username FROM users WHERE lower(username) = lower(?) AND ${db.NOT_QA('id')}`).get(String(username ?? '').trim());
     if (!target) fail(404, 'unknown_user', 'Aucun joueur avec ce pseudo.');
     if (target.id === userId) fail(400, 'self', 'Tu ne peux pas t\'inviter toi-même.');
     const pending = conn().prepare("SELECT COUNT(*) AS n FROM company_invites WHERE company_id = ? AND status = 'pending' AND expires_ms > ?").get(c.id, nowMs).n;

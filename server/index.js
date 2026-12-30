@@ -144,6 +144,7 @@ const extensionSignatures = require('./extensionSignatures');
 const antibotResponses = require('./antibotResponses');
 const playSession = require('./playSession');
 const testRuns = require('./testRuns');
+const qaAccount = require('./qaAccount');   // #270 : compte de recette LODYNOOB
 const playerAdmin = require('./playerAdmin');
 const ads = require('./ads');
 const legal = require('./legal');
@@ -244,6 +245,7 @@ app.use(authVersionGuard);
 const ICON_UPLOAD_PATH = /^\/api\/admin\/icons\/targets\/[^/]+\/upload$/;
 const jsonBody = express.json({ limit: '512kb' });
 app.use((req, res, next) => (ICON_UPLOAD_PATH.test(req.path) ? next() : jsonBody(req, res, next)));
+app.use(qaAccount.guard);   // #270 : le compte de recette n'agit pas sur les autres joueurs
 
 // ── Cache busting ─────────────────────────────────────────────────────────────
 
@@ -493,7 +495,8 @@ app.post('/api/login', limit.login, async (req, res) => {
     _eggTouch(row.id, 'login');       // #168 : œuf de Noël (connexion authentifiée pendant la fenêtre)
     // Compte Google en attente (#28) : proposé à la liaison, jamais lié sans confirmation.
     const socialPending = social.onPasswordLogin(req, row);
-    res.json({ user: { id: row.id, username: row.username }, ...(socialPending ? { socialPending } : {}) });
+    const qa = qaAccount.describe(row.id);   // #270
+    res.json({ user: { id: row.id, username: row.username, ...(qa ? { qa } : {}) }, ...(socialPending ? { socialPending } : {}) });
   } catch (err) {
     console.error('[login]', err);
     res.status(500).json({ error: 'Erreur serveur.' });
@@ -554,6 +557,9 @@ app.post('/api/logout', (req, res) => {
 
 // E-mail vérifié et récupération de compte (#28)
 registerAccountRoutes(app, { limit, mailer });
+
+// Compte de recette (#270) : remise à zéro de SA partie
+qaAccount.registerRoutes(app, { limit, afterReset: id => _eggTouch(id, 'register') });
 
 // Connexion Google via Auth0 Free, liaison explicite des comptes (#28)
 social = registerSocialRoutes(app, { limit, mailer, config: socialConfig });
@@ -4076,6 +4082,11 @@ testRuns.init();                 // essais de test : instantanés, reset complet
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_ACCOUNT_PURGE !== '0') {
   try { for (const r of require('./accountPurge257').apply()) console.log(`[purge257] ${JSON.stringify(r)}`); }
   catch (err) { console.error('[purge257]', err.message); }
+}
+// #270 : compte de recette LODYNOOB (GO du 29/12/2026) — droit inscrit une seule fois, aucune donnée de jeu touchée
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_QA_ACCOUNT !== '0') {
+  try { const r = qaAccount.applyOwnerDecision(); if (r) console.log(`[qa270] compte de recette inscrit : #${r.userId}`); }
+  catch (err) { console.error('[qa270]', err.message); }
 }
 rewardPoints.ensureDefaults();   // barème proposé v1 en simulation si aucun barème (#33)
 rewardPoints.applyOwnerDecision();   // décision du 30/10/2026 : barème v1 validé, crédit réel (une seule fois)

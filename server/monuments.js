@@ -554,7 +554,7 @@ function _contributors(scope, m, limit = 10) {
   }
   const need = Object.fromEntries(m.recipe.map(x => [x.item, x.qty]));
   const rows = conn().prepare(`SELECT user_id, item, SUM(qty) q, MIN(id) first FROM monument_contributions
-      WHERE scope = ? AND monument_id = ? GROUP BY user_id, item`).all(scope, m.id);
+      WHERE scope = ? AND monument_id = ? AND user_id > 0 AND ${db.NOT_QA('user_id')} GROUP BY user_id, item`).all(scope, m.id);
   const by = new Map();
   const total = Object.values(need).reduce((a, b) => a + b, 0) || 1;
   for (const r of rows) {

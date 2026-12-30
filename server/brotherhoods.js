@@ -278,7 +278,7 @@ function search(userId, q) {
   _must(userId);
   const term = String(q ?? '').trim().toLowerCase().slice(0, 40), m = _member(userId), players = [];
   if (term.length < SEARCH_MIN || !m) return { players };
-  for (const u of all("SELECT id, username FROM users WHERE username LIKE ? ESCAPE '\\' AND id <> ? ORDER BY length(username), username LIMIT 30", `${term.replace(/[\\%_]/g, x => `\\${x}`)}%`, userId)) {
+  for (const u of all(`SELECT id, username FROM users WHERE username LIKE ? ESCAPE '\\' AND id <> ? AND ${db.NOT_QA('id')} ORDER BY length(username), username LIMIT 30`, `${term.replace(/[\\%_]/g, x => `\\${x}`)}%`, userId)) {
     if (_blockedPair(userId, u.id) || _suspended(u.id)) continue;
     const g = _member(u.id);
     players.push({ username: u.username, status: g ? (g.group_id === m.group_id ? 'member' : 'taken') : one("SELECT 1 FROM brotherhood_invites WHERE group_id = ? AND user_id = ? AND status = 'pending'", m.group_id, u.id) ? 'asked' : null });
@@ -287,7 +287,7 @@ function search(userId, q) {
   return { players };
 }
 function _target(userId, username) {
-  const u = one('SELECT id, username FROM users WHERE lower(username) = lower(?)', String(username ?? '').trim().slice(0, 60));
+  const u = one(`SELECT id, username FROM users WHERE lower(username) = lower(?) AND ${db.NOT_QA('id')}`, String(username ?? '').trim().slice(0, 60));
   if (!u) fail(404, 'unknown_user', 'Aucun joueur avec ce pseudo.');
   if (u.id === userId) fail(400, 'self', 'C\'est toi !');
   return u;
