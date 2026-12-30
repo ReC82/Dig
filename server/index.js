@@ -817,7 +817,7 @@ app.post('/api/me/guest-transfer', limit.save, (req, res) => {
       data, transferId,
       mayWrite: () => playSession.mayWrite(userId, controllerId),
       // Collection (#39) : objets « serveur seul » falsifiés retirés, comme pour toute sauvegarde
-      beforeWrite: copy => { collectionPity.mergeInto(userId, copy, { strip: true }); treasure.importGuest(userId, copy); delete copy.lootClaims; },
+      beforeWrite: copy => { collectionPity.mergeInto(userId, copy, { strip: true }); treasure.importGuest(userId, copy); delete copy.lootClaims; delete copy.lotClaims; },
     });
     if (r.error === 'invalid_id') return res.status(400).json({ error: 'Champ "transferId" invalide.', code: r.error });
     if (r.error === 'guest_save_invalid') {
@@ -3261,6 +3261,7 @@ require('./materialSaleRoutes').register(app, { limit, requireAdmin, actorOf: re
 require('./runeRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // runes (#144)
 require('./bombRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // bombes (#146)
 require('./rageRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // mode Rage + potions (#166)
+require('./mineLots').register(app, { limit });   // derniers lots de matériaux (#274)
 mineLoot.register(app, { limit, playSession, notControllerBody });   // bombes et runes des coffres de la mine (#147)
 treasure.register(app, { limit, playSession, notControllerBody });   // Trésors (#147) : achat et bonus des coffres de la mine
 require('./chestKeyRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // clés de coffre (#182)
@@ -3278,6 +3279,7 @@ require('./rooms').register(app, { limit, requireAdmin, actorOf: req => `admin (
 require('./roomsTrial').register(app, { limit });
 require('./diglingStats').register(app, { requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Statistiques des Diglings par espèce et niveau (#254)
 require('./statsTrial').register(app, { limit });
+require('./chestTrial').register(app, { limit });   // #274 : coffres de la mine, à la main ou à la clé
 require('./miningTrial').register(app, { limit });   // #266 : minage profond, actuel / proposé
 require('./bagsTrial').register(app, { limit });   // #256 : deux sacoches, essai rapide
 require('./skillTrial').register(app, { limit });   // #255 : compétences par emplacement, essai rapide
@@ -3634,6 +3636,7 @@ app.post('/api/admin/players/:userId/season-reset', requireAdmin, (req, res) => 
     data.upgrades     = { luck: 0, bag: 0, treasure: 0, autodig: 0 };
     delete data.treasureClaims;
     delete data.lootClaims;
+    delete data.lotClaims;
     data.gems         = Math.min(data.gems ?? 0, gemsCap);
     data.shopChestsBought = { simple: 0, rare: 0, antique: 0 };
     // Horodatage récent : un ancien client qui compare encore les dates garde aussi le reset (#18)
@@ -3929,6 +3932,7 @@ require('./rage').init();           // mode Rage + potions (#166) : tables en aj
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./rage').applyOwnerDecisions(); require('./rage').applyOpening(); require('./rage').applyPotionTest(); require('./rage').applyPotionOpening(); require('./rage').applyThresholdCut(); }
 treasure.init();                  // Trésors (#147) : achats et bonus, tables en ajout seul
 mineLoot.init();                  // réclamations des coffres de la mine (#147), ajout seul
+require('./mineLots').init();     // lots de matériaux des coffres de la mine (#274), ajout seul
 require('./chestLoot').init();      // consommables rares des coffres (#147) : journal en ajout seul
 // GO du propriétaire du 19/12/2026 (#147) : coffres de la boutique v. consommables + coffre simple < 80 %, UNE fois,
 // seulement si les tables publiées sont toujours la v2 d'origine (un choix fait depuis le panel n'est jamais écrasé)
@@ -3969,7 +3973,7 @@ require('./filons').init();      // Résonance des filons (#159) : tables en ajo
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./filons').applyOpening();
 require('./galleries').init();   // Les Galeries oubliées (#251) : tables en ajout seul ; bêta réelle et essai rapide ouverts une fois (GO du 29/12)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./galleries').applyOpening(); require('./galleryTrial').applyOpening(); }
-if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./statsTrial').applyOpening(); require('./skillTrial').applyOpening(); require('./bagsTrial').applyOpening(); require('./miningTrial').applyOpening(); }   // #254 : essai rapide, ouvert une fois (GO du 29/12)
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./statsTrial').applyOpening(); require('./skillTrial').applyOpening(); require('./bagsTrial').applyOpening(); require('./miningTrial').applyOpening(); require('./chestTrial').applyOpening(); }   // #254 : essai rapide, ouvert une fois (GO du 29/12)
 require('./survival').init();    // Épreuve des profondeurs (#245) : tables en ajout seul ; bêta réelle et essai rapide ouverts une fois (GO du 29/12)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./survival').applyOpening(); require('./survivalTrial').applyOpening(); }
 require('./friends').init();     // Amis (#247) : tables en ajout seul ; bêta réelle et essai rapide ouverts une fois (GO du 29/12)

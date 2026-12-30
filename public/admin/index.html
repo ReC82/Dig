@@ -1864,6 +1864,13 @@
         <button class="btn" id="btn-rw-add-row" type="button">＋ Ajouter une récompense</button>
         <button class="btn btn-outline" id="btn-rw-normalize" type="button" title="Ajuste toutes les chances dans les mêmes proportions pour que le total fasse 100 %">Ramener le total à 100 %</button>
       </div>
+      <div id="rw-dlg-lots" class="hidden">
+        <h4 class="rw-dlg-h">Lot de matériaux, en plus <span class="muted" id="rw-dlg-lots-total"></span></h4>
+        <div id="rw-dlg-lot-rows" class="rw-lines"></div>
+        <div class="form-actions"><button class="btn" id="btn-rw-add-lot" type="button">＋ Ajouter un lot</button></div>
+        <details class="rw-info"><summary>ⓘ Comment ce lot est-il donné ?</summary>
+          <p class="muted">Un seul lot par coffre, tiré à part : les récompenses ci-dessus gardent leurs chances. Versé dans l'inventaire permanent, jamais multiplié. Aucune ligne : plus de lot pour ce coffre.</p></details>
+      </div>
       <div id="rw-dlg-balance" class="rw-balance" aria-live="polite"></div>
       <div id="rw-dlg-notices"></div>
       <details class="rw-compare" id="rw-dlg-compare-wrap" open>

@@ -10602,6 +10602,7 @@ const RW_NAMES = {
 const RW_MINED_BLOCK = { commun: 'bloc commun « Vieille caisse »', rare: 'bloc rare « Coffre en bois »', epique: 'bloc épique « Coffre en fer »' };
 const RW_TYPES = { coins: '💰 Pièces', relics: '🔮 Fragments', boost: '⚡ Boost de gains', collection: '📿 Objet de collection',
   bomb: '💣 Bombe (rare)', rune: '🔮 Rune (rare)' };
+const RW_LOT_NAMES = { pierre: 'Pierre', charbon: 'Charbon', gres: 'Grès', granite: 'Granite', terre_meuble: 'Terre meuble', argile: 'Argile' };   // #274
 const RW_RUNE_TIERS = { commun: 'commune', 'peu-commun': 'peu commune', rare: 'rare' };
 const RW_ACTIONS = { migrate: 'création v1', draft_save: 'brouillon enregistré', draft_clean: 'brouillon identique retiré',
   draft_discard: 'brouillon abandonné (copie gardée ici)', draft_preset: 'préréglage chargé dans le brouillon', publish: 'publication', rollback: 'retour arrière' };
@@ -10612,7 +10613,16 @@ let _rwVisuals = {};     // `${family}:${id}` → cible de l'atelier (#66), pour
 const rwFmt = n => Number(n).toLocaleString('fr-BE');
 const rwPct = (n, d = 2) => `${Number(n).toLocaleString('fr-BE', { maximumFractionDigits: d })} %`;
 
+const rwLotLabel = l => `🧱 ${l.items.map(i => `${RW_LOT_NAMES[i.item] ?? i.item} ${i.min}–${i.max}`).join(' + ')}`;
+/** Quantité moyenne par coffre et par matériau (#274). */
+function rwLotText(lots) {
+  const total = lots.reduce((s, l) => s + (l.weight > 0 ? l.weight : 0), 0) || 1, mean = {};
+  for (const l of lots) for (const i of l.items) mean[i.item] = (mean[i.item] ?? 0) + (l.weight > 0 ? l.weight : 0) / total * (Number(i.min) + Number(i.max)) / 2;
+  return Object.entries(mean).map(([k, v]) => `${rwFmt(Math.round(v * 100) / 100)} ${RW_LOT_NAMES[k] ?? k}`).join(' + ') || 'aucun';
+}
+
 function rwRowLabel(r) {
+  if (r.items) return rwLotLabel(r);
   if (r.type === 'coins')  return `${RW_TYPES.coins} ${rwFmt(r.min)} à ${rwFmt(r.max)}${r.jackpot ? ' (gros lot)' : ''}`;
   if (r.type === 'relics') return `${RW_TYPES.relics} × ${rwFmt(r.amount)}`;
   if (r.type === 'boost')  return `${RW_TYPES.boost} ×${String(r.mult).replace('.', ',')} pendant ${r.minutes} min`;
@@ -10639,7 +10649,7 @@ function rwCurrentTables() {
 function rwDef(which, family, id) {
   const pub = _rw.published.tables;
   const src = which === 'pub' || !_rw.draft ? pub : _rw.draft.tables;
-  if (family === 'mined') return { cost: null, maxPerSeason: null, table: src.mined[id] };
+  if (family === 'mined') return { cost: null, maxPerSeason: null, table: src.mined[id], lots: src.materials?.[id] ?? [] };
   const d = src.shop[id];
   return { cost: d.cost ?? _rw.costs[id], maxPerSeason: d.maxPerSeason ?? null, table: d.table };
 }
@@ -10680,7 +10690,7 @@ function rwBalance(table, cost) {
 }
 
 function rwChanged(family, id) {
-  return (_rw.draft?.changes ?? []).some(c => c.family === family && c.id === id);
+  return (_rw.draft?.changes ?? []).some(c => (c.family === family || (family === 'mined' && c.family === 'materials')) && c.id === id);
 }
 
 /** Lignes « Élément · Aujourd'hui en jeu · Mon brouillon » qui changent (aucune chaîne « ligne 2 → ligne 3 »). */
@@ -10697,6 +10707,11 @@ function rwCompareRows(family, a, b) {
     const pa = ma.get(k)?.p ?? 0, pb = mb.get(k)?.p ?? 0;
     if (Math.abs(pa - pb) < 0.005) continue;
     out.push([rwRowLabel((ma.get(k) ?? mb.get(k)).r), pa ? rwPct(pa) : '— (absente)', pb ? rwPct(pb) : '— (retirée)']);
+  }
+  if (family === 'mined') {
+    const pct = lots => { const t = lots.reduce((s, l) => s + (l.weight > 0 ? l.weight : 0), 0) || 1; return new Map(lots.map(l => [rwLotLabel(l), rwPct(l.weight / t * 100)])); };
+    const la = pct(a.lots ?? []), lb = pct(b.lots ?? []);
+    for (const k of new Set([...la.keys(), ...lb.keys()])) if (la.get(k) !== lb.get(k)) out.push([k, la.get(k) ?? '— (absent)', lb.get(k) ?? '— (retiré)']);
   }
   if (out.length) {
     if (sa.coins !== sb.coins) out.push(['Pièces rendues en moyenne', `${rwFmt(sa.coins)}${a.cost ? ` (${rwPct(sa.coins / a.cost * 100, 0)} du prix)` : ''}`, `${rwFmt(sb.coins)}${b.cost ? ` (${rwPct(sb.coins / b.cost * 100, 0)} du prix)` : ''}`]);
@@ -10760,6 +10775,7 @@ function rwCard(family, id) {
   fact('Fragments', st.fragChance ? `${rwPct(st.fragChance)} de chance · ${rwFmt(st.fragments)} en moyenne` : 'aucun',
     stp.fragChance ? `${rwPct(stp.fragChance)} · ${rwFmt(stp.fragments)}` : 'aucun');
   fact('Pièces', `${rwFmt(st.coins)} en moyenne`, `${rwFmt(stp.coins)}`);
+  if (family === 'mined') fact('Lot en plus', `${rwLotText(d.lots)} en moyenne`, `${rwLotText(p.lots)} en moyenne`);
   if (bal) fact('Équilibre', rwBalanceText(bal));
   card.append(head, dl);
   if (family === 'shop' && st.fragChance > 0) card.appendChild(aiEl('p', { class: 'rw-card-warn' }, '⚠ Donne des fragments contre des pièces : non conforme à la décision du 04/11 (#49).'));
@@ -10837,10 +10853,11 @@ function rwRender() {
   else {
     const ul = aiEl('ul', { class: 'rw-raw' });
     for (const c of d.changes) {
+      const name = (RW_NAMES[c.family] ?? RW_NAMES.mined)[c.id];
       const parts = c.rows.map(r => `ligne ${r.row} : ${r.before ? rwRowLabel(r.before) + ` (poids ${r.before.weight})` : '—'} → ${r.after ? rwRowLabel(r.after) + ` (poids ${r.after.weight})` : 'supprimée'}`);
       if (c.maxPerSeason) parts.push(`limite par saison : ${c.maxPerSeason[0] ?? 'illimité'} → ${c.maxPerSeason[1] ?? 'illimité'}`);
       if (c.cost) parts.push(`prix : ${rwFmt(c.cost[0])} → ${rwFmt(c.cost[1])}`);
-      ul.appendChild(aiEl('li', {}, `${RW_NAMES[c.family][c.id]} — ${parts.join(' ; ')}`));
+      ul.appendChild(aiEl('li', {}, `${name}${c.family === 'materials' ? ' (lot de matériaux)' : ''} — ${parts.join(' ; ')}`));
     }
     box.appendChild(ul);
   }
@@ -10880,7 +10897,7 @@ async function loadRewards() {
   for (const a of (audit.ok ? audit.data.audit : [])) {
     const tr = document.createElement('tr');
     const det = [
-      a.details?.changes ? a.details.changes.map(c => RW_NAMES[c.family]?.[c.id] ?? c.id).join(', ') : (a.details?.to ? `contenu de v${a.details.to}` : (a.details?.preset ?? '')),
+      a.details?.changes ? a.details.changes.map(c => (c.family === 'materials' ? `lot de ${RW_NAMES.mined[c.id]}` : RW_NAMES[c.family]?.[c.id] ?? c.id)).join(', ') : (a.details?.to ? `contenu de v${a.details.to}` : (a.details?.preset ?? '')),
       ...(a.details?.priceChanges ?? []).map(c => `prix ${c.id} ${rwFmt(c.before)} → ${rwFmt(c.after)}`),
       a.details?.replacedDraft ? 'brouillon précédent conservé ici' : '', a.details?.discardedDraft ? 'contenu abandonné conservé ici' : '',
     ].filter(Boolean).join(' · ');
@@ -11018,6 +11035,39 @@ function rwRowEditor(row, pct) {
   return line;
 }
 
+/** Lot de matériaux (#274) : un ou deux matériaux, quantités et chance. */
+function rwLotEditor(lot, pct) {
+  const line = aiEl('div', { class: 'rw-line' }), vals = aiEl('div', { class: 'rw-line-vals' });
+  for (const n of [0, 1]) {
+    const cur = lot.items[n], pick = aiEl('select', { 'data-l': `item${n}`, 'aria-label': n ? 'Second matériau (facultatif)' : 'Matériau' });
+    if (n) pick.add(new Option('— rien de plus', ''));
+    for (const id of _rw.lotItems) pick.add(new Option(RW_LOT_NAMES[id] ?? id, id, false, id === cur?.item));
+    vals.appendChild(pick);
+    for (const [k, label] of [['min', 'de'], ['max', 'à']]) {
+      const l = aiEl('label', { class: 'rw-inline' }, `${label} `), i = aiEl('input', { type: 'number', step: '1', min: '1', max: '100', 'data-l': `${k}${n}`, inputmode: 'numeric' });
+      i.value = cur?.[k] ?? ''; l.appendChild(i); vals.appendChild(l);
+    }
+    pick.addEventListener('change', rwDlgRefresh);
+  }
+  const ch = aiEl('label', { class: 'rw-inline rw-line-chance' }, 'Chance '), pi = aiEl('input', { type: 'number', min: '0', max: '100', step: '0.01', 'data-l': 'pct', inputmode: 'decimal', 'aria-label': 'Chance du lot en pour cent' });
+  pi.value = pct; ch.append(pi, ' %');
+  const x = aiEl('button', { type: 'button', class: 'btn btn-outline rw-line-x', title: 'Retirer ce lot', 'aria-label': 'Retirer ce lot' }, '✕');
+  x.addEventListener('click', () => { _rwStructural = true; line.remove(); rwDlgRefresh(); });
+  line.append(vals, ch, x);
+  return line;
+}
+function rwDlgLots() {
+  const lines = [...document.querySelectorAll('#rw-dlg-lot-rows .rw-line')], pcts = lines.map(l => l.querySelector('[data-l="pct"]').value);
+  const same = !_rwStructural && pcts.length === _rwEdit.lotPcts.length && pcts.every((v, i) => v === _rwEdit.lotPcts[i]);
+  return lines.map((l, i) => {
+    const v = k => l.querySelector(`[data-l="${k}"]`).value, items = [0, 1].filter(n => v(`item${n}`)).map(n => ({ item: v(`item${n}`), min: Number(v(`min${n}`)), max: Number(v(`max${n}`)) }));
+    return { weight: same ? _rwEdit.lotWeights[i] : Number(pcts[i]) || 0, items };
+  });
+}
+/** Total des chances des lots : 100 %, ou aucun lot. */
+const rwLotsTotal = () => Math.round([...document.querySelectorAll('#rw-dlg-lot-rows [data-l="pct"]')].reduce((s, i) => s + (Number(i.value) > 0 ? Number(i.value) : 0), 0) * 100) / 100;
+const rwLotsOk = () => !document.querySelector('#rw-dlg-lot-rows .rw-line') || Math.abs(rwLotsTotal() - 100) < 0.01;
+
 /** Lignes saisies ; `weight` = chance saisie, sauf si rien n'a bougé (poids d'origine gardés). */
 function rwDlgRows() {
   const lines = [...document.querySelectorAll('#rw-dlg-rows .rw-line')];
@@ -11053,7 +11103,7 @@ function rwDlgDef() {
   const shop = _rwEdit.family === 'shop';
   const cost = shop ? Number(document.getElementById('rw-dlg-cost').value) || null : null;
   const max = document.getElementById('rw-dlg-max').value;
-  return { cost, maxPerSeason: shop && max !== '' ? Number(max) : null, table: rwDlgRows().filter(r => Number(r.weight) > 0) };
+  return { cost, maxPerSeason: shop && max !== '' ? Number(max) : null, table: rwDlgRows().filter(r => Number(r.weight) > 0), lots: shop ? [] : rwDlgLots().filter(l => l.weight > 0) };
 }
 
 function rwDlgRefresh() {
@@ -11064,6 +11114,11 @@ function rwDlgRefresh() {
   tEl.classList.toggle('error', !ok);
   document.getElementById('btn-rw-normalize').disabled = ok || total <= 0;
   const def = rwDlgDef();
+  if (_rwEdit.family === 'mined') {
+    const lt = document.getElementById('rw-dlg-lots-total');
+    lt.textContent = rwLotsOk() ? `— ${rwLotText(def.lots)} en moyenne par coffre` : `— total des chances : ${rwPct(rwLotsTotal())} (doit faire 100 %)`;
+    lt.classList.toggle('error', !rwLotsOk());
+  }
   const st = rwStats(def.table);
   const bal = document.getElementById('rw-dlg-balance');
   bal.textContent = '';
@@ -11103,7 +11158,8 @@ function rwDlgRefresh() {
 function rwOpen(family, id, opener) {
   const def = rwDef('draft', family, id);
   const weights = def.table.map(r => r.weight);
-  _rwEdit = { family, id, weights, pcts: rwToPcts(weights) };
+  const lots = def.lots ?? [], lotWeights = lots.map(l => l.weight);
+  _rwEdit = { family, id, weights, pcts: rwToPcts(weights), lotWeights, lotPcts: lots.length ? rwToPcts(lotWeights) : [] };
   _rwStructural = false;
   document.getElementById('rw-dialog-title').textContent = RW_NAMES[family][id];
   document.getElementById('rw-dlg-kind').textContent = family === 'shop'
@@ -11115,6 +11171,8 @@ function rwOpen(family, id, opener) {
   const box = document.getElementById('rw-dlg-rows');
   box.textContent = '';
   def.table.forEach((r, i) => box.appendChild(rwRowEditor(r, _rwEdit.pcts[i])));
+  document.getElementById('rw-dlg-lots').classList.toggle('hidden', family !== 'mined');
+  document.getElementById('rw-dlg-lot-rows').replaceChildren(...lots.map((l, i) => rwLotEditor(l, _rwEdit.lotPcts[i])));
   document.getElementById('rw-dlg-error').classList.add('hidden');
   rwDlgRefresh();
   admDialogOpen('rw-dialog', opener);
@@ -11124,7 +11182,14 @@ const _rwDlg = admDialogSetup('rw-dialog', { keep: 'Enregistrer dans le brouillo
 let _rwStructural = false;   // ligne ajoutée ou retirée (le suivi générique ne voit que les champs)
 _rwDlg.addEventListener('close', () => { _rwStructural = false; });
 _rwDlg._admDirty = (orig => () => _rwDlg.open && (_rwStructural || orig()))(_rwDlg._admDirty);
-for (const id of ['rw-dlg-rows', 'rw-dlg-cost', 'rw-dlg-max']) document.getElementById(id).addEventListener('input', rwDlgRefresh);
+document.getElementById('btn-rw-add-lot').addEventListener('click', () => {
+  _rwStructural = true;
+  const line = rwLotEditor({ items: [{ item: 'pierre', min: 1, max: 3 }] }, '0');
+  document.getElementById('rw-dlg-lot-rows').appendChild(line);
+  rwDlgRefresh();
+  line.querySelector('[data-l="pct"]').focus();
+});
+for (const id of ['rw-dlg-rows', 'rw-dlg-lot-rows', 'rw-dlg-cost', 'rw-dlg-max']) document.getElementById(id).addEventListener('input', rwDlgRefresh);
 document.getElementById('btn-rw-add-row').addEventListener('click', () => {
   _rwStructural = true;
   const line = rwRowEditor({ type: 'boost', mult: 2, minutes: 5 }, '0');
@@ -11146,6 +11211,11 @@ document.getElementById('btn-rw-save').addEventListener('click', async () => {
     err.classList.remove('hidden');
     return;
   }
+  if (_rwEdit.family === 'mined' && !rwLotsOk()) {
+    err.textContent = `Le total des chances des lots de matériaux doit faire 100 % (actuellement ${rwPct(rwLotsTotal())}), ou retire tous les lots.`;
+    err.classList.remove('hidden');
+    return;
+  }
   const tables = rwCurrentTables();
   const rows = rwDlgRows().filter(r => Number(r.weight) > 0);
   if (_rwEdit.family === 'shop') {
@@ -11154,6 +11224,7 @@ document.getElementById('btn-rw-save').addEventListener('click', async () => {
     tables.shop[_rwEdit.id] = { cost: cost === '' ? null : Number(cost), maxPerSeason: max === '' ? null : Number(max), table: rows };
   } else {
     tables.mined[_rwEdit.id] = rows;
+    tables.materials = { ..._rw.published.tables.materials, ...tables.materials, [_rwEdit.id]: rwDlgLots().filter(l => l.weight > 0) };
   }
   const { ok, data } = await api('PUT', '/api/admin/rewards/draft', { tables });
   if (!ok) { err.textContent = [data.error, ...(data.details ?? [])].join(' '); err.classList.remove('hidden'); return; }
@@ -11174,13 +11245,14 @@ async function rwSimulate(source, n = Number(document.getElementById('rw-sim-n')
   if (!ok) { ptMessage('rw-msg', [data.error, ...(data.details ?? [])].join(' '), false); return; }
   box.appendChild(aiEl('h4', {}, `Test ${source === 'draft' ? 'du brouillon' : 'de ce qui est en jeu'} — ${rwFmt(n)} ouvertures simulées par coffre (rien ne change en jeu)`));
   const sum = aiEl('table', { class: 'rw-cmp' });
-  sum.innerHTML = '<thead><tr><th>Coffre</th><th>Pièces rendues (moyenne)</th><th>Fragments (moyenne)</th><th>Équilibre</th></tr></thead>';
+  sum.innerHTML = '<thead><tr><th>Coffre</th><th>Pièces rendues (moyenne)</th><th>Fragments (moyenne)</th><th>Lot de matériaux (moyenne)</th><th>Équilibre</th></tr></thead>';
   const sb = aiEl('tbody');
   for (const r of data.results) {
     const tr = aiEl('tr');
     tr.append(aiEl('th', { scope: 'row' }, RW_NAMES[r.family][r.id]),
       aiEl('td', { 'data-label': 'Pièces' }, `${rwFmt(r.observedCoins)} (calcul : ${rwFmt(r.expectedCoins)})`),
       aiEl('td', { 'data-label': 'Fragments' }, `${rwFmt(r.observedFragments)} (calcul : ${rwFmt(r.expectedFragments)})`),
+      aiEl('td', { 'data-label': 'Lot' }, (r.materials ?? []).map(m => `${rwFmt(m.observed)} ${RW_LOT_NAMES[m.item] ?? m.item} (calcul : ${rwFmt(m.expected)})`).join(' + ') || '—'),
       aiEl('td', { 'data-label': 'Équilibre' }, r.cost ? rwBalanceText({ ...rwBalance([], r.cost), coins: r.expectedCoins, cost: r.cost, ratio: r.expectedCoins / r.cost * 100,
         level: r.expectedCoins >= r.cost ? 'profit' : r.expectedCoins >= r.cost * 0.8 ? 'high' : 'ok' }) : '—'));
     sb.appendChild(tr);
@@ -11214,7 +11286,7 @@ function rwChangeLines(d) {
     if (c.cost) parts.push(`prix ${rwFmt(c.cost[0])} → ${rwFmt(c.cost[1])} pièces`);
     if (c.maxPerSeason) parts.push(`limite ${c.maxPerSeason[0] ?? 'illimité'} → ${c.maxPerSeason[1] ?? 'illimité'}`);
     if (c.rows.length) parts.push('récompenses ou chances modifiées');
-    return `${RW_NAMES[c.family][c.id]} : ${parts.join(', ')}.`;
+    return `${(RW_NAMES[c.family] ?? RW_NAMES.mined)[c.id]}${c.family === 'materials' ? ' (lot de matériaux)' : ''} : ${parts.join(', ')}.`;
   });
 }
 

@@ -2077,3 +2077,7 @@ td > .adm-fixbar, li > .adm-fixbar { display: inline-flex; margin: 0 0 0 8px; ve
 .cre-cov-type h5 { margin: 0 0 6px; font-size: 0.95rem; }
 .cre-cov-cell { display: flex; flex-direction: column; gap: 2px; padding: 4px 6px; border-left: 3px solid #4f9f5a; margin-bottom: 6px; font-size: 0.8rem; overflow-wrap: anywhere; }
 .cre-cov-cell.is-missing { border-left-color: #c9813a; background: rgba(201, 129, 58, 0.12); }
+/* Lots de matériaux des coffres de la mine (#274) */
+#rw-dlg-lot-rows .rw-line-vals { align-items: center; }
+#rw-dlg-lot-rows select { flex: 1 1 150px; width: auto; max-width: 220px; }
+#rw-dlg-lot-rows .rw-line-vals input { width: 64px; }

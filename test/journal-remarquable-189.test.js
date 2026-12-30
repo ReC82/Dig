@@ -51,7 +51,7 @@ function world(store = new Map()) {
     spawnParticles() {}, screenFlash() {}, spawnFloatText() {}, renderStats() {}, _onBlockAnimEnd() {},
   });
   vm.runInContext([read('public/js/notifLog.js'), 'this.NotifLog = this.NotifLog || NotifLog;', read('public/js/chests.js'), 'this.Chests = Chests;',
-    ...['showAchievement', '_logMineEvent', '_onNotifLogged', '_bombDestroy', 'showChestPopup', '_showShopChestReward', '_shopChestRewardLabel'].map(fn)].join('\n'), ctx);
+    ...['showAchievement', '_logMineEvent', '_onNotifLogged', '_bombDestroy', '_renderChestLot', 'showChestPopup', '_showShopChestReward', '_shopChestRewardLabel'].map(fn)].join('\n'), ctx);
   return { ctx, toasts, store, NL: ctx.NotifLog, texts: () => Array.from(ctx.NotifLog.list(), e => e.text) };
 }
 const CHEST = { name: 'Coffre', rarityKey: 'rare', isChest: true };

@@ -53,6 +53,18 @@ const Chests = {
     return true;
   },
 
+  /** Lots de matériaux en plus de la récompense (#274, champ `minedMaterials`) ; null tant que les tables ne sont pas reçues. */
+  LOTS: null,
+  applyLots(materials) {
+    const next = materials ?? {};
+    if (!DigChestLots.valid(next)) return false;
+    this.LOTS = next;
+    return true;
+  },
+  /** « +5 Pierre, +3 Charbon » */
+  lotLabel(lot) { return (lot ?? []).map(i => `+${i.qty} ${this.materialName(i.item)}`).join(', '); },
+  materialName(id) { const b = Blocks.byId(id); return b ? Blocks.displayName(b) : id; },
+
   // ── Utilitaires ───────────────────────────────────────────────────────────
 
   _rand(min, max, random = Math.random) {

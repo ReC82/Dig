@@ -845,6 +845,20 @@ combat : `server/wildCaveCombat.js` (`me.ability`, contrat commun à tout futur 
 - **Retour arrière du code** : couper d'abord le drapeau, puis redéployer. Les tables `seal_*` sont ignorées ; un combat en cours continue avec le talent natal.
 - **Simulations** : `node tools/balance/skills-255-sim.js` (emplacements, Épreuve, trouvailles), `node tools/balance/seals-232-sim.js` (combats) et `--drops` (trouvailles et pièces par semaine).
 
+## Lots de matériaux des coffres de la mine (ticket #274)
+
+- **Quoi** : chaque coffre trouvé en minant donne, **en plus** de sa récompense habituelle, un lot de matériaux communs. Tirage séparé (`public/js/chestLots.js`,
+  sel `reward:chest_lot`) : pièces, fragments, boosts, bombes et runes gardent leurs chances. Coffres de la Boutique inchangés.
+- **Quantités en ligne** : Vieille caisse 65 % 3–6 pierres ou 35 % 2–4 charbons ; Coffre en bois 60 % 5–10 pierres ou 40 % 3–6 charbons ; Coffre en fer 40 % 8–14
+  pierres, 30 % 5–8 charbons ou 30 % 6–10 pierres + 3–5 charbons. Rien ne les multiplie (ni Rendement de la Forge, ni Sac, ni Trésors, ni boost).
+- **Régler** : panel → Coffres & drops → fiche d'un coffre de la mine → « Lot de matériaux, en plus », puis Publier. Versions, comparaison, simulation et retour
+  arrière comme les autres chances. **Couper** : retirer toutes les lignes des trois coffres et publier. La décision `issue274-…` n'est jamais rejouée.
+- **Crédit** : `server/mineLots.js`, par `POST /api/me/chest/claim`. Une ligne par bloc dans `mine_chest_lots` (index unique, ajout seul), livre `inventory_ledger`
+  type `mined_chest`. Jamais plus de lots que de coffres validés par le serveur ; un coffre pas encore validé reste en attente dans la sauvegarde.
+- **Auto-Dig** : connecté, même lot qu'à la main. Hors ligne, il n'ouvre aucun coffre, donc aucun lot. Sans compte : pas d'inventaire, pas de lot.
+- **Équilibre** : `node tools/balance/chest-materials-274-sim.js` (par 100 blocs et par heure, courbe actuelle et courbe proposée de #266).
+- **Retour arrière du code** : sans risque, l'ancien code ignore `materials` et la table. Les matériaux déjà reçus restent acquis.
+
 ## Essais rapides (ticket #219)
 
 Règle : `CLAUDE.md`, « Essais accélérés obligatoires ». Le propriétaire ne valide jamais une mécanique en attendant sa durée réelle.
@@ -884,6 +898,7 @@ tous les inscrits, même sans village ; aucun écran de jeu ne propose d'essai e
 | Parties du jour : gratuite, 1, 2, 4 gemmes, solde trop court, minuit (#260) | une journée | ≈ 30 s | Parties du jour | `plays_trial` |
 | Les Galeries oubliées : deux grilles, indice, réussite, récompense simulée (#251) | sans attente | ≈ 1 min | Galeries oubliées | `galleries_trial` |
 | Salle enfouie : trois blocs, une porte, six coups, une épreuve (#249) | 10 à 20 blocs, puis au hasard | ≈ 15 s, puis ≈ 40 s de Tour | Salles enfouies | `buried_rooms_trial`, puis `tower_trial` |
+| Coffres de la mine : trois coffres, à la main ou à la clé, avec leur lot de matériaux (#274) | au hasard du minage | ≈ 1 min | Coffres de la mine | `chests_trial` |
 | Minage profond, actuel et proposé (#266) | plusieurs jours pour atteindre 900 m | 2 × 40 s | Minage profond | `mining_trial` |
 | Digling animé (#185) | — | démonstration en boucle | Digling animé | réglage des créatures `anim` |
 | Aventure, lieu découvert, alchimie (#188) | 2 h 30 | ≈ 15 s | Aventure | `adventure_trial` |

@@ -93,3 +93,7 @@
 .fyd-duo .fyd-card { min-width: 0; text-align: center; border: 2px solid transparent; }
 .fyd-duo .fyd-card.is-fert { border-color: #7ed06c; }
 .fyd-field { width: 100%; max-width: 110px; margin: 0 auto; display: block; }
+/* Coffres de la mine : essai rapide (#274) */
+.ct-tile { flex-direction: column; font-size: 0.8rem; line-height: 1.2; min-height: 72px; overflow-wrap: anywhere; }
+.ct-last .fyd-got { margin: 2px 0; }
+.fyd-mine .fyd-note + .fyd-wide { margin-top: 8px; }

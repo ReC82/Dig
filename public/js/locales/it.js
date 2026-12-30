@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1740/1740 textes. Absents → français. */
+/* Italian (preview) : 1748/1748 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -390,13 +390,18 @@ I18n.registerLocale("it", {
   "col_reward": "Ricompensa",
   "collection": "📿 1 oggetto da collezione",
   "error": "Impossibile caricare le probabilità al momento. Riprova tra un attimo.",
+  "hist": "I miei ultimi forzieri",
+  "hist_error": "Impossibile caricare l’elenco. Riprova tra un attimo.",
+  "hist_none": "Nessun forziere per ora.",
   "how": "ℹ️ Come funzionano le ricompense?",
   "jackpot": "jackpot",
   "limit": "Massimo {max} aperture per stagione ({n}/{max} in questa stagione).",
   "loading": "Caricamento…",
+  "lot_title": "In più, un lotto di materiali",
   "mined_meta": "Gratis: rompilo mentre scavi.",
   "mined_rule_coins": "Importo casuale nell’intervallo indicato. Solo il miglioramento Tesori lo moltiplica.",
   "mined_summary": "Un forziere = una sola ricompensa, estratta secondo queste probabilità. Né la Sacca né i boost cambiano le sue monete, solo Tesori.",
+  "mined_summary_lot": "Un forziere = una ricompensa della prima tabella, più un lotto di materiali. Né la Sacca né i boost cambiano le sue monete, solo Tesori.",
   "mined_title": "Forzieri della miniera",
   "mined_you": "con Tesori ×{mult}: {min} – {max}",
   "price": "Prezzo: 💰 {cost} monete",
@@ -415,6 +420,7 @@ I18n.registerLocale("it", {
   "rule_fragments_mult": ", poi il totale viene moltiplicato per {mult} (bonus del gioco) e arrotondato",
   "rule_fragments_you": "La tua Calamita di schegge: livello {level} su {max}. La tabella mostra già quanto ricevi.",
   "rule_loot": "Runa: un materiale che hai già scoperto, a caso. Al massimo {cap} bombe o rune da forziere per stagione; oltre, o se la funzione è chiusa, ricevi la prima riga di monete.",
+  "rule_lot": "Ogni forziere trovato scavando ne dà uno, estratto a parte: le altre probabilità non cambiano. Va nel tuo inventario. Né la Forgia né Tesori lo moltiplicano. Serve un account.",
   "rune": "🔮 Runa {tier} × {n} (rara)",
   "sec_boost": "⚡ Boost",
   "sec_coins": "💰 Monete",
@@ -422,6 +428,7 @@ I18n.registerLocale("it", {
   "sec_draw": "🎲 L’estrazione",
   "sec_fragments": "🔮 Frammenti e Calamita di schegge",
   "sec_loot": "💣 Bombe e rune rare",
+  "sec_lot": "🧱 Lotto di materiali",
   "summary": "Un’apertura = una sola ricompensa, estratta a sorte secondo queste probabilità. Le monete di un forziere non vengono moltiplicate né dalla Sacca né dai boost.",
   "tier_commun": "comune",
   "tier_peu-commun": "non comune",
@@ -1876,6 +1883,7 @@ I18n.registerLocale("it", {
   "btn_watch_ad": "Raddoppia la ricompensa",
   "chest_content_label": "Contenuto",
   "chest_loot": "Contenuto casuale",
+  "chest_lot_refused": "I materiali di un forziere non sono stati aggiunti.",
   "chest_reward_bomb": "{icon} {name} × {n} — nella tua scorta",
   "chest_reward_boost": "⚡ Boost monete ×{mult} — {minutes} min",
   "chest_reward_coins": "💰 {amount} monete",

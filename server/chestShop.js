@@ -223,6 +223,8 @@ function describeChests(config = {}) {
     chests,
     // Coffres trouvés en minant (tirés par le jeu, public/js/chests.js) : tables publiées dans l'admin
     ...(tables.mined ? { mined: Object.fromEntries(Object.entries(tables.mined).map(([k, rows]) => [k, rows.map(r => ({ ...r, ..._lootInfo(r) }))])) } : {}),
+    // Lots de matériaux des coffres de la mine (#274), en plus de la ligne tirée ci-dessus
+    ...(tables.materials ? { minedMaterials: tables.materials } : {}),
     fragments: {
       shardMagnetBonus: shardMagnetBonusValues(),
       multiplier:       economy.fragmentDropMultiplier,

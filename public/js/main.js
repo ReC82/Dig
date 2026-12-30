@@ -1138,11 +1138,40 @@ function _mineLoot(reward, block, chestType) {
   _claimLoot();
 }
 
+/**
+ * Lot de matériaux du coffre (#274) : même tirage que le serveur, affiché tout de suite ; le serveur seul crédite l'inventaire. Sans compte, pas
+ * d'inventaire, donc pas de lot. Appelé avant _mineLoot : une seule demande au serveur pour tout le contenu du coffre.
+ */
+const _lotWaiting = new Map();   // numéro du bloc → récompense affichée
+function _chestLot(reward, block, chestType) {
+  if (!_account) return;
+  if (Chests.LOTS) {
+    reward.lot = DigChestLots.roll(Chests.LOTS[block.rarity], Blocks.rewardRng(DigChestLots.SALT));
+    if (!reward.lot.length) return;
+  }
+  _lotWaiting.set(block.seq, { reward, chestType });
+  if (_lotWaiting.size > 100) _lotWaiting.delete(_lotWaiting.keys().next().value);
+  GameState.lotClaims = [...GameState.lotClaims, block].slice(-100);
+  if (!reward.pending) _claimLoot();
+}
+/** Réponse du serveur : l'écran suit ce qui a été versé (tables changées entre-temps, refus). */
+function _lotReceived({ seq, items, code }) {
+  const w = _lotWaiting.get(seq);
+  _lotWaiting.delete(seq);
+  if (code && code !== 'already' && code !== 'no_lot') showAchievement('⚠️', t('ui.chest_lot_refused'), 'warning');
+  if (!w || code === 'already') return;
+  const shown = Chests.lotLabel(w.reward.lot);
+  w.reward.lot = items ?? [];
+  if (shown === Chests.lotLabel(w.reward.lot)) return;
+  if (w.reward.refreshLot) w.reward.refreshLot();
+  else if (items) DigToasts.show({ icon: '📦', text: t('notif.chest_log', { name: t(w.chestType.name), reward: Chests.lotLabel(items) }), type: 'success' });
+}
+
 let _lootBusy = false;
 async function _claimLoot() {
-  if (_lootBusy || !_account || !_cloudReady || Save.disabled || !GameState.lootClaims.length) return;
+  if (_lootBusy || !_account || !_cloudReady || Save.disabled || !(GameState.lootClaims.length || GameState.lotClaims.length)) return;
   _lootBusy = true;
-  const got = [];
+  const got = [], lots = [];
   const r = await _treasureCall('/api/me/chest/claim', () => ({}), data => {
     for (const x of data.results) {
       if (x.keep) continue;
@@ -1158,9 +1187,15 @@ async function _claimLoot() {
       }
       if (reward) got.push({ seq: x.seq, rarity: claim.rarity, reward });
     }
+    for (const x of data.lots ?? []) {
+      if (x.keep) continue;
+      GameState.lotClaims = GameState.lotClaims.filter(c => c.seq !== x.seq);
+      lots.push(x);
+    }
   });
   _lootBusy = false;
   if (!r.ok) return;   // hors ligne… : coffre gardé dans la sauvegarde, repris au prochain envoi
+  for (const x of lots) _lotReceived(x);
   for (const g of got) _lootReceived(g);
   if (got.some(g => g.reward.type === 'bomb') && typeof DigBombs !== 'undefined') DigBombs.load().then(_renderBombHud).catch(() => {});
   if (got.some(g => g.reward.type === 'rune') && typeof DigRunes !== 'undefined') DigRunes.load().then(_renderRuneHud).catch(() => {});
@@ -1382,6 +1417,7 @@ async function _loadChestCatalog() {
     const { ok, data } = await _apiFetch('GET', '/api/shop/chests');
     if (!ok || !Balance.applyChestCatalog(data)) return false;
     Chests.applyTables(data.mined);   // coffres trouvés en minant : tables publiées dans l'admin (#37)
+    Chests.applyLots(data.minedMaterials);   // et leurs lots de matériaux (#274)
     if (isViewActive('shop')) renderShopChests();   // rayon 📦 Coffres de la Boutique (#155)
     return true;
   } catch (err) {
@@ -1488,15 +1524,35 @@ async function showChestOdds(chestId, opener, { mined = false } = {}) {
       : t('chest_odds.rule_collection_full', { total: collection.itemIds.length, n: collection.consolationFragments })]]);
   }
 
+  const lots = mined ? DigChestLots.stats(Chests.LOTS?.[chestId]).rows : [];   // #274 : lot de matériaux, en plus
+  const lotName = i => `${n(i.min)} – ${n(i.max)} ${Chests.materialName(i.item)}`;
+  const lotHtml = !lots.length ? '' : `<h3 class="odds-lot-title">${escapeHtml(t('chest_odds.lot_title'))}</h3><table class="odds-table odds-lots"><tbody>${lots.map(l =>
+    `<tr><td class="odds-chance">${pct(l.chance)}</td><td>${l.items.map(i => `<span class="odds-lot"><span class="chest-lot-ico" data-mat="${escapeHtml(i.item)}" aria-hidden="true"></span>${escapeHtml(lotName(i))}</span>`).join('')}</td></tr>`).join('')}</tbody></table>`;
+  if (lots.length) sections.push([t('chest_odds.sec_lot'), [t('chest_odds.rule_lot')]]);
   body.innerHTML = `<table class="odds-table">
       <thead><tr><th scope="col">${escapeHtml(t('chest_odds.col_chance'))}</th><th scope="col">${escapeHtml(t('chest_odds.col_reward'))}</th></tr></thead>
       <tbody>${rows}</tbody>
-    </table>
-    <p class="odds-summary">${escapeHtml(t(mined ? 'chest_odds.mined_summary' : 'chest_odds.summary'))}</p>
+    </table>${lotHtml}
+    <p class="odds-summary">${escapeHtml(t(!mined ? 'chest_odds.summary' : lots.length ? 'chest_odds.mined_summary_lot' : 'chest_odds.mined_summary'))}</p>
     <details class="odds-details">
       <summary>${UiIcons.lead('info', escapeHtml(t('chest_odds.how')))}</summary>
       ${sections.map(([title, lines]) => `<section class="odds-section"><h3>${escapeHtml(title)}</h3>${lines.map(l => `<p>${escapeHtml(l)}</p>`).join('')}</section>`).join('')}
-    </details>`;
+    </details>${mined && _account ? `<details class="odds-details odds-history"><summary>${escapeHtml(t('chest_odds.hist'))}</summary><ul></ul></details>` : ''}`;
+  if (!mined) return;   // coffre de la Boutique : ni lot ni historique (#274)
+  for (const el of body.querySelectorAll('[data-mat]')) { const b = Blocks.byId(el.dataset.mat); if (b) IconLibrary.render(el, b); }
+  body.querySelector('.odds-history')?.addEventListener('toggle', e => { if (e.target.open) _loadChestHistory(e.target.querySelector('ul')); });
+}
+
+/** Derniers coffres de la mine (#274) : le Journal ne garde que le remarquable (#189), la liste complète est ici. */
+async function _loadChestHistory(list) {
+  const line = text => { const li = document.createElement('li'); li.textContent = text; return li; };
+  list.replaceChildren(line(t('chest_odds.loading')));
+  let res = null;
+  try { res = await _apiFetch('GET', '/api/me/chest/lots'); } catch (_) { res = null; }
+  if (!res?.ok) { list.replaceChildren(line(t('chest_odds.hist_error'))); return; }
+  const when = at => new Date(at).toLocaleString(I18n.getCurrent(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const name = r => { const b = Blocks.TYPES.find(x => x.isChest && x.rarityKey === r); return b ? t(b.name) : '📦'; };
+  list.replaceChildren(...(res.data.lots.length ? res.data.lots.map(l => line(`${when(l.at)} · ${name(l.rarity)} · ${l.depth} m · ${Chests.lotLabel(l.items)}`)) : [line(t('chest_odds.hist_none'))]));
 }
 
 /**
@@ -1536,6 +1592,7 @@ function _showShopChestReward(def, reward) {
   const titleEl  = document.getElementById('chest-modal-title');
   const rewardEl = document.getElementById('chest-modal-reward');
   const btn      = document.getElementById('btn-collect-chest');
+  _renderChestLot(null);
   if (!modal) return;
 
   inner.style.animation = 'none'; iconEl.style.animation = 'none';
@@ -5299,7 +5356,7 @@ async function _pushSave(retry) {
       GameState.gems = Math.max(0, GameState.gems + res.data.gems - (data.gems ?? 0));
       Save.save();
     }
-    if (GameState.lootClaims.length) setTimeout(_claimLoot, 0);           // #147 : bombe ou rune de coffre en attente
+    if (GameState.lootClaims.length || GameState.lotClaims.length) setTimeout(_claimLoot, 0);   // #147, #274 : contenu de coffre en attente
     if (GameState.treasureClaims.length) setTimeout(_claimTreasure, 0);   // #147 : bonus de coffres resté en attente (hors ligne…)
     _refreshSeasonView();   // onglet Saison ouvert : chiffres serveur à jour après la sauvegarde
     return 'ok';
@@ -5747,6 +5804,7 @@ function _applySeasonReset(newSeasonId, gemsCap, seasonLabel = null) {
   GameState.depth           = 1;
   GameState.pickaxeLevel    = 1;
   GameState.damage          = 1;
+  GameState.lotClaims        = [];
   GameState.lootClaims       = [];
   GameState.treasureClaims   = [];
   GameState.upgrades         = { luck: 0, bag: 0, treasure: 0, autodig: 0, fragment_shop: 0, block_reroll: 0 };
@@ -9154,6 +9212,22 @@ function _showOfflineMaterials(rep) {
 
 // ── Popup coffre ──────────────────────────────────────────────────────────────
 
+/** Matériaux reçus en plus (#274) : une vignette par matériau ; rien pour un coffre de la boutique. */
+function _renderChestLot(lot) {
+  const box = document.getElementById('chest-modal-lot');
+  if (!box) return;
+  box.textContent = '';
+  for (const i of lot ?? []) {
+    const li = document.createElement('li'), ico = document.createElement('span'), n = document.createElement('b'), name = document.createElement('span');
+    ico.className = 'chest-lot-ico'; ico.setAttribute('aria-hidden', 'true');
+    const block = Blocks.byId(i.item);
+    if (block) IconLibrary.render(ico, block);
+    n.textContent = `+${i.qty}`; name.textContent = Chests.materialName(i.item);
+    li.append(ico, n, name); box.appendChild(li);
+  }
+  box.hidden = !lot?.length;
+}
+
 /**
  * `test` (#182, clé de recette) : contenu montré seulement — rien n'est crédité, le coffre reste en place.
  * `late` (#120) : fenêtre d'un coffre ouvert pendant une Rage — la partie a déjà continué, fermer ne touche plus au bloc.
@@ -9174,8 +9248,9 @@ function showChestPopup(chestType, reward, { test = false, late = false } = {}) 
     return;
   }
 
+  const lotText = () => (reward.lot?.length ? ` · ${Chests.lotLabel(reward.lot)}` : '');   // #274
   // Journal (#106) : contenu consultable après la fermeture de la fenêtre, seulement s'il est rare (#189)
-  if (!test && !late && !reward.logged && Chests.isRemarkable(reward)) _logMineEvent('📦', t('notif.chest_log', { name: t(chestType.name), reward: Chests.rewardLabel(reward) }), 'success', 'chest_rare');
+  if (!test && !late && !reward.logged && Chests.isRemarkable(reward)) _logMineEvent('📦', t('notif.chest_log', { name: t(chestType.name), reward: Chests.rewardLabel(reward) + lotText() }), 'success', 'chest_rare');
   const resume = () => {
     nextBlock();
     renderStats();
@@ -9186,7 +9261,7 @@ function showChestPopup(chestType, reward, { test = false, late = false } = {}) 
   };
   // #120 : pendant une Rage, contenu (déjà crédité) annoncé en bref, bloc suivant tout de suite, fenêtre après la Rage
   if (!test && !late && _rageBusy()) {
-    if (!reward.pending) DigToasts.show({ icon: '📦', text: t('notif.chest_log', { name: t(chestType.name), reward: Chests.rewardLabel(reward) }), type: 'success' });
+    if (!reward.pending) DigToasts.show({ icon: '📦', text: t('notif.chest_log', { name: t(chestType.name), reward: Chests.rewardLabel(reward) + lotText() }), type: 'success' });
     blockAnimating = false;
     resume();
     _queueWindow(() => showChestPopup(chestType, reward, { late: true }));
@@ -9209,6 +9284,9 @@ function showChestPopup(chestType, reward, { test = false, late = false } = {}) 
   const wait = reward.pending ? [..._lootWaiting.values()].find(w => w.reward === reward) : null;
   rewardEl.classList.remove('is-revealed');
   if (wait) wait.refresh = () => { rewardEl.textContent = Chests.rewardLabel(reward); rewardEl.classList.add('is-revealed'); };
+
+  reward.refreshLot = () => _renderChestLot(reward.lot);
+  _renderChestLot(reward.lot);
 
   modal.hidden = false;
   const openedAt = Date.now();
@@ -9659,6 +9737,7 @@ function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSusp
     GameState.stats.chestsFound     += 1;
 
     const chestReward = Chests.open(type.rarityKey, Blocks.rewardRng('chest'), { account: !!_account });
+    _chestLot(chestReward, { seq: Blocks.current.seq, depth, rarity: type.rarityKey }, type);
     _mineLoot(chestReward, { seq: Blocks.current.seq, depth, rarity: type.rarityKey }, type);
     _treasureBonus(chestReward, { seq: Blocks.current.seq, depth, rarity: type.rarityKey });
 

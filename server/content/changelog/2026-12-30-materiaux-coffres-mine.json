@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-30-materiaux-coffres-mine",
+  "ticket": 274,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "📦",
+  "link": "chests",
+  "audience": "registered",
+  "image": "/assets/icons/v1/coffre_bois-902d0c2a-256.webp",
+  "titles": {
+    "fr": "Pierre et charbon dans chaque coffre de la mine",
+    "en": "Stone and coal in every mine chest",
+    "nl": "Steen en steenkool in elke mijnkist",
+    "es": "Piedra y carbón en cada cofre de la mina"
+  },
+  "summaries": {
+    "fr": "Chaque coffre trouvé en minant te donne maintenant un lot de pierre ou de charbon, en plus de sa récompense habituelle. Le lot va dans ton inventaire. Boutique → Coffres montre les quantités et tes derniers coffres.",
+    "en": "Every chest found while mining now gives you a lot of stone or coal, on top of its usual reward. It goes into your inventory. Shop → Chests shows the amounts and your latest chests.",
+    "nl": "Elke kist die je tijdens het graven vindt, geeft nu een pakket steen of steenkool, bovenop de gewone beloning. Het gaat naar je inventaris. Winkel → Kisten toont de aantallen en je laatste kisten.",
+    "es": "Cada cofre encontrado al minar te da ahora un lote de piedra o carbón, además de su recompensa habitual. Va a tu inventario. Tienda → Cofres muestra las cantidades y tus últimos cofres."
+  }
+}

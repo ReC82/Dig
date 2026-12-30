@@ -165,9 +165,11 @@ test('GET /api/shop/chests : public, lecture seule, table identique à celle du 
   const r = await client()('GET', '/api/shop/chests');
   assert.strictEqual(r.status, 200);
   // `mined` : tables des coffres minés publiées dans l'admin (#37), v1 = tables d'origine du client
-  const { mined, ...shopPart } = r.body;
+  const { mined, minedMaterials, ...shopPart } = r.body;
   assert.deepStrictEqual(shopPart, JSON.parse(JSON.stringify(describeChests({}))));
   assert.deepStrictEqual(mined, require('../server/rewardTables').originTables().mined);
+  // Lots des coffres de la mine (#274) : publiés par la décision de démarrage, ignorée sous NODE_ENV=test
+  assert.deepStrictEqual(minedMaterials, process.env.NODE_ENV === 'test' ? undefined : require('../server/rewardTables').V5_MATERIALS);
   for (const chest of r.body.chests) {
     assert.deepStrictEqual(chest.table.map(({ chance, ...row }) => row), SHOP_CHESTS[chest.id].table);
   }

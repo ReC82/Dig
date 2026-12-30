@@ -43,6 +43,7 @@ const GameState = {
   // ── Coffres achetés cette saison ─────────────
   shopChestsBought: { simple: 0, rare: 0, antique: 0 },
   lootClaims: [],       // coffres à bombe ou rune qui attendent le serveur (#147)
+  lotClaims: [],        // coffres de la mine dont le lot de matériaux attend le serveur (#274)
   treasureClaims: [],   // coffres ouverts dont le bonus Trésors attend le serveur (#147)
 
   // ── Collection & Objectifs ───────────────────
@@ -309,6 +310,7 @@ const GameState = {
     this.upgrades          = { luck: 0, bag: 0, treasure: 0, autodig: 0, fragment_shop: 0, block_reroll: 0 };
     this.treasureClaims    = [];
     this.lootClaims        = [];
+    this.lotClaims         = [];
     this.shopChestsBought  = { simple: 0, rare: 0, antique: 0 };
     this.collection        = [];
     this.collectionMeta    = {};

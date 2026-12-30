@@ -71,6 +71,7 @@
  "material_buys",
  "material_sales",
  "mine_chest_claims",
+ "mine_chest_lots",
  "monthly_event_cursors",
  "monthly_event_discoveries",
  "monthly_event_finds",
