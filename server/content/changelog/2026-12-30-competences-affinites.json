@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-30-competences-affinites",
+  "ticket": 255,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "⚔️",
+  "link": "creatures",
+  "audience": "registered",
+  "image": "/assets/creatures/seals/v1/flamme_forge.webp",
+  "titles": {
+    "fr": "⚔️ 18 nouveaux sceaux et trois compétences par combat",
+    "en": "⚔️ 18 new seals and three skills per fight",
+    "nl": "⚔️ 18 nieuwe zegels en drie vaardigheden per gevecht",
+    "es": "⚔️ 18 sellos nuevos y tres habilidades por combate"
+  },
+  "summaries": {
+    "fr": "Choisis maintenant une attaque, une protection et un talent pour chaque Digling. Dix-huit nouveaux sceaux se cachent dans les blocs ordinaires cassés à la main, avec des compétences propres à chaque affinité. Tes sceaux et tes compétences apprises restent en place.",
+    "en": "You can now choose an attack, a guard and a talent for each Digling. Eighteen new seals are hidden in the ordinary blocks you break by hand, with skills suited to each affinity. Your seals and learned skills stay in place.",
+    "nl": "Kies voortaan een aanval, een dekking en een talent voor elke Digling. Achttien nieuwe zegels zitten verstopt in de gewone blokken die je met de hand breekt, met vaardigheden voor elke affiniteit. Je zegels en geleerde vaardigheden blijven behouden.",
+    "es": "Ahora eliges un ataque, una protección y un talento para cada Digling. Dieciocho sellos nuevos se esconden en los bloques normales que rompes a mano, con habilidades propias de cada afinidad. Conservas tus sellos y las habilidades aprendidas."
+  }
+}

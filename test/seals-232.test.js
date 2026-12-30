@@ -87,16 +87,16 @@ test('ouverture : fermé par défaut, puis bêta réelle et essai une seule fois
   previews.updateSettings('seals', { mode: 'public', go: 'GO', note: 'test 232' });
 });
 
-test('catalogue : six compétences distinctes, cinq raretés, effets bornés, quatre langues, image et geste de combat', () => {
-  assert.strictEqual(SEALS.length, 6); assert.deepStrictEqual([...new Set(SEALS.map(s => s.rarity))].sort(), [...RARITIES].sort());
-  assert.strictEqual(new Set(SEALS.map(s => Object.keys(s.effect).filter(k => !['first', 'cooldown', 'mult'].includes(k)).join() || 'force')).size, 5, 'rempart et voile partagent la protection, pas sa durée');
+test('catalogue de #232 : six compétences distinctes, cinq raretés, effets bornés, quatre langues, image et geste de combat', () => {
+  const SIX = SEALS.filter(s => s.legacy); assert.strictEqual(SIX.length, 6); assert.deepStrictEqual([...new Set(SIX.map(s => s.rarity))].sort(), [...RARITIES].sort());
+  assert.strictEqual(new Set(SIX.map(s => Object.keys(s.effect).filter(k => !['first', 'cooldown', 'mult'].includes(k)).join() || 'force')).size, 5, 'rempart et voile partagent la protection, pas sa durée');
   const types = creatures.types().map(t => t.id);
   for (const s of SEALS) {
     for (const l of ['fr', 'en', 'nl', 'es']) { assert.ok(s.names[l] && s.texts[l].length > 20, s.id); }
     for (const [k, v] of Object.entries(s.effect)) { const [lo, hi] = LIMITS.effect[k]; assert.ok(v >= lo && v <= hi, `${s.id}.${k}`); }
     for (const t of s.types ?? []) assert.ok(types.includes(t), `${s.id} : ${t}`);
     const f = path.join(PUB, s.image); assert.ok(fs.existsSync(f) && fs.statSync(f).size < 40_000, s.image);
-    assert.ok(s.effect.heal || Arena.includes(s.id), `${s.id} : geste de combat`);
+    assert.ok(s.effect.heal || (s.kind === 'guard' && !s.effect.mult) || Arena.includes(s.id), `${s.id} : geste de combat`);
   }
   assert.ok(DEFAULTS.prices.commun < DEFAULTS.prices.rare && DEFAULTS.prices.rare < DEFAULTS.prices.legendaire);
 });
@@ -143,14 +143,14 @@ test('premier sceau : une fois par compte, dès 40 m, sans doublon ; un tirage s
   const held = creatures.antibotHold, q = miner(300); creatures.antibotHold = () => 'challenge';
   try { assert.deepStrictEqual(q.save(() => 0), []); assert.deepStrictEqual(q.mine(20, { rand: () => 0 }), [], 'vérification en cours : ni cadeau ni tirage'); } finally { creatures.antibotHold = held; }
   assert.strictEqual(q.save(() => 0).length, 1, 'le cadeau attend, les blocs de la vérification ne sont pas rejoués');
-  const v = seals.playerView(p.u); assert.strictEqual(v.found, 1); assert.strictEqual(v.list[0].seen, false); assert.strictEqual(v.unknown.length, 5); assert.ok(v.unknown.every(x => Object.keys(x).join() === 'rarity'), 'un sceau inconnu ne dit que sa rareté');
+  const v = seals.playerView(p.u); assert.strictEqual(v.found, 1); assert.strictEqual(v.list[0].seen, false); assert.strictEqual(v.unknown.length, SEALS.length - 1); assert.ok(v.unknown.every(x => Object.keys(x).join() === 'rarity'), 'un sceau inconnu ne dit que sa rareté');
   assert.strictEqual(seals.seen(p.u, { sealIds: ['frappe_fissurante', 'nope'] }).changed, true); assert.strictEqual(seals.playerView(p.u).list[0].seen, true); assert.strictEqual(seals.seen(p.u, { sealIds: ['frappe_fissurante'] }).changed, false);
 });
 
 test('apprendre : un sceau, une compétence pour toujours ; tout refus laisse la réserve intacte ; demande renvoyée sans second débit', () => {
   const u = newUser(), a = digling(u), b = digling(u, 'mousselin', 4), stranger = digling(other);
   give(u, 'frappe_fissurante', 2); give(u, 'second_souffle'); give(u, 'elan_cristallin');
-  const type = creatures.speciesView('mousselin', false).typeId, wrong = SEALS.find(s => s.types && !s.types.includes(type));
+  const type = creatures.speciesView('mousselin', false).typeId, wrong = SEALS.find(s => s.legacy && s.types && !s.types.includes(type));
   give(u, wrong.id);
   err(() => learn(u, a, 'second_souffle'), 'level'); err(() => learn(u, b, wrong.id), 'type'); err(() => learn(u, a, 'rempart_astral'), 'level'); err(() => learn(u, b, 'rempart_astral'), 'no_stock'); err(() => learn(u, a, 'zzz'), 'bad_seal');
   assert.throws(() => learn(u, stranger, 'frappe_fissurante')); assert.throws(() => seals.learn(u, { creatureUuid: a, sealId: 'frappe_fissurante' }), e => e.code === 'bad_request_id');
@@ -197,7 +197,7 @@ test('revente : prix confirmé, stock et pièces dans la même écriture, une se
 test('réglages : bornes, type d\'effet fixe, aucun changement = aucune version ; vue du panel', () => {
   for (const bad of [{ drop: { dailyMax: 999 } }, { drop: { chances: { commun: -1 } } }, { prices: { rare: 1.5 } }, { seals: { ronce_vive: { effect: { heal: 20 } } } }, { seals: { zzz: {} } }, { seals: { ronce_vive: { effect: { mult: 99 } } } }]) err(() => seals.updateSettings(bad), 'bad_setting');
   assert.strictEqual(seals.updateSettings({}).changed, false); assert.strictEqual(seals.updateSettings({ intro: { depth: 45 } }).changed, true); assert.strictEqual(seals.settings().intro.depth, 45); seals.updateSettings({ intro: { depth: 40 } });
-  const a = seals.adminView(); assert.strictEqual(a.seals.length, 6); assert.ok(a.recent.length && a.blocks > 0);
+  const a = seals.adminView(); assert.strictEqual(a.seals.length, SEALS.length); assert.ok(a.recent.length && a.blocks > 0);
 });
 
 const trialRun = (a, u, body = {}) => ST.trial.run(a, u, { requestId: rid(), ...body });

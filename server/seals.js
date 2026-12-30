@@ -11,6 +11,9 @@
  *     trop bas, occupé, stock vide. Rien n'est retiré du talent natal, de l'XP ni du niveau.
  *   - CAPACITÉ ACTIVE : une seule, natale (null) ou apprise ; gratuite à changer, sauf en combat, en expédition ou au camp. Figée au départ du
  *     combat (wildCave.js) avec ses effets : le navigateur n'envoie jamais de valeur. `abilityOf` = même contrat pour tout futur mode PvE.
+ *   - EMPLACEMENTS (#255) : attaque et protection spéciales (`seal_slots`) s'ajoutent au talent actif (`seal_active`, inchangé). Une compétence n'occupe qu'un
+ *     emplacement : la choisir ailleurs la déplace. Les six sceaux de #232 restent aussi acceptés comme talent. `loadoutOf` = tout ce qu'un combat fige.
+ *   - CATALOGUE réglable (#255) : effets, recharge, affinités, rareté, poids, niveau ; version et journal à chaque changement, aperçu sans enregistrer.
  *   - REVENTE : au jeu, contre des pièces, prix affiché = prix payé, sans multiplicateur. Ni gemmes, ni fragments, ni argent réel ; pas d'achat.
  *   - DRAPEAU `seals` (#131) : OFF = ni trouvaille, ni apprentissage, ni revente, et tous les combats suivants utilisent le talent natal ; stock,
  *     compétences apprises et choix sont conservés. Privé/pilote : RÉEL pour les comptes listés (comme `leather`).
@@ -21,10 +24,15 @@ const db        = require('./db');
 const previews  = require('./previews');
 const creatures = require('./creatures');
 const Wallet    = require('./wallet');
-const { SEALS, RARITIES, DEFAULTS, LIMITS } = require('./sealData');
+const Combat    = require('./wildCaveCombat');
+const { SEALS, KINDS, DECIMALS, RARITIES, DEFAULTS, LIMITS } = require('./sealData');
 
 const conn = () => db.getDb();
 const KEY = 'seals', BY_ID = new Map(SEALS.map(s => [s.id, s]));
+/** Emplacements d'un Digling et champ correspondant du combat (wildCaveCombat.js). */
+const SLOTS = ['attack', 'guard', 'talent'], FIELD = { attack: 'strike', guard: 'cover', talent: 'ability' };
+/** Emplacements permis à un sceau, le sien d'abord. */
+const slotsOf = x => (x.kind === 'support' ? ['talent'] : x.legacy ? [x.kind, 'talent'] : [x.kind]);
 const REQ_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const _json = (s, d) => { try { return s ? JSON.parse(s) : d; } catch (_) { return d; } };
 let _now = () => Date.now();
@@ -90,6 +98,13 @@ function init() {
       creature_uuid TEXT PRIMARY KEY,
       seal_id       TEXT
     );
+    CREATE TABLE IF NOT EXISTS seal_slots (
+      creature_uuid TEXT NOT NULL,
+      slot          TEXT NOT NULL CHECK (slot IN ('attack', 'guard')),
+      seal_id       TEXT NOT NULL,
+      PRIMARY KEY (creature_uuid, slot),
+      UNIQUE (creature_uuid, seal_id)
+    );
     CREATE TABLE IF NOT EXISTS seal_ops (
       id         INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id    INTEGER NOT NULL,
@@ -114,7 +129,8 @@ const isPublic = () => { try { return previews.settings(KEY).mode === 'public'; 
 function open(userId) { try { return previews.access(KEY, userId).allowed === true && creatures.realAccess(userId); } catch (_) { return false; } }
 function _must(userId) { if (!open(userId)) throw new SealError(404, 'Fonctionnalité indisponible.', 'preview_off'); }
 
-function settings() {
+function settings() { return require('./viewCache').once('seals', _settings); }   // relu à chaque vue, une seule fois par vue
+function _settings() {
   let r = null;
   try { r = conn().prepare('SELECT * FROM seal_settings WHERE id = 1').get(); } catch (_) { r = null; }
   const d = _json(r?.data, {}) || {};
@@ -122,13 +138,16 @@ function settings() {
     intro: { ...DEFAULTS.intro, ...d.intro },
     drop: { ...DEFAULTS.drop, ...d.drop, chances: { ...DEFAULTS.drop.chances, ...d.drop?.chances }, minDepth: { ...DEFAULTS.drop.minDepth, ...d.drop?.minDepth } },
     prices: { ...DEFAULTS.prices, ...d.prices },
-    seals: Object.fromEntries(SEALS.map(s => { const x = d.seals?.[s.id] ?? {}; return [s.id, { enabled: x.enabled ?? true, minLevel: x.minLevel ?? s.minLevel, effect: { ...s.effect, ...x.effect } }]; })),
+    seals: Object.fromEntries(SEALS.map(s => { const x = d.seals?.[s.id] ?? {}; return [s.id, { enabled: x.enabled ?? true, minLevel: x.minLevel ?? s.minLevel, types: x.types !== undefined ? x.types : s.types, rarity: x.rarity ?? s.rarity, weight: x.weight ?? s.weight, effect: { ...s.effect, ...x.effect } }]; })),
     version: r?.version ?? 0, updatedAt: r?.updated_at ?? null, updatedBy: r?.updated_by ?? null,
   };
 }
+/** Sceau du catalogue avec ses réglages en vigueur. */
+const _live = (id, s = settings()) => { const b = BY_ID.get(id); return b && { ...b, ...s.seals[id] }; };
 const _audit = (action, details, actor) => conn().prepare('INSERT INTO creature_audit (action, details, actor) VALUES (?, ?, ?)').run(action, JSON.stringify(details), actor ?? null);
 
-function updateSettings(input = {}, { actor = 'admin' } = {}) {
+/** `dryRun` : contrôle et chiffre les réglages sans rien enregistrer. */
+function updateSettings(input = {}, { actor = 'admin', dryRun = false } = {}) {
   const was = settings(), next = settings();
   const bad = m => { throw new SealError(400, m, 'bad_setting'); };
   const num = (v, [lo, hi], label, whole = true) => { if (typeof v !== 'number' || !Number.isFinite(v) || (whole && !Number.isInteger(v)) || v < lo || v > hi) bad(`${label} : ${whole ? 'entier' : 'nombre'} entre ${lo} et ${hi}.`); return v; };
@@ -137,6 +156,7 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
   if (input.intro?.depth !== undefined) next.intro.depth = num(input.intro.depth, LIMITS.depth, 'Premier sceau, profondeur');
   if (input.drop?.enabled !== undefined) next.drop.enabled = flag(input.drop.enabled, 'Trouvailles');
   if (input.drop?.dailyMax !== undefined) next.drop.dailyMax = num(input.drop.dailyMax, LIMITS.dailyMax, 'Trouvailles par jour');
+  if (input.drop?.fitBoost !== undefined) next.drop.fitBoost = num(input.drop.fitBoost, LIMITS.fitBoost, 'Priorité aux sceaux utiles', false);
   for (const r of RARITIES) {
     if (input.drop?.chances?.[r] !== undefined) next.drop.chances[r] = num(input.drop.chances[r], LIMITS.chance, `Chance ${r}`);
     if (input.drop?.minDepth?.[r] !== undefined) next.drop.minDepth[r] = num(input.drop.minDepth[r], LIMITS.minDepth, `Profondeur ${r}`);
@@ -147,12 +167,22 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     if (!base || !x || typeof x !== 'object') bad(`Sceau inconnu : ${id}.`);
     if (x.enabled !== undefined) cur.enabled = flag(x.enabled, id);
     if (x.minLevel !== undefined) cur.minLevel = num(x.minLevel, LIMITS.minLevel, `${id}, niveau`);
+    if (x.weight !== undefined) cur.weight = num(x.weight, LIMITS.weight, `${id}, poids`, false);
+    if (x.rarity !== undefined) { if (!RARITIES.includes(x.rarity)) bad(`${id} : rareté inconnue.`); cur.rarity = x.rarity; }
+    if (x.types !== undefined) {
+      const known = creatures.types().map(t => t.id);
+      if (x.types !== null && (!Array.isArray(x.types) || !x.types.length || !x.types.every(t => known.includes(t)))) bad(`${id} : affinités inconnues (vide = toutes).`);
+      cur.types = x.types && known.filter(t => x.types.includes(t));
+    }
     for (const [k, v] of Object.entries(x.effect ?? {})) {
       if (!(k in base.effect)) bad(`${id} : effet inconnu « ${k} ».`);   // un réglage ajuste l'effet du sceau, il n'en change pas la nature
-      cur.effect[k] = num(v, LIMITS.effect[k], `${id}, ${k}`, !['mult', 'pierce', 'ward', 'thorns'].includes(k));
+      cur.effect[k] = num(v, LIMITS.effect[k], `${id}, ${k}`, !DECIMALS.includes(k));
     }
+    const e = cur.effect;   // jamais de protection ni de renvoi sans pause
+    if (Math.max(e.wardTurns ?? 0, e.thornsTurns ?? 0) > e.cooldown) bad(`${id} : la recharge doit durer au moins autant que l'effet.`);
   }
   const data = s => JSON.stringify({ intro: s.intro, drop: s.drop, prices: s.prices, seals: s.seals });
+  if (dryRun) return { changed: false, preview: previewOf(next) };
   if (data(was) === data(next)) return { changed: false };
   db.runTransaction(() => {
     conn().prepare(`INSERT INTO seal_settings (id, data, version, updated_by) VALUES (1, ?, 1, ?)
@@ -184,26 +214,39 @@ function grant(userId, sealId, kind, ref, details = null) {
 
 // ── Découverte ───────────────────────────────────────────────────────────────────
 
-/** Un jet pour un bloc à `depth` m : identifiant du sceau, ou null. `drop` : settings().drop ; `list` : sceaux ouverts. */
-function roll(drop, list, depth, rand = Math.random) {
+/** Un jet pour un bloc à `depth` m : identifiant du sceau, ou null. `drop` : settings().drop ; `list` : sceaux ouverts ; `weightOf` : part de chacun DANS sa rareté. */
+function roll(drop, list, depth, rand = Math.random, weightOf = x => x.weight ?? 1) {
   const u = rand() * 1_000_000;
   let sum = 0;
   for (const r of [...RARITIES].reverse()) {
     if (depth < drop.minDepth[r]) continue;
-    const pool = list.filter(s => s.rarity === r);
+    const pool = list.filter(s => s.rarity === r && (s.weight ?? 1) > 0);
     if (!pool.length) continue;
     sum += drop.chances[r];
-    if (u < sum) return pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))].id;
+    if (u >= sum) continue;
+    const w = pool.map(weightOf);
+    let left = rand() * w.reduce((a, n) => a + n, 0);
+    for (let i = 0; i < pool.length; i++) { left -= w[i]; if (left < 0) return pool[i].id; }
+    return pool[pool.length - 1].id;
   }
   return null;
 }
+/** Poids d'un sceau pour ce joueur : multiplié si l'un de ses Diglings a la bonne affinité et ne le connaît pas encore. Sans Digling : poids simples. */
+function _weights(userId, boost) {
+  let pets = null;
+  return x => {
+    pets ??= _pets(userId).map(p => ({ typeId: creatures.speciesView(p.species_id, false)?.typeId ?? null, learned: _learned(p.uuid) }));
+    return x.weight * (pets.some(p => (!x.types || x.types.includes(p.typeId)) && !p.learned.includes(x.id)) ? boost : 1);
+  };
+}
+const _pets = userId => conn().prepare("SELECT uuid, species_id, level, nickname FROM creatures WHERE owner_id = ? AND scope = 'real' AND test = 0 AND retired_at IS NULL ORDER BY hatched_at DESC, uuid").all(userId);
 /** Jour civil de Bruxelles : plafond de trouvailles. */
 const _day = ms => new Date(ms).toLocaleDateString('sv-SE', { timeZone: 'Europe/Brussels' });
 
 /** Après une sauvegarde acceptée. Renvoie les sceaux reçus : [{ sealId, qty, first }]. */
 function onSave(userId, { seasonStats = null, rand = Math.random } = {}) {
   if (!open(userId)) return [];
-  const s = settings(), on = SEALS.filter(x => s.seals[x.id].enabled);
+  const s = settings(), on = SEALS.map(x => _live(x.id, s)).filter(x => x.enabled);
   return db.runTransaction(() => {
     const out = [], nowMs = _now(), hold = !!creatures.antibotHold(userId, nowMs);
     if (s.intro.enabled && !hold && s.seals[s.intro.sealId]?.enabled && !conn().prepare("SELECT 1 FROM seal_ledger WHERE kind = 'intro' AND ref = ?").get(String(userId))) {
@@ -220,8 +263,9 @@ function onSave(userId, { seasonStats = null, rand = Math.random } = {}) {
     if (hold) return out;
     const today = _day(nowMs);
     let left = s.drop.dailyMax - conn().prepare("SELECT created_ms t FROM seal_ledger WHERE user_id = ? AND kind = 'mine' AND created_ms > ?").all(userId, nowMs - 26 * 3_600_000).filter(r => _day(r.t) === today).length;
+    const weightOf = _weights(userId, s.drop.fitBoost);
     for (let i = 0; i < p.blocks && left > 0; i++) {
-      const depth = Math.max(1, p.depth - p.blocks + i), id = roll(s.drop, on, depth, rand);
+      const depth = Math.max(1, p.depth - p.blocks + i), id = roll(s.drop, on, depth, rand, weightOf);
       if (!id) continue;
       out.push(grant(userId, id, 'mine', crypto.randomUUID(), { depth, seasonId: p.season })); left--;
     }
@@ -244,18 +288,39 @@ function _busy(uuid) {
 /** Pourquoi ce Digling ne peut pas apprendre ce sceau : 'known' | 'type' | 'level' | null. */
 function unfit(seal, s, { typeId, level, learned }) {
   if (learned.includes(seal.id)) return 'known';
-  if (seal.types && !seal.types.includes(typeId)) return 'type';
+  const types = s.seals[seal.id].types;
+  if (types && !types.includes(typeId)) return 'type';
   return level < s.seals[seal.id].minLevel ? 'level' : null;
 }
-/** Capacité apprise choisie, pour un combat PvE : { id, …effets } à figer au départ ; null = talent natal. */
-function abilityOf(uuid) {
-  const id = _activeId(uuid);
-  if (!id || !BY_ID.has(id)) return null;
-  const row = conn().prepare('SELECT owner_id FROM creatures WHERE uuid = ?').get(uuid), s = settings().seals[id];
-  return row && s.enabled && open(row.owner_id) && _learned(uuid).includes(id) ? { id, ...s.effect } : null;
+/** Choix enregistrés : { attack, guard, talent }, null = action de base ou talent natal. */
+function _slots(uuid) {
+  const out = { attack: null, guard: null, talent: _activeId(uuid) };
+  for (const r of conn().prepare('SELECT slot, seal_id FROM seal_slots WHERE creature_uuid = ?').all(uuid)) out[r.slot] = r.seal_id;
+  return out;
 }
+/**
+ * Compétences choisies, pour un combat PvE, à figer au départ avec leurs effets : { ability?, strike?, cover?, sealsVersion } ; un emplacement absent = coup normal,
+ * garde normale ou talent natal. Jamais deux fois la même.
+ */
+function loadoutOf(uuid) {
+  const row = conn().prepare('SELECT owner_id FROM creatures WHERE uuid = ?').get(uuid);
+  if (!row || !open(row.owner_id)) return {};
+  const s = settings(), known = _learned(uuid), at = _slots(uuid), used = new Set(), out = {};
+  for (const slot of ['talent', 'attack', 'guard']) {
+    const id = at[slot], x = id && BY_ID.get(id);
+    if (!x || used.has(id) || !s.seals[id].enabled || !known.includes(id) || !slotsOf(x).includes(slot)) continue;
+    used.add(id); out[FIELD[slot]] = { id, ...s.seals[id].effect };
+  }
+  return used.size ? { ...out, sealsVersion: s.version } : {};
+}
+/** Talent appris choisi ; null = talent natal. */
+const abilityOf = uuid => loadoutOf(uuid).ability ?? null;
+/** Champs de combat d'un équipement, sans la version. */
+const fightOf = ({ ability, strike, cover } = {}) => ({ ...(ability && { ability }), ...(strike && { strike }), ...(cover && { cover }) });
 /** Nom, texte et image d'un sceau pour l'écran de combat. */
-const info = id => { const s = BY_ID.get(id); return s ? { id: s.id, names: s.names, texts: s.texts, image: s.image, color: s.color, rarity: s.rarity } : null; };
+const info = id => { const s = BY_ID.get(id); return s ? { id: s.id, kind: s.kind, names: s.names, texts: s.texts, image: s.image, color: s.color, rarity: settings().seals[id].rarity } : null; };
+/** Apparence des trois emplacements d'un combattant ({ ability, strike, cover } figés, ou identifiants). */
+const looksOf = (me = {}) => Object.fromEntries(['ability', 'strike', 'cover'].map(k => [k, me[k] ? info(me[k].id) : null]));
 
 /** Une demande = une clé : renvoyée, elle rend le même résultat sans rien rejouer. */
 function _op(userId, kind, body, payload, fn) {
@@ -299,17 +364,25 @@ function learn(userId, body = {}) {
   });
 }
 
-/** Choisit la capacité active : un sceau appris, ou null = talent natal. Gratuit. */
+/** Choisit la compétence d'un emplacement, ou null = action de base / talent natal. Gratuit. Sans `slot` : le talent, sinon l'emplacement du sceau. */
 function equip(userId, body = {}) {
-  const uuid = String(body.creatureUuid ?? ''), id = body.sealId === null ? null : String(body.sealId ?? '');
-  if (id !== null && !BY_ID.has(id)) throw new SealError(400, 'Sceau inconnu.', 'bad_seal');
-  return _op(userId, 'equip', body, { uuid, seal: id }, () => {
-    const c = _mine(userId, uuid);
+  const uuid = String(body.creatureUuid ?? ''), id = body.sealId === null ? null : String(body.sealId ?? ''), seal = BY_ID.get(id);
+  if (id !== null && !seal) throw new SealError(400, 'Sceau inconnu.', 'bad_seal');
+  const slot = body.slot ?? (!seal || slotsOf(seal).includes('talent') ? 'talent' : seal.kind);
+  if (!SLOTS.includes(slot) || (seal && !slotsOf(seal).includes(slot))) throw new SealError(400, 'Cette compétence ne va pas à cet emplacement.', 'bad_slot');
+  return _op(userId, 'equip', body, { uuid, seal: id, ...(slot === 'talent' ? {} : { slot }) }, () => {
+    const c = _mine(userId, uuid), db_ = conn();
     if (id !== null && !c.learned.includes(id)) throw new SealError(409, 'Ce Digling ne connaît pas cette compétence.', 'unknown_skill');
     if (id !== null && !settings().seals[id].enabled) throw new SealError(409, 'Ce sceau est en pause.', 'seal_off');
     _free(uuid);
-    conn().prepare('INSERT INTO seal_active (creature_uuid, seal_id) VALUES (?, ?) ON CONFLICT(creature_uuid) DO UPDATE SET seal_id = excluded.seal_id').run(uuid, id);
-    return { sealId: id, creatureUuid: uuid };
+    if (id !== null) {   // une compétence, un emplacement : elle quitte l'ancien
+      db_.prepare('DELETE FROM seal_slots WHERE creature_uuid = ? AND seal_id = ?').run(uuid, id);
+      if (slot !== 'talent') db_.prepare('UPDATE seal_active SET seal_id = NULL WHERE creature_uuid = ? AND seal_id = ?').run(uuid, id);
+    }
+    if (slot === 'talent') db_.prepare('INSERT INTO seal_active (creature_uuid, seal_id) VALUES (?, ?) ON CONFLICT(creature_uuid) DO UPDATE SET seal_id = excluded.seal_id').run(uuid, id);
+    else if (id === null) db_.prepare('DELETE FROM seal_slots WHERE creature_uuid = ? AND slot = ?').run(uuid, slot);
+    else db_.prepare('INSERT INTO seal_slots (creature_uuid, slot, seal_id) VALUES (?, ?, ?) ON CONFLICT(creature_uuid, slot) DO UPDATE SET seal_id = excluded.seal_id').run(uuid, slot, id);
+    return { sealId: id, creatureUuid: uuid, slot };
   });
 }
 
@@ -322,7 +395,7 @@ function sell(userId, body = {}, { mayWrite = () => true } = {}) {
   if (!Number.isSafeInteger(qty) || qty < 1 || qty > 1000) throw new SealError(400, 'Quantité invalide.', 'bad_qty');
   const r = _op(userId, 'sell', body, { seal: seal.id, qty, unit: seen }, req => {
     if (!mayWrite()) throw new SealError(409, 'Partie ouverte sur un autre appareil.', 'not_controller');
-    const unit = settings().prices[seal.rarity];
+    const unit = (x => x.prices[x.seals[seal.id].rarity])(settings());
     if (unit !== seen) throw new SealError(409, 'Le prix a changé : vérifie-le avant de confirmer.', 'price_changed', { unitCoins: unit });
     if (unit <= 0) throw new SealError(409, 'Ce sceau ne se revend pas.', 'not_sellable');
     const save = db.getUserSave(userId), data = _json(save?.data, null);
@@ -346,6 +419,10 @@ function seen(userId, body = {}) {
   const up = conn().prepare('UPDATE seal_discoveries SET seen_ms = ? WHERE user_id = ? AND seal_id = ? AND seen_ms IS NULL');
   return { changed: db.runTransaction(() => ids.reduce((n, id) => n + up.run(_now(), userId, id).changes, 0)) > 0 };
 }
+/** Fiche d'un sceau : apparence, emplacements, affinités, niveau et effet réglé. */
+const itemView = (id, s = settings()) => { const x = s.seals[id]; return { ...info(id), slots: slotsOf(BY_ID.get(id)), element: BY_ID.get(id).element, types: x.types, minLevel: x.minLevel, effect: x.effect, enabled: x.enabled }; };
+/** Choix en vigueur d'un Digling, pour l'écran ; `active` = talent (#232). */
+const picksOf = l => ({ active: l.ability?.id ?? null, slots: { attack: l.strike?.id ?? null, guard: l.cover?.id ?? null, talent: l.ability?.id ?? null } });
 /**
  * Vue du joueur ; null = fermé. Un sceau jamais trouvé ne dit que sa rareté (surprise). `creatures` : par Digling, compétences apprises, choix et,
  * pour chaque sceau connu du joueur, ce qui empêche de l'apprendre.
@@ -355,27 +432,36 @@ function playerView(userId) {
   const s = settings(), stock = new Map(conn().prepare('SELECT seal_id, qty FROM seal_stock WHERE user_id = ?').all(userId).map(r => [r.seal_id, r.qty]));
   const disc = new Map(conn().prepare('SELECT seal_id, seen_ms FROM seal_discoveries WHERE user_id = ?').all(userId).map(r => [r.seal_id, r.seen_ms]));
   const known = SEALS.filter(x => disc.has(x.id));
-  const pets = conn().prepare("SELECT uuid, species_id, level, nickname FROM creatures WHERE owner_id = ? AND scope = 'real' AND test = 0 AND retired_at IS NULL ORDER BY hatched_at DESC, uuid").all(userId);
+  const pets = _pets(userId);
   let trial = false; try { trial = require('./sealTrial').trial.allowed(userId); } catch (_) { trial = false; }
   let next = null; try { next = creatures.progressGoal(userId); } catch (_) { next = null; }
   return {
     trial, total: SEALS.length, found: known.length, introDepth: s.intro.enabled ? s.intro.depth : null, nextEggDepth: next?.depth ?? next?.minDepth ?? null,
-    list: known.map(x => ({ ...info(x.id), types: x.types, minLevel: s.seals[x.id].minLevel, effect: s.seals[x.id].effect, enabled: s.seals[x.id].enabled, qty: stock.get(x.id) ?? 0, price: s.prices[x.rarity], seen: disc.get(x.id) != null })),
+    list: known.map(x => ({ ...itemView(x.id, s), qty: stock.get(x.id) ?? 0, price: s.prices[s.seals[x.id].rarity], seen: disc.get(x.id) != null })),
     types: creatures.types().map(t => ({ id: t.id, icon: t.icon, names: t.names })),
-    unknown: SEALS.filter(x => !disc.has(x.id)).map(x => ({ rarity: x.rarity })),
+    unknown: SEALS.filter(x => !disc.has(x.id)).map(x => ({ rarity: s.seals[x.id].rarity })),
     creatures: Object.fromEntries(pets.map(p => {
       const sp = creatures.speciesView(p.species_id, false), c = { typeId: sp?.typeId ?? null, level: p.level, learned: _learned(p.uuid) };
-      return [p.uuid, { names: p.nickname ? { fr: p.nickname, en: p.nickname } : sp.names, image: sp.image ?? null, icon: sp.icon, level: p.level, native: sp.skills.active[0]?.names ?? null, learned: c.learned, active: abilityOf(p.uuid)?.id ?? null, busy: _busy(p.uuid), unfit: Object.fromEntries(known.map(x => [x.id, unfit(x, s, c)]).filter(([, w]) => w)) }];
+      return [p.uuid, { names: p.nickname ? { fr: p.nickname, en: p.nickname } : sp.names, image: sp.image ?? null, icon: sp.icon, level: p.level, native: sp.skills.active[0]?.names ?? null, learned: c.learned, ...picksOf(loadoutOf(p.uuid)), busy: _busy(p.uuid), unfit: Object.fromEntries(known.map(x => [x.id, unfit(x, s, c)]).filter(([, w]) => w)) }];
     })),
   };
+}
+
+/** Panel : ce que donne chaque sceau pour un Digling moyen contre un coup normal, son élan, puis son coup puissant. Même moteur que les combats. */
+const SAMPLE = { me: { hp: 100, atk: 12, def: 12, shield: 0, speed: 12 }, foe: { hp: 90, atk: 12, def: 10, shield: 0, speed: 10, pattern: ['strike', 'gather', 'smash', 'shell'] } };
+function previewOf(s = settings()) {
+  return Object.fromEntries(SEALS.map(x => {
+    const slot = slotsOf(x)[0], action = slot === 'talent' ? 'skill' : slot, me = { ...SAMPLE.me, [FIELD[slot]]: { id: x.id, ...s.seals[x.id].effect } }, st = { ...Combat.begin(me, SAMPLE.foe), cooldown: 0, cds: { attack: 0, guard: 0 }, hp: 50 };
+    return [x.id, SAMPLE.foe.pattern.map((intent, i) => { const f = Combat.forecast({ ...st, turn: i + 1 }, me, SAMPLE.foe), p = action === 'skill' ? f.ability : f.slots[action]; return { intent, before: f.incoming, ...p }; })];
+  }));
 }
 
 function adminView() {
   const q = sql => conn().prepare(sql).all(), by = (rows, k = 'n') => Object.fromEntries(rows.map(r => [r.seal_id, r[k]]));
   const moved = kind => by(q(`SELECT seal_id, SUM(ABS(delta)) n FROM seal_ledger WHERE kind = '${kind}' GROUP BY seal_id`));
   const intro = moved('intro'), mine = moved('mine'), learned = moved('learn'), sold = moved('sell'), stock = by(q('SELECT seal_id, SUM(qty) n FROM seal_stock GROUP BY seal_id'));
-  return { feature: previews.settings(KEY).mode, settings: settings(), limits: LIMITS, rarities: RARITIES,
-    seals: SEALS.map(x => ({ id: x.id, name: x.names.fr, rarity: x.rarity, types: x.types, image: x.image, stats: { intro: intro[x.id] ?? 0, mine: mine[x.id] ?? 0, learned: learned[x.id] ?? 0, sold: sold[x.id] ?? 0, stock: stock[x.id] ?? 0 } })),
+  return { feature: previews.settings(KEY).mode, settings: settings(), limits: LIMITS, rarities: RARITIES, decimals: DECIMALS, types: creatures.types().map(t => ({ id: t.id, name: t.names.fr })), preview: previewOf(),
+    seals: SEALS.map(x => ({ id: x.id, name: x.names.fr, kind: x.kind, rarity: settings().seals[x.id].rarity, image: x.image, stats: { intro: intro[x.id] ?? 0, mine: mine[x.id] ?? 0, learned: learned[x.id] ?? 0, sold: sold[x.id] ?? 0, stock: stock[x.id] ?? 0 } })),
     blocks: q('SELECT COALESCE(SUM(blocks), 0) n FROM seal_cursors')[0].n,
     recent: q('SELECT * FROM seal_ledger ORDER BY id DESC LIMIT 30').map(r => ({ at: new Date(r.created_ms).toISOString(), username: db.getUserById(r.user_id)?.username ?? `#${r.user_id}`, seal: BY_ID.get(r.seal_id)?.names.fr ?? r.seal_id, delta: r.delta, kind: r.kind, details: _json(r.details, null) })) };
 }
@@ -406,4 +492,4 @@ function applyOpening(d = OPENING) {
   }
 }
 
-module.exports = { KEY, OPENING, SealError, init, applyOpening, isPublic, open, settings, updateSettings, stockOf, grant, roll, onSave, unfit, abilityOf, info, learn, equip, sell, seen, playerView, adminView, _setNow };
+module.exports = { KEY, SLOTS, KINDS, slotsOf, loadoutOf, fightOf, looksOf, itemView, picksOf, previewOf, OPENING, SealError, init, applyOpening, isPublic, open, settings, updateSettings, stockOf, grant, roll, onSave, unfit, abilityOf, info, learn, equip, sell, seen, playerView, adminView, _setNow };

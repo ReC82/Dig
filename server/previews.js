@@ -435,6 +435,15 @@ const FEATURES = {
     description: 'Paramètres → Bêta : un Digling prêté au niveau choisi, trois combats (adversaire plus lent, plus rapide, même initiative) et deux expéditions comparées. Formules du vrai jeu, expéditions ÷ 100. TEST : aucune stamina, aucun gain ni XP réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/digling-stats-254.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
   },
+  skills_trial: {
+    label: 'Compétences par affinité (essai rapide)',
+    ticket: 255,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Essai rapide (#255) : TEST gratuit seulement. Les vraies compétences suivent le drapeau seals.',
+    description: 'Paramètres → Bêta : un Digling prêté dont on choisit l\'affinité, trois emplacements (attaque, protection, talent) et un combat court. Effets et moteur du vrai jeu. TEST : aucun sceau, stamina, gain ni XP réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    testReady: 'test/skills-255.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
+  },
   places_trial: {
     label: 'Expéditions par destination (essai rapide)',
     ticket: 253,

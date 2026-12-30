@@ -23,14 +23,20 @@ const DigCombatArena = (() => {
     heal:   { kind: 'heal', ms: 620 },     // #232 : soin sur soi
     thorns: { kind: 'thorns', ms: 200 },   // #232 : coup rendu, sans geste
   };
-  /** Compétences au contact, d'après leur nom ; toutes les autres partent en projectile. */
+  /** Compétences au contact, d'après leur nom ; toutes les autres partent en projectile. Une protection sans coup garde le geste de la garde (#255). */
   const MELEE = { roulade_mousse: 'roll', roulade_carapace: 'roll', roulade_basalte: 'roll', charge_argile: 'charge', morsure_givre: 'charge',
-    frappe_fissurante: 'charge', voile_mineral: 'charge', rempart_astral: 'charge' };   // #232 : compétences apprises
+    frappe_fissurante: 'charge', voile_mineral: 'charge', rempart_astral: 'charge',
+    heurt_argile: 'charge', elan_echo: 'charge', concentration: 'gather' };   // #232 : compétences apprises
   /** Compétences qui protègent (#232) : le dôme de la garde s'affiche pendant leur tour. */
   const WARDS = ['voile_mineral', 'rempart_astral'];
   /** Projectile par compétence : cœur, corps, halo. Compétence absente : couleur de l'espèce. */
   const ORBS = { boule_opale: ['#ffffff', 'conic-gradient(#bff6ff, #e6c9ff, #fff3c4, #bdf5d8, #bff6ff)', '#d9c8ff'],
-    ronce_vive: ['#f3ffd6', 'repeating-conic-gradient(#3f7d33 0 30deg, #8ed06f 30deg 60deg)', '#8ed06f'], elan_cristallin: ['#ffffff', 'conic-gradient(#ff9df5, #a35bff, #ffd6fb, #7d3fe0, #ff9df5)', '#e29bff'] };
+    ronce_vive: ['#f3ffd6', 'repeating-conic-gradient(#3f7d33 0 30deg, #8ed06f 30deg 60deg)', '#8ed06f'],
+    eclat_schiste: ['#f1e6d6', 'repeating-conic-gradient(#6b5a4a 0 40deg, #b89c7c 40deg 80deg)', '#c9ad8a'], onde_cavernes: ['#ffffff', 'conic-gradient(#1d7f96, #7fe9f2, #2aa4b8, #1d7f96)', '#7fe9f2'],
+    flamme_forge: ['#fff6c8', 'conic-gradient(#ff5a1f, #ffd24a, #ff8a3c, #ff5a1f)', '#ffb04a'], aiguille_polaire: ['#ffffff', 'conic-gradient(#8fd8f0, #f3fdff, #8fd8f0)', '#c9f2ff'],
+    rafale_cisaillante: ['#ffffff', 'repeating-conic-gradient(#e6f7fb 0 24deg, #9cc6d4 24deg 48deg)', '#e6f7fb'], arc_profondeurs: ['#ffffff', 'repeating-conic-gradient(#ffe45c 0 18deg, #6b4dff 18deg 36deg)', '#ffe45c'],
+    rayon_prismatique: ['#ffffff', 'conic-gradient(#ff5fc8, #ffd84a, #4fe3ff, #ff5fc8)', '#ffd6f3'],
+    elan_cristallin: ['#ffffff', 'conic-gradient(#ff9df5, #a35bff, #ffd6fb, #7d3fe0, #ff9df5)', '#e29bff'] };
   const FEET = { foot: 0.875, cx: 0.5, width: 0.56, top: 0.12 };   // cadrage habituel des illustrations, avant lecture de l'image
   const feet = new Map();
 
@@ -155,7 +161,7 @@ const DigCombatArena = (() => {
       if (covered || intent === 'shell') await wait(200);
       for (const e of events) {
         if (!alive()) return;
-        const a = who[e.who], b = who[e.who === 'me' ? 'foe' : 'me'], spec = a.side === 'me' ? o.me : o.foe, hits = e.damage !== undefined, g = (e.heal !== undefined && !hits && GESTURES.heal) || GESTURES[(e.act === 'skill' && MELEE[spec.skillId]) || e.act] || GESTURES.strike, still = calm();
+        const a = who[e.who], b = who[e.who === 'me' ? 'foe' : 'me'], spec = a.side === 'me' ? o.me : o.foe, hits = e.damage !== undefined, sk = e.ability || (e.act === 'skill' ? spec.skillId : null), g = (e.heal !== undefined && !hits && GESTURES.heal) || GESTURES[(sk && (e.act !== 'guard' || hits) && MELEE[sk]) || (e.ability && e.act === 'attack' ? 'skill' : e.act)] || GESTURES.strike, still = calm();
         const [ax, ay] = point(a, 0), [bx, by] = point(b, 0), dx = bx - ax, dy = by - ay, dir = Math.sign(dx);
         let rest = 0;
         if (g.kind === 'stance') {
@@ -182,7 +188,7 @@ const DigCombatArena = (() => {
           }
           await wait(g.ms); a.root.classList.remove('is-charge');
         } else if (g.kind === 'orb') {
-          const from = point(a, 0.55), to = point(b, 0.5), size = a.body.offsetWidth * 0.3, orb = ORBS[spec.skillId] || ['#ffffff', spec.color || '#9ad7ff', spec.color || '#9ad7ff'];
+          const from = point(a, 0.55), to = point(b, 0.5), size = a.body.offsetWidth * 0.3, orb = ORBS[sk] || ['#ffffff', spec.color || '#9ad7ff', spec.color || '#9ad7ff'];
           const paint = n => { n.style.setProperty('--core', orb[0]); n.style.setProperty('--orb', orb[1]); n.style.setProperty('--halo', orb[2]); };
           if (!still) {
             const x0 = from[0] + dir * a.body.offsetWidth * 0.36, tx = to[0] - x0, ty = to[1] - from[1], lift = a.body.offsetWidth * 0.22, total = g.pre + g.go, p = g.pre / total;

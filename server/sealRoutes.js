@@ -5,10 +5,10 @@
  * Joueur (401 invité, 404 fermé) ; chaque réponse contient la vue à jour `seals` :
  *   GET  /api/seals
  *   POST /api/seals/learn  { creatureUuid, sealId, requestId }
- *   POST /api/seals/equip  { creatureUuid, sealId | null, requestId }   null = talent natal
+ *   POST /api/seals/equip  { creatureUuid, slot?, sealId | null, requestId }   slot : attack | guard | talent (défaut) ; null = action de base ou talent natal
  *   POST /api/seals/sell   { sealId, qty, unitCoins, requestId, controllerId }
  *   POST /api/seals/seen   { sealIds }
- * Admin : GET/PUT /api/admin/seals   barème { intro, drop, prices, seals }
+ * Admin : GET/PUT /api/admin/seals   barème { intro, drop, prices, seals } ; { dryRun: true } = aperçu chiffré, rien n'est enregistré
  */
 const seals = require('./seals');
 
@@ -37,10 +37,10 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
 
   const admin = (method, fn) => app[method]('/api/admin/seals', requireAdmin, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
-    try { res.json({ ...fn(req), ...seals.adminView() }); } catch (err) { fail(res, err, `${method.toUpperCase()} /api/admin/seals`); }
+    try { res.json({ ...seals.adminView(), ...fn(req) }); } catch (err) { fail(res, err, `${method.toUpperCase()} /api/admin/seals`); }
   });
   admin('get', () => ({}));
-  admin('put', req => seals.updateSettings(req.body ?? {}, { actor: actorOf(req) }));
+  admin('put', req => seals.updateSettings(req.body ?? {}, { actor: actorOf(req), dryRun: req.body?.dryRun === true }));
 
   require('./sealTrial').register(app, { limit });
 }

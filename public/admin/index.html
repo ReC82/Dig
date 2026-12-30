@@ -4584,10 +4584,13 @@
         <label>à partir de (m)<br><input type="number" id="sea-intro-depth" min="1" max="10000" style="width:6em"></label>
         <label><input type="checkbox" id="sea-drop"> Trouvailles au hasard</label>
         <label>Maximum par jour<br><input type="number" id="sea-daily" min="0" max="50" style="width:5em"></label>
+        <label>Priorité aux sceaux utiles (×)<br><input type="number" id="sea-fit" min="1" max="10" step="0.5" style="width:5em"></label>
       </div>
       <div style="overflow-x:auto"><table><thead><tr><th>Rareté</th><th>Par million de blocs</th><th>À partir de (m)</th><th>Prix de revente (pièces)</th></tr></thead><tbody id="sea-rarities"></tbody></table></div>
-      <div style="overflow-x:auto"><table><thead><tr><th>Sceau</th><th>Actif</th><th>Niveau</th><th>Effets</th><th>Offerts</th><th>Trouvés</th><th>Appris</th><th>Vendus</th><th>En réserve</th></tr></thead><tbody id="sea-rows"></tbody></table></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Sceau</th><th>Actif</th><th>Rareté</th><th>Poids</th><th>Niveau</th><th>Affinités (aucune cochée = toutes)</th><th>Effets et aperçu</th><th>Offerts</th><th>Trouvés</th><th>Appris</th><th>Vendus</th><th>En réserve</th></tr></thead><tbody id="sea-rows"></tbody></table></div>
       <button type="button" class="btn btn-primary" id="sea-save">Enregistrer les sceaux</button>
+      <button type="button" class="btn btn-secondary" id="sea-preview">Calculer l'aperçu sans enregistrer</button>
+      <p class="muted">Aperçu : Digling moyen (100 PV, 50 restants) contre un coup normal, une prise d'élan, un coup puissant et une carapace. Les combats déjà commencés gardent leurs effets.</p>
       <p id="sea-msg" class="hidden"></p>
       <details class="mb-fold"><summary>Derniers mouvements</summary><div style="overflow-x:auto"><table><thead><tr><th>Date (UTC)</th><th>Joueur</th><th>Sceau</th><th>Mouvement</th></tr></thead><tbody id="sea-recent"></tbody></table></div></details>
     </div>

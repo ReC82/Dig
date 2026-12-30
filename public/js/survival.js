@@ -119,7 +119,7 @@ const DigSurvival = (() => {
   /** Talent joué, avec l'accès au choix d'une compétence apprise (#232). */
   function skill(ui, st, v, f) {
     const name = f.ability ? f.ability.names : f.skill, mine = v.seals && v.seals.creatures[f.uuid]; if (!name) return null;
-    const p = el('div', 'wc-skill'), i = el('img'); i.alt = ''; i.src = f.ability ? f.ability.image : `${CSS}skill.webp`; p.append(i, el('b', null, loc(name)));
+    const p = el('div', 'wc-skill'); if (typeof DigSeals !== 'undefined') p.append(DigSeals.trio(f, f.skill)); else p.append(el('b', null, loc(name)));
     if (mine && typeof DigSeals !== 'undefined' && (mine.learned.length || v.seals.list.some(x => x.qty > 0))) { const b = ui.btn('btn btn-secondary', tr('swap'), () => DigSeals.open({ uuid: f.uuid, done: () => { st.changed = true; real.reload(); } }), 'swap'); b.setAttribute('aria-label', `${tr('swap')} — ${loc(name)}`); p.appendChild(b); }
     return p;
   }

@@ -930,8 +930,10 @@ const DigCreatures = (() => {
     const p = el('p', 'dgs-ability'), t = el('span');
     if (s && s.image) { const im = el('img'); im.src = s.image; im.alt = ''; p.appendChild(im); } else { const i = el('span', 'dgs-ab-ico', '⚡'); i.setAttribute('aria-hidden', 'true'); p.appendChild(i); }
     t.append(el('small', null, tr('sh_ability')), el('b', null, loc(s ? s.names : own.names)));
-    const how = s ? (typeof DigSeals !== 'undefined' ? DigSeals.effectText(s.effect) : '') : own.cost != null ? tr('cost_cd', { c: own.cost, s: own.cooldownS ?? 0 }) : '';
+    const how = s ? (typeof DigSeals !== 'undefined' ? DigSeals.effectText(s.effect, s.kind) : '') : own.cost != null ? tr('cost_cd', { c: own.cost, s: own.cooldownS ?? 0 }) : '';
     if (how) t.appendChild(el('span', 'muted', how));
+    const more = pet && pet.slots ? [['⚔️', pet.slots.attack], ['🛡️', pet.slots.guard]].map(([ico, id]) => { const x = id && v.list.find(q => q.id === id); return x ? `${ico} ${loc(x.names)}` : null; }).filter(Boolean) : [];   // #255
+    if (more.length) t.appendChild(el('span', 'muted', more.join(' · ')));
     p.appendChild(t); return p;
   }
   /** Types de ressources que ce Digling peut rapporter des lieux déjà connus, et ses bonus : ni taux, ni liste par lieu. */
