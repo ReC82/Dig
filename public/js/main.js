@@ -1,7 +1,7 @@
 /**
  * main.js
  * Point d'entrée : DOM, événements, rendu.
- * Dépend de : GameState, Blocks, Upgrades, Collection, Quests, Daily, Monetization, Save
+ * Dépend de : GameState, Blocks, Upgrades, Collection, Daily, Monetization, Save
  */
 
 // ── Références DOM fixes ────────────────────────────────────────────────────
@@ -1038,8 +1038,6 @@ function renderUpgrades() {
           if (def.id === 'fragment_shop') { renderRelics(); _relicBadge(); }
           renderUpgrades();
           renderStats();
-          const completed = Quests.checkAll();
-          handleQuestsCompleted(completed);
           updateDailyBadge();
           Save.save();
         }
@@ -1084,7 +1082,6 @@ async function _buyTreasure(btn) {
   });
   delete btn.dataset.checking;
   if (r.ok) {
-    handleQuestsCompleted(Quests.checkAll());
     updateDailyBadge();
   } else if (r.code !== 'adopted' && r.code !== 'locked' && !r.data?.notController) {
     if (r.data?.catalog) Upgrades.applyCatalog(r.data.catalog);
@@ -1128,7 +1125,6 @@ async function _claimTreasure() {
   if (!r.ok) return;   // hors ligne, trop d'appels… : coffre gardé dans la sauvegarde, repris au prochain envoi
   if (r.data.results.some(x => x.code && !x.keep && x.code !== 'already')) showAchievement('⚠️', t('upgrade.treasure.refused'), 'warning');
   renderStats();
-  handleQuestsCompleted(Quests.checkAll());
 }
 
 // ── Bombes et runes des coffres de la mine (#147) ──
@@ -1204,45 +1200,6 @@ function updateUpgradeButtonStates() {
       btn.disabled = !Upgrades.canAfford(def.id, btn.dataset.pay ?? 'any');
     }
   }
-}
-
-// ── Rendu objectifs ───────────────────────────────────────────────────────────
-
-function renderQuests() {
-  const container = document.getElementById('quests-list');
-  if (!container) return;
-  container.innerHTML = '';
-  // #155, #217 : compteur compact dans l'onglet ; objectifs à faire visibles, accomplis repliés (ordre du catalogue gardé)
-  const done = Quests.DEFS.filter(d => Quests.isCompleted(d.id));
-  Quests.DEFS.filter(d => !Quests.isCompleted(d.id)).forEach(def => container.appendChild(_questCard(def)));
-  if (done.length) {
-    const box = document.createElement('details');
-    box.className = 'mission-history';
-    box.open = _questsDoneOpen;
-    box.addEventListener('toggle', () => { _questsDoneOpen = box.open; });
-    box.innerHTML = `<summary>${escapeHtml(DigWeekly.tx('goalsDone', { n: done.length }))}</summary><div class="quests-done"></div>`;
-    done.forEach(def => box.lastElementChild.appendChild(_questCard(def)));
-    container.appendChild(box);
-  }
-  _renderDailyTabCounts();
-}
-let _questsDoneOpen = false;
-
-function _questCard(def) {
-  const done = Quests.isCompleted(def.id);
-  const parts = [];
-  if (def.reward.coins > 0) parts.push(`${UiIcons.html('pieces', '💰')} ${DailyMissions.fmt(def.reward.coins)}`);
-  if (def.reward.gems  > 0) parts.push(`${UiIcons.html('gemmes', '💎')} ${def.reward.gems}`);
-  const card = document.createElement('div');
-  card.className = `quest-card${done ? ' completed' : ''}`;
-  card.innerHTML = `
-      <div class="quest-icon">${UiIcons.html(`quete_${def.id}`, def.icon)}</div>
-      <div class="quest-info">
-        <div class="quest-name">${t(def.name)}</div>
-        <div class="quest-desc">${t(def.desc)}</div>
-      </div>
-      <div class="quest-reward">${done ? t('ui.quest_claimed') : parts.join(' + ')}</div>`;
-  return card;
 }
 
 // ── Boutique de saison (coffres achetables) ───────────────────────────────────
@@ -4244,13 +4201,13 @@ function _openItemSheet(o, opener) {
 /** Récompenses de connexion (daily.js) : emoji → pictogramme d'interface (#67). */
 const DAILY_ICON_IDS = { '💰': 'pieces', '💎': 'gemmes', '⚡': 'boost', '🎁': 'cadeau' };
 
-let _dailyTab = 'day';   // #217 : Jour | Semaine | Objectifs, gardé pendant la visite
+let _dailyTab = 'day';   // #217 : Jour | Semaine, gardé pendant la visite
 
-const DAILY_TAB_ICONS = { day: () => UiIcons.html('missions_jour', '🎯'), week: () => UiIcons.html('quotidien', '📅'), goals: () => UiIcons.html('objectifs', '🏁') };
+const DAILY_TAB_ICONS = { day: () => UiIcons.html('missions_jour', '🎯'), week: () => UiIcons.html('quotidien', '📅') };
 
 /** Onglets visibles : « Semaine » disparaît seulement si le serveur la ferme à ce compte. */
 function _dailyTabs() {
-  return ['day', 'week', 'goals'].filter(id => id !== 'week' || (typeof DigWeekly !== 'undefined' && DigWeekly.visible()));
+  return ['day', 'week'].filter(id => id !== 'week' || (typeof DigWeekly !== 'undefined' && DigWeekly.visible()));
 }
 
 function renderDaily() {
@@ -4302,15 +4259,14 @@ function renderDaily() {
       </details>
     </div></section>`;
 
-  // Onglets Jour | Semaine | Objectifs (#217) : grille, jamais de défilement horizontal
+  // Onglets Jour | Semaine (#217) : grille, jamais de défilement horizontal
   const tabs = _dailyTabs();
   if (!tabs.includes(_dailyTab)) _dailyTab = 'day';
   html += `<div class="daily-tabs" role="tablist" aria-label="${escapeHtml(t('ui.view_daily'))}">${tabs.map(id => `
       <button type="button" class="daily-tab" role="tab" id="daily-tab-${id}" data-tab="${id}" aria-controls="daily-panel-${id}"${id === 'week' ? ' data-disc-node="daily:week"' : ''}>
         <span class="daily-tab-ico" aria-hidden="true">${DAILY_TAB_ICONS[id]()}</span><span class="daily-tab-name">${escapeHtml(DigWeekly.tx(id))}</span><span class="daily-tab-n" id="daily-tab-n-${id}"></span></button>`).join('')}</div>
     <div class="daily-panel" id="daily-panel-day" role="tabpanel" aria-labelledby="daily-tab-day"><div id="daily-missions-list"></div></div>
-    <div class="daily-panel" id="daily-panel-week" role="tabpanel" aria-labelledby="daily-tab-week"><div id="weekly-missions-list"></div></div>
-    <div class="daily-panel" id="daily-panel-goals" role="tabpanel" aria-labelledby="daily-tab-goals"><div id="quests-list"></div></div>`;
+    <div class="daily-panel" id="daily-panel-week" role="tabpanel" aria-labelledby="daily-tab-week"><div id="weekly-missions-list"></div></div>`;
 
   container.innerHTML = html;
 
@@ -4340,7 +4296,6 @@ function renderDaily() {
       renderStats();
       updateDailyBadge();
       Save.save();
-      handleQuestsCompleted(Quests.checkAll());
     });
   }
 
@@ -4357,7 +4312,6 @@ function renderDaily() {
 
   renderDailyMissions();   // injecte les cards dans #daily-missions-list
   renderWeeklyMissions();
-  renderQuests();          // objectifs (#155)
   _setDailyTab(_dailyTab);
 }
 
@@ -4382,8 +4336,8 @@ function _setDailyTab(id) {
 /** Compteurs x/N des onglets et repère « à réclamer ». */
 function _renderDailyTabCounts() {
   const day = DailyMissions.counts();
-  const n = { day: `${day.claimed}/${day.total}`, week: DigWeekly.count(), goals: `${Quests.DEFS.filter(d => Quests.isCompleted(d.id)).length}/${Quests.DEFS.length}` };
-  const ready = { day: DailyMissions.hasUnclaimedCompleted(), week: DigWeekly.claimable(), goals: false };
+  const n = { day: `${day.claimed}/${day.total}`, week: DigWeekly.count() };
+  const ready = { day: DailyMissions.hasUnclaimedCompleted(), week: DigWeekly.claimable() };
   for (const [id, txt] of Object.entries(n)) {
     const el = document.getElementById(`daily-tab-n-${id}`);
     if (!el) continue;
@@ -5389,7 +5343,6 @@ function _applyCloudSave(cloudSave) {
 
   renderUpgrades();
   renderShopChests();
-  renderQuests();
   renderBoostBanner();
   renderStats();
   renderBlock();
@@ -9042,15 +8995,6 @@ function _onNotifLogged() {
   _updateMinelogDot();
 }
 
-function handleQuestsCompleted(completed) {
-  if (completed.length === 0) return;
-  completed.forEach((q, i) => {
-    setTimeout(() => showAchievement('🎯', t('notif.quest_done', { name: t(q.name) }), undefined, { cat: 'mine', ev: 'quest' }), i * 500);
-  });
-  renderStats();
-  if (isViewActive('daily')) renderQuests();   // #155 : objectifs dans Quotidien (récompense déjà versée, aucune pastille)
-}
-
 function handleFindDrop(find) {
   // #120 : fenêtre de découverte (comme les souvenirs d'événement) + ligne du Journal ; repli toast sans fenêtre
   if (find) _discSignal(find.icon);
@@ -9172,7 +9116,6 @@ function showOfflinePopup(gains) {
     GameState.addCoins(gains.totalCoins);
     GameState.stats.totalCoinsEarned += gains.totalCoins;
     renderStats();
-    handleQuestsCompleted(Quests.checkAll());
     updateDailyBadge();
     Save.save();
   };
@@ -9720,7 +9663,6 @@ function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSusp
     _treasureBonus(chestReward, { seq: Blocks.current.seq, depth, rarity: type.rarityKey });
 
     spawnFloatText(t('notif.chest_float'), 'chest', cx, cy - 55);
-    handleQuestsCompleted(Quests.checkAll());
     updateDailyBadge();
 
     blockAnimating = true;
@@ -9748,7 +9690,6 @@ function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSusp
       spawnFloatText(t('notif.gem_float'), 'gem', cx, cy - 55);
       showAchievement('💎', t('notif.gem_log', { name: Blocks.displayName(type) }), 'success', { cat: 'mine', ev: 'gem' });   // #106
     }
-    handleQuestsCompleted(Quests.checkAll());
     updateDailyBadge();
 
     blockAnimating = true;
@@ -9992,7 +9933,6 @@ function _refreshAllAfterReset() {
   Relics.applyBonuses();          // recompute (tout à 0 après reset)
   renderUpgrades();
   renderShopChests();
-  renderQuests();
   renderCollection();
   if (isViewActive('upgrades')) renderRelics();
   renderBoostBanner();
@@ -10085,12 +10025,10 @@ function init() {
   Relics.applyBonuses();   // recalcule les bonus depuis GameState.relics chargé
   const offlineGains = computeOfflineGains(); // calculé ici, après applyBonuses()
 
-  Quests.checkAll(true);   // vérification silencieuse (migration / reprise)
   DailyMissions.refresh(); // génère les missions du jour si besoin
 
   renderUpgrades();
   renderShopChests();
-  renderQuests();
   renderBoostBanner();
   updateAdButtonState();
   Blocks.resume(Save.loadedBlock, GameState.depth); DigFestive.link(Blocks.current);   // bloc sauvegardé repris à l'identique (#35)
@@ -10149,7 +10087,7 @@ function init() {
   // vues dynamiques re-rendues seulement si la liste a changé (emoji d'origine en repli).
   UiIcons.load(() => {
     if (Blocks.current) renderBlock();
-    renderUpgrades(); renderQuests(); renderShopChests(); renderRelics(); updateAdButtonState();
+    renderUpgrades(); renderShopChests(); renderRelics(); updateAdButtonState();
     if (isViewActive('daily')) renderDaily();
     if (isViewActive('season')) _refreshSeasonView();
     if (isViewActive('shop')) renderShop();

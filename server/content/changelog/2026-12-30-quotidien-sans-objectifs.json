@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-30-quotidien-sans-objectifs",
+  "ticket": 217,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🎯",
+  "link": "daily",
+  "audience": "all",
+  "titles": {
+    "fr": "Un écran Quotidien plus simple",
+    "en": "A simpler Daily screen",
+    "nl": "Een eenvoudiger scherm Dagelijks",
+    "es": "Una pantalla Diario más sencilla"
+  },
+  "summaries": {
+    "fr": "L'écran Quotidien garde l'essentiel : tes missions du jour et de la semaine. L'onglet Objectifs disparaît. Toutes les récompenses que tu avais gagnées restent à toi.",
+    "en": "The Daily screen keeps what matters: your daily and weekly missions. The Goals tab is gone. Every reward you had earned stays yours.",
+    "nl": "Het scherm Dagelijks houdt het belangrijkste over: je missies van de dag en van de week. Het tabblad Doelen verdwijnt. Alle beloningen die je had verdiend, blijven van jou.",
+    "es": "La pantalla Diario se queda con lo esencial: tus misiones del día y de la semana. La pestaña Metas desaparece. Todas las recompensas que habías ganado siguen siendo tuyas."
+  }
+}

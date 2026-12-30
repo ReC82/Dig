@@ -102,10 +102,10 @@ test('jeu : village, runes et objets spéciaux raccordés, emoji d\'origine en r
 
 test('réutilisation sans appel : image de la source en jeu, jamais par-dessus un choix du panel, une seule fois', () => {
   const alt = makeTmpDir('dig-ui-prepared-167-reuse-');
-  fs.writeFileSync(path.join(alt, 'provenance.json'), JSON.stringify({ ticket: 167, assets: {}, reuse: { quete_coins100: 'objets_speciaux', quete_find_gem: 'gemmes', quete_depth25: 'inconnu', runes: 'objets_speciaux' } }));
-  assert.deepStrictEqual(studio.importPreparedUiIcons(alt).reused, ['quete_coins100'], 'source sans image, inconnue ou cible déjà choisie : ignorées');
-  assert.strictEqual(studio.uiIconMap().icons.quete_coins100, `/media/icons/${prov.assets.objets_speciaux.sha}.webp`);
-  conn().prepare("INSERT INTO icon_studio_events (target, action, asset_sha, details) VALUES ('ui:quete_coins100', 'reverted_to_emoji', NULL, NULL)").run();
+  fs.writeFileSync(path.join(alt, 'provenance.json'), JSON.stringify({ ticket: 167, assets: {}, reuse: { reliques: 'objets_speciaux', evenements: 'gemmes', badges: 'inconnu', quete_coins100: 'objets_speciaux', runes: 'objets_speciaux' } }));
+  assert.deepStrictEqual(studio.importPreparedUiIcons(alt).reused, ['reliques'], 'source sans image, inconnue, cible retirée (#217) ou déjà choisie : ignorées');
+  assert.strictEqual(studio.uiIconMap().icons.reliques, `/media/icons/${prov.assets.objets_speciaux.sha}.webp`);
+  conn().prepare("INSERT INTO icon_studio_events (target, action, asset_sha, details) VALUES ('ui:reliques', 'reverted_to_emoji', NULL, NULL)").run();
   assert.deepStrictEqual(studio.importPreparedUiIcons(alt).reused, []);
   assert.deepStrictEqual(prov.reuse, { quete_coins100: 'pieces', quete_find_gem: 'gemmes', upgrade_fragment_shop: 'fragments', coffres: 'chest:simple' });
 });

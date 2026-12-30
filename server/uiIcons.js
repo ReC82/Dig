@@ -29,6 +29,9 @@ const ZONES = {
   sections: 'Titres de sections',
 };
 
+// Objectifs personnels retirés du jeu (#217) : images gardées dans l'atelier, plus aucun emplacement → ne pas en générer
+const RETIRED = { deployable: false, inGame: 'plus rien : objectifs personnels retirés du jeu (#217)', notDeployable: 'Objectifs personnels retirés du jeu (#217) : cette image reste rangée ici, elle n\'est plus affichée.' };
+
 const NAV = 'tab button of the bottom navigation bar of the DIG! mobile mining game';
 
 const UI_TARGETS = [
@@ -101,16 +104,16 @@ const UI_TARGETS = [
   { id: 'upgrade_block_reroll', zone: 'upgrades', emoji: '🔄', name: 'Amélioration : Reroll bloc', en: 'Block reroll upgrade', where: 'carte « Reroll bloc » de l\'onglet Améliorations', context: 'icon of the "reroll block" upgrade card',
     subject: 'A small stone cube circled by two curved arrows', details: 'Two arrows forming a loop around a tiny rock cube, meaning swap or reroll.', palette: 'Palette: gray stone, teal arrows.' },
 
-  // ── Objectifs (onglet Améliorations, section « Objectifs », public/js/quests.js) ──
-  { id: 'quete_break10', zone: 'quests', emoji: '⛏', name: 'Objectif : casser 10 blocs', en: 'Break blocks goal', where: 'carte de l\'objectif « casser 10 blocs »', context: 'icon of the one-time goal "break 10 blocks"',
+  // ── Anciens objectifs personnels (retirés, #217) ──
+  { ...RETIRED, id: 'quete_break10', zone: 'quests', emoji: '⛏', name: 'Objectif : casser 10 blocs', en: 'Break blocks goal', where: 'carte de l\'objectif « casser 10 blocs »', context: 'icon of the one-time goal "break 10 blocks"',
     subject: 'A pickaxe over a small pile of rubble', details: 'Pickaxe resting on a few broken stone chunks.', palette: 'Palette: steel and wood, gray rubble.' },
-  { id: 'quete_depth25', zone: 'quests', emoji: '🗺', name: 'Objectif : 25 m de profondeur', en: 'Depth goal', where: 'carte de l\'objectif « atteindre 25 m »', context: 'icon of the one-time goal "reach 25 meters deep"',
+  { ...RETIRED, id: 'quete_depth25', zone: 'quests', emoji: '🗺', name: 'Objectif : 25 m de profondeur', en: 'Depth goal', where: 'carte de l\'objectif « atteindre 25 m »', context: 'icon of the one-time goal "reach 25 meters deep"',
     subject: 'A rolled treasure map with a dotted path going down', details: 'Partly unrolled parchment with a dotted line ending on a red cross.', palette: 'Palette: parchment beige, red cross, brown ink.' },
-  { id: 'quete_coins100', zone: 'quests', emoji: '💰', name: 'Objectif : 100 pièces', en: 'Coins goal', where: 'carte de l\'objectif « gagner 100 pièces »', context: 'icon of the one-time goal "earn 100 coins"',
+  { ...RETIRED, id: 'quete_coins100', zone: 'quests', emoji: '💰', name: 'Objectif : 100 pièces', en: 'Coins goal', where: 'carte de l\'objectif « gagner 100 pièces »', context: 'icon of the one-time goal "earn 100 coins"',
     subject: 'A small pile of gold coins', details: 'Loose heap of round coins, a couple standing on edge.', palette: 'Palette: bright gold.' },
-  { id: 'quete_find_gem', zone: 'quests', emoji: '💎', name: 'Objectif : trouver une gemme', en: 'Find a gem goal', where: 'carte de l\'objectif « trouver une gemme »', context: 'icon of the one-time goal "find a gem"',
+  { ...RETIRED, id: 'quete_find_gem', zone: 'quests', emoji: '💎', name: 'Objectif : trouver une gemme', en: 'Find a gem goal', where: 'carte de l\'objectif « trouver une gemme »', context: 'icon of the one-time goal "find a gem"',
     subject: 'A magnifying glass over a small gem', details: 'Round magnifier lens enlarging a faceted gemstone.', palette: 'Palette: brass rim, blue gem.' },
-  { id: 'quete_upgrade5', zone: 'quests', emoji: '🔧', name: 'Objectif : Artisan (5 améliorations)', en: 'Upgrades goal', where: 'carte de l\'objectif « 5 améliorations »', context: 'icon of the one-time goal "buy 5 upgrades"',
+  { ...RETIRED, id: 'quete_upgrade5', zone: 'quests', emoji: '🔧', name: 'Objectif : Artisan (5 améliorations)', en: 'Upgrades goal', where: 'carte de l\'objectif « 5 améliorations »', context: 'icon of the one-time goal "buy 5 upgrades"',
     subject: 'A single sturdy wrench', details: 'Classic open-end wrench, diagonal.', palette: 'Palette: steel gray with a blue grip.' },
   // ── Icônes système (#67-B) : un seul pictogramme par RÔLE, partagé par tous les emplacements du même
   //    rôle (pas de doublon par écran). Seule l'apparence change : bouton, zone cliquable de 28 px, texte
@@ -165,7 +168,7 @@ const UI_TARGETS = [
     subject: 'Three small glowing crystal shards', details: 'Cluster of magic shards, readable at 16 pixels.', palette: 'Palette: violet and magenta glow.' },
 
   // ── Titres de sections (vues Améliorations et Collection) ──
-  { id: 'objectifs', zone: 'sections', emoji: '🎯', name: 'Objectifs (titre)', en: 'Goals', where: 'titre de section « 🎯 Objectifs » (Améliorations)', context: 'symbol in front of the "Goals" section title',
+  { ...RETIRED, id: 'objectifs', zone: 'sections', emoji: '🎯', name: 'Objectifs (titre)', en: 'Goals', where: 'titre de section « 🎯 Objectifs » (Améliorations)', context: 'symbol in front of the "Goals" section title',
     subject: 'A small archery target with an arrow in the centre', details: 'Round target, three rings, one arrow in the bullseye.', palette: 'Palette: red and white rings, wooden arrow.' },
   { id: 'missions_jour', zone: 'sections', emoji: '🎯', name: 'Missions du jour (titre)', en: 'Daily missions', where: 'titre de section « 🎯 Missions du jour » (vue Quotidien)', context: 'symbol in front of the "Daily missions" section title',
     subject: 'A small checklist clipboard with a sun', details: 'Clipboard with three short lines and one tick, a tiny sun in the corner meaning TODAY; distinct from the goals target.', palette: 'Palette: warm wood clipboard, white paper, gold sun, green tick.' },

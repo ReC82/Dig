@@ -24,7 +24,6 @@ test('economy-sim : catalogue v3 publié (22 blocs) et gemmes réelles', () => {
   assert.deepStrictEqual(rules.gemsPerBlock, { rubis: 1, emeraude: 1, diamant: 1 });
   assert.deepStrictEqual(Array.from(rules.dailyGems), [0, 0, 1, 0, 2, 0, 4]);
   assert.deepStrictEqual(Array.from(rules.autodigCosts, c => c.gems), [0, 0, 4, 8, 18, 35]);
-  assert.strictEqual(rules.questGems, 1);
   assert.strictEqual(rules.economy.chestCosts.simple, 800);   // réglage de production du 02/11
 });
 

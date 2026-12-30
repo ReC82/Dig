@@ -34,7 +34,7 @@
 const Save = {
 
   KEY:          'dig_save_v1',
-  SAVE_VERSION: 16,
+  SAVE_VERSION: 17,
 
   onSave: null,
 
@@ -169,7 +169,7 @@ const Save = {
     GameState.collection = Array.isArray(data.collection) ? data.collection : [];
     GameState.collectionMeta = (data.collectionMeta && typeof data.collectionMeta === 'object' && !Array.isArray(data.collectionMeta))
       ? data.collectionMeta : {};
-    GameState.quests     = (data.quests && typeof data.quests === 'object') ? data.quests : {};
+    GameState.quests     = (data.quests && typeof data.quests === 'object') ? { ...data.quests } : {};
 
     const s = data.stats ?? {};
     GameState.stats.blocksDestroyed     = s.blocksDestroyed     ?? 0;
@@ -257,6 +257,10 @@ const Save = {
     GameState.runeUse = ru && typeof ru === 'object' && Number.isSafeInteger(ru.effectId) && ru.effectId > 0 && ru.from && typeof ru.from === 'object' && !Array.isArray(ru.from)
       ? { effectId: ru.effectId, from: Object.fromEntries(Object.entries(ru.from).filter(([k, v]) => /^[a-z0-9_]{1,40}$/.test(k) && Number.isSafeInteger(v) && v > 0)) }
       : null;
+
+    // Objectifs personnels retirés (#217) : solde unique d'une partie d'avant la version 17. `data` garde son ancienne version :
+    // relue avant d'avoir été réécrite, elle donne le même résultat.
+    if ((data.saveVersion ?? 0) < 17 && typeof Quests !== 'undefined') Quests.settle();
   },
 
   /**

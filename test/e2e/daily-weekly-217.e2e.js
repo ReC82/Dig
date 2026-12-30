@@ -1,5 +1,5 @@
 /**
- * #217 — Quotidien : connexion compacte, onglets Jour | Semaine | Objectifs, missions de la semaine (parcours Chromium réel).
+ * #217 — Quotidien : connexion compacte, onglets Jour | Semaine (Objectifs retiré), missions de la semaine (parcours Chromium réel).
  * 320, 390, 430 px et PC, en FR/EN/NL/ES/IT : aucun défilement horizontal, aucune étiquette de développement, un compteur par onglet,
  * réclamation réelle, F5, second appareil, récompense finale, invité, nombre à 7 chiffres lisible, carte du panel (réglage et simulation).
  *
@@ -28,6 +28,8 @@ const BANNED = /\bB[ÊE]TA\b|\bTEST\b|recette|pilote|undefined|\{[a-z]\}|NaN|\[o
   const open = async (w, h, lang, state) => {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 900, storageState: state });
     await ctx.addInitScript(l => { localStorage.setItem('dig_lang', l); localStorage.setItem('dig_tutorial', JSON.stringify({ v: 1, state: 'skipped', step: 0 })); }, lang);
+    // Fenêtre de découverte (œuf de saison offert à un compte neuf, #168) : hors sujet ici, elle recouvrirait les onglets
+    await ctx.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '#discovery-modal{display:none!important}'; document.head.appendChild(st); }));
     const page = await ctx.newPage(), errors = [];
     page.on('pageerror', e => errors.push(e.message));
     page.on('dialog', d => d.dismiss());
@@ -73,9 +75,7 @@ const BANNED = /\bB[ÊE]TA\b|\bTEST\b|recette|pilote|undefined|\{[a-z]\}|NaN|\[o
     ok(l, h, `[${tag}] Semaine`);
     check(await page.evaluate(() => [...document.querySelectorAll('#weekly-missions-list .mission-card')].every(c => (c.querySelector('.wk-gain-q img, .wk-gain-q .wk-pic') || /^\p{Extended_Pictographic}/u.test(c.querySelector('.wk-gain-q').textContent)) && c.querySelector('.wk-gain small').textContent.trim() && !c.querySelector('.mission-claim-btn'))), `[${tag}] récompense illustrée et nommée, pas de bouton avant la fin`);
     await page.screenshot({ path: `${OUT}/217-${tag}-semaine.png` });
-    await page.click('#daily-tab-goals');
-    ok(await layout(page), h, `[${tag}] Objectifs`);
-    if (w === 390) await page.screenshot({ path: `${OUT}/217-${tag}-objectifs.png` });
+    check(await page.evaluate(() => { const b = [...document.querySelectorAll('.daily-tab')], r = b.map(x => x.getBoundingClientRect()), g = document.querySelector('.daily-tabs').getBoundingClientRect(); return b.map(x => x.dataset.tab).join() === 'day,week' && !document.querySelector('#quests-list,#daily-panel-goals') && Math.abs(r[0].width - r[1].width) < 2 && Math.abs(r[1].right - g.right) < 2; }), `[${tag}] deux onglets, toute la largeur, plus d'Objectifs`);
     check(!errors.length, `[${tag}] aucune erreur`, errors.join(' | '));
     await ctx.close();
   }
@@ -133,6 +133,17 @@ const BANNED = /\bB[ÊE]TA\b|\bTEST\b|recette|pilote|undefined|\{[a-z]\}|NaN|\[o
   await a.page.screenshot({ path: `${OUT}/217-grand-nombre-320.png` });
   check(!a.errors.length, 'aucune erreur du parcours', a.errors.join(' | '));
   await a.ctx.close();
+
+  // Objectifs retirés : partie invitée d'avant (version 16) avec une récompense due, versée une seule fois
+  const o = await open(390, 844, 'fr');
+  await o.page.goto(BASE);
+  await o.page.waitForFunction(() => typeof Save !== 'undefined' && GameState.blockSeed > 0);
+  await o.page.evaluate(() => { const d = Save.serialize(); Object.assign(d, { saveVersion: 16, quests: { break10: true } }, GameState.walletFields(50000, 0)); d.gems = 0; d.stats.blocksDestroyed = 30; d.stats.gemsFound = 1; Save.disabled = true; localStorage.setItem(Save.KEY, JSON.stringify(d)); });
+  const due = [];
+  for (let i = 0; i < 2; i++) { await o.page.reload(); await o.page.waitForFunction(() => typeof GameState !== 'undefined' && GameState.blockSeed > 0); await o.page.waitForTimeout(800); due.push(await o.page.evaluate(() => { Save.save(); return [GameState.coinsCents, GameState.gems, Object.keys(GameState.quests).join()].join(' '); })); }
+  check(due.every(x => x === '70000 1 break10,find_gem'), 'ancien objectif dû : versé une fois, conservé après F5', due.join(' | '));
+  check(!o.errors.length, 'ancienne partie : aucune erreur', o.errors.join(' | '));
+  await o.ctx.close();
 
   // Invité
   const g = await open(320, 640, 'fr');

@@ -69,7 +69,7 @@ test('registre : identifiants stables et uniques, zones, ids existants conservé
     assert.ok(u.emoji && u.name && u.en && u.where && u.context && u.subject, `fiche complète : ${u.id}`);
   }
   assert.strictEqual(UI_TARGETS.find(u => u.id === 'logo').deployable, false, 'logo (#41) : stockage seulement');
-  assert.ok(UI_TARGETS.filter(u => u.deployable).length >= 24, 'inventaire étendu (navigation, en-tête, monnaies, classement, améliorations, objectifs)');
+  assert.ok(UI_TARGETS.filter(u => u.deployable).length >= 24, 'inventaire étendu (navigation, en-tête, monnaies, classement, améliorations)');
   const keys = studio.listTargets().filter(t => t.kind === 'ui');
   assert.strictEqual(keys.length, UI_TARGETS.length);
   const col = keys.find(t => t.key === 'ui:collection');
@@ -80,13 +80,12 @@ test('raccordement : chaque pictogramme déployable est lu par le jeu au bon end
   const html = read('public/index.html');
   const main = read('public/js/main.js');
   const help = read('public/js/help.js');
-  const upgrades = read('public/js/upgrades.js'), quests = read('public/js/quests.js'), missions = read('public/js/dailyMissions.js');
+  const upgrades = read('public/js/upgrades.js'), missions = read('public/js/dailyMissions.js');
   for (const u of UI_TARGETS.filter(x => x.deployable)) {
     let wired;
     if (u.id === 'parametres') wired = main.includes("UiIcons.html('parametres'");   // #194 : ligne du Profil
     else if (u.zone === 'nav' || u.zone === 'header') wired = new RegExp(`data-ui-icon="${u.id}"`).test(html);
     else if (u.zone === 'upgrades') wired = /UiIcons\.html\(`upgrade_\$\{def\.id\}`/.test(main) && upgrades.includes(`id: '${u.id.slice(8)}'`);
-    else if (u.zone === 'quests') wired = /UiIcons\.html\(`quete_\$\{def\.id\}`/.test(main) && quests.includes(`id: '${u.id.slice(6)}'`);
     else wired = new RegExp(`data-ui-(icon|lead)="${u.id}"`).test(html) || main.includes(`'${u.id}'`) || help.includes(`'${u.id}'`)
       || read('public/js/runes.js').includes(`uiIcon = '${u.id}'`) || read('public/js/monuments.js').includes(`uiLead = '${u.id}'`)   // #167
       || read('public/js/pvp.js').includes(`data-ui-icon="${u.id}"`)   // #195
@@ -166,16 +165,16 @@ test('application : accord « live » obligatoire, retour arrière A → B → A
 test('réutilisation : l\'image d\'un autre pictogramme sans nouvelle génération ; image d\'une autre famille refusée', () => {
   const n = prompts.length;
   const C = fakeAsset('ui:medaille_argent');
-  const t = studio.getTarget('ui:quete_find_gem');
+  const t = studio.getTarget('ui:badges');
   assert.ok(t.reusable.some(r => r.sha === C && r.target === 'ui:medaille_argent'));
-  const r = studio.apply('ui:quete_find_gem', { sha: C, live: true });
+  const r = studio.apply('ui:badges', { sha: C, live: true });
   assert.strictEqual(r.target.image, url(C));
   assert.strictEqual(r.target.history[0].details.reusedFrom, 'ui:medaille_argent');
   assert.strictEqual(studio.uiIconMap().icons.medaille_argent, undefined, 'la source n\'est pas appliquée pour autant');
   const item = fakeAsset('item:relic');
-  assert.throws(() => studio.apply('ui:quete_find_gem', { sha: item, live: true }), e => e.status === 404);
+  assert.throws(() => studio.apply('ui:badges', { sha: item, live: true }), e => e.status === 404);
   assert.strictEqual(prompts.length, n, 'aucune génération');
-  studio.apply('ui:quete_find_gem', { sha: null, live: true });
+  studio.apply('ui:badges', { sha: null, live: true });
 });
 
 test('logo : stockage seulement, jamais appliqué ; message à jour (plus de renvoi à #41 clôturé pour les pictogrammes)', () => {
@@ -262,7 +261,7 @@ test('recette #67-B : nouvelles cibles raccordées (aide, information, saison, b
   const ids = new Set(UI_TARGETS.filter(u => u.deployable).map(u => u.id));
   for (const id of ['aide', 'aide_contextuelle', 'info', 'doubler', 'saison_theme', 'saison_resultat', 'points_recompense', 'cadeaux_boutique',
     'coffres', 'argent_reel', 'pack_gems_5', 'pack_gems_20', 'pack_gems_60', 'pioche_entretien', 'pioche_reserve', 'pioche_vitesse',
-    'pioche_recharge', 'fragments', 'objectifs', 'reliques', 'badges', 'evenements']) assert.ok(ids.has(id), `cible ${id}`);
+    'pioche_recharge', 'fragments', 'reliques', 'badges', 'evenements']) assert.ok(ids.has(id), `cible ${id}`);
   // Aide : l'apparence seule change — le bouton, son aria-label, sa zone tactile et son comportement restent
   assert.match(main, /id="help-open"[^`]*aria-label=[\s\S]{0,120}UiIcons\.html\('aide', '\?'\)/);   // #264 : ligne des Paramètres
   assert.match(help, /class="help-tip-btn"[^`]*aria-label="\$\{label\}"[\s\S]{0,200}UiIcons\.html\('aide_contextuelle', '\?'\)/);

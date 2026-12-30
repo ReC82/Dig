@@ -1,77 +1,28 @@
 /**
- * quests.js
- * Définition et vérification des objectifs.
+ * quests.js — anciens objectifs personnels, retirés du jeu (#217, décision du propriétaire du 28/12/2026).
  * Dépend de : GameState
  *
- * Les objectifs sont one-shot : une fois complétés, ils ne se redéclenchent pas.
- * La récompense est attribuée automatiquement dans checkAll().
+ * Il n'y a plus ni écran ni nouvel objectif. Il reste le solde des parties d'avant le retrait : la récompense d'un objectif déjà
+ * atteint mais pas encore versé est créditée au chargement (Save, saveVersion < 17), une seule fois grâce à `GameState.quests`.
+ * Les objectifs accomplis restent dans la sauvegarde.
  */
 const Quests = {
 
   DEFS: [
-    {
-      id: 'break10',
-      icon: '⛏',
-      name: 'quest.break10.name',
-      desc: 'quest.break10.desc',
-      reward: { coins: 50, gems: 0 },
-      check() { return GameState.stats.blocksDestroyed >= 10; },
-    },
-    {
-      id: 'depth25',
-      icon: '🗺',
-      name: 'quest.depth25.name',
-      desc: 'quest.depth25.desc',
-      reward: { coins: 100, gems: 0 },
-      check() { return GameState.depth >= 25; },
-    },
-    {
-      id: 'coins100',
-      icon: '💰',
-      name: 'quest.coins100.name',
-      desc: 'quest.coins100.desc',
-      reward: { coins: 30, gems: 0 },
-      check() { return GameState.stats.totalCoinsEarned >= 100; },
-    },
-    {
-      id: 'find_gem',
-      icon: '💎',
-      name: 'quest.find_gem.name',
-      desc: 'quest.find_gem.desc',
-      reward: { coins: 200, gems: 1 },
-      check() { return GameState.stats.gemsFound >= 1; },
-    },
-    {
-      id: 'upgrade5',
-      icon: '🔧',
-      name: 'quest.upgrade5.name',
-      desc: 'quest.upgrade5.desc',
-      reward: { coins: 150, gems: 0 },
-      check() { return GameState.stats.totalUpgradesBought >= 5; },
-    },
+    { id: 'break10',  reward: { coins: 50,  gems: 0 }, check: () => GameState.stats.blocksDestroyed >= 10 },
+    { id: 'depth25',  reward: { coins: 100, gems: 0 }, check: () => GameState.depth >= 25 },
+    { id: 'coins100', reward: { coins: 30,  gems: 0 }, check: () => GameState.stats.totalCoinsEarned >= 100 },
+    { id: 'find_gem', reward: { coins: 200, gems: 1 }, check: () => GameState.stats.gemsFound >= 1 },
+    { id: 'upgrade5', reward: { coins: 150, gems: 0 }, check: () => GameState.stats.totalUpgradesBought >= 5 },
   ],
 
-  isCompleted(id) {
-    return GameState.quests[id] === true;
-  },
-
-  /**
-   * Vérifie tous les objectifs non complétés et attribue les récompenses.
-   * @param {boolean} silent — si true, retourne un tableau vide (pas de notifications)
-   * @returns {object[]} objectifs nouvellement complétés
-   */
-  checkAll(silent = false) {
-    const newlyCompleted = [];
-
+  /** Verse les récompenses déjà gagnées et jamais versées ; un objectif déjà payé ne l'est plus jamais. */
+  settle() {
     for (const def of this.DEFS) {
-      if (!this.isCompleted(def.id) && def.check()) {
-        GameState.quests[def.id] = true;
-        if (def.reward.coins > 0) GameState.addCoins(def.reward.coins);
-        if (def.reward.gems  > 0) GameState.gems += def.reward.gems;
-        if (!silent) newlyCompleted.push(def);
-      }
+      if (GameState.quests[def.id] === true || !def.check()) continue;
+      GameState.quests[def.id] = true;
+      GameState.addCoins(def.reward.coins);
+      GameState.gems += def.reward.gems;
     }
-
-    return newlyCompleted;
   },
 };
