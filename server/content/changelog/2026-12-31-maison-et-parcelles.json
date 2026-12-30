@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-31-maison-et-parcelles",
+  "ticket": 258,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🏠",
+  "link": "village",
+  "audience": "registered",
+  "image": "/assets/village/v1/house-1-256.webp",
+  "titles": {
+    "fr": "Ta maison et ton village peuvent encore grandir",
+    "en": "Your house and your village can keep growing",
+    "nl": "Je huis en je dorp kunnen verder groeien",
+    "es": "Tu casa y tu aldea pueden seguir creciendo"
+  },
+  "summaries": {
+    "fr": "La maison peut maintenant monter jusqu'au niveau 10. Chaque niveau ouvre de nouvelles parcelles, jusqu'à 49 au lieu de 13, et te laisse en aménager une de plus en même temps. Ton terrain, tes bâtiments et tes chantiers ne changent pas.",
+    "en": "Your house can now go up to level 10. Each level opens new plots, up to 49 instead of 13, and lets you prepare one more at the same time. Your land, buildings and works stay as they are.",
+    "nl": "Je huis kan nu tot niveau 10. Elk niveau opent nieuwe percelen, tot 49 in plaats van 13, en laat je er één extra tegelijk aanleggen. Je terrein, je gebouwen en je werken blijven zoals ze zijn.",
+    "es": "Tu casa ahora puede llegar al nivel 10. Cada nivel abre nuevas parcelas, hasta 49 en lugar de 13, y te deja preparar una más a la vez. Tu terreno, tus edificios y tus obras no cambian."
+  }
+}

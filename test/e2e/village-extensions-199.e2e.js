@@ -118,9 +118,11 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
       await a.goto(`${BASE}/admin/`); await a.fill('#secret-input', process.env.DIG_E2E_ADMIN || ''); await a.click('#secret-btn'); await a.waitForSelector('#admin-app:not(.hidden)');
       await a.evaluate(() => { location.hash = '#village/settings'; }); await a.waitForSelector('#vil-ranks tr'); await a.locator('#vil-ranks').scrollIntoViewIfNeeded(); await a.screenshot({ path: `${SHOTS}/v199-panneau-pc.png` });
       const rk = await a.evaluate(() => [...document.querySelectorAll('#vil-ranks tr')].map(t => [...t.querySelectorAll('input')].map(x => x.value)));
-      check('panneau : une ligne réglable par rang', rk.length === 12 && /planche_bois/.test(rk[5].join()) && rk[5].includes('360'), JSON.stringify(rk[5]));
-      const pc = await a.evaluate(() => [...document.querySelectorAll('#admin-app input')].map(x => x.value).filter(v => /^\d+(, \d+){7}$/.test(v)));
-      check('panneau : pièces et fragments par rang', pc.includes('25000, 50000, 100000, 200000, 500000, 800000, 1200000, 2000000') && pc.includes('0, 0, 0, 1, 1, 1, 2, 2'), JSON.stringify(pc));
+      check('panneau : une ligne réglable par rang', rk.length === 48 && rk[12][2] === '3' && rk[47][2] === '10' && /planche_bois/.test(rk[5].join()) && rk[5].includes('360'), JSON.stringify(rk[5]));
+      const pc = await a.evaluate(() => [...document.querySelectorAll('#admin-app input')].map(x => x.value).filter(v => /^\d+(, \d+){7,}$/.test(v)));
+      check('panneau : pièces et fragments par rang', pc.some(v => v.startsWith('25000, 50000, 100000, 200000, 500000, 800000, 1200000, 2000000, ') && v.split(', ').length === 48) && pc.includes('0, 0, 0, 1, 1, 1, 2, 2'), JSON.stringify(pc));
+      const lands = await a.evaluate(() => (document.querySelector('.vil-lv-table[data-type=maison] .vil-lands') || {}).textContent || '');   // #258
+      check('panneau : parcelles possibles par niveau de maison', /niv\. 2 = 13 · niv\. 3 = 17/.test(lands) && /niv\. 10 = 49/.test(lands), lands);
       await ctx.close();
     },
     d: async () => {

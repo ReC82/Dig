@@ -42,7 +42,7 @@ const STATUSES = ['active', 'soon', 'hidden'];
 const LANGS = ['fr', 'en', 'nl', 'es'];
 const MAX_COINS = 1_000_000_000, MAX_SMALL = 1_000_000, MAX_MAT_QTY = 10_000_000, MAX_MATS = 12, MAX_FOOT = 8;
 const LEVEL_MODES = ['off', 'pilot', 'on'];
-const MAX_LEVEL = 10, MAX_WORK_SEC = 90 * 86400, MAX_PILOTS = 20;
+const MAX_LEVEL = 30, MAX_RANKS = 224, MAX_WORK_SEC = 90 * 86400, MAX_PILOTS = 20;
 /**
  * Effets de niveau autorisés par type de bâtiment (#136, maison évolutive — GO du propriétaire du 18/12/2026).
  * Infrastructure commune (niveaux, travaux, recettes, durées) ; chaque type déclare ici SES effets, rien d'autre.
@@ -331,6 +331,20 @@ const HOUSE_RING_LEVELS = [
   { level: 2, durationSec: 2 * 3600, effects: { maxRing: 2 },
     recipe: { coins: 500_000, gems: 0, fragments: 0, materials: { pierre: 60, granite: 40, minerai_fer: 20 } } },   // GO 21/12
 ];
+/**
+ * Maison, niveaux 3 à 10 (#258, GO du propriétaire du 30/12/2026) : chaque niveau ajoute un chantier simultané (#233) et du terrain (Parcels.RANKS_258).
+ * Pièces : échelle conseillée par #276, sans croissance exponentielle. Ni gemme ni fragment. 10 n'est pas un maximum : le panel ajoute des lignes (MAX_LEVEL).
+ */
+const HOUSE_LEVELS_258 = [
+  [3, 3, 1_000_000, 4, { gres: 40, planche_bois: 4, lingot_fer: 3 }],
+  [4, 3, 1_500_000, 6, { granite: 40, planche_bois: 6, lingot_fer: 4 }],
+  [5, 3, 2_500_000, 8, { gres: 60, planche_bois: 8, lingot_fer: 5 }],
+  [6, 4, 4_000_000, 12, { granite: 50, planche_bois: 10, lingot_fer: 6, minerai_or: 5 }],
+  [7, 4, 6_000_000, 16, { gres: 80, planche_bois: 12, lingot_fer: 7, minerai_or: 8 }],
+  [8, 5, 9_000_000, 20, { granite: 60, planche_bois: 14, lingot_fer: 8, quartz: 8 }],
+  [9, 5, 12_000_000, 24, { gres: 100, planche_bois: 16, lingot_fer: 10, quartz: 10 }],
+  [10, 6, 16_000_000, 30, { granite: 70, planche_bois: 18, lingot_fer: 12, minerai_or: 15 }],
+].map(([level, maxRing, coins, hours, materials]) => ({ level, durationSec: hours * 3600, effects: { maxRing }, recipe: { coins, gems: 0, fragments: 0, materials } }));
 /**
  * Barème PROPOSÉ de la Forge (#136, 20/12) — inséré INACTIF (mode de la Forge = off), à arbitrer par le propriétaire :
  * pièces (puits de pièces), matériau de la branche + charbon/fer/or, fragments modestes, aucune gemme (après #129).
@@ -737,6 +751,29 @@ const PARCEL_COSTS_DECISION = { id: 'issue199-parcel-costs-2026-12-27', configKe
   } };
 const applyParcelWorks = () => applyOwnerDecisions([PARCEL_WORKS_DECISION, PARCEL_COSTS_DECISION]);
 
+/**
+ * #258 : niveaux de maison 3 à 10 et parcelles 14 à 49, AJOUTÉS à la suite des lignes en place (jamais réécrites). Chaque table n'est prolongée que si elle a encore
+ * sa longueur d'origine : une table déjà allongée ou vidée au panel est laissée telle quelle. Aucun niveau, terrain, chantier ni stock de joueur modifié.
+ */
+const HOUSE_LEVELS_DECISION = { id: 'issue258-house-levels-2026-12-30', configKey: 'village_house_levels',
+  note: 'GO du propriétaire du 30/12/2026 (#258, P0) : maison jusqu\'au niveau 10 et 49 parcelles aménageables au lieu de 13 ; niveaux, rangs, coûts et durées existants inchangés',
+  apply: d => {
+    const actor = `décision ${d.id}`, out = {}, s = settings(), house = catalog().find(c => c.kind === 'house'), rows = house ? levels(house.id) : [];
+    if (rows.length === 2 && rows[1].effects.maxRing <= HOUSE_LEVELS_258[0].effects.maxRing) {
+      saveLevels(house.id, { levels: [...rows, ...HOUSE_LEVELS_258] }, { actor });
+      out.house = `niveaux 3 à ${HOUSE_LEVELS_258.at(-1).level}`;
+    } else out.house = 'inchangé (réglé au panel)';
+    const base = s.parcelRanks.length, coins = s.parcelCoins;
+    if (base === 12 && s.maxParcels === 13 && coins.length >= 1 && coins.length <= base) {
+      const to = { parcelRanks: [...s.parcelRanks, ...Parcels.RANKS_258], maxParcels: 1 + base + Parcels.RANKS_258.length,
+        parcelCoins: [...coins, ...Array(base - coins.length).fill(coins.at(-1)), ...Parcels.COINS_258] };   // la dernière valeur se répétait : écrite en clair
+      updateSettings(to, { actor });
+      out.parcels = { from: s.maxParcels, to: to.maxParcels };
+    } else out.parcels = 'inchangé (réglé au panel)';
+    return out;
+  } };
+const applyHouseLevels = () => applyOwnerDecisions([HOUSE_LEVELS_DECISION]);
+
 /** Barème des extensions validé le 21/12 (#136, GO du propriétaire) : la dernière valeur se répète (rangs 9–12 = 5 M / 5). */
 const GO_PARCEL_COINS = [50_000, 100_000, 200_000, 400_000, 1_250_000, 2_000_000, 3_000_000, 5_000_000];
 const GO_PARCEL_FRAGMENTS = [0, 0, 1, 1, 2, 3, 4, 5];
@@ -838,8 +875,8 @@ function settings() {
     forgeTiersMode: LEVEL_MODES.includes(r.forge_tiers_mode) ? r.forge_tiers_mode : 'off',
     updatedAt: r.updated_at, updatedBy: r.updated_by };
 }
-const _coinList = v => (Array.isArray(v) ? v.filter(n => Number.isSafeInteger(n) && n >= 0 && n <= MAX_COINS).slice(0, 40) : []);
-const _fragList = v => (Array.isArray(v) ? v.filter(n => Number.isSafeInteger(n) && n >= 0 && n <= 1000).slice(0, 40) : []);
+const _coinList = v => (Array.isArray(v) ? v.filter(n => Number.isSafeInteger(n) && n >= 0 && n <= MAX_COINS).slice(0, MAX_RANKS) : []);
+const _fragList = v => (Array.isArray(v) ? v.filter(n => Number.isSafeInteger(n) && n >= 0 && n <= 1000).slice(0, MAX_RANKS) : []);
 
 function _catRow(r) {
   return { id: r.id, kind: r.kind, w: r.w, h: r.h, maxCount: r.max_count, status: r.status, sort: r.sort, icon: r.icon, color: r.color, image: r.image,
@@ -874,7 +911,8 @@ function _checkRecipe(v, label) {
 
 /** Barème par rang (#199). Une ressource fabriquée est toujours admise : si elle devient infabricable, son équivalent brut est demandé. */
 function _checkRanks(list) {
-  if (!Array.isArray(list) || list.length > 40) throw new VillageError(400, 'Extensions : 40 rangs au plus.', 'bad_setting');
+  if (!Array.isArray(list) || list.length > MAX_RANKS) throw new VillageError(400, `Extensions : ${MAX_RANKS} rangs au plus.`, 'bad_setting');
+  let floor = 1;   // #258 : un rang ne demande jamais une maison plus basse que le précédent, sinon le terrain possible par niveau serait faux
   return list.map((x, i) => {
     const label = `Extension ${i + 1}`, mats = x?.materials;
     if (!mats || typeof mats !== 'object' || Array.isArray(mats)) throw new VillageError(400, `${label} : matériaux invalides.`, 'bad_recipe');
@@ -885,6 +923,8 @@ function _checkRanks(list) {
     const durationSec = Number(x.durationSec ?? 0), houseLevel = Number(x.houseLevel ?? 1);
     if (!Number.isSafeInteger(durationSec) || durationSec < 0 || durationSec > MAX_WORK_SEC) throw new VillageError(400, `${label} : durée entre 0 et ${MAX_WORK_SEC} s.`, 'bad_setting');
     if (!Number.isSafeInteger(houseLevel) || houseLevel < 1 || houseLevel > MAX_LEVEL) throw new VillageError(400, `${label} : niveau de maison entre 1 et ${MAX_LEVEL}.`, 'bad_setting');
+    if (houseLevel < floor) throw new VillageError(400, `${label} : niveau de maison au moins ${floor}, comme l'extension précédente.`, 'bad_setting');
+    floor = houseLevel;
     return { materials, durationSec, houseLevel };
   });
 }
@@ -924,8 +964,8 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     }
     if (input.parcelFragments !== undefined) {
       const raw = typeof input.parcelFragments === 'string' ? input.parcelFragments.split(/[\s,;]+/).filter(Boolean).map(Number) : input.parcelFragments;
-      if (!Array.isArray(raw) || raw.length > 40 || !raw.every(n => Number.isSafeInteger(n) && n >= 0 && n <= 1000)) {
-        throw new VillageError(400, 'Fragments d\'extension : liste d\'entiers de 0 à 1000 (au plus 40), ex. « 1, 1, 2 ».', 'bad_setting');
+      if (!Array.isArray(raw) || raw.length > MAX_RANKS || !raw.every(n => Number.isSafeInteger(n) && n >= 0 && n <= 1000)) {
+        throw new VillageError(400, 'Fragments d\'extension : liste d\'entiers de 0 à 1000 (un par extension), ex. « 1, 1, 2 ».', 'bad_setting');
       }
       next.parcelFragments = raw;
     }
@@ -934,8 +974,8 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
       // ou insécables tolérées DANS un nombre). La dernière valeur se répète ; vide = pièces × croissance (barème actuel).
       const raw = typeof input.parcelCoins === 'string'
         ? input.parcelCoins.split(/[,;\n]+/).map(x => x.replace(/[\s\u00a0\u202f_.]/g, '')).filter(Boolean).map(Number) : input.parcelCoins;
-      if (!Array.isArray(raw) || raw.length > 40 || !raw.every(n => Number.isSafeInteger(n) && n >= 0 && n <= MAX_COINS)) {
-        throw new VillageError(400, `Pièces par extension : liste d'entiers de 0 à ${MAX_COINS} (au plus 40), ex. « 100000, 200000 ».`, 'bad_setting');
+      if (!Array.isArray(raw) || raw.length > MAX_RANKS || !raw.every(n => Number.isSafeInteger(n) && n >= 0 && n <= MAX_COINS)) {
+        throw new VillageError(400, `Pièces par extension : liste d'entiers de 0 à ${MAX_COINS} (un par extension), ex. « 100000, 200000 ».`, 'bad_setting');
       }
       next.parcelCoins = raw;
     }
@@ -1084,7 +1124,7 @@ function _checkEffects(kind, eff, label) {
 }
 
 /**
- * Panel : table des niveaux d'un type et son mode (off / pilot / on). Niveaux contigus de 1 à N (≤ 10). Pour la
+ * Panel : table des niveaux d'un type et son mode (off / pilot / on). Niveaux contigus de 1 à N (≤ MAX_LEVEL). Pour la
  * maison, extensions maximum croissantes et ≤ maxParcels − 1. Remplacer la table ne retire JAMAIS un niveau acquis :
  * un joueur au-dessus du dernier niveau défini garde son niveau et les effets de la plus haute ligne.
  */
@@ -1249,8 +1289,11 @@ function _houseInfo(state, userId, st = settings()) {
   const minLocked = locked.length ? Math.min(...locked.map(p => p.ring)) : null;
   return { buildingId: house.id, type: house.type, level: house.level, levelsOn: on, maxRing, extensions, open: split.open, locked,
     needLevel: minLocked != null ? needFor(minLocked) : null,
-    capReached: split.capReached, works: _siteInfo(state, house.level, rows) };
+    capReached: split.capReached, works: _siteInfo(state, house.level, rows),
+    lands: { owned: state.parcels.length, reserved: state.parcelWorks.length, max: Parcels.capacity(st, { level: on ? house.level : Infinity, maxRing, top: rows.at(-1)?.level }) } };
 }
+/** Terrain possible à chaque niveau de la maison (#258), pour la fiche, la carte et le panel. */
+const _landCaps = (st, rows) => new Map(rows.map(r => [r.level, Parcels.capacity(st, { level: r.level, maxRing: r.effects.maxRing ?? null, top: rows.at(-1).level })]));
 /**
  * Aménagements de parcelles en même temps = niveau ACQUIS de la maison (#233, décision du propriétaire du 29/12/2026) : une amélioration en cours ne compte
  * pas encore. Formule unique, sans niveau maximum. Des chantiers lancés avant cette règle peuvent dépasser `max` : ils se terminent, aucun autre ne part.
@@ -1554,13 +1597,14 @@ function playerView(userId) {
     const t = typeCache.get(b.type) || _type(b.type);
     const on = _bLevelsOn(t, userId, st);
     const rows = on ? levels(b.type) : [];
+    const caps = on && b.kind === 'house' ? _landCaps(st, rows) : null;   // #258
     const nx = on && !b.work ? rows.find(r => r.level === b.level + 1) : null;
     return { ...b, levelsOn: on, maxLevel: on ? Math.max(b.level, rows.length ? rows[rows.length - 1].level : 1) : null,
       effects: on ? _effectsAt(rows, b.level) : null,
       work: b.work ? { ...b.work, remainingSec: Math.max(0, Math.ceil((b.work.endsAt - now) / 1000)), ..._helped(SITE_KEY.upgrade(b)) } : null,
       next: nx ? { level: nx.level, recipe: nx.recipe, check: _cmp(nx.recipe, have), durationSec: _workSec(b, nx.durationSec), effects: nx.effects, version: t.levelsVersion,
         slotsFull: _working(s.buildings, b) >= st.workSlots, ...(_freeUpgrade(b) ? { free: true } : {}) } : null,
-      table: on ? rows.map(r => ({ level: r.level, effects: r.effects, durationSec: r.durationSec, coins: r.recipe.coins })) : null,   // `coins` : prix des niveaux suivants (#276)
+      table: on ? rows.map(r => ({ level: r.level, effects: r.effects, durationSec: r.durationSec, coins: r.recipe.coins, ...(caps ? { lands: caps.get(r.level) } : {}) })) : null,   // `coins` : prix des niveaux suivants (#276)
       // Niveaux inactifs : l'EFFET du prochain niveau seulement (règle validée), jamais coût ni durée non arbitrés
       // Forge (#180) : paliers fermés = rien d'annoncé sur l'écran (barème non arbitré, ni effet ni coût affichés)
       upcoming: on || (t && t.kind === 'forge') ? null : (u => (u ? { level: u.level, effects: u.effects } : null))(levels(b.type).find(r => r.level === b.level + 1)) };
@@ -2145,19 +2189,20 @@ function adminView() {
     levelModes: LEVEL_MODES, levelEffects: LEVEL_EFFECTS,
     levelsPilots: settings().levelsPilots.map(id => ({ id, username: db.getUserById(id)?.username ?? `#${id}` })),
     levelTables: [
-      ...catalog().map(c => ({ type: c.id, kind: c.kind, mode: c.kind === 'forge' ? settings().forgeTiersMode : c.levelsMode, tiers: c.kind === 'forge', levels: levels(c.id) }))
+      ...catalog().map(c => ({ type: c.id, kind: c.kind, mode: c.kind === 'forge' ? settings().forgeTiersMode : c.levelsMode, tiers: c.kind === 'forge', levels: levels(c.id),
+        ...(c.kind === 'house' ? { lands: [..._landCaps(settings(), levels(c.id))] } : {}) }))
         .filter(x => x.levels.length || x.kind === 'house'),
       ...(f => (f ? forgeTracks().map(tk => ({ type: `${f.id}.${tk.id}`, kind: 'forge_track', track: tk.id, material: tk.material, rarity: tk.rarity, tier: tk.tier, legacy: !!tk.legacy,
         mode: f.levelsMode, sharedModeWith: f.id, levels: levels(`${f.id}.${tk.id}`) })) : []))(_forgeType()),
     ],
-    forgeTracks: forgeTracks(), forgeTiersMode: settings().forgeTiersMode, forgeRecipeSets: forgeRecipeSets(), proposedParcelFragments: PROPOSED_PARCEL_FRAGMENTS, proposedParcelCoins: PROPOSED_PARCEL_COINS, proposedParcelRanks: Parcels.RANKS_199, parcelSubstitutes: Parcels.SUBSTITUTES,
+    forgeTracks: forgeTracks(), forgeTiersMode: settings().forgeTiersMode, forgeRecipeSets: forgeRecipeSets(), proposedParcelFragments: PROPOSED_PARCEL_FRAGMENTS, proposedParcelCoins: PROPOSED_PARCEL_COINS, proposedParcelRanks: [...Parcels.RANKS_199, ...Parcels.RANKS_258], parcelSubstitutes: Parcels.SUBSTITUTES,
     materials: [...monuments.resources().values()].map(m => ({ id: m.id, name: m.names?.fr ?? m.id, rarity: m.rarity, minDepth: m.minDepth, source: m.source })) };
 }
 
 module.exports = {
   effectsAt, KEY, KINDS, STATUSES, LEVEL_MODES, LEVEL_EFFECTS, DEFAULT_SETTINGS, DEFAULT_CATALOG, DEFAULT_LEVELS, OWNER_DECISIONS, VillageError,
-  FORGE_TRACKS, FORGE_SLOTS, PROPOSED_PARCEL_FRAGMENTS, PROPOSED_PARCEL_COINS, nextParcelRecipe, forgeTracks, forgeRecipeSets, applyForgeRecipeSet,
-  init, applyOwnerDecisions, applyParcelWorks, PARCEL_WORKS_DECISION, PARCEL_COSTS_DECISION, START_271, registerKindGate, registerBuildOffer, registerBeforeSettle, registerTestKind, registerOccupancy, settings, catalog, updateSettings, saveCatalogItem, access, playerView, landCopy, namesOf, worksOf, visitView, shorten,
+  FORGE_TRACKS, FORGE_SLOTS, PROPOSED_PARCEL_FRAGMENTS, PROPOSED_PARCEL_COINS, HOUSE_LEVELS_258, nextParcelRecipe, forgeTracks, forgeRecipeSets, applyForgeRecipeSet,
+  init, applyOwnerDecisions, applyParcelWorks, applyHouseLevels, HOUSE_LEVELS_DECISION, PARCEL_WORKS_DECISION, PARCEL_COSTS_DECISION, START_271, registerKindGate, registerBuildOffer, registerBeforeSettle, registerTestKind, registerOccupancy, settings, catalog, updateSettings, saveCatalogItem, access, playerView, landCopy, namesOf, worksOf, visitView, shorten,
   availability, buildingActive, buyLand, buyParcel, parcelRules, build, move, retireOld, RETIRED, upgrade, forgeUpgrade, trackLevel, trackBonus, forgeBonuses, forgeOwnedMax, levels, saveLevels, stats, adminView, parcelSeed, _setNow,
   operate: _op, forgeGate, checkSpot, pay: _pay, checkRecipe: _checkRecipe,   // #169 : opérations des ateliers (même transaction, même journal)
 };

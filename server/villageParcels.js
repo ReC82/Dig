@@ -10,6 +10,7 @@
  * Aucun débit ici : village.js vérifie, paie et enregistre le chantier.
  */
 const crypto = require('crypto');
+const Grid = require('../public/js/villageGrid');
 
 const H = 3600;
 const row = (materials, durationSec, houseLevel = 1) => ({ materials, durationSec, houseLevel });
@@ -25,6 +26,35 @@ const RANKS_199 = [
   row({ pierre: 35, planche_bois: 4, lingot_fer: 2 }, 8 * H, 2),
   ...Array.from({ length: 5 }, () => row({ ...LAST }, 12 * H, 2)),
 ];
+
+/**
+ * Rangs 13 à 48 (#258, GO du propriétaire du 30/12/2026) : toute la carte 7 × 7. Le niveau de maison demandé par chaque rang fixe le terrain possible à ce niveau
+ * (`capacity`) : 17, 21, 25, 31, 37, 41, 45 puis 49 parcelles aux niveaux 3 à 10. Pierre, grès et granite alternent : la pierre seule bloquerait tout le monde.
+ */
+const STEPS_258 = [   // [rangs, maison, pièces, heures, matériaux]
+  [4, 3, 2_000_000, 12, { gres: 40, planche_bois: 5, lingot_fer: 3 }],
+  [4, 4, 2_500_000, 12, { pierre: 40, planche_bois: 6, lingot_fer: 3 }],
+  [4, 5, 3_000_000, 14, { gres: 45, planche_bois: 6, lingot_fer: 4 }],
+  [6, 6, 3_500_000, 16, { pierre: 45, planche_bois: 7, lingot_fer: 4 }],
+  [6, 7, 4_000_000, 18, { granite: 30, planche_bois: 7, lingot_fer: 5 }],
+  [4, 8, 4_500_000, 20, { gres: 50, planche_bois: 8, lingot_fer: 5 }],
+  [4, 9, 5_000_000, 22, { pierre: 50, planche_bois: 8, lingot_fer: 6 }],
+  [4, 10, 6_000_000, 24, { granite: 35, planche_bois: 9, lingot_fer: 6 }],
+];
+const RANKS_258 = STEPS_258.flatMap(([n, house, , h, mats]) => Array.from({ length: n }, () => row({ ...mats }, h * H, house)));
+const COINS_258 = STEPS_258.flatMap(([n, , coins]) => Array(n).fill(coins));
+
+/**
+ * Parcelles possibles à un niveau de maison, terrain de départ compris : rangs ouverts à ce niveau, distance permise (`maxRing`, null = libre) et maximum du village.
+ * `top` = plus haut niveau existant : un rang qui en demande davantage est ramené à ce niveau (même règle que le prix du rang).
+ */
+function capacity(st, { level, maxRing = null, top = level }) {
+  let n = st.maxParcels, cells = 0;
+  if (st.parcelRanks.length) for (n = 1; n <= st.parcelRanks.length && Math.min(st.parcelRanks[n - 1].houseLevel, Math.max(level, top)) <= level;) n++;
+  const o = Grid.firstParcel(st.gridParcels);
+  for (let y = 0; y < st.gridParcels; y++) for (let x = 0; x < st.gridParcels; x++) if (maxRing == null || Grid.ringOf(o, x, y) <= maxRing) cells++;
+  return Math.min(n, st.maxParcels, cells);
+}
 
 /** Équivalent brut d'UNE unité, seulement quand elle ne peut pas être fabriquée (lingot : sa recette de fonte). */
 const SUBSTITUTES = {
@@ -86,4 +116,4 @@ function resolve(materials, { st, state, stock, chain }) {
 /** Empreinte de ce que le joueur a sous les yeux : tout changement de coût, de durée ou de condition refuse le lancement, sans débit. */
 const version = o => crypto.createHash('sha256').update(JSON.stringify([o.index, o.recipe, o.durationSec, o.houseLevel])).digest('hex').slice(0, 12);
 
-module.exports = { RANKS_199, SUBSTITUTES, CRAFTED, fits, resolve, version };
+module.exports = { RANKS_199, RANKS_258, COINS_258, capacity, SUBSTITUTES, CRAFTED, fits, resolve, version };
