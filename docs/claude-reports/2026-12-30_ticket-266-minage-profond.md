@@ -1,4 +1,127 @@
-# Ticket #266 — [P1][Minage/Équilibrage] Fréquence des légendaires et minage profond
+# Ticket #266 — [P1][Minage/Équilibrage] Courbe de PV adoucie et matériaux ×2 au reset du 04/01
+
+- Ticket : https://github.com/ReC82/Dig/issues/266
+- Branches : `feature/266-bascule-0401` (cette livraison), `feature/266-minage-profond` (audit et essai)
+
+# Mise à jour du 30/12/2026 (soir) — bascule programmée
+
+## État réel
+
+**Le code est EN LIGNE (`a4b833c`, 30/12/2026 19:34). La nouvelle règle, elle, n'est PAS ENCORE ACTIVE : elle s'active seule au reset du lundi 04/01/2027 à 01:00.** L'essai comparatif reste EN LIGNE — TEST GRATUIT (tous).
+
+Déjà livré : l'audit et l'essai « actuel / proposé » → Cette session : la vraie règle, prête et programmée pour le reset.
+
+**Date d'effet : lundi 04/01/2027 à 01:00 (Bruxelles).** D'ici là, la mine ne change pas. Tes décisions A / oui / prochaine saison sont appliquées telles quelles.
+
+## Ce qui change au reset
+
+- **PV** : écart resserré et pente de 0,08 après 250 m, pour tous les matériaux. Rien ne change avant 100 m.
+- **Matériaux** : chaque bloc de pierre, grès, granite, charbon ou fer donne 2 unités dès 250 m. Le Rendement de la Forge et les monuments s'ajoutent ensuite (exemple : 2 + 0,3).
+- **Pas touché** : tirage des blocs, Chance, gemmes, œufs, pièces par bloc, lots de coffres (#274), classement passé.
+
+**Ton exemple du 30/12** (charbon à 762 m, 16 618 PV) : la même résistance donnera 5 794 PV. À 24,56 dégâts : 677 → 236 coups. À 29,56 : 563 → 197.
+
+À la main seule, sans Auto-Dig, Rage ni relique :
+
+| Profondeur | Dégâts | Coups avant : médiane / P90 / pire | Coups après : médiane / P90 / pire | Pire bloc à 5,5 coups/s |
+|---|---|---|---|---|
+| 762 m | 9 (débutant) | 288 / 975 / 3 591 | 306 / 499 / 840 | 653 s → 153 s |
+| 762 m | 24,56 | 106 / 358 / 1 316 | 113 / 183 / 308 | 239 s → 56 s |
+| 762 m | 29,56 | 88 / 297 / 1 094 | 94 / 152 / 256 | 199 s → 47 s |
+| 1 000 m | 24,56 | 138 / 468 / 1 723 | 144 / 234 / 395 | 313 s → 72 s |
+| 1 500 m | 24,56 | 207 / 700 / 2 578 | 207 / 337 / 568 | 469 s → 103 s |
+| 2 000 m | 24,56 | 275 / 932 / 3 433 | 270 / 440 / 741 | 624 s → 135 s |
+
+Le bloc médian demande quelques coups de plus jusque vers 1 500 m : ce sont les blocs interminables qui disparaissent, pas la difficulté.
+
+## Matériaux et pièces attendus (simulation)
+
+Par heure à la main, joueur expérimenté (24,56 dégâts, Chance 12, Rendement niveau 3), lots de coffres compris :
+
+| Profondeur | Blocs | Pierre | Charbon | Pièces de base (milliers) |
+|---|---|---|---|---|
+| 250 m | 507 → 508 | 390 → 509 | 142 → 186 | 790 → 791 |
+| 500 m | 233 → 278 | 159 → 248 | 58 → 91 | 1 047 → 1 248 |
+| 762 m | 149 → 190 | 100 → 166 | 36 → 61 | 1 436 → 1 835 |
+| 1 000 m | 112 → 149 | 75 → 129 | 27 → 47 | 1 638 → 2 172 |
+
+Débutant (pioche 9) à 500 m : pierre 31 → 53, charbon 12 → 21.
+
+Par saison complète (12 joueurs simulés par case, médianes, sans Forge) :
+
+| Joueur | Profondeur | Pièces (M) | Pierre | Charbon |
+|---|---|---|---|---|
+| Débutant, 1re saison | 310 → 314 | 1,2 → 1,3 | 204 → 220 | 81 → 86 |
+| Régulier, 1re saison | 990 → 1 097 | 44,7 → 56,4 | 628 → 869 | 257 → 352 |
+| Régulier, 6e saison | 1 497 → 1 885 | 269 → 487 | 1 047 → 1 585 | 422 → 637 |
+
+**Attention aux pièces** : un joueur régulier en 6e saison en gagnerait environ 80 % de plus. Cela aggrave l'excès que tu as constaté. Comme demandé, #266 ne touche pas aux gains ; les débouchés relèvent de #276, à livrer de préférence avant ou peu après le 04/01.
+
+## Fonctionnement
+
+- La règle dépend de la **date de début de la saison** (`server/miningRules.js`). Tout le monde change au même reset et repart de 1 m, là où les deux courbes sont identiques. Le panel refuse un réglage qui toucherait la saison en cours.
+- Une seule formule (`public/js/miningCurve.js`) sert au jeu et à l'anti-triche. Un bloc déjà commencé garde ses PV.
+- Le deuxième matériau est compté par le serveur, avec la profondeur qu'il a lui-même retenue. Une sauvegarde rejouée ne donne rien de plus.
+- Une ancienne page jamais rechargée garde les anciens PV jusqu'au rechargement, sans être pénalisée, et reçoit quand même les 2 matériaux.
+
+**Choix faits seul**
+- Les 2 unités valent pour tout bloc cassé dès 250 m, donc aussi par bombe, rune ou Auto-Dig, même hors ligne : c'est la récolte de base du bloc. Les bonus Forge et monuments restent réservés au minage à la main.
+- L'essai comparatif reste ouvert ; après le 04/01, ses colonnes s'appelleront « Avant » et « Maintenant ».
+
+## Vérifications
+
+- **Tests locaux** : profil CRITIQUE, suite complète, 376/376 fichiers, 2997/2997 verts en 20 min 09 s (arbre `8f41ef8bd24a`). Preuve réutilisée pour develop et la release, au contenu identique.
+- **GitHub Actions** : branche `e9d257f` [success](https://github.com/ReC82/Dig/actions/runs/52810144398) · dates simulées 04/01 et 11/01 [success](https://github.com/ReC82/Dig/actions/runs/52810142058) · develop `a4b833c` [success](https://github.com/ReC82/Dig/actions/runs/52813743993) · main `a4b833c` [success](https://github.com/ReC82/Dig/actions/runs/52814272332).
+- Le premier commit de la branche avait échoué sur GitHub ([CI](https://github.com/ReC82/Dig/actions/runs/52808628962), [dates simulées](https://github.com/ReC82/Dig/actions/runs/52808626783)) : la fiche du bloc plantait quand elle était chargée seule. Corrigé avant l'intégration.
+- **Version servie** : `1.0.0+a4b833c`, les deux domaines répondent en 200.
+
+**Couvert par les tests** : reset simulé le 04/01 à 00:00:30 UTC · retour arrière le 11/01 · PV identiques jeu/serveur de 1 à 3 000 m · parties honnêtes de 70 min au-delà de 250 m sans aucun mètre perdu (page à jour, ancienne page, page qui apprend la règle en cours de partie) · passage exact à 250 m · addition avec le Rendement · Auto-Dig hors ligne.
+
+**Joué dans Chromium** (serveur de test, 320 FR et PC EN) : page restée ouverte pendant le changement de saison, 5 blocs cassés à 300 m, 10 pierres reçues, bloc identique après rechargement, aucun signal anti-triche.
+
+**Non vérifié** : vrai téléphone ; effet réel sur les joueurs, mesurable seulement après le 04/01.
+
+## Déploiement et retour arrière
+
+- **En ligne** : `a4b833c` depuis le 30/12 19:34 (avant : `c324866`). Sauvegarde vérifiée : `dig-20261230-193434-pre-deploy-a4b833c.sqlite`.
+- **Données** : essai préalable sur une copie de la base, puis production : comptes, parties, classements, saisons, ligues et suivi des clics identiques avant et après. Base saine, aucune erreur au démarrage.
+- **Réglages lus en production** : `mining_curve_from` = `2027-01-04`, `mining_curve_until` = `jamais`. La saison 53 en cours garde l'ancienne règle.
+
+- **Annuler avant le 04/01** : Config → Saisons et ligues → « première saison adoucie » = `jamais`, puis archiver l'annonce programmée dans 📰 Actualités.
+- **Revenir en arrière après** : même écran → « retour à l'ancienne règle » = date du lundi suivant (ex. `2027-01-11`). Effet à ce reset, sans redéploiement.
+- Ne pas remettre l'ancien code pendant une saison adoucie : les PV changeraient en pleine saison.
+
+## À essayer par le propriétaire
+
+1. **Dans le vrai jeu, à partir du lundi 04/01 à 01:00** : creuse normalement. Dès 250 m, touche la barre du bloc sur une Pierre ou un Charbon : la fiche indique 2 par bloc (plus tes bonus), et le stock monte d'autant dans l'Inventaire.
+2. **Facultatif, dès maintenant (2 min)** : Paramètres → Bêta → Essais rapides → Minage profond. Le côté « Proposé » est exactement la règle du 04/01.
+
+## Suivi après la bascule
+
+`node tools/balance/deep-mining-266-watch.js --db <base>` compare les dernières saisons, sans nom. Référence S53 en cours : 2 joueurs actifs, 319 blocs/h à la main dès 250 m (moins de 3 joueurs), 575 matériaux de base minés, dont 273 pierres et 122 charbons au total, aucun signal PV. À relancer vers le 06/01 et le 11/01 : aucune session n'est programmée automatiquement pour cela. Avec si peu de joueurs, ces chiffres donneront une tendance, pas une preuve.
+
+## Divers
+
+- **API IA** : aucun appel IA.
+- **Recette UX** : aucun nouvel écran. Une ligne existante de la fiche du bloc affiche la récolte à jour ; capture 320 revue, rien de coupé. U13 et U14 sans objet.
+- **Changelog joueur** : `2027-01-04-minage-profond` (nouveauté majeure), programmée le 04/01 à 01:05. **Bientôt** : annonce `minage-profond` ajoutée, archivée automatiquement par cette nouveauté.
+- **Drapeaux** : aucun changé. Réglages : `mining_curve_from` absent → `2027-01-04` ; `mining_curve_until` = `jamais`.
+- **Décisions demandées** : aucune décision utilisateur nécessaire.
+- Classement : **Après lancement**.
+
+## Nettoyage
+
+**Nettoyage fin de ticket #266** : 3 élément(s) supprimé(s) (360.2 Mo) · libre 18.51 Go → 18.86 Go · conservés 1 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-266-1MdswP (928 Ko)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-266/server/data/test-trial-hub-269-4085375.sqlite (912 Ko)
+- supprimé : worktree de release /home/ubuntu/dig-worktrees/release-a4b833c (358.4 Mo)
+- conservé : /home/ubuntu/dig-worktrees/ticket-266 — worktree du ticket conservé (ajouter --remove-worktree une fois tout intégré)
+
+Le worktree du ticket est retiré après la publication de ce rapport.
+
+---
+
+# Session du 30/12/2026 (nuit) — audit et essai
 
 - Ticket : https://github.com/ReC82/Dig/issues/266
 - Branche : `feature/266-minage-profond`
