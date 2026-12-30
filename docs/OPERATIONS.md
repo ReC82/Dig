@@ -816,7 +816,7 @@ encore en place ; #269 les déplace dans Paramètres → Bêta et met ce tableau
 | Forge, Rendement (#204, pas encore réel) | — | ≈ 1 min | Forge → Pierre | `forge_yield` |
 | Fonderie (#203) | 15 min par lingot | 15 s par lingot | Fonderie, ou Fonte | `foundry` |
 | Sacoche (#213) | 50 min | ≈ 10 s | Maroquinerie | `satchel_trial` |
-| Deux sacoches : fabriquer, en porter deux, comparer durée et butin (#256) | 20 min de fabrication, puis 30 min de sortie | ≈ 30 s | Paramètres → Bêta → « Essayer deux sacoches » | `bags_trial` |
+| Deux sacoches : fabriquer, en porter deux, comparer durée et butin (#256) | 20 min de fabrication, puis 30 min de sortie | ≈ 30 s | Paramètres → Bêta → « Essayer les deux sacoches » | `bags_trial` |
 | Camp d'entraînement (#214) | 1 h 40 | ≈ 15 s | Camp d'entraînement | `camp_trial` |
 | Puits et cultures (#171, #172) | 4 h 30 | ≈ 25 s | Cultures, ou Puits | `crops_trial` |
 | Ferme (#227) | 4 h 30 | ≈ 25 s | Ferme | `farm_trial` |
