@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-30T20:39:39.027Z",
+  "material": "graine_givretille",
+  "candidate": "graine_givretille-20261230-203910-a",
+  "ok": true,
+  "model": "gpt-image-2.5-sunburst",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "prompt": "One rare magical frost blossom seed, premium stylized 3D low-poly game resource icon. A single elongated seed with a dark navy blue ribbed shell dusted with white frost at the top, two tiny feathery white seed hairs and one small icy blue sprout; it must read as a seed, not a gem. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem. Palette: navy blue shell, white frost, icy blue sprout. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+    "size": "1024x1024",
+    "quality": "high",
+    "n": 1,
+    "background": "transparent",
+    "output_format": "png",
+    "reference": "pierre.png"
+  },
+  "prompt_sha256": "00f71b10418683f45d9fe4f9054127f46a0b54eee680f6c4957c9e86c3e74e7c",
+  "usage": {
+    "input_tokens": 1306,
+    "input_tokens_details": {
+      "image_tokens": 1024,
+      "text_tokens": 282
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+      "image_tokens": 1756,
+      "text_tokens": 0
+    },
+    "total_tokens": 3062
+  },
+  "cost_usd": 0.0819,
+  "cost_basis": "usage API × tarifs configurés (estimation)",
+  "duration_ms": 28867,
+  "raw_sha256": "61adf76e2301c8633603811c55e5f7c4b0f26ca46ec9440e5e2e8502a2ad00aa",
+  "prompt": "One rare magical frost blossom seed, premium stylized 3D low-poly game resource icon. A single elongated seed with a dark navy blue ribbed shell dusted with white frost at the top, two tiny feathery white seed hairs and one small icy blue sprout; it must read as a seed, not a gem. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem. Palette: navy blue shell, white frost, icy blue sprout. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+  "prompt_source": "prompt-master.md",
+  "prompt_master_version": "v1.0",
+  "revised_prompt": null,
+  "reference": "art/icons/v1/reference/pierre.png",
+  "processing": {
+    "source": {
+      "file": "graine_givretille-brut.png",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "stats": {
+        "transparentRatio": 0.6854572296142578,
+        "partialRatio": 0.3145427703857422,
+        "cornersTransparent": true,
+        "bbox": {
+          "left": 232,
+          "top": 55,
+          "right": 863,
+          "bottom": 957,
+          "width": 632,
+          "height": 903
+        }
+      },
+      "ok": true,
+      "problems": []
+    },
+    "margins": {
+      "left": 0.234375,
+      "top": 0.1201171875,
+      "right": 0.234375,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+    },
+    "legibility": {
+      "objectMeanRgb": [
+        85,
+        94,
+        110
+      ],
+      "highlightRatio": 0.252,
+      "contrast": {
+        "bloc pierre (#4b5563)": 1.15,
+        "bloc pierre (#374151)": 1.58,
+        "page (#111827)": 2.71
+      }
+    },
+    "verify": {
+      "png": {
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 710688,
+        "sha256": "a4bd3c3371cd80d5c1140ba7ea9bac6b424dc01959f379fd21705fed2ee20d26"
+      },
+      "webp256": {
+        "width": 256,
+        "height": 256,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 12302,
+        "sha256": "fec3a09c67d77154da504a60ec6792e29080703020ef2426fcc09b03bf5961aa"
+      },
+      "webp128": {
+        "width": 128,
+        "height": 128,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 4738,
+        "sha256": "c50340a84b0dce6595df91533aed431dddadc594f17d8250d9438cb9d1fe53a2"
+      }
+    }
+  },
+  "processing_error": null,
+  "tool": "tools/icons/generate.js",
+  "library": "v1"
+}

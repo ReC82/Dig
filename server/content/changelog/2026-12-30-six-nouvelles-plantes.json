@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-30-six-nouvelles-plantes",
+  "ticket": 240,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🌱",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "Six nouvelles plantes à cultiver",
+    "en": "Six new plants to grow",
+    "nl": "Zes nieuwe planten om te telen",
+    "es": "Seis plantas nuevas para cultivar"
+  },
+  "summaries": {
+    "fr": "Tes Diglings peuvent rapporter les graines de six plantes magiques, chacune dans son lieu : la cendrelle pousse en Lisière, le radis d'ambre aux Rives du lac. Les plus courantes donnent de l'engrais, les plus rares servent à fabriquer des catalyseurs.",
+    "en": "Your Diglings can bring back seeds of six magical plants, each from its own place: emberleaf at the Woodland edge, amber radish on the Lake shore. The common ones make fertiliser, the rare ones make catalysts.",
+    "nl": "Je Diglings kunnen zaden van zes magische planten meebrengen, elk van een eigen plek: gloeiblad aan de Bosrand, barnsteenradijs aan de Meeroever. Van de gewone maak je meststof, van de zeldzame katalysatoren.",
+    "es": "Tus Diglings pueden traer semillas de seis plantas mágicas, cada una de su lugar: la brasilla en la Linde del bosque, el rábano de ámbar en las Orillas del lago. Con las comunes haces abono y con las raras, catalizadores."
+  }
+}

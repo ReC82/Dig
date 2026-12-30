@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-30T20:39:44.168Z",
+  "material": "sauge_lune",
+  "candidate": "sauge_lune-20261230-203915-a",
+  "ok": true,
+  "model": "gpt-image-2.5-sunburst",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "prompt": "One small bouquet of magical moon sage, premium stylized 3D low-poly game resource icon. Three broad velvety rounded sage leaves in soft silver-green on one short stem, each leaf with a pale glowing crescent-shaped vein, and one short spike of tiny lavender buds in the middle; clearly a leafy herb. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem. Palette: silver green leaves, pale moonlight yellow glow, lavender buds. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+    "size": "1024x1024",
+    "quality": "high",
+    "n": 1,
+    "background": "transparent",
+    "output_format": "png",
+    "reference": "pierre.png"
+  },
+  "prompt_sha256": "189c9c8eb37c231305ccb4b5f8ab033738d247c500b5c213236385f503ba325a",
+  "usage": {
+    "input_tokens": 1305,
+    "input_tokens_details": {
+      "image_tokens": 1024,
+      "text_tokens": 281
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+      "image_tokens": 1756,
+      "text_tokens": 0
+    },
+    "total_tokens": 3061
+  },
+  "cost_usd": 0.0819,
+  "cost_basis": "usage API × tarifs configurés (estimation)",
+  "duration_ms": 29161,
+  "raw_sha256": "628397c4c4e5ca510efabadb276c22e63403e6c86f7e59f81ad026dc916e8826",
+  "prompt": "One small bouquet of magical moon sage, premium stylized 3D low-poly game resource icon. Three broad velvety rounded sage leaves in soft silver-green on one short stem, each leaf with a pale glowing crescent-shaped vein, and one short spike of tiny lavender buds in the middle; clearly a leafy herb. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem. Palette: silver green leaves, pale moonlight yellow glow, lavender buds. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+  "prompt_source": "prompt-master.md",
+  "prompt_master_version": "v1.0",
+  "revised_prompt": null,
+  "reference": "art/icons/v1/reference/pierre.png",
+  "processing": {
+    "source": {
+      "file": "sauge_lune-brut.png",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "stats": {
+        "transparentRatio": 0.588836669921875,
+        "partialRatio": 0.411163330078125,
+        "cornersTransparent": true,
+        "bbox": {
+          "left": 99,
+          "top": 95,
+          "right": 921,
+          "bottom": 927,
+          "width": 823,
+          "height": 833
+        }
+      },
+      "ok": true,
+      "problems": []
+    },
+    "margins": {
+      "left": 0.125,
+      "top": 0.1201171875,
+      "right": 0.1240234375,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+    },
+    "legibility": {
+      "objectMeanRgb": [
+        131,
+        135,
+        115
+      ],
+      "highlightRatio": 0.454,
+      "contrast": {
+        "bloc pierre (#4b5563)": 2.05,
+        "bloc pierre (#374151)": 2.8,
+        "page (#111827)": 4.82
+      }
+    },
+    "verify": {
+      "png": {
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 1099215,
+        "sha256": "917f1d9dc7ea1724befedbf26e0ba8a44ce8967b38c45c5d7060fd5066da960d"
+      },
+      "webp256": {
+        "width": 256,
+        "height": 256,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 15468,
+        "sha256": "c5b981309a27ed1c3e515cdd0f127fcc0d0924356ce3d195574f63ba93ed999c"
+      },
+      "webp128": {
+        "width": 128,
+        "height": 128,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 6120,
+        "sha256": "096d7957e5c8bed2001eb6f24705a45d48dcf5b9df6cc0eca5387ad16c65f2e4"
+      }
+    }
+  },
+  "processing_error": null,
+  "tool": "tools/icons/generate.js",
+  "library": "v1"
+}

@@ -50,8 +50,15 @@ const PLANTS = [
   { id: 'roseau', seed: 'graine_roseau', names: { fr: 'Roseaux', en: 'Reeds', nl: 'Riet', es: 'Juncos', it: 'Canne di palude' } },
   { id: 'racine_doree', seed: 'graine_racine_doree', names: { fr: 'Racine dorée', en: 'Golden root', nl: 'Gouden wortel', es: 'Raíz dorada', it: 'Radice dorata' } },
   { id: 'airelle', seed: 'graine_airelle', names: { fr: 'Airelle', en: 'Lingonberry', nl: 'Rode bosbes', es: 'Arándano rojo', it: 'Mirtillo rosso' } },
+  // #240 : plantes propres à DIG!
+  { id: 'cendrelle', seed: 'graine_cendrelle', names: { fr: 'Cendrelle', en: 'Emberleaf', nl: 'Gloeiblad', es: 'Brasilla', it: 'Bracella' } },
+  { id: 'radis_ambre', seed: 'graine_radis_ambre', names: { fr: 'Radis d\'ambre', en: 'Amber radish', nl: 'Barnsteenradijs', es: 'Rábano de ámbar', it: 'Ravanello d\'ambra' } },
+  { id: 'perle_marais', seed: 'graine_perle_marais', names: { fr: 'Perle des marais', en: 'Marsh pearl', nl: 'Moerasparel', es: 'Perla del pantano', it: 'Perla di palude' } },
+  { id: 'prismefleur', seed: 'graine_prismefleur', names: { fr: 'Prismefleur', en: 'Prismbloom', nl: 'Prismabloem', es: 'Prismaflor', it: 'Prismafiore' } },
+  { id: 'givretille', seed: 'graine_givretille', names: { fr: 'Givretille', en: 'Frostbell', nl: 'Rijpklokje', es: 'Escarchina', it: 'Brinella' } },
+  { id: 'sauge_lune', seed: 'graine_sauge_lune', names: { fr: 'Sauge de lune', en: 'Moon sage', nl: 'Maansalie', es: 'Salvia lunar', it: 'Salvia lunare' } },
 ];
-const DISCOVERED = new Set(['pommier', 'saxifrage', 'champignon', 'roseau', 'racine_doree', 'airelle']);   // montrées au joueur dès qu'il connaît leur lieu ou possède leur graine
+const DISCOVERED = new Set(['pommier', 'saxifrage', 'champignon', 'roseau', 'racine_doree', 'airelle', 'cendrelle', 'radis_ambre', 'perle_marais', 'prismefleur', 'givretille', 'sauge_lune']);   // montrées au joueur dès qu'il connaît leur lieu ou possède leur graine
 const BY_ID = new Map(PLANTS.map(p => [p.id, p]));
 const WATER_ITEM = { id: WATER, icon: '🪣', image: '/assets/creatures/resources/v1/seau_eau-128.webp',
   names: { fr: 'Seau d\'eau', en: 'Bucket of water', nl: 'Emmer water', es: 'Cubo de agua', it: 'Secchio d\'acqua' } };
@@ -76,6 +83,13 @@ const DEFAULTS = {
     roseau:       { enabled: true, minutes: 720,  water: 3, min: 2, max: 3, seedPct: 60, seedCap: 85 },
     racine_doree: { enabled: true, minutes: 1440, water: 3, min: 2, max: 4, seedPct: 45, seedCap: 70 },
     airelle:      { enabled: true, minutes: 1440, water: 3, min: 2, max: 4, seedPct: 45, seedCap: 70 },
+    // #240 : trois ordinaires de plus en plus longues (engrais), trois rares de 24 h (catalyseurs)
+    radis_ambre:  { enabled: true, minutes: 360,  water: 1, min: 3, max: 5, seedPct: 60, seedCap: 85 },
+    cendrelle:    { enabled: true, minutes: 480,  water: 2, min: 3, max: 5, seedPct: 60, seedCap: 85 },
+    perle_marais: { enabled: true, minutes: 720,  water: 3, min: 3, max: 5, seedPct: 60, seedCap: 85 },
+    prismefleur:  { enabled: true, minutes: 1440, water: 3, min: 2, max: 4, seedPct: 45, seedCap: 70 },
+    givretille:   { enabled: true, minutes: 1440, water: 3, min: 2, max: 4, seedPct: 45, seedCap: 70 },
+    sauge_lune:   { enabled: true, minutes: 1440, water: 3, min: 2, max: 4, seedPct: 45, seedCap: 70 },
   },
   well: { enabled: true, minutes: 30 },   // #172 : un cycle = 30 min réelles ; seaux par cycle : niveau du puits (#236)
 };
@@ -475,6 +489,24 @@ function seedTrip(userId = null) {
   } catch (_) { return null; }
 }
 
+/** Plante montrée au joueur : connue de tous, ou lieu découvert, graine possédée ou culture en cours (jamais un indice sur le reste). */
+const _shown = (scope, own, sources, plots) => p => scope === 'sandbox' || !DISCOVERED.has(p.id) || own[p.seed] > 0 || !!sources[p.seed] || plots.some(r => r.plant === p.id);
+/** #240 — récoltes de plantes encore inconnues de ce compte : une recette qui en demande n'est pas montrée. */
+function unknownHarvests(userId) {
+  const own = stockOf('real', userId), know = _shown('real', own, seedSources(userId), active('real', userId));
+  return new Set(PLANTS.filter(p => !know(p)).map(p => forage.resource(p.seed).seed.harvest).filter(h => !(own[h] > 0)));
+}
+/** #240 — à quoi sert chaque récolte, d'après les recettes ouvertes : { ressource: ['compost' | 'catalyst' | 'rage' | 'leather'] }. */
+function usesOf(userId) {
+  const out = {}, add = (use, fn) => { try { for (const m of fn()) for (const k of Object.keys(m ?? {})) if (!(out[k] ??= []).includes(use)) out[k].push(use); } catch (_) { /* atelier non chargé : aucun usage affiché */ } };
+  const on = s => Object.values(s.recipes).filter(r => r.enabled);
+  add('compost', () => { const m = require('./compost'); return m.open(userId) ? on(m.settings()).map(r => r.materials) : []; });
+  add('catalyst', () => { const m = require('./alchemy'); return m.open(userId) ? on(m.settings()).flatMap(r => [r.natural?.materials, r.grown?.materials]) : []; });
+  add('rage', () => { const m = require('./ragePotionCraft'); return m.open(userId) ? on(m.settings()).map(r => r.materials) : []; });
+  add('leather', () => { const m = require('./leather'); return m.open(userId) ? on(m.settings()).map(r => r.materials) : []; });
+  return out;
+}
+
 /** Bloc `crops` de la vue du village ; null = fermé pour ce compte (aucun indice). */
 function villageView(userId, villageScope, buildings = []) {
   const scope = scopeOf(userId, villageScope);
@@ -484,11 +516,11 @@ function villageView(userId, villageScope, buildings = []) {
   for (const id of ITEM_IDS) { const r = forage.resource(id); if (r) items[id] = { id, icon: r.icon, image: r.image, names: r.names, rarity: r.rarity }; }
   const farm = require('./farm').bonusOf(userId, buildings);
   const own = stockOf(scope, userId), sources = scope === 'real' ? seedSources(userId) : {}, plots = active(scope, userId);
-  const shown = p => scope === 'sandbox' || !DISCOVERED.has(p.id) || own[p.seed] > 0 || !!sources[p.seed] || plots.some(r => r.plant === p.id);
+  const shown = _shown(scope, own, sources, plots), uses = scope === 'real' ? usesOf(userId) : {};
   return { test: scope === 'sandbox', version: s.version, speed: scope === 'sandbox' ? s.speed : 1, water: WATER,
     stock: Object.fromEntries(ITEM_IDS.filter(id => own[id] > 0).map(id => [id, own[id]])), items,
     plants: PLANTS.filter(shown).map(p => ({ id: p.id, seed: p.seed, harvest: forage.resource(p.seed).seed.harvest, names: p.names, ...s.plants[p.id],
-      durationMs: durationOf(s.plants[p.id].minutes, scope, s), sources: sources[p.seed] ?? [], chancePct: seedChance(s.plants[p.id], farm) })),
+      durationMs: durationOf(s.plants[p.id].minutes, scope, s), sources: sources[p.seed] ?? [], uses: uses[forage.resource(p.seed).seed.harvest] ?? [], chancePct: seedChance(s.plants[p.id], farm) })),
     farmBonus: farm,   // #227 : points de la Ferme, déjà comptés dans chancePct
     seedTrip: scope === 'real' ? seedTrip(userId) : null,
     plots: plots.map(_pub), fields: emptyFields(scope, userId, villageScope, village.settings().parcelSize), well: require('./well').villageView(userId, scope, buildings) };
@@ -602,5 +634,5 @@ function applyOpening(d = OPENING) {
   }
 }
 
-module.exports = { OPENING, applyOpening, isPublic, scopeOf, scopeIn, durationOf, yieldOf, watered, seedChance, seedBack, _setRand, WATER_ITEM, move, seedSources, KEY, WATER, PLANTS, SEEDS, ITEM_IDS, DEFAULTS, KIT, OWNER_DECISIONS, init, registerSandboxPart, applyOwnerDecisions, open, settings, updateSettings, stockOf, giveKit, onTestLoot,
+module.exports = { OPENING, applyOpening, isPublic, scopeOf, scopeIn, durationOf, yieldOf, watered, seedChance, seedBack, _setRand, WATER_ITEM, move, seedSources, unknownHarvests, usesOf, KEY, WATER, PLANTS, SEEDS, ITEM_IDS, DEFAULTS, KIT, OWNER_DECISIONS, init, registerSandboxPart, applyOwnerDecisions, open, settings, updateSettings, stockOf, giveKit, onTestLoot,
   plant, water, fertilize, harvest, uproot, clear, villageView, adminView };

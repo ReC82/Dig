@@ -1076,8 +1076,17 @@ const OWNER_DECISIONS = [
   // #227 — garantie anti-série noire : au plus 10 retours admissibles de suite sans graine, par compte. Nouveaux départs seulement.
   { id: 'issue227-seed-guarantee-2026-12-30', kind: 'seedSure227',
     note: 'GO du propriétaire du 29/12/2026 (#227) : au plus 10 retours ordinaires de suite sans graine par compte, le dixième rapporte une graine ordinaire du lieu ; départs suivants seulement, chances et autres butins inchangés' },
+  // #240 — six graines de plus, chacune dans son lieu. La chance du lieu monte pour qu'aucune graine déjà là ne devienne plus rare, à aucun niveau ; un lieu réglé à 0 % le reste.
+  { id: 'issue240-new-seeds-2026-12-30', kind: 'seeds240',
+    note: 'GO du propriétaire du 29/12/2026 (#240) : six plantes propres à DIG!, une graine par lieu adapté, jet unique inchangé, aucune graine existante moins fréquente, à aucun niveau' },
 ];
 
+/** #240 — ajoute les nouvelles graines aux lieux ; une graine retirée ensuite au panel ne revient pas. */
+function _applySeeds240(d) {
+  const { tables, seedZones, added } = forage.withSeeds(settings().forage.public, forage.SEEDS_240);
+  if (added.length) updateSettings({ forage: { public: { tables, seedZones } }, note: d.note }, { actor: `décision ${d.id}` });
+  return { added, seedZones };
+}
 /** #228 — ajoute croc et corne aux tables publiques ENREGISTRÉES qui ne les ont pas encore ; un lieu non enregistré suit déjà le code. */
 function _applyLoot228(c, d) {
   const data = _json(c.prepare('SELECT data FROM creature_explore_settings WHERE id = 1').get()?.data, null);
@@ -1166,6 +1175,8 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
           done = _applySeeds253(c, d);
         } else if (d.kind === 'seedSure227') {
           done = _applySeedSure227(c, d);
+        } else if (d.kind === 'seeds240') {
+          done = _applySeeds240(d);
         } else if (d.kind === 'openPublic') {
           const pubTouched = c.prepare("SELECT 1 FROM creature_audit WHERE action = 'explore_settings' AND details LIKE '%\"normal.enabled\"%' LIMIT 1").get();
           if (!s.normal.enabled && !pubTouched) {
@@ -1195,7 +1206,7 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
         } else done = { 'test.enabled': `inchangé (${s.test.enabled}${untouched ? '' : ', réglé dans le panel'})` };
         _audit('owner_decision', { id: d.id, done }, `décision ${d.id}`);
         c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
-          .run(d.id, d.kind === 'openGivre' ? 'creature_explore_givre' : d.kind === 'noMiningLoot' ? 'creature_explore_zones' : d.kind === 'openPublic' ? 'creature_explore_normal' : d.kind === 'openForage' || d.kind === 'loot228' || d.kind === 'seeds253' || d.kind === 'seedSure227' ? 'creature_explore_forage' : d.kind === 'harvest205' ? 'creature_explore_harvest' : 'creature_explore_test',
+          .run(d.id, d.kind === 'openGivre' ? 'creature_explore_givre' : d.kind === 'noMiningLoot' ? 'creature_explore_zones' : d.kind === 'openPublic' ? 'creature_explore_normal' : d.kind === 'openForage' || d.kind === 'loot228' || d.kind === 'seeds253' || d.kind === 'seedSure227' || d.kind === 'seeds240' ? 'creature_explore_forage' : d.kind === 'harvest205' ? 'creature_explore_harvest' : 'creature_explore_test',
             JSON.stringify(d.kind === 'harvest205' ? { normal: s.normal, findsMin: s.forage.public.findsMin, finds: s.forage.public.finds, seedChancePct: s.forage.public.seedChancePct, updatedBy: s.updatedBy } : d.kind === 'noMiningLoot' ? { updatedBy: s.updatedBy } : d.kind === 'openPublic' ? { normal: s.normal, updatedBy: s.updatedBy } : d.kind === 'openForage' ? { enabled: s.forage.enabled, updatedBy: s.updatedBy }
               : { enabled: d.kind === 'openGivre' ? s.givre.enabled : s.test.enabled, updatedBy: s.updatedBy }), JSON.stringify(done), 'applied');
         return { id: d.id, done };

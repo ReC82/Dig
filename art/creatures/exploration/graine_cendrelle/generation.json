@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-30T20:36:28.614Z",
+  "material": "graine_cendrelle",
+  "candidate": "graine_cendrelle-20261230-203600-a",
+  "ok": true,
+  "model": "gpt-image-2.5-sunburst",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "prompt": "One magical ember-leaf seed, premium stylized 3D low-poly game resource icon. A single plump almond-shaped seed with a matte charcoal ridged husk, one thin crack along its length showing a soft orange ember glow, and one tiny burgundy leaf sprout on top; it must read as a seed. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem. Palette: charcoal husk, warm orange inner glow, burgundy sprout. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+    "size": "1024x1024",
+    "quality": "high",
+    "n": 1,
+    "background": "transparent",
+    "output_format": "png",
+    "reference": "pierre.png"
+  },
+  "prompt_sha256": "1faa96610e23fc9d6fe83409dd97e6705f38fcb87758b19f92e3136a207e6157",
+  "usage": {
+    "input_tokens": 1307,
+    "input_tokens_details": {
+      "image_tokens": 1024,
+      "text_tokens": 283
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+      "image_tokens": 1756,
+      "text_tokens": 0
+    },
+    "total_tokens": 3063
+  },
+  "cost_usd": 0.0819,
+  "cost_basis": "usage API × tarifs configurés (estimation)",
+  "duration_ms": 28432,
+  "raw_sha256": "1221435b329112b2b722fcb153361068fda8f321d568f3911be10e808b8e12e7",
+  "prompt": "One magical ember-leaf seed, premium stylized 3D low-poly game resource icon. A single plump almond-shaped seed with a matte charcoal ridged husk, one thin crack along its length showing a soft orange ember glow, and one tiny burgundy leaf sprout on top; it must read as a seed. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem. Palette: charcoal husk, warm orange inner glow, burgundy sprout. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+  "prompt_source": "prompt-master.md",
+  "prompt_master_version": "v1.0",
+  "revised_prompt": null,
+  "reference": "art/icons/v1/reference/pierre.png",
+  "processing": {
+    "source": {
+      "file": "graine_cendrelle-brut.png",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "stats": {
+        "transparentRatio": 0.6433734893798828,
+        "partialRatio": 0.3566265106201172,
+        "cornersTransparent": true,
+        "bbox": {
+          "left": 191,
+          "top": 60,
+          "right": 915,
+          "bottom": 952,
+          "width": 725,
+          "height": 893
+        }
+      },
+      "ok": true,
+      "problems": []
+    },
+    "margins": {
+      "left": 0.19140625,
+      "top": 0.1201171875,
+      "right": 0.19140625,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+    },
+    "legibility": {
+      "objectMeanRgb": [
+        93,
+        69,
+        57
+      ],
+      "highlightRatio": 0.091,
+      "contrast": {
+        "bloc pierre (#4b5563)": 1.17,
+        "bloc pierre (#374151)": 1.16,
+        "page (#111827)": 2
+      }
+    },
+    "verify": {
+      "png": {
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 808552,
+        "sha256": "98ad44a0c8b4f7be5fdc97825f297774b6b540cd2940121b276516b4da2ff889"
+      },
+      "webp256": {
+        "width": 256,
+        "height": 256,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 11646,
+        "sha256": "db5f016532aba00df961f0d45df5307b245a28c2f2648cae383301cce00866a0"
+      },
+      "webp128": {
+        "width": 128,
+        "height": 128,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 4688,
+        "sha256": "2ef03a5402426c47686653e87e53715a130424fe1a3937b7a9c78c581fc1d4b0"
+      }
+    }
+  },
+  "processing_error": null,
+  "tool": "tools/icons/generate.js",
+  "library": "v1"
+}

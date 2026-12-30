@@ -69,6 +69,19 @@ const RESOURCES = [
   R('ble', 'plant', 'commun', '🌾', '#e0b83f', N('Blé', 'Wheat', 'Tarwe', 'Trigo', 'Grano')),
   R('graine_lampiole', 'seed', 'rare', '🌱', '#5a4fb0', N('Graine de lampiole', 'Lanternbell seed', 'Lampionbloemzaad', 'Semilla de farolilla', 'Seme di lanternella'), { plantId: 'lampiole', harvest: 'lampiole', zoneId: 'rives_lac' }),
   R('lampiole', 'plant', 'rare', '🏮', '#7a63c9', N('Fleur de lampiole', 'Lanternbell flower', 'Lampionbloem', 'Flor de farolilla', 'Fiore di lanternella')),
+  // #240 — plantes propres à DIG! : la graine vient d'un lieu, la récolte seulement d'un champ. Trois ordinaires (engrais, compost.js), trois rares (catalyseurs, alchemy.js).
+  R('graine_cendrelle', 'seed', 'rare', '🌱', '#c2532a', N('Graine de cendrelle', 'Emberleaf seed', 'Gloeibladzaad', 'Semilla de brasilla', 'Seme di bracella'), { plantId: 'cendrelle', harvest: 'cendrelle', zoneId: 'lisiere' }),
+  R('cendrelle', 'plant', 'commun', '🍂', '#c2532a', N('Feuille de cendrelle', 'Emberleaf', 'Gloeiblad', 'Hoja de brasilla', 'Foglia di bracella')),
+  R('graine_radis_ambre', 'seed', 'rare', '🌱', '#e09a2c', N('Graine de radis d\'ambre', 'Amber radish seed', 'Barnsteenradijszaad', 'Semilla de rábano de ámbar', 'Seme di ravanello d\'ambra'), { plantId: 'radis_ambre', harvest: 'radis_ambre', zoneId: 'rives_lac' }),
+  R('radis_ambre', 'plant', 'commun', '🧅', '#e09a2c', N('Radis d\'ambre', 'Amber radish', 'Barnsteenradijs', 'Rábano de ámbar', 'Ravanello d\'ambra')),
+  R('graine_perle_marais', 'seed', 'rare', '🌱', '#6fc7bd', N('Graine de perle des marais', 'Marsh pearl seed', 'Moerasparelzaad', 'Semilla de perla del pantano', 'Seme di perla di palude'), { plantId: 'perle_marais', harvest: 'perle_marais', zoneId: 'marais_lumineux' }),
+  R('perle_marais', 'plant', 'peu-commun', '🫧', '#6fc7bd', N('Perle des marais', 'Marsh pearl', 'Moerasparel', 'Perla del pantano', 'Perla di palude')),
+  R('graine_prismefleur', 'seed', 'rare', '🌱', '#d8b6e6', N('Graine de prismefleur', 'Prismbloom seed', 'Prismabloemzaad', 'Semilla de prismaflor', 'Seme di prismafiore'), { plantId: 'prismefleur', harvest: 'prismefleur', zoneId: 'carriere' }),
+  R('prismefleur', 'plant', 'rare', '🌸', '#d8b6e6', N('Prismefleur', 'Prismbloom', 'Prismabloem', 'Prismaflor', 'Prismafiore')),
+  R('graine_givretille', 'seed', 'rare', '🌱', '#8fb9e0', N('Graine de givretille', 'Frostbell seed', 'Rijpklokjezaad', 'Semilla de escarchina', 'Seme di brinella'), { plantId: 'givretille', harvest: 'givretille', zoneId: 'hautes_terres' }),
+  R('givretille', 'plant', 'rare', '🌼', '#8fb9e0', N('Fleur de givretille', 'Frostbell', 'Rijpklokje', 'Flor de escarchina', 'Fiore di brinella')),
+  R('graine_sauge_lune', 'seed', 'rare', '🌱', '#a9a6c4', N('Graine de sauge de lune', 'Moon sage seed', 'Maansaliezaad', 'Semilla de salvia lunar', 'Seme di salvia lunare'), { plantId: 'sauge_lune', harvest: 'sauge_lune', zoneId: 'vallon_lucioles' }),
+  R('sauge_lune', 'plant', 'rare', '🌿', '#a9a6c4', N('Sauge de lune', 'Moon sage', 'Maansalie', 'Salvia lunar', 'Salvia lunare')),
   // #188 — propres aux lieux découverts en aventure
   ...adventure.RESOURCES.map(r => R(r.id, r.food, r.rarity, r.icon, r.color, r.names, r.seed)),
 ];
@@ -77,12 +90,32 @@ const isNatural = id => BY_ID.has(id);
 /** #253 — plantes d'artisanat : elles se ramassent, tous les régimes en rapportent là où il y en a. Plume, cuir, croc et corne restent de la chasse. */
 const CARRIED = new Set(['roseau', 'saxifrage']);
 /** Graines de cultures longues (24 h, crops.js) : trois fois moins souvent que les autres quand un lieu en propose plusieurs (#253). */
-const RARE_SEEDS = new Set(['graine_lampiole', 'graine_racine_doree', 'graine_airelle']);
+const RARE_SEEDS = new Set(['graine_lampiole', 'graine_racine_doree', 'graine_airelle', 'graine_prismefleur', 'graine_givretille', 'graine_sauge_lune']);
 /**
  * #253 — chance de graine de base par lieu : 12,5 % là où pousse une culture ordinaire (GO du propriétaire du 29/12/2026, #227 et #253), 6,25 % là où
  * il n'y a qu'une graine rare. Écrite par la décision `issue253-…` ; un lieu absent suit `seedChancePct`.
  */
 const SEED_ZONES = { lisiere: 12.5, rives_lac: 12.5, carriere: 12.5, prairie_vent: 12.5, marais_lumineux: 12.5, foret_brumes: 12.5, verger_oublie: 12.5, vallon_lucioles: 6.25, ravin_racines: 6.25, hautes_terres: 6.25 };
+
+/** #240 — graines ajoutées aux lieux par la décision `issue240-…` (jamais dans les tables du code) : chacune dans le lieu de son contrat (`seed.zoneId`). */
+const SEEDS_240 = ['graine_cendrelle', 'graine_radis_ambre', 'graine_perle_marais', 'graine_prismefleur', 'graine_givretille', 'graine_sauge_lune'];
+const _seedWeight = id => (RARE_SEEDS.has(id) ? 1 : 3);
+/**
+ * Ajoute des graines aux lieux SANS baisser la chance de celles qui y sont, à aucun niveau : la chance du lieu monte dans la proportion des poids, et compense le
+ * partage du bonus de niveau (`maxBonus` points au plus). Un seul jet par sortie, inchangé. Lieu réglé à 0 % : il le reste. Renvoie { tables, seedZones, added } : seulement les lieux modifiés.
+ */
+function withSeeds(pub, ids, maxBonus = 2.25) {
+  const out = { tables: {}, seedZones: {}, added: [] };
+  for (const id of ids) {
+    const zone = BY_ID.get(id)?.seed?.zoneId, list = out.tables[zone] ?? pub.tables[zone];
+    if (!list || list.some(e => e.item === id)) continue;
+    const sum = list.filter(e => isSeed(e.item)).reduce((a, e) => a + _seedWeight(e.item), 0), base = out.seedZones[zone] ?? seedBase(pub, zone);
+    out.tables[zone] = [...list, { item: id, min: 1, max: 1 }];
+    if (sum > 0) { const more = _seedWeight(id) / sum; out.seedZones[zone] = base > 0 ? Math.min(100, Math.ceil((base * (1 + more) + maxBonus * more) * 100 - 1e-6) / 100) : 0; }
+    out.added.push(id);
+  }
+  return out;
+}
 
 /** Destination propre aux butins naturels, ajoutée aux zones #158 quand ils sont ouverts (recette, puis public). */
 const TEST_ZONES = [
@@ -158,7 +191,7 @@ function compatible(cfg, zoneId, key) {
     const r = BY_ID.get(e.item), eats = !!r && !!d?.eats.includes(r.food);
     if (!r || (r.food !== 'seed' && !eats && !CARRIED.has(r.id))) continue;   // #227 : une graine se transporte, elle ne se mange pas
     const x = { item: r.id, min: e.min, max: e.max, rarity: e.rarity ?? r.rarity };
-    if (r.food === 'seed') out.seeds.push({ ...x, weight: RARE_SEEDS.has(r.id) ? 1 : 3 });
+    if (r.food === 'seed') out.seeds.push({ ...x, weight: _seedWeight(r.id) });
     else if (cfg.rarityWeights[x.rarity] > 0) { out.finds.push(x); own ||= eats; }
   }
   if (new Set(out.seeds.map(x => x.weight)).size === 1) for (const x of out.seeds) x.weight = 1;
@@ -316,4 +349,4 @@ function check(input, before, fail) {
 }
 
 module.exports = { publicCfg, DEFAULT_PUBLIC, CONTRACT_VERSION, DIETS, DIET_DETAILS, DIET_KEYS, SPECIES_DIETS, RESOURCES, TEST_ZONES, DEFAULT_FORAGE, isNatural, resource: id => BY_ID.get(id) ?? null,
-  dietKey, diet, dietView, dietList, CARRIED, RARE_SEEDS, SEED_ZONES, seedPct, compatible, preview, place, roll, isSeed, pityOf, pityCounts, pityStep, normalize, check };
+  dietKey, diet, dietView, dietList, CARRIED, RARE_SEEDS, SEED_ZONES, SEEDS_240, withSeeds, seedPct, compatible, preview, place, roll, isSeed, pityOf, pityCounts, pityStep, normalize, check };
