@@ -4,7 +4,7 @@
  *  - nouveau joueur (compte neuf) et ancien joueur (pièces, objectifs déjà faits) :
  *    1. Amélios : seulement les améliorations (aucun coffre, objectif ni bouton de réinitialisation) ;
  *    2. Boutique → 📦 Coffres : cartes des coffres + « Récompenses et chances » ; lien du guide « Coffres » ;
- *    3. Quotidien : missions puis 🎯 Objectifs repliés (compteur n/total), dépliés au toucher, état gardé ;
+ *    3. Quotidien : onglets Jour et Semaine (Objectifs retiré, #217) ;
  *    4. Saison : bouton 👥 Compagnies dans la ligne du haut (si les compagnies sont ouvertes), plus sur le minage ;
  *    5. Paramètres : zone sensible repliée → « Réinitialiser la partie » demande confirmation (refusée : rien ne change) ;
  *    6. lien d'annonce « chests » → Boutique, rayon Coffres ;
@@ -20,7 +20,8 @@ const BASE = process.env.DIG_E2E_BASE || 'http://127.0.0.1:3155';
 if (/:3000\b|lodygames|lodylands/.test(BASE)) throw new Error('Parcours réservé à un serveur de test.');
 const ADMIN = process.env.DIG_E2E_ADMIN;
 const SHOTS = process.env.DIG_E2E_SHOTS || '/tmp';
-const exe = fs.readdirSync(process.env.HOME + '/.cache/ms-playwright').filter(d => d.startsWith('chromium-')).sort().pop();
+const PWDIR = process.env.HOME + '/.cache/ms-playwright', shell = fs.readdirSync(PWDIR).filter(d => d.startsWith('chromium_headless_shell-')).sort().pop();
+const exe = `${PWDIR}/${shell}/${fs.readdirSync(`${PWDIR}/${shell}`).find(d => d.startsWith('chrome'))}/chrome-headless-shell`;
 const pause = ms => new Promise(r => setTimeout(r, ms));
 const out = [];
 const check = (ok, msg) => { out.push(`${ok ? 'OK ' : 'KO '} ${msg}`); if (!ok) process.exitCode = 1; };
@@ -35,7 +36,7 @@ const dismiss = page => page.evaluate(() => {
       body: JSON.stringify({ mode: 'on', note: 'parcours #155 (base de test)' }) });
     out.push(`·   compagnies ON sur la base de test : ${r.status}`);
   }
-  const browser = await chromium.launch({ executablePath: `${process.env.HOME}/.cache/ms-playwright/${exe}/chrome-linux64/chrome` });
+  const browser = await chromium.launch({ executablePath: exe });
   const runs = [[320, 640, 'mob320', 'fr', 'new'], [390, 844, 'mob390', 'fr', 'old'], [1280, 900, 'pc', 'fr', 'old'],
     [320, 640, 'mob320', 'en', 'new'], [390, 844, 'mob390', 'nl', 'new'], [390, 844, 'mob390', 'es', 'new'], [390, 844, 'mob390', 'fr', 'guest']];
   for (const [w, h, tag, lang, kind] of runs) {
@@ -43,6 +44,7 @@ const dismiss = page => page.evaluate(() => {
     const id = `${tag}-${lang}-${kind}`;
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: mobile, isMobile: mobile });
     await ctx.addInitScript(l => { try { localStorage.setItem('dig_lang', l); localStorage.setItem('dig_tutorial', JSON.stringify({ v: 1, state: 'skipped', step: 0, at: new Date().toISOString() })); } catch (_) { /* about:blank */ } }, lang);
+    await ctx.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '#discovery-modal{display:none!important}'; document.head.appendChild(st); }));   // œuf de saison d'un compte neuf (#168)
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
@@ -90,22 +92,13 @@ const dismiss = page => page.evaluate(() => {
     await page.keyboard.press('Escape');
     await pause(300);
 
-    // 3. Quotidien → Objectifs
+    // 3. Quotidien
     await page.click('.nav-btn[data-view="daily"]');
     await pause(600);
     await dismiss(page);
-    const d0 = await page.evaluate(() => ({ tab: !!document.getElementById('daily-tab-goals'), shown: !document.getElementById('daily-panel-goals')?.hidden,
-      count: document.getElementById('daily-tab-n-goals')?.textContent, items: document.querySelectorAll('#quests-list .quest-card').length }));
-    check(d0.tab && !d0.shown && /^\d+\/\d+$/.test(d0.count || '') && d0.items > 0, `[${id}] Quotidien : onglet Objectifs (#217 : ${d0.count}, ${d0.items} cartes)`);
-    if (kind === 'old') check((d0.count || '').startsWith('3/'), `[${id}] ancien joueur : 3 objectifs accomplis comptés`);
-    await page.click('#daily-tab-goals');
-    await pause(300);
-    await page.screenshot({ path: `${SHOTS}/nav155-${id}-quotidien-objectifs.png`, fullPage: true });
-    await page.click('.nav-btn[data-view="dig"]');
-    await pause(300);
-    await page.click('.nav-btn[data-view="daily"]');
-    await pause(400);
-    check(await page.evaluate(() => !document.getElementById('daily-panel-goals').hidden), `[${id}] Objectifs : onglet gardé pendant la visite`);
+    const tabs = await page.evaluate(() => [...document.querySelectorAll('.daily-tab')].map(b => b.dataset.tab).join());
+    check(/^day(,week)?$/.test(tabs), `[${id}] Quotidien : Jour et Semaine, Objectifs retiré (${tabs})`);
+    await page.screenshot({ path: `${SHOTS}/nav155-${id}-quotidien.png`, fullPage: true });
 
     // 4. Saison → Compagnies
     await page.click('#btn-season');

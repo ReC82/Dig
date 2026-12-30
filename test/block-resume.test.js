@@ -139,7 +139,7 @@ test('ancienne sauvegarde (v15, sans bloc) : migration sans perte, graine créé
   assert.strictEqual(d.Blocks.resume(d.Save.loadedBlock, 33), false);
   assert.ok(d.GameState.blockSeed > 0);
   const out = d.Save.serialize(6);
-  assert.strictEqual(out.saveVersion, 16);
+  assert.strictEqual(out.saveVersion, 17);
   assert.strictEqual(out.coins, 4321);
   assert.strictEqual(out.blockSeq, 1);
   assert.deepStrictEqual(JSON.parse(JSON.stringify(out.block)), JSON.parse(JSON.stringify(view(d.Blocks.current))));

@@ -85,7 +85,7 @@ const only = process.env.DIG_E2E_ONLY?.split(',');
 
     // Bombe versée par le serveur
     await page.evaluate(() => { switchView('mine'); GameState.depth = 90;
-      GameState.stats.chestsFound = 1; handleQuestsCompleted(Quests.checkAll()); });   // quête « premier coffre » payée avant la mesure
+      GameState.stats.chestsFound = 1; });
     sql(`INSERT OR IGNORE INTO season_rankings (season_id, user_id) SELECT id, ${uid} FROM seasons WHERE status = 'active'; UPDATE season_rankings SET max_depth = 200 WHERE user_id = ${uid}`);
     let r = await openChest();
     await page.waitForFunction(() => !document.getElementById('chest-modal').hidden, null, { timeout: 6000 });

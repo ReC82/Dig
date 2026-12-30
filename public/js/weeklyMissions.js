@@ -8,19 +8,19 @@
  */
 const DigWeekly = (() => {
   const TXT = {
-    fr: { rune: 'Rune : {m}', goalsDone: 'Accomplis ({n})', day: 'Jour', week: 'Semaine', goals: 'Objectifs', left: 'Encore {t}', next: 'Nouvelles dans {t}', d: 'j', all: 'Toutes réclamées', got: 'Reçu',
+    fr: { rune: 'Rune : {m}', day: 'Jour', week: 'Semaine', left: 'Encore {t}', next: 'Nouvelles dans {t}', d: 'j', all: 'Toutes réclamées', got: 'Reçu',
       last: 'Semaine dernière', history: 'Semaines passées', of: 'Semaine du {d}', loading: 'Chargement…', offline: 'Connexion impossible pour le moment.', retry: 'Réessayer',
       none: 'Les prochaines missions arrivent bientôt.', guest: 'Avec un compte, tu reçois aussi des missions pour toute la semaine.', join: 'Créer un compte', coins: 'Pièces', gems: 'Gemme', fragments: 'Fragment', won: 'Récompense reçue : {r}', failed: 'Réclamation impossible, réessaie.', login: 'Connexion', hist: 'Historique' },
-    en: { rune: 'Rune: {m}', goalsDone: 'Achieved ({n})', day: 'Day', week: 'Week', goals: 'Goals', left: '{t} left', next: 'New ones in {t}', d: 'd', all: 'All claimed', got: 'Received',
+    en: { rune: 'Rune: {m}', day: 'Day', week: 'Week', left: '{t} left', next: 'New ones in {t}', d: 'd', all: 'All claimed', got: 'Received',
       last: 'Last week', history: 'Past weeks', of: 'Week of {d}', loading: 'Loading…', offline: 'Can’t connect right now.', retry: 'Try again',
       none: 'The next missions are coming soon.', guest: 'With an account, you also get missions for the whole week.', join: 'Create an account', coins: 'Coins', gems: 'Gem', fragments: 'Fragment', won: 'Reward received: {r}', failed: 'Could not claim, try again.', login: 'Login', hist: 'History' },
-    nl: { rune: 'Rune: {m}', goalsDone: 'Voltooid ({n})', day: 'Dag', week: 'Week', goals: 'Doelen', left: 'Nog {t}', next: 'Nieuwe over {t}', d: 'd', all: 'Alles opgehaald', got: 'Ontvangen',
+    nl: { rune: 'Rune: {m}', day: 'Dag', week: 'Week', left: 'Nog {t}', next: 'Nieuwe over {t}', d: 'd', all: 'Alles opgehaald', got: 'Ontvangen',
       last: 'Vorige week', history: 'Vorige weken', of: 'Week van {d}', loading: 'Laden…', offline: 'Geen verbinding op dit moment.', retry: 'Opnieuw',
       none: 'De volgende missies komen binnenkort.', guest: 'Met een account krijg je ook missies voor de hele week.', join: 'Account aanmaken', coins: 'Munten', gems: 'Edelsteen', fragments: 'Fragment', won: 'Beloning ontvangen: {r}', failed: 'Ophalen mislukt, probeer opnieuw.', login: 'Aanmelding', hist: 'Geschiedenis' },
-    es: { rune: 'Runa: {m}', goalsDone: 'Cumplidas ({n})', day: 'Día', week: 'Semana', goals: 'Metas', left: 'Quedan {t}', next: 'Nuevas en {t}', d: 'd', all: 'Todo reclamado', got: 'Recibido',
+    es: { rune: 'Runa: {m}', day: 'Día', week: 'Semana', left: 'Quedan {t}', next: 'Nuevas en {t}', d: 'd', all: 'Todo reclamado', got: 'Recibido',
       last: 'Semana pasada', history: 'Semanas anteriores', of: 'Semana del {d}', loading: 'Cargando…', offline: 'Sin conexión por ahora.', retry: 'Reintentar',
       none: 'Las próximas misiones llegan pronto.', guest: 'Con una cuenta, también recibes misiones para toda la semana.', join: 'Crear una cuenta', coins: 'Monedas', gems: 'Gema', fragments: 'Fragmento', won: 'Recompensa recibida: {r}', failed: 'No se pudo reclamar, inténtalo de nuevo.', login: 'Conexión', hist: 'Historial' },
-    it: { rune: 'Runa: {m}', goalsDone: 'Raggiunti ({n})', day: 'Giorno', week: 'Settimana', goals: 'Obiettivi', left: 'Ancora {t}', next: 'Nuove tra {t}', d: 'g', all: 'Tutte riscosse', got: 'Ricevuto',
+    it: { rune: 'Runa: {m}', day: 'Giorno', week: 'Settimana', left: 'Ancora {t}', next: 'Nuove tra {t}', d: 'g', all: 'Tutte riscosse', got: 'Ricevuto',
       last: 'Settimana scorsa', history: 'Settimane passate', of: 'Settimana del {d}', loading: 'Caricamento…', offline: 'Connessione non riuscita.', retry: 'Riprova',
       none: 'Le prossime missioni arrivano presto.', guest: 'Con un account ricevi anche missioni per tutta la settimana.', join: 'Crea un account', coins: 'Monete', gems: 'Gemma', fragments: 'Frammento', won: 'Ricompensa ricevuta: {r}', failed: 'Riscossione non riuscita, riprova.', login: 'Accesso', hist: 'Cronologia' },
   };

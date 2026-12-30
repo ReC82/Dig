@@ -356,7 +356,7 @@ test('recettes #59-G/H : Verbeteringen et kansen van kisten en NL, unité « m �
   // Unité de profondeur : « 75 m » dans toutes les langues, jamais « 75m »
   for (const lang of ['fr', 'en', 'nl', 'es', 'it']) {
     assert.strictEqual(tr(lang, 'stats.depth_val', { n: 75 }), `75${NBSP}m`, lang);
-    for (const key of ['upgrade.luck.preview', 'upgrade.luck.preview_max', 'upgrade.luck.preview_none', 'quest.depth25.desc']) {
+    for (const key of ['upgrade.luck.preview', 'upgrade.luck.preview_max', 'upgrade.luck.preview_none']) {
       assert.doesNotMatch(tr(lang, key, { depth: 75, now: 1, next: 2 }), /\dm\b/, `${lang} ${key}`);
     }
   }

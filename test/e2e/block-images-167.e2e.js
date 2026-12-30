@@ -51,8 +51,7 @@ const force = (page, id) => page.evaluate(id => { Blocks.current = { ...Blocks.c
 
 (async () => {
   const icons = (await (await fetch(`${BASE}/api/ui-icons`)).json()).icons;
-  for (const k of ['medaille_or', 'medaille_argent', 'medaille_bronze', 'quete_coins100', 'quete_find_gem']) check(/^\/media\/icons\//.test(icons[k] || ''), `/api/ui-icons sert ${k}`);
-  check(icons.quete_coins100 === icons.pieces && icons.quete_find_gem === icons.gemmes, 'réutilisations : mêmes images que pièces et gemmes');
+  for (const k of ['medaille_or', 'medaille_argent', 'medaille_bronze']) check(/^\/media\/icons\//.test(icons[k] || ''), `/api/ui-icons sert ${k}`);
   const browser = await chromium.launch({ executablePath: exe });
   await Promise.all([[320, 640], [390, 844], [1280, 900]].map(async ([w, h]) => {
     const { ctx, page, errors } = await open(browser, w, h);

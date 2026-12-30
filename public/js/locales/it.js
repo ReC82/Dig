@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1753/1753 textes. Absents → français. */
+/* Italian (preview) : 1740/1740 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -931,7 +931,7 @@ I18n.registerLocale("it", {
    },
    "upgrades": {
     "more1": "I potenziamenti tornano a zero alla fine della stagione; le reliquie invece sono permanenti.",
-    "more2": "I forzieri di stagione sono nel Negozio (📦 Forzieri) e i tuoi obiettivi in {tab_daily}.",
+    "more2": "I forzieri di stagione sono nel Negozio (📦 Forzieri) e le tue missioni in {tab_daily}.",
     "short": "La scheda {tab_upgrades} offre potenziamenti pagati in monete: il Piccone (danni), la Fortuna (blocchi rari), la Sacca (ricompense), l'Auto-Dig (danni automatici) e altri strumenti. Ogni livello costa più del precedente.",
     "title": "Potenziamenti"
    },
@@ -993,7 +993,7 @@ I18n.registerLocale("it", {
   "f_title": "I tuoi frammenti",
   "f_use": "I frammenti sbloccano e migliorano le reliquie: bonus permanenti che conservi da una stagione all'altra.",
   "g_found": "Blocchi di gemma scavati",
-  "g_from": "Le guadagni scavando blocchi di gemma, con la ricompensa giornaliera, le missioni e gli obiettivi.",
+  "g_from": "Le guadagni scavando blocchi di gemma, con la ricompensa giornaliera e le missioni.",
   "g_off": "Non attivi ora",
   "g_on": "Attivi ora",
   "g_title": "Le tue gemme",
@@ -1234,7 +1234,6 @@ I18n.registerLocale("it", {
   "gem_log": "Gemma trovata: +1 💎 ({name})",
   "gems_added": "💎 +{amount}",
   "mission_done": "Missione: {parts}!",
-  "quest_done": "{name} completato!",
   "relic_unlocked": "{name} sbloccata!",
   "relic_upgraded": "{name} livello {n}!",
   "save_conflict": "Progressi aggiornati dal server (altro dispositivo o intervento admin).",
@@ -1510,28 +1509,6 @@ I18n.registerLocale("it", {
   "tz": "ora di Bruxelles",
   "unsupported": "Questo browser non consente le notifiche. La campanella nel gioco continua a funzionare.",
   "weekly_when": "Una volta a settimana: {day}, ore {h}"
- },
- "quest": {
-  "break10": {
-   "desc": "Rompi 10 blocchi",
-   "name": "Primo colpo"
-  },
-  "coins100": {
-   "desc": "Guadagna 100 monete in totale",
-   "name": "Primo tesoro"
-  },
-  "depth25": {
-   "desc": "Raggiungi la profondità di 25 m",
-   "name": "Esploratore"
-  },
-  "find_gem": {
-   "desc": "Trova un blocco gemma",
-   "name": "Una gemma!"
-  },
-  "upgrade5": {
-   "desc": "Compra 5 potenziamenti",
-   "name": "Artigiano"
-  }
  },
  "rarity": {
   "commun": "Comune",
@@ -1916,7 +1893,7 @@ I18n.registerLocale("it", {
    "one": "{found} / {total} trovato",
    "other": "{found} / {total} trovati"
   },
-  "confirm_reset": "Ricominciare la partita?\nPerderai tutte le monete, le gemme, i potenziamenti, le reliquie, gli obiettivi, le scoperte e la serie giornaliera.",
+  "confirm_reset": "Ricominciare la partita?\nPerderai tutte le monete, le gemme, i potenziamenti, le reliquie, le scoperte e la serie giornaliera.",
   "daily_amount_boost": "boost monete ×{mult} per {minutes} min",
   "daily_amount_coins": {
    "$n": "n",
@@ -2004,7 +1981,6 @@ I18n.registerLocale("it", {
   "offline_duration_cap": "Assente {full} (limitato a {capped})",
   "offline_reward": "💰 +{coins} monete",
   "offline_title": "Mentre eri via…",
-  "quest_claimed": "✓ Riscosso",
   "relic_cost": {
    "$n": "n",
    "one": "🔮 {n} frammento",
@@ -2028,7 +2004,6 @@ I18n.registerLocale("it", {
   "reward_label": "Ricompensa",
   "saved": "Salvato ✓",
   "section_missions": "🎯 Missioni del giorno",
-  "section_objectives": "🎯 Obiettivi personali",
   "section_relics": "✨ Reliquie",
   "section_shop_chests": "📦 Forzieri di stagione",
   "shop_chest_bought": "{n}/{max} aperti",

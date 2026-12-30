@@ -5652,11 +5652,11 @@
    "at": "2026-11-05T17:00:00.000Z"
   },
   "help.topics.upgrades.more2": {
-   "text": "I forzieri di stagione sono nel Negozio (📦 Forzieri) e i tuoi obiettivi in {tab_daily}.",
-   "src": "9e750481b366",
+   "text": "I forzieri di stagione sono nel Negozio (📦 Forzieri) e le tue missioni in {tab_daily}.",
+   "src": "4b247355e6e3",
    "origin": "human",
-   "by": "Claude (session #155, sans IA)",
-   "at": "2026-12-20T07:10:19.759Z"
+   "by": "Claude (session #217, sans IA)",
+   "at": "2026-12-30T12:26:38.771Z"
   },
   "help.topics.upgrades.short": {
    "text": "La scheda {tab_upgrades} offre potenziamenti pagati in monete: il Piccone (danni), la Fortuna (blocchi rari), la Sacca (ricompense), l'Auto-Dig (danni automatici) e altri strumenti. Ogni livello costa più del precedente.",
@@ -6030,11 +6030,11 @@
    "at": "2026-12-06T05:43:27.793Z"
   },
   "hud.g_from": {
-   "text": "Le guadagni scavando blocchi di gemma, con la ricompensa giornaliera, le missioni e gli obiettivi.",
-   "src": "68a0454987b5",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #108, relu)",
-   "at": "2026-12-06T05:43:27.793Z"
+   "text": "Le guadagni scavando blocchi di gemma, con la ricompensa giornaliera e le missioni.",
+   "src": "9557d9379e91",
+   "origin": "human",
+   "by": "Claude (session #217, sans IA)",
+   "at": "2026-12-30T12:26:38.771Z"
   },
   "hud.g_off": {
    "text": "Non attivi ora",
@@ -7382,13 +7382,6 @@
   "notif.mission_done": {
    "text": "Missione: {parts}!",
    "src": "d9001537fe3b",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #59, relu)",
-   "at": "2026-11-03T05:30:00.000Z"
-  },
-  "notif.quest_done": {
-   "text": "{name} completato!",
-   "src": "466183519850",
    "origin": "ai",
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
@@ -9233,76 +9226,6 @@
    "origin": "ai",
    "by": "claude-opus-5-6 (session #209)",
    "at": "2026-12-27T21:59:45.044Z"
-  },
-  "quest.break10.desc": {
-   "text": "Rompi 10 blocchi",
-   "src": "30610ba0abeb",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #59, relu)",
-   "at": "2026-11-03T05:30:00.000Z"
-  },
-  "quest.break10.name": {
-   "text": "Primo colpo",
-   "src": "8e957651e2ec",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #59, relu)",
-   "at": "2026-11-03T05:30:00.000Z"
-  },
-  "quest.coins100.desc": {
-   "text": "Guadagna 100 monete in totale",
-   "src": "a220741ce99f",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #59, relu)",
-   "at": "2026-11-03T05:30:00.000Z"
-  },
-  "quest.coins100.name": {
-   "text": "Primo tesoro",
-   "src": "982cd7f2c097",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #59, relu)",
-   "at": "2026-11-03T05:30:00.000Z"
-  },
-  "quest.depth25.desc": {
-   "text": "Raggiungi la profondità di 25 m",
-   "src": "10a60623f87f",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #59, relu) ; unité « m » espacée (#59-G)",
-   "at": "2026-11-03T05:30:00.000Z"
-  },
-  "quest.depth25.name": {
-   "text": "Esploratore",
-   "src": "cc68a34eed84",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #59, relu)",
-   "at": "2026-11-03T05:30:00.000Z"
-  },
-  "quest.find_gem.desc": {
-   "text": "Trova un blocco gemma",
-   "src": "f58379e0c3af",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #59, relu)",
-   "at": "2026-11-03T05:30:00.000Z"
-  },
-  "quest.find_gem.name": {
-   "text": "Una gemma!",
-   "src": "f1928573186b",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #59, relu)",
-   "at": "2026-11-03T05:30:00.000Z"
-  },
-  "quest.upgrade5.desc": {
-   "text": "Compra 5 potenziamenti",
-   "src": "b391be10a6a6",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #59, relu)",
-   "at": "2026-11-03T05:30:00.000Z"
-  },
-  "quest.upgrade5.name": {
-   "text": "Artigiano",
-   "src": "638187fbe8fe",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #59, relu)",
-   "at": "2026-11-03T05:30:00.000Z"
   },
   "rarity.commun": {
    "text": "Comune",
@@ -11353,11 +11276,11 @@
    "at": "2026-11-03T05:30:00.000Z"
   },
   "ui.confirm_reset": {
-   "text": "Ricominciare la partita?\nPerderai tutte le monete, le gemme, i potenziamenti, le reliquie, gli obiettivi, le scoperte e la serie giornaliera.",
-   "src": "bf73f120ab70",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #59, relu)",
-   "at": "2026-11-03T05:30:00.000Z"
+   "text": "Ricominciare la partita?\nPerderai tutte le monete, le gemme, i potenziamenti, le reliquie, le scoperte e la serie giornaliera.",
+   "src": "b333fcb5f8c5",
+   "origin": "human",
+   "by": "Claude (session #217, sans IA)",
+   "at": "2026-12-30T12:26:38.771Z"
   },
   "ui.daily_amount_boost": {
    "text": "boost monete ×{mult} per {minutes} min",
@@ -11858,13 +11781,6 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
-  "ui.quest_claimed": {
-   "text": "✓ Riscosso",
-   "src": "dd6f62d21a5f",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #59, relu)",
-   "at": "2026-11-03T05:30:00.000Z"
-  },
   "ui.relic_cost": {
    "text": {
     "$n": "n",
@@ -11963,13 +11879,6 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
-  },
-  "ui.section_objectives": {
-   "text": "🎯 Obiettivi personali",
-   "src": "d110abe435e9",
-   "origin": "human",
-   "by": "Claude (session #155, sans IA)",
-   "at": "2026-12-20T07:10:20.496Z"
   },
   "ui.section_relics": {
    "text": "✨ Reliquie",

@@ -1749,39 +1749,6 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 .upgrade-btn--coins .btn-or { font-size: 0.64rem; font-weight: 600; opacity: 0.8; }
 .upgrade-btn--coins .btn-cost { display: inline; opacity: 1; }
 
-/* ── Objectifs ───────────────────────────────── */
-#quests-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.quest-card {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 12px;
-  transition: border-color 0.2s;
-}
-.quest-card.completed { border-color: rgba(74,222,128,0.18); opacity: 0.6; }
-
-.quest-icon  { font-size: 1.3rem; width: 26px; text-align: center; flex-shrink: 0; }
-.quest-info  { flex: 1; min-width: 0; }
-.quest-name  { font-size: 0.85rem; font-weight: 700; color: var(--text); }
-.quest-desc  { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
-.quest-reward {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--gold);
-  flex-shrink: 0;
-  text-align: right;
-  white-space: nowrap;
-}
-.quest-card.completed .quest-reward { color: var(--green); }
-
 /* ── Boutique de saison (coffres achetables) ─── */
 #shop-chests-list {
   display: flex;
@@ -2545,8 +2512,7 @@ button.streak-day:focus-visible { outline: 2px solid var(--gold); outline-offset
 .daily-tab-n { font-size: 0.7rem; font-variant-numeric: tabular-nums; }
 .daily-tab.has-claim::after { content: ''; position: absolute; top: 5px; right: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--gold); }
 .daily-panel[hidden] { display: none; }
-#weekly-missions-list, .quests-done { display: flex; flex-direction: column; gap: 8px; }
-.quests-done { padding: 0 6px 6px; }
+#weekly-missions-list { display: flex; flex-direction: column; gap: 8px; }
 /* Récompenses d'une mission de la semaine : image × quantité, nom dessous */
 .wk-gain { display: inline-flex; flex-direction: column; align-items: center; max-width: 92px; line-height: 1.15; }
 .wk-gain + .wk-gain { margin-left: 8px; }
@@ -4323,7 +4289,7 @@ body.has-top-strip.top-strip-collapsed header { padding-top: calc(14px + env(saf
 .nav-icon .ui-ico { width: 1.6rem; height: 1.6rem; vertical-align: middle; }
 .hdr-ico-wrap { display: inline-flex; align-items: center; justify-content: center; }
 .hdr-ico-wrap .ui-ico { width: 30px; height: 30px; vertical-align: middle; }
-.upgrade-icon .ui-ico, .quest-icon .ui-ico, .mission-icon .ui-ico, .streak-icon .ui-ico { width: 1.35em; height: 1.35em; }
+.upgrade-icon .ui-ico, .mission-icon .ui-ico, .streak-icon .ui-ico { width: 1.35em; height: 1.35em; }
 .lb-rank .ui-ico { width: 1.4em; height: 1.4em; }
 /* Coffres de la boutique (#66) : visuel de l'atelier à la place de l'emoji (carte et fenêtre d'ouverture) */
 .shop-chest-icon .ui-ico { width: 30px; height: 30px; vertical-align: middle; }

@@ -3,7 +3,7 @@
  * economy-sim.js — audit chiffré de l'économie (ticket #49) : pièces, gemmes, fragments, coffres.
  *
  * Simule des saisons complètes (7 jours) avec le VRAI code et les VRAIES valeurs du jeu :
- *   - public/js/balance.js, blocks.js, chests.js, relics.js, daily.js, dailyMissions.js, quests.js
+ *   - public/js/balance.js, blocks.js, chests.js, relics.js, daily.js, dailyMissions.js
  *     chargés dans un contexte vm (coûts, tables de coffres de la mine, reliques, récompenses
  *     quotidiennes, missions du jour générées pour la vraie date) ;
  *   - catalogue de blocs publié en production (v3 = 14 blocs d'origine + 8 minerais de l'étape B,
@@ -74,10 +74,10 @@ function loadGame() {
     dailyMissions: { date: null, missions: [], baselineStats: null }, daily: {},
   };
   const ctx = vm.createContext({ Math, Object, Array, Number, String, Set, JSON, Date, GameState, t: k => k });
-  for (const f of ['balance.js', 'blocks.js', 'chests.js', 'relics.js', 'daily.js', 'dailyMissions.js', 'quests.js']) {
+  for (const f of ['balance.js', 'blocks.js', 'chests.js', 'relics.js', 'daily.js', 'dailyMissions.js']) {
     vm.runInContext(fs.readFileSync(path.join(ROOT, 'public', 'js', f), 'utf8'), ctx, { filename: f });
   }
-  const g = vm.runInContext('({ Balance, Blocks, Chests, Relics, Daily, DailyMissions, Quests })', ctx);
+  const g = vm.runInContext('({ Balance, Blocks, Chests, Relics, Daily, DailyMissions })', ctx);
   const types = [...blockCatalog.originTypes(), ...blockCatalog.STEP_B_TYPES];
   if (!g.Blocks.applyCatalog({ version: 3, types })) throw new Error('catalogue v3 refusé par Blocks.applyCatalog');
   return { ...g, GameState };
@@ -108,7 +108,6 @@ function currentRules(config = PROD_CONFIG) {
     missionSetBands: [],
     /** Gemmes d'une mission réussie : fonction réelle de dailyMissions.js (rewardFn). */
     missionGems: (def, target) => def.rewardFn(target).gems,
-    questGems: G.Quests.DEFS.reduce((s, q) => s + (q.reward.gems || 0), 0),
     autodigCosts: G.Balance.AUTODIG.map(c => ({ ...c })),
     /** Courbe des pièces des blocs : null = jeu (blocks.js : 1 + 0,05 × (prof − 1), sans limite). */
     coinCurve: null,
@@ -280,7 +279,7 @@ function newPlayer(o = {}) {
   const ch = o.charges ? { capacity: o.charges.capacity, regenS: o.charges.regenS, threshold: o.charges.threshold ?? 0.1,
     charges: o.charges.capacity, at: 0, depleted: false,
     refillPct: o.charges.refillPct ?? 0, coinsPerCharge: o.charges.coinsPerCharge ?? 3 } : null;
-  return { gems: 0, frags: 0, relics: {}, quests: false, streak: 0, lastDay: -99, collected: {}, ch };
+  return { gems: 0, frags: 0, relics: {}, streak: 0, lastDay: -99, collected: {}, ch };
 }
 
 function newSeason(p) {
@@ -497,11 +496,6 @@ function mine(p, s, rules, o, random, { seconds, cps, now, chestWait, ad, played
       if (type.isGem) s.stats.gemsFound++;
       const g = rules.gemsPerBlock[id] || 0;
       if (g) { p.gems += g; s.m.gems.blocks += g; }
-    }
-    if (!p.quests && s.stats.gemsFound >= 1) {     // objectif unique « Première gemme »
-      p.quests = true;
-      p.gems += rules.questGems; s.m.gems.quest += rules.questGems;
-      s.coins += 200; s.m.coins.quest += 200;
     }
     if (!o.frozen) buyUpgrades(p, s, rules, o, playedS0 + (t - now));
   }
@@ -785,7 +779,7 @@ function hourAt(e, runs, seed = 7) {
   const out = { meters: [], gems: [], frags: [], coins: [], chests: [] };
   for (let r = 0; r < runs; r++) {
     const random = rng(seed * 100_003 + r);
-    const p = { ...newPlayer(), relics: { ...(e.relics ?? {}) }, quests: true };
+    const p = { ...newPlayer(), relics: { ...(e.relics ?? {}) } };
     const s = newSeason(p);
     Object.assign(s, { depth: e.depth, pick: e.pick, luck: e.luck, bag: e.bag, auto: e.auto });
     s.m.maxDepth = e.depth;

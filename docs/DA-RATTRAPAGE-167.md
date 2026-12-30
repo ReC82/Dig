@@ -80,7 +80,7 @@ Les dégâts affichés sous le bloc réutilisent `upgrade_pickaxe` (#195, aucun 
 | Cible | Décision |
 |---|---|
 | `cadeaux_boutique` 🎁 | ⬜ à faire, visible seulement quand la boutique de cadeaux est ouverte |
-| `objectifs` 🏁, `quete_depth25` 🗺, `quete_upgrade5` 🔧 | en attente : #217 prévoit de retirer l'onglet Objectifs |
+| `objectifs` 🏁, `quete_depth25` 🗺, `quete_upgrade5` 🔧 | ⛔ objectifs personnels retirés du jeu (#217, 30/12) : ne rien générer |
 | `badges` 🏅 | ⛔ cible sans emplacement dans le jeu depuis la refonte du Profil |
 | `info` ℹ️ | ⛔ pictogramme utilitaire, conservé |
 | `saison_theme` 🏮 | ⛔ une image unique remplacerait l'emblème propre à chaque thème |

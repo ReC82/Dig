@@ -1,6 +1,6 @@
 /**
  * #155 — refonte de la navigation (recette du propriétaire du 19/12) : Amélios = progression du minage seulement ;
- * coffres de saison → Boutique (rayon 📦 Coffres) ; objectifs personnels → Quotidien (section repliée, distincte des
+ * coffres de saison → Boutique (rayon 📦 Coffres) ; objectifs personnels → Quotidien, puis retirés avec #217 (section distincte des
  * missions) ; Compagnies → Saison ; réinitialisation → Paramètres (zone repliée, même confirmation). Six entrées en
  * bas (cinq depuis #231), aucun changement d'économie.
  * Lancer : npm test
@@ -64,14 +64,11 @@ test('coffres : rayon 📦 Coffres de la Boutique, mêmes achats, accessible aux
   assert.match(body('openShopChest'), /\/api\/me\/shop\/chest\/open/);
 });
 
-test('objectifs : onglet du Quotidien après Jour et Semaine (#217), compteur compact', () => {
+test('objectifs personnels retirés (#217) : Quotidien = Jour et Semaine, plus aucun écran ni nouvel objectif', () => {
   const d = body('renderDaily');
-  const iMissions = d.indexOf('daily-missions-list'), iObj = d.indexOf('daily-panel-goals');
-  assert.ok(iMissions > 0 && iObj > iMissions, 'objectifs sous les missions, section distincte');
-  assert.match(body('_dailyTabs'), /\['day', 'week', 'goals'\]/);
-  assert.match(d, /renderQuests\(\);/);
-  assert.match(body('_renderDailyTabCounts'), /\/\$\{Quests\.DEFS\.length\}`/);
-  assert.match(body('handleQuestsCompleted'), /isViewActive\('daily'\)\) renderQuests\(\)/);
+  assert.ok(d.indexOf('daily-missions-list') > 0 && d.indexOf('weekly-missions-list') > d.indexOf('daily-missions-list'));
+  assert.match(body('_dailyTabs'), /\['day', 'week'\]/);
+  assert.ok(!/\bQuests\b|quests-list|goals/.test(main), 'plus aucun appel dans le jeu');
 });
 
 test('réinitialisation : Paramètres → zone repliée, même confirmation', () => {
@@ -90,7 +87,7 @@ test('Compagnies : bouton 👥 dans l\'écran Saison, plus sur l\'écran de mina
   assert.match(main, /onAlert: on => \{ if \(on\) setNavBadge\('season'\); else clearNavBadge\('season'\); \}/);
 });
 
-test('aide : coffres dans la Boutique, objectifs dans Quotidien (4 langues)', () => {
+test('aide : coffres dans la Boutique, missions dans Quotidien (4 langues)', () => {
   assert.match(read('public/js/help.js'), /tab_shop: t\('nav\.shop_aria'\)/);
   assert.strictEqual((i18n.match(/\{tab_shop\}/g) || []).length, 4);
   assert.ok(!/même page propose aussi les coffres|same page also offers season chests/.test(i18n));
