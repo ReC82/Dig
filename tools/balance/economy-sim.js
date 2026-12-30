@@ -445,7 +445,9 @@ function mine(p, s, rules, o, random, { seconds, cps, now, chestWait, ad, played
     const type = sample(odds.type, random());
     const hpType = sample(odds.hp, random());
     const hpRed = Math.min(0.9, relicValue(p, 'obsidian_claw'));
-    const hp = Math.ceil(hpType.hpBase * (rules.hpScale ? rules.hpScale(s.depth) : 1 + (s.depth - 1) * 0.12) * (1 - hpRed));
+    // Option #266 : PV entièrement décrits par les règles (résistance tirée, nature, réduction) ; inactive par défaut
+    const hp = rules.blockHp ? rules.blockHp({ depth: s.depth, hpType, type, hpRed })
+      : Math.ceil(hpType.hpBase * (rules.hpScale ? rules.hpScale(s.depth) : 1 + (s.depth - 1) * 0.12) * (1 - hpRed));
     const damage = s.pick + relicValue(p, 'eye_of_miner');
     const autodig = s.auto + relicValue(p, 'ancient_engine');
     let dt;

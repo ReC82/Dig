@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-30-essai-minage-profond",
+  "ticket": 266,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "⛏",
+  "link": "settings",
+  "audience": "registered",
+  "titles": {
+    "fr": "⛏ Compare deux façons de creuser en profondeur",
+    "en": "⛏ Compare two ways of digging deep",
+    "nl": "⛏ Vergelijk twee manieren om diep te graven",
+    "es": "⛏ Compara dos formas de cavar en profundidad"
+  },
+  "summaries": {
+    "fr": "Dans Paramètres → Bêta, creuse les mêmes blocs avec les points de vie actuels, puis avec des points de vie plus réguliers. L'essai est gratuit et dure deux minutes. Ta vraie mine ne change pas.",
+    "en": "In Settings → Beta, dig the same blocks with the current hit points, then with more even hit points. The trial is free and takes two minutes. Your real mine stays the same.",
+    "nl": "Bij Instellingen → Bèta graaf je dezelfde blokken met de huidige levenspunten en daarna met gelijkmatigere levenspunten. De proef is gratis en duurt twee minuten. Je echte mijn verandert niet.",
+    "es": "En Ajustes → Beta, cava los mismos bloques con los puntos de vida actuales y luego con unos más regulares. La prueba es gratis y dura dos minutos. Tu mina real no cambia."
+  }
+}
