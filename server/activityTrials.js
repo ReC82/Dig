@@ -13,7 +13,7 @@
  *   - `farm_trial` (#227) : construire la Ferme, passer au niveau 2, planter, récolter : la chance de graine monte à chaque étape.
  *   - `world_trial` (#229) : un Digling événementiel part en expédition ordinaire (XP, niveau), fait ses sorties du jour dans son monde, puis repart en ordinaire.
  *   - `well_trial` (#236) : améliorer le puits de 1 à 5 et récolter autant de seaux par cycle ; un cycle lancé avant la fin des travaux garde sa quantité.
- *   - `compost_trial` (#239) : composter, semer deux champs identiques, poser l'engrais sur l'un et comparer jusqu'à la récolte.
+ *   - `compost_trial` (#239) : composter, semer deux champs identiques, poser un à trois engrais sur l'un et comparer jusqu'à la récolte.
  *   - `parcels_trial` (#233) : améliorer la maison de 1 à 3 et aménager autant de parcelles en même temps, chacune au prix de son rang et avec son propre compte à rebours.
  *   - `places_trial` (#253) : deux Diglings prêtés de régimes différents, deux lieux ; on compare les chances affichées et ce qui revient.
  *   - `seeds_trial` (#227) : un Digling prêté par régime, des retours sans graine (malchance préparée), puis la graine garantie. Même tirage, même règle.
@@ -229,14 +229,15 @@ function farmView(userId) {
     items: itemsOf(seed, harvest, crops.WATER, Object.keys(p.site.materials), Object.keys(p.up?.recipe.materials ?? {})) };
 }
 
-// ── Composteur (#239) : deux champs identiques, l'engrais sur le premier ──
+// ── Composteur (#239) : deux champs identiques, jusqu'à trois engrais sur le premier (un composté, deux d'avance) ──
+const SPARE = 2;
 function compostPlan() {
   const cfg = crops.settings(), p = crops.PLANTS.find(x => cfg.plants[x.id].enabled) ?? crops.PLANTS[0], s = compost.settings(), id = (compost.RECIPES.find(r => s.recipes[r.id].enabled) ?? compost.RECIPES[0]).id;
   return { plant: p, cfg: cfg.plants[p.id], pct: s.boostPct, r: s.recipes[id], sow: { materials: { [p.seed]: 2, [crops.WATER]: 2 * cfg.plants[p.id].water } } };
 }
 const rot = Quick.create({
   key: 'compost_trial',
-  fresh: () => { const p = compostPlan(); return { stock: kit({ materials: { [compost.FERTILIZER.id]: 0 } }, { materials: p.r.materials }, p.sow), job: null, made: false, fields: null, got: [0, 0] }; },
+  fresh: () => { const p = compostPlan(); return { stock: kit({ materials: { [compost.FERTILIZER.id]: SPARE } }, { materials: p.r.materials }, p.sow), job: null, made: false, fields: null, got: [0, 0] }; },
   actions: {
     compost(s, now) { free(s); must(!s.made); const { r } = compostPlan(); pay(s, { materials: r.materials }); begin(s, 'compost', r.minutes * 60, now, { qty: r.output }); },
     collect(s, now) { add(s, { [compost.FERTILIZER.id]: finish(s, 'compost', now).qty }); s.made = true; },
@@ -246,8 +247,8 @@ const rot = Quick.create({
       s.fields = [one(), one()];
     },
     fertilize(s, now) {
-      const f = s.fields?.[0]; must(f && !f.boostPct && Grid.cropState(f, now).state === 'growing');
-      pay(s, { materials: { [compost.FERTILIZER.id]: 1 } }); Object.assign(f, crops.boosted(f, compostPlan().pct, now));
+      const f = s.fields?.[0], r = f && Grid.fertilized(f, compostPlan().pct, now); must(r?.useful && s.stock.materials[compost.FERTILIZER.id] > 0);
+      pay(s, { materials: { [compost.FERTILIZER.id]: 1 } }); Object.assign(f, r.next);
     },
     harvest(s, now, body) {
       const i = Number(body.field ?? s.got.indexOf(0)), f = s.fields?.[i]; must(f && !s.got[i]);
@@ -258,9 +259,9 @@ const rot = Quick.create({
 });
 function compostView(userId) {
   const s = rot.read(userId), now = rot.now(), p = compostPlan(), harvest = forage.resource(p.plant.seed).seed.harvest, item = compost.FERTILIZER;
-  const fields = s.fields && s.fields.map((f, i) => { const st = Grid.cropState(f, now), D = f.durationMs; return { boostPct: f.boostPct ?? 0, got: s.got[i], state: s.got[i] ? 'done' : st.state, stage: st.stage, leftMs: st.leftMs, startedAt: now + st.leftMs - Math.max(1, st.leftMs / Math.max(1e-6, 1 - st.grownMs / D)), endsAt: now + st.leftMs }; });
+  const fields = s.fields && s.fields.map((f, i) => { const st = Grid.cropState(f, now), D = f.durationMs; return { boostPct: f.boostPct ?? 0, boostCount: f.boostCount ?? (f.boostPct ? 1 : 0), got: s.got[i], state: s.got[i] ? 'done' : st.state, stage: st.stage, leftMs: st.leftMs, startedAt: now + st.leftMs - Math.max(1, st.leftMs / Math.max(1e-6, 1 - st.grownMs / D)), endsAt: now + st.leftMs }; });
   const ready = s.job && now >= s.job.endsAt, f0 = fields && fields[0];
-  return { ...base(rot, userId, s), ...(ready ? { job: null } : {}), step: fields ? s.got.every(Boolean) ? 'done' : f0.state === 'growing' && !f0.boostPct ? 'apply' : 'grow' : s.made ? 'sow' : ready ? 'ready' : s.job ? 'compost' : 'start',
+  return { ...base(rot, userId, s), ...(ready ? { job: null } : {}), step: fields ? s.got.every(Boolean) ? 'done' : !s.got[0] && s.stock.materials[item.id] > 0 && Grid.fertilized(s.fields[0], p.pct, now).useful ? 'apply' : 'grow' : s.made ? 'sow' : ready ? 'ready' : s.job ? 'compost' : 'start',
     plant: p.plant.id, harvest, item: item.id, pct: p.pct, fields, realMs: p.cfg.minutes * 60_000, output: p.r.output,
     steps: { start: stepView({ materials: p.r.materials }, p.r.minutes * 60), sow: stepView(p.sow, p.cfg.minutes * 60) },
     items: { ...itemsOf(p.plant.seed, harvest, crops.WATER, Object.keys(p.r.materials)), [item.id]: { names: item.names, image: item.image, icon: item.icon } } };

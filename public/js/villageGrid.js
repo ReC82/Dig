@@ -165,17 +165,28 @@ const VillageGrid = (() => {
    * État d'une culture à l'instant `now` (ms serveur). L'eau versée plafonne la pousse : chaque seau en couvre 1/besoin.
    * state : sown (jamais arrosée) | growing | thirsty (pause, il manque un seau) | ripe. leftMs = pousse restante ;
    * nextMs = délai avant le prochain changement d'état (soif ou maturité), null si rien ne bouge.
-   * Engrais (#239, `boostPct`) : la pousse avance plus vite, si bien que le temps restant baisse d'exactement ce pourcentage ; les seuils d'eau, eux,
+   * Engrais (#239, `boostPct`, total des applications) : la pousse avance plus vite, si bien que le temps restant baisse d'exactement ce pourcentage ; les seuils d'eau, eux,
    * ne bougent pas. `grownMs` compte toujours la pousse acquise ; leftMs et nextMs sont des durées réelles.
    */
   function cropState(c, now) {
-    const D = c.durationMs, N = c.waterNeeded, share = 100 - (c.boostPct || 0), real = ms => Math.ceil(ms * share / 100);
+    const D = c.durationMs, N = c.waterNeeded, share = 100 - (c.boostPct || 0), real = ms => Math.ceil(ms * share / 100 - 1e-6);   // 1e-6 : bruit des décimales de `boostPct`
     const cap = N > 0 ? Math.floor(D * Math.min(N, c.waterGiven) / N) : D;
-    const grownMs = Math.max(c.grownMs, Math.min(cap, c.grownMs + Math.floor(Math.max(0, now - c.sinceMs) * 100 / share)));
+    const grownMs = Math.max(c.grownMs, Math.min(cap, c.grownMs + Math.floor(Math.max(0, now - c.sinceMs) * 100 / share + 1e-6)));
     const state = grownMs >= D ? 'ripe' : grownMs < cap ? 'growing' : c.waterGiven > 0 ? 'thirsty' : 'sown';
     const progress = grownMs / D;
     return { state, grownMs, progress, leftMs: real(D - grownMs), nextMs: state === 'growing' ? real(cap - grownMs) : null,
       stage: state === 'ripe' ? 'ripe' : progress >= 0.25 ? 'grow' : 'sown' };
+  }
+
+  /**
+   * Un engrais de plus à l'instant `now` (#239) : `pct` % du temps RESTANT en moins, cumulable (−20 % puis −20 % = −36 %). Même calcul pour le serveur,
+   * l'écran et l'essai rapide. `next` = champs de la culture à remplacer ; `useful` = elle pousse et gagne au moins une seconde.
+   */
+  function fertilized(c, pct, now) {
+    const st = cropState(c, now), r6 = x => Math.round(x * 1e6) / 1e6, share = Math.max(1e-6, r6((100 - (c.boostPct || 0)) * (100 - pct) / 100));
+    const next = { boostPct: r6(100 - share), boostCount: (c.boostCount || 0) + 1, grownMs: st.grownMs, sinceMs: now };
+    const afterMs = cropState({ ...c, ...next }, now).leftMs;
+    return { state: st.state, beforeMs: st.leftMs, afterMs, next, useful: st.state === 'growing' && st.leftMs - afterMs >= 1000 };
   }
 
   /** État d'un seau du puits (#172) à l'instant `now` (ms serveur) : empty (pas de seau) | down (se remplit) | ready. */
@@ -210,7 +221,7 @@ const VillageGrid = (() => {
     return { state, progress: Math.max(...all.filter(s => s.state === state).map(s => s.progress)), due: all.some(s => s.due), count: all.length, ready };
   }
 
-  return { incState, incGroup, wellState, parcelRect, parcelFree, checkBuild, cropState, firstParcel, worldTiles, pkey, parcelOfTile, ownedSet, adjacentParcels, originOf, ringOf, splitByRing, isAdjacent, overlaps, checkPlacement, firstFreeSpot, scaleRecipe, compare };
+  return { incState, incGroup, wellState, parcelRect, parcelFree, checkBuild, cropState, fertilized, firstParcel, worldTiles, pkey, parcelOfTile, ownedSet, adjacentParcels, originOf, ringOf, splitByRing, isAdjacent, overlaps, checkPlacement, firstFreeSpot, scaleRecipe, compare };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = VillageGrid;

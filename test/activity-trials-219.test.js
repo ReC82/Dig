@@ -285,12 +285,14 @@ test('puits évolutif (#236) : vraie table, 1 à 5 seaux, cycle figé au lanceme
   CYCLE.well(other); assert.deepStrictEqual([V().level, V().got, V().stock.coins, V().steps.up], [5, 5, 0, undefined]); err(() => run('well', 'upgrade', other), 'stale');
 });
 
-test('composteur (#239) : vraie recette, deux champs identiques, 20 % du temps restant en moins, un seul engrais, sans engrais rien ne change', () => {
+test('composteur (#239) : vraie recette, deux champs identiques, 20 % du temps restant en moins à chaque engrais (80, 64, 51,2 %), trois au plus, sans engrais rien ne change', () => {
   const compost = require('../server/compost'), V = () => view('compost', other), s = compost.settings(), r = s.recipes.herbes, harvest = field => T.TRIALS.compost.trial.run('harvest', other, { field, requestId: rid() });
   run('compost', 'reset', other); assert.deepStrictEqual([V().steps.start.recipe.materials, V().steps.start.durationSec, V().pct], [r.materials, r.minutes * 60, s.boostPct]);
   err(() => run('compost', 'fertilize', other), 'stale'); err(() => run('compost', 'sow', other), 'stale'); run('compost', 'compost', other); err(() => run('compost', 'compost', other), 'busy'); until('compost', other, 'collect'); err(() => run('compost', 'collect', other), 'stale');
   run('compost', 'sow', other); assert.strictEqual(V().step, 'apply'); clock += 5000; const [a, b] = V().fields; assert.strictEqual(a.leftMs, b.leftMs);
-  run('compost', 'fertilize', other); const w = V().fields; assert.deepStrictEqual([w[0].leftMs, w[1].leftMs, V().step], [Math.ceil(a.leftMs * (100 - s.boostPct) / 100), b.leftMs, 'grow']); err(() => run('compost', 'fertilize', other), 'stale');
+  run('compost', 'fertilize', other); const w = V().fields; assert.deepStrictEqual([w[0].leftMs, w[1].leftMs, V().step], [Math.ceil(a.leftMs * (100 - s.boostPct) / 100), b.leftMs, 'apply']);
+  for (const k of [2, 3]) { run('compost', 'fertilize', other); const x = V().fields; assert.ok(Math.abs(x[0].leftMs - a.leftMs * ((100 - s.boostPct) / 100) ** k) <= 2); assert.deepStrictEqual([x[1].leftMs, x[0].boostCount], [b.leftMs, k]); }
+  assert.strictEqual(V().step, 'grow'); w[0] = V().fields[0]; err(() => run('compost', 'fertilize', other), 'stale');
   clock = w[0].endsAt; harvest(0); err(() => harvest(0), 'stale'); err(() => harvest(1), 'wait'); clock = w[1].endsAt; harvest(1); assert.strictEqual(V().step, 'done'); assert.strictEqual(V().fields[0].got, V().fields[1].got);
   run('compost', 'reset', other); run('compost', 'compost', other); until('compost', other, 'collect'); run('compost', 'sow', other); clock += 60_000; harvest(0); harvest(1); assert.deepStrictEqual([V().step, V().fields[0].boostPct], ['done', 0]);
 });
