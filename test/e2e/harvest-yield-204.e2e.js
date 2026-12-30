@@ -69,8 +69,9 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     // Vrais coups de pioche : dixièmes = blocs de pierre comptés à la main par le serveur
     await page.evaluate(() => { switchView('dig'); }); await pause(300); const q0 = qty(a, 'pierre'), blk = await page.locator('#block').boundingBox(), n = () => page.evaluate(() => GameState.seasonStats.manualByType.pierre || 0), n0 = await n(), end = Date.now() + 70_000;
     let sheet = null;
-    for (let i = 0; Date.now() < end && (await n() < n0 + 3 || !sheet); i++) {
+    for (let i = 0; Date.now() < end && (await n() < n0 + 10 || !sheet); i++) {
       if (!sheet && await page.evaluate(() => Blocks.idOf(Blocks.current.type)) === 'pierre') { sheet = await page.evaluate(async () => { await _loadSouvenirBonuses(); const box = document.createElement('div'); box.innerHTML = HudSheets.blockHtml ? HudSheets.blockHtml(HudSheets.blockModel()) : ''; return box.textContent; }); }
+      const box = page.locator('#chest-modal:not([hidden]) #btn-collect-chest'); if (await box.count()) { await box.click(); await pause(400); }   // coffre miné : fermé comme un joueur
       await page.mouse.click(blk.x + blk.width / 2 + (i * 7) % 23 - 11, blk.y + blk.height / 2 + (i * 5) % 19 - 9); await pause(170 + (i * 37) % 90);
     }
     const got = await n() - n0; await page.evaluate(async () => { Save.save(); await _syncToCloud(); }); await pause(1500); await page.evaluate(async () => { Save.save(); await _syncToCloud(); }); await pause(800);
