@@ -14,6 +14,7 @@
  *   POST /api/village/alchemy         { item, qty, version, requestId, controllerId, expectRev } fabrication de catalyseurs (#169)
  *   POST /api/village/upgrade         { buildingId, requestId, controllerId, expectRev } amélioration (travaux)
  *   POST /api/village/crop/plant      { px, py, plant, version, requestId, controllerId, expectRev } cultures (#171, recette)
+ *   POST /api/village/crop/clear      { px, py, requestId, controllerId, expectRev } champ vide rendu au terrain libre (#235)
  *   POST /api/village/crop/{water,harvest,uproot}  { cropId, requestId, controllerId, expectRev }
  *   POST /api/village/smelt/start     { recipe, qty, version, requestId, controllerId, expectRev } fonte de la Forge (#181)
  *   POST /api/village/smelt/collect   { smeltId, requestId, controllerId, expectRev }
@@ -87,7 +88,7 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
       try { view = village.playerView(uid); } catch (_) { view = null; }
       res.json({ ok: true, ...r, village: view });
     } catch (err) {
-      if (err instanceof village.VillageError && ['stale', 'missing', 'parcel_busy', 'max_parcels', 'crop', 'crop_gone', 'crop_here', 'crop_changed', 'crop_paused', 'crop_full', 'crop_ripe', 'not_ripe', 'no_seed', 'no_water', 'parcel_built', 'well_gone', 'well_busy', 'well_paused', 'well_empty', 'well_wait', 'smelt_busy', 'smelt_empty', 'smelt_wait', 'key_busy', 'key_empty', 'key_wait', 'key_full', 'leather_busy', 'leather_empty', 'leather_wait', 'leather_required', 'train_required', 'train_site', 'train_busy', 'train_max', 'train_away', 'train_empty', 'train_wait', 'train_ready', 'craft_required', 'incant_busy', 'incant_empty', 'incant_wait', 'stone_locked', 'sanctuary_required', 'recipe_changed', 'recipe_off', 'alchemy_required', 'collision', 'not_owned', 'house_first_parcel', 'out_of_world', 'already_owned', 'house_exists', 'max_count', 'unavailable', 'not_adjacent', 'house_required', 'house_level', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required', 'forge_tier', 'trial_empty', 'trial_wait', 'potion_busy', 'potion_empty', 'potion_wait', 'potion_full', 'potion_daily'].includes(err.code)) {
+      if (err instanceof village.VillageError && ['stale', 'missing', 'parcel_busy', 'max_parcels', 'crop', 'field', 'field_gone', 'crop_gone', 'crop_here', 'crop_changed', 'crop_paused', 'crop_full', 'crop_ripe', 'not_ripe', 'no_seed', 'no_water', 'parcel_built', 'well_gone', 'well_busy', 'well_paused', 'well_empty', 'well_wait', 'smelt_busy', 'smelt_empty', 'smelt_wait', 'key_busy', 'key_empty', 'key_wait', 'key_full', 'leather_busy', 'leather_empty', 'leather_wait', 'leather_required', 'train_required', 'train_site', 'train_busy', 'train_max', 'train_away', 'train_empty', 'train_wait', 'train_ready', 'craft_required', 'incant_busy', 'incant_empty', 'incant_wait', 'stone_locked', 'sanctuary_required', 'recipe_changed', 'recipe_off', 'alchemy_required', 'collision', 'not_owned', 'house_first_parcel', 'out_of_world', 'already_owned', 'house_exists', 'max_count', 'unavailable', 'not_adjacent', 'house_required', 'house_level', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required', 'forge_tier', 'trial_empty', 'trial_wait', 'potion_busy', 'potion_empty', 'potion_wait', 'potion_full', 'potion_daily'].includes(err.code)) {
         let view = null;
         try { view = village.playerView(uid); } catch (_) { view = null; }
         return res.status(err.status).json({ error: err.message, code: err.code, ...(err.extra ?? {}), village: view });
@@ -112,6 +113,7 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
   action('/api/village/crop/water', crops.water);
   action('/api/village/crop/harvest', crops.harvest);
   action('/api/village/crop/uproot', crops.uproot);
+  action('/api/village/crop/clear', crops.clear);       // #235 : champ vide rendu au terrain libre
   action('/api/village/well/lower', well.lower);        // #172 : puits (même recette que les cultures)
   action('/api/village/well/raise', well.raise);
   action('/api/village/smelt/start', smelting.start);   // #181, #203 : fonte (404 si fermée pour ce compte)

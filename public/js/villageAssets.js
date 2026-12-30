@@ -66,6 +66,7 @@ const VillageAssets = (() => {
   /** Cultures (#171) : même carré de terre à tous les stades (cadre identique), `sown` commun à toutes les plantes. */
   const CROPS = ['ble', 'roncier', 'lampiole', 'saxifrage', 'champignon', 'pommier', 'racine_doree', 'airelle', 'roseau'];   // #188 : six dernières, graines des lieux découverts en aventure
   const CROP_FILES = ['crop-sown', ...CROPS.flatMap(p => [`crop-${p}-grow`, `crop-${p}-ripe`])];
+  const FIELD_FILE = 'crop-empty';   // #235 : champ vide, tiré de crop-sown (tools/village/derive-empty-field.js)
   function cropFile(plant, stage) { return stage === 'sown' ? 'crop-sown' : CROPS.includes(plant) ? `crop-${plant}-${stage}` : null; }
 
   /** Éléments naturels (#173) : `w` = largeur affichée en cases, `weight` = fréquence dans un bois. */
@@ -141,7 +142,7 @@ const VillageAssets = (() => {
   /** Taille de texture adaptée à la taille affichée (pixels physiques). */
   function pickSize(sizes, devicePx) { for (let i = sizes.length - 1; i >= 0; i--) if (sizes[i] >= devicePx) return sizes[i]; return sizes[0]; }
 
-  return { ASSET_VERSION, BASE, CHUNK, TERRAIN, TERRAIN_SIZES, BUILDING_SIZES, BUILDINGS, NATURE, NATURE_SIZES, woodAt, WELL_FILES, SMELT_FILES, KEY_FILES, RITUAL_FILES, AFFINITY, AFFINITY_FILES, CROPS, CROP_FILES, cropFile,
+  return { ASSET_VERSION, BASE, CHUNK, TERRAIN, TERRAIN_SIZES, BUILDING_SIZES, BUILDINGS, NATURE, NATURE_SIZES, woodAt, WELL_FILES, SMELT_FILES, KEY_FILES, RITUAL_FILES, AFFINITY, AFFINITY_FILES, CROPS, CROP_FILES, FIELD_FILE, cropFile,
     hash2, terrainAt, terrainUrl, buildingAsset, buildingUrl, image, onReady, pickSize };
 })();
 

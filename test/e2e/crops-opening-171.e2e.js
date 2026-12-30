@@ -137,7 +137,7 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
   check('deux appareils : une seule récolte', all.filter(s => s === 200).length === 1 && all.filter(s => s === 409).length === 2 && got >= 3 && got <= 5, `${all} ; blé ${got}`);
   await ctx2.close();
   await village(); await page.click('.vil-crops-open'); await pause(300);
-  check('parcelle de nouveau libre', /1 parcelle/.test(await sheet()) && await page.locator('.vil-crop-row:not(.vil-well-row)').count() === 0, await sheet());
+  check('champ conservé, vide (#235)', /Champ vide/.test(await sheet()) && await page.locator('.vil-crop-row:not(.vil-well-row)').count() === 1, await sheet());
   // Inventaire réel : nom et visuel de chaque nouvelle ressource
   put('seau_eau', 2);
   await page.evaluate(async () => { switchView('collection'); }); await pause(500);

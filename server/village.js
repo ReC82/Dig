@@ -588,7 +588,7 @@ function _sandboxRows(uid, mode) {
       : conn().prepare(`DELETE FROM ${t} WHERE ${where}`).run(...args).changes;
   }
   // #171/#172 : cultures et seaux d'un village de TEST effacés avec lui (tables créées par crops.js et well.js)
-  for (const t of ['village_crops', 'village_wells']) {
+  for (const t of ['village_crops', 'village_fields', 'village_wells']) {
     if (!conn().prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(t)) continue;
     const one = uid === previews.SHARED ? '' : ' AND user_id = ?', args = one ? [uid] : [];
     n += mode === 'count' ? conn().prepare(`SELECT COUNT(*) n FROM ${t} WHERE scope = 'sandbox'${one}`).get(...args).n

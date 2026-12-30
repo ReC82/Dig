@@ -6,7 +6,10 @@
  * `sandbox` en privé/pilote. Chaque culture et chaque seau portent leur portée : réinitialiser la recette n'efface jamais une vraie culture.
  *   - TERRAIN : une culture occupe une PARCELLE entière possédée et sans aucun bâtiment (même à cheval). Un seul cycle actif par
  *     parcelle (index unique en base). Les cases de la parcelle comptent comme occupées pour construire ou déplacer un
- *     bâtiment. Récoltée ou déterrée, la parcelle redevient libre. Aucun terrain agricole à acheter, aucun bâtiment touché.
+ *     bâtiment. Aucun terrain agricole à acheter, aucun bâtiment touché.
+ *   - CHAMP (#235, `village_fields`) : le premier semis affecte la parcelle aux cultures. Récoltée ou déterrée, elle reste un champ vide, réservé et
+ *     prêt pour n'importe quelle graine, jusqu'à ce que le joueur la rende libre (`clear`, champ vide seulement, sans débit ni remboursement).
+ *     Un champ vide recouvert par un bâtiment (posé pendant un OFF ou un retour arrière du code) s'efface devant lui.
  *   - STOCK : graines, eau et récoltes dans l'inventaire réel (monuments.js), ou dans `preview_sandbox_stock` (#131) en recette ; jamais de
  *     passage de l'un à l'autre. Sans vente, échange, consommation, XP ni classement. Identifiants du catalogue commun
  *     (creatureForage.js, contrat #170/#188) : graine = { plantId, harvest, zoneId }.
@@ -109,12 +112,15 @@ function init() {
     CREATE UNIQUE INDEX IF NOT EXISTS idx_village_crops_active ON village_crops (scope, user_id, px, py) WHERE ended_ms IS NULL;
     CREATE INDEX IF NOT EXISTS idx_village_crops_user ON village_crops (user_id, id);
   `);
+  _initFields();
   // #227 : chance de graine figée à la plantation, et résultat du tirage (0 ou 1) écrit par la récolte
   const cols = conn().prepare('PRAGMA table_info(village_crops)').all().map(r => r.name);
   for (const k of ['seed_pct', 'seed_back']) if (!cols.includes(k)) conn().exec(`ALTER TABLE village_crops ADD COLUMN ${k} INTEGER`);
   village.registerOccupancy((villageScope, userId, st) => {
     const scope = scopeOf(userId, villageScope);
-    return scope ? active(scope, userId).map(r => Grid.parcelRect(r, st.parcelSize)) : [];
+    if (!scope) return [];
+    return [...active(scope, userId).map(r => Grid.parcelRect(r, st.parcelSize)),
+      ...emptyFields(scope, userId, villageScope, st.parcelSize).map(f => ({ ...Grid.parcelRect(f, st.parcelSize), empty: true }))];   // #235
   });
   monuments.registerResourceSource('crops', _circulating);
   require('./resourceOrigins').register('crops', 'crops', () => PLANTS.flatMap(p => [forage.resource(p.seed).seed.harvest, p.seed]));   // #226 ; graines : #227
@@ -126,14 +132,48 @@ function init() {
   });
   require('./well').init();   // #172 : puits, même recette et même bac à sable (chargé ici : well.js dépend de ce module)
 }
+/** Champs du village (#235) : table en ajout seul ; à sa création, une seule fois, les champs prouvés par l'historique sont repris. */
+function _initFields() {
+  const c = conn();
+  db.runTransaction(() => {
+    if (c.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'village_fields'").get()) return;
+    c.exec(`CREATE TABLE IF NOT EXISTS village_fields (
+      scope      TEXT    NOT NULL,
+      user_id    INTEGER NOT NULL,
+      px         INTEGER NOT NULL,
+      py         INTEGER NOT NULL,
+      created_ms INTEGER NOT NULL,
+      PRIMARY KEY (scope, user_id, px, py)
+    );`);
+    // Repris : culture en cours, ou dernier cycle terminé par une RÉCOLTE (déterrer = terrain rendu par le joueur), parcelle toujours possédée et sans bâtiment
+    const n = c.prepare(`INSERT INTO village_fields (scope, user_id, px, py, created_ms)
+      SELECT v.scope, v.user_id, v.px, v.py, COALESCE(v.ended_ms, v.planted_ms) FROM village_crops v
+      WHERE v.scope = 'real' AND (v.ended IS NULL OR v.ended = 'harvest')
+        AND v.id = (SELECT MAX(x.id) FROM village_crops x WHERE x.scope = v.scope AND x.user_id = v.user_id AND x.px = v.px AND x.py = v.py)
+        AND EXISTS (SELECT 1 FROM village_parcels p WHERE p.scope = 'real' AND p.user_id = v.user_id AND p.px = v.px AND p.py = v.py)
+        AND (v.ended IS NULL OR NOT EXISTS (${BUILT_ON('v', "'real'")}))`).run({ s: village.settings().parcelSize }).changes;
+    if (n) console.log(`[crops] Champs repris de l'historique (#235) : ${n}`);
+  });
+}
+/** Bâtiment posé sur la parcelle de `t`, même à cheval (@s : côté d'une parcelle). */
+const BUILT_ON = (t, scope) => `SELECT 1 FROM village_buildings b WHERE b.scope = ${scope} AND b.user_id = ${t}.user_id
+  AND b.x < (${t}.px + 1) * @s AND b.x + b.w > ${t}.px * @s AND b.y < (${t}.py + 1) * @s AND b.y + b.h > ${t}.py * @s`;
+/** Champs en attente de graine : ni culture en cours, ni bâtiment dessus. */
+const emptyFields = (scope, userId, villageScope, parcelSize) => conn().prepare(`SELECT f.px, f.py FROM village_fields f WHERE f.scope = @scope AND f.user_id = @userId
+  AND NOT EXISTS (SELECT 1 FROM village_crops v WHERE v.scope = f.scope AND v.user_id = f.user_id AND v.px = f.px AND v.py = f.py AND v.ended_ms IS NULL)
+  AND NOT EXISTS (${BUILT_ON('f', '@vs')}) ORDER BY f.created_ms, f.px, f.py`).all({ scope, userId, vs: villageScope, s: parcelSize });
+/** Affecte la parcelle aux cultures ; sans effet si elle l'est déjà. */
+const _field = (r, now) => conn().prepare('INSERT OR IGNORE INTO village_fields (scope, user_id, px, py, created_ms) VALUES (?, ?, ?, ?, ?)').run(r.scope, r.user_id, r.px, r.py, now);
 /** Autres données de recette effacées avec ce bac à sable (#172 : puits). */
 const _parts = [];
 function registerSandboxPart(p) { _parts.length = 0; _parts.push(p); }
 function _sandbox(uid, verb) {
   const all = uid === previews.SHARED;
-  const st = conn().prepare(`${verb} village_crops WHERE scope = 'sandbox'${all ? '' : ' AND user_id = ?'}`);   // jamais une vraie culture
   const args = all ? [] : [uid];
-  return verb.startsWith('SELECT') ? st.get(...args).n : st.run(...args).changes;
+  return ['village_crops', 'village_fields'].reduce((n, t) => {
+    const st = conn().prepare(`${verb} ${t} WHERE scope = 'sandbox'${all ? '' : ' AND user_id = ?'}`);   // jamais une vraie culture
+    return n + (verb.startsWith('SELECT') ? st.get(...args).n : st.run(...args).changes);
+  }, 0);
 }
 
 // ── Accès et réglages ────────────────────────────────────────────────────────────
@@ -303,6 +343,7 @@ function plant(userId, body = {}, opts = {}) {
     const pct = seedChance(c, require('./farm').bonusOf(userId, state.buildings));   // #227 : figée elle aussi, Ferme comprise
     const id = Number(conn().prepare(`INSERT INTO village_crops (scope, user_id, px, py, plant, seed, harvest, yield_qty, duration_ms, water_needed, since_ms, planted_ms, seed_pct)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(scope, userId, at.px, at.py, p.id, p.seed, harvest, qty, duration, c.water, now, now, pct).lastInsertRowid);
+    _field({ scope, user_id: userId, ...at }, now);   // #235
     return { payload: { ...at, plant: p.id, seedPct: pct, ..._t(scope) }, result: { cropId: id, ...at, plant: p.id } };
   });
 }
@@ -327,6 +368,7 @@ function water(userId, body = {}, opts = {}) {
 function _end(r, how, now) {
   const u = conn().prepare('UPDATE village_crops SET ended_ms = ?, ended = ? WHERE id = ? AND ended_ms IS NULL').run(now, how, r.id);
   if (u.changes !== 1) throw new VillageError(409, 'Cette culture n\'est plus là : vue actualisée.', 'crop_gone');
+  _field(r, now);   // #235 : le champ reste, même pour une culture semée avant cette règle
 }
 
 function harvest(userId, body = {}, opts = {}) {
@@ -361,6 +403,19 @@ function uproot(userId, body = {}, opts = {}) {
     move(scope, userId, r.seed, 1, 'crop_uproot', `crop:${r.id}`);
     if (r.water_given > 0) move(scope, userId, WATER, r.water_given, 'crop_uproot_water', `crop:${r.id}`);
     return { payload: { cropId: r.id, plant: r.plant, ..._t(scope) }, result: { cropId: r.id, seed: r.seed, water: r.water_given } };
+  });
+}
+
+/** Rend un champ VIDE au terrain libre (#235) : seule l'affectation est retirée ; terrain, stocks et monnaies ne bougent pas. */
+function clear(userId, body = {}, opts = {}) {
+  _must(userId);
+  const at = _parcel(body);
+  return village.operate(userId, 'crop_clear', body, opts, ({ scope: vs }) => {
+    const scope = scopeIn(userId, vs);
+    if (active(scope, userId).some(x => x.px === at.px && x.py === at.py)) throw new VillageError(409, 'Une culture pousse déjà ici.', 'crop_here');
+    const n = conn().prepare('DELETE FROM village_fields WHERE scope = ? AND user_id = ? AND px = ? AND py = ?').run(scope, userId, at.px, at.py).changes;
+    if (n !== 1) throw new VillageError(409, 'Ce terrain est déjà libre.', 'field_gone');
+    return { payload: { ...at, ..._t(scope) }, result: at };
   });
 }
 
@@ -410,7 +465,7 @@ function villageView(userId, villageScope, buildings = []) {
       durationMs: durationOf(s.plants[p.id].minutes, scope, s), sources: sources[p.seed] ?? [], chancePct: seedChance(s.plants[p.id], farm) })),
     farmBonus: farm,   // #227 : points de la Ferme, déjà comptés dans chancePct
     seedTrip: scope === 'real' ? seedTrip(userId) : null,
-    plots: plots.map(_pub), well: require('./well').villageView(userId, scope) };
+    plots: plots.map(_pub), fields: emptyFields(scope, userId, villageScope, village.settings().parcelSize), well: require('./well').villageView(userId, scope) };
 }
 
 function adminView() {
@@ -522,4 +577,4 @@ function applyOpening(d = OPENING) {
 }
 
 module.exports = { OPENING, applyOpening, isPublic, scopeOf, scopeIn, durationOf, yieldOf, watered, seedChance, seedBack, _setRand, WATER_ITEM, move, seedSources, KEY, WATER, PLANTS, SEEDS, ITEM_IDS, DEFAULTS, KIT, OWNER_DECISIONS, init, registerSandboxPart, applyOwnerDecisions, open, settings, updateSettings, stockOf, giveKit, onTestLoot,
-  plant, water, harvest, uproot, villageView, adminView };
+  plant, water, harvest, uproot, clear, villageView, adminView };

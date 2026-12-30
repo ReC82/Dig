@@ -154,12 +154,12 @@ const VillageGrid = (() => {
   function parcelRect(p, size) { return { id: `crop:${p.px},${p.py}`, x: p.px * size, y: p.py * size, w: size, h: size }; }
   /** Parcelle sans aucun bâtiment, même à cheval sur deux parcelles. */
   function parcelFree(cfg, buildings, p) { const r = parcelRect(p, cfg.parcelSize); return !(buildings || []).some(b => overlaps(r, b)); }
-  /** Placement d'un bâtiment en tenant compte des parcelles cultivées : raison `crop` si seule une culture gêne. */
+  /** Placement d'un bâtiment en tenant compte des parcelles cultivées : raison `crop` si seule une culture gêne, `field` si ce n'est qu'un champ vide (#235). */
   function checkBuild(cfg, state, cand, crops) {
     const r = checkPlacement(cfg, state, cand);
     if (!r.ok || !(crops || []).length) return r;
     const c = checkPlacement(cfg, { parcels: state.parcels, buildings: crops }, { ...cand, ignoreId: null });
-    return c.ok ? r : { ...c, reason: 'crop' };
+    return c.ok ? r : { ...c, reason: crops.some(p => !p.empty && overlaps(cand, p)) ? 'crop' : 'field' };
   }
   /**
    * État d'une culture à l'instant `now` (ms serveur). L'eau versée plafonne la pousse : chaque seau en couvre 1/besoin.
