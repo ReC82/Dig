@@ -90,6 +90,7 @@
  "player_discovery_init",
  "player_tutorial",
  "potion_crafts",
+ "potion_effects",
  "potion_ledger",
  "potion_stock",
  "preview_sandbox_events",
