@@ -1,0 +1,24 @@
+{
+  "key": "2027-01-04-niveaux-avances-pieces",
+  "ticket": 276,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🪙",
+  "availableAt": "2027-01-04T00:05:00Z",
+  "link": "dig",
+  "audience": "registered",
+  "replacesSoon": "niveaux-avances-pieces",
+  "titles": {
+    "fr": "🪙 Tes pièces servent davantage au village",
+    "en": "🪙 Your coins do more in the village",
+    "nl": "🪙 Je munten doen meer in het dorp",
+    "es": "🪙 Tus monedas sirven más en la aldea"
+  },
+  "summaries": {
+    "fr": "Les niveaux 3 à 5 de l'incubateur, de la fonderie, de la ferme, du puits, de la maroquinerie et de l'artisanat coûtent plus de pièces, et souvent moins de pierre, de charbon ou de granite. Le terrain, la maison, les constructions et les niveaux 2 ne changent pas.",
+    "en": "Levels 3 to 5 of the incubator, foundry, farm, well, leather workshop and craft workshop cost more coins, and often less stone, coal or granite. Land, house, new buildings and level 2 upgrades stay the same.",
+    "nl": "Niveaus 3 tot 5 van de broedmachine, gieterij, boerderij, put, leerbewerkerij en werkplaats kosten meer munten, en vaak minder steen, steenkool of graniet. Terrein, huis, nieuwe gebouwen en niveau 2 blijven gelijk.",
+    "es": "Los niveles 3 a 5 de la incubadora, la fundición, la granja, el pozo, la marroquinería y el taller cuestan más monedas, y a menudo menos piedra, carbón o granito. El terreno, la casa, las construcciones y los niveles 2 no cambian."
+  }
+}

@@ -53,6 +53,11 @@ html.vil-open, html.vil-open body { overscroll-behavior: none; }
 .vil-p { font-size: 0.9rem; line-height: 1.4; margin: 6px 0; }
 .vil-steps { font-size: 0.82rem; padding: 8px 10px; border-radius: 10px; background: rgba(255, 213, 74, 0.1); border: 1px solid rgba(255, 213, 74, 0.3); }
 .vil-muted { font-size: 0.78rem; opacity: 0.75; margin: 6px 0; }
+/* #276 : prix des niveaux d'après, repliés */
+.vil-later > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: 0.82rem; }
+.vil-later > summary::before { content: '▸'; margin-right: 6px; }
+.vil-later[open] > summary::before { content: '▾'; }
+.vil-later-list { list-style: none; margin: 0; padding: 0; }
 .vil-acq-why { font-size: 0.88rem; line-height: 1.35; margin: 10px 0 6px; }
 .vil-desc { display: block; font-size: 0.78rem; opacity: 0.8; margin: 2px 0; }
 .vil-sandbox { font-size: 0.78rem; padding: 6px 10px; border-radius: 8px; background: rgba(120, 80, 220, 0.25); border: 1px dashed rgba(190, 160, 255, 0.6); margin: 4px 0; }

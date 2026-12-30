@@ -1558,9 +1558,9 @@ function playerView(userId) {
     return { ...b, levelsOn: on, maxLevel: on ? Math.max(b.level, rows.length ? rows[rows.length - 1].level : 1) : null,
       effects: on ? _effectsAt(rows, b.level) : null,
       work: b.work ? { ...b.work, remainingSec: Math.max(0, Math.ceil((b.work.endsAt - now) / 1000)), ..._helped(SITE_KEY.upgrade(b)) } : null,
-      next: nx ? { level: nx.level, recipe: nx.recipe, check: _cmp(nx.recipe, have), durationSec: _workSec(b, nx.durationSec), effects: nx.effects,
+      next: nx ? { level: nx.level, recipe: nx.recipe, check: _cmp(nx.recipe, have), durationSec: _workSec(b, nx.durationSec), effects: nx.effects, version: t.levelsVersion,
         slotsFull: _working(s.buildings, b) >= st.workSlots, ...(_freeUpgrade(b) ? { free: true } : {}) } : null,
-      table: on ? rows.map(r => ({ level: r.level, effects: r.effects, durationSec: r.durationSec })) : null,
+      table: on ? rows.map(r => ({ level: r.level, effects: r.effects, durationSec: r.durationSec, coins: r.recipe.coins })) : null,   // `coins` : prix des niveaux suivants (#276)
       // Niveaux inactifs : l'EFFET du prochain niveau seulement (règle validée), jamais coût ni durée non arbitrés
       // Forge (#180) : paliers fermés = rien d'annoncé sur l'écran (barème non arbitré, ni effet ni coût affichés)
       upcoming: on || (t && t.kind === 'forge') ? null : (u => (u ? { level: u.level, effects: u.effects } : null))(levels(b.type).find(r => r.level === b.level + 1)) };
@@ -1814,6 +1814,8 @@ function upgrade(userId, body = {}, opts = {}) {
     if (_working(state.buildings, b) >= st.workSlots) throw new VillageError(409, 'Un autre chantier est en cours : attends qu\'il se termine.', 'works_full', { slots: st.workSlots });
     const nx = levels(b.type).find(r => r.level === b.level + 1);
     if (!nx) throw new VillageError(409, 'Niveau maximum atteint.', 'max_level');
+    // #276 : barème changé depuis l'affichage → refus sans débit (absent sur une ancienne page : comportement d'avant)
+    if (body.version !== undefined && body.version !== t.levelsVersion) throw new VillageError(409, 'Le coût vient de changer : vérifie-le avant de confirmer.', 'recipe_changed');
     const paid = free ? null : _pay(scope, userId, stockKey, nx.recipe, req), cost = free ? null : nx.recipe, durationSec = _workSec(b, nx.durationSec);
     const payload = { buildingId: b.id, type: b.type, from: b.level, to: nx.level, durationSec, levelsVersion: t.levelsVersion, ...(free ? { test: true, unpaid: nx.recipe } : {}) };
     if (durationSec <= 0) {

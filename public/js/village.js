@@ -56,7 +56,7 @@ const DigVillage = (() => {
       test_cur: 'TEST : {cost} non débités',
       scr_back_house: '← Maison', scr_back: '← Village', scr_level: 'Niveau {n}', scr_level_max: 'Niveau {n} / {m}', scr_move: '↔️ Déplacer sur la carte',
       scr_works: '🚧 Travaux en cours : niveau {n} dans {t}', scr_works_done: '✅ Travaux terminés : mise à jour…',
-      scr_next: 'Prochain niveau : {n}', scr_duration: 'Durée des travaux : {t}', scr_instant: 'Immédiat',
+      scr_next: 'Prochain niveau : {n}', scr_duration: 'Durée des travaux : {t}', scr_instant: 'Immédiat', scr_later: 'Niveaux suivants', scr_later_row: 'Niveau {n} : {c} pièces, {t}',
       scr_upgrade: '⬆️ Améliorer au niveau {n}', confirm_upgrade: 'Lancer les travaux du niveau {n} pour {cost} ?',
       scr_max: 'Niveau maximum atteint.', scr_slots: 'Un autre chantier est en cours : attends qu\'il se termine.',
       scr_offline: 'Les travaux continuent même si tu quittes le jeu.',
@@ -141,7 +141,7 @@ const DigVillage = (() => {
       test_cur: 'TEST: {cost} not spent',
       scr_back_house: '← House', scr_back: '← Village', scr_level: 'Level {n}', scr_level_max: 'Level {n} / {m}', scr_move: '↔️ Move on the map',
       scr_works: '🚧 Works in progress: level {n} in {t}', scr_works_done: '✅ Works finished: updating…',
-      scr_next: 'Next level: {n}', scr_duration: 'Works duration: {t}', scr_instant: 'Instant',
+      scr_next: 'Next level: {n}', scr_duration: 'Works duration: {t}', scr_instant: 'Instant', scr_later: 'Later levels', scr_later_row: 'Level {n}: {c} coins, {t}',
       scr_upgrade: '⬆️ Upgrade to level {n}', confirm_upgrade: 'Start the level {n} works for {cost}?',
       scr_max: 'Maximum level reached.', scr_slots: 'Another construction is in progress: wait until it finishes.',
       scr_offline: 'Works keep going even when you leave the game.',
@@ -225,7 +225,7 @@ const DigVillage = (() => {
       test_cur: 'TEST: {cost} niet uitgegeven',
       scr_back_house: '← Huis', scr_back: '← Dorp', scr_level: 'Niveau {n}', scr_level_max: 'Niveau {n} / {m}', scr_move: '↔️ Verplaatsen op de kaart',
       scr_works: '🚧 Werken bezig: niveau {n} over {t}', scr_works_done: '✅ Werken klaar: bijwerken…',
-      scr_next: 'Volgend niveau: {n}', scr_duration: 'Duur van de werken: {t}', scr_instant: 'Meteen',
+      scr_next: 'Volgend niveau: {n}', scr_duration: 'Duur van de werken: {t}', scr_instant: 'Meteen', scr_later: 'Volgende niveaus', scr_later_row: 'Niveau {n}: {c} munten, {t}',
       scr_upgrade: '⬆️ Verbeteren naar niveau {n}', confirm_upgrade: 'De werken voor niveau {n} starten voor {cost}?',
       scr_max: 'Maximumniveau bereikt.', scr_slots: 'Er loopt al een andere bouw: wacht tot die klaar is.',
       scr_offline: 'De werken gaan door, ook als je het spel verlaat.',
@@ -309,7 +309,7 @@ const DigVillage = (() => {
       test_cur: 'PRUEBA: {cost} no gastados',
       scr_back_house: '← Casa', scr_back: '← Aldea', scr_level: 'Nivel {n}', scr_level_max: 'Nivel {n} / {m}', scr_move: '↔️ Mover en el mapa',
       scr_works: '🚧 Obras en curso: nivel {n} en {t}', scr_works_done: '✅ Obras terminadas: actualizando…',
-      scr_next: 'Siguiente nivel: {n}', scr_duration: 'Duración de las obras: {t}', scr_instant: 'Inmediato',
+      scr_next: 'Siguiente nivel: {n}', scr_duration: 'Duración de las obras: {t}', scr_instant: 'Inmediato', scr_later: 'Niveles siguientes', scr_later_row: 'Nivel {n}: {c} monedas, {t}',
       scr_upgrade: '⬆️ Mejorar al nivel {n}', confirm_upgrade: '¿Iniciar las obras del nivel {n} por {cost}?',
       scr_max: 'Nivel máximo alcanzado.', scr_slots: 'Hay otra obra en curso: espera a que termine.',
       scr_offline: 'Las obras siguen aunque salgas del juego.',
@@ -2077,7 +2077,7 @@ const DigVillage = (() => {
     const nx = b.next, go = btn(tr('fg_up'), `vil-btn ${cls}`, () => {
       const instant = !(nx.durationSec > 0);
       _msg = null;
-      _pending = { path: '/api/village/upgrade', body: { buildingId: b.id, requestId: _reqId(), expectRev: _data.rev }, pay: true, keepScreen: true, quiet: true, at: 'up', ok: () => tr(instant ? 'ok_upgrade_now' : 'ok_upgrade') };
+      _pending = { path: '/api/village/upgrade', body: { buildingId: b.id, requestId: _reqId(), expectRev: _data.rev, version: nx.version }, pay: true, keepScreen: true, quiet: true, at: 'up', ok: () => tr(instant ? 'ok_upgrade_now' : 'ok_upgrade') };
       _confirm = { modal: true, back: `.${cls}`, test: !!nx.free, title: tr('up_ttl', { n: nx.level }), gain: _upGain(nx.effects && nx.effects.tier), recipe: nx.recipe, note: nx.slotsFull ? tr('scr_slots') : '',
         times: [tr('scr_duration', { t: instant ? tr('scr_instant') : _dur(nx.durationSec) })], run: () => _send() };
       render();
@@ -3020,7 +3020,7 @@ const DigVillage = (() => {
       const go = btn(tr('scr_upgrade', { n: nx.level }), 'vil-btn vil-btn-primary vil-btn-wide vil-up-go', () => {
         _msg = null;
         const instant = !(nx.durationSec > 0);
-        _pending = { path: '/api/village/upgrade', body: { buildingId: b.id, requestId: _reqId(), expectRev: _data.rev }, pay: true, keepScreen: true,
+        _pending = { path: '/api/village/upgrade', body: { buildingId: b.id, requestId: _reqId(), expectRev: _data.rev, version: nx.version }, pay: true, keepScreen: true,
           ok: () => tr(instant ? 'ok_upgrade_now' : 'ok_upgrade') };
         _confirm = { text: nx.free ? `${tr('scr_upgrade', { n: nx.level })} — ${tr('li_free', { cost: _costText(nx.recipe) })}` : tr('confirm_upgrade', { n: nx.level, cost: _costText(nx.recipe) }), run: () => _send() };
         render();
@@ -3028,6 +3028,13 @@ const DigVillage = (() => {
       go.disabled = !ok || !!nx.slotsFull || _busy;
       card.appendChild(go);
       if (!ok) card.appendChild(el('p', 'vil-muted', tr('missing_hint')));
+    }
+    // #276 : prix en pièces des niveaux d'après, pour s'organiser avant la fin de la saison
+    const later = (b.table || []).filter(r => r.level > nx.level);
+    if (later.length) {
+      const d = el('details', 'vil-later'), ul = el('ul', 'vil-later-list'); d.appendChild(el('summary', null, tr('scr_later')));
+      for (const r of later) ul.appendChild(el('li', 'vil-muted', tr('scr_later_row', { n: r.level, c: num(r.coins), t: r.durationSec > 0 ? _dur(r.durationSec) : tr('scr_instant') })));
+      d.appendChild(ul); card.appendChild(d);
     }
   }
 

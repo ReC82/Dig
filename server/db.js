@@ -1151,6 +1151,9 @@ function initDb() {
     // #266, GO du propriétaire du 30/12/2026 (issuecomment-8228305517 et corps du ticket) : PV adoucis (A 0,08) et 2 matériaux de base par bloc dès
     // 250 m, pour les saisons qui commencent le 04/01/2027 ou après. Retour arrière au reset suivant : Config → mining_curve_until.
     { id: 'issue266-mining-curve-2027-01-04', key: 'mining_curve_from', expected: null, value: '2027-01-04' },
+    // #276, GO du propriétaire du 30/12/2026 (corps du ticket) : niveaux 3 à 5 de six bâtiments plus chers en pièces et plus légers en matériaux, le
+    // même jour que #266. Retour arrière à tout moment : Config → village_costs_from = jamais (server/advancedCosts.js).
+    { id: 'issue276-advanced-costs-2027-01-04', key: 'village_costs_from', expected: null, value: '2027-01-04' },
   ];
   for (const d of decisions) {
     _db.transaction(() => {
