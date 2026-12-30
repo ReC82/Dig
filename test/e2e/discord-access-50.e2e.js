@@ -16,13 +16,15 @@ const BASE = process.env.DIG_E2E_BASE || 'http://127.0.0.1:3101';
 if (/:3000\b|lodygames|lodylands/.test(BASE)) throw new Error('Parcours réservé à un serveur de test.');
 const URL_OK = 'https://discord.gg/eGzJrzbaq';
 const NONE = process.env.DIG_E2E_EXPECT_NONE === '1';
-const exe = fs.readdirSync(process.env.HOME + '/.cache/ms-playwright').filter(d => d.startsWith('chromium-')).sort().pop();
+const PW = `${process.env.HOME}/.cache/ms-playwright/`;
+const EXE = fs.readdirSync(PW).filter(d => d.startsWith('chromium')).sort().reverse()
+  .flatMap(d => ['chrome-linux64/chrome', 'chrome-headless-shell-linux64/chrome-headless-shell'].map(x => PW + d + '/' + x)).find(x => fs.existsSync(x));
 const SHOTS = process.env.DIG_E2E_SHOTS || '/tmp';
 const results = [];
 const check = (tag, name, cond, extra = '') => { results.push(`${cond ? 'OK  ' : 'FAIL'} [${tag}] ${name}${extra ? ' — ' + extra : ''}`); };
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: `${process.env.HOME}/.cache/ms-playwright/${exe}/chrome-linux64/chrome` });
+  const browser = await chromium.launch({ executablePath: EXE });
   for (const [w, h, tag] of [[1280, 900, 'pc'], [390, 844, 'mob'], [320, 640, 'xs']]) {
     const touch = tag !== 'pc';
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch, locale: 'fr-FR' });
