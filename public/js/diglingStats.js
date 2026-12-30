@@ -23,7 +23,7 @@ const DigStats = (() => {
       title: 'Livelli e statistiche: prova rapida', try_it: 'Prova le statistiche (1 min)', s_level: '1. Il livello', lvl: 'Livello {n}', s_fight: '2. L\'iniziativa', slow: 'Avversario più lento', fast: 'Avversario più veloce', tie: 'Stessa iniziativa', slow_t: 'Agisci per primo', fast_t: 'Agisce per primo', tie_t: 'A turno', won: 'Vinto in {n} turni · {a} / {b} PV', lost: 'Perso in {n} turni', at: 'livello {n}', s_race: '3. La spedizione', race: 'Falli partire entrambi', racing: 'Ancora {t}', back: 'Tornato', race_d: 'Livello {a}: {x}. Livello {b}: {y}.', race_n: 'Qui, 100 volte più veloce.', leave: 'Ferma questo combattimento' },
   };
   const tr = Q.translator(TXT), { el } = Q;
-  const KEYS = ['hp', 'atk', 'def', 'shield', 'speed'], ICON = { hp: '❤️', atk: '⚔️', def: '🛡️', shield: '🔰', speed: '⚡' };
+  const KEYS = ['hp', 'atk', 'def', 'shield', 'speed'], ICON = { hp: '❤️', atk: '⚔️', def: '🛡️', shield: '🔰', speed: '💨' };
   const _l = () => { try { return I18n.getCurrent(); } catch (_) { return 'fr'; } };
   const num = n => Number(n || 0).toLocaleString(_l(), { maximumFractionDigits: 1 });
   /** Durée à la seconde : « 28 min 34 s », « 30 min ». */
@@ -43,7 +43,7 @@ const DigStats = (() => {
   /** Vitesse d'expédition : durée réelle face à la base. null si elle ne change rien à ce Digling. */
   function tripLine(d, ms, baseMs) {
     const g = d.growth; if (!g || !ms || ms >= baseMs) return null;
-    const p = el('p', 'dgs-trip'); p.append(hide(el('span', null, '🧭')), el('span', null, `${tr('trip')} : `), el('b', null, tr('trip_v', { t: exact(ms), b: exact(baseMs) })),
+    const p = el('p', 'dgs-trip'); p.append(hide(el('span', null, '🧺')), el('span', null, `${tr('trip')} : `), el('b', null, tr('trip_v', { t: exact(ms), b: exact(baseMs) })),
       el('small', null, g.tripNext > g.trip ? tr('trip_up', { v: num(g.trip), l: num(d.level + 1), n: num(g.tripNext) }) : tr('trip_v1', { v: num(g.trip) }))); return p;
   }
   function help(d) {

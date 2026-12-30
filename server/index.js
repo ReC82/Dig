@@ -3267,6 +3267,8 @@ require('./brotherhoodTrial').register(app, { limit });
 require('./challenges').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Épreuves : Résonance des filons (#159), Les Galeries oubliées (#251), Épreuve des profondeurs (#245), Tour des mineurs (#246)
 require('./rooms').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Salles enfouies (#249) : portes trouvées en minant, vers les Épreuves
 require('./roomsTrial').register(app, { limit });
+require('./diglingStats').register(app, { requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Statistiques des Diglings par espèce et niveau (#254)
+require('./statsTrial').register(app, { limit });
 require('./adventureRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
 require('./foundryRoutes').register(app, { limit });   // essai gratuit de la Fonderie (#203)
 require('./forgePower').register(app, { limit });   // essai rapide du +1 dégât de la Forge (#180)
@@ -3940,9 +3942,7 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0
 require('./ragePotionCraft').init();   // Potions de Rage fabriquées à l'Atelier d'alchimie (#228) : tables en ajout seul, recettes réglables
 require('./leather').init();     // Maroquinerie et sacoches des Diglings (#213) : tables en ajout seul ; ouverte à tous (GO du 27/12), une fois
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./leather').applyOwnerDecisions();
-require('./diglingStats').init();
-require('./diglingStats').register(app, { requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Statistiques des Diglings par espèce et niveau (#254)
-require('./statsTrial').register(app, { limit });
+require('./diglingStats').init();   // #254 : table en ajout seul, avant tout calcul de niveau
 require('./training').init();     // Niveaux des Diglings et camp d'entraînement (#214) : tables en ajout seul ; ouvert à tous (GO du 27/12), une fois
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./training').applyOwnerDecisions();
 creatures.init();                // Œufs fossilisés, incubateur, éclosion (#135) : ajout seul ; drop réel OFF (verrou GO)

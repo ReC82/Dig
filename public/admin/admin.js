@@ -672,6 +672,7 @@ function loadVillageAdmin() {
   if (typeof chestKeysAdminLoad === 'function') chestKeysAdminLoad();
   if (typeof leatherAdminLoad === 'function') leatherAdminLoad();
   if (typeof trainingAdminLoad === 'function') trainingAdminLoad();
+  if (typeof diglingStatsAdminLoad === 'function') diglingStatsAdminLoad();   // #254
   if (typeof lithomancyAdminLoad === 'function') lithomancyAdminLoad();
 }
 /** Œufs fossilisés et créatures (#135, #157, #158) : creatures-admin.js. */

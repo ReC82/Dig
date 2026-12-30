@@ -4193,6 +4193,19 @@
       <details class="mb-fold"><summary>Table des niveaux</summary><div style="overflow-x:auto"><table><thead><tr><th>Niveau</th><th>XP cumulée</th><th>Bois par expédition</th><th>Chance de graine</th></tr></thead><tbody id="trn-table"></tbody></table></div></details>
       <details class="mb-fold"><summary>Derniers gains</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Joueur</th><th>Espèce</th><th>Source</th><th>XP</th><th>Niveau</th></tr></thead><tbody id="trn-recent"></tbody></table></div></details>
     </div>
+    <div class="overview-card" id="dst-card" data-sub="levels">
+      <!-- #254 : statistiques des Diglings par espèce et niveau -->
+      <h4 style="margin-top:10px">📈 Statistiques des Diglings par niveau</h4>
+      <p id="dst-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Le niveau 1 garde les statistiques de naissance. Chaque niveau ajoute un pourcentage de la valeur de naissance, selon le profil de l'espèce. L'initiative décide seulement qui agit en premier. La vitesse d'expédition raccourcit les récoltes ordinaires, pas les aventures ni les sorties d'événement. Un combat ou une sortie en cours garde ses valeurs de départ. Décocher la progression rend tout de suite les statistiques de naissance et la durée de base.</p></div></details>
+      <label><input type="checkbox" id="dst-enabled"> Progression active</label>
+      <div style="overflow-x:auto"><table><thead><tr><th>Profil</th><th>PV (% / niveau)</th><th>Attaque (% / niveau)</th><th>Défense (% / niveau)</th></tr></thead><tbody id="dst-growth"></tbody></table></div>
+      <div id="dst-fields" style="max-width:520px"></div>
+      <button type="button" class="btn btn-primary" id="dst-save">Enregistrer les statistiques</button>
+      <p id="dst-msg" class="hidden"></p>
+      <details class="mb-fold"><summary>Tableau comparatif et exceptions par espèce</summary><p id="dst-head" class="muted" style="font-size:0.82rem"></p><div style="overflow-x:auto"><table><thead><tr><th>Espèce</th><th>Profil</th><th>Vitesse niv. 1 (%)</th><th>Premier niveau</th><th>Niveau moyen</th><th>Niveau maximum</th><th></th></tr></thead><tbody id="dst-rows"></tbody></table></div></details>
+      <details class="mb-fold"><summary>Derniers changements</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Par</th><th>Changement</th></tr></thead><tbody id="dst-recent"></tbody></table></div></details>
+    </div>
     <div class="overview-card" id="lit-card" data-sub="levels">
       <!-- #183 : pierres d'affinité — recette privée tant que le barème n'est pas validé avec la Forge (#180) -->
       <h4 style="margin-top:10px">💠 Sanctuaire de lithomancie — pierres d'affinité</h4>
@@ -5284,6 +5297,7 @@
 <script src="chest-keys-admin.js"></script>
 <script src="leather-admin.js"></script>
 <script src="training-admin.js"></script>
+<script src="digling-stats-admin.js"></script>
 <script src="lithomancy-admin.js"></script>
 <script src="/js/resonance.js"></script>
 <script src="creatures-admin.js"></script>

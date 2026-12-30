@@ -738,6 +738,23 @@ entrée (salles enfouies) utilise `available` et `play`, sans second moteur ni s
 - Tri et favoris : gardés sur l'appareil (`dig_digling_sort`, `dig_digling_favs`), pas sur le compte.
 - Aucune migration ni drapeau. Retour arrière : redéployer la version précédente. Parcours réel : `test/e2e/mes-diglings-252.e2e.js`.
 
+## Statistiques des Diglings par espèce et niveau (ticket #254)
+
+Une seule formule, `server/diglingStats.js`, lue par la fiche, les grottes, l'Épreuve des profondeurs et les expéditions.
+
+- **Niveau 1 = statistiques de naissance** (`creatures.birth_stats`, jamais réécrites). Chaque niveau ajoute un % de la valeur de naissance selon le profil de
+  l'espèce : équilibré 4 / 3 / 2 (PV / attaque / défense), robuste 5 / 2,5 / 2,5, offensif 3,5 / 4 / 1,5, agile 3,5 / 3,5 / 1,5. Le bouclier ne monte pas.
+  Le profil se déduit des statistiques de l'espèce ; le panel peut l'imposer.
+- **Initiative** : naissance + 1 par niveau. Le plus rapide agit en premier, une action chacun par tour ; égalité : le joueur aux tours impairs, l'adversaire aux
+  tours pairs. Un combat commencé avant la mise en service garde l'ancien ordre (`Combat.LEGACY`).
+- **Vitesse d'expédition** : 0,5 à 5 % selon le type, + 1,5 point par niveau, 20 % au plus. Durée = base × (1 + charge) / (1 + vitesse), à la seconde, jamais sous
+  5/6 de la base (25 min pour 30). Récoltes ordinaires seulement. `charge` vaut 0 jusqu'aux sacoches (#256), qui doivent passer `load` à `tripMs`.
+- **Épreuve des profondeurs** : l'ancien +3 % par niveau (`levelPct`) ne sert plus que si la progression est coupée ; jamais les deux à la fois.
+- **Panel** : 🏡 Mon village → Niveaux & forge → 📈 Statistiques des Diglings (bornes serveur, tableau aux niveaux 1 / 5 / 10, journal). Un réglage vaut pour les
+  combats et départs suivants. Table `digling_stats_settings`, en ajout seul.
+- **Mesures** : `node tools/balance/digling-stats-254-sim.js`. L'option `--species` cite des espèces secrètes : jamais dans un rapport ni un commentaire.
+- **Retour arrière** : décocher « Progression active » (effet immédiat, rien à restaurer). Revenir ensuite au code précédent est sans risque : la table reste, inutilisée.
+
 ## Exploration : expéditions par destination (ticket #253)
 
 - **Une seule table par lieu** : `server/creatureForage.js` (`DEFAULT_PUBLIC.tables`, réglages du panel par-dessus). `place()` (lieu sans Digling), `preview()` (un
@@ -784,6 +801,7 @@ encore en place ; #269 les déplace dans Paramètres → Bêta et met ce tableau
 | Puits et cultures (#171, #172) | 4 h 30 | ≈ 25 s | Cultures, ou Puits | `crops_trial` |
 | Ferme (#227) | 4 h 30 | ≈ 25 s | Ferme | `farm_trial` |
 | Extensions de parcelles simultanées (#233) | 26 h pour trois | ≈ 40 s | Une parcelle à acheter ou en travaux | `parcels_trial` |
+| Statistiques par niveau (#254) | 30 min par sortie, plusieurs jours pour monter de niveau | 15 à 18 s la course, ≈ 1 min avec les trois combats | Paramètres → Bêta | `stats_trial` |
 | Expéditions par destination (#253) | 30 min par sortie | 3 s par sortie, ≈ 1 min en comparant | Paramètres → Bêta | `places_trial` |
 | Potions de Rage I, II, III (#228) | 1 h 10 | ≈ 15 s | Atelier d'alchimie → Potions de Rage | `potion_trial` |
 | Digling événementiel et son monde exclusif (#229) | 1 h 30 | ≈ 15 s | Fiche de Niviko → Monde de Niviko, ou Collection → Diglings (œufs de progression) | `world_trial` |
