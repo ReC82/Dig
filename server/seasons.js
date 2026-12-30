@@ -970,6 +970,7 @@ function validateDepth(userId, seasonId, seasonStats, config, username, nowMs = 
   const budgetMode = antibot.getDamageBudgetMode(config);
   // Dégâts max d'un clic de CE joueur : base + somme réelle de ses bonus de souvenirs (#81, sans plafond, 05/12)
   const clickDamage = antibot.maxClickDamageFor(userId);
+  const hitDamage = clickDamage + require('./forcePotion').extraDamage(userId, t.updated_ms, nowMs);   // Potion de Force (#242), seulement si elle a servi
   let budget = null;
   let budgetGap = 0;
   if (budgetMode !== 'off') {
@@ -978,7 +979,7 @@ function validateDepth(userId, seasonId, seasonStats, config, username, nowMs = 
       fromDepth:  budgetMode === 'enforce' || fresh ? t.accepted_depth : t.dmg_depth,
       credit:     fresh ? 0 : t.dmg_credit ?? 0,
       refClicks:  fresh ? t.ref_clicks : t.dmg_ref_clicks ?? t.ref_clicks,
-      claimedClicks, dtSecs, target, handRate, clickDamage, bonus: bombs.minHp,
+      claimedClicks, dtSecs, target, handRate, clickDamage: hitDamage, bonus: bombs.minHp,
     };
     budget = antibot.applyDamageBudget(inputs);
     // Écart « inexpliqué » : même en créditant tous les clics déclarés encore en attente
@@ -992,7 +993,7 @@ function validateDepth(userId, seasonId, seasonStats, config, username, nowMs = 
   const exactMode = antibot.getExactHpMode(config);
   const prevX     = exactMode !== 'off' ? _parseXhp(t.xhp_state) : null;
   const exact     = exactMode !== 'off'
-    ? _exactHpBudget({ mode: exactMode, t, prev: prevX, save, claimedClicks, dtSecs, target, handRate, clickDamage, bonus: bombs.exactHp,
+    ? _exactHpBudget({ mode: exactMode, t, prev: prevX, save, claimedClicks, dtSecs, target, handRate, clickDamage: hitDamage, bonus: bombs.exactHp,
       curve: miningRules.versionOf(getSeasonById(seasonId), config) })
     : null;
 

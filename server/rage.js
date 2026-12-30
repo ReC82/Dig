@@ -56,6 +56,8 @@ const POTIONS = [
   { id: 'rage_3', tier: 3, icon: '🧪', names: { fr: 'Potion de Rage III', en: 'Rage Potion III', nl: 'Woededrank III', es: 'Poción de Furia III' } },
 ];
 const POTION_BY_ID = new Map(POTIONS.map(p => [p.id, p]));
+/** Potions rangées dans le même stock : celles de Rage et la Potion de Force (#242, forcePotion.js), qui ne lance jamais de Rage. */
+const STOCKED = new Set([...POTION_BY_ID.keys(), 'force']);
 
 /** Barème de recette (proposé dans le ticket, non validé définitivement) : tout est réglable dans le panel. */
 const DEFAULTS = {
@@ -297,11 +299,14 @@ function _adjust(userId, item, delta, { kind, ref }) {
  * dans `potion_crafts` en est le journal. Rend le stock obtenu.
  */
 function addCrafted(userId, item, qty) {
-  if (!POTION_BY_ID.has(item) || !Number.isSafeInteger(qty) || qty < 1) throw new RageError(400, 'Potion inconnue.', 'not_potion');
+  if (!STOCKED.has(item) || !Number.isSafeInteger(qty) || qty < 1) throw new RageError(400, 'Potion inconnue.', 'not_potion');
   conn().prepare(`INSERT INTO potion_stock (user_id, item, qty) VALUES (?, ?, ?)
     ON CONFLICT(user_id, item) DO UPDATE SET qty = qty + excluded.qty, updated_at = datetime('now')`).run(userId, item, qty);
   return stockOf(userId)[item];
 }
+
+/** #242 : une potion bue hors du moteur Rage, dans la transaction de son effet. */
+const consume = (userId, item, ref) => _adjust(userId, item, -1, { kind: 'use', ref });
 
 // ── Sauvegarde / bloc courant ───────────────────────────────────────────────────
 
@@ -419,6 +424,7 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
     active: _sessionView(activeSession(userId, nowMs), nowMs), serverNow: nowMs, potionsOpen, potionsTest,
     // Vraies potions déjà gagnées, gardées pendant l'essai : affichées pour information, jamais utilisables ici
     keptPotions: potionsTest ? Object.values(stockOf(userId)).reduce((n, q) => n + q, 0) : 0,
+    force: require('./forcePotion').view(userId, nowMs),   // #242
     potions: potionsOpen ? POTIONS.map(p => ({ item: p.id, tier: p.tier, icon: p.icon, names: p.names, secs: potionSecs(s, p.tier), owned: stock[p.id] ?? 0,
       milestone: milestoneOf(s, p.tier) })) : [],
     milestones: ms.map(m => ({ tier: m.tier, threshold: m.threshold, item: m.item, at: m.created_at, seen: m.seen === 1 })),
@@ -462,6 +468,8 @@ function activate(userId, { source, item, requestId } = {}, { mayWrite = () => t
       return { duplicate: true, active: _sessionView(dup, nowMs), gauge: _state(userId)?.gauge ?? 0, owned: stockOf(userId) };
     }
     if (activeSession(userId, nowMs)) throw new RageError(409, 'Une Rage est déjà active : rien n\'a été consommé.', 'already_active');
+    // #242 : jamais de Rage pendant une Potion de Force ; jauge et potion gardées
+    if (require('./forcePotion').active(userId, nowMs)) throw new RageError(409, 'Ta Potion de Force agit encore : rien n\'a été consommé.', 'force_active');
     _holdGuards(userId, nowMs);
     const s = settings();
     let secs, rankedSecs, vip = 0;
@@ -648,7 +656,7 @@ function adminGrant({ username, item, qty = 0, fillGauge = false } = {}, { actor
   if (!u) throw new RageError(404, 'Compte introuvable.', 'no_user');
   const n = Number(qty);
   if (!Number.isSafeInteger(n) || n < 0 || n > 20) throw new RageError(400, 'Quantité : 0 à 20.', 'bad_qty');
-  if (n > 0 && !POTION_BY_ID.has(String(item))) throw new RageError(400, 'Potion inconnue.', 'not_potion');
+  if (n > 0 && !STOCKED.has(String(item))) throw new RageError(400, 'Potion inconnue.', 'not_potion');
   if (!n && !fillGauge) throw new RageError(400, 'Rien à faire.', 'nothing');
   return db.runTransaction(() => {
     const ref = `admin:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`;
@@ -834,7 +842,7 @@ function applyThresholdCut(d = THRESHOLD_CUT) {
 }
 
 module.exports = {
-  KEY, POTIONS_KEY, POTIONS, DEFAULTS, RageError, OWNER_DECISIONS, OPENING, POTION_TEST, POTION_OPENING, THRESHOLD_CUT, init, applyOwnerDecisions, applyOpening, applyPotionTest, applyPotionOpening, addCrafted, applyThresholdCut, settings, updateSettings, access, potionAccess, potionTestAccess, stockOf,
+  KEY, POTIONS_KEY, POTIONS, DEFAULTS, RageError, OWNER_DECISIONS, OPENING, POTION_TEST, POTION_OPENING, THRESHOLD_CUT, init, applyOwnerDecisions, applyOpening, applyPotionTest, applyPotionOpening, addCrafted, consume, playGuards: _holdGuards, checkRequest: _req, applyThresholdCut, settings, updateSettings, access, potionAccess, potionTestAccess, stockOf,
   onSave, provenDepth, grantMilestones, playerView, markSeen, activate, holdStart, holdCancel, breakBlock, activeSession,
   depthCredit, rankCredit, adminView, adminGrant,
 };

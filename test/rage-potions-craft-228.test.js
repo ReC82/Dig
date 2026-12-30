@@ -171,7 +171,7 @@ test('panel : recettes naturelles seulement, bornes, journal, version croissante
   assert.strictEqual(potions.updateSettings({ recipes: { rage_1: { materials: { baies: 5, herbes: 6 } } } }).changed, true); assert.strictEqual(potions.settings().version, v0 + 1); assert.strictEqual(potions.updateSettings({ recipes: { rage_1: { materials: { baies: 5, herbes: 6 } } } }).changed, false);
   potions.updateSettings({ recipes: { rage_1: { materials: { baies: 6, herbes: 6 } } } });
   assert.ok(c().prepare("SELECT 1 FROM village_audit WHERE action = 'potion_craft_settings'").get()); const a = potions.adminView();
-  assert.deepStrictEqual(a.potions.map(p => p.id), ['rage_1', 'rage_2', 'rage_3']); assert.ok(a.ingredients.some(i => i.id === 'croc') && !a.ingredients.some(i => i.id.startsWith('graine_')) && a.stats.length && a.recent.length);
+  assert.deepStrictEqual(a.potions.map(p => p.id), ['rage_1', 'rage_2', 'rage_3', 'force']); assert.ok(a.ingredients.some(i => i.id === 'croc') && !a.ingredients.some(i => i.id.startsWith('graine_')) && a.stats.length && a.recent.length);
 });
 
 test('arrêt d\'urgence et saison : lot, potions et ressources conservés, puis repris sans perte', () => {

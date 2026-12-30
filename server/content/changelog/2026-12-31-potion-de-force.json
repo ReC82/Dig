@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-31-potion-de-force",
+  "ticket": 242,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "💪",
+  "link": "village",
+  "audience": "registered",
+  "image": "/assets/rage/force-256.webp",
+  "titles": {
+    "fr": "💪 Nouvelle Potion de Force",
+    "en": "💪 New Strength Potion",
+    "nl": "💪 Nieuwe Krachtdrank",
+    "es": "💪 Nueva Poción de Fuerza"
+  },
+  "summaries": {
+    "fr": "Fabrique-la dans ton Atelier d'alchimie avec des herbes et de la viande rapportées par tes Diglings, dès que tu as atteint 150 m. Bois-la sur l'écran Dig : chaque coup de pioche fait 5 dégâts de plus pendant 30 secondes.",
+    "en": "Brew it in your Alchemy workshop with herbs and meat brought back by your Diglings, once you have reached 150 m. Drink it on the Dig screen: every pickaxe hit deals 5 more damage for 30 seconds.",
+    "nl": "Brouw ze in je Alchemiewerkplaats met kruiden en vlees die je Diglings meebrengen, zodra je 150 m hebt bereikt. Drink ze op het Dig-scherm: elke slag doet 30 seconden lang 5 extra schade.",
+    "es": "Prepárala en tu Taller de alquimia con hierbas y carne que traen tus Diglings, cuando hayas llegado a 150 m. Bébela en la pantalla Dig: cada golpe de pico hace 5 de daño más durante 30 segundos."
+  }
+}

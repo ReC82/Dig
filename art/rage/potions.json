@@ -21,6 +21,11 @@
       "subject": "A mining pickaxe engulfed in fiery rage flames",
       "details": "A sturdy steel-headed mining pickaxe with a wooden handle, tilted diagonally, its head glowing white-hot and wrapped in bright orange and red flames with a few ember sparks, conveying a burst of power; emblem of the rage mode of a mining game.",
       "palette": "Palette: glowing orange, red and yellow flames, hot white-yellow core on the steel head, warm brown wooden handle."
+    },
+    "force": {
+      "subject": "A stocky glass potion flask of strength with a steel stopper",
+      "details": "Squat wide-shouldered hexagonal glass flask, almost full of a glowing emerald-green liquid with a soft inner light, a thick riveted steel band around the middle bearing a small raised clenched-fist relief, a heavy brushed-steel stopper; a sturdy strength potion for a miner, clearly different in shape and colour from the round orange rage potions, no flames, no embers.",
+      "palette": "Palette: faceted glass with cool highlights, glowing emerald and lime green liquid, brushed steel band and stopper with warm brass rivets."
     }
   }
 }

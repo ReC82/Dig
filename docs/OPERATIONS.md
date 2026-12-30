@@ -890,6 +890,7 @@ tous les inscrits, même sans village ; aucun écran de jeu ne propose d'essai e
 | Expéditions par destination (#253) | 30 min par sortie | 3 s par sortie, ≈ 1 min en comparant | Destinations | `places_trial` |
 | Graine garantie au dixième retour, un Digling par régime (#227) | dix sorties de 30 min | ≈ 10 s | Graine garantie | `seeds_trial` |
 | Potions de Rage I, II, III (#228) | 1 h 10 | ≈ 15 s | Potions de Rage | `potion_trial` |
+| Potion de Force : préparer, boire, frapper pendant l'effet puis après (#242) | 10 min | ≈ 45 s (effet réel de 30 s) | Potion de Force | `force_trial` |
 | Digling événementiel et son monde exclusif (#229) | 1 h 30 | ≈ 15 s | Monde de Noël | `world_trial` |
 | Œuf de Glace et chasse du carnivore (#224) | 3 h 30 | ≈ 20 s | Carnivore | `hunt_trial` |
 | Œuf caché, éclosion et chasse (#225) | 12 h 30 | ≈ 1 min | Œuf caché | `hidden_trial` |

@@ -86,7 +86,7 @@ document.getElementById('alc-save')?.addEventListener('click', async () => {
 
 // ── Potions de Rage fabriquées (#228) ───────────────────────────────────────────
 const _potZone = typeof admZone === 'function' ? admZone(document.getElementById('pot-card')) : null;
-const POT_GLOBALS = ['maxQty', 'maxOwned', 'dailyMax'];
+const POT_GLOBALS = ['maxQty', 'maxOwned', 'dailyMax'], POT_FORCE = ['damage', 'secs', 'minDepth'];   // Potion de Force (#242)
 
 async function potionAdminLoad() {
   if (!document.getElementById('pot-rows')) return;
@@ -97,10 +97,11 @@ async function potionAdminLoad() {
 
 function renderPotionAdmin(d, form = true) {
   const name = id => d.potions.find(p => p.id === id)?.name ?? id, utc = ms => ms ? new Date(ms).toISOString().slice(0, 16).replace('T', ' ') : '—';
-  document.getElementById('pot-status').textContent = `Drapeaux « rage » : ${String(d.feature.rage).toUpperCase()} · « rage_potions » : ${String(d.feature.potions).toUpperCase()} (🧪 Avant-premières ; OFF = ni fabrication ni utilisation, lots et potions conservés).`;
+  document.getElementById('pot-status').textContent = `Drapeaux « rage » : ${String(d.feature.rage).toUpperCase()} · « rage_potions » : ${String(d.feature.potions).toUpperCase()} · « force_potion » : ${String(d.feature.force).toUpperCase()} (🧪 Avant-premières ; OFF = ni fabrication ni utilisation, lots et potions conservés).`;
   document.getElementById('pot-ingredients').textContent = d.ingredients.map(i => i.id).join(', ') + '.';
   if (form) {
     for (const k of POT_GLOBALS) document.getElementById(`pot-${k}`).value = String(d.settings[k]);
+    for (const k of POT_FORCE) document.getElementById(`pot-force-${k}`).value = String(d.settings.force[k]);
     const tb = document.getElementById('pot-rows');
     tb.textContent = '';
     for (const p of d.potions) {
@@ -134,9 +135,10 @@ function renderPotionAdmin(d, form = true) {
 }
 
 document.getElementById('pot-save')?.addEventListener('click', async () => {
-  const body = { recipes: {} };
+  const body = { recipes: {}, force: {} };
   try {
     for (const k of POT_GLOBALS) body[k] = Number(document.getElementById(`pot-${k}`).value);
+    for (const k of POT_FORCE) body.force[k] = Number(document.getElementById(`pot-force-${k}`).value);
     for (const tr of document.querySelectorAll('#pot-rows tr')) {
       const { materials = {}, ...money } = vilParseRecipe(tr.querySelector('.pot-recipe').value);
       if (Object.values(money).some(v => v)) throw new Error('Une potion ne coûte ni pièces, ni gemmes, ni fragments.');

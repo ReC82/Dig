@@ -1,5 +1,5 @@
 /**
- * rage.js — Mode Rage manuel et potions Rage I/II/III (#166, GO du propriétaire du 24/12/2026).
+ * rage.js — Mode Rage manuel et potions Rage I/II/III (#166, GO du propriétaire du 24/12/2026), Potion de Force (#242, même panneau).
  *
  * Jauge sous le bloc avec son texte dedans (#195 ; frappes manuelles à pleine charge, plafonnée) ; la toucher ouvre
  * l'explication ; « Activer » quand elle est pleine ; potions dans un petit sélecteur (l'ouvrir ne consomme rien) ;
@@ -11,9 +11,12 @@ const DigRage = (() => {
   'use strict';
   const TXT = {
     fr: { rage: 'Rage', ready: 'Prête !', activate: 'Activer la rage', active: 'RAGE {s} s', hold: 'Maintiens 3 s sur le bloc',
-      potions: 'Potions de Rage', drink: 'Boire ({s} s)', none: 'Aucune potion. Prépares-en dans l\'Atelier d\'alchimie de ton village, ou descends à 100, 250 et 500 m.',
+      potions: 'Potions',
+      f_line: '{d} dégâts par coup (+{x}) · {s} s', f_blunt: 'Pioche émoussée : pas de bonus · {s} s', f_drink: 'Boire (+{x},\u00a0{s}\u00a0s)', f_started: '+{x} dégâts par coup pendant {s} s !', f_ended: 'La Potion de Force ne fait plus effet.', f_name: 'Potion de Force',
+      info_force: 'Force : +{x} dégâts à chaque coup de pioche pendant {s} s. Pas pendant une Rage, et sans effet si ta pioche est émoussée.',
+      e_force_active: 'Ta Potion de Force agit encore : rien n\'a été consommé.', e_rage_active: 'Une Rage est active : rien n\'a été consommé.', e_blunt: 'Ta pioche est émoussée : la potion serait perdue. Recharge-la d\'abord.', drink: 'Boire ({s} s)', none: 'Aucune potion. Prépares-en dans l\'Atelier d\'alchimie de ton village, ou descends à 100, 250 et 500 m.',
       info: 'Chaque coup de pioche à pleine charge remplit la jauge. Pleine, active la Rage : pendant {s} s, maintiens 3 s sur le bloc pour le détruire d\'un coup (coffres compris). Chaque bloc détruit compte au classement.',
-      info_potions: 'Les potions lancent la même Rage sans vider la jauge. Leurs blocs comptent au classement, mais ne donnent jamais d\'œuf fossile.',
+      info_potions: 'Les potions de Rage lancent la même Rage sans vider la jauge. Leurs blocs comptent au classement, mais ne donnent jamais d\'œuf fossile.',
       ranked: 'Chaque bloc compte au classement.', ranked_potion: 'Classement : oui. Œuf fossile : non.', unranked: 'Blocs hors classement.',
       grant: 'Palier {m} m atteint : {p} reçue !', started: 'Rage activée : {s} s !', ended: 'La Rage est terminée.',
       e_already_active: 'Une Rage est déjà active : rien n\'a été consommé.', e_gauge_not_full: 'La jauge n\'est pas encore pleine.',
@@ -22,9 +25,12 @@ const DigRage = (() => {
       e_pvp_busy: 'Duel en cours : la Rage attend.', e_antibot_hold: 'Vérification en cours : la Rage attend.', e_net: 'Réseau indisponible : réessaie.', err: 'L\'action a échoué.',
       close: 'Fermer', how: 'Comment ça marche ?', gauge_aria: 'Jauge de Rage : {p} %' },
     en: { rage: 'Rage', ready: 'Ready!', activate: 'Activate rage', active: 'RAGE {s} s', hold: 'Hold the block for 3 s',
-      potions: 'Rage potions', drink: 'Drink ({s} s)', none: 'No potions yet. Brew some in your village\'s Alchemy workshop, or reach 100, 250 and 500 m.',
+      potions: 'Potions',
+      f_line: '{d} damage per hit (+{x}) · {s} s', f_blunt: 'Blunt pickaxe: no bonus · {s} s', f_drink: 'Drink (+{x},\u00a0{s}\u00a0s)', f_started: '+{x} damage per hit for {s} s!', f_ended: 'The Strength Potion has worn off.', f_name: 'Strength Potion',
+      info_force: 'Strength: +{x} damage on every pickaxe hit for {s} s. Not during a Rage, and no effect if your pickaxe is blunt.',
+      e_force_active: 'Your Strength Potion is still working: nothing was used.', e_rage_active: 'A Rage is active: nothing was used.', e_blunt: 'Your pickaxe is blunt: the potion would be wasted. Recharge it first.', drink: 'Drink ({s} s)', none: 'No potions yet. Brew some in your village\'s Alchemy workshop, or reach 100, 250 and 500 m.',
       info: 'Every full-charge pickaxe hit fills the gauge. When full, activate Rage: for {s} s, hold the block for 3 s to destroy it in one go (chests too). Every destroyed block counts for the ranking.',
-      info_potions: 'Potions start the same Rage without emptying the gauge. Their blocks count for the ranking but never give a fossil egg.',
+      info_potions: 'Rage potions start the same Rage without emptying the gauge. Their blocks count for the ranking but never give a fossil egg.',
       ranked: 'Every block counts for the ranking.', ranked_potion: 'Ranking: yes. Fossil egg: no.', unranked: 'Blocks don\'t count for the ranking.',
       grant: '{m} m milestone reached: {p} received!', started: 'Rage on: {s} s!', ended: 'Rage is over.',
       e_already_active: 'A Rage is already active: nothing was used.', e_gauge_not_full: 'The gauge isn\'t full yet.',
@@ -33,9 +39,12 @@ const DigRage = (() => {
       e_pvp_busy: 'Duel in progress: Rage waits.', e_antibot_hold: 'Check in progress: Rage waits.', e_net: 'Network unavailable: try again.', err: 'The action failed.',
       close: 'Close', how: 'How does it work?', gauge_aria: 'Rage gauge: {p} %' },
     nl: { rage: 'Woede', ready: 'Klaar!', activate: 'Woede activeren', active: 'WOEDE {s} s', hold: 'Houd het blok 3 s ingedrukt',
-      potions: 'Woededranken', drink: 'Drinken ({s} s)', none: 'Nog geen drankjes. Brouw ze in de Alchemistenwerkplaats van je dorp, of bereik 100, 250 en 500 m.',
+      potions: 'Dranken',
+      f_line: '{d} schade per slag (+{x}) · {s} s', f_blunt: 'Bot houweel: geen bonus · {s} s', f_drink: 'Drinken (+{x},\u00a0{s}\u00a0s)', f_started: '+{x} schade per slag, {s} s lang!', f_ended: 'De Krachtdrank is uitgewerkt.', f_name: 'Krachtdrank',
+      info_force: 'Kracht: +{x} schade bij elke slag, {s} s lang. Niet tijdens een Woede, en zonder effect als je houweel bot is.',
+      e_force_active: 'Je Krachtdrank werkt nog: niets verbruikt.', e_rage_active: 'Er is een Woede actief: niets verbruikt.', e_blunt: 'Je houweel is bot: de drank zou verloren gaan. Laad het eerst op.', drink: 'Drinken ({s} s)', none: 'Nog geen drankjes. Brouw ze in de Alchemistenwerkplaats van je dorp, of bereik 100, 250 en 500 m.',
       info: 'Elke slag met volle lading vult de meter. Vol? Activeer de Woede: {s} s lang houd je het blok 3 s ingedrukt om het in één keer te vernietigen (kisten ook). Elk vernietigd blok telt voor het klassement.',
-      info_potions: 'Drankjes starten dezelfde Woede zonder de meter te legen. Hun blokken tellen voor het klassement, maar geven nooit een fossiel ei.',
+      info_potions: 'Woededranken starten dezelfde Woede zonder de meter te legen. Hun blokken tellen voor het klassement, maar geven nooit een fossiel ei.',
       ranked: 'Elk blok telt voor het klassement.', ranked_potion: 'Klassement: ja. Fossiel ei: nee.', unranked: 'Blokken tellen niet voor het klassement.',
       grant: 'Mijlpaal {m} m bereikt: {p} ontvangen!', started: 'Woede actief: {s} s!', ended: 'De Woede is voorbij.',
       e_already_active: 'Er is al een Woede actief: niets verbruikt.', e_gauge_not_full: 'De meter is nog niet vol.',
@@ -44,9 +53,12 @@ const DigRage = (() => {
       e_pvp_busy: 'Duel bezig: de Woede wacht.', e_antibot_hold: 'Controle bezig: de Woede wacht.', e_net: 'Netwerk niet beschikbaar: probeer opnieuw.', err: 'De actie is mislukt.',
       close: 'Sluiten', how: 'Hoe werkt het?', gauge_aria: 'Woedemeter: {p} %' },
     es: { rage: 'Furia', ready: '¡Lista!', activate: 'Activar la furia', active: 'FURIA {s} s', hold: 'Mantén el bloque 3 s',
-      potions: 'Pociones de Furia', drink: 'Beber ({s} s)', none: 'Aún no tienes pociones. Prepáralas en el Taller de alquimia de tu pueblo, o baja a 100, 250 y 500 m.',
+      potions: 'Pociones',
+      f_line: '{d} de daño por golpe (+{x}) · {s} s', f_blunt: 'Pico desafilado: sin bono · {s} s', f_drink: 'Beber (+{x},\u00a0{s}\u00a0s)', f_started: '¡+{x} de daño por golpe durante {s} s!', f_ended: 'La Poción de Fuerza ya no hace efecto.', f_name: 'Poción de Fuerza',
+      info_force: 'Fuerza: +{x} de daño en cada golpe durante {s} s. No durante una Furia, y sin efecto si tu pico está desafilado.',
+      e_force_active: 'Tu Poción de Fuerza sigue activa: no se ha gastado nada.', e_rage_active: 'Hay una Furia activa: no se ha gastado nada.', e_blunt: 'Tu pico está desafilado: la poción se perdería. Recárgalo antes.', drink: 'Beber ({s} s)', none: 'Aún no tienes pociones. Prepáralas en el Taller de alquimia de tu pueblo, o baja a 100, 250 y 500 m.',
       info: 'Cada golpe de pico con carga completa llena la barra. Llena, activa la Furia: durante {s} s, mantén el bloque 3 s para destruirlo de golpe (cofres incluidos). Cada bloque destruido cuenta para la clasificación.',
-      info_potions: 'Las pociones lanzan la misma Furia sin vaciar la barra. Sus bloques cuentan para la clasificación, pero nunca dan un huevo fósil.',
+      info_potions: 'Las pociones de Furia lanzan la misma Furia sin vaciar la barra. Sus bloques cuentan para la clasificación, pero nunca dan un huevo fósil.',
       ranked: 'Cada bloque cuenta para la clasificación.', ranked_potion: 'Clasificación: sí. Huevo fósil: no.', unranked: 'Bloques fuera de la clasificación.',
       grant: 'Hito de {m} m alcanzado: ¡{p} recibida!', started: '¡Furia activada: {s} s!', ended: 'La Furia ha terminado.',
       e_already_active: 'Ya hay una Furia activa: no se ha gastado nada.', e_gauge_not_full: 'La barra aún no está llena.',
@@ -64,7 +76,7 @@ const DigRage = (() => {
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const _reqId = () => { try { if (crypto.randomUUID) return crypto.randomUUID().replace(/-/g, ''); } catch (_) {} return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`; };
   const reduced = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
-  const ICON = { rage_1: '/assets/rage/rage_1-128.webp', rage_2: '/assets/rage/rage_2-128.webp', rage_3: '/assets/rage/rage_3-128.webp', emblem: '/assets/rage/rage_emblem-128.webp' };
+  const ICON = { rage_1: '/assets/rage/rage_1-128.webp', rage_2: '/assets/rage/rage_2-128.webp', rage_3: '/assets/rage/rage_3-128.webp', force: '/assets/rage/force-128.webp', emblem: '/assets/rage/rage_emblem-128.webp' };
   function potionIco(item) {
     const i = el('img', 'rage-potion-ico'); i.src = ICON[item] || ''; i.alt = ''; i.width = 28; i.height = 28; i.decoding = 'async';
     i.onerror = () => { const s = el('span', 'rage-potion-ico', '🧪'); i.replaceWith(s); };
@@ -73,8 +85,16 @@ const DigRage = (() => {
 
   let deps = { api: null, notify: null, prepare: null, block: () => null, canPlay: () => true, onBreak: null, onChange: null };
   let data = null, allowed = null, clockSkew = 0, sentHits = 0, host = null, tickTimer = 0, wasActive = false;
-  let hold = null, blockWired = false;
+  let hold = null, blockWired = false, wasForce = false;
   const TAP_MS = 180;   // en dessous : toucher court, rien n'est envoyé au serveur (ni sauvegarde ni maintien)
+
+  // ── Potion de Force (#242) : X dégâts fixes par coup à pleine charge, jusqu'à l'échéance du serveur ──
+  const _force = () => (data && data.force) || null;
+  const forceOn = () => { const f = _force(); return !!(f && f.active && f.active.endsMs > now()); };
+  /** Dégâts ajoutés au coup manuel en cours ; 0 hors effet. Ajoutés APRÈS le calcul normal, jamais multipliés. */
+  const forceBonus = () => (forceOn() ? _force().active.damage : 0);
+  const forceSecs = () => (forceOn() ? Math.ceil((_force().active.endsMs - now()) / 1000) : 0);
+  const _num = n => Number(n).toLocaleString(_lang(), { maximumFractionDigits: 2 });
 
   function setDeps(d) { deps = { ...deps, ...d }; }
   const _changed = () => { render(); if (deps.onChange) try { deps.onChange(); } catch (_) {} };
@@ -156,8 +176,29 @@ const DigRage = (() => {
 
   // ── Activation ─────────────────────────────────────────────────────────────────
   let busy = false;
+  async function drinkForce() {
+    if (busy || !deps.api || !deps.canPlay()) return;
+    const no = forceOn() ? 'force_active' : isActive() ? 'rage_active' : deps.blunt && deps.blunt() ? 'blunt' : null;
+    if (no) { _err({ status: 400, data: { code: no } }); return; }
+    busy = true; render();
+    let r = null;
+    // Même clé si la réponse se perd : la potion n'est jamais bue deux fois
+    forceReq = forceReq || _reqId();
+    try { r = await deps.api('POST', '/api/rage/force', { requestId: forceReq, controllerId: deps.controllerId && deps.controllerId() }); } catch (_) { r = null; }
+    busy = false;
+    if (r && r.status) forceReq = null;
+    const f = _force();
+    if (r && r.ok && r.data && f) {
+      if (Number.isFinite(r.data.serverNow)) clockSkew = r.data.serverNow - Date.now();
+      f.active = r.data.active; f.owned = r.data.owned; pickOpen = false; poured = true;
+      if (deps.notify && forceOn()) deps.notify('💪', tr('f_started', { x: _num(f.active.damage), s: forceSecs() }), 'success');
+    } else _err(r);
+    _changed();
+  }
+  let forceReq = null, poured = false;   // clé en attente de réponse ; animation d'entrée, une fois
   async function activate(source, item) {
     if (busy || !deps.api || !deps.canPlay()) return;
+    if (forceOn()) { _err({ status: 400, data: { code: 'force_active' } }); return; }   // #242 : le serveur refuse aussi, sans rien consommer
     busy = true; render();
     let r = null;
     try {
@@ -283,16 +324,18 @@ const DigRage = (() => {
   function render() {
     if (!host) { host = document.getElementById('rage-bar'); if (host) _wirePop(); }
     if (!host) return;
-    if (allowed !== true || !data) { host.hidden = true; pickOpen = infoOpen = false; return; }
+    if (allowed !== true || !data) { if (wasForce) { wasForce = false; if (deps.onForce) deps.onForce(false); } host.hidden = true; pickOpen = infoOpen = false; return; }
     host.hidden = false;
     const act = isActive();
     if (wasActive && !act) { _cancelHold(true); if (deps.notify) deps.notify('🔥', tr('ended'), 'info'); }
     wasActive = act;
+    const fo = forceOn();
+    if (wasForce !== fo) { wasForce = fo; if (!fo && deps.notify) deps.notify('💪', tr('f_ended'), 'info'); if (deps.onForce) deps.onForce(fo); }
     const pct = gaugePct(), full = !act && pct >= 100;
     const potionsOpen = data.potions.length > 0;   // potions réelles ouvertes à ce compte (jamais en mode TEST, #139)
     if (!potionsOpen) pickOpen = false;
     const test = !potionsOpen && !!data.potionsTest && !act && typeof DigRageTest !== 'undefined';
-    const s = JSON.stringify([_lang(), act, full, busy, pickOpen, infoOpen, test, data.potions.map(p => p.owned || 0), act ? [data.active.ranked, data.active.source] : 0]);
+    const s = JSON.stringify([_lang(), act, full, busy, pickOpen, infoOpen, test, data.potions.map(p => p.owned || 0), act ? [data.active.ranked, data.active.source] : 0, fo, _force() ? _force().owned : -1]);
     if (s !== sig || !ui) { sig = s; _build({ act, full, potionsOpen, test }); }
     const rem = act ? Math.max(0, (data.active.endsMs - now()) / (data.active.endsMs - data.active.startedMs)) : pct / 100;
     ui.fill.style.width = `${Math.round(rem * 1000) / 10}%`;
@@ -301,7 +344,13 @@ const DigRage = (() => {
     const aria = `${act ? txt : tr('gauge_aria', { p: pct })} — ${tr('how')}`;
     if (ui.gauge.getAttribute('aria-label') !== aria) ui.gauge.setAttribute('aria-label', aria);
     clearTimeout(tickTimer);
-    if (act) tickTimer = setTimeout(render, 250);
+    if (fo && ui.force) {
+      const f = _force().active, blunt = !!(deps.blunt && deps.blunt()), line = blunt ? tr('f_blunt', { s: forceSecs() }) : tr('f_line', { d: _num(deps.damage ? deps.damage() : f.damage), x: _num(f.damage), s: forceSecs() });
+      if (ui.force.txt.textContent !== line) { ui.force.txt.textContent = line; ui.force.box.setAttribute('aria-label', `${tr('f_name')} : ${line}`); }
+      ui.force.box.classList.toggle('is-blunt', blunt);
+      ui.force.fill.style.width = `${Math.round(Math.max(0, (f.endsMs - now()) / (f.endsMs - f.startedMs)) * 1000) / 10}%`;
+    }
+    if (act || fo) tickTimer = setTimeout(render, fo ? Math.min(250, Math.max(20, _force().active.endsMs - now() + 5)) : 250);   // fin de Force : retirée à l'instant exact
   }
   function _build({ act, full, potionsOpen, test }) {
     const f = document.activeElement, focusK = f && host.contains(f) ? f.dataset.rk : null;
@@ -326,12 +375,13 @@ const DigRage = (() => {
       go.addEventListener('click', () => activate('gauge'));
       row.appendChild(go);
     }
-    const owned = data.potions.reduce((n, p) => n + (p.owned || 0), 0);
+    const force = _force(), fOwned = force ? force.owned || 0 : 0;
+    const owned = data.potions.reduce((n, p) => n + (p.owned || 0), 0) + fOwned;
     if (potionsOpen) {
       const pb = btn('potions', `rage-pbtn${owned ? '' : ' is-off'}`);
       pb.setAttribute('aria-expanded', String(pickOpen)); pb.setAttribute('aria-label', `${tr('potions')} (${owned})`); pb.title = tr('potions');
-      pb.append(potionIco(owned ? (data.potions.find(p => p.owned) || {}).item : 'rage_1'), el('span', 'rage-pn', String(owned)));
-      pb.addEventListener('click', () => { pickOpen = !pickOpen; infoOpen = false; render(); });
+      pb.append(potionIco(owned ? (data.potions.find(p => p.owned) || { item: 'force' }).item : 'rage_1'), el('span', 'rage-pn', String(owned)));
+      pb.addEventListener('click', () => { pickOpen = !pickOpen; infoOpen = false; render(); const pop = pickOpen && host.querySelector('.rage-pick'); if (pop && pop.scrollIntoView) pop.scrollIntoView({ block: 'nearest' }); });   // petit écran : dernière potion au-dessus du menu
       row.append(pb);
     } else if (test) {
       // #139 : essai gratuit des potions dans une mine à part (rageTest.js), jamais sur ce bloc ; caché pendant une vraie Rage
@@ -343,6 +393,12 @@ const DigRage = (() => {
     }
     host.appendChild(row);
     if (act) host.appendChild(el('p', 'rage-sub', `${tr('hold')} · ${tr(!data.active.ranked ? 'unranked' : data.active.source === 'potion' ? 'ranked_potion' : 'ranked')}`));
+    let fui = null;
+    if (forceOn()) {   // #242 : effet en cours, dégâts réellement appliqués et temps restant
+      const box = el('div', `rage-force${poured ? ' is-new' : ''}`), fl = el('span', 'rage-force-fill'), txt = el('span', 'rage-force-txt'), ic = potionIco('force');
+      poured = false; box.setAttribute('role', 'img'); box.setAttribute('aria-label', tr('f_name'));
+      box.append(fl, ic, txt); host.appendChild(box); fui = { box, fill: fl, txt };
+    }
     // Panneau par-dessus la suite de l'écran : rien ne se décale à l'ouverture
     if (infoOpen) {
       const box = el('div', 'rage-pop');
@@ -356,18 +412,25 @@ const DigRage = (() => {
         if (!p.owned) continue;
         const li = el('div', 'rage-prow');
         li.append(potionIco(p.item), el('span', 'rage-pname', `${_pName(p)} ×${p.owned}`));
-        const b = btn(`drink-${p.item}`, 'rage-drink', tr('drink', { s: p.secs })); b.disabled = busy || act;
+        const b = btn(`drink-${p.item}`, 'rage-drink', tr('drink', { s: p.secs })); b.disabled = busy || act || forceOn();
         b.addEventListener('click', () => activate('potion', p.item));
         li.appendChild(b);
         box.appendChild(li);
       }
-      box.appendChild(el('p', 'rage-help', tr('info_potions')));
+      if (force && fOwned) {
+        const li = el('div', 'rage-prow'), b = btn('drink-force', 'rage-drink is-force', tr('f_drink', { x: _num(force.damage), s: force.secs }));
+        li.append(potionIco('force'), el('span', 'rage-pname', `${tr('f_name')} ×${fOwned}`), b); b.disabled = busy || act || forceOn();
+        b.addEventListener('click', drinkForce);
+        box.appendChild(li);
+      }
+      if (fOwned) box.appendChild(el('p', 'rage-help', tr('info_force', { x: _num(force.damage), s: force.secs })));
+      if (owned > fOwned || !owned) box.appendChild(el('p', 'rage-help', tr('info_potions')));
       host.appendChild(box);
     }
-    ui = { gauge, fill, label, spark, glow };
+    ui = { gauge, fill, label, spark, glow, force: fui };
     if (focusK) host.querySelector(`[data-rk="${focusK}"]`)?.focus({ preventScroll: true });
   }
 
-  return { tr, setDeps, swallowClick, load, reset, isActive, isStarting, isKnown, noteHit, snapshot, onSaveState, wireBlock, onBlock, render, isPopOpen, closePop, remainingSecs, gaugePct, access: () => allowed === true };
+  return { tr, setDeps, forceBonus, forceSecs, swallowClick, load, reset, isActive, isStarting, isKnown, noteHit, snapshot, onSaveState, wireBlock, onBlock, render, isPopOpen, closePop, remainingSecs, gaugePct, access: () => allowed === true };
 })();
 if (typeof module !== 'undefined') module.exports = DigRage;

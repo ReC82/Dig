@@ -4323,14 +4323,17 @@
       </div>
     <div class="overview-card" id="pot-card" data-sub="alchemy">
       <!-- #228 : potions de Rage fabriquées dans l'atelier -->
-      <h4 style="margin-top:10px">🧪 Atelier d'alchimie — potions de Rage</h4>
+      <h4 style="margin-top:10px">🧪 Atelier d'alchimie — potions de Rage et de Force</h4>
       <p id="pot-status" class="contest-banner"></p>
-      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Mêmes potions, durées et règles que 🔥 Rage. Recette pour 1 potion : <code>baies:6, herbes:6</code>. Ressources d'expédition ou de culture seulement : ni monnaie, ni graine, ni matériau de la mine. Un lot lancé garde son coût et sa durée. Une recette en pause laisse le lot en cours récupérable. Limites : elles freinent les blocs gagnés par les potions, car ils comptent au classement. Ingrédients : <span id="pot-ingredients"></span></p></div></details>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Potions de Rage : mêmes durées et règles que 🔥 Rage. Potion de Force : dégâts ajoutés à chaque coup manuel à pleine charge, réglés ici ; un effet déjà lancé garde ses valeurs. Recette pour 1 potion : <code>baies:6, herbes:6</code>. Ressources d'expédition ou de culture seulement : ni monnaie, ni graine, ni matériau de la mine. Un lot lancé garde son coût et sa durée. Une recette en pause laisse le lot en cours récupérable. Limites : elles freinent les blocs gagnés par les potions, car ils comptent au classement. Ingrédients : <span id="pot-ingredients"></span></p></div></details>
       <div style="overflow-x:auto"><table><thead><tr><th>Potion</th><th>Minutes (1 potion)</th><th>Recette (1 potion)</th><th>Ouverte</th><th>Fabriquées / joueurs / en cours</th></tr></thead><tbody id="pot-rows"></tbody></table></div>
       <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
         <label>Par lot<br><input type="number" id="pot-maxQty" min="1" max="20" style="width:5em"></label>
         <label>Possédées au plus (par sorte)<br><input type="number" id="pot-maxOwned" min="1" max="100" style="width:5em"></label>
         <label>Lancées par jour<br><input type="number" id="pot-dailyMax" min="1" max="200" style="width:5em"></label>
+        <label>Force : dégâts par coup<br><input type="number" id="pot-force-damage" min="0.5" max="20" step="0.5" style="width:5em"></label>
+        <label>Force : durée (s)<br><input type="number" id="pot-force-secs" min="5" max="300" style="width:5em"></label>
+        <label>Force : profondeur requise (m)<br><input type="number" id="pot-force-minDepth" min="0" max="100000" style="width:6em"></label>
       </div>
       <button type="button" class="btn btn-primary" id="pot-save">Enregistrer les potions</button>
       <p id="pot-msg" class="hidden"></p>

@@ -52,13 +52,15 @@ const HudSheets = (() => {
     const base = GameState.damage;   // = niveau effectif + reliques, au centième (Relics.applyBonuses)
     const list = Array.isArray(GameState.eventBonuses) ? GameState.eventBonuses : [];
     const ctx = { block, cap: GameState.eventBonusCaps?.damage, nowMs };
-    const full = list.length ? MicroBonus.clickDamage(base, list, ctx) : base;
+    const usual = list.length ? MicroBonus.clickDamage(base, list, ctx) : base;
+    const force = typeof DigRage !== 'undefined' ? DigRage.forceBonus() : 0;   // Potion de Force (#242) : ajoutée au total
+    const full = GameState.normAmount(usual + force);
     const souvenirs = _group(list.filter(isSouvenir), 'damage_flat', block, nowMs, 'damage');
     const trophies = _group(list.filter(isTrophy), 'damage_flat', block, nowMs, 'damage');
     const pioneer = _group(list.filter(isPioneer), 'damage_flat', block, nowMs, 'damage');
     const forge = _group(list.filter(isForge), 'damage_flat', block, nowMs, 'damage');
     const raw = GameState.normAmount(souvenirs.value + trophies.value + pioneer.value + forge.value);
-    const applied = GameState.normAmount(full - base);
+    const applied = GameState.normAmount(usual - base);
     // Part « collection » (souvenirs + trophées) du gain appliqué : le bonus Pionnier a sa propre ligne
     const collApplied = GameState.normAmount(Math.max(0, applied - pioneer.value - forge.value));
     let charges = null;
@@ -83,7 +85,7 @@ const HudSheets = (() => {
       level, effLevel, suspended, maxLevel: Upgrades.DEFS.find(d => d.id === 'pickaxe')?.maxLevel ?? null,
       levelDamage: effLevel, relicFlat, relics,
       base, souvenirs, trophies, pioneer, forge, raw, applied, collApplied, capped: raw > applied + EPS,
-      full, total: blunt ? 1 : full, blunt, charges,
+      full, force, total: blunt ? 1 : full, blunt, charges,
       hpReduction: GameState.relicBonuses?.hpReduction ?? 0,
       autodig: Upgrades.getAutoDigDamage(),
       blockName: block && typeof Blocks.displayName === 'function' ? Blocks.displayName(block) : null,
@@ -294,6 +296,7 @@ const HudSheets = (() => {
     if (m.souvenirs.owned || m.trophies.owned) d.push(row(`✨ ${esc(t('hud.p_coll_active'))}`, `+${num(m.collApplied)}`));
     if (m.pioneer.owned) d.push(row(`🌟 ${esc(t('hud.p_pioneer'))}`, `+${num(m.pioneer.value)}`, '', ['pioneer', esc(t('hud.p_pioneer_help'))]));
     if (m.forge && m.forge.owned) d.push(row(`🔨 ${esc(t('hud.p_forge'))}`, `+${num(m.forge.value)}`, '', ['forge', esc(t('hud.p_forge_help'))]));
+    if (m.force) d.push(row(`💪 ${esc(DigRage.tr('f_name'))}`, `+${num(m.force)}`));
     const totalLbl = m.blockName ? t('hud.p_total_block', { block: m.blockName }) : t('hud.p_total');
     d.push(row(`<b>${esc(totalLbl)}</b>`, `<b class="hud-dmg">${num(m.total)}</b>`, 'hud-row-total'));
     let dmg = `<ul class="hud-rows">${d.join('')}</ul>`;
@@ -440,6 +443,7 @@ const HudSheets = (() => {
     const flat = _sources('damage_flat', type, nowMs);
     const fam = { souvenir: 3, trophy: 4, pioneer: 5, forge: 6 };
     for (const it of flat) dmgSteps.push({ order: fam[it.family], key: it.family, group: 'flat', op: '+', unit: 'dmg', ...it });
+    if (p.force) dmgSteps.push({ order: 7, key: 'force', group: 'flat', op: '+', unit: 'dmg', value: p.force, name: DigRage.tr('f_name'), icon: '💪', active: true });
     dmgSteps.sort((a, b) => a.order - b.order);
     const blunt = p.blunt;
     const dmgTotal = p.total;   // = valeur passée à PickaxeCharges.hit par onBlockHit (1 si émoussée)
@@ -549,7 +553,7 @@ const HudSheets = (() => {
         + ul([row(esc(t('hud.p_base_total')), num(d.base), 'hud-row-sum')]);
     }
     out += cat('souvenir', '🎁', t('blk.souvenirs')) + cat('trophy', '🏆', t('blk.trophies'))
-      + cat('pioneer', '🌟', t('hud.p_pioneer')) + cat('forge', '🔨', t('hud.p_forge'));
+      + cat('pioneer', '🌟', t('hud.p_pioneer')) + cat('forge', '🔨', t('hud.p_forge')) + (d.steps.some(s => s.key === 'force') ? cat('force', '💪', DigRage.tr('f_name')) : '');
     const total = [row(`<b>${esc(t('blk.dmg_full'))}</b>`, `<b class="hud-dmg">${num(d.full)}</b>`, 'hud-row-total',
       ['dorder', `${esc(t('blk.dmg_order'))} ${esc(t('blk.footer'))}`])];
     if (d.blunt) total.push(row(`🪫 ${esc(t('blk.blunt'))}`, `<b class="hud-dmg">${num(d.total)}</b>`, 'hud-row-total', ['blunt', esc(t('hud.p_blunt', { v: num(d.full) }))]));
