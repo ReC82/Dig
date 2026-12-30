@@ -16,6 +16,7 @@
 
 const db = require('./db');
 const MicroBonus = require('../public/js/microBonus');
+const miningCurve = require('./miningCurve');
 
 const conn = () => db.getDb();
 const MAX_LABEL = 80;
@@ -153,12 +154,16 @@ const BOOSTED = new Set(['rare', 'epique', 'legendaire']);
 const _hits = (hp, dmg) => Math.ceil(Math.round(hp * 100) / Math.round(dmg * 100));
 const _fr = (v, digits = 2) => Number(v).toLocaleString('fr-BE', { maximumFractionDigits: digits });
 
-function _pool(types, depth, luckMult) {
-  const scale = 1 + (depth - 1) * 0.12;
-  return types.filter(t => t.active !== false && depth >= t.minDepth).map(t => {
+function _pool(types, depth, luckMult, curve = null) {
+  const list = types.filter(t => t.active !== false && depth >= t.minDepth).map(t => {
     const w = t.fadeFrom != null && t.fadeWeight > 0 && depth > t.fadeFrom ? t.fadeWeight : t.weight;
-    return { t, w, wl: w * (BOOSTED.has(t.rarity ?? t.rarityKey) ? luckMult : 1), hp: Math.ceil(t.hpBase * scale) };
+    return { t, w, wl: w * (BOOSTED.has(t.rarity ?? t.rarityKey) ? luckMult : 1), hp: miningCurve.hpNow(t.hpBase, depth) };
   });
+  if (curve) {   // #266 : courbe de la saison en cours
+    const W = list.reduce((s, e) => s + e.w, 0), odds = list.map(e => ({ hpBase: e.t.hpBase, p: e.w / W }));
+    for (const e of list) e.hp = miningCurve.hpProposed(odds, e.t.hpBase, depth, 0, curve);
+  }
+  return list;
 }
 
 /**
@@ -171,10 +176,10 @@ function _pool(types, depth, luckMult) {
  * savedPer100Sd : écart-type du nombre de coups économisés sur 100 blocs (blocs indépendants).
  * zero : aucun bloc possible ne demande un coup de moins (vrai zéro, pas un arrondi).
  */
-function simulate(effect, { depth = 50, luck = 0, bases = [1, 2, 5, 10, 15, 25], types = _types() } = {}) {
+function simulate(effect, { depth = 50, luck = 0, bases = [1, 2, 5, 10, 15, 25], types = _types(), curve = null } = {}) {
   const d = Math.max(1, Math.min(10_000, Math.floor(Number(depth) || 1)));
   const luckLevel = Math.max(0, Math.min(LUCK_MAX, Math.floor(Number(luck) || 0)));
-  const pool = _pool(types, d, 1 + luckLevel * LUCK_PER_LEVEL);
+  const pool = _pool(types, d, 1 + luckLevel * LUCK_PER_LEVEL, curve);
   const W = pool.reduce((s, e) => s + e.w, 0) || 1;
   const WL = pool.reduce((s, e) => s + e.wl, 0) || 1;
   const share = pool.reduce((s, e) => s + (MicroBonus.appliesTo(effect, { id: e.t.id, category: e.t.category }) ? e.wl : 0), 0) / WL;
@@ -327,7 +332,7 @@ function preview(effectInput, { depth, luck, nowMs = Date.now() } = {}) {
   if (!effect.schedule.from && !effect.schedule.to && !effect.schedule.months && !effect.schedule.weekdays && !effect.schedule.monthDays) {
     warnings.push('Effet permanent : avantage durable au classement pour les détenteurs (voir les alternatives du rapport #81).');
   }
-  const simulation = simulate(effect, { depth, luck, types });
+  const simulation = simulate(effect, { depth, luck, types, curve: require('./miningRules').curve() });
   const state = MicroBonus.stateAt(effect, nowMs, 'fr');
   return {
     effect,

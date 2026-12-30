@@ -5,6 +5,7 @@
  * Le client tire la résistance de chaque bloc de façon reproductible (#35) :
  *   type « PV » = _pickType(profondeur, Chance neutre, rng(graine, n° du bloc, 'hp'))
  *   PV          = ceil(hpBase × (1 + 0,12 (profondeur − 1)) × (1 − réduction de PV))
+ *   Saison à courbe adoucie (#266) : même tirage, PV de miningCurve.js ; une variante de catalogue porte alors `curve`.
  * Le serveur rejoue ici exactement le même calcul (même générateur, même pool, même ordre des
  * opérations flottantes) pour chaque bloc qu'une sauvegarde déclare détruit. Seuls les éléments
  * vérifiables sont pris tels quels (graine épinglée par le serveur, numéro du bloc, profondeur,
@@ -21,6 +22,8 @@
  * minimal sur TOUTES les façons de placer au plus K sauts (programmation dynamique) : aucun joueur
  * honnête ne peut avoir infligé moins.
  */
+
+const Curve = require('./miningCurve');
 
 const HP_SCALE_PER_M = 0.12;
 
@@ -97,6 +100,33 @@ function variantsFor(claimedVersion) {
   return [...out];
 }
 
+// ── Courbe de la saison (#266) ───────────────────────────────────────────────
+
+const _curved = new WeakMap();
+/** La même variante de catalogue, avec les PV de la courbe adoucie (mémorisée avec elle). */
+function withCurve(v, version = Curve.CURRENT) {
+  if (!Curve.of(version)) return v;
+  if (!_curved.has(v)) _curved.set(v, { types: v.types, pools: new Map(), curve: Curve.of(version) });
+  return _curved.get(v);
+}
+
+/**
+ * Groupes de variantes à évaluer pour une sauvegarde : un groupe = un catalogue. `version` : courbe de la saison ; `sure` : le jeu l'applique depuis la
+ * sauvegarde précédente. Sinon (page d'avant #266, premier échange de la saison) le groupe garde les deux courbes, bloc par bloc la plus favorable.
+ */
+function groupsFor(claimedVersion, { version = 0, sure = false } = {}) {
+  return variantsFor(claimedVersion).map(v => (!version ? [v] : sure ? [withCurve(v, version)] : [v, withCurve(v, version)]));
+}
+
+/**
+ * PV crédités pour un bloc détruit par une bombe, la Rage ou une clé enregistrée : le minimum des catalogues, avec la courbe qui coûte le plus. Ce crédit
+ * couvre ainsi toujours le mètre correspondant, quelle que soit la page du joueur.
+ */
+function creditHp(seed, seq, depth, maxReduction, version = 0) {
+  const all = allVariants(), old = blockHp(seed, seq, depth, all, maxReduction);
+  return version ? Math.max(old, blockHp(seed, seq, depth, all.map(v => withCurve(v, version)), maxReduction)) : old;
+}
+
 /** Toutes les variantes connues, formats 1 et 2 (contrôle du bloc courant, le plus tolérant). */
 function allVariants() {
   const out = new Set(variantsFor(undefined));
@@ -142,6 +172,11 @@ function _pool(variant, depth) {
     entries.push({ hpBase: t.hpBase, w: t.fadeFrom != null && depth > t.fadeFrom ? t.fadeWeight : t.weight });
   }
   const total = entries.reduce((s, e) => s + e.w, 0);
+  // Courbe adoucie : résistances resserrées autour de la moyenne du même tirage (formule partagée avec le jeu)
+  if (variant.curve) {
+    const odds = entries.map(e => ({ hpBase: e.hpBase, p: e.w / total }));
+    for (const e of entries) e.hpBase = Curve.baseOf(odds, e.hpBase, depth, variant.curve);
+  }
   const fallback = (variant.types.find(t => t.id === 'pierre') || variant.types[0]).hpBase;
   p = { entries, total, fallback };
   if (variant.pools.size >= POOL_CACHE_MAX) variant.pools.clear();
@@ -170,7 +205,7 @@ function blockHp(seed, seq, depth, variants, maxReduction, r = firstRandom(seed,
   const scale = 1 + (depth - 1) * HP_SCALE_PER_M;
   let min = Infinity;
   for (const v of variants) {
-    const hp = Math.ceil(_pickHpBase(v, depth, r) * scale * (1 - maxReduction));
+    const hp = Math.ceil(_pickHpBase(v, depth, r) * (v.curve ? Curve.scaleOf(depth, v.curve) : scale) * (1 - maxReduction));
     if (hp < min) min = hp;
   }
   return min;
@@ -219,7 +254,7 @@ function minCostWalk({ seed, lowSeq, skips, from, credit, target, variants, maxR
 
 module.exports = {
   HP_SCALE_PER_M, MAX_DP_SKIPS,
-  setCatalogs, variantsFor, allVariants, isReady, ensureReady,
+  setCatalogs, variantsFor, groupsFor, withCurve, creditHp, allVariants, isReady, ensureReady,
   firstRandom, blockHp, minCostWalk,
   _fromCatalog,
 };

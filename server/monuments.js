@@ -173,6 +173,7 @@ function init() {
   _seedNoel2026();
   Parts.init();
   require('./harvest').init();
+  require('./miningRules').init();
   _backfillCompletions();
   // Réinitialisation d'un bac à sable « monuments » (#131) : efface aussi les dons de TEST de ce compte (ou tous, compte 0)
   previews.registerSandboxHook(MON_KEY, {
@@ -496,6 +497,8 @@ function processSave(userId) {
       _adjust(scope, userId, rune.credit.item, rune.credit.qty, { kind: 'rune', ref: rune.credit.ref });
       credited[rune.credit.item] = (credited[rune.credit.item] ?? 0) + rune.credit.qty;
     }
+    // Récolte de base ×2 dès 250 m (#266) : même bloc, donc aussi pour une rune ou l'Auto-Dig ; les bonus à la main s'ajoutent ensuite (harvest.js)
+    for (const [id, n] of Object.entries(require('./miningRules').deepExtra(userId, credited))) { _adjust(scope, userId, id, n, { kind: 'mined_deep' }); credited[id] += n; }
     return { scope, credited, ...(rune && rune.effectId ? { rune: { effectId: rune.effectId, item: rune.credit?.item ?? null, qty: rune.credit?.qty ?? 0, remaining: rune.remaining } } : {}) };
   });
 }

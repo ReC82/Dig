@@ -1759,7 +1759,7 @@ app.post('/api/admin/blocks/simulate', requireAdmin, catalogRoute('POST /api/adm
   const v = blockCatalog.validateCatalog(source.types);
   if (v.errors.length) throw new blockCatalog.CatalogError(400, 'Catalogue invalide.', v.errors);
   return { results: blockCatalog.simulate(v.types, {
-    depths: req.body?.depths, n: Number(req.body?.n ?? 10000), luckLevel: Number(req.body?.luckLevel ?? 0) }) };
+    depths: req.body?.depths, n: Number(req.body?.n ?? 10000), luckLevel: Number(req.body?.luckLevel ?? 0), curve: require('./miningRules').curve() }) };
 }));
 
 app.post('/api/admin/blocks/publish', requireAdmin, catalogRoute('POST /api/admin/blocks/publish',
@@ -2334,6 +2334,7 @@ app.put('/api/admin/config', requireAdmin, (req, res) => {
     const checked = antibot.validateConfigValue(key, value) ?? antibotResponses.validateConfigValue(key, value) ?? autoclickDetector.validateConfigValue(key, value) ?? extensionSignatures.validateConfigValue(key, value) ?? validateLeagueConfigValue(key, value) ?? seasonThemes.validateConfigValue(key, value) ?? guestTransfer.validateConfigValue(key, value)
       ?? installPrompt.validateConfigValue(key, value)
       ?? validateManualBlockRule(key, value)
+      ?? require('./miningRules').validateConfigValue(key, value)
       ?? validateEconomyValue(key, value);
     if (checked.error) return res.status(400).json({ error: checked.error });
     const previous = getAdminConfig()[key];

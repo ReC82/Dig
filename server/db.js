@@ -1104,6 +1104,8 @@ function initDb() {
   cfgStmt.run('chest_cost_simple',  '2000');
   cfgStmt.run('chest_cost_rare',    '15000');
   cfgStmt.run('chest_cost_antique', '80000');
+  // Minage profond (#266) : retour à l'ancienne règle à partir d'une saison (server/miningRules.js)
+  cfgStmt.run('mining_curve_until', 'jamais');
   // Bonus en jeu des souvenirs d'événements (#81) : OFF par défaut, arrêt d'urgence dans ✨ Micro-bonus
   cfgStmt.run('souvenir_bonus_mode', 'off');
 
@@ -1146,6 +1148,9 @@ function initDb() {
     // et relégations suspendues jusqu'à un GO ultérieur, nouveaux inscrits dans la même ligue. Regroupement à la
     // clôture de la saison en cours (seasons.closeActiveSeason). Réactivation : Config → league_mode = promotion.
     { id: 'issue152-single-league-2026-12-19', key: 'league_mode', expected: [null, 'promotion'], value: 'single' },
+    // #266, GO du propriétaire du 30/12/2026 (issuecomment-8228305517 et corps du ticket) : PV adoucis (A 0,08) et 2 matériaux de base par bloc dès
+    // 250 m, pour les saisons qui commencent le 04/01/2027 ou après. Retour arrière au reset suivant : Config → mining_curve_until.
+    { id: 'issue266-mining-curve-2027-01-04', key: 'mining_curve_from', expected: null, value: '2027-01-04' },
   ];
   for (const d of decisions) {
     _db.transaction(() => {

@@ -1,5 +1,5 @@
 /**
- * #266 — minage profond : courbe proposée (moyenne conservée, écart resserré, continuité, Chance neutre), vraie mine inchangée, essai isolé
+ * #266 — minage profond : courbe proposée (moyenne conservée, écart resserré, continuité, Chance neutre), essai isolé (vraie mine : mining-curve-266.test.js)
  * « actuel / proposé » (tirage identique au jeu, résultats impossibles refusés, aucune table réelle écrite), langues.
  */
 'use strict';
@@ -17,7 +17,7 @@ const newUser = name => Number(c().prepare("INSERT INTO users (username, passwor
 const mean = (pool, f) => pool.reduce((s, e) => s + e.p * f(e.hpBase), 0);
 function game() {
   const ctx = { GameState: { upgrades: { luck: 12 }, relicBonuses: {}, blockSeed: 1, blockSeq: 0 }, console };
-  vm.runInNewContext(`${fs.readFileSync(path.join(__dirname, '../public/js/blocks.js'), 'utf8')};this.B=Blocks;`, ctx);
+  vm.runInNewContext(`${['miningCurve', 'blocks'].map(f => fs.readFileSync(path.join(__dirname, `../public/js/${f}.js`), 'utf8')).join('\n')};this.B=Blocks;`, ctx);
   const p = catalog.getPublished(); assert.ok(ctx.B.applyCatalog({ version: p.version, types: p.types }));
   return ctx;
 }
@@ -55,14 +55,16 @@ test('rendement : matériaux de base seulement, par palier', () => {
   for (const id of ['diamant', 'emeraude', 'coffre_bois', 'festif_boule_neige', 'minerai_or']) assert.strictEqual(C.yieldOf(id, 900), 1);
 });
 
-test('la vraie mine n\'utilise pas la courbe proposée ; côté « actuel » = tirage exact du jeu', () => {
-  for (const f of ['public/js/blocks.js', 'public/js/main.js', 'server/blockHp.js', 'server/antibot.js']) assert.ok(!/miningCurve/.test(fs.readFileSync(path.join(__dirname, '..', f), 'utf8')), f);
+test('essai : côté « actuel » = tirage exact du jeu hors courbe, côté « proposé » = tirage exact du jeu avec la courbe', () => {
   const ctx = game(), seed = 4242;
   for (const depth of T.DEPTHS) {
     ctx.GameState.blockSeed = seed; ctx.GameState.blockSeq = 0;
     const real = Array.from({ length: 60 }, () => { const b = ctx.B.spawn(depth); return { id: ctx.B.idOf(b.type), hp: b.hp }; });
     assert.deepStrictEqual(T.blocksOf(seed, depth, 'now', 60).map(({ id, hp }) => ({ id, hp })), real);
-    assert.deepStrictEqual(T.blocksOf(seed, depth, 'next', 60).map(b => b.id), real.map(b => b.id), 'mêmes blocs des deux côtés');
+    ctx.GameState.blockSeq = 0; ctx.GameState.seasonStats = { curve: 1 };
+    const next = Array.from({ length: 60 }, () => { const b = ctx.B.spawn(depth); return { id: ctx.B.idOf(b.type), hp: b.hp }; }); delete ctx.GameState.seasonStats;
+    assert.deepStrictEqual(T.blocksOf(seed, depth, 'next', 60).map(({ id, hp }) => ({ id, hp })), next);
+    assert.deepStrictEqual(next.map(b => b.id), real.map(b => b.id), 'mêmes blocs des deux côtés');
   }
   assert.strictEqual(blockHp.HP_SCALE_PER_M, C.SLOPE);
 });

@@ -6,14 +6,16 @@ const DigMiningTrial = (() => {
   'use strict';
   const Q = typeof DigQuickTrial !== 'undefined' ? DigQuickTrial : require('./quickTrial');
   const TXT = {
-    fr: { title: 'Minage profond : comparer', depth: 'Profondeur', gear: 'Pioche prêtée (dégâts)', fresh: '1re saison · {n}', veteran: 'Ancien · {n}', now: 'Actuel', next: 'Proposé', go: 'Creuser {s} s', redo: 'Refaire', range: '1 Pierre : {a} à {b} PV', tap: 'Frapper : {mat}', left: '{n} / {m} PV', time: '{s} s', stop: 'Arrêter', broken: 'Blocs cassés', count: 'Blocs cassés : {n}', hits: 'Coups par bloc', mats: 'Matériaux de base', log: 'Bloc par bloc', row: '{mat} · {hp} PV · {n} coups', same: 'Mêmes blocs des deux côtés. Légendaires : environ 1 bloc sur {n} ici, avant comme après.', other: 'Autres blocs' },
-    en: { title: 'Deep mining: compare', depth: 'Depth', gear: 'Pickaxe on loan (damage)', fresh: '1st season · {n}', veteran: 'Veteran · {n}', now: 'Current', next: 'Proposed', go: 'Dig for {s} s', redo: 'Try again', range: '1 Stone: {a} to {b} HP', tap: 'Hit: {mat}', left: '{n} / {m} HP', time: '{s} s', stop: 'Stop', broken: 'Blocks broken', count: 'Blocks broken: {n}', hits: 'Hits per block', mats: 'Basic materials', log: 'Block by block', row: '{mat} · {hp} HP · {n} hits', same: 'Same blocks on both sides. Legendaries: about 1 block in {n} here, before and after.', other: 'Other blocks' },
-    nl: { title: 'Diep graven: vergelijken', depth: 'Diepte', gear: 'Geleend houweel (schade)', fresh: '1e seizoen · {n}', veteran: 'Ervaren · {n}', now: 'Huidig', next: 'Voorstel', go: '{s} s graven', redo: 'Opnieuw', range: '1 Steen: {a} tot {b} HP', tap: 'Sla op: {mat}', left: '{n} / {m} HP', time: '{s} s', stop: 'Stoppen', broken: 'Gebroken blokken', count: 'Gebroken blokken: {n}', hits: 'Slagen per blok', mats: 'Basismaterialen', log: 'Blok per blok', row: '{mat} · {hp} HP · {n} slagen', same: 'Dezelfde blokken aan beide kanten. Legendarisch: ongeveer 1 op {n} blokken hier, voor en na.', other: 'Andere blokken' },
-    es: { title: 'Minería profunda: comparar', depth: 'Profundidad', gear: 'Pico prestado (daño)', fresh: '1.ª temporada · {n}', veteran: 'Veterano · {n}', now: 'Actual', next: 'Propuesta', go: 'Cavar {s} s', redo: 'Repetir', range: '1 Piedra: de {a} a {b} PV', tap: 'Golpear: {mat}', left: '{n} / {m} PV', time: '{s} s', stop: 'Parar', broken: 'Bloques rotos', count: 'Bloques rotos: {n}', hits: 'Golpes por bloque', mats: 'Materiales básicos', log: 'Bloque a bloque', row: '{mat} · {hp} PV · {n} golpes', same: 'Los mismos bloques en ambos lados. Legendarios: cerca de 1 de cada {n} bloques aquí, antes y después.', other: 'Otros bloques' },
+    fr: { title: 'Minage profond : comparer', depth: 'Profondeur', gear: 'Pioche prêtée (dégâts)', fresh: '1re saison · {n}', veteran: 'Ancien · {n}', now: 'Actuel', next: 'Proposé', now_live: 'Avant', next_live: 'Maintenant', go: 'Creuser {s} s', redo: 'Refaire', range: '1 Pierre : {a} à {b} PV', tap: 'Frapper : {mat}', left: '{n} / {m} PV', time: '{s} s', stop: 'Arrêter', broken: 'Blocs cassés', count: 'Blocs cassés : {n}', hits: 'Coups par bloc', mats: 'Matériaux de base', log: 'Bloc par bloc', row: '{mat} · {hp} PV · {n} coups', same: 'Mêmes blocs des deux côtés. Légendaires : environ 1 bloc sur {n} ici, avant comme après.', other: 'Autres blocs' },
+    en: { title: 'Deep mining: compare', depth: 'Depth', gear: 'Pickaxe on loan (damage)', fresh: '1st season · {n}', veteran: 'Veteran · {n}', now: 'Current', next: 'Proposed', now_live: 'Before', next_live: 'Now', go: 'Dig for {s} s', redo: 'Try again', range: '1 Stone: {a} to {b} HP', tap: 'Hit: {mat}', left: '{n} / {m} HP', time: '{s} s', stop: 'Stop', broken: 'Blocks broken', count: 'Blocks broken: {n}', hits: 'Hits per block', mats: 'Basic materials', log: 'Block by block', row: '{mat} · {hp} HP · {n} hits', same: 'Same blocks on both sides. Legendaries: about 1 block in {n} here, before and after.', other: 'Other blocks' },
+    nl: { title: 'Diep graven: vergelijken', depth: 'Diepte', gear: 'Geleend houweel (schade)', fresh: '1e seizoen · {n}', veteran: 'Ervaren · {n}', now: 'Huidig', next: 'Voorstel', now_live: 'Vroeger', next_live: 'Nu', go: '{s} s graven', redo: 'Opnieuw', range: '1 Steen: {a} tot {b} HP', tap: 'Sla op: {mat}', left: '{n} / {m} HP', time: '{s} s', stop: 'Stoppen', broken: 'Gebroken blokken', count: 'Gebroken blokken: {n}', hits: 'Slagen per blok', mats: 'Basismaterialen', log: 'Blok per blok', row: '{mat} · {hp} HP · {n} slagen', same: 'Dezelfde blokken aan beide kanten. Legendarisch: ongeveer 1 op {n} blokken hier, voor en na.', other: 'Andere blokken' },
+    es: { title: 'Minería profunda: comparar', depth: 'Profundidad', gear: 'Pico prestado (daño)', fresh: '1.ª temporada · {n}', veteran: 'Veterano · {n}', now: 'Actual', next: 'Propuesta', now_live: 'Antes', next_live: 'Ahora', go: 'Cavar {s} s', redo: 'Repetir', range: '1 Piedra: de {a} a {b} PV', tap: 'Golpear: {mat}', left: '{n} / {m} PV', time: '{s} s', stop: 'Parar', broken: 'Bloques rotos', count: 'Bloques rotos: {n}', hits: 'Golpes por bloque', mats: 'Materiales básicos', log: 'Bloque a bloque', row: '{mat} · {hp} PV · {n} golpes', same: 'Los mismos bloques en ambos lados. Legendarios: cerca de 1 de cada {n} bloques aquí, antes y después.', other: 'Otros bloques' },
   };
   const tr = Q.translator(TXT), SIDES = ['now', 'next'], REST_MS = 250, MIN_GAP_MS = 55;   // touche maintenue : pas plus vite qu'une main
   let play = null;   // manche affichée : { key, i, hp, n, hits, rest, over }
   const now = () => performance.now();
+  /** Une fois la courbe en service (#266), « Actuel / Proposé » devient « Avant / Maintenant ». */
+  const name = (ui, side) => tr(ui.data.live ? `${side}_live` : side);
 
   /** Coup à la main ou de l'Auto-Dig ; un bloc cassé laisse place au suivant après une courte pause, comme dans la mine. */
   function damage(ui, amount, byHand) {
@@ -26,7 +28,7 @@ const DigMiningTrial = (() => {
     const { el, btn } = ui, d = ui.data, r = d.round, g = d.gears[d.gear], key = r.startedAt;
     if (!play || play.key !== key) play = { key, i: 0, hp: r.blocks[0].hp, n: 0, hits: [], rest: 0, last: 0, over: false, failed: false };
     const left0 = ui.left(r), seen = now(), row = el('div', 'fyd-mine'), b = btn('fyd-block', null, () => { damage(ui, g.damage, true); paint(); if (!play.over) { b.classList.remove('is-hit'); void b.offsetWidth; b.classList.add('is-hit'); } }, 'main');
-    const ico = el('span'), bar = el('span', 'fyd-hp'), fill = el('span'), info = el('div', 'fyd-info'), side = el('p', 'fyd-per', tr(r.side)), mat = el('p', 'fyd-note'), hp = el('p', 'fyd-note'), time = el('p', 'fyd-stock'), t = el('b'), count = el('p', 'fyd-note');
+    const ico = el('span'), bar = el('span', 'fyd-hp'), fill = el('span'), info = el('div', 'fyd-info'), side = el('p', 'fyd-per', name(ui, r.side)), mat = el('p', 'fyd-note'), hp = el('p', 'fyd-note'), time = el('p', 'fyd-stock'), t = el('b'), count = el('p', 'fyd-note');
     bar.appendChild(fill); b.append(ico, bar); time.appendChild(t); info.append(side, mat, hp, time, count); row.append(b, info); ui.body.appendChild(row);
     ui.body.appendChild(btn('btn btn-secondary fyd-wide', tr('stop'), end, 'stop'));
     let shown = -1;
@@ -66,7 +68,7 @@ const DigMiningTrial = (() => {
     const cols = el('div', 'fyd-row mt-cols'), nextUp = SIDES.find(s => !d.results[s]);
     for (const s of SIDES) {
       const r = d.results[s], c = el('section', 'fyd-card'), [a, b] = d.ranges[s];
-      c.append(el('b', null, tr(s)), el('p', 'fyd-note', tr('range', { a: ui.num(a), b: ui.num(b) })));
+      c.append(el('b', null, name(ui, s)), el('p', 'fyd-note', tr('range', { a: ui.num(a), b: ui.num(b) })));
       if (r) for (const [k, v] of [['broken', r.blocks.length], ['hits', mean(r)], ['mats', r.materials]]) { const p = el('p', 'mt-stat'); p.append(el('span', null, tr(k)), el('b', null, v == null ? '—' : ui.num(v))); c.appendChild(p); }
       c.appendChild(btn(`btn ${s === nextUp ? 'btn-primary' : 'btn-secondary'} fyd-wide`, r ? tr('redo') : tr('go', { s: d.roundMs / 1000 }), () => ui.act('start', { side: s }), s === nextUp ? 'main' : `go-${s}`));
       cols.appendChild(c);
@@ -74,7 +76,7 @@ const DigMiningTrial = (() => {
     ui.body.append(cols, el('p', 'fyd-note', tr('same', { n: d.legendOneIn })));
     if (SIDES.some(s => d.results[s]?.blocks.length)) {
       const box = el('details', 'fyd-help'); box.appendChild(el('summary', null, tr('log')));
-      for (const s of SIDES) if (d.results[s]) { box.appendChild(el('b', null, tr(s))); for (const x of d.results[s].blocks) box.appendChild(el('p', null, tr('row', { mat: ui.name(x.id), hp: ui.num(x.hp), n: ui.num(x.hits) }))); }
+      for (const s of SIDES) if (d.results[s]) { box.appendChild(el('b', null, name(ui, s))); for (const x of d.results[s].blocks) box.appendChild(el('p', null, tr('row', { mat: ui.name(x.id), hp: ui.num(x.hp), n: ui.num(x.hits) }))); }
       ui.body.appendChild(box);
     }
     if (!nextUp) ui.body.appendChild(btn('btn btn-secondary fyd-wide', tr('other'), () => ui.act('setup'), 'main'));

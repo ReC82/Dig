@@ -5796,7 +5796,7 @@ async function _playHeartbeat(force = false) {
 // ── Saisons ───────────────────────────────────────────────────────────────────
 
 /** Applique le reset de début de saison (côté client). */
-function _applySeasonReset(newSeasonId, gemsCap, seasonLabel = null) {
+function _applySeasonReset(newSeasonId, gemsCap, seasonLabel = null, curve = 0) {
   GameState.coins           = 0;
   GameState.gems            = Math.min(GameState.gems, gemsCap);
   GameState.coinBoost       = { multiplier: 1, expiresAt: 0 };
@@ -5809,7 +5809,7 @@ function _applySeasonReset(newSeasonId, gemsCap, seasonLabel = null) {
   GameState.treasureClaims   = [];
   GameState.upgrades         = { luck: 0, bag: 0, treasure: 0, autodig: 0, fragment_shop: 0, block_reroll: 0 };
   GameState.shopChestsBought = { simple: 0, rare: 0, antique: 0 };
-  GameState.seasonStats      = { seasonId: newSeasonId, maxDepth: 0, manualBlocks: 0, handFinalBlocks: 0, handFinalByType: {}, manualByType: {}, autoBlocks: 0, manualClicks: 0, suspiciousScore: 0, suspiciousBlocks: 0, suspiciousValidBlocks: 0, fastManualBlocks: 0, fastOnlyBlocks: 0, throttledHits: 0, regularityScore: 0, isActive: false };
+  GameState.seasonStats      = { seasonId: newSeasonId, curve, maxDepth: 0, manualBlocks: 0, handFinalBlocks: 0, handFinalByType: {}, manualByType: {}, autoBlocks: 0, manualClicks: 0, suspiciousScore: 0, suspiciousBlocks: 0, suspiciousValidBlocks: 0, fastManualBlocks: 0, fastOnlyBlocks: 0, throttledHits: 0, regularityScore: 0, isActive: false };
   _clickTimestamps.length   = 0;   // reset du buffer d'intervalles
   _clickLog.length          = 0;   // reset du buffer CPS
   // Recalcule damage = pickaxeLevel (1) + relicBonuses.damageFlat (permanent)
@@ -5858,14 +5858,16 @@ async function _pollSeason() {
     _applyServerEconomy(data.config?.economy);
     DigGuest.configure(data.config?.guestReminder);   // rappel d'inscription des invités (#95)
     DigInstall.configure(data.config?.installPrompt);  // invitation « Installer Dig » (#96)
+    const curve = data.config?.miningCurve === 1 ? 1 : 0;   // #266 : courbe des PV, la même pour toute la saison
     if (data.season.id !== GameState.seasonStats.seasonId && GameState.seasonStats.seasonId !== 0) {
       // Nouvelle saison : sa collection de la semaine n'apparaît au catalogue qu'à sa création (#39)
       Collection.fetchCatalog(() => { if (isViewActive('collection')) renderCollection(); });
-      _applySeasonReset(data.season.id, data.config?.gemsCap ?? 100, _seasonFullName(data.season.name, data.season.theme));
+      _applySeasonReset(data.season.id, data.config?.gemsCap ?? 100, _seasonFullName(data.season.name, data.season.theme), curve);
     } else if (GameState.seasonStats.seasonId === 0 && data.season.id) {
       // Premier sync : on enregistre juste l'ID sans reset
       GameState.seasonStats.seasonId = data.season.id;
     }
+    GameState.seasonStats.curve = curve;   // le bloc déjà commencé garde ses PV
     if (isViewActive('season')) renderSeasonView(data);
     else _updateSeasonNavDot(data.next);
   } catch (err) { console.warn('[saison] synchronisation impossible', err); }

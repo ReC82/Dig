@@ -475,6 +475,7 @@ const HudSheets = (() => {
       block: { name: Blocks.displayName ? Blocks.displayName(shown) : shown.name, rarityKey: shown.rarityKey || null, depth: cur.depth,
         hp, maxHp, isChest: !!type.isChest, isGem: !!type.isGem, festive, reward: cur.reward,
         // #204 : récolte à la main de ce matériau, en centièmes (bloc ordinaire seulement ; 0 = rien à montrer)
+        base: MiningCurve.of(GameState.seasonStats?.curve) && shown === type && !festive ? MiningCurve.yieldOf(Blocks.idOf(type), cur.depth) : 1,   // #266 : 2 matériaux de base dès 250 m
         harvest: type.isChest || festive || cur.runeId || shown !== type ? 0 : Number((GameState.harvestCents || {})[Blocks.idOf ? Blocks.idOf(type) : '']) || 0 },
       damage: { steps: dmgSteps, base: p.base, levelDamage: p.levelDamage, full: p.full, total: dmgTotal, blunt,
         gain: GameState.normAmount(dmgTotal - p.levelDamage), capped: p.capped, raw: p.raw, applied: p.applied, charges: p.charges, saveSrc },
@@ -637,7 +638,7 @@ const HudSheets = (() => {
     const rar = b.rarityKey ? t(`rarity.${b.rarityKey.replace('-', '_')}`) : '';
     const hero = `<div class="hud-blk"><p class="hud-hero-lv">${esc(b.name)}${rar ? ` ${muted(esc(rar))}` : ''}</p>`
       + `<p class="hud-blk-s">${esc(t('stats.depth_val', { n: int(b.depth) }))} · ${esc(t('blk.hp'))} ${esc(NumFmt.hp(b.hp))} / ${esc(NumFmt.hp(b.maxHp))}</p>`
-      + (b.harvest > 0 ? `<p class="hud-blk-s">${esc(t('blk.harvest', { n: num((100 + b.harvest) / 100) }))}</p>` : '') + '</div>';
+      + (b.harvest > 0 || b.base > 1 ? `<p class="hud-blk-s">${esc(t('blk.harvest', { n: num(((b.base || 1) * 100 + b.harvest) / 100) }))}</p>` : '') + '</div>';
     const ex = m.coins.example;
     const head = {
       dmg: ['⛏', t('blk.tab_dmg'), `${num(m.damage.total)}${m.damage.blunt ? ' 🪫' : ''}`, t('blk.per_hit')],
