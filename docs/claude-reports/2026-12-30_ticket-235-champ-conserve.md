@@ -71,3 +71,7 @@ Aucune décision utilisateur nécessaire.
 ## 9. Reste à réaliser
 
 Rien pour ce ticket.
+
+## Nettoyage de fin de ticket
+
+5 éléments supprimés (433,8 Mo) : dossier de session, trois bases de test, worktree du ticket. Worktree de release retiré. Conservés : 0, échecs : 0.
