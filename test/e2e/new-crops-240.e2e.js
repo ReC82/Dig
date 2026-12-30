@@ -64,7 +64,7 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
   // Usages
   for (const [k, q] of [['cendrelle', 4], ['charbon', 20]]) put(k, q);
   await village(); await page.evaluate(() => DigVillage.goTo('composteur')); await page.waitForSelector('.vil-cp-act'); await page.locator('.vil-alch-kind button', { hasText: 'Cendrelle' }).click(); await pause(200);
-  { const r = await page.evaluate(() => { const l = document.querySelector('.vil-bscreen .vil-line'), i = l.querySelector('img'); return { t: l.innerText, w: i ? i.naturalWidth : 0 }; }); check('compost : ingrédient nommé et illustré', /Cendrelle/.test(r.t) && r.w > 0, JSON.stringify(r)); }
+  { const r = await page.evaluate(() => { const l = document.querySelector('.vil-bscreen .vil-line'), i = l.querySelector('img'); return { t: l.innerText, w: i ? i.naturalWidth : 0 }; }); check('compost : ingrédient nommé et illustré', /Feuille de cendrelle/.test(r.t) && r.w > 0, JSON.stringify(r)); }
   await shots('compost', '.vil-bscreen');
   await page.locator('.vil-cp-act').click(); await pause(200); await yes(); check('compost : deux cendrelles débitées', own('cendrelle') === 2 && /Fermentation/.test(await page.innerText('.vil-bscreen')));
   await village(); await page.evaluate(() => DigVillage.goTo('alchimie')); await page.waitForSelector('.vil-alch-kind'); await page.locator('.vil-alch-kind button', { hasText: 'Cultivée' }).first().click(); await pause(250);

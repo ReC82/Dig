@@ -94,7 +94,7 @@ test('utilité : compost des trois ordinaires, catalyseurs des trois rares ; co�
 
 test('aucun indice sur un lieu inconnu ; tout apparaît quand il est découvert ; usages affichés d\'après les vraies recettes', () => {
   const u = player(), text = () => JSON.stringify([v(u).crops.plants, v(u).compost, v(u).alchemy]); for (const id of ['perle_marais', ...RARE]) assert.ok(!text().includes(id), id);
-  assert.deepStrictEqual(v(u).compost.recipes.map(r => r.id), ['herbes', 'paille', 'radis', 'braise']); assert.deepStrictEqual(v(u).alchemy.items.map(i => i.grown), [null, null, null]);
+  assert.deepStrictEqual(v(u).compost.recipes.map(r => r.id), ['herbes', 'paille', 'radis', 'braise']); assert.deepStrictEqual(v(u).alchemy.items.map(i => i.grown), [null, null, null]); assert.strictEqual(v(u).compost.resources.cendrelle.names.fr, 'Feuille de cendrelle'); assert.ok(v(u).compost.resources.cendrelle.image);
   discover(u, 'marais_lumineux'); discover(u, 'carriere'); assert.ok(plants(u).includes('perle_marais') && plants(u).includes('prismefleur') && !plants(u).includes('givretille'));
   assert.ok(v(u).compost.recipes.some(r => r.id === 'perles')); assert.deepStrictEqual(v(u).alchemy.items.map(i => !!i.grown), [true, false, false]);
   const uses = Object.fromEntries(v(u).crops.plants.map(p => [p.id, p.uses])); assert.ok(uses.ble.includes('compost') && uses.cendrelle.includes('compost') && uses.prismefleur.includes('catalyst'));
