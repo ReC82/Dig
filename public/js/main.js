@@ -7547,26 +7547,29 @@ function _referralCardHtml() {
   if (!d) return `<section class="settings-section referral-card" id="referral-card">${head}<p class="profile-line">${t('badges.loading')}</p></section>`;
   if (d.error) return `<section class="settings-section referral-card" id="referral-card">${head}<p class="profile-line">${t('referral.error')}</p></section>`;
   const v = d.view;
-  if (!v.enabled || !v.link) return `<section class="settings-section referral-card" id="referral-card">${head}<p class="profile-line">${t('referral.disabled')}</p></section>`;
+  if (!v.enabled || !v.link) return `<section class="settings-section referral-card" id="referral-card">${head}<p class="profile-line">${t(v.ineligible ? 'referral.ineligible' : 'referral.disabled')}</p></section>`;
   const lang = I18n.intl();
   const n = x => Number(x || 0).toLocaleString(lang);
   const r = v.rules || {};
-  const reward = r.rewardsEnabled
-    ? `<p class="profile-line referral-reward">${UiIcons.html('fragments', '🔮')} ${t('referral.reward_rule', { n: r.rewardFragments, blocks: r.activationBlocks })}</p>
-       <p class="profile-note">${t('referral.cap_rule', { cap: r.weeklyCap })}</p>`
-    : `<p class="profile-line">${t('referral.no_reward')}</p>`;
-  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+  const text = DigReferral.message(v.link);
+  const [before, after = ''] = escapeHtml(text).split(escapeHtml(v.link));
+  const share = DigReferral.canShare();
+  const copyMsg = main => `<button type="button" class="account-submit-btn${main ? ' referral-main' : ' referral-alt'}" id="btn-referral-copy-message">📋 ${t('referral.copy_message')}</button>`;
   return `<section class="settings-section referral-card" id="referral-card">${head}
     <p class="profile-line">${t('referral.intro')}</p>
-    ${reward}
-    <div class="referral-link-row">
-      <input class="account-input referral-link" id="referral-link" type="text" readonly value="${escapeHtml(v.link)}" aria-label="${escapeHtml(t('referral.link_label'))}">
-    </div>
     <div class="referral-actions">
-      <button type="button" class="account-submit-btn" id="btn-referral-copy">📋 ${t('referral.copy')}</button>
-      ${canShare ? `<button type="button" class="account-submit-btn referral-share" id="btn-referral-share">📤 ${t('referral.share')}</button>` : ''}
+      ${share ? `<button type="button" class="account-submit-btn referral-main" id="btn-referral-share">📤 ${t('referral.share')}</button>` : copyMsg(true)}
+      <a class="account-submit-btn referral-wa" id="btn-referral-whatsapp" href="${escapeHtml(DigReferral.whatsappUrl(text))}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(t('referral.whatsapp_aria'))}">WhatsApp</a>
+      ${share ? copyMsg(false) : ''}
+      <button type="button" class="account-submit-btn referral-alt" id="btn-referral-copy">🔗 ${t('referral.copy')}</button>
     </div>
     <p class="account-msg referral-msg" id="referral-msg" role="status" aria-live="polite"></p>
+    <p class="referral-message" id="referral-message" role="group" aria-label="${escapeHtml(t('referral.message_label'))}">${before}<span class="referral-link" id="referral-link">${escapeHtml(v.link)}</span>${after}</p>
+    <p class="profile-note">${t('referral.paste_hint')}</p>
+    <p class="profile-line referral-reward">${r.rewardsEnabled ? `${UiIcons.html('fragments', '🔮')} ${t('referral.reward_rule', { n: r.rewardFragments, blocks: r.activationBlocks })}` : t('referral.no_reward')}</p>
+    <details class="referral-egg-rules referral-rules"><summary>ⓘ ${t('referral.rules')}</summary>
+      ${r.rewardsEnabled ? `<p class="profile-note">${t('referral.cap_rule', { cap: r.weeklyCap })}</p>` : ''}
+      <p class="profile-note">${t('referral.beta_note')}</p></details>
     ${_referralEggHtml(v.egg)}
     <dl class="profile-stats referral-stats">
       <div class="profile-stat"><dt>${t('referral.count_registered')}</dt><dd>${n(v.registered)}</dd></div>
@@ -7574,7 +7577,6 @@ function _referralCardHtml() {
       ${v.waiting ? `<div class="profile-stat"><dt>${t('referral.count_waiting')}</dt><dd>${n(v.waiting)}</dd></div>` : ''}
       ${v.capped ? `<div class="profile-stat"><dt>${t('referral.count_capped')}</dt><dd>${n(v.capped)}</dd></div>` : ''}
     </dl>
-    <p class="profile-note">${t('referral.beta_note')}</p>
   </section>`;
 }
 
@@ -7596,22 +7598,20 @@ function _referralEggHtml(e) {
 }
 
 function _bindReferralCard(container) {
-  const msg = txt => { const el = container.querySelector('#referral-msg'); if (el) el.textContent = txt; };
-  container.querySelector('#btn-referral-copy')?.addEventListener('click', async () => {
-    const input = container.querySelector('#referral-link');
-    if (!input) return;
-    let ok = false;
-    try { await navigator.clipboard.writeText(input.value); ok = true; } catch (_) {
-      try { input.focus(); input.select(); ok = document.execCommand('copy'); } catch (_) { ok = false; }
-    }
-    msg(ok ? t('referral.copied') : t('referral.copy_failed'));
-    if (!ok) { input.focus(); input.select(); }
-  });
-  container.querySelector('#btn-referral-share')?.addEventListener('click', async () => {
-    const link = container.querySelector('#referral-link')?.value;
-    if (!link) return;
-    try { await navigator.share({ title: 'DIG!', text: t('referral.share_text'), url: link }); }
-    catch (_) { /* partage annulé par le joueur */ }
+  const $ = sel => container.querySelector(sel);
+  const msg = txt => { const el = $('#referral-msg'); if (el) el.textContent = txt; };
+  const link = () => $('#referral-link')?.textContent || '';
+  const copy = async (text, el, done) => {
+    if (await DigReferral.copy(text)) { msg(t(done)); return; }
+    msg(t('referral.copy_failed'));
+    if (el) getSelection()?.selectAllChildren(el);   // texte déjà sélectionné : il reste à toucher « Copier »
+  };
+  const copyMessage = () => copy(DigReferral.message(link()), $('#referral-message'), 'referral.message_copied');
+  $('#btn-referral-copy')?.addEventListener('click', () => copy(link(), $('#referral-link'), 'referral.copied'));
+  $('#btn-referral-copy-message')?.addEventListener('click', copyMessage);
+  $('#btn-referral-share')?.addEventListener('click', async () => {
+    msg('');
+    if (await DigReferral.share(DigReferral.message(link())) === 'failed') await copyMessage();   // annulation : sans effet
   });
 }
 

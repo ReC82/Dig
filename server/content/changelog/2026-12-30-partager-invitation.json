@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-30-partager-invitation",
+  "ticket": 278,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🤝",
+  "link": "profile",
+  "audience": "registered",
+  "titles": {
+    "fr": "Invite tes amis avec un message déjà écrit",
+    "en": "Invite your friends with a ready-made message",
+    "nl": "Nodig je vrienden uit met een kant-en-klaar bericht",
+    "es": "Invita a tus amigos con un mensaje ya preparado"
+  },
+  "summaries": {
+    "fr": "Dans Profil → Compte → Inviter des amis, ton invitation est déjà écrite, avec ton lien personnel. Partage-la, ouvre WhatsApp ou copie-la pour Discord. Tu choisis toujours à qui l'envoyer.",
+    "en": "In Profile → Account → Invite friends, your invitation is already written, with your personal link. Share it, open WhatsApp or copy it for Discord. You always choose who receives it.",
+    "nl": "In Profiel → Account → Vrienden uitnodigen staat je uitnodiging al klaar, met je persoonlijke link. Deel ze, open WhatsApp of kopieer ze voor Discord. Jij kiest altijd naar wie je ze stuurt.",
+    "es": "En Perfil → Cuenta → Invitar a amigos, tu invitación ya está escrita, con tu enlace personal. Compártela, abre WhatsApp o cópiala para Discord. Siempre eliges a quién enviarla."
+  }
+}

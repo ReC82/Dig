@@ -75,6 +75,41 @@ const DigReferral = (() => {
     return `<p class="beta-invite beta-invite--ok referral-notice" role="status">${t('referral.form_notice')}</p>`;
   }
 
+  // ── Inviter (#278) : message prêt à envoyer. Rien n'est envoyé par le jeu : le joueur choisit le destinataire. ──
+
+  /** Message complet dans la langue du joueur, avec son lien personnel (celui du serveur, tel quel). */
+  function message(link) { return t('referral.message', { link }); }
+
+  /** Lien officiel « click to chat » de WhatsApp, sans numéro : le joueur choisit la conversation, relit et envoie. */
+  function whatsappUrl(text) { return `https://wa.me/?text=${encodeURIComponent(text)}`; }
+
+  function canShare() { return typeof navigator !== 'undefined' && typeof navigator.share === 'function'; }
+
+  /**
+   * Feuille de partage du système. Le lien reste DANS le texte (pas de champ `url`) : certaines applications ne gardent
+   * que l'un des deux, ou écrivent le lien deux fois.
+   * @returns {Promise<'shared'|'cancelled'|'failed'>} 'failed' : refus ou panne → l'appelant propose la copie.
+   */
+  async function share(text) {
+    try { await navigator.share({ title: 'DIG!', text }); return 'shared'; }
+    catch (e) { return e?.name === 'AbortError' ? 'cancelled' : 'failed'; }
+  }
+
+  /** Copie avec repli (navigateur intégré, permission refusée). Renvoie false si rien n'a pu être copié. */
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch { /* repli ci-dessous */ }
+    const back = document.activeElement;
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.readOnly = true;
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+    document.body.appendChild(ta);
+    let ok = false;
+    try { ta.focus({ preventScroll: true }); ta.select(); ta.setSelectionRange(0, text.length); ok = document.execCommand('copy'); } catch { ok = false; }
+    ta.remove();
+    back?.focus?.({ preventScroll: true });
+    return ok;
+  }
+
   _capture();
-  return { pending, clear, check, takeWelcome, noticeHtml, CODE_RE };
+  return { pending, clear, check, takeWelcome, noticeHtml, message, whatsappUrl, canShare, share, copy, CODE_RE };
 })();

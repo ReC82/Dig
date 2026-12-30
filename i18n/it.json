@@ -9347,11 +9347,18 @@
    "at": "2026-12-05T20:30:00.000Z"
   },
   "referral.copy_failed": {
-   "text": "Copia non riuscita: seleziona il link e copialo a mano.",
-   "src": "c9e70ac236b7",
+   "text": "Copia non riuscita: seleziona il testo e copialo a mano.",
+   "src": "f7d493f12add",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #99, relu)",
-   "at": "2026-12-05T20:30:00.000Z"
+   "by": "claude-opus-5-6 (session #278, relu)",
+   "at": "2026-12-30T19:45:00.000Z"
+  },
+  "referral.copy_message": {
+   "text": "Copia il messaggio",
+   "src": "41619a732575",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #278, relu)",
+   "at": "2026-12-30T19:45:00.000Z"
   },
   "referral.count_capped": {
    "text": "Contati senza frammento (limite di 7 giorni)",
@@ -9437,12 +9444,19 @@
    "by": "claude-opus-5-5 (session #99, relu)",
    "at": "2026-12-05T20:30:00.000Z"
   },
-  "referral.intro": {
-   "text": "Condividi il tuo link personale con gli amici (SMS, WhatsApp, Discord…). Ogni amico che crea un account da questo link viene collegato al tuo.",
-   "src": "c4df67b1f011",
+  "referral.ineligible": {
+   "text": "Gli inviti non sono disponibili per questo account.",
+   "src": "b08a1ab5a529",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #99, relu)",
-   "at": "2026-12-05T20:30:00.000Z"
+   "by": "claude-opus-5-6 (session #278, relu)",
+   "at": "2026-12-30T19:45:00.000Z"
+  },
+  "referral.intro": {
+   "text": "Il messaggio è pronto: scegli a chi inviarlo. Non parte nulla senza di te.",
+   "src": "1d8ae9bc0818",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #278, relu)",
+   "at": "2026-12-30T19:45:00.000Z"
   },
   "referral.link_label": {
    "text": "Il tuo link di invito",
@@ -9451,12 +9465,40 @@
    "by": "claude-opus-5-5 (session #99, relu)",
    "at": "2026-12-05T20:30:00.000Z"
   },
+  "referral.message": {
+   "text": "Ciao! Sto giocando a DIG! ⛏️ Un gioco gratuito in cui scavi la tua miniera, costruisci il tuo villaggio, scopri i {DIGLINGS} e affronti sfide. Vieni a esplorare le profondità con me!\n👉 {link}\n(Il gioco è in beta e si evolve regolarmente.)",
+   "src": "120ef9ea4dad",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #278, relu)",
+   "at": "2026-12-30T19:45:00.000Z"
+  },
+  "referral.message_copied": {
+   "text": "Messaggio copiato ✔ Incollalo dove vuoi.",
+   "src": "acc5107bf93f",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #278, relu)",
+   "at": "2026-12-30T19:45:00.000Z"
+  },
+  "referral.message_label": {
+   "text": "Il tuo messaggio di invito",
+   "src": "e286b751760b",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #278, relu)",
+   "at": "2026-12-30T19:45:00.000Z"
+  },
   "referral.no_reward": {
    "text": "Al momento, invitare un amico non dà ricompense.",
    "src": "82caea925f53",
    "origin": "ai",
    "by": "gpt-6-luna",
    "at": "2026-12-27T16:15:10.533Z"
+  },
+  "referral.paste_hint": {
+   "text": "Discord, SMS, e-mail: copia il messaggio e incollalo nella conversazione che preferisci.",
+   "src": "a0e1da17ab01",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #278, relu)",
+   "at": "2026-12-30T19:45:00.000Z"
   },
   "referral.reward_rule": {
    "text": "+{n} frammento per ogni amico che si iscrive e inizia a giocare ({blocks} blocchi scavati a mano, verificati dal server).",
@@ -9465,19 +9507,19 @@
    "by": "claude-opus-5-5 (session #99, relu)",
    "at": "2026-12-05T20:30:00.000Z"
   },
-  "referral.share": {
-   "text": "Condividi",
-   "src": "a47fedcdb192",
+  "referral.rules": {
+   "text": "Regole degli inviti",
+   "src": "c43d5a8e4a8f",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #99, relu)",
-   "at": "2026-12-05T20:30:00.000Z"
+   "by": "claude-opus-5-6 (session #278, relu)",
+   "at": "2026-12-30T19:45:00.000Z"
   },
-  "referral.share_text": {
-   "text": "Vieni a scavare con me su DIG! (gioco gratuito in beta):",
-   "src": "2ede5d7ed50e",
+  "referral.share": {
+   "text": "Condividi il mio invito",
+   "src": "cd733e83cdc2",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #99, relu)",
-   "at": "2026-12-05T20:30:00.000Z"
+   "by": "claude-opus-5-6 (session #278, relu)",
+   "at": "2026-12-30T19:45:00.000Z"
   },
   "referral.title": {
    "text": "Invita amici",
@@ -9492,6 +9534,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #99, relu)",
    "at": "2026-12-05T20:30:00.000Z"
+  },
+  "referral.whatsapp_aria": {
+   "text": "Invia il mio invito su WhatsApp",
+   "src": "64e8e504494f",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #278, relu)",
+   "at": "2026-12-30T19:45:00.000Z"
   },
   "relic.ancient_engine.bonus": {
    "text": "+3 danni auto/sec",
