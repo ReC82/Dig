@@ -1836,6 +1836,7 @@ async function _creatureDiscoveries() {
     const eggs = d && Array.isArray(d.eggs) ? d.eggs.filter(e => e.real && !e.seen) : [];
     if (eggs.length) _queueDiscoveries(DigCreatures.discoveries(eggs));   // #206 : œufs de progression regroupés
     if (d && d.seals && typeof DigSeals !== 'undefined') _queueDiscoveries(d.seals.list.filter(s => !s.seen).map(s => DigSeals.sheet(s.id, d.seals)));   // #232
+    if (d && d.seedNews && typeof DigVillage !== 'undefined') _queueDiscoveries(d.seedNews.map(DigVillage.seedSheet));   // #241
   } finally { _creatureDiscBusy = false; }
 }
 
