@@ -17,7 +17,7 @@
 const VillageAssets = (() => {
   'use strict';
 
-  const ASSET_VERSION = '238-cistern-1';
+  const ASSET_VERSION = '239-compost-1';
   const BASE = 'assets/village/v1/';
   const CHUNK = 2;                       // cases couvertes par une tuile de texture (2 × 2)
   const TERRAIN_SIZES = [512, 128];      // zoom fort / vue d'ensemble
@@ -47,6 +47,7 @@ const VillageAssets = (() => {
     leather: { 1: { file: 'leather-1', fit: 'bottom' } },   // #213 : emprise 2×2
     training: { 1: { file: 'training-1', fit: 'bottom' } },   // #214 : emprise 2×2
     cistern: { 1: { file: 'cistern-1', fit: 'bottom' } },   // #238 : emprise 2×2
+    compost: { 1: { file: 'compost-1', fit: 'wide' } },   // #239 : emprise 2×1, largeur de l'image = largeur de l'emprise
     ferme: { 1: { file: 'farm-1', fit: 'bottom' } },   // #227 : emprise 2×2 (type précis : l'ancien `champ` partage le kind)
   };
   /** Écran du puits (#172) : fond du conduit et seau suspendu (vide / plein, même cadre). */

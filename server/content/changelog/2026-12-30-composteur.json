@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-30-composteur",
+  "ticket": 239,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🌱",
+  "image": "/assets/village/v1/compost-1-256.webp",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "🌱 Composteur : fais pousser tes cultures plus vite",
+    "en": "🌱 Compost bin: grow your crops faster",
+    "nl": "🌱 Compostbak: laat je gewassen sneller groeien",
+    "es": "🌱 Compostera: haz crecer tus cultivos más rápido"
+  },
+  "summaries": {
+    "fr": "Construis un composteur dans ton village et transforme des herbes, des baies ou du blé en engrais. Mets un engrais sur une culture arrosée : son temps de pousse restant baisse de 20 %, une fois par culture. C'est un petit coup de pouce facultatif : la récolte ne change pas.",
+    "en": "Build a compost bin in your village and turn herbs, berries or wheat into fertiliser. Use one on a watered crop: its remaining growing time drops by 20%, once per crop. It is a small optional boost: the harvest does not change.",
+    "nl": "Bouw een compostbak in je dorp en maak van kruiden, bessen of tarwe meststof. Gebruik er een op een begoten gewas: de resterende groeitijd daalt met 20%, één keer per gewas. Het is een kleine, vrijwillige duw: de oogst verandert niet.",
+    "es": "Construye una compostera en tu aldea y convierte hierbas, bayas o trigo en abono. Usa uno en un cultivo regado: su tiempo de crecimiento restante baja un 20 %, una vez por cultivo. Es una pequeña ayuda opcional: la cosecha no cambia."
+  }
+}

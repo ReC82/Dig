@@ -87,3 +87,9 @@
 
 /* #227 : graine garantie dans la liste des retours */
 .fyd-loot > .is-sure { outline: 2px solid #9be8a6; outline-offset: 2px; border-radius: 8px; }
+
+/* #239 : deux champs côte à côte, avec et sans engrais */
+.fyd-duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.fyd-duo .fyd-card { min-width: 0; text-align: center; border: 2px solid transparent; }
+.fyd-duo .fyd-card.is-fert { border-color: #7ed06c; }
+.fyd-field { width: 100%; max-width: 110px; margin: 0 auto; display: block; }

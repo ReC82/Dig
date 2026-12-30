@@ -27,7 +27,7 @@ const PUB = path.join(__dirname, '..', 'public');
 const c = () => db.getDb(), rid = () => crypto.randomBytes(8).toString('hex');
 const err = (fn, code) => assert.throws(fn, e => e.code === code, code);
 const view = (k, u) => T.TRIALS[k].view(u), run = (k, a, u, requestId = rid()) => T.TRIALS[k].trial.run(a, u, { requestId });
-const FLAGS = ['well_trial', 'satchel_trial', 'camp_trial', 'crops_trial', 'farm_trial', 'hunt_trial', 'hidden_trial', 'adventure_trial', 'potion_trial', 'world_trial', 'parcels_trial', 'places_trial', 'seeds_trial'], KINDS = Object.keys(T.TRIALS);
+const FLAGS = ['compost_trial', 'well_trial', 'satchel_trial', 'camp_trial', 'crops_trial', 'farm_trial', 'hunt_trial', 'hidden_trial', 'adventure_trial', 'potion_trial', 'world_trial', 'parcels_trial', 'places_trial', 'seeds_trial'], KINDS = Object.keys(T.TRIALS);
 let clock = Date.parse('2026-12-28T17:00:00Z'), lody, other, novice;
 
 function newUser(name, full) {
@@ -58,6 +58,7 @@ function until(k, u, action) {
   clock = at; if (action) run(k, action, u);
 }
 const CYCLE = {
+  compost(u) { run('compost', 'compost', u); until('compost', u, 'collect'); run('compost', 'sow', u); run('compost', 'fertilize', u); for (const field of [0, 1]) { const at = view('compost', u).fields[field].endsAt; clock = at - 1; err(() => T.TRIALS.compost.trial.run('harvest', u, { field, requestId: rid() }), 'wait'); clock = at; T.TRIALS.compost.trial.run('harvest', u, { field, requestId: rid() }); } },
   well(u) { for (let v = view('well', u); v.step !== 'done'; v = view('well', u)) { if (v.steps.up) { run('well', 'upgrade', u); until('well', u); } run('well', 'lower', u); clock = view('well', u).bucket.endsAt; run('well', 'raise', u); } },
   satchel(u) { run('satchel', 'craft', u); until('satchel', u, 'collect'); run('satchel', 'equip', u); run('satchel', 'depart', u); until('satchel', u, 'claim'); },
   camp(u) { run('camp', 'build', u); until('camp', u); run('camp', 'train', u); until('camp', u, 'collect'); run('camp', 'depart', u); until('camp', u, 'claim'); },
@@ -74,7 +75,7 @@ const CYCLE = {
 };
 
 test.before(() => {
-  db.initDb(); require('../server/blockCatalog').init(); require('../server/badges').init(); previews.init(); monuments.init(); require('../server/gemLedger').init(); village.init(); leather.init(); training.init(); require('../server/alchemy').init(); require('../server/iconStudio').init(); creatures.init(); explore.init(); require('../server/adventures').init(); crops.init();
+  db.initDb(); require('../server/blockCatalog').init(); require('../server/badges').init(); previews.init(); monuments.init(); require('../server/gemLedger').init(); village.init(); leather.init(); training.init(); require('../server/compost').init(); require('../server/alchemy').init(); require('../server/iconStudio').init(); creatures.init(); explore.init(); require('../server/adventures').init(); crops.init();
   c().exec('CREATE TABLE IF NOT EXISTS admin_config_decisions (id TEXT PRIMARY KEY, config_key TEXT, old_value TEXT, new_value TEXT, outcome TEXT)');
   for (const k of ['inventory', 'village', 'creatures', 'leather', 'training', 'crops']) previews.updateSettings(k, { mode: 'public', go: 'GO', note: 'test 219' });
   creatures.applyOwnerDecisions(creatures.OWNER_DECISIONS.filter(d => ['diets170', 'progress224', 'hidden225'].includes(d.kind)));
@@ -282,4 +283,14 @@ test('puits évolutif (#236) : vraie table, 1 à 5 seaux, cycle figé au lanceme
   clock = V().bucket.endsAt - 1; err(() => run('well', 'raise', other), 'wait'); clock += 1; assert.deepStrictEqual([V().level, V().bucket.qty], [2, 1]);
   run('well', 'raise', other); err(() => run('well', 'raise', other), 'stale'); assert.deepStrictEqual([V().got, V().water, V().qty], [1, 1, 2]);
   CYCLE.well(other); assert.deepStrictEqual([V().level, V().got, V().stock.coins, V().steps.up], [5, 5, 0, undefined]); err(() => run('well', 'upgrade', other), 'stale');
+});
+
+test('composteur (#239) : vraie recette, deux champs identiques, 20 % du temps restant en moins, un seul engrais, sans engrais rien ne change', () => {
+  const compost = require('../server/compost'), V = () => view('compost', other), s = compost.settings(), r = s.recipes.herbes, harvest = field => T.TRIALS.compost.trial.run('harvest', other, { field, requestId: rid() });
+  run('compost', 'reset', other); assert.deepStrictEqual([V().steps.start.recipe.materials, V().steps.start.durationSec, V().pct], [r.materials, r.minutes * 60, s.boostPct]);
+  err(() => run('compost', 'fertilize', other), 'stale'); err(() => run('compost', 'sow', other), 'stale'); run('compost', 'compost', other); err(() => run('compost', 'compost', other), 'busy'); until('compost', other, 'collect'); err(() => run('compost', 'collect', other), 'stale');
+  run('compost', 'sow', other); assert.strictEqual(V().step, 'apply'); clock += 5000; const [a, b] = V().fields; assert.strictEqual(a.leftMs, b.leftMs);
+  run('compost', 'fertilize', other); const w = V().fields; assert.deepStrictEqual([w[0].leftMs, w[1].leftMs, V().step], [Math.ceil(a.leftMs * (100 - s.boostPct) / 100), b.leftMs, 'grow']); err(() => run('compost', 'fertilize', other), 'stale');
+  clock = w[0].endsAt; harvest(0); err(() => harvest(0), 'stale'); err(() => harvest(1), 'wait'); clock = w[1].endsAt; harvest(1); assert.strictEqual(V().step, 'done'); assert.strictEqual(V().fields[0].got, V().fields[1].got);
+  run('compost', 'reset', other); run('compost', 'compost', other); until('compost', other, 'collect'); run('compost', 'sow', other); clock += 60_000; harvest(0); harvest(1); assert.deepStrictEqual([V().step, V().fields[0].boostPct], ['done', 0]);
 });

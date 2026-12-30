@@ -66,7 +66,7 @@ test.before(() => {
 test('catégories : chaque type du catalogue est rangé une fois', () => {
   const tab = kind => client.catTab({ kind });
   assert.deepStrictEqual(Object.fromEntries(village.catalog({ includeHidden: false }).map(c => [c.id, client.catTab(c)])), {
-    maison: 'village', entrepot: 'village', atelier: 'village', fontaine: 'deco', puits: 'crops', ferme: 'crops', citerne: 'crops',
+    maison: 'village', entrepot: 'village', atelier: 'village', fontaine: 'deco', puits: 'crops', ferme: 'crops', citerne: 'crops', composteur: 'crops',
     forge: 'craft', fonderie: 'craft', alchimie: 'craft', artisanat: 'craft', sanctuaire: 'craft', maroquinerie: 'craft', camp_entrainement: 'eggs', incubateur: 'eggs', incubateur_evenement: 'eggs' });
   assert.strictEqual(tab('other'), 'village', 'type inconnu du client : jamais perdu');
 });

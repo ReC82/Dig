@@ -317,12 +317,13 @@ function _timers(uid, want) {
     for (const x of all("SELECT id, ready_ms e FROM chest_key_crafts WHERE scope = 'real' AND user_id = ? AND collected_ms IS NULL", uid)) out.push({ subject: `k:${x.id}`, cat: 'craft', due: x.e });
     for (const x of all('SELECT id, ready_ms e FROM leather_crafts WHERE user_id = ? AND collected_ms IS NULL', uid)) out.push({ subject: `l:${x.id}`, cat: 'craft', due: x.e });
     for (const x of all('SELECT id, ready_ms e FROM potion_crafts WHERE user_id = ? AND collected_ms IS NULL', uid)) out.push({ subject: `r:${x.id}`, cat: 'craft', due: x.e });   // #228
+    for (const x of all('SELECT id, ready_ms e FROM compost_batches WHERE user_id = ? AND collected_ms IS NULL', uid)) out.push({ subject: `q:${x.id}`, cat: 'craft', due: x.e });   // #239
   }
   if (want.has('return')) for (const x of all("SELECT id, ends_ms e FROM creature_explorations WHERE user_id = ? AND test = 0 AND status = 'away'", uid)) out.push({ subject: `x:${x.id}`, cat: 'return', due: x.e });
   if (want.has('return')) for (const x of all("SELECT id, ready_ms e FROM training_sessions WHERE user_id = ? AND status = 'active'", uid)) out.push({ subject: `e:${x.id}`, cat: 'return', due: x.e });   // #214
   return out;
 }
-const _crop = r => Grid.cropState({ durationMs: r.duration_ms, waterNeeded: r.water_needed, waterGiven: r.water_given, grownMs: r.grown_ms, sinceMs: r.since_ms }, Date.now()).state;
+const _crop = r => Grid.cropState({ durationMs: r.duration_ms, waterNeeded: r.water_needed, waterGiven: r.water_given, grownMs: r.grown_ms, sinceMs: r.since_ms, boostPct: r.boost_pct }, Date.now()).state;
 const _crops = uid => _open(() => conn().prepare("SELECT * FROM village_crops WHERE scope = 'real' AND user_id = ? AND ended_ms IS NULL").all(uid)).map(r => ({ id: r.id, ripe: _crop(r) === 'ripe' }));
 const _incs = (uid, now) => _open(() => require('./creatures').incubationStates(uid, now));
 
@@ -428,6 +429,7 @@ function _fact(uid, e, ref, now, cache) {
   if (k === 'k') return one('SELECT 1 FROM chest_key_crafts WHERE id = ? AND user_id = ? AND collected_ms IS NULL AND ready_ms <= ?', Number(a), uid, now) ? { kind: 'key' } : null;
   if (k === 'l') return one('SELECT 1 FROM leather_crafts WHERE id = ? AND user_id = ? AND collected_ms IS NULL AND ready_ms <= ?', Number(a), uid, now) ? { kind: 'leather' } : null;
   if (k === 'r') return one('SELECT 1 FROM potion_crafts WHERE id = ? AND user_id = ? AND collected_ms IS NULL AND ready_ms <= ?', Number(a), uid, now) ? { kind: 'potion' } : null;   // #228
+  if (k === 'q') return one('SELECT 1 FROM compost_batches WHERE id = ? AND user_id = ? AND collected_ms IS NULL AND ready_ms <= ?', Number(a), uid, now) ? { kind: 'compost' } : null;   // #239
   if (k === 'e') return one("SELECT 1 FROM training_sessions WHERE id = ? AND user_id = ? AND status = 'active' AND ready_ms <= ?", Number(a), uid, now) ? { kind: 'training' } : null;
   if (k === 'x') { const x = one("SELECT kind FROM creature_explorations WHERE id = ? AND user_id = ? AND status = 'away' AND ends_ms <= ?", Number(a), uid, now); return x ? { kind: x.kind === 'adventure' ? 'adventure' : 'expedition' } : null; }   // #188
   return null;

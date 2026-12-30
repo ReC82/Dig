@@ -165,14 +165,16 @@ const VillageGrid = (() => {
    * État d'une culture à l'instant `now` (ms serveur). L'eau versée plafonne la pousse : chaque seau en couvre 1/besoin.
    * state : sown (jamais arrosée) | growing | thirsty (pause, il manque un seau) | ripe. leftMs = pousse restante ;
    * nextMs = délai avant le prochain changement d'état (soif ou maturité), null si rien ne bouge.
+   * Engrais (#239, `boostPct`) : la pousse avance plus vite, si bien que le temps restant baisse d'exactement ce pourcentage ; les seuils d'eau, eux,
+   * ne bougent pas. `grownMs` compte toujours la pousse acquise ; leftMs et nextMs sont des durées réelles.
    */
   function cropState(c, now) {
-    const D = c.durationMs, N = c.waterNeeded;
+    const D = c.durationMs, N = c.waterNeeded, share = 100 - (c.boostPct || 0), real = ms => Math.ceil(ms * share / 100);
     const cap = N > 0 ? Math.floor(D * Math.min(N, c.waterGiven) / N) : D;
-    const grownMs = Math.max(c.grownMs, Math.min(cap, c.grownMs + Math.max(0, now - c.sinceMs)));
+    const grownMs = Math.max(c.grownMs, Math.min(cap, c.grownMs + Math.floor(Math.max(0, now - c.sinceMs) * 100 / share)));
     const state = grownMs >= D ? 'ripe' : grownMs < cap ? 'growing' : c.waterGiven > 0 ? 'thirsty' : 'sown';
     const progress = grownMs / D;
-    return { state, grownMs, progress, leftMs: D - grownMs, nextMs: state === 'growing' ? cap - grownMs : null,
+    return { state, grownMs, progress, leftMs: real(D - grownMs), nextMs: state === 'growing' ? real(cap - grownMs) : null,
       stage: state === 'ripe' ? 'ripe' : progress >= 0.25 ? 'grow' : 'sown' };
   }
 

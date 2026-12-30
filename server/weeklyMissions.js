@@ -83,6 +83,7 @@ const ACTIVITY = {
     "SELECT COUNT(*) n FROM chest_key_crafts WHERE user_id = ? AND scope = 'real' AND collected_ms IS NOT NULL",
     'SELECT COUNT(*) n FROM leather_crafts WHERE user_id = ? AND collected_ms IS NOT NULL',
     'SELECT COUNT(*) n FROM potion_crafts WHERE user_id = ? AND collected_ms IS NOT NULL',
+    'SELECT COUNT(*) n FROM compost_batches WHERE user_id = ? AND collected_ms IS NOT NULL',
     "SELECT COUNT(*) n FROM alchemy_ledger WHERE user_id = ? AND scope = 'real' AND kind = 'craft'"],
 };
 const _count = (sql, userId) => { try { return conn().prepare(sql).get(userId).n; } catch (_) { return 0; } };   // table absente : module non initialisé
