@@ -520,6 +520,12 @@ button.vil-tab { min-height: 44px; border: 1px solid transparent; color: inherit
 .vil-fg-tile:focus-visible, .vil-fg-smelt:focus-visible { outline: 2px solid #8fd3ff; outline-offset: 2px; }
 .vil-fg-work { position: absolute; top: -2px; right: -2px; font-size: 0.9rem; animation: vil-fg-hit 1.2s ease-in-out infinite; transform-origin: 80% 80%; }
 @keyframes vil-fg-hit { 50% { transform: rotate(-28deg); } }
+.vil-fg-specs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0; }
+button.vil-fg-spec { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 48px; padding: 4px 6px; border-radius: 10px; line-height: 1.2; min-width: 0; }
+.vil-fg-spec span { font-size: 0.78rem; font-weight: 600; opacity: 0.85; font-variant-numeric: tabular-nums; }
+.vil-fg-spec.is-on { border-color: #ffd54a; }
+.vil-fg-spec.is-can::after { content: ''; position: absolute; top: 5px; right: 5px; width: 9px; height: 9px; border-radius: 50%; background: #6fe07a; border: 1px solid #10240f; }
+.vil-fg-spec:focus-visible { outline: 2px solid #8fd3ff; outline-offset: 2px; }
 .vil-fg-card { margin: 0; padding: 8px 10px; }
 .vil-fg-card .vil-branch-head .vil-ico, .vil-fg-card .vil-branch-head .vil-ico img { width: 32px; height: 32px; font-size: 1.5rem; }
 .vil-fg-stats { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin: 6px 0; }

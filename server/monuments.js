@@ -693,7 +693,7 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
     totalUnits: items.reduce((a, b) => a + b.qty, 0),
     crafted: scope === 'real' ? origins.owned(userId).map(x => ({ ...x, origins: from.get(x.item) ?? [] })) : [],   // #226 : clés et sacoches, lecture seule
     monumentsEnabled: !!ma, monumentsSandbox: ma?.scope === 'sandbox', monumentStock, monuments,
-    harvest: scope === 'real' ? Object.fromEntries(Object.entries(harvest.bonusesOf(userId)).map(([id, l]) => [id, l.reduce((a, b) => a + b.cents, 0)])) : {},
+    harvest: scope === 'real' ? harvest.totalsOf(userId) : {},
     myMonuments: ma?.scope === 'real' ? Parts.rewards(userId) : [] };
 }
 

@@ -8,8 +8,8 @@
  *     multiplication, pas de second arrondi, pas de moteur par fonctionnalité.
  *   - Une dépense porte sur des unités entières et ne touche jamais le reliquat : 1,3 − 1 = 0,3 ; 0,9 ne paie pas 1.
  *
- * Architecture retenue pour le réel (NON branchée, décision du propriétaire attendue) : table en ajout seul `inventory_fractions`
- * (user_id, item, rest 0–99) écrite dans la transaction de monuments.processSave ; quand le reliquat passe 100, l'unité entière entre dans
+ * Architecture du réel (harvest.js, #210 ; niveaux de Forge : harvestYield.js, #204) : table en ajout seul `inventory_fractions`
+ * (user_id, item, rest 0–99) écrite juste après monuments.processSave ; quand le reliquat passe 100, l'unité entière entre dans
  * inventory_stock avec sa ligne de journal. Boutique, vente, artisanat, constructions et dons lisent déjà `qty` : rien à y changer, et l'ancien
  * code relit un stock exact après un retour arrière. Convertir tous les stocks ×100 a été écarté : journal en ajout seul à réécrire, tous les
  * lecteurs à modifier ensemble, et un retour arrière multiplierait les stocks par 100.

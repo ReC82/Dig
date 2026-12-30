@@ -87,7 +87,7 @@ const DigVillage = (() => {
       // #172 — puits
       wl_open: 'Puits', wl_build: 'Construire un puits', wl_go: 'Aller au puits', wl_empty: 'Le puits est libre', wl_down: 'Le seau se remplit : {t}', wl_ready: 'Seau plein !', wl_lower: 'Descendre le seau', wl_raise: 'Remonter le seau', wl_meta: '⏱ {t} · 💧 {n}', wl_stock: 'En stock : {n}', wl_ok_lower: 'Seau descendu !', wl_paused: 'Le puits est en pause. Un seau déjà descendu peut toujours être remonté.', wl_closed: 'Le puits est fermé pour l\'instant.', wl_crops: '🌱 Arroser mes cultures', wl_test: 'Essai gratuit : eau de test', wl_help_txt: 'Un seau à la fois. Il se remplit même hors ligne, puis t\'attend sans limite de temps. Remonte-le toi-même, puis arrose tes cultures.', e_well_gone: 'Ce puits n\'est plus là : vue actualisée.', e_well_busy: 'Un seau est déjà descendu.', e_well_paused: 'Le puits est en pause.', e_well_empty: 'Ce seau a déjà été remonté : vue actualisée.', e_well_wait: 'Le seau se remplit encore.',
       // #202 — Forge compacte et écran Fonte
-      fg_up: '⬆️ Améliorer la Forge', fg_now: 'Actuel', fg_lv: 'Niveau {n}', fg_time: 'Durée', fg_dmg: 'dégâts par coup', fg_can: 'amélioration possible', fg_working: 'travail en cours', fg_ttl: '{mat} : forger le niveau {n}', fg_back: '← Forge', fg_village: '🏘️ Retour au village', fg_smelt: 'Fonte', fg_smelt_sub: 'Transforme tes minerais en lingots', fg_dot: 'Point vert : tu as tout ce qu\'il faut pour améliorer ce matériau.', sm_ttl: 'Fondre {n} × {item}',
+      fg_up: '⬆️ Améliorer la Forge', fg_now: 'Actuel', fg_lv: 'Niveau {n}', fg_time: 'Durée', fg_dmg: 'dégâts par coup', fg_can: 'amélioration possible', fg_working: 'travail en cours', fg_ttl: '{mat} : forger le niveau {n}', fg_back: '← Forge', fg_village: '🏘️ Retour au village', fg_smelt: 'Fonte', fg_smelt_sub: 'Transforme tes minerais en lingots', fy_power: 'Puissance', fy_yield: 'Rendement', fy_unit: 'par bloc', fy_spec: 'Que veux-tu améliorer ?', fy_go: 'Améliorer au niveau {n}', fy_ttl: '{mat} : rendement niveau {n}', fy_gain: 'Niveau {n} : {b} par bloc cassé à la main', fy_work: 'Rendement niveau {n} : {t}', fy_busy: 'Un rendement s\'améliore déjà : {mat}.', fy_ok: 'Amélioration lancée !', fy_max: 'Niveau maximum : {b} par bloc.', fy_help: 'Rendement : chaque bloc cassé à la main donne un peu plus de ce matériau. Les dixièmes s\'accumulent : 10 blocs à 1,1 donnent 11. L\'Auto-Dig seul, les bombes, les runes et les potions de Rage donnent toujours 1.', fg_dot: 'Point vert : tu as tout ce qu\'il faut pour améliorer ce matériau.', sm_ttl: 'Fondre {n} × {item}',
       // #181 — fonte de la Forge
       sm_out: 'Stock prêt : {n} / {m}', sm_batch: 'Lot : {n} / {m} lingots sortis', sm_full: 'Stock plein : récupère tes lingots pour relancer la fonte.', sm_wait: 'Stock plein : ce lot commencera quand tu auras récupéré tes lingots.', sm_each: '{t} par lingot', sm_total: '{t} pour le lot', fo_eff: '{n} lingots en stock, {t} par lingot', fo_place: '🔥 Placer ta Fonderie (gratuit)', fo_note: 'La fonte continue ici en attendant, rien n\'est perdu.', fo_free: '🎁 Offerte avec ta Forge', fo_go: '🔥 Aller à la Fonderie', fo_build: '🔨 Construire la Fonderie',
       sm_stock: 'Inventaire : {n}', sm_go: '🔥 Fondre ×{n}', sm_max: 'Max', sm_minus: 'Un de moins', sm_plus: 'Un de plus', sm_gives: '{n} × {item}', sm_works: 'Prochain lingot : {t}', sm_ready: 'Lingots prêts !', sm_collect: 'Récupérer ×{n}', sm_paused: 'Cette recette est en pause. Un lot déjà payé continue et se récupère normalement.', sm_help_txt: 'Un seul lot à la fois, payé au départ. Les lingots sortent un par un, même hors ligne, et attendent sans limite de temps. Stock plein : la fonte s\'arrête sans rien perdre et repart dès que tu récupères. Les lingots ne se minent pas et ne se vendent pas.', sm_test: 'Essai gratuit : minerais et lingots de test, ton inventaire ne change pas', sm_real: '×{s} (en vrai : {t} par lingot)', e_smelt_busy: 'Le fourneau est déjà occupé.', e_smelt_empty: 'Lingots déjà récupérés : vue actualisée.', e_smelt_wait: 'Aucun lingot prêt pour l\'instant.',
@@ -170,7 +170,7 @@ const DigVillage = (() => {
       // #172 — puits
       wl_open: 'Well', wl_build: 'Build a well', wl_go: 'Go to the well', wl_empty: 'The well is free', wl_down: 'The bucket is filling: {t}', wl_ready: 'Bucket full!', wl_lower: 'Lower the bucket', wl_raise: 'Pull up the bucket', wl_meta: '⏱ {t} · 💧 {n}', wl_stock: 'In stock: {n}', wl_ok_lower: 'Bucket lowered!', wl_paused: 'The well is paused. A bucket already lowered can still be pulled up.', wl_closed: 'The well is closed for now.', wl_crops: '🌱 Water my crops', wl_test: 'Free trial: test water', wl_help_txt: 'One bucket at a time. It fills even while you are offline, then waits for you with no time limit. Pull it up yourself, then water your crops.', e_well_gone: 'This well is no longer there: view refreshed.', e_well_busy: 'A bucket is already down.', e_well_paused: 'The well is paused.', e_well_empty: 'This bucket has already been pulled up: view refreshed.', e_well_wait: 'The bucket is still filling.',
       // #202 — Forge compacte et écran Fonte
-      fg_up: '⬆️ Upgrade the Forge', fg_now: 'Now', fg_lv: 'Level {n}', fg_time: 'Duration', fg_dmg: 'damage per hit', fg_can: 'upgrade possible', fg_working: 'work in progress', fg_ttl: '{mat}: forge level {n}', fg_back: '← Forge', fg_village: '🏘️ Back to the village', fg_smelt: 'Smelting', fg_smelt_sub: 'Turn your ore into ingots', fg_dot: 'Green dot: you have everything you need to upgrade this material.', sm_ttl: 'Smelt {n} × {item}',
+      fg_up: '⬆️ Upgrade the Forge', fg_now: 'Now', fg_lv: 'Level {n}', fg_time: 'Duration', fg_dmg: 'damage per hit', fg_can: 'upgrade possible', fg_working: 'work in progress', fg_ttl: '{mat}: forge level {n}', fg_back: '← Forge', fg_village: '🏘️ Back to the village', fg_smelt: 'Smelting', fg_smelt_sub: 'Turn your ore into ingots', fy_power: 'Power', fy_yield: 'Yield', fy_unit: 'per block', fy_spec: 'What do you want to upgrade?', fy_go: 'Upgrade to level {n}', fy_ttl: '{mat}: yield level {n}', fy_gain: 'Level {n}: {b} per block broken by hand', fy_work: 'Yield level {n}: {t}', fy_busy: 'A yield is already being upgraded: {mat}.', fy_ok: 'Upgrade started!', fy_max: 'Maximum level: {b} per block.', fy_help: 'Yield: every block you break by hand gives a little more of this material. Tenths add up: 10 blocks at 1.1 give 11. Auto-Dig alone, bombs, runes and Rage potions always give 1.', fg_dot: 'Green dot: you have everything you need to upgrade this material.', sm_ttl: 'Smelt {n} × {item}',
       // #181 — fonte de la Forge
       sm_out: 'Ready stock: {n} / {m}', sm_batch: 'Batch: {n} / {m} ingots out', sm_full: 'Stock full: collect your ingots to restart smelting.', sm_wait: 'Stock full: this batch will start once you collect your ingots.', sm_each: '{t} per ingot', sm_total: '{t} for the batch', fo_eff: '{n} ingots in stock, {t} per ingot', fo_place: '🔥 Place your Foundry (free)', fo_note: 'Smelting carries on here meanwhile, nothing is lost.', fo_free: '🎁 Free with your Forge', fo_go: '🔥 Go to the Foundry', fo_build: '🔨 Build the Foundry',
       sm_stock: 'Inventory: {n}', sm_go: '🔥 Smelt ×{n}', sm_max: 'Max', sm_minus: 'One less', sm_plus: 'One more', sm_gives: '{n} × {item}', sm_works: 'Next ingot: {t}', sm_ready: 'Ingots ready!', sm_collect: 'Collect ×{n}', sm_paused: 'This recipe is paused. A batch already paid for carries on and can be collected as usual.', sm_help_txt: 'One batch at a time, paid up front. Ingots come out one by one, even offline, and wait with no time limit. Stock full: smelting stops without losing anything and restarts as soon as you collect. Ingots can\'t be mined or sold.', sm_test: 'Free trial: test ore and ingots, your inventory does not change', sm_real: '×{s} (for real: {t} per ingot)', e_smelt_busy: 'The furnace is already in use.', e_smelt_empty: 'Ingots already collected: view refreshed.', e_smelt_wait: 'No ingot ready yet.',
@@ -253,7 +253,7 @@ const DigVillage = (() => {
       // #172 — puits
       wl_open: 'Waterput', wl_build: 'Bouw een waterput', wl_go: 'Naar de waterput', wl_empty: 'De waterput is vrij', wl_down: 'De emmer vult zich: {t}', wl_ready: 'Emmer vol!', wl_lower: 'Emmer laten zakken', wl_raise: 'Emmer ophalen', wl_meta: '⏱ {t} · 💧 {n}', wl_stock: 'In voorraad: {n}', wl_ok_lower: 'Emmer neergelaten!', wl_paused: 'De waterput is gepauzeerd. Een emmer die al beneden is, kun je nog ophalen.', wl_closed: 'De waterput is voorlopig gesloten.', wl_crops: '🌱 Mijn gewassen water geven', wl_test: 'Gratis proef: testwater', wl_help_txt: 'Eén emmer tegelijk. Hij vult zich ook als je offline bent en wacht daarna zonder tijdslimiet. Haal hem zelf op en geef je gewassen water.', e_well_gone: 'Deze waterput is er niet meer: weergave vernieuwd.', e_well_busy: 'Er is al een emmer beneden.', e_well_paused: 'De waterput is gepauzeerd.', e_well_empty: 'Deze emmer is al opgehaald: weergave vernieuwd.', e_well_wait: 'De emmer vult zich nog.',
       // #202 — Forge compacte et écran Fonte
-      fg_up: '⬆️ Smederij verbeteren', fg_now: 'Nu', fg_lv: 'Niveau {n}', fg_time: 'Duur', fg_dmg: 'schade per slag', fg_can: 'verbetering mogelijk', fg_working: 'werk bezig', fg_ttl: '{mat}: niveau {n} smeden', fg_back: '← Smederij', fg_village: '🏘️ Terug naar het dorp', fg_smelt: 'Smelten', fg_smelt_sub: 'Maak staven van je erts', fg_dot: 'Groene stip: je hebt alles om dit materiaal te verbeteren.', sm_ttl: '{n} × {item} smelten',
+      fg_up: '⬆️ Smederij verbeteren', fg_now: 'Nu', fg_lv: 'Niveau {n}', fg_time: 'Duur', fg_dmg: 'schade per slag', fg_can: 'verbetering mogelijk', fg_working: 'werk bezig', fg_ttl: '{mat}: niveau {n} smeden', fg_back: '← Smederij', fg_village: '🏘️ Terug naar het dorp', fg_smelt: 'Smelten', fg_smelt_sub: 'Maak staven van je erts', fy_power: 'Kracht', fy_yield: 'Opbrengst', fy_unit: 'per blok', fy_spec: 'Wat wil je verbeteren?', fy_go: 'Verbeteren tot niveau {n}', fy_ttl: '{mat}: opbrengst niveau {n}', fy_gain: 'Niveau {n}: {b} per met de hand gebroken blok', fy_work: 'Opbrengst niveau {n}: {t}', fy_busy: 'Er wordt al een opbrengst verbeterd: {mat}.', fy_ok: 'Verbetering gestart!', fy_max: 'Hoogste niveau: {b} per blok.', fy_help: 'Opbrengst: elk blok dat je met de hand breekt, geeft iets meer van dit materiaal. Tienden tellen op: 10 blokken van 1,1 geven 11. Auto-Dig alleen, bommen, runen en Woededranken geven altijd 1.', fg_dot: 'Groene stip: je hebt alles om dit materiaal te verbeteren.', sm_ttl: '{n} × {item} smelten',
       // #181 — fonte de la Forge
       sm_out: 'Klaar: {n} / {m}', sm_batch: 'Lading: {n} / {m} staven klaar', sm_full: 'Voorraad vol: haal je staven op om verder te smelten.', sm_wait: 'Voorraad vol: deze lading begint zodra je je staven ophaalt.', sm_each: '{t} per staaf', sm_total: '{t} voor de lading', fo_eff: '{n} staven op voorraad, {t} per staaf', fo_place: '🔥 Je Gieterij plaatsen (gratis)', fo_note: 'Intussen smelt je hier gewoon verder, er gaat niets verloren.', fo_free: '🎁 Gratis bij je Smederij', fo_go: '🔥 Naar de Gieterij', fo_build: '🔨 De Gieterij bouwen',
       sm_stock: 'Inventaris: {n}', sm_go: '🔥 Smelt ×{n}', sm_max: 'Max', sm_minus: 'Eén minder', sm_plus: 'Eén meer', sm_gives: '{n} × {item}', sm_works: 'Volgende staaf: {t}', sm_ready: 'Staven klaar!', sm_collect: 'Ophalen ×{n}', sm_paused: 'Dit recept is gepauzeerd. Een betaalde lading loopt door en kun je gewoon ophalen.', sm_help_txt: 'Eén lading tegelijk, vooraf betaald. De staven komen er één voor één uit, ook offline, en wachten onbeperkt op je. Voorraad vol: het smelten stopt zonder verlies en gaat verder zodra je ophaalt. Staven kun je niet delven of verkopen.', sm_test: 'Gratis proef: testerts en teststaven, je inventaris verandert niet', sm_real: '×{s} (in het echt: {t} per staaf)', e_smelt_busy: 'De oven is al bezig.', e_smelt_empty: 'Staven al opgehaald: weergave vernieuwd.', e_smelt_wait: 'Nog geen staaf klaar.',
@@ -336,7 +336,7 @@ const DigVillage = (() => {
       // #172 — puits
       wl_open: 'Pozo', wl_build: 'Construir un pozo', wl_go: 'Ir al pozo', wl_empty: 'El pozo está libre', wl_down: 'El cubo se está llenando: {t}', wl_ready: '¡Cubo lleno!', wl_lower: 'Bajar el cubo', wl_raise: 'Subir el cubo', wl_meta: '⏱ {t} · 💧 {n}', wl_stock: 'En reserva: {n}', wl_ok_lower: '¡Cubo bajado!', wl_paused: 'El pozo está en pausa. Un cubo ya bajado todavía se puede subir.', wl_closed: 'El pozo está cerrado por ahora.', wl_crops: '🌱 Regar mis cultivos', wl_test: 'Prueba gratuita: agua de prueba', wl_help_txt: 'Un cubo a la vez. Se llena aunque no estés conectado y luego te espera sin límite de tiempo. Súbelo tú mismo y riega tus cultivos.', e_well_gone: 'Este pozo ya no está: vista actualizada.', e_well_busy: 'Ya hay un cubo abajo.', e_well_paused: 'El pozo está en pausa.', e_well_empty: 'Este cubo ya se ha subido: vista actualizada.', e_well_wait: 'El cubo todavía se está llenando.',
       // #202 — Forge compacte et écran Fonte
-      fg_up: '⬆️ Mejorar la Forja', fg_now: 'Ahora', fg_lv: 'Nivel {n}', fg_time: 'Duración', fg_dmg: 'de daño por golpe', fg_can: 'mejora posible', fg_working: 'trabajo en curso', fg_ttl: '{mat}: forjar el nivel {n}', fg_back: '← Forja', fg_village: '🏘️ Volver a la aldea', fg_smelt: 'Fundición', fg_smelt_sub: 'Convierte tus minerales en lingotes', fg_dot: 'Punto verde: tienes todo lo necesario para mejorar este material.', sm_ttl: 'Fundir {n} × {item}',
+      fg_up: '⬆️ Mejorar la Forja', fg_now: 'Ahora', fg_lv: 'Nivel {n}', fg_time: 'Duración', fg_dmg: 'de daño por golpe', fg_can: 'mejora posible', fg_working: 'trabajo en curso', fg_ttl: '{mat}: forjar el nivel {n}', fg_back: '← Forja', fg_village: '🏘️ Volver a la aldea', fg_smelt: 'Fundición', fg_smelt_sub: 'Convierte tus minerales en lingotes', fy_power: 'Potencia', fy_yield: 'Rendimiento', fy_unit: 'por bloque', fy_spec: '¿Qué quieres mejorar?', fy_go: 'Mejorar al nivel {n}', fy_ttl: '{mat}: rendimiento nivel {n}', fy_gain: 'Nivel {n}: {b} por bloque roto a mano', fy_work: 'Rendimiento nivel {n}: {t}', fy_busy: 'Ya se está mejorando un rendimiento: {mat}.', fy_ok: '¡Mejora en marcha!', fy_max: 'Nivel máximo: {b} por bloque.', fy_help: 'Rendimiento: cada bloque que rompes a mano da un poco más de este material. Las décimas se acumulan: 10 bloques a 1,1 dan 11. El Auto-Dig solo, las bombas, las runas y las pociones de Furia siempre dan 1.', fg_dot: 'Punto verde: tienes todo lo necesario para mejorar este material.', sm_ttl: 'Fundir {n} × {item}',
       // #181 — fonte de la Forge
       sm_out: 'Listos: {n} / {m}', sm_batch: 'Lote: {n} / {m} lingotes hechos', sm_full: 'Reserva llena: recoge tus lingotes para seguir fundiendo.', sm_wait: 'Reserva llena: este lote empezará cuando recojas tus lingotes.', sm_each: '{t} por lingote', sm_total: '{t} por el lote', fo_eff: '{n} lingotes en reserva, {t} por lingote', fo_place: '🔥 Colocar tu taller de fundición (gratis)', fo_note: 'Mientras tanto sigues fundiendo aquí, no se pierde nada.', fo_free: '🎁 Gratis con tu Forja', fo_go: '🔥 Ir al taller de fundición', fo_build: '🔨 Construir el taller de fundición',
       sm_stock: 'Inventario: {n}', sm_go: '🔥 Fundir ×{n}', sm_max: 'Máx.', sm_minus: 'Uno menos', sm_plus: 'Uno más', sm_gives: '{n} × {item}', sm_works: 'Próximo lingote: {t}', sm_ready: '¡Lingotes listos!', sm_collect: 'Recoger ×{n}', sm_paused: 'Esta receta está en pausa. Un lote ya pagado continúa y se recoge con normalidad.', sm_help_txt: 'Un solo lote a la vez, pagado al empezar. Los lingotes salen uno a uno, incluso sin conexión, y te esperan sin límite de tiempo. Reserva llena: la fundición se detiene sin perder nada y sigue en cuanto recoges. Los lingotes no se extraen ni se venden.', sm_test: 'Prueba gratuita: mineral y lingotes de prueba, tu inventario no cambia', sm_real: '×{s} (en real: {t} por lingote)', e_smelt_busy: 'El horno ya está ocupado.', e_smelt_empty: 'Lingotes ya recogidos: vista actualizada.', e_smelt_wait: 'Aún no hay ningún lingote listo.',
@@ -1901,6 +1901,7 @@ const DigVillage = (() => {
    * matériaux, puis UNE fiche — celle du matériau choisi. La Fonte (#181) est un écran à part du même bâtiment.
    */
   let _forgeTab = 'pick';              // vue affichée : 'pick' (Forge) | 'smelt' (Fonte) | 'trial' (#180, recette)
+  let _fgSpec = 'power';               // spécialité affichée : 'power' (dégâts) | 'yield' (#204, quantité par bloc)
   let _fgTrack = null, _fgSeen = null; // matériau choisi ; niveaux au rendu précédent (animation d'un niveau acquis, une fois)
   const _inSmelt = () => _screen != null && _onSmelt() && !!_data && (_data.buildings || []).some(x => x.id === _screen && x.kind === 'forge');
   /** Passe de la Forge à la Fonte et retour : haut de l'écran, focus sur le bouton Retour. */
@@ -1940,6 +1941,7 @@ const DigVillage = (() => {
     }
     const h = el('details', 'vil-alch-help');
     h.append(el('summary', null, `ⓘ ${tr('al_help')}`), el('p', 'vil-muted', tr('f_intro')), el('p', 'vil-muted', tr('f_rules')), el('p', 'vil-muted', tr('fg_dot')));
+    if (_data.yields) h.appendChild(el('p', 'vil-muted', tr('fy_help')));
     box.appendChild(h);
   };
   /** En-tête : petit visuel, niveau (écrit une seule fois), amélioration du bâtiment ou travaux en cours. */
@@ -2008,43 +2010,95 @@ const DigVillage = (() => {
     box.appendChild(go);
     if (typeof DigDiscover !== 'undefined') setTimeout(() => DigDiscover.render(), 0);
   }
+  /** Rendement réel de ce matériau (#204) ; null si fermé ou si le matériau n'en a pas. */
+  const _yieldOf = id => (_data.yields && _data.yields.materials.find(m => m.id === id)) || null;
+  /** Récolte par bloc : l'unité de base plus le bonus en centièmes. */
+  const _perBlock = bonus => ((100 + bonus) / 100).toLocaleString(_lang(), { maximumFractionDigits: 2 });
+  const _canPower = (f, t) => !!t.next && !!f.built && f.busy < f.slots && _check(t.next.recipe).ok;
+  const _canYield = (f, t) => { const y = _yieldOf(t.id); return !!(y && y.next) && !t.locked && !!f.built && !_data.yields.busy && _check(y.next.recipe).ok; };
   function _fgTiles(box, f, tracks, tk) {
     const grid = el('div', 'vil-stones vil-fg-tiles'), seen = _fgSeen;
     grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', tr('ft_pick'));
     for (const t of tracks) {
-      const on = t.id === tk.id, can = !!t.next && f.built && f.busy < f.slots && _check(t.next.recipe).ok, need = t.locked && t.locked.needLevel;
-      const lv = tr('f_lv', { n: t.level, m: t.maxLevel || '?' }), state = t.locked ? (need ? tr('f_locked', { n: need }) : tr('f_locked_none')) : `${lv}${t.work ? `, ${tr('fg_working')}` : can ? `, ${tr('fg_can')}` : ''}`;
-      const b = btn('', `vil-key vil-stone vil-fg-tile is-${_rarKey(t.tier)}${on ? ' is-on' : ''}${t.locked ? ' is-locked' : ''}${t.work ? ' is-working' : ''}${can ? ' is-can' : ''}${seen && seen[t.id] < t.level ? ' is-new' : ''}`,
+      const on = t.id === tk.id, y = _yieldOf(t.id), work = t.work || (y && y.work), can = _canPower(f, t) || _canYield(f, t), need = t.locked && t.locked.needLevel;
+      const lv = tr('f_lv', { n: t.level, m: t.maxLevel || '?' }), state = t.locked ? (need ? tr('f_locked', { n: need }) : tr('f_locked_none')) : `${lv}${y ? `, ${tr('fy_yield')} ${y.level} / ${y.maxLevel}` : ''}${work ? `, ${tr('fg_working')}` : can ? `, ${tr('fg_can')}` : ''}`;
+      const b = btn('', `vil-key vil-stone vil-fg-tile is-${_rarKey(t.tier)}${on ? ' is-on' : ''}${t.locked ? ' is-locked' : ''}${work ? ' is-working' : ''}${can ? ' is-can' : ''}${seen && seen[t.id] < t.level + (y ? y.level : 0) ? ' is-new' : ''}`,
         () => { _fgTrack = t.id; _msg = null; render(); }, `${_matName(t.material)} — ${state}`);
       b.setAttribute('aria-pressed', String(on)); b.disabled = _busy; b.dataset.track = t.id;
       b.append(_matIco(t.material), el('b', 'vil-key-n', t.locked ? `🔒${need || ''}` : `${t.level}/${t.maxLevel || '?'}`));
-      if (t.work) b.appendChild(el('span', 'vil-fg-work', '🔨'));
+      if (work) b.appendChild(el('span', 'vil-fg-work', '🔨'));
       grid.appendChild(b);
     }
-    _fgSeen = Object.fromEntries(tracks.map(t => [t.id, t.level]));
+    _fgSeen = Object.fromEntries(tracks.map(t => [t.id, t.level + ((_yieldOf(t.id) || {}).level || 0)]));   // Puissance ou Rendement gagné
     box.appendChild(grid);
   }
-  /** Fiche du matériau choisi. Le Rendement (#204) n'est qu'un essai isolé : simple bouton en bas de la fiche tant que son barème n'est pas validé. */
+  /** Fiche du matériau choisi. Avec Rendement (#204) : deux choix, Puissance ou Rendement, chacun son niveau, son coût et son travail. */
   function _fgCard(box, f, tk, b) {
-    const card = el('div', `vil-branch vil-fg-card${tk.work ? ' is-working' : ''}`), head = el('div', 'vil-branch-head'), nm = el('div', 'vil-branch-name');
-    nm.append(el('b', null, _matName(tk.material)), el('span', 'vil-scr-level', tr('f_lv', { n: tk.level, m: tk.maxLevel || '?' })));
+    const y = tk.locked ? null : _yieldOf(tk.id), onYield = !!y && _fgSpec === 'yield';
+    const card = el('div', `vil-branch vil-fg-card${(onYield ? y.work : tk.work) ? ' is-working' : ''}`), head = el('div', 'vil-branch-head'), nm = el('div', 'vil-branch-name');
+    nm.append(el('b', null, _matName(tk.material)));
+    if (!y) nm.appendChild(el('span', 'vil-scr-level', tr('f_lv', { n: tk.level, m: tk.maxLevel || '?' })));   // sinon : niveaux sur les deux choix
     head.append(_matIco(tk.material), nm);
     if (f.tiers) head.appendChild(el('span', `vil-rar vil-rar-${_rarKey(tk.tier)}`, _rar1(tk.tier)));
     card.appendChild(head);
     if (tk.locked) {
       card.appendChild(el('p', 'vil-key-lock', tk.locked.needLevel ? tr('f_locked', { n: tk.locked.needLevel }) : tr('f_locked_none')));
       if (tk.locked.needLevel && b.levelsOn && b.next && !b.work) { const up = _fgUpBtn(b, 'vil-fg-unlock'); up.classList.add('vil-btn-wide', 'vil-btn-primary'); card.appendChild(up); }
-    } else _fgPower(card, f, tk);
+    } else {
+      if (y) _fgSpecs(card, f, tk, y);
+      if (onYield) _fgYield(card, f, tk, y); else _fgPower(card, f, tk);
+    }
     box.appendChild(card);
+    if (onYield && typeof DigDiscover !== 'undefined') DigDiscover.visit('vil:yield');
+    else if (y && typeof DigDiscover !== 'undefined') setTimeout(() => DigDiscover.render(), 0);
+  }
+  function _fgSpecs(card, f, tk, y) {
+    const row = el('div', 'vil-fg-specs'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', tr('fy_spec'));
+    for (const [id, x, can] of [['power', tk, _canPower(f, tk)], ['yield', y, _canYield(f, tk)]]) {
+      const on = _fgSpec === id, b = btn('', `vil-tab vil-fg-spec${on ? ' is-on' : ''}${can ? ' is-can' : ''}`, () => { _fgSpec = id; _msg = null; render(); const n = _root && _root.querySelector(`[data-spec="${id}"]`); if (n) try { n.focus({ preventScroll: true }); } catch (_) {} },
+        `${tr(`fy_${id}`)} — ${tr('f_lv', { n: x.level, m: x.maxLevel || '?' })}${x.work ? `, ${tr('fg_working')}` : can ? `, ${tr('fg_can')}` : ''}`);
+      b.dataset.spec = id; b.setAttribute('aria-pressed', String(on)); b.disabled = _busy;
+      if (id === 'yield') b.dataset.discNode = 'vil:yield';
+      b.append(el('b', null, tr(`fy_${id}`)), el('span', null, `${x.work ? '🔨 ' : ''}${x.level}/${x.maxLevel || '?'}`));
+      row.appendChild(b);
+    }
+    card.appendChild(row);
+  }
+  /** Chiffres d'une spécialité : [libellé, valeur, unité]. */
+  function _fgStats(card, list) {
+    const stats = el('div', 'vil-fg-stats');
+    for (const [label, value, unit] of list) { const s = el('div', 'vil-fg-stat'); s.append(el('span', null, label), el('b', null, value)); if (unit) s.appendChild(el('small', null, unit)); stats.appendChild(s); }
+    card.appendChild(stats);
+  }
+  /** Pierres d'affinité manquantes → chemin direct vers le Sanctuaire (ou sa construction). */
+  function _fgSanct(card, recipe, material) {
+    const li = _data.lithomancy, st = li && li.items.find(i => i.material === material), need = st && recipe.materials[st.id];
+    if (!need || li.test || st.owned >= need) return;
+    const s = btn(tr('ft_sanct'), 'vil-btn vil-btn-wide vil-to-sanct', () => { _liItem = st.id; goTo('sanctuaire'); }, tr('ft_need'));
+    s.disabled = _busy; card.appendChild(s);
+  }
+  function _fgYield(card, f, tk, y) {
+    const nx = y.next, u = tr('fy_unit'), busy = _data.yields.busy;
+    _fgStats(card, [[tr('fg_now'), _perBlock(y.bonus), u], ...(nx ? [[tr('fg_lv', { n: nx.level }), _perBlock(nx.bonus), u], [tr('fg_time'), _dur(nx.durationSec)]] : []), ...(y.work ? [[tr('fg_lv', { n: y.work.target }), _perBlock(y.workBonus), u]] : [])]);
+    if (y.work) { card.appendChild(_countdown(y.work, t => tr('fy_work', { n: y.work.target, t }))); return; }
+    if (!nx) { card.appendChild(el('p', 'vil-muted', tr('fy_max', { b: _perBlock(y.bonus) }))); return; }
+    const { box: rb, ok } = _recipeBox(nx.recipe);
+    rb.classList.add('vil-recipe-compact', 'vil-up-cost'); card.appendChild(rb);
+    if (busy) card.appendChild(el('p', 'vil-muted', tr('fy_busy', { mat: _matName(busy) })));
+    _fgSanct(card, nx.recipe, tk.material);
+    const go = btn(tr('fy_go', { n: nx.level }), 'vil-btn vil-btn-primary vil-btn-wide vil-fg-go', () => {
+      _msg = null;
+      _pending = { path: '/api/village/yield', body: { material: y.id, level: nx.level, version: _data.yields.version, requestId: _reqId(), expectRev: _data.rev }, pay: true, keepScreen: true, quiet: true, at: 'card', ok: () => tr('fy_ok') };
+      _confirm = { modal: true, back: '.vil-fg-go', icon: '⚒️', title: tr('fy_ttl', { n: nx.level, mat: _matName(tk.material) }), gain: tr('fy_gain', { n: nx.level, b: _perBlock(nx.bonus) }), recipe: nx.recipe,
+        times: [tr('scr_duration', { t: _dur(nx.durationSec) })], run: () => _send() };
+      render();
+    });
+    go.disabled = !ok || !!busy || _busy || !f.built;
+    card.appendChild(go);
   }
   function _fgPower(card, f, tk) {
-    const nx = tk.next, stats = el('div', 'vil-fg-stats');
-    const stat = (label, value, unit) => { const s = el('div', 'vil-fg-stat'); s.append(el('span', null, label), el('b', null, value)); if (unit) s.appendChild(el('small', null, unit)); stats.appendChild(s); };
-    stat(tr('fg_now'), `+${num(tk.damage)}`, tr('fg_dmg'));
-    if (nx) { stat(tr('fg_lv', { n: nx.level }), `+${num(nx.damage)}`, tr('fg_dmg')); stat(tr('fg_time'), _dur(nx.durationSec)); }
-    const aim = tk.work && (tk.table || []).find(r => r.level === tk.work.target);
-    if (aim) stat(tr('fg_lv', { n: aim.level }), `+${num(aim.damage)}`, tr('fg_dmg'));
-    card.appendChild(stats);
+    const nx = tk.next, u = tr('fg_dmg'), aim = tk.work && (tk.table || []).find(r => r.level === tk.work.target);
+    _fgStats(card, [[tr('fg_now'), `+${num(tk.damage)}`, u], ...(nx ? [[tr('fg_lv', { n: nx.level }), `+${num(nx.damage)}`, u], [tr('fg_time'), _dur(nx.durationSec)]] : []), ...(aim ? [[tr('fg_lv', { n: aim.level }), `+${num(aim.damage)}`, u]] : [])]);
     if (tk.work) { card.appendChild(_countdown(tk.work, t => tr('f_works', { n: tk.work.target, t }))); return; }
     if (!nx) { if (f.open && tk.level > 0 && tk.level >= tk.maxLevel) card.appendChild(el('p', 'vil-muted', tr('f_max'))); return; }
     const { box: rb, ok } = _recipeBox(nx.recipe);
@@ -2052,12 +2106,7 @@ const DigVillage = (() => {
     card.appendChild(rb);
     const other = f.busy >= f.slots && f.tracks.find(t => t.work);
     if (other) card.appendChild(el('p', 'vil-muted', tr('f_busy', { mat: _matName(other.material) })));
-    // Pierres d'affinité manquantes (barème v3) → chemin direct vers le Sanctuaire (ou sa construction)
-    const li = _data.lithomancy, st = li && li.items.find(i => i.material === tk.material), need = st && nx.recipe.materials[st.id];
-    if (need && !li.test && st.owned < need) {
-      const s = btn(tr('ft_sanct'), 'vil-btn vil-btn-wide vil-to-sanct', () => { _liItem = st.id; goTo('sanctuaire'); }, tr('ft_need'));
-      s.disabled = _busy; card.appendChild(s);
-    }
+    _fgSanct(card, nx.recipe, tk.material);
     const go = btn(tr('f_go', { n: nx.level }), 'vil-btn vil-btn-primary vil-btn-wide vil-fg-go', () => {
       _msg = null;
       _pending = { path: '/api/village/forge', body: { track: tk.id, requestId: _reqId(), expectRev: _data.rev }, pay: true, keepScreen: true, quiet: true, at: 'card', ok: () => tr('ok_forge') };

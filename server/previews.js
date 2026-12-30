@@ -508,13 +508,22 @@ const FEATURES = {
     description: 'Paramètres → Bêta → Essais rapides : poser une Fonderie 2×2 sur une COPIE du terrain, puis fondre des minerais d\'essai avec la recette de la vraie fonte (temps accéléré). TEST : aucun débit, gain ni bâtiment réel ; production unitaire et stock de sortie comme en vrai. Réinitialiser le bac à sable : copie, minerais et lot d\'essai effacés. Recette et accélération : celles de la fonte (🏡 Mon village → Niveaux & forge).',
     testReady: 'test/foundry-trial-203.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
   },
-  // #204 : Rendement de la Forge. TEST gratuit pour tous. `publicLocked` : aucune bascule économique avant validation du barème.
+  // #204 : vrai Rendement (GO du 28/12/2026), ouvert à tous par décision au démarrage.
+  harvest_yield: {
+    label: 'Rendement de la Forge (récolte en dixièmes)',
+    ticket: 204,
+    beta: true,
+    items: 'none',
+    ownEntry: true,
+    description: 'Mon village → Forge → Rendement : +0,1 à +0,5 pierre, grès ou granite par bloc cassé à la main. Coûts et durées : 🏡 Mon village → Niveaux & forge. OFF : plus de travaux ni de bonus ; niveaux, travaux en cours et dixièmes déjà gagnés conservés.',
+  },
+  // #204 : essai rapide et isolé du Rendement, TEST gratuit pour tous. `publicLocked` : le réel est `harvest_yield`.
   forge_yield: {
     label: 'Rendement de la Forge (essai de la récolte en dixièmes)',
     ticket: 204,
     items: 'none',
     ownEntry: true,
-    publicLocked: 'Rendement de la Forge (#204) : TEST gratuit seulement. Le minage réel demande la validation du barème et de la bascule par le propriétaire, puis une livraison.',
+    publicLocked: 'Essai rapide (#204) : TEST gratuit seulement. Le vrai Rendement a son propre drapeau, harvest_yield.',
     description: 'Paramètres → Bêta → Essais rapides : une mini-mine d\'essai où chaque bloc cassé à la main donne de 1,1 à 1,5 unité de pierre, grès ou granite selon le niveau de Rendement. TEST : stock, pièces, niveaux et travaux d\'essai, aucun débit ni gain réel ; la récolte et la Forge réelles ne changent pas. Réinitialiser le bac à sable : tout l\'essai du compte est effacé.',
     testReady: 'test/forge-yield-204.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
   },

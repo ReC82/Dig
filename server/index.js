@@ -2876,7 +2876,10 @@ app.get('/api/me/souvenir-bonuses', limit.news, (req, res) => {
     // 🎁 Bonus du jour des missions (#68, 06/12) : boost de pièces acquis en cours (sinon null), appliqué par le jeu
     let dayBoost = null;
     try { dayBoost = missionsLive.activeBoost(req.session.userId || null); } catch (_) { dayBoost = null; }
-    res.json({ ok: true, ...fp, labels: souvenirEffects.labelsFor(fp.bonuses), dayBoost });
+    // Récolte (#204, #210) : centièmes ajoutés à chaque bloc cassé à la main, par matériau — affichage de la fiche du bloc seulement
+    let harvest = {};
+    try { harvest = req.session.userId ? require('./harvest').totalsOf(req.session.userId) : {}; } catch (err) { console.error('[GET /api/me/souvenir-bonuses] récolte', err.message); }
+    res.json({ ok: true, ...fp, labels: souvenirEffects.labelsFor(fp.bonuses), dayBoost, harvest });
   } catch (err) { console.error('[GET /api/me/souvenir-bonuses]', err); res.status(500).json({ error: 'Erreur serveur.' }); }
 });
 // Fenêtre de découverte (#56, 10/11) : acquisitions réelles pas encore fermées, puis acquittement par le joueur
@@ -3987,8 +3990,9 @@ require('./farm').init();   // Ferme (#227) : porte du bâtiment ; ouverte à to
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./farm').applyOwnerDecisions();
 // Essai accéléré de la Fonderie (#203) : TEST gratuit isolé pour tous, ouvert une fois ; aucune table, tout tient dans le bac à sable
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./foundry').applyTrialOpening();
-// Rendement de la Forge (#204) : même principe, TEST gratuit isolé ouvert une fois, réel verrouillé
-if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./forgeYield').applyTrialOpening();
+// Rendement de la Forge (#204) : niveaux réels, puis essai rapide isolé (son propre drapeau)
+require('./harvestYield').init();   // tables en ajout seul ; ouvert à tous (GO du 28/12), une fois
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./harvestYield').applyOpening(); require('./forgeYield').applyTrialOpening(); }
 // Essai rapide du +1 dégât Pierre (#180, #219) : TEST gratuit isolé ouvert une fois
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./forgePower').applyTrialOpening();
 // Essais rapides de la sacoche, du camp et des cultures (#219) : même principe, une décision par essai

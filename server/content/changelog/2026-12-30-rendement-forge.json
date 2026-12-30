@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-30-rendement-forge",
+  "ticket": 204,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "⚒️",
+  "image": "/assets/village/v1/forge-1-256.webp",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "La Forge augmente tes récoltes de pierre",
+    "en": "The Forge now boosts your stone harvest",
+    "nl": "De Smederij verhoogt nu je steenoogst",
+    "es": "La Forja aumenta ahora tu cosecha de piedra"
+  },
+  "summaries": {
+    "fr": "Dans ta Forge, choisis Rendement pour la pierre, le grès ou le granite. Chaque niveau ajoute 0,1 matériau par bloc cassé à la main, jusqu'à 1,5. Les dixièmes s'accumulent dans ton inventaire.",
+    "en": "In your Forge, choose Yield for stone, sandstone or granite. Each level adds 0.1 material per block broken by hand, up to 1.5. The tenths add up in your inventory.",
+    "nl": "Kies in je Smederij Opbrengst voor steen, zandsteen of graniet. Elk niveau geeft 0,1 materiaal extra per blok dat je met de hand breekt, tot 1,5. De tienden tellen op in je inventaris.",
+    "es": "En tu Forja, elige Rendimiento para la piedra, la arenisca o el granito. Cada nivel añade 0,1 de material por bloque roto a mano, hasta 1,5. Las décimas se acumulan en tu inventario."
+  }
+}

@@ -473,7 +473,9 @@ const HudSheets = (() => {
     const saveSrc = p.charges ? _sources('charge_save_pct', type, nowMs) : [];
     return {
       block: { name: Blocks.displayName ? Blocks.displayName(shown) : shown.name, rarityKey: shown.rarityKey || null, depth: cur.depth,
-        hp, maxHp, isChest: !!type.isChest, isGem: !!type.isGem, festive, reward: cur.reward },
+        hp, maxHp, isChest: !!type.isChest, isGem: !!type.isGem, festive, reward: cur.reward,
+        // #204 : récolte à la main de ce matériau, en centièmes (bloc ordinaire seulement ; 0 = rien à montrer)
+        harvest: type.isChest || festive || cur.runeId || shown !== type ? 0 : Number((GameState.harvestCents || {})[Blocks.idOf ? Blocks.idOf(type) : '']) || 0 },
       damage: { steps: dmgSteps, base: p.base, levelDamage: p.levelDamage, full: p.full, total: dmgTotal, blunt,
         gain: GameState.normAmount(dmgTotal - p.levelDamage), capped: p.capped, raw: p.raw, applied: p.applied, charges: p.charges, saveSrc },
       hits: { exact: hitsExact, n: hitsExact ? hits : hitsEstimate },
@@ -634,7 +636,8 @@ const HudSheets = (() => {
     const b = m.block;
     const rar = b.rarityKey ? t(`rarity.${b.rarityKey.replace('-', '_')}`) : '';
     const hero = `<div class="hud-blk"><p class="hud-hero-lv">${esc(b.name)}${rar ? ` ${muted(esc(rar))}` : ''}</p>`
-      + `<p class="hud-blk-s">${esc(t('stats.depth_val', { n: int(b.depth) }))} · ${esc(t('blk.hp'))} ${esc(NumFmt.hp(b.hp))} / ${esc(NumFmt.hp(b.maxHp))}</p></div>`;
+      + `<p class="hud-blk-s">${esc(t('stats.depth_val', { n: int(b.depth) }))} · ${esc(t('blk.hp'))} ${esc(NumFmt.hp(b.hp))} / ${esc(NumFmt.hp(b.maxHp))}</p>`
+      + (b.harvest > 0 ? `<p class="hud-blk-s">${esc(t('blk.harvest', { n: num((100 + b.harvest) / 100) }))}</p>` : '') + '</div>';
     const ex = m.coins.example;
     const head = {
       dmg: ['⛏', t('blk.tab_dmg'), `${num(m.damage.total)}${m.damage.blunt ? ' 🪫' : ''}`, t('blk.per_hit')],

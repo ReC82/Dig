@@ -1,53 +1,50 @@
 'use strict';
 /**
- * forgeYield.js — Rendement de la Forge, PROTOTYPE en essai gratuit isolé (#204, demande du propriétaire du 27/12/2026).
+ * forgeYield.js — essai gratuit isolé du Rendement de la Forge (#204). Le vrai Rendement : server/harvestYield.js.
  *
  *   - Seconde spécialité par matériau, à côté de la Puissance (+dégâts, #180, inchangée) : +0,1 à +0,5 unité par bloc cassé à la main.
  *   - Mini-mine d'essai : un crédit par bloc DÉTRUIT, jamais par coup. Le serveur numérote les blocs : un bloc déjà récolté est refusé.
  *   - Niveau de Puissance lu dans la vraie Forge (lecture seule) : il rend la mini-mine plus rapide, sans jamais changer la quantité.
  *   - DRAPEAU `forge_yield` (#131, #139) : TEST pour tous. Tout l'état tient dans `preview_sandbox_state` ; aucune table, aucun débit ni gain réels.
- *     L'ouverture réelle est verrouillée dans previews.js (barème et bascule à valider).
+ *     L'essai ne devient jamais réel (`publicLocked`) : ni niveau ni stock d'essai n'est transféré.
  */
 const db       = require('./db');
 const previews = require('./previews');
 const village  = require('./village');
 const FR       = require('./forgeRecipes');
 const Y        = require('./yield');
+const real     = require('./harvestYield');
 
 const KEY = 'forge_yield';
 const REQ_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const MAX_REQS = 40;
 const BATCH = 10;
-const H = 3600;
 /** Un jour réel = 2 minutes d'essai. */
 const SPEED = 720;
 const { VillageError } = village;
 
-/** Matériaux de l'essai ; l'ouverture des autres reste une décision séparée. */
-const MATERIALS = [{ id: 'pierre', rarity: 'commun' }, { id: 'gres', rarity: 'commun' }, { id: 'granite', rarity: 'peu-commun' }];
+/** Matériaux et barème : ceux du vrai Rendement, réglages du panel compris (server/harvestYield.js). Jamais recopiés ici. */
+const { MATERIALS, MAX } = real;
 const BY_ID = new Map(MATERIALS.map(m => [m.id, m]));
-/**
- * Barème PROPOSÉ (tools/balance/yield-204-sim.js) : le matériau visé n'entre que par 4 pierres d'affinité au total (20 pierres brutes pour
- * +0,5), jamais aux deux premiers niveaux : aucune impasse de départ. `stones` = pierres d'affinité du matériau amélioré.
- */
-const VERSION = 1;
-const LEVELS = [
-  { level: 1, coins: 25_000, stones: 0, materials: { charbon: 5 }, durationSec: H },
-  { level: 2, coins: 75_000, stones: 0, materials: { lingot_fer: 1 }, durationSec: 3 * H },
-  { level: 3, coins: 200_000, stones: 1, materials: { lingot_fer: 1 }, durationSec: 8 * H },
-  { level: 4, coins: 500_000, stones: 1, materials: { lingot_fer: 2 }, durationSec: 16 * H },
-  { level: 5, coins: 1_200_000, stones: 2, materials: { lingot_fer: 3 }, durationSec: 24 * H },
-];
-const MAX = LEVELS.length;
+const levels = () => real.settings().levels;
+const version = () => real.settings().version;
 /** Dotation d'essai : de quoi mener les trois matériaux au niveau 5, sauf le matériau miné, à récolter dans la mini-mine. */
 const KIT = { coins: 6_000_000, charbon: 60, lingot_fer: 21, minerai_fer: 10 };
 /** Points de vie d'un bloc de la mini-mine ; 1 dégât par coup + Puissance. */
 const BLOCK_HP = 6;
 
 const stoneOf = id => FR.v3Stone(id, BY_ID.get(id).rarity);
-function recipeOf(id, level) {
-  const r = LEVELS[level - 1];
-  return { coins: r.coins, materials: { ...r.materials, ...(r.stones ? { [FR.affinityId(id)]: r.stones } : {}) } };
+const recipeOf = (id, level) => { const { coins, materials } = real.recipeOf(id, level); return { coins, materials }; };
+/** Dotation relevée si le barème du panel demande plus : l'essai reste toujours finissable. */
+function _kit() {
+  const all = {};
+  const add = (k, q) => { all[k] = (all[k] ?? 0) + q; };
+  for (const { id } of MATERIALS) for (const l of levels()) {
+    const r = recipeOf(id, l.level); add('coins', r.coins);
+    for (const [k, q] of Object.entries(r.materials)) if (!k.startsWith('affinite_')) add(k, q);
+    for (const [k, q] of Object.entries(stoneOf(id).materials)) if (!BY_ID.has(k)) add(k, q * l.stones);
+  }
+  return Object.fromEntries(Object.entries(KIT).map(([k, q]) => [k, Math.max(q, all[k] ?? 0)]));
 }
 
 let _now = () => Date.now();
@@ -58,7 +55,7 @@ const _setNow = fn => { _now = fn || (() => Date.now()); };
 function allowed(userId) { const a = previews.access(KEY, userId); return a.allowed && a.sandbox; }
 function _must(userId) { if (!allowed(userId)) throw new VillageError(404, 'Fonctionnalité indisponible.', 'preview_off'); }
 
-const _fresh = () => ({ stock: Object.fromEntries(Object.entries(KIT).map(([k, qty]) => [k, { qty, rest: 0 }])), levels: {}, job: null, block: 1, reqs: [] });
+const _fresh = () => ({ stock: Object.fromEntries(Object.entries(_kit()).map(([k, qty]) => [k, { qty, rest: 0 }])), levels: {}, job: null, block: 1, reqs: [] });
 const _of = (s, item) => s.stock[item] ?? { qty: 0, rest: 0 };
 /** Travaux terminés → niveau acquis. Déterministe : la lecture l'applique sans écrire, la prochaine action l'enregistre. */
 function _load(uid) {
@@ -130,13 +127,13 @@ function carve(userId, body = {}) {
 function upgrade(userId, body = {}) {
   return _op(userId, 'upgrade', body, s => {
     const id = _material(body.material), level = (s.levels[id] ?? 0) + 1;
-    if (body.version !== VERSION) throw new VillageError(409, 'Le barème a changé : vue actualisée.', 'recipe_changed');
+    if (body.version !== version()) throw new VillageError(409, 'Le barème a changé : vue actualisée.', 'recipe_changed');
     if (s.job) throw new VillageError(409, 'La Forge d\'essai travaille déjà.', 'busy');
     if (level > MAX) throw new VillageError(409, 'Niveau maximum atteint.', 'max_level');
     if (body.level !== level) throw new VillageError(409, 'Niveau déjà acquis : vue actualisée.', 'recipe_changed');
     _pay(s, recipeOf(id, level));
     const now = _now();
-    s.job = { material: id, level, startedAt: now, endsAt: now + LEVELS[level - 1].durationSec * 1000 / SPEED };
+    s.job = { material: id, level, startedAt: now, endsAt: now + levels()[level - 1].durationSec * 1000 / SPEED };
     return { material: id, level };
   });
 }
@@ -149,11 +146,11 @@ function reset(userId, body = {}) {
 
 function playerView(userId) {
   _must(userId);
-  const uid = Number(userId), s = _load(uid), power = _power(uid);
-  return { mode: previews.playerMode(KEY, uid), now: _now(), version: VERSION, speed: SPEED, block: s.block, blockHp: BLOCK_HP, batch: BATCH, job: s.job,
+  const uid = Number(userId), s = _load(uid), power = _power(uid), scale = levels();
+  return { mode: previews.playerMode(KEY, uid), now: _now(), version: version(), speed: SPEED, block: s.block, blockHp: BLOCK_HP, batch: BATCH, job: s.job,
     stock: Object.fromEntries([...new Set([...Object.keys(KIT), ...MATERIALS.flatMap(m => [m.id, FR.affinityId(m.id)])])].map(k => [k, _of(s, k)])),
     materials: MATERIALS.map(m => {
-      const level = s.levels[m.id] ?? 0, r = LEVELS[level], stone = stoneOf(m.id);
+      const level = s.levels[m.id] ?? 0, r = scale[level], stone = stoneOf(m.id);
       return { id: m.id, level, maxLevel: MAX, bonus: Y.FORGE_BONUS[level], power: power[m.id] ?? { level: 0, damage: 0 },
         forgeLevel: FR.LEGACY_TRACKS.includes(m.id) ? 1 : FR.tierOf(m.rarity),
         stone: { id: stone.output, materials: stone.materials },
@@ -186,4 +183,4 @@ function applyTrialOpening(d = TRIAL_OPENING) {
   }
 }
 
-module.exports = { KEY, VERSION, MATERIALS, LEVELS, KIT, SPEED, TRIAL_OPENING, allowed, mine, carve, upgrade, reset, playerView, recipeOf, stoneOf, applyTrialOpening, _setNow };
+module.exports = { KEY, get VERSION() { return version(); }, MATERIALS, get LEVELS() { return levels(); }, KIT, SPEED, TRIAL_OPENING, allowed, mine, carve, upgrade, reset, playerView, recipeOf, stoneOf, applyTrialOpening, _setNow };

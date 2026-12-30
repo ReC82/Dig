@@ -1,6 +1,6 @@
 'use strict';
 /**
- * harvest.js — bonus de récolte RÉELS au centième (#210 monuments ; prêt pour le Rendement de la Forge, #204).
+ * harvest.js — bonus de récolte RÉELS au centième (#210 monuments, #204 Rendement de la Forge).
  *
  * Contrat de yield.js : 1 unité = 100 centièmes entiers. Les stocks entiers (`inventory_stock`) ne changent pas de format ; le reliquat 0–99 vit à
  * côté (`inventory_fractions`). Quand il passe 100, l'unité entière entre dans le stock avec sa ligne de journal (`mined_bonus`).
@@ -8,6 +8,7 @@
  * Blocs éligibles : ordinaires, cassés à la main au sens du classement (#118). Le navigateur déclare un compteur PAR MATÉRIAU
  * (`seasonStats.manualByType`, sans rune, bombe, coffre ni bloc festif) ; le serveur le borne par deux compteurs à lui : blocs validés de ce
  * matériau (badges #38) et blocs manuels validés (classement #73). Le plus petit l'emporte : une fausse déclaration ne crée aucun bloc.
+ * Potions de Rage (#204) : le serveur connaît chaque bloc qu'elles détruisent (rage_breaks) ; une source `potion: false` ne compte pas sur ceux-là.
  * Aucun rétro-crédit : les blocs cassés sans bonus actif sont consommés à 0. Ni classement, ni œufs, ni pièces, ni PV ne lisent ce module.
  */
 const db = require('./db');
@@ -17,7 +18,7 @@ const conn = () => db.getDb();
 const ID_RE = /^[a-z][a-z0-9_]{1,47}$/;
 const MAX_TYPES = 100;
 
-/** Sources de bonus : fonction (userId) → [{ id, item, cents }]. */
+/** Sources de bonus : fonction (userId) → [{ id, item, cents, potion? }] ; `potion: false` = rien sur un bloc détruit sous potion de Rage. */
 const _sources = new Map();
 function registerSource(name, fn) { _sources.set(name, fn); }
 
@@ -47,9 +48,11 @@ function setEnabled(on, actor = 'admin') {
 function bonusesOf(userId) {
   const out = {};
   if (!enabled()) return out;
-  for (const fn of _sources.values()) for (const b of fn(userId)) if (b.cents > 0) (out[b.item] ??= []).push({ id: b.id, cents: b.cents });
+  for (const fn of _sources.values()) for (const b of fn(userId)) if (b.cents > 0) (out[b.item] ??= []).push({ id: b.id, cents: b.cents, ...(b.potion === false ? { potion: false } : {}) });
   return out;
 }
+/** Centièmes ajoutés par bloc, toutes sources réunies : { pierre: 13 }. */
+const totalsOf = userId => Object.fromEntries(Object.entries(bonusesOf(userId)).map(([id, l]) => [id, l.reduce((a, b) => a + b.cents, 0)]));
 /** Reliquats 1–99 par matériau. */
 const restOf = userId => Object.fromEntries(conn().prepare('SELECT item, rest FROM inventory_fractions WHERE user_id = ? AND rest > 0').all(userId).map(r => [r.item, r.rest]));
 
@@ -58,6 +61,15 @@ function _counts(raw) {
   const out = {};
   for (const [k, v] of Object.entries(raw).slice(0, MAX_TYPES)) if (ID_RE.test(k) && Number.isSafeInteger(v) && v >= 0) out[k] = v;
   return out;
+}
+
+/** Dernière destruction de Rage connue, et blocs ordinaires classés détruits sous potion depuis `after`, par matériau. */
+function _potionBreaks(userId, after) {
+  try {
+    const last = conn().prepare('SELECT MAX(id) m FROM rage_breaks WHERE user_id = ?').get(userId).m ?? 0;
+    if (after == null || last <= after) return { last, blocks: [] };
+    return { last, blocks: conn().prepare("SELECT block_id id, COUNT(*) n FROM rage_breaks WHERE user_id = ? AND id > ? AND source = 'potion' AND ranked = 1 AND natural = 1 GROUP BY block_id").all(userId, after) };
+  } catch (_) { return { last: after ?? 0, blocks: [] }; }   // table absente : aucune Rage possible
 }
 
 /** Après monuments.processSave : consomme les blocs manuels validés et crédite les bonus actifs, une seule fois par bloc. */
@@ -75,7 +87,7 @@ function processSave(userId, seasonStats) {
     const save = d => conn().prepare(`INSERT INTO harvest_cursors (user_id, data) VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, updated_at = datetime('now')`).run(userId, JSON.stringify(d));
     // Premier passage, ou compteurs du serveur remis à zéro (#75) : on part de l'état actuel, sans rien créditer
     if (!s || manual < s.m0 + s.used || Object.keys(s.done).some(id => valid(id) < (s.v0[id] ?? 0) + s.done[id])) {
-      save({ season: season.id, ref: reported, claim: {}, done: {}, used: 0, m0: manual, v0: Object.fromEntries(Object.entries(stats).filter(([k]) => k !== 'manual_blocks').map(([k, v]) => [k.slice(7), v])) });
+      save({ season: season.id, ref: reported, claim: {}, done: {}, used: 0, rage: _potionBreaks(userId, null).last, potion: {}, m0: manual, v0: Object.fromEntries(Object.entries(stats).filter(([k]) => k !== 'manual_blocks').map(([k, v]) => [k.slice(7), v])) });
       return { started: true, credited: {} };
     }
     if (s.season !== season.id) { s.season = season.id; s.ref = {}; }
@@ -84,14 +96,21 @@ function processSave(userId, seasonStats) {
       s.ref[id] = n;
       if (d > 0) s.claim[id] = (s.claim[id] ?? 0) + d;
     }
+    // La destruction est enregistrée avant la sauvegarde qui déclare son bloc : elle attend ici que ce bloc soit validé
+    const pb = _potionBreaks(userId, s.rage ?? null);
+    s.rage = pb.last; s.potion ??= {};
+    for (const b of pb.blocks) s.potion[b.id] = (s.potion[b.id] ?? 0) + b.n;
     const bonus = bonusesOf(userId), credited = {};
     let budget = manual - s.m0 - s.used;
     for (const id of Object.keys(s.claim).sort()) {
       const n = Math.min(budget, Math.min(s.claim[id], valid(id) - (s.v0[id] ?? 0)) - (s.done[id] ?? 0));
       if (n <= 0) continue;
       s.done[id] = (s.done[id] ?? 0) + n; s.used += n; budget -= n;
+      const drunk = Math.min(n, s.potion[id] ?? 0);
+      if (drunk > 0) s.potion[id] -= drunk;
       if (!bonus[id]) continue;
-      const cents = Y.perBlock({}, bonus[id], 0) * n, cur = conn().prepare('SELECT rest FROM inventory_fractions WHERE user_id = ? AND item = ?').get(userId, id)?.rest ?? 0;
+      const cents = Y.perBlock({}, bonus[id], 0) * (n - drunk) + Y.perBlock({}, bonus[id].filter(b => b.potion !== false), 0) * drunk, cur = conn().prepare('SELECT rest FROM inventory_fractions WHERE user_id = ? AND item = ?').get(userId, id)?.rest ?? 0;
+      if (cents === 0) continue;
       const r = Y.credit({ qty: 0, rest: cur }, cents);
       if (r.qty > 0) require('./monuments').adjustStock('real', userId, id, r.qty, { kind: 'mined_bonus', ref: bonus[id].map(b => b.id).join('+') });
       conn().prepare(`INSERT INTO inventory_fractions (user_id, item, rest, blocks, cents) VALUES (?, ?, ?, ?, ?) ON CONFLICT(user_id, item)
@@ -103,4 +122,4 @@ function processSave(userId, seasonStats) {
   });
 }
 
-module.exports = { init, registerSource, enabled, setEnabled, bonusesOf, restOf, processSave };
+module.exports = { init, registerSource, enabled, setEnabled, bonusesOf, totalsOf, restOf, processSave };
