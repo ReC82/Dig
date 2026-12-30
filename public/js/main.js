@@ -1538,6 +1538,7 @@ async function showChestOdds(chestId, opener, { mined = false } = {}) {
       <summary>${UiIcons.lead('info', escapeHtml(t('chest_odds.how')))}</summary>
       ${sections.map(([title, lines]) => `<section class="odds-section"><h3>${escapeHtml(title)}</h3>${lines.map(l => `<p>${escapeHtml(l)}</p>`).join('')}</section>`).join('')}
     </details>${mined && _account ? `<details class="odds-details odds-history"><summary>${escapeHtml(t('chest_odds.hist'))}</summary><ul></ul></details>` : ''}`;
+  if (!mined) return;   // coffre de la Boutique : ni lot ni historique (#274)
   for (const el of body.querySelectorAll('[data-mat]')) { const b = Blocks.byId(el.dataset.mat); if (b) IconLibrary.render(el, b); }
   body.querySelector('.odds-history')?.addEventListener('toggle', e => { if (e.target.open) _loadChestHistory(e.target.querySelector('ul')); });
 }
