@@ -5,6 +5,7 @@
  *   DIG_E2E_BASE=http://127.0.0.1:3199 DIG_E2E_DB=<base> DIG_E2E_SHOTS=<dossier> NODE_PATH=<playwright-core> node test/e2e/friends-247.e2e.js
  */
 const { chromium } = require('playwright-core');
+const openTrial = require('./_trial-hub');   // #269 : essais dans Paramètres → Bêta
 const fs = require('fs');
 const path = require('path');
 const Database = require(path.join(__dirname, '..', '..', 'node_modules', 'better-sqlite3'));
@@ -51,7 +52,7 @@ const check = (name, cond, extra = '') => results.push(`${cond ? 'OK  ' : 'FAIL'
     const cut = [...box.querySelectorAll('button:not(.fr-bld), p, b, small')].filter(e => e.clientWidth && getComputedStyle(e).display !== 'inline' && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent); if (cut.length) return `coupé : ${cut}`;
     return /undefined|NaN|\{\w+\}|\b[ekc]_\w+/.test(box.innerText) ? 'texte brut' : true;
   }, sel); check(`${name} : tient à l'écran`, r === true, r === true ? '' : String(r)); };
-  const settings = async s => { await s.page.evaluate(() => switchView('settings')); const b = s.page.locator('#btn-trial-friends'); await b.scrollIntoViewIfNeeded(); return b; };
+  const settings = async s => { return { click: () => openTrial(s.page, 'friends_trial') }; };
 
   // 1. Profil → Amis → inviter avec les suggestions (compte sans village)
   const a = await open(helper.name, 390, 844);

@@ -5,6 +5,7 @@
  *   DIG_E2E_BASE=… DIG_E2E_DB=<base> DIG_E2E_SHOTS=<dossier> DIG_E2E_ADMIN=<secret> NODE_PATH=<playwright-core> node test/e2e/skills-255.e2e.js
  */
 const { chromium } = require('playwright-core');
+const openTrial = require('./_trial-hub');   // #269 : essais dans Paramètres → Bêta
 const crypto = require('crypto'), fs = require('fs'), path = require('path');
 const Database = require(path.join(__dirname, '..', '..', 'node_modules', 'better-sqlite3'));
 const { SEALS } = require('../../server/sealData');
@@ -62,7 +63,7 @@ const check = (n, ok, x = '') => out.push(`${ok ? 'OK  ' : 'FAIL'} ${n}${x !== '
         for (let i = 0; i < 90; i++) { await pause(70); const q = await sig(); if ((q && q !== was) || !(await p.locator(`${root} .wc-acts`).count())) break; }
       } return { seen, t }; };
     const t0 = Date.now(), real = () => JSON.stringify(['seal_ledger', 'seal_ops', 'wild_cave_battles', 'survival_runs'].map(x => db.prepare(`SELECT COUNT(*) n FROM ${x} WHERE user_id = ?`).get(uid).n)), r0 = real();
-    await p.evaluate(() => { switchView('settings'); }); await press('#btn-trial-skills'); const M = '#skill-trial-modal'; await p.waitForSelector(`${M} .sl-types`); await pause(500); await fits('essai : accueil', `${M} .fyd-box, ${M} .wc-box`); await shot('6-essai');
+    await p.evaluate(() => { switchView('settings'); }); await openTrial(p, 'skills_trial'); const M = '#skill-trial-modal'; await p.waitForSelector(`${M} .sl-types`); await pause(500); await fits('essai : accueil', `${M} .fyd-box, ${M} .wc-box`); await shot('6-essai');
     await press(`${M} [data-k="type:foudre"]`); await p.waitForSelector(`${M} [data-k="type:foudre"].is-on`); await p.evaluate(() => { document.querySelector('#skill-trial-modal [data-slot="attack"] .sl-fold').open = true; }); await press(`${M} [data-k="eq:attack:arc_profondeurs"]`); await p.waitForFunction(x => document.querySelector('#skill-trial-modal [data-slot="attack"] .is-on').innerText.includes(x), name('arc_profondeurs')); await press(`${M} [data-k="main"]`);
     const e = await fight(M, 'essai'); await p.waitForSelector(`${M} .sl-types`); await pause(300); await shot('7-essai-fin'); const secs = Math.round((Date.now() - t0) / 1000); check(`${id} essai : ${e.t} tours, compétences puis gestes normaux, rien de réel`, ['a1', 'a0', 'g1'].every(x => e.seen.has(x)) && secs < 120 && real() === r0, `${secs} s, ${[...e.seen]}`);
     await p.keyboard.press('Escape'); await pause(400);

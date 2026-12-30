@@ -5,6 +5,7 @@
  *   DIG_E2E_BASE=http://127.0.0.1:3204 DIG_E2E_DB=<base> DIG_E2E_SHOTS=<dossier> NODE_PATH=<playwright-core> node test/e2e/forge-yield-204.e2e.js
  */
 const { chromium } = require('playwright-core');
+const openTrial = require('./_trial-hub');   // #269 : essais dans Paramètres → Bêta
 const fs = require('fs');
 const path = require('path');
 const Database = require(path.join(__dirname, '..', '..', 'node_modules', 'better-sqlite3'));
@@ -47,8 +48,8 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
       await page.addStyleTag({ content: '#pvp-intro, #discovery-modal, #news-modal, #soon-modal, #whatsnew-modal { display: none !important; }' });
       await page.waitForFunction(() => DigVillage.isAllowed()); await page.evaluate(() => switchView('village')); await page.waitForSelector(sel || '.vil-dock'); await pause(700);
     };
-    const forge = async () => { await page.evaluate(() => DigVillage.goTo('forge')); await page.click('[data-track="pierre"]'); await page.locator('.vil-yield-go').scrollIntoViewIfNeeded(); };
-    const start = async () => { await page.click('.vil-yield-go'); await page.waitForSelector('.fyd-block'); await pause(400); };
+    const forge = async () => { await page.evaluate(() => DigVillage.goTo('forge')); await page.click('[data-track="pierre"]'); };
+    const start = async () => { await openTrial(page, 'forge_yield'); await page.waitForSelector('.fyd-block'); await pause(400); };
     const txt = s => page.innerText(s || '.fyd-box'), k = n => page.click(`.fyd-box [data-k="${n}"]`);
     const brk = async () => { const n = await txt('.fyd-stock'); for (let i = 0; i < 6; i++) await k('block'); await page.waitForFunction(o => document.querySelector('.fyd-stock').innerText !== o, n); };
     return { ctx, page, village, forge, start, txt, k, brk, shot: n => page.screenshot({ path: `${SHOTS}/f204-${n}.png` }) };
@@ -70,7 +71,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
       await s.page.locator('[data-k="main"]').dblclick(); await pause(400); check('travaux lancés une fois', /Niveau 1 : /.test(await s.txt('.fyd-busy'))); await s.shot('travaux-390');
       await s.page.waitForSelector('.fyd-done', { timeout: 12000 }); check('niveau 1 annoncé', /Rendement niveau 1/.test(await s.txt()) && /\+1,1 par bloc/.test(await s.txt())); await s.shot('niveau1-390');
       for (let i = 0; i < 9; i++) await s.brk(); check('1 + 9 × 1,1 = 10,9', /10,9/.test(await s.txt('.fyd-stock')), await s.txt('.fyd-stock')); await s.shot('decimales-390');
-      await s.page.goBack(); await pause(500); check('Retour du téléphone : ferme l\'essai, Forge intacte', await s.page.locator('#forge-yield-modal').count() === 0 && await s.page.locator('.vil-fg-card').count() === 1);
+      await s.page.goBack(); await pause(500); check('Retour du téléphone : ferme l\'essai seul', await s.page.locator('#forge-yield-modal').count() === 0 && await s.page.evaluate(() => !document.getElementById('view-settings').classList.contains('hidden')));
       await s.start(); check('reprise : 10,9 conservés', /10,9/.test(await s.txt('.fyd-stock'))); await s.brk(); check('dixième bloc : 12 tout rond', /\b12$/.test((await s.txt('.fyd-stock')).trim()), await s.txt('.fyd-stock'));
       await s.k('auto'); await pause(400); check('Auto-Dig seul : +1', /^\+1 /.test(await s.txt('.fyd-got'))); await s.k('block'); await s.k('auto'); await pause(400); check('bloc entamé puis Auto-Dig : +1,1', /^\+1,1 /.test(await s.txt('.fyd-got')));
       await s.k('ten'); await pause(400); check('dix blocs : +11', /^\+11 /.test(await s.txt('.fyd-got')));
@@ -81,7 +82,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     },
     b: async () => {
       const s = await open(A.b.USER, 320, 568, true); await s.village(); await s.page.click('.vil-bub-build'); await s.page.click('[data-tab="craft"]'); await pause(300);
-      await s.page.locator('.vil-yield-go').scrollIntoViewIfNeeded(); await s.shot('catalogue-320'); await s.start(); await fits(s, '320 départ', 'ten'); await s.shot('depart-320');
+       await s.start(); await fits(s, '320 départ', 'ten'); await s.shot('depart-320');
       await s.k('mat-granite'); await pause(200); check('granite : niveau de Forge annoncé', /Forge niveau 2/.test(await s.txt())); await fits(s, '320 granite', 'ten'); await s.page.locator('[data-k="main"]').scrollIntoViewIfNeeded(); await s.shot('granite-320');
       await s.page.click('.fyd-help summary'); await s.page.locator('.fyd-help').scrollIntoViewIfNeeded(); await s.shot('aide-320'); await s.k('ten'); await pause(300); await s.k('reset'); await pause(500); check('recommencer : stock à 0', /\b0$/.test((await s.txt('.fyd-stock')).trim())); await s.ctx.close();
     },

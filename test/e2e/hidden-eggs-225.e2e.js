@@ -5,6 +5,7 @@
  *   DIG_E2E_BASE=… DIG_E2E_DB=<base> DIG_E2E_SHOTS=<dossier> DIG_E2E_ADMIN=<secret> NODE_PATH=<playwright-core> node test/e2e/hidden-eggs-225.e2e.js
  */
 const { chromium } = require('playwright-core');
+const openTrial = require('./_trial-hub');   // #269 : essais dans Paramètres → Bêta
 const fs = require('fs');
 const path = require('path');
 const Database = require(path.join(__dirname, '..', '..', 'node_modules', 'better-sqlite3'));
@@ -52,7 +53,7 @@ const SECRET = /Kraggo|Thornik|Marsho|Delvo|Sootik|Hushlo|Opal|Flurro|Zinglo|Ber
     const main = '.fyd-box [data-k="main"]', step = async () => { await p.waitForSelector(main, { timeout: 40000 }); if (touch) await p.click(main); else { await p.focus(main); await p.keyboard.press('Enter'); } await pause(300); };
     const fits = async n => { const r = await p.evaluate(() => { const b = document.querySelector('.fyd-box'), m = b.querySelector('[data-k="main"]'), i = [...b.querySelectorAll('img')].filter(x => x.complete && !x.naturalWidth).map(x => x.src);
       return b.scrollWidth > b.clientWidth ? 'déborde' : i.length ? i.join() : /undefined|NaN|mine_go|got_egg/.test(b.innerText) ? b.innerText : m && m.getBoundingClientRect().bottom > innerHeight ? 'action sous l\'écran' : ''; }); check(`${id} ${n} tient à l'écran`, !r, r); };
-    await p.locator('.cr-hd-trial').first().click(); await p.waitForSelector(main); await pause(400); await fits('essai : mine'); await shot('3-essai-mine');
+    await openTrial(p, 'hidden_trial'); await p.waitForSelector(main); await pause(400); await fits('essai : mine'); await shot('3-essai-mine');
     let taps = 0; while (taps < 4 && await p.locator('.fyd-rock').count()) { await step(); taps++; await pause(300); }
     check(`${id} essai : œuf en ${taps} fois au plus 4`, taps >= 1 && !(await p.locator('.fyd-rock').count())); await fits('essai : œuf'); await shot('4-essai-oeuf');
     await step(); await p.waitForSelector('.fyd-busy'); await step(); await p.waitForFunction(() => /silhouette/.test(document.querySelector('.fyd-pic img').src)); await fits('essai : éclos');

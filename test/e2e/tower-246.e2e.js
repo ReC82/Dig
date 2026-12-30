@@ -6,6 +6,7 @@
  *   DIG_E2E_BASE=… DIG_E2E_DB=<base> DIG_E2E_SHOTS=<dossier> DIG_E2E_ADMIN=<secret> NODE_PATH=<playwright-core> node test/e2e/tower-246.e2e.js
  */
 const { chromium } = require('playwright-core');
+const openTrial = require('./_trial-hub');   // #269 : essais dans Paramètres → Bêta
 const fs = require('fs');
 const path = require('path');
 const Database = require(path.join(__dirname, '..', '..', 'node_modules', 'better-sqlite3'));
@@ -59,11 +60,11 @@ const check = (n, ok, x = '') => out.push(`${ok ? 'OK  ' : 'FAIL'} ${n}${x !== '
     await press('#btn-challenges'); await p.waitForSelector('.ch-card'); await pause(400); await p.locator('.ch-card').last().scrollIntoViewIfNeeded(); await shot('0-epreuves');
     await press('.ch-card[data-disc-node="ch:tower"]'); await p.waitForSelector('.tw-pick'); await pause(400); await fits('accueil'); await shot('1-accueil'); check(`${id} « Commencer » visible sans défiler`, await seen(`${B} .wc-go`)); check(`${id} six étages, deuxième fermé`, await p.locator('[data-k^="s:e"]').count() === 6 && await p.locator('[data-k="s:e2"]').isDisabled());
     if (part === 'essai') {   // Essai gratuit, chronométré
-    await press('[data-k="try"]'); await p.waitForSelector('.tw-pick'); await pause(300); await fits('essai'); await shot('2-essai'); const t0 = Date.now();
+    await openTrial(p, 'tower_trial'); await p.waitForSelector('.tw-pick'); await pause(300); await fits('essai'); await shot('2-essai'); const t0 = Date.now();
     await press(`${B} .wc-go`); await p.waitForSelector('.tw-hit.is-wait'); await pause(300); await shot('3-compte'); await p.waitForFunction(() => !document.querySelector('.tw-hit.is-wait')); check(`${id} arène entière visible`, await seen('.tw-out') && await seen('.tw-hit')); await stopAt(15, '4-atteint'); await ended(); await fits('réussite'); await shot('5-reussite'); await press('.tw-end [data-k="main"]'); await p.waitForSelector('.tw-pick'); await go(); await hits(5); await ended(); const fail = await p.locator('.tw-end.is-won').count(); await fits('échec'); await shot('6-echec');
     await press('.tw-end [data-k="main"]'); await p.waitForFunction(() => document.querySelector('.tw-hit') && !document.querySelector('.tw-hit.is-wait')); await hits(25); await ended(); const secs = Math.round((Date.now() - t0) / 1000);
     check(`${id} essai : réussite, échec, nouvelle tentative réussie, sous 1 min 30, rien de réel`, fail === 0 && await p.locator('.tw-end.is-won').count() === 1 && secs < 90 && count() === 0 && !Object.keys(stock()).length, `${secs} s`);
-    await press('.tw-end [data-k="home"]'); await press('[data-k="real"]'); await p.waitForSelector('[data-k="try"]');
+    await press('.tw-end [data-k="home"]'); await press('[data-k="real"]'); await p.waitForSelector('#tower-modal .tw-pick');
     } else {   // Vraie partie : abandon, puis réussite arrêtée dès l'objectif
     await go(); await hits(3); await press('.tw-out'); await p.waitForSelector('.tw-pick'); await pause(300); check(`${id} abandon sans perte`, last().status === 'left' && !Object.keys(stock()).length);
     await go(); await hits(12, touch ? 'touch' : 'mouse'); const kept = await p.evaluate(() => parseInt(document.querySelector('.tw-top > div:last-child b').textContent, 10)), n0 = count(); await load(); await p.waitForSelector('.tw-hit'); const back = await p.evaluate(() => [parseInt(document.querySelector('.tw-top > div:last-child b').textContent, 10), parseInt(document.querySelector('.tw-top b').textContent, 10)]);
@@ -77,7 +78,7 @@ const check = (n, ok, x = '') => out.push(`${ok ? 'OK  ' : 'FAIL'} ${n}${x !== '
     await press('.tw-end [data-k="again"]'); await p.waitForFunction(() => document.querySelector('.tw-hit') && !document.querySelector('.tw-hit.is-wait')); await stopAt(30); await ended(); const w = last(); check(`${id} score exact enregistré`, w.score === 30 && w.raw === 30 && w.reached_ms > 0, `${w.score} / ${w.raw}`); check(`${id} rejouer : aucune seconde récompense`, last().status === 'won' && JSON.stringify(stock()) === JSON.stringify(s1));
     // Étages avancés : état préparé, sommet et défi du jour affichés
     const add = db.prepare("INSERT OR IGNORE INTO tower_clears (user_id, slot, attempt_id, reward, first_ms) VALUES (?, ?, 'e2e', '[]', ?)"); for (let i = 2; i <= 6; i++) add.run(uid, `e${i}`, Date.now());
-    await load(); await press('#btn-challenges'); await press('.ch-card[data-disc-node="ch:tower"]'); await p.waitForSelector('.tw-master'); await pause(400); await p.evaluate(() => document.querySelectorAll('.wc-box details').forEach(d => { d.open = true; })); await fits('sommet'); await shot('11-sommet'); await p.locator('.wc-box > .fyd-wide').scrollIntoViewIfNeeded(); await shot('12-sommet-bas');
+    await load(); await press('#btn-challenges'); await press('.ch-card[data-disc-node="ch:tower"]'); await p.waitForSelector('.tw-master'); await pause(400); await p.evaluate(() => document.querySelectorAll('.wc-box details').forEach(d => { d.open = true; })); await fits('sommet'); await shot('11-sommet'); check(`${id} vraie Tour : aucun essai proposé`, await p.locator('.wc-box > .fyd-wide').count() === 0); await shot('12-sommet-bas');
     await p.evaluate(() => history.back()); await pause(600); check(`${id} bouton Retour ferme la Tour`, await p.locator('.tw-hero').count() === 0);
     if (await p.locator('.wc-modal').count()) { await p.keyboard.press('Escape'); await pause(300); }
     await p.evaluate(() => DigPvp.enabled && DigPvp.openModal()); await pause(700); const solo = await p.locator('.pvp-solo').count(); if (solo) { await p.locator('.pvp-solo').scrollIntoViewIfNeeded(); await shot('13-duel'); await press('.pvp-solo'); await p.waitForSelector('.tw-hero'); } check(`${id} duel → défi solo`, solo === 1 && await p.locator('#pvp-modal').isHidden());

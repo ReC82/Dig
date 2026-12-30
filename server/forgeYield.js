@@ -160,13 +160,6 @@ function playerView(userId) {
         next: r ? { level: r.level, bonus: Y.FORGE_BONUS[r.level], recipe: recipeOf(m.id, r.level), durationSec: r.durationSec, trialMs: r.durationSec * 1000 / SPEED } : null };
     }) };
 }
-/** Entrée de l'essai dans l'écran du village ; null = fermé. */
-function summary(userId) {
-  if (!allowed(userId)) return null;
-  const s = _load(Number(userId));
-  return { test: true, materials: MATERIALS.map(m => m.id), started: s.block > 1 || !!s.job || Object.keys(s.levels).length > 0 };
-}
-
 // ── Ouverture de l'essai (une fois) ──────────────────────────────────────────────
 
 /** Demande écrite du propriétaire (#204) et règle #139 : essai isolé ouvert à tous, une fois, seulement si le drapeau n'a jamais été touché. */
@@ -193,4 +186,4 @@ function applyTrialOpening(d = TRIAL_OPENING) {
   }
 }
 
-module.exports = { KEY, VERSION, MATERIALS, LEVELS, KIT, SPEED, TRIAL_OPENING, allowed, mine, carve, upgrade, reset, playerView, summary, recipeOf, stoneOf, applyTrialOpening, _setNow };
+module.exports = { KEY, VERSION, MATERIALS, LEVELS, KIT, SPEED, TRIAL_OPENING, allowed, mine, carve, upgrade, reset, playerView, recipeOf, stoneOf, applyTrialOpening, _setNow };

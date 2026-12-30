@@ -5,6 +5,7 @@
  *   DIG_E2E_BASE=http://127.0.0.1:3180 DIG_E2E_DB=<base> DIG_E2E_SHOTS=<dossier> NODE_PATH=<playwright-core> node test/e2e/forge-power-180.e2e.js
  */
 const { chromium } = require('playwright-core');
+const openTrial = require('./_trial-hub');   // #269 : essais dans Paramètres → Bêta
 const fs = require('fs');
 const path = require('path');
 const Database = require(path.join(__dirname, '..', '..', 'node_modules', 'better-sqlite3'));
@@ -47,8 +48,8 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
       await page.addStyleTag({ content: '#pvp-intro, #discovery-modal, #news-modal, #soon-modal, #whatsnew-modal { display: none !important; }' });
       await page.waitForFunction(() => DigVillage.isAllowed()); await page.evaluate(() => switchView('village')); await page.waitForSelector(sel || '.vil-dock'); await pause(700);
     };
-    const forge = async () => { await page.evaluate(() => DigVillage.goTo('forge')); await page.click('[data-track="pierre"]'); await page.locator('.vil-power-go').scrollIntoViewIfNeeded(); };
-    const start = async () => { await page.click('.vil-power-go'); await page.waitForSelector('.fyd-block'); await pause(400); };
+    const forge = async () => { await page.evaluate(() => DigVillage.goTo('forge')); await page.click('[data-track="pierre"]'); };
+    const start = async () => { await openTrial(page, 'forge_power'); await page.waitForSelector('.fyd-block'); await pause(400); };
     const txt = s => page.innerText(s || '.fyd-box'), k = n => page.click(`.fyd-box [data-k="${n}"]`);
     const brk = async n => { for (let i = 0; i < n; i++) await k('block'); return txt('.fyd-got'); };
     return { ctx, page, village, forge, start, txt, k, brk, shot: n => page.screenshot({ path: `${SHOTS}/f180-${n}.png` }) };
@@ -72,7 +73,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
       await s.page.waitForFunction(() => /Récupérer/.test(document.querySelector('.fyd-box').innerText)); await s.shot('pierre-390'); await s.k('main'); await s.page.waitForFunction(() => /2\. Forger/.test(document.querySelector('.fyd-box').innerText));
       check('vrais coûts affichés, aucun identifiant brut', !/affinite_/.test(await s.txt()) && /100.000/.test(await s.txt('.fyd-cost')) && /En vrai : 4 h · Ici : 20 s/.test(await s.txt())); await fits(s, '390 forge', 'main'); await s.shot('couts-390');
       await s.k('main'); await s.page.waitForSelector('.fyd-busy'); await pause(3000); await s.shot('travaux-390');
-      await s.page.goBack(); await pause(500); check('Retour du téléphone : ferme l\'essai, Forge intacte', await s.page.locator('#forge-power-modal').count() === 0 && await s.page.locator('.vil-fg-card').count() === 1); await s.start();
+      await s.page.goBack(); await pause(500); check('Retour du téléphone : ferme l\'essai seul', await s.page.locator('#forge-power-modal').count() === 0 && await s.page.evaluate(() => !document.getElementById('view-settings').classList.contains('hidden'))); await s.start();
       check('reprise : travail toujours en cours', await s.page.locator('.fyd-busy').count() === 1); await s.page.waitForSelector('.fyd-done', { timeout: 30000 });
       check('+1 dégât annoncé, 3 par coup', /\+1 dégât sur la Pierre/.test(await s.txt()) && /\b3$/.test((await s.txt('.fyd-stock')).trim())); check('après : 4 coups', /Cassé en 4 coups/.test(await s.brk(4)));
       check('cycle complet en moins de 90 s', Date.now() - t0 < 90000, `${Math.round((Date.now() - t0) / 1000)} s`); await fits(s, '390 fin', 'main'); await s.shot('fin-390');
@@ -80,7 +81,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     },
     b: async () => {
       const s = await open(A.b.USER, 320, 568, true); await s.village(); await s.page.click('.vil-bub-build'); await s.page.click('[data-tab="craft"]'); await pause(300);
-      await s.page.locator('.vil-power-go').scrollIntoViewIfNeeded(); await s.shot('catalogue-320'); await s.start(); await fits(s, '320 départ', 'main'); await s.shot('depart-320'); await s.ctx.close();
+       await s.start(); await fits(s, '320 départ', 'main'); await s.shot('depart-320'); await s.ctx.close();
     },
     c: async () => {
       const s = await open(A.c.USER, 1280, 900, false); await s.village('.vil-acq'); await s.shot('terrain-pc'); await s.start(); await fits(s, 'PC', 'main'); await s.shot('pc');

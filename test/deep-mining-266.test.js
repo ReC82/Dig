@@ -94,5 +94,5 @@ test('essai : ouvert une fois à tous, isolé, impossible refusé, manche abando
 test('textes : quatre langues complètes, sans mot « bêta »', () => {
   const t = UI._test.TXT, keys = Object.keys(t.fr).sort();
   for (const l of ['fr', 'en', 'nl', 'es']) { assert.deepStrictEqual(Object.keys(t[l]).sort(), keys); assert.ok(!/b[êeè]ta|undefined/i.test(JSON.stringify(t[l])), l); }
-  assert.match(fs.readFileSync(path.join(__dirname, '../public/js/beta.js'), 'utf8'), /btn-trial-mining/);
+  assert.match(fs.readFileSync(path.join(__dirname, '../public/js/trialHub.js'), 'utf8'), /'mining_trial'/);
 });

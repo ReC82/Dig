@@ -821,39 +821,42 @@ combat : `server/wildCaveCombat.js` (`me.ability`, contrat commun à tout futur 
 
 Règle : `CLAUDE.md`, « Essais accélérés obligatoires ». Le propriétaire ne valide jamais une mécanique en attendant sa durée réelle.
 
-**Accès** : depuis le retour du 29/12/2026 (18:41), aucun nouveau bouton d'essai sur un écran de jeu normal. La colonne « Entrée » décrit les accès
-encore en place ; #269 les déplace dans Paramètres → Bêta et met ce tableau à jour.
+**Accès** (#269) : un seul chemin, **Paramètres → Bêta → « Essais rapides »** (aussi depuis l'explication du bandeau de bêta), puis le nom de l'essai. Ouvert à
+tous les inscrits, même sans village ; aucun écran de jeu ne propose d'essai et il n'existe pas d'option pour en réafficher. La liste vient des drapeaux
+(`server/trialHub.js`, `GET /api/quick-trials`), l'écran de `public/js/trialHub.js`. Parcours réel de tout le catalogue : `test/e2e/trial-hub-269.e2e.js`.
 
 **Parcours disponibles**
 
-| Activité | Durée réelle | Essai | Entrée | Drapeau |
+| Activité | Durée réelle | Essai | Nom dans la liste | Drapeau |
 |---|---|---|---|---|
-| Forge, +1 dégât Pierre (#180) | 4 h 30 | ≈ 25 s | Forge → Pierre | `forge_power` |
-| Forge, Rendement (#204, pas encore réel) | — | ≈ 1 min | Forge → Pierre | `forge_yield` |
-| Fonderie (#203) | 15 min par lingot | 15 s par lingot | Fonderie, ou Fonte | `foundry` |
-| Sacoche (#213) | 50 min | ≈ 10 s | Maroquinerie | `satchel_trial` |
-| Deux sacoches : fabriquer, en porter deux, comparer durée et butin (#256) | 20 min de fabrication, puis 30 min de sortie | ≈ 30 s | Paramètres → Bêta → « Essayer les deux sacoches » | `bags_trial` |
+| Forge, +1 dégât Pierre (#180) | 4 h 30 | ≈ 25 s | Forge : +1 dégât | `forge_power` |
+| Forge, Rendement (#204, pas encore réel) | — | ≈ 1 min | Forge : rendement | `forge_yield` |
+| Fonderie (#203) | 15 min par lingot | 15 s par lingot | Fonderie | `foundry` |
+| Sacoche (#213) | 50 min | ≈ 10 s | Sacoche | `satchel_trial` |
+| Deux sacoches : fabriquer, en porter deux, comparer durée et butin (#256) | 20 min de fabrication, puis 30 min de sortie | ≈ 30 s | Deux sacoches | `bags_trial` |
 | Camp d'entraînement (#214) | 1 h 40 | ≈ 15 s | Camp d'entraînement | `camp_trial` |
-| Puits et cultures (#171, #172) | 4 h 30 | ≈ 25 s | Cultures, ou Puits | `crops_trial` |
+| Puits et cultures (#171, #172) | 4 h 30 | ≈ 25 s | Puits et cultures | `crops_trial` |
 | Ferme (#227) | 4 h 30 | ≈ 25 s | Ferme | `farm_trial` |
-| Extensions de parcelles simultanées (#233) | 26 h pour trois | ≈ 40 s | Une parcelle à acheter ou en travaux | `parcels_trial` |
-| Statistiques par niveau (#254) | 30 min par sortie, plusieurs jours pour monter de niveau | 15 à 18 s la course, ≈ 1 min avec les trois combats | Paramètres → Bêta | `stats_trial` |
-| Compétences par affinité : trois emplacements, puis un combat (#255) | trouvailles au hasard | ≈ 30 s par combat | Paramètres → Bêta → « Essayer les compétences de combat » | `skills_trial` |
-| Expéditions par destination (#253) | 30 min par sortie | 3 s par sortie, ≈ 1 min en comparant | Paramètres → Bêta | `places_trial` |
-| Graine garantie au dixième retour, un Digling par régime (#227) | dix sorties de 30 min | ≈ 10 s | Paramètres → Bêta → « Essayer la graine garantie » | `seeds_trial` |
-| Potions de Rage I, II, III (#228) | 1 h 10 | ≈ 15 s | Atelier d'alchimie → Potions de Rage | `potion_trial` |
-| Digling événementiel et son monde exclusif (#229) | 1 h 30 | ≈ 15 s | Fiche de Niviko → Monde de Niviko, ou Collection → Diglings (œufs de progression) | `world_trial` |
-| Œuf de Glace et chasse du carnivore (#224) | 3 h 30 | ≈ 20 s | Collection → Diglings (œufs de progression), ou Incubateur | `hunt_trial` |
-| Œuf caché, éclosion et chasse (#225) | 12 h 30 | ≈ 1 min | Objets spéciaux, ou Bestiaire → Cachés | `hidden_trial` |
-| Sceau trouvé, appris, puis deux combats comparés (#232) | trouvaille au hasard | ≈ 1 min | Collection → Diglings → Sceaux de maîtrise | `seals_trial` |
-| Épreuve des profondeurs : vagues, choix, défaite, record (#245) | sans attente, plusieurs minutes | ≈ 1 à 2 min | Collection → Diglings → Survie → « Essayer gratuitement » | `survival_trial` |
-| Tour des mineurs : réussite, échec, nouvelle tentative, étage suivant (#246) | 30 s à 2 min par étage | ≈ 40 s | Dig → Épreuves → Tour des mineurs → « Essayer gratuitement » | `tower_trial` |
-| Coups de main entre amis : aider, puis être aidé (#247) | 6 h | 2 min au plus, ≈ 20 s de gestes | Paramètres → Bêta → « Essayer les coups de main » (même sans village) | `friends_trial` |
-| Semaine de confrérie, seul, à 2 ou à 4 (#248) | 7 jours | ≈ 10 s à 1 min | Paramètres → Bêta → « Essayer une semaine de confrérie » (même sans village) | `brotherhoods_trial` |
-| Parties du jour : gratuite, 1, 2, 4 gemmes, solde trop court, minuit (#260) | une journée | ≈ 30 s | Paramètres → Bêta → « Essayer les parties gratuites et payantes » | `plays_trial` |
-| Les Galeries oubliées : deux grilles, indice, réussite, récompense simulée (#251) | sans attente | ≈ 1 min | Paramètres → Bêta → « Essayer Les Galeries oubliées » | `galleries_trial` |
-| Salle enfouie : trois blocs, une porte, six coups, une épreuve (#249) | 10 à 20 blocs, puis au hasard | ≈ 15 s, puis ≈ 40 s de Tour | Paramètres → Bêta → « Essayer les salles enfouies » | `buried_rooms_trial`, puis `tower_trial` |
-| Aventure, lieu découvert, alchimie (#188) | 2 h 30 | ≈ 15 s | Collection → Diglings → Aventures, ou Atelier d'alchimie | `adventure_trial` |
+| Extensions de parcelles simultanées (#233) | 26 h pour trois | ≈ 40 s | Plusieurs extensions | `parcels_trial` |
+| Statistiques par niveau (#254) | 30 min par sortie, plusieurs jours pour monter de niveau | 15 à 18 s la course, ≈ 1 min avec les trois combats | Statistiques | `stats_trial` |
+| Compétences par affinité : trois emplacements, puis un combat (#255) | trouvailles au hasard | ≈ 30 s par combat | Compétences | `skills_trial` |
+| Expéditions par destination (#253) | 30 min par sortie | 3 s par sortie, ≈ 1 min en comparant | Destinations | `places_trial` |
+| Graine garantie au dixième retour, un Digling par régime (#227) | dix sorties de 30 min | ≈ 10 s | Graine garantie | `seeds_trial` |
+| Potions de Rage I, II, III (#228) | 1 h 10 | ≈ 15 s | Potions de Rage | `potion_trial` |
+| Digling événementiel et son monde exclusif (#229) | 1 h 30 | ≈ 15 s | Monde de Noël | `world_trial` |
+| Œuf de Glace et chasse du carnivore (#224) | 3 h 30 | ≈ 20 s | Carnivore | `hunt_trial` |
+| Œuf caché, éclosion et chasse (#225) | 12 h 30 | ≈ 1 min | Œuf caché | `hidden_trial` |
+| Sceau trouvé, appris, puis deux combats comparés (#232) | trouvaille au hasard | ≈ 1 min | Sceaux | `seals_trial` |
+| Épreuve des profondeurs : vagues, choix, défaite, record (#245) | sans attente, plusieurs minutes | ≈ 1 à 2 min | Survie | `survival_trial` |
+| Tour des mineurs : réussite, échec, nouvelle tentative, étage suivant (#246) | 30 s à 2 min par étage | ≈ 40 s | Tour des mineurs | `tower_trial` |
+| Coups de main entre amis : aider, puis être aidé (#247) | 6 h | 2 min au plus, ≈ 20 s de gestes | Coups de main | `friends_trial` |
+| Semaine de confrérie, seul, à 2 ou à 4 (#248) | 7 jours | ≈ 10 s à 1 min | Semaine de confrérie | `brotherhoods_trial` |
+| Parties du jour : gratuite, 1, 2, 4 gemmes, solde trop court, minuit (#260) | une journée | ≈ 30 s | Parties du jour | `plays_trial` |
+| Les Galeries oubliées : deux grilles, indice, réussite, récompense simulée (#251) | sans attente | ≈ 1 min | Galeries oubliées | `galleries_trial` |
+| Salle enfouie : trois blocs, une porte, six coups, une épreuve (#249) | 10 à 20 blocs, puis au hasard | ≈ 15 s, puis ≈ 40 s de Tour | Salles enfouies | `buried_rooms_trial`, puis `tower_trial` |
+| Minage profond, actuel et proposé (#266) | plusieurs jours pour atteindre 900 m | 2 × 40 s | Minage profond | `mining_trial` |
+| Digling animé (#185) | — | démonstration en boucle | Digling animé | réglage des créatures `anim` |
+| Aventure, lieu découvert, alchimie (#188) | 2 h 30 | ≈ 15 s | Aventure | `adventure_trial` |
 
 Sans essai, volontairement : Atelier (#182) et grottes (#184), cycles validés par le propriétaire le 28/12/2026.
 
@@ -885,7 +888,8 @@ porte ni de liste, tout est conservé, les Épreuves restent accessibles ; à co
    `finish`, `add`, `stepView`. Exemples : `server/activityTrials.js`, `server/forgePower.js`.
 3. Drapeau dans `server/previews.js` : `ownEntry`, `publicLocked` (un essai ne devient jamais réel), `testReady` = le test d'isolation.
 4. Fenêtre `DigQuickTrial.create({ id, api, title, draw })`, une action à la fois. Accès :
-   une entrée dans Paramètres → Bêta (#269). Ni `DigQuickTrial.strip`, ni `_quickTop` dans un nouvel écran de jeu.
+   une ligne dans `ITEMS` et son nom en cinq langues (`public/js/trialHub.js`, #269) ; `test/trial-hub-269.test.js` échoue si
+   un essai manque au catalogue ou si un écran de jeu en ouvre un.
 5. Tests : empreinte de **toute** la base avant / après pour un compte standard, `lody` et un joueur sans prérequis ; vrai travail en cours
    intact ; e2e chronométré. Modèle : `test/activity-trials-219.test.js`.
 

@@ -150,5 +150,5 @@ test('écrans : cinq langues alignées, aucun mot de bêta, durées à la second
   assert.deepStrictEqual([BASE, 1714e3, 3661e3, 0].map(x => DigStats.exact(x).replace(/\u00a0/g, ' ')), ['30 min', '28 min 34 s', '1 h 1 min 1 s', '0 s']);
   const html = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8'); assert.ok(html.indexOf('js/diglingStats.js') > html.indexOf('js/quickTrial.js'));
   const index = fs.readFileSync(path.join(__dirname, '../server/index.js'), 'utf8'), last = index.indexOf('Route inconnue'); for (const m of ['diglingStats', 'statsTrial']) assert.ok(index.indexOf(`require('./${m}').register`) < last, `${m} : routes avant le refus final`);
-  const users = fs.readdirSync(path.join(PUB, 'js')).filter(f => f.endsWith('.js') && fs.readFileSync(path.join(PUB, 'js', f), 'utf8').includes('DigStatsTrial.open')); assert.deepStrictEqual(users, ['beta.js']);
+  const users = fs.readdirSync(path.join(PUB, 'js')).filter(f => f.endsWith('.js') && fs.readFileSync(path.join(PUB, 'js', f), 'utf8').includes('DigStatsTrial.open')); assert.deepStrictEqual(users, ['trialHub.js']);
 });

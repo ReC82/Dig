@@ -6,6 +6,7 @@
  * DIG_E2E_PARTS=a,b… : seulement ces parties (chacune a son compte, elles tournent en parallèle).
  */
 const { chromium } = require('playwright-core');
+const openTrial = require('./_trial-hub');   // #269 : essais dans Paramètres → Bêta
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const Database = require(path.join(__dirname, '..', '..', 'node_modules', 'better-sqlite3'));
 const BASE = process.env.DIG_E2E_BASE || 'http://127.0.0.1:3154', DBF = process.env.DIG_E2E_DB, SHOTS = process.env.DIG_E2E_SHOTS || '/tmp';
@@ -69,8 +70,8 @@ await d.ctx.close();
     },
     // ③ Essai rapide complet depuis Paramètres → Bêta, compte neuf sans Digling ; rien de réel
     async c() {
-      const acc = await account('c', []), d = await device(acc, 390, 844), { p, shot, fits } = d, T = '#stats-trial-modal', k = x => `${T} [data-k="${x}"]`; await p.evaluate(() => switchView('settings')); await p.waitForSelector('#btn-trial-stats'); await p.locator('#btn-trial-stats').scrollIntoViewIfNeeded(); await shot('parametres-390');
-      const t0 = Date.now(); await p.click('#btn-trial-stats'); await p.waitForSelector(k('main')); await pause(400); await shot('essai-390'); await fits('essai 390', T); await p.click(k('lvl-10')); await p.waitForSelector(`${k('lvl-10')}.is-on`); await pause(200); await shot('essai-niv10-390');
+      const acc = await account('c', []), d = await device(acc, 390, 844), { p, shot, fits } = d, T = '#stats-trial-modal', k = x => `${T} [data-k="${x}"]`; await p.evaluate(() => switchView('settings')); 
+      const t0 = Date.now(); await openTrial(p, 'stats_trial'); await p.waitForSelector(k('main')); await pause(400); await shot('essai-390'); await fits('essai 390', T); await p.click(k('lvl-10')); await p.waitForSelector(`${k('lvl-10')}.is-on`); await pause(200); await shot('essai-niv10-390');
       for (const f of ['main', 'fight-fast', 'fight-tie']) {
         await p.click(k(f)); await p.waitForSelector(`${T} .wc-first`); await pause(250); if (f !== 'main') await shot(`essai-${f}-390`); const s = [];
         for (let i = 0; i < 30 && await p.locator(`${T} .wc-first`).count(); i++) { s.push(await p.locator(`${T} .wc-first`).getAttribute('class')); const n = await p.innerText(`${T} .wc-turn`); await p.locator(`${T} .wc-act.is-skill:not(:disabled), ${T} .wc-act.is-attack:not(:disabled)`).last().click(); await p.waitForFunction(([q, x]) => { const e = document.querySelector(`${q} .wc-turn`); return !e || (e.innerText !== x && document.querySelector(`${q} .wc-act:not(:disabled)`)); }, [T, n]); await pause(60); }

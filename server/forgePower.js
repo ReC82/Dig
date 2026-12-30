@@ -65,12 +65,10 @@ function playerView(userId) {
     carve: { recipe: { coins: 0, gems: 0, fragments: 0, materials: c.materials }, durationSec: c.durationSec, trialMs: Quick.trialMs(c.durationSec) },
     forge: { recipe: nx.recipe, durationSec: nx.durationSec, trialMs: Quick.trialMs(nx.durationSec) } };
 }
-/** Entrée dans l'écran du village ; null = fermé, ou branche Pierre retirée du barème. */
-const summary = userId => { const nx = trial.allowed(userId) && nextLevel(0); return nx ? { test: true, material: TRACK, gain: nx.effects.damage } : null; };
 
 const TRIAL_OPENING = { id: 'issue180-forge-power-free-test-2026-12-28',
   note: 'Demande écrite du propriétaire du 28/12/2026 (#180, issuecomment-8153145740 ; #219, premier lot) : essai court isolé du +1 dégât Pierre, ouvert à tous les inscrits en TEST gratuit' };
 const applyTrialOpening = (d = TRIAL_OPENING) => trial.applyOpening(d);
 const register = (app, { limit }) => Quick.register(app, '/api/forge-power', trial, playerView, { read: limit.profile, write: limit.yieldTest });
 
-module.exports = { KEY, TRACK, STONE, PICKAXE, BLOCK_HP, TRIAL_OPENING, trial, run: trial.run, playerView, summary, applyTrialOpening, register, _setNow: trial._setNow };
+module.exports = { KEY, TRACK, STONE, PICKAXE, BLOCK_HP, TRIAL_OPENING, trial, run: trial.run, playerView, applyTrialOpening, register, _setNow: trial._setNow };

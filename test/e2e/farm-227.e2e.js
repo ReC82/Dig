@@ -5,6 +5,7 @@
  *   DIG_E2E_BASE=http://127.0.0.1:3127 DIG_E2E_DB=<base> DIG_E2E_SHOTS=<dossier> NODE_PATH=<playwright-core> node test/e2e/farm-227.e2e.js
  */
 const { chromium } = require('playwright-core');
+const openTrial = require('./_trial-hub');   // #269 : essais dans Paramètres → Bêta
 const fs = require('fs');
 const path = require('path');
 const Database = require(path.join(__dirname, '..', '..', 'node_modules', 'better-sqlite3'));
@@ -46,7 +47,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
 
   // Catalogue → construction réelle
   await village(); await page.evaluate(async () => { GameState.coins = 90000; Save.save(); await _syncToCloud(); }); await village(); await page.evaluate(() => DigVillage.goTo('ferme')); await pause(900);
-  let t = await page.innerText('.vil-sheet'); check('catalogue : Ferme avec coût et description', /Ferme/.test(t) && /rendent plus souvent leur graine/.test(t), t.slice(0, 200)); await sizes('fiche');
+  let t = `${await page.innerText('.vil-title-scr')}\n${await page.innerText('.vil-sheet')}`; check('catalogue : Ferme avec coût et description', /Ferme/.test(t) && /rendent plus souvent leur graine/.test(t), t.slice(0, 200)); await sizes('fiche');
   const b = await page.evaluate(async () => { const v = await (await fetch('/api/village')).json(); const r = await fetch('/api/village/build', { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ requestId: crypto.randomUUID().replace(/-/g, ''), controllerId: _tabId, expectRev: v.rev, type: 'ferme', x: 16, y: 12 }) }); return { s: r.status, code: (await r.json()).code }; });
   check('construite', db.prepare("SELECT COUNT(*) n FROM village_buildings WHERE user_id = ? AND type = 'ferme'").get(uid).n === 1 && own('pierre') === 35, JSON.stringify(b).slice(0, 120));
@@ -65,7 +66,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
   check('plantée : chance figée', db.prepare('SELECT seed_pct p FROM village_crops WHERE user_id = ?').get(uid)?.p === 85);
   // Essai rapide
   const coins = () => db.prepare('SELECT data FROM user_saves WHERE user_id = ?').get(uid).data, before = [own('pierre'), own('graine_ble')].join(), c0 = JSON.parse(coins()).coinsCents;
-  await open(); const t0 = Date.now(); await page.click('.vil-quick-go[data-trial="farm"]'); await page.waitForSelector('.fyd-pic'); await sizes('essai-debut');
+  await open(); const t0 = Date.now(); await openTrial(page, 'farm_trial'); await page.waitForSelector('.fyd-pic'); await sizes('essai-debut');
   const press = async re => { await page.waitForFunction(x => new RegExp(x).test(document.querySelector('.fyd-box [data-k="main"]')?.textContent || ''), re, { timeout: 35000 }); await page.click('.fyd-box [data-k="main"]'); };
   const has = async re => { await page.waitForFunction(x => new RegExp(x).test(document.querySelector('.fyd-box')?.innerText || ''), re, { timeout: 35000 }); return true; };
   await press('Construire la Ferme'); check('essai : 65 %', await has('65 % de chance')); await press('Améliorer au niveau 2'); check('essai : 70 %', await has('70 % de chance')); await press('Planter et arroser'); await pause(700); await page.screenshot({ path: `${SHOTS}/f227-essai-pousse.png` }); await press('Récolter');

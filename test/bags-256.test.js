@@ -241,5 +241,5 @@ test('écran : cinq langues complètes, images présentes et légères, entrée 
   assert.ok(!/\b(BÊTA|BETA|TEST|pilote)\b/.test(JSON.stringify([DigBags._txt, DigBagsTrial._txt])));
   assert.strictEqual(L.ITEMS.length, 12); assert.strictEqual(new Set(L.ITEMS.map(i => i.names.fr)).size, 12);
   for (const i of L.ITEMS) { assert.deepStrictEqual(Object.keys(i.names), ['fr', 'en', 'nl', 'es', 'it']); assert.deepStrictEqual(Object.keys(L.itemView(i.id).effect), ['fr', 'en', 'nl', 'es', 'it']); for (const px of [256, 128]) assert.ok(fs.statSync(path.join(PUB, i.image.replace('-256', `-${px}`))).size < 40_000, i.id); }
-  const uses = fs.readdirSync(path.join(PUB, 'js')).filter(f => f.endsWith('.js') && /DigBagsTrial\.open/.test(fs.readFileSync(path.join(PUB, 'js', f), 'utf8'))); assert.deepStrictEqual(uses, ['beta.js']);
+  const uses = fs.readdirSync(path.join(PUB, 'js')).filter(f => f.endsWith('.js') && /DigBagsTrial\.open/.test(fs.readFileSync(path.join(PUB, 'js', f), 'utf8'))); assert.deepStrictEqual(uses, ['trialHub.js']);
 });

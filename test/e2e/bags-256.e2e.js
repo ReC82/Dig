@@ -6,6 +6,7 @@
  *   DIG_E2E_BASE=… DIG_E2E_DB=<base> DIG_E2E_SHOTS=<dossier> DIG_E2E_ADMIN=<secret> NODE_PATH=<playwright-core> node test/e2e/bags-256.e2e.js
  */
 const { chromium } = require('playwright-core');
+const openTrial = require('./_trial-hub');   // #269 : essais dans Paramètres → Bêta
 const crypto = require('crypto'), fs = require('fs'), path = require('path');
 const Database = require(path.join(__dirname, '..', '..', 'node_modules', 'better-sqlite3'));
 const { ITEMS } = require('../../server/leather');
@@ -69,7 +70,7 @@ const name = (id, l) => ITEMS.find(i => i.id === id).names[l];
   };
   const quick = async (w, h, lang) => {
     const d = await device(w, h, lang), { p, id, uid, fits, press, shot } = d, M = '#bags-trial-modal', real = () => JSON.stringify(['leather_gear', 'leather_crafts', 'inventory_stock', 'creature_explorations'].map(t => db.prepare(`SELECT COUNT(*) n FROM ${t} WHERE user_id = ?`).get(uid).n)), before = real();
-    await d.ready(); await p.evaluate(() => switchView('settings')); const t0 = Date.now(); await press('#btn-trial-bags'); await p.waitForSelector(`${M} [data-k="main"]`); await pause(300); await fits('essai début', `${M} .fyd-box`); await shot('e1');
+    await d.ready(); await p.evaluate(() => switchView('settings')); const t0 = Date.now(); await openTrial(p, 'bags_trial'); await p.waitForSelector(`${M} [data-k="main"]`); await pause(300); await fits('essai début', `${M} .fyd-box`); await shot('e1');
     await press(`${M} [data-k="main"]`); await p.waitForSelector(`${M} .fyd-busy`); await p.waitForFunction(m => document.querySelector(`${m} [data-k="main"]`) && !document.querySelector(`${m} .fyd-busy`), M, { timeout: 40_000 }); await press(`${M} [data-k="main"]`); await p.waitForSelector(`${M} .bg-panel`);
     for (const [s, b] of [[1, 'sacoche_cueilleur'], [2, 'poche_graines']]) { await press(`${M} [data-k="slot-${s}"]`); await press(`${M} [data-k="bag-${b}"]`); await pause(200); if (s === 2) { await fits('essai choix', `${M} .fyd-box`); await shot('e2'); } await press(`${M} [data-k="put"]`); await p.waitForFunction(([m, s, x]) => document.querySelector(`${m} .bg-slot[data-slot="${s}"]`)?.innerText.includes(x), [M, s, name(b, lang)]); }
     await press(`${M} .wc-go[data-k="main"]`); await p.waitForSelector(`${M} .fyd-busy`); await shot('e3'); await p.waitForFunction(m => document.querySelector(`${m} [data-k="main"]`) && !document.querySelector(`${m} .fyd-busy`), M, { timeout: 40_000 }); await press(`${M} [data-k="main"]`); await p.waitForSelector(`${M} .fyd-loot`); await pause(600);

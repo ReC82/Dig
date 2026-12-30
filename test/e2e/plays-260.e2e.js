@@ -4,6 +4,7 @@
  * Serveur de TEST seulement. 320 FR · 390 NL (tactile) · PC EN (souris). Même mise en route que tower-246.e2e.js.
  */
 const { chromium } = require('playwright-core');
+const openTrial = require('./_trial-hub');   // #269 : essais dans Paramètres → Bêta
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const Database = require(path.join(__dirname, '..', '..', 'node_modules', 'better-sqlite3')), Logic = require('../../server/filonLogic');
 const BASE = process.env.DIG_E2E_BASE || 'http://127.0.0.1:3101', DBF = process.env.DIG_E2E_DB;
@@ -48,7 +49,7 @@ const check = (n, ok, x = '') => out.push(`${ok ? 'OK  ' : 'FAIL'} ${n}${x !== '
     const back = async () => { if (!(await p.waitForSelector('.ch-card', { timeout: 1500 }).catch(() => null))) await E(); await pause(200); };
 
     if (part === 'essai') {   // Essai isolé (Paramètres → Bêta), chronométré
-    const T = '#plays-trial-modal'; await p.evaluate(() => switchView('settings')); await p.locator('#btn-trial-plays').scrollIntoViewIfNeeded(); await press('#btn-trial-plays'); const t0 = Date.now(); await p.waitForSelector(`${T} .wc-go`); await pause(300); await fits('essai'); await shot('01-essai');
+    const T = '#plays-trial-modal'; await p.evaluate(() => switchView('settings')); await openTrial(p, 'plays_trial'); const t0 = Date.now(); await p.waitForSelector(`${T} .wc-go`); await pause(300); await fits('essai'); await shot('01-essai');
     await press(`${T} .wc-go`); await press(`${T} [data-k="quit"]`); await p.waitForSelector(`${T} .wc-go`);
     for (let i = 1; i <= 3; i++) { await press(`${T} .wc-go`); await p.waitForSelector(`${T} .pl-ask`); await pause(250); if (i === 1) { await fits('essai, confirmation'); await seen('essai, « Jouer »', `${T} [data-k="main"]`); await shot('02-essai-prix'); await press(`${T} [data-k="no"]`); await press(`${T} .wc-go`); await p.waitForSelector(`${T} .pl-ask`); } await press(`${T} .pl-ask [data-k="main"]`); await p.waitForSelector(`${T} [data-k="quit"]`); if (i === 1) await shot('03-essai-partie'); await press(`${T} [data-k="main"]`); await p.waitForSelector(`${T} .fil-win`); await pause(250); if (i < 3) { await fits(`essai, réussite ${i}`); await shot(`04-essai-reussite${i}`); } }
     await press(`${T} .wc-go`); await p.waitForSelector(`${T} .pl-lack`); await pause(250); await fits('essai, gemmes insuffisantes'); await shot('05-essai-manque'); await press(`${T} .pl-ask button`); await press(`${T} [data-k="mid"]`); check(`${id} essai : gratuit après minuit`, await p.waitForSelector(`${T} .pl-line.is-free`).then(() => true, () => false));

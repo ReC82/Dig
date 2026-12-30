@@ -433,10 +433,9 @@ function playerView(userId) {
   const disc = new Map(conn().prepare('SELECT seal_id, seen_ms FROM seal_discoveries WHERE user_id = ?').all(userId).map(r => [r.seal_id, r.seen_ms]));
   const known = SEALS.filter(x => disc.has(x.id));
   const pets = _pets(userId);
-  let trial = false; try { trial = require('./sealTrial').trial.allowed(userId); } catch (_) { trial = false; }
   let next = null; try { next = creatures.progressGoal(userId); } catch (_) { next = null; }
   return {
-    trial, total: SEALS.length, found: known.length, introDepth: s.intro.enabled ? s.intro.depth : null, nextEggDepth: next?.depth ?? next?.minDepth ?? null,
+    total: SEALS.length, found: known.length, introDepth: s.intro.enabled ? s.intro.depth : null, nextEggDepth: next?.depth ?? next?.minDepth ?? null,
     list: known.map(x => ({ ...itemView(x.id, s), qty: stock.get(x.id) ?? 0, price: s.prices[s.seals[x.id].rarity], seen: disc.get(x.id) != null })),
     types: creatures.types().map(t => ({ id: t.id, icon: t.icon, names: t.names })),
     unknown: SEALS.filter(x => !disc.has(x.id)).map(x => ({ rarity: s.seals[x.id].rarity })),

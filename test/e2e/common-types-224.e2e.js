@@ -5,6 +5,7 @@
  *   DIG_E2E_BASE=… DIG_E2E_DB=<base> DIG_E2E_SHOTS=<dossier> NODE_PATH=<playwright-core> node test/e2e/common-types-224.e2e.js
  */
 const { chromium } = require('playwright-core');
+const openTrial = require('./_trial-hub');   // #269 : essais dans Paramètres → Bêta
 const fs = require('fs');
 const path = require('path');
 const Database = require(path.join(__dirname, '..', '..', 'node_modules', 'better-sqlite3'));
@@ -46,7 +47,7 @@ const SECRET = /Sleeto|Wafto|Rumblo/, REAL = ['inventory_stock', 'creature_eggs'
     const main = '.fyd-box [data-k="main"]', step = async () => { await p.waitForSelector(main, { timeout: 25000 }); if (touch) await p.click(main); else { await p.focus(main); await p.keyboard.press('Enter'); } await pause(300); };
     const fits = async n => { const r = await p.evaluate(() => { const b = document.querySelector('.fyd-box'), m = b.querySelector('[data-k="main"]'), i = [...b.querySelectorAll('img')].filter(x => x.complete && !x.naturalWidth).map(x => x.src);
       return b.scrollWidth > b.clientWidth ? 'déborde' : i.length ? i.join() : /undefined|NaN|viande|sleeto/.test(b.innerText) && !/fr/.test(document.documentElement.lang) ? b.innerText : m && m.getBoundingClientRect().bottom > innerHeight ? 'action sous l\'écran' : ''; }); check(`${id} ${n} tient à l'écran`, !r, r); };
-    await p.locator('.cr-pg-hunt').first().click(); await p.waitForSelector(main); await pause(400); await fits('essai : œuf'); await shot('3-essai-oeuf');
+    await openTrial(p, 'hunt_trial'); await p.waitForSelector(main); await pause(400); await fits('essai : œuf'); await shot('3-essai-oeuf');
     await step(); await p.waitForSelector('.fyd-busy'); await step(); await p.waitForFunction(() => /silhouette/.test(document.querySelector('.fyd-pic img').src)); await pause(400); await fits('essai : éclos'); await shot('4-essai-eclos');
     await step(); await step(); await p.waitForSelector('.fyd-done'); await pause(500);
     check(`${id} essai : œuf, éclosion et chasse en moins de 60 s`, Date.now() - t0 < 60000, `${Math.round((Date.now() - t0) / 1000)} s`);

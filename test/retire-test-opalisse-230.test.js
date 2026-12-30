@@ -93,9 +93,7 @@ test('espèce réelle : identité conservée, vraie source ouverte à tous, à d
 });
 
 test('essai public conservé, mais entrée neutre : l\'espèce ne s\'affiche qu\'une fois l\'essai ouvert', () => {
-  assert.ok(creatures.playerView(other).animDemo);
-  const js = fs.readFileSync(path.join(__dirname, '..', 'public/js/creatures.js'), 'utf8'), tile = js.slice(js.indexOf('function _animTile'), js.indexOf('const fill = () =>'));
-  assert.match(tile, /sum\.append\(ava, el\('b', null, tr\('an_open'\)\)\)/);
-  assert.doesNotMatch(tile, /ava\.appendChild|an_title/);
-  for (const k of ['an_open', 'an_close']) assert.strictEqual(js.split(`${k}: '`).length - 1, 4, `${k} : FR/EN/NL/ES`);
+  assert.ok(require('../server/trialHub').view(other).anim);
+  const T = require('../public/js/trialHub')._test.TXT;   // #269 : une ligne du catalogue des essais, sans nom d'espèce
+  for (const l of Object.keys(T)) assert.doesNotMatch(T[l].anim, /opalisse/i, l);
 });

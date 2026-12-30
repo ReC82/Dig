@@ -2849,9 +2849,7 @@ function hiddenView(userId) {
   const owned = _hiddenOwned(userId), tmap = new Map(types().map(t => [t.id, t]));
   const list = all.map(e => { const t = tmap.get(e.typeId); return { editionId: e.id, rarity: e.rarity, minDepth: e.minDepth, owned: owned.has(e.id), type: t ? { id: t.id, icon: t.icon, color: t.color, names: t.names } : null }; })
     .sort((a, b) => HIDDEN.TIERS.indexOf(a.rarity) - HIDDEN.TIERS.indexOf(b.rarity) || a.minDepth - b.minDepth);
-  let trial = false;
-  try { trial = !!require('./activityTrials').summary(userId)?.includes('hidden'); } catch (_) { trial = false; }
-  return { list, trial, owned: list.filter(x => x.owned).length, minDepth: Math.min(...list.map(x => x.minDepth)),
+  return { list, owned: list.filter(x => x.owned).length, minDepth: Math.min(...list.map(x => x.minDepth)),
     odds: HIDDEN.TIERS.filter(t => list.some(x => x.rarity === t)).map(t => ({ rarity: t, chancePct: s[t].chancePerMillion / 10_000, guarantee: s[t].guaranteeBlocks })) };
 }
 
@@ -3677,7 +3675,6 @@ function _playerView(userId, { nowMs = Date.now() } = {}) {
     camp: crs.length ? (() => { try { return require('./training').publicPrograms(); } catch (_) { return null; } })() : null,   // #252 : séances ouvertes (durée, prix, XP), affichées sur la fiche
     gear: crs.length ? _gear(l => l.creaturesView(userId)) : null,   // #213 : sacoches du joueur ; null = maroquinerie fermée et rien de possédé
     seals: scope === 'real' ? (() => { try { return require('./seals').playerView(userId); } catch (_) { return null; } })() : null,   // #232 : sceaux et compétences apprises ; null = fermés
-    animDemo: _animDemo(spMap, animMode),   // #185 : null = démonstration fermée
     badge: previews.playerMode(KEY, userId),   // #139 : pastille BÊTA / TEST
     caves: (() => { try { return require('./wildCave').summary(userId); } catch (_) { return null; } })(),   // #184 : null = grottes fermées pour ce compte
     survival: (() => { try { return require('./survival').tileSummary(userId); } catch (_) { return null; } })(),   // #245 : null = Épreuve des profondeurs fermée pour ce compte
@@ -3688,8 +3685,6 @@ function _playerView(userId, { nowMs = Date.now() } = {}) {
     starter: starterProgress(userId),
     progress: progressView(userId),   // #206 : paliers de profondeur
     hidden: hiddenView(userId),   // #225 : œufs cachés ; null = fermés
-    worldTrial: (() => { try { return !!require('./activityTrials').summary(userId)?.includes('world'); } catch (_) { return false; } })(),   // #229 : essai rapide du monde exclusif
-    huntTrial: (() => { try { return !!require('./activityTrials').summary(userId)?.includes('hunt'); } catch (_) { return false; } })(),   // #224 : essai rapide du carnivore
     resonance: _resonanceRule(userId),   // #215 : règle publique ; null = tirage fermé
     holiday: holidayView(userId, { nowMs }),   // #168 : cadeau de Noël (fenêtre, reçu)
     bestiary: bestiary(userId),
@@ -3702,9 +3697,10 @@ function _playerView(userId, { nowMs = Date.now() } = {}) {
  * #185 — démonstration des Diglings animés, la même pour tous les inscrits : l'illustration publiée et ses boucles, sans créature,
  * sans identifiant ni écriture en base (rien n'est possédé, dépensé ou gagné). null = désactivée ou animation indisponible.
  */
-function _animDemo(spMap, mode) {
+function animDemo() {
+  const mode = settings().anim.mode;
   if (mode === 'off') return null;
-  const sp = _speciesPublic(spMap.get(diglingAnim.DEMO_SPECIES), 'real');
+  const sp = _speciesPublic(species().find(x => x.id === diglingAnim.DEMO_SPECIES), 'real');
   const anim = diglingAnim.forCreature(sp, { mode, test: true });
   if (!anim) return null;
   const zone = require('./creatureExplore').DEFAULT_ZONES.find(z => z.id === 'lisiere');
@@ -3946,6 +3942,7 @@ function adminView() {
 }
 
 module.exports = {
+  animDemo,
   woodSource,
   eggHintForBlock,
   eligibleMaterialBlocks, miningTalentBonus, talentResources, applyFoundingOpening, FOUNDING_153, LEGENDARY_153, applyLegendary153, dropMaterials,

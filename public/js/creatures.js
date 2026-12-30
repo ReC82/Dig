@@ -26,7 +26,7 @@ const DigCreatures = (() => {
       src_progress: '⛏️ Garanti en atteignant {d} m · 1 par compte', o_all: 'Tous', o_progress: 'Progression', o_fossil: 'Fossiles', o_cave: 'Grottes', src_cave: '🕳️ Dans le nid des grottes sauvages, niveau {n} · 1 par compte', o_event: 'Événements', o_other: 'Autres', o_aria: 'Filtrer par provenance', o_none: 'Aucun {DIGLING} de cette famille pour l\'instant.',
       pg_title: '⛏️ Œufs de progression', pg_count: '{o} / {t}', pg_help_btn: 'Comment ça marche ?', pg_help: 'Chaque profondeur atteinte te donne un œuf, à coup sûr et une seule fois par compte. Tout compte pour descendre, l\'Auto-Dig aussi. Une nouvelle saison ne redonne pas un œuf déjà reçu.',
       pg_got: '{d} m : œuf reçu', pg_todo: '{d} m : à atteindre', pg_view: 'Voir mes œufs', disc_secret_group: 'Les {DIGLINGS} qui dorment dedans restent un mystère jusqu\'à l\'éclosion.',
-      an_title: '{n} prend vie', an_open: 'Essayer gratuitement : un {DIGLING} animé', an_close: 'Quitter l\'essai', an_note: 'Démonstration : ce {DIGLING} ne rejoint pas les tiens.', an_before: 'Image fixe', an_idle: 'Repos', an_walk: 'Marche', an_toggle: 'Animer les {DIGLINGS} sur cet appareil', an_reduced: 'Ton appareil demande moins d\'animations : images fixes.',
+      an_title: '{n} prend vie', an_note: 'Démonstration : ce {DIGLING} ne rejoint pas les tiens.', an_before: 'Image fixe', an_idle: 'Repos', an_walk: 'Marche', an_toggle: 'Animer les {DIGLINGS} sur cet appareil', an_reduced: 'Ton appareil demande moins d\'animations : images fixes.',
       tab_special: '🥚 Objets spéciaux', tab_creatures: '🦎 {DIGLINGS}', sandbox: 'Avant-première : œufs et charbon de TEST, horloge accélérée (×{k}). Rien ne touche ta vraie partie.',
       egg: 'Œuf fossilisé', serial: 'n° {n} / {c}', serial_test: 'n° {n} (TEST)', found: 'Trouvé le {d}', edition: '{e}',
       no_special: 'Aucun objet spécial pour l\'instant. Les œufs fossilisés sont extrêmement rares : continue de miner !',
@@ -132,7 +132,7 @@ const DigCreatures = (() => {
       src_progress: '⛏️ Guaranteed when you reach {d} m · 1 per account', o_all: 'All', o_progress: 'Progress', o_fossil: 'Fossils', o_cave: 'Caves', src_cave: '🕳️ In the nest of the wild caves, level {n} · 1 per account', o_event: 'Events', o_other: 'Others', o_aria: 'Filter by origin', o_none: 'No {DIGLINGS} from this family yet.',
       pg_title: '⛏️ Progress eggs', pg_count: '{o} / {t}', pg_help_btn: 'How does it work?', pg_help: 'Each depth you reach gives you an egg, guaranteed, once per account. Every way of digging down counts, Auto-Dig included. A new season never gives the same egg again.',
       pg_got: '{d} m: egg received', pg_todo: '{d} m: still to reach', pg_view: 'See my eggs', disc_secret_group: 'The {DIGLINGS} sleeping inside stay a mystery until they hatch.',
-      an_title: '{n} comes to life', an_open: 'Try for free: an animated {DIGLING}', an_close: 'Leave the trial', an_note: 'Demonstration: this one doesn\'t join your {DIGLINGS}.', an_before: 'Still image', an_idle: 'Idle', an_walk: 'Walk', an_toggle: 'Animate {DIGLINGS} on this device', an_reduced: 'Your device asks for reduced motion: still images.',
+      an_title: '{n} comes to life', an_note: 'Demonstration: this one doesn\'t join your {DIGLINGS}.', an_before: 'Still image', an_idle: 'Idle', an_walk: 'Walk', an_toggle: 'Animate {DIGLINGS} on this device', an_reduced: 'Your device asks for reduced motion: still images.',
       tab_special: '🥚 Special items', tab_creatures: '🦎 {DIGLINGS}', sandbox: 'Preview: TEST eggs and coal, accelerated clock (×{k}). Nothing touches your real game.',
       egg: 'Fossil egg', serial: 'No. {n} / {c}', serial_test: 'No. {n} (TEST)', found: 'Found on {d}', edition: '{e}',
       no_special: 'No special items yet. Fossil eggs are extremely rare: keep digging!',
@@ -235,7 +235,7 @@ const DigCreatures = (() => {
       src_progress: '⛏️ Gegarandeerd als je {d} m bereikt · 1 per account', o_all: 'Alle', o_progress: 'Voortgang', o_fossil: 'Fossielen', o_cave: 'Grotten', src_cave: '🕳️ In het nest van de wilde grotten, niveau {n} · 1 per account', o_event: 'Evenementen', o_other: 'Andere', o_aria: 'Filteren op herkomst', o_none: 'Nog geen {DIGLINGS} uit deze familie.',
       pg_title: '⛏️ Voortgangseieren', pg_count: '{o} / {t}', pg_help_btn: 'Hoe werkt het?', pg_help: 'Elke diepte die je bereikt, geeft je gegarandeerd een ei, één keer per account. Alles telt om dieper te komen, ook Auto-Dig. Een nieuw seizoen geeft nooit hetzelfde ei opnieuw.',
       pg_got: '{d} m: ei ontvangen', pg_todo: '{d} m: nog te bereiken', pg_view: 'Bekijk mijn eieren', disc_secret_group: 'De {DIGLINGS} die erin slapen, blijven een geheim tot ze uitkomen.',
-      an_title: '{n} komt tot leven', an_open: 'Gratis proberen: een bewegende {DIGLING}', an_close: 'Proef verlaten', an_note: 'Demonstratie: deze komt niet bij jouw {DIGLINGS}.', an_before: 'Stilstaand', an_idle: 'Rust', an_walk: 'Wandelen', an_toggle: '{DIGLINGS} animeren op dit toestel', an_reduced: 'Je toestel vraagt minder animaties: stilstaande beelden.',
+      an_title: '{n} komt tot leven', an_note: 'Demonstratie: deze komt niet bij jouw {DIGLINGS}.', an_before: 'Stilstaand', an_idle: 'Rust', an_walk: 'Wandelen', an_toggle: '{DIGLINGS} animeren op dit toestel', an_reduced: 'Je toestel vraagt minder animaties: stilstaande beelden.',
       tab_special: '🥚 Speciale voorwerpen', tab_creatures: '🦎 {DIGLINGS}', sandbox: 'Voorproef: TEST-eieren en -steenkool, versnelde klok (×{k}). Niets raakt je echte spel.',
       egg: 'Fossiel ei', serial: 'nr. {n} / {c}', serial_test: 'nr. {n} (TEST)', found: 'Gevonden op {d}', edition: '{e}',
       no_special: 'Nog geen speciale voorwerpen. Fossiele eieren zijn uiterst zeldzaam: blijf graven!',
@@ -338,7 +338,7 @@ const DigCreatures = (() => {
       src_progress: '⛏️ Garantizado al llegar a {d} m · 1 por cuenta', o_all: 'Todos', o_progress: 'Progresión', o_fossil: 'Fósiles', o_cave: 'Cuevas', src_cave: '🕳️ En el nido de las cuevas salvajes, nivel {n} · 1 por cuenta', o_event: 'Eventos', o_other: 'Otros', o_aria: 'Filtrar por origen', o_none: 'Aún no hay {DIGLINGS} de esta familia.',
       pg_title: '⛏️ Huevos de progresión', pg_count: '{o} / {t}', pg_help_btn: '¿Cómo funciona?', pg_help: 'Cada profundidad que alcanzas te da un huevo, garantizado y una sola vez por cuenta. Todo cuenta para bajar, también el Auto-Dig. Una nueva temporada nunca vuelve a dar el mismo huevo.',
       pg_got: '{d} m: huevo recibido', pg_todo: '{d} m: por alcanzar', pg_view: 'Ver mis huevos', disc_secret_group: 'Los {DIGLINGS} que duermen dentro seguirán siendo un misterio hasta que nazcan.',
-      an_title: '{n} cobra vida', an_open: 'Probar gratis: un {DIGLING} animado', an_close: 'Salir de la prueba', an_note: 'Demostración: no se une a tus {DIGLINGS}.', an_before: 'Imagen fija', an_idle: 'Reposo', an_walk: 'Marcha', an_toggle: 'Animar los {DIGLINGS} en este dispositivo', an_reduced: 'Tu dispositivo pide menos animaciones: imágenes fijas.',
+      an_title: '{n} cobra vida', an_note: 'Demostración: no se une a tus {DIGLINGS}.', an_before: 'Imagen fija', an_idle: 'Reposo', an_walk: 'Marcha', an_toggle: 'Animar los {DIGLINGS} en este dispositivo', an_reduced: 'Tu dispositivo pide menos animaciones: imágenes fijas.',
       tab_special: '🥚 Objetos especiales', tab_creatures: '🦎 {DIGLINGS}', sandbox: 'Vista previa: huevos y carbón de PRUEBA, reloj acelerado (×{k}). Nada toca tu partida real.',
       egg: 'Huevo fósil', serial: 'n.º {n} / {c}', serial_test: 'n.º {n} (PRUEBA)', found: 'Encontrado el {d}', edition: '{e}',
       no_special: 'Aún no tienes objetos especiales. Los huevos fósiles son extremadamente raros: ¡sigue cavando!',
@@ -758,14 +758,6 @@ const DigCreatures = (() => {
       const b = el('button', 'cr-pg-link', tr('pg_view')); b.type = 'button'; b.addEventListener('click', () => _openEggInventory());
       card.appendChild(b);
     }
-    if (data.huntTrial && typeof DigActivityTrials !== 'undefined') {   // #224 : essai rapide du carnivore de Glace
-      const b = el('button', 'cr-pg-link cr-pg-hunt', DigActivityTrials.tr('try_hunt')); b.type = 'button'; b.addEventListener('click', () => DigActivityTrials.open('hunt'));
-      card.appendChild(b);
-    }
-    if (data.worldTrial && typeof DigActivityTrials !== 'undefined' && !(data.creatures || []).some(c => c.exploration && c.exploration.world)) {   // #229 : sinon, l'essai est sur sa fiche
-      const b = el('button', 'cr-pg-link cr-pg-hunt', DigActivityTrials.tr('try_world')); b.type = 'button'; b.addEventListener('click', () => DigActivityTrials.open('world'));
-      card.appendChild(b);
-    }
     card.appendChild(_fold(tr('pg_help_btn'), tr('pg_help'), 'cr-pg-help'));
     return card;
   }
@@ -790,10 +782,6 @@ const DigCreatures = (() => {
       }
       row.append(el('span', `cr-hd-rar rar-${o.rarity}`, _rar(o.rarity)), chips);
       card.appendChild(row);
-    }
-    if (h.trial && typeof DigActivityTrials !== 'undefined') {
-      const b = el('button', 'cr-pg-link cr-hd-trial', DigActivityTrials.tr('try_hidden')); b.type = 'button'; b.addEventListener('click', () => DigActivityTrials.open('hidden'));
-      card.appendChild(b);
     }
     const odds = h.odds.filter(o => o.chancePct > 0).map(o => tr('hd_odds', { r: _rar(o.rarity), k: num(Math.max(1, Math.round(100 / o.chancePct))), g: num(o.guarantee) })).join(' ');
     card.appendChild(_fold(tr('pg_help_btn'), tr('hd_help', { odds }), 'cr-fossil-help'));
@@ -1111,20 +1099,11 @@ const DigCreatures = (() => {
   // ── Diglings animés (#185) ─────────────────────────────────────────────────────
   /** Illustration, animée si le catalogue le prévoit (sinon l'image fixe, inchangée). */
   function _alive(img, anim, clip) { return anim && typeof DiglingAnim !== 'undefined' ? DiglingAnim.wrap(img, anim, { clip }) : img; }
-  /** Démonstration publique : trajet en boucle, image fixe / repos / marche, option statique. Affichage seul : aucun appel au serveur. */
+  /** Démonstration publique (Paramètres → Bêta → Essais rapides) : trajet en boucle, image fixe / repos / marche, option statique. Affichage seul. */
   const DEMO_MS = 18_000;
-  let _demoOpen = false;
-  function _animTile() {
-    const d = data && data.animDemo;
-    if (!d || typeof DiglingAnim === 'undefined') return null;
-    const c = { variant: 'normal', species: d.species }, name = loc(d.species.names);
-    const pic = () => { const i = document.createElement('img'); i.src = d.species.image; i.alt = ''; return i; };
-    const det = el('details', 'dga-demo'), sum = el('summary'), ava = el('span', 'dga-ava', '▶');
-    ava.setAttribute('aria-hidden', 'true');   // #230 : entrée neutre, l'espèce n'apparaît que si le joueur ouvre l'essai
-    const mode = typeof DigModeBadge !== 'undefined' ? DigModeBadge.text('test', _lang()) : null;
-    sum.append(ava, el('b', null, tr('an_open')));
-    det.appendChild(sum);
-    const fill = () => {
+  function animDemo(d) {
+      const c = { variant: 'normal', species: d.species }, name = loc(d.species.names);
+      const pic = () => { const i = document.createElement('img'); i.src = d.species.image; i.alt = ''; return i; };
       const body = el('div', 'dga-body-box'); body.appendChild(el('b', 'dga-name', tr('an_title', { n: name })));
       const sc = _xScene(d.zone, c);
       const step = snap => {
@@ -1146,20 +1125,14 @@ const DigCreatures = (() => {
       cb.addEventListener('change', () => { DiglingAnim.setEnabled(cb.checked); step(true); });
       lab.append(cb, el('span', null, tr('an_toggle'))); body.appendChild(lab);
       if (DiglingAnim.reduced()) body.appendChild(el('p', 'cr-line muted', tr('an_reduced')));
-      body.appendChild(el('p', 'cr-line muted dga-note', `${tr('an_note')}${mode ? ` ${mode.note}` : ''}`));
-      const quit = el('button', 'btn cr-btn dga-quit', tr('an_close')); quit.type = 'button';
-      quit.addEventListener('click', () => { det.open = false; sum.focus(); });
-      body.appendChild(quit); det.appendChild(body);
+      body.appendChild(el('p', 'cr-line muted dga-note', `${tr('an_note')}`));
       let last = Date.now();
       const timer = setInterval(() => {
         if (!sc.isConnected) { clearInterval(timer); return; }
-        if (!det.open || document.hidden || sc.hasAttribute('data-off')) return;
+        if (document.hidden || sc.hasAttribute('data-off')) return;
         const now = Date.now(); step(now - last > 3000); last = now;
       }, 1000);
-    };
-    if (_demoOpen) { det.open = true; fill(); }
-    det.addEventListener('toggle', () => { _demoOpen = det.open; if (det.open && !det.querySelector('.dga-body-box')) fill(); });
-    return det;
+      return body;
   }
 
   // ── Exploration (#158) : départ, trajet animé dans l'illustration de la zone, retour, butin ─────────────
@@ -1507,7 +1480,6 @@ const DigCreatures = (() => {
     if (done) box.appendChild(el('p', 'cr-line crx-daily is-warn', tr('x_daily_done', { t: dur(w.daily.resetInMs) })));
     else if (tired) box.appendChild(el('p', 'cr-line is-warn', tr('x_tired', { t: dur(w.staminaReadyInMs) })));
     const lv = _levelLine(null, w.xp); if (lv && !done) box.appendChild(lv);
-    if (data.worldTrial && typeof DigActivityTrials !== 'undefined') { const b = el('button', 'btn btn-outline crx-tocamp crx-trial', DigActivityTrials.tr('try_world')); b.type = 'button'; b.addEventListener('click', () => DigActivityTrials.open('world')); box.appendChild(DigQuickTrial.strip(b)); }   // #219 : avant le départ réel
     const list = el('div', 'crx-zones'); for (const z of w.zones) list.appendChild(_zoneCard(c, z, w.rules, done || tired, x)); box.appendChild(list);
     const det = el('details', 'cri-rules'); det.append(el('summary', null, `ⓘ ${tr('x_rules')}`), el('p', 'cri-muted', tr('x_rules_givre', { d: dur(w.rules.durationMinutes * 60_000), c: w.rules.staminaCost, m: num(w.daily.max) }))); box.appendChild(det);
     return box;
@@ -1836,7 +1808,6 @@ const DigCreatures = (() => {
     if (!data.creatures.length) box.appendChild(el('p', 'mon-note muted', tr('no_creatures')));
     if (data.creatures.length) box.append(..._gallery());
     const rh = _resHelp(); if (rh) box.appendChild(rh);
-    const demo = _animTile(); if (demo) box.appendChild(demo);   // #185
     if (data.creatures.length && !data.creatures.every(c => c.exploration)) box.appendChild(el('p', 'mon-note muted', tr('soon_note')));
     return box;
   }
@@ -2427,7 +2398,7 @@ const DigCreatures = (() => {
   function clearFlash() { flash = null; }
 
   return { load, mapIncubations, available, sandbox, paneSpecial, paneCreatures, mountTab, unmountTab, discoverySheet, discoveries, setRedraw, clearFlash, tr, dur, mountIncubator, stopIncubator: _stopIncubator,
-    resonate, scene: _xScene, sceneAt: _sceneAt, zoneLoot, tripReport, errorText, _xPlace, _xPhase, mineState, mineSummary, mountMine, mineDepth, mineHead, mineUp, bestiaryButton, stopMine: _stopMine, creatureName,
+    animDemo, resonate, scene: _xScene, sceneAt: _sceneAt, zoneLoot, tripReport, errorText, _xPlace, _xPhase, mineState, mineSummary, mountMine, mineDepth, mineHead, mineUp, bestiaryButton, stopMine: _stopMine, creatureName,
     _txt: TXT, _it: IT, _set: d => { data = _unpack(d); }, _project, _catMsg };
 })();
 if (typeof module !== 'undefined') module.exports = DigCreatures;

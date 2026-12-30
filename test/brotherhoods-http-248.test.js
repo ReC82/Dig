@@ -49,6 +49,6 @@ test('HTTP : créer, inviter, participer, lancer, gagner un lot ; tout le reste 
 
 test('interface : script et style chargés avant main.js, entrées branchées', () => {
   const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), html = read('public/index.html'), at = f => html.indexOf(`js/${f}.js`);
-  assert.ok(html.includes('css/brotherhood.css')); assert.ok(at('brotherhood') > at('friends') && at('brotherhood') < at('main')); assert.match(read('public/js/main.js'), /DigBrotherhood\.profileRow/); assert.match(read('public/js/beta.js'), /DigBrotherhood\.openTrial/); assert.match(read('public/js/news.js'), /n\.brotherhood/); assert.ok(read('public/admin/index.html').includes('brotherhood-admin.js'));
+  assert.ok(html.includes('css/brotherhood.css')); assert.ok(at('brotherhood') > at('friends') && at('brotherhood') < at('main')); assert.match(read('public/js/main.js'), /DigBrotherhood\.profileRow/); assert.match(read('public/js/trialHub.js'), /DigBrotherhood\.openTrial/); assert.match(read('public/js/news.js'), /n\.brotherhood/); assert.ok(read('public/admin/index.html').includes('brotherhood-admin.js'));
   for (const f of ['confrerie', 'chantier-1', 'chantier-2', 'chantier-3']) assert.ok(fs.statSync(path.join(ROOT, `public/assets/social/v1/${f}.webp`)).size < 60_000, f);
 });

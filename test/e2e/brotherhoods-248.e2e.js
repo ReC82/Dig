@@ -5,6 +5,7 @@
  *   DIG_E2E_BASE=http://127.0.0.1:3199 DIG_E2E_DB=<base> DIG_E2E_SHOTS=<dossier> DIG_E2E_ADMIN=<secret> NODE_PATH=<playwright-core> node test/e2e/brotherhoods-248.e2e.js
  */
 const { chromium } = require('playwright-core');
+const openTrial = require('./_trial-hub');   // #269 : essais dans Paramètres → Bêta
 const fs = require('fs');
 const path = require('path');
 const Database = require(path.join(__dirname, '..', '..', 'node_modules', 'better-sqlite3'));
@@ -77,7 +78,7 @@ const check = (name, cond, extra = '') => results.push(`${cond ? 'OK  ' : 'FAIL'
   const s = await open(alone.name, 390, 844); await show(s); await s.page.click('[data-k="solo"]'); await s.page.waitForSelector('[data-k="yes"]'); await fits(s, '390 seul ?'); await ok(s, 'yes'); await fits(s, '390 seul'); await s.shot('seul-390');
 
   // 7. Essai : Paramètres → Bêta, à 4 puis reprise
-  await s.page.keyboard.press('Escape'); await s.page.evaluate(() => switchView('settings')); const t = s.page.locator('#btn-trial-brotherhood'); await t.scrollIntoViewIfNeeded(); await s.shot('parametres-390'); const t0 = Date.now(), T = '#brotherhood-trial'; await t.click(); await s.page.waitForSelector(`${T} [data-k="main"]`); await pause(300); await fits(s, 'essai départ', `${T} .fyd-box`); await s.shot('essai-depart-390'); await s.page.click(`${T} [data-k="s-4"]`); await s.page.waitForSelector(`${T} .bh-try`);
+  await s.page.keyboard.press('Escape');  const t0 = Date.now(), T = '#brotherhood-trial'; await openTrial(s.page, 'brotherhoods_trial'); await s.page.waitForSelector(`${T} [data-k="main"]`); await pause(300); await fits(s, 'essai départ', `${T} .fyd-box`); await s.shot('essai-depart-390'); await s.page.click(`${T} [data-k="s-4"]`); await s.page.waitForSelector(`${T} .bh-try`);
   await fits(s, 'essai jour 1', `${T} .fyd-box`); await s.shot('essai-jour1-390');
   for (let d = 1; d <= 7; d++) { for (let k = 0; k < 2; k++) { if (!(await s.page.$(`${T} .bh-try`))) break; const n = await s.page.innerText(`${T} .bh-site`); await s.page.click(`${T} .bh-try .btn:not(:disabled)`); await s.page.waitForFunction(([q, x]) => document.querySelector(q).innerText !== x, [`${T} .bh-site`, n]); await pause(120); } if (d === 4) { await fits(s, 'essai jour 4', `${T} .fyd-box`); await s.shot('essai-jour4-390'); } if (d < 7) { const n = await s.page.innerText(`${T} .bh-site`); await s.page.click(`${T} .bh-site > .wc-go`); await s.page.waitForFunction(([q, x]) => document.querySelector(q).innerText !== x, [`${T} .bh-site`, n]); await pause(120); } }
   for (let i = 1; i <= 3; i++) { await s.page.click(`${T} .bh-tier.is-due > .btn`); await s.page.click(`${T} .bh-lot`); await s.page.waitForFunction(([q, n]) => document.querySelectorAll(q).length === n, [`${T} .bh-tier.is-got`, i]); await pause(120); } await fits(s, 'essai fin', `${T} .fyd-box`); await s.shot('essai-fin-390'); check('essai complet à 4', true, `${Math.round((Date.now() - t0) / 1000)} s`); check('essai : aucun lot réel', db.prepare('SELECT COUNT(*) n FROM brotherhood_claims WHERE user_id = ?').get(alone.id).n === 0);

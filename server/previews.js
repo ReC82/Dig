@@ -262,7 +262,7 @@ const FEATURES = {
     items: 'none',
     ownEntry: true,
     publicLocked: 'Essai rapide (#232) : TEST gratuit seulement. Les vrais sceaux ont leur propre drapeau, seals.',
-    description: 'Fiche d\'un Digling et Objets spéciaux : un Digling prêté trouve un sceau, l\'apprend, puis combat avec son talent natal et avec la compétence apprise. Vrai moteur de combat. TEST : aucun débit, gain, créature ni énergie réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    description: 'Paramètres → Bêta → Essais rapides : un Digling prêté trouve un sceau, l\'apprend, puis combat avec son talent natal et avec la compétence apprise. Vrai moteur de combat. TEST : aucun débit, gain, créature ni énergie réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/seals-232.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
   },
   // #159 : première Épreuve, BÊTA réelle pour tous (GO du propriétaire du 29/12/2026). Comme `leather` : en privé/pilote, RÉEL pour les comptes listés.
@@ -289,7 +289,7 @@ const FEATURES = {
     items: 'none',
     ownEntry: true,
     publicLocked: 'Essai rapide (#251) : TEST gratuit seulement. Le vrai jeu a son propre drapeau, galleries.',
-    description: 'Paramètres → Bêta : les deux premières grilles, mêmes règles que le vrai jeu, récompense simulée. TEST : aucun gain, brouillon ni réussite réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    description: 'Paramètres → Bêta → Essais rapides : les deux premières grilles, mêmes règles que le vrai jeu, récompense simulée. TEST : aucun gain, brouillon ni réussite réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/galleries-251.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
   },
   // #245 : Épreuve des profondeurs, BÊTA réelle pour tous (GO du propriétaire du 29/12/2026). Comme `leather` : en privé/pilote, RÉEL pour les comptes listés.
@@ -307,7 +307,7 @@ const FEATURES = {
     items: 'none',
     ownEntry: true,
     publicLocked: 'Essai rapide (#245) : TEST gratuit seulement. Le vrai mode a son propre drapeau, survival.',
-    description: 'Écran de l\'Épreuve des profondeurs : un Digling prêté affronte des vagues courtes qui durcissent vite, avec un choix, un record et une récompense simulée. Mêmes règles que le vrai mode. TEST : aucun débit, gain, XP, créature ni énergie réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    description: 'Paramètres → Bêta → Essais rapides : un Digling prêté affronte des vagues courtes qui durcissent vite, avec un choix, un record et une récompense simulée. Mêmes règles que le vrai mode. TEST : aucun débit, gain, XP, créature ni énergie réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/survival-245.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
   },
   // #246 : Tour des mineurs, BÊTA réelle pour tous (GO du propriétaire du 29/12/2026). Comme `leather` : en privé/pilote, RÉEL pour les comptes listés.
@@ -325,7 +325,7 @@ const FEATURES = {
     items: 'none',
     ownEntry: true,
     publicLocked: 'Essai rapide (#246) : TEST gratuit seulement. Le vrai mode a son propre drapeau, tower.',
-    description: 'Écran de la Tour des mineurs : deux étages de 10 s, jugés par les mêmes règles que le vrai mode, avec record et récompense simulée. TEST : aucun débit, gain ni record réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    description: 'Paramètres → Bêta → Essais rapides : deux étages de 10 s, jugés par les mêmes règles que le vrai mode, avec record et récompense simulée. TEST : aucun débit, gain ni record réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/tower-246.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
   },
   plays_trial: {
@@ -334,7 +334,7 @@ const FEATURES = {
     items: 'none',
     ownEntry: true,
     publicLocked: 'Essai rapide (#260) : TEST gratuit seulement. La vraie règle se règle dans 🧩 Épreuves → Parties du jour.',
-    description: 'Paramètres → Bêta : une journée de parties avec des gemmes d\'essai : la première gratuite, les suivantes aux vrais prix, un solde trop court, puis minuit. TEST : aucune gemme, partie ni récompense réelles. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    description: 'Paramètres → Bêta → Essais rapides : une journée de parties avec des gemmes d\'essai : la première gratuite, les suivantes aux vrais prix, un solde trop court, puis minuit. TEST : aucune gemme, partie ni récompense réelles. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/challenge-plays-260.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
   },
   // #249 : salles enfouies, BÊTA réelle pour tous (GO du propriétaire du 29/12/2026). Comme `leather` : en privé/pilote, RÉEL pour les comptes listés.
@@ -352,7 +352,7 @@ const FEATURES = {
     items: 'none',
     ownEntry: true,
     publicLocked: 'Essai rapide (#249) : TEST gratuit seulement. Les vraies salles ont leur propre drapeau, buried_rooms.',
-    description: 'Paramètres → Bêta : trois blocs, une porte, six coups, puis l\'essai isolé de la Tour des mineurs. TEST : aucun bloc, porte, gain ni compteur réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    description: 'Paramètres → Bêta → Essais rapides : trois blocs, une porte, six coups, puis l\'essai isolé de la Tour des mineurs. TEST : aucun bloc, porte, gain ni compteur réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/rooms-249.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
   },
   // #188 : aventures de découverte, BÊTA réelle pour tous (GO du propriétaire du 27/12/2026). Comme `leather` : en privé/pilote, RÉEL pour les comptes listés.
@@ -371,7 +371,7 @@ const FEATURES = {
     items: 'none',
     ownEntry: true,
     publicLocked: 'Essai rapide (#188) : TEST gratuit seulement. Les vraies aventures ont leur propre drapeau, adventures.',
-    description: 'Fenêtre Aventures et Mon village → Atelier d\'alchimie : un Digling prêté découvre un lieu, y part en expédition, puis un catalyseur est fabriqué avec les ressources du lieu. Règles et barèmes du vrai jeu, durées ÷ 720 (3 à 30 s). TEST : aucun débit, gain, lieu, créature ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    description: 'Paramètres → Bêta → Essais rapides : un Digling prêté découvre un lieu, y part en expédition, puis un catalyseur est fabriqué avec les ressources du lieu. Règles et barèmes du vrai jeu, durées ÷ 720 (3 à 30 s). TEST : aucun débit, gain, lieu, créature ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
   },
   // #203 : vraie Fonderie (GO complet du propriétaire du 28/12/2026). Comme `leather` : en privé/pilote, RÉEL pour les comptes listés.
@@ -398,7 +398,7 @@ const FEATURES = {
     items: 'none',
     ownEntry: true,
     publicLocked: 'Essai rapide (#227) : TEST gratuit seulement. La vraie Ferme a son propre drapeau, farm.',
-    description: 'Mon village → Ferme : construire la Ferme, l\'améliorer, puis planter et récolter en voyant la chance de graine monter. Règles et barèmes du vrai jeu, durées ÷ 720 (3 à 30 s). TEST : aucun débit, gain, bâtiment ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    description: 'Paramètres → Bêta → Essais rapides : construire la Ferme, l\'améliorer, puis planter et récolter en voyant la chance de graine monter. Règles et barèmes du vrai jeu, durées ÷ 720 (3 à 30 s). TEST : aucun débit, gain, bâtiment ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
   },
   friends: {
@@ -423,7 +423,7 @@ const FEATURES = {
     items: 'none',
     ownEntry: true,
     publicLocked: 'Essai rapide (#248) : TEST gratuit seulement. Les vraies confréries ont leur propre drapeau, brotherhoods.',
-    description: 'Paramètres → Bêta : une semaine de chantier en une minute, seul, à 2 ou à 4 avec des membres simulés. Mêmes règles que le vrai jeu. TEST : aucun groupe, point ni matériau réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    description: 'Paramètres → Bêta → Essais rapides : une semaine de chantier en une minute, seul, à 2 ou à 4 avec des membres simulés. Mêmes règles que le vrai jeu. TEST : aucun groupe, point ni matériau réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/brotherhoods-248.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
   },
   friends_trial: {
@@ -432,7 +432,7 @@ const FEATURES = {
     items: 'none',
     ownEntry: true,
     publicLocked: 'Essai rapide (#247) : TEST gratuit seulement. Les vrais amis ont leur propre drapeau, friends.',
-    description: 'Paramètres → Bêta : aider le chantier d\'un ami simulé, puis recevoir trois coups de main sur un chantier d\'essai. Mêmes règles que le vrai jeu, durées ÷ 180. TEST : aucun ami, chantier ni quota réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    description: 'Paramètres → Bêta → Essais rapides : aider le chantier d\'un ami simulé, puis recevoir trois coups de main sur un chantier d\'essai. Mêmes règles que le vrai jeu, durées ÷ 180. TEST : aucun ami, chantier ni quota réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/friends-247.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
   },
   mining_trial: {
@@ -441,7 +441,7 @@ const FEATURES = {
     items: 'none',
     ownEntry: true,
     publicLocked: 'Essai rapide (#266) : TEST gratuit seulement. La vraie mine garde ses PV : la bascule demande la décision du propriétaire, puis une livraison.',
-    description: 'Paramètres → Bêta : la même suite de blocs à 250, 530 ou 900 m, 40 s avec les PV actuels puis 40 s avec les PV proposés, et une pioche prêtée. Tirage du vrai jeu. TEST : aucun bloc, matériau, œuf, statistique ni classement réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    description: 'Paramètres → Bêta → Essais rapides : la même suite de blocs à 250, 530 ou 900 m, 40 s avec les PV actuels puis 40 s avec les PV proposés, et une pioche prêtée. Tirage du vrai jeu. TEST : aucun bloc, matériau, œuf, statistique ni classement réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/deep-mining-266.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
   },
   stats_trial: {
@@ -450,7 +450,7 @@ const FEATURES = {
     items: 'none',
     ownEntry: true,
     publicLocked: 'Essai rapide (#254) : TEST gratuit seulement. Les vraies statistiques se règlent dans Mon village → Niveaux & forge.',
-    description: 'Paramètres → Bêta : un Digling prêté au niveau choisi, trois combats (adversaire plus lent, plus rapide, même initiative) et deux expéditions comparées. Formules du vrai jeu, expéditions ÷ 100. TEST : aucune stamina, aucun gain ni XP réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    description: 'Paramètres → Bêta → Essais rapides : un Digling prêté au niveau choisi, trois combats (adversaire plus lent, plus rapide, même initiative) et deux expéditions comparées. Formules du vrai jeu, expéditions ÷ 100. TEST : aucune stamina, aucun gain ni XP réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/digling-stats-254.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
   },
   skills_trial: {
@@ -459,7 +459,7 @@ const FEATURES = {
     items: 'none',
     ownEntry: true,
     publicLocked: 'Essai rapide (#255) : TEST gratuit seulement. Les vraies compétences suivent le drapeau seals.',
-    description: 'Paramètres → Bêta : un Digling prêté dont on choisit l\'affinité, trois emplacements (attaque, protection, talent) et un combat court. Effets et moteur du vrai jeu. TEST : aucun sceau, stamina, gain ni XP réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    description: 'Paramètres → Bêta → Essais rapides : un Digling prêté dont on choisit l\'affinité, trois emplacements (attaque, protection, talent) et un combat court. Effets et moteur du vrai jeu. TEST : aucun sceau, stamina, gain ni XP réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/skills-255.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
   },
   bags_trial: {
@@ -468,7 +468,7 @@ const FEATURES = {
     items: 'none',
     ownEntry: true,
     publicLocked: 'Essai rapide (#256) : TEST gratuit seulement. Les vraies sacoches ont leur propre drapeau, leather.',
-    description: 'Paramètres → Bêta : fabriquer une sacoche, en choisir deux pour un Digling prêté, partir et comparer le butin avec et sans elles. Barème, charge et tirage du vrai jeu, durées ÷ 720 ; la ressource visée est toujours trouvée. TEST : aucun débit, gain ni XP réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    description: 'Paramètres → Bêta → Essais rapides : fabriquer une sacoche, en choisir deux pour un Digling prêté, partir et comparer le butin avec et sans elles. Barème, charge et tirage du vrai jeu, durées ÷ 720 ; la ressource visée est toujours trouvée. TEST : aucun débit, gain ni XP réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/bags-256.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
   },
   seeds_trial: {
@@ -477,7 +477,7 @@ const FEATURES = {
     items: 'none',
     ownEntry: true,
     publicLocked: 'Essai rapide (#227) : TEST gratuit seulement. La vraie garantie se règle avec les butins naturels des Diglings.',
-    description: 'Paramètres → Bêta : un Digling prêté par régime part deux fois en Lisière ; la malchance est préparée, et le dixième retour rapporte la graine garantie. Tirage et règle du vrai jeu, durée ÷ 720. TEST : aucune stamina, aucun gain, aucune série ni XP réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    description: 'Paramètres → Bêta → Essais rapides : un Digling prêté par régime part deux fois en Lisière ; la malchance est préparée, et le dixième retour rapporte la graine garantie. Tirage et règle du vrai jeu, durée ÷ 720. TEST : aucune stamina, aucun gain, aucune série ni XP réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
   },
   places_trial: {
@@ -486,7 +486,7 @@ const FEATURES = {
     items: 'none',
     ownEntry: true,
     publicLocked: 'Essai rapide (#253) : TEST gratuit seulement. Les vraies expéditions suivent les réglages des Diglings.',
-    description: 'Paramètres → Bêta : deux Diglings prêtés, de régimes différents, et deux lieux ; on compare ce que chacun rapporte. Tables et tirage du vrai jeu, durée ÷ 720. TEST : aucune stamina, aucun gain ni XP réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    description: 'Paramètres → Bêta → Essais rapides : deux Diglings prêtés, de régimes différents, et deux lieux ; on compare ce que chacun rapporte. Tables et tirage du vrai jeu, durée ÷ 720. TEST : aucune stamina, aucun gain ni XP réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
   },
   parcels_trial: {
@@ -495,7 +495,7 @@ const FEATURES = {
     items: 'none',
     ownEntry: true,
     publicLocked: 'Essai rapide (#233) : TEST gratuit seulement. Les vraies extensions suivent le drapeau village.',
-    description: 'Mon village → une parcelle à acheter ou en travaux : aménager trois parcelles en même temps, au prix de leur rang, avec trois comptes à rebours. Règles et barèmes du vrai jeu, durées ÷ 720 (3 à 30 s). TEST : aucun débit, gain, parcelle ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    description: 'Paramètres → Bêta → Essais rapides : aménager trois parcelles en même temps, au prix de leur rang, avec trois comptes à rebours. Règles et barèmes du vrai jeu, durées ÷ 720 (3 à 30 s). TEST : aucun débit, gain, parcelle ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
   },
   // #203 : essai accéléré et isolé de la Fonderie, TEST gratuit pour tous. `publicLocked` : le réel est `foundry_building`.
@@ -505,7 +505,7 @@ const FEATURES = {
     items: 'none',
     ownEntry: true,
     publicLocked: 'Essai de la Fonderie (#203) : TEST gratuit seulement. Le vrai bâtiment a son propre drapeau, foundry_building.',
-    description: 'Mon village → Construire → Artisanat, et écran Fonte : poser une Fonderie 2×2 sur une COPIE du terrain, puis fondre des minerais d\'essai avec la recette de la vraie fonte (temps accéléré). TEST : aucun débit, gain ni bâtiment réel ; production unitaire et stock de sortie comme en vrai. Réinitialiser le bac à sable : copie, minerais et lot d\'essai effacés. Recette et accélération : celles de la fonte (🏡 Mon village → Niveaux & forge).',
+    description: 'Paramètres → Bêta → Essais rapides : poser une Fonderie 2×2 sur une COPIE du terrain, puis fondre des minerais d\'essai avec la recette de la vraie fonte (temps accéléré). TEST : aucun débit, gain ni bâtiment réel ; production unitaire et stock de sortie comme en vrai. Réinitialiser le bac à sable : copie, minerais et lot d\'essai effacés. Recette et accélération : celles de la fonte (🏡 Mon village → Niveaux & forge).',
     testReady: 'test/foundry-trial-203.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
   },
   // #204 : Rendement de la Forge. TEST gratuit pour tous. `publicLocked` : aucune bascule économique avant validation du barème.
@@ -515,7 +515,7 @@ const FEATURES = {
     items: 'none',
     ownEntry: true,
     publicLocked: 'Rendement de la Forge (#204) : TEST gratuit seulement. Le minage réel demande la validation du barème et de la bascule par le propriétaire, puis une livraison.',
-    description: 'Mon village → Forge (et achat du terrain, catalogue Artisanat) : une mini-mine d\'essai où chaque bloc cassé à la main donne de 1,1 à 1,5 unité de pierre, grès ou granite selon le niveau de Rendement. TEST : stock, pièces, niveaux et travaux d\'essai, aucun débit ni gain réel ; la récolte et la Forge réelles ne changent pas. Réinitialiser le bac à sable : tout l\'essai du compte est effacé.',
+    description: 'Paramètres → Bêta → Essais rapides : une mini-mine d\'essai où chaque bloc cassé à la main donne de 1,1 à 1,5 unité de pierre, grès ou granite selon le niveau de Rendement. TEST : stock, pièces, niveaux et travaux d\'essai, aucun débit ni gain réel ; la récolte et la Forge réelles ne changent pas. Réinitialiser le bac à sable : tout l\'essai du compte est effacé.',
     testReady: 'test/forge-yield-204.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
   },
   // #180 : essai rapide de la Puissance. La vraie Forge est déjà ouverte à tous : `publicLocked`, l'essai ne devient jamais réel.
@@ -525,7 +525,7 @@ const FEATURES = {
     items: 'none',
     ownEntry: true,
     publicLocked: 'Essai rapide de la Forge (#180) : TEST gratuit seulement. La vraie Forge est déjà ouverte à tous.',
-    description: 'Mon village → Forge → Pierre (et achat du terrain, catalogue Artisanat) : pierre d\'affinité, chantier du niveau 1 puis bloc à casser avec +1 dégât, en moins d\'une minute. Coûts et bonus du vrai barème, durées ÷ 720 (30 s au plus). TEST : aucun débit, gain ni chantier réel. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    description: 'Paramètres → Bêta → Essais rapides : pierre d\'affinité, chantier du niveau 1 puis bloc à casser avec +1 dégât, en moins d\'une minute. Coûts et bonus du vrai barème, durées ÷ 720 (30 s au plus). TEST : aucun débit, gain ni chantier réel. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/forge-power-180.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
   },
   // #219 : essais rapides des activités à longue attente. Le réel est déjà ouvert à tous : `publicLocked`, un essai ne devient jamais réel.
@@ -535,7 +535,7 @@ const FEATURES = {
     items: 'none',
     ownEntry: true,
     publicLocked: 'Essai rapide (#219) : TEST gratuit seulement. La vraie Maroquinerie a son propre drapeau, leather.',
-    description: 'Mon village → Maroquinerie : fabriquer la sacoche, la mettre à un Digling prêté, partir en expédition et revenir avec le bois en plus. Règles et barèmes du vrai jeu, durées ÷ 720 (3 à 30 s). TEST : aucun débit, gain, créature ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    description: 'Paramètres → Bêta → Essais rapides : fabriquer la sacoche, la mettre à un Digling prêté, partir en expédition et revenir avec le bois en plus. Règles et barèmes du vrai jeu, durées ÷ 720 (3 à 30 s). TEST : aucun débit, gain, créature ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
   },
   camp_trial: {
@@ -544,7 +544,7 @@ const FEATURES = {
     items: 'none',
     ownEntry: true,
     publicLocked: 'Essai rapide (#219) : TEST gratuit seulement. Le vrai camp a son propre drapeau, training.',
-    description: 'Mon village → Camp d\'entraînement : construire le camp, une séance, un niveau gagné par un Digling prêté, puis une expédition. Règles et barèmes du vrai jeu, durées ÷ 720 (3 à 30 s). TEST : aucun débit, gain, créature ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    description: 'Paramètres → Bêta → Essais rapides : construire le camp, une séance, un niveau gagné par un Digling prêté, puis une expédition. Règles et barèmes du vrai jeu, durées ÷ 720 (3 à 30 s). TEST : aucun débit, gain, créature ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
   },
   // #228/#219 : préparer les trois potions en moins d'une minute, isolé. `publicLocked` : le réel est `rage_potions`.
@@ -554,7 +554,7 @@ const FEATURES = {
     items: 'none',
     ownEntry: true,
     publicLocked: 'Essai rapide (#228) : TEST gratuit seulement. Les vraies potions ont leur propre drapeau, rage_potions.',
-    description: 'Mon village → Atelier d\'alchimie → Potions : préparer puis récupérer Rage I, II et III. Recettes et durées du vrai jeu, durées ÷ 720 (3 à 30 s). TEST : aucun débit, potion, bloc ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    description: 'Paramètres → Bêta → Essais rapides : préparer puis récupérer Rage I, II et III. Recettes et durées du vrai jeu, durées ÷ 720 (3 à 30 s). TEST : aucun débit, potion, bloc ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
   },
   // #229/#219 : un Digling événementiel, expéditions ordinaires et monde exclusif. `publicLocked` : le réel n'a pas de drapeau, il suit creatureExplore.
@@ -564,7 +564,7 @@ const FEATURES = {
     items: 'none',
     ownEntry: true,
     publicLocked: 'Essai rapide (#229) : TEST gratuit seulement. Les vraies sorties de Niviko se règlent dans Créatures (cadeau de Noël, exploration).',
-    description: 'Fiche de Niviko → Monde de Niviko, ou Collection → Diglings (œufs de progression) : expédition ordinaire (XP, niveau), deux sorties spéciales, limite du jour, puis encore une expédition ordinaire. Règles et barèmes du vrai jeu, durées ÷ 720 (3 à 30 s). TEST : aucun débit, gain, XP, créature, quota ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    description: 'Paramètres → Bêta → Essais rapides : expédition ordinaire (XP, niveau), deux sorties spéciales, limite du jour, puis encore une expédition ordinaire. Règles et barèmes du vrai jeu, durées ÷ 720 (3 à 30 s). TEST : aucun débit, gain, XP, créature, quota ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
   },
   crops_trial: {
@@ -573,7 +573,7 @@ const FEATURES = {
     items: 'none',
     ownEntry: true,
     publicLocked: 'Essai rapide (#219) : TEST gratuit seulement. Les vraies cultures ont leur propre drapeau, crops.',
-    description: 'Mon village → Cultures ou Puits : planter, tirer un seau, arroser et récolter. Règles et barèmes du vrai jeu, durées ÷ 720 (3 à 30 s). TEST : aucun débit, gain, créature ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    description: 'Paramètres → Bêta → Essais rapides : planter, tirer un seau, arroser et récolter. Règles et barèmes du vrai jeu, durées ÷ 720 (3 à 30 s). TEST : aucun débit, gain, créature ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
   },
   hunt_trial: {
@@ -582,7 +582,7 @@ const FEATURES = {
     items: 'none',
     ownEntry: true,
     publicLocked: 'Essai rapide (#224) : TEST gratuit seulement. Le vrai œuf de Glace se gagne à 150 m (œufs de progression).',
-    description: 'Collection → Diglings (carte des œufs de progression) et Mon village → Incubateur : couver un œuf de Glace prêté, le faire éclore, puis l\'envoyer chasser en Lisière des bois. Barèmes et tirage du vrai jeu, durées ÷ 720 (3 à 30 s) ; le Digling reste en silhouette. TEST : aucun débit, gain, œuf, créature ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    description: 'Paramètres → Bêta → Essais rapides : couver un œuf de Glace prêté, le faire éclore, puis l\'envoyer chasser en Lisière des bois. Barèmes et tirage du vrai jeu, durées ÷ 720 (3 à 30 s) ; le Digling reste en silhouette. TEST : aucun débit, gain, œuf, créature ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
   },
   hidden_trial: {
@@ -591,7 +591,7 @@ const FEATURES = {
     items: 'none',
     ownEntry: true,
     publicLocked: 'Essai rapide (#225) : TEST gratuit seulement. Les vrais œufs cachés se trouvent en minant (réglage dans 🥚 Diglings → 🌱 Premier œuf & types).',
-    description: 'Collection → Objets spéciaux ou Bestiaire → Cachés : miner des blocs prêtés par lots de 50 (vraie chance, vraie garantie), couver l\'œuf caché, puis envoyer le Digling chasser en Lisière des bois. Durées ÷ 720 (3 à 30 s) ; le Digling reste en silhouette. TEST : aucun débit, gain, œuf, créature ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    description: 'Paramètres → Bêta → Essais rapides : miner des blocs prêtés par lots de 50 (vraie chance, vraie garantie), couver l\'œuf caché, puis envoyer le Digling chasser en Lisière des bois. Durées ÷ 720 (3 à 30 s) ; le Digling reste en silhouette. TEST : aucun débit, gain, œuf, créature ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
   },
   vip_pass: {

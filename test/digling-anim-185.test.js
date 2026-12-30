@@ -113,15 +113,15 @@ test('démonstration : même essai pour lody et un inscrit sans Digling, rien de
   for (const k of ['inventory', 'village', 'creatures']) previews.updateSettings(k, { mode: 'public', go: 'GO', note: 'test #185' });   // comme en ligne
   creatures.playerView(std); creatures.playerView(lody);
   const before = dump();
-  const a = creatures.playerView(std), b = creatures.playerView(lody);
+  const a = creatures.playerView(std), hub = require('../server/trialHub'), demo = hub.view(std).anim;
   assert.deepStrictEqual(dump(), before, 'aucune écriture');
-  assert.ok(a.animDemo.species.anim.clips.idle && a.animDemo.species.anim.clips.walk);
-  assert.deepStrictEqual(a.animDemo, b.animDemo);
+  assert.ok(demo.species.anim.clips.idle && demo.species.anim.clips.walk);
+  assert.deepStrictEqual(demo, hub.view(lody).anim); assert.ok(hub.view(std).open.includes('anim'));
   assert.strictEqual(a.creatures.length, 0);
-  assert.ok(!('uuid' in a.animDemo.species) && !('id' in a.animDemo.species), 'aucune créature désignée');
-  assert.ok(fs.existsSync(path.join(ROOT, 'public', a.animDemo.zone.image)));
+  assert.ok(!('uuid' in demo.species) && !('id' in demo.species), 'aucune créature désignée');
+  assert.ok(fs.existsSync(path.join(ROOT, 'public', demo.zone.image)));
   creatures.updateSettings({ anim: { mode: 'off' } });
-  assert.strictEqual(creatures.playerView(std).animDemo, null);
+  assert.strictEqual(creatures.animDemo(), null); assert.deepStrictEqual([hub.view(std).anim, hub.view(std).open.includes('anim')], [null, false]);
   creatures.updateSettings({ anim: { mode: 'test' } });
   const row = require('../scripts/beta-flags-audit').inventory(db.getDb()).find(r => r.id === 'creatures:anim');
   assert.deepStrictEqual([row.state, row.review], ['test', false]);

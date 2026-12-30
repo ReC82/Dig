@@ -5,6 +5,7 @@
  *   DIG_E2E_BASE=http://127.0.0.1:3127 DIG_E2E_DB=<base> DIG_E2E_SHOTS=<dossier> NODE_PATH=<playwright-core> node test/e2e/seeds-227.e2e.js
  */
 const { chromium } = require('playwright-core');
+const openTrial = require('./_trial-hub');   // #269 : essais dans Paramètres → Bêta
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
@@ -75,7 +76,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
   const api = await page.evaluate(() => fetch('/api/creatures').then(x => x.json())).catch(() => null);
   const z = JSON.stringify(api || {}); check('carnivore niveau 5 : 7,25 % annoncés', /"seedChancePct":7\.25/.test(z) && /"seedBonus":1/.test(z), `maison ${h}`);
   // Essai rapide
-  const t0 = Date.now(); await village(); await page.click('.vil-crops-open'); await pause(300); await page.locator('.vil-quick-go[data-trial="crops"]:visible').first().click(); await page.waitForSelector('.fyd-pic');
+  const t0 = Date.now(); await village(); await page.click('.vil-crops-open'); await pause(300); await openTrial(page, 'crops_trial'); await page.waitForSelector('.fyd-pic');
   const press = async re => { await page.waitForFunction(x => new RegExp(x).test(document.querySelector('.fyd-box [data-k="main"]')?.textContent || ''), re, { timeout: 35000 }); await page.click('.fyd-box [data-k="main"]'); };
   for (const s of ['Planter', 'Descendre', 'Remonter', 'Arroser', 'Récolter']) await press(s);
   await page.waitForSelector('.fyd-done'); await pause(400); t = await page.innerText('.fyd-box');

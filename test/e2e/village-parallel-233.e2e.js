@@ -6,6 +6,7 @@
  *   DIG_E2E_BASE=http://127.0.0.1:3199 DIG_E2E_DB=<base> DIG_E2E_SHOTS=<dossier> NODE_PATH=<playwright-core> node test/e2e/village-parallel-233.e2e.js
  */
 const { chromium } = require('playwright-core');
+const openTrial = require('./_trial-hub');   // #269 : essais dans Paramètres → Bêta
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
@@ -71,7 +72,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     return !go || go.getBoundingClientRect().bottom <= innerHeight + 1 || 'action sous l\'écran';
   }, sel); check(`${name} : tient à l'écran`, r === true, r === true ? '' : String(r)); };
   const trial = async (s, tag, full) => {
-    const b = s.page.locator('.vil-quick-go[data-trial="parcels"]'); await b.scrollIntoViewIfNeeded(); await b.click(); await s.page.waitForSelector('.fyd-land'); await pause(500);
+    await openTrial(s.page, 'parcels_trial'); await s.page.waitForSelector('.fyd-land'); await pause(500);
     await fits(s, `${tag} essai départ`, '.fyd-box'); await s.shot(`essai-${tag}`); if (!full) return;
     const t0 = Date.now(), go = '.fyd-box [data-k="main"]';
     await s.page.click(go); await s.page.waitForSelector('.fyd-plot.is-work'); await s.page.locator('.fyd-plot.is-free').nth(3).click(); await s.page.click(go);
