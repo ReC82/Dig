@@ -2,7 +2,47 @@
 
 https://github.com/ReC82/Dig/issues/272 — session du 30/12/2026
 
-## 1. État réel
+## Suite du 30/12/2026 (11:34) — la pioche est encore sur le téléphone du propriétaire
+
+**EN LIGNE — BÊTA RÉELLE (tous)** — aucun nouveau déploiement ; version servie `1.0.0+6a7f7af`, qui contient l'écran de chargement (`aa97acf`).
+
+Déjà livré : l'écran de chargement et la nouvelle icône → Cette session : contrôle de l'icône encore ancienne sur une application déjà installée.
+L'écran du jeu est vu et correct sur un vrai Android (retour du propriétaire). Il reste seulement l'icône et l'écran natif.
+
+**Conclusion : rien à corriger côté serveur, et la mise à jour normale devrait suffire.** Ce n'est pas encore constaté sur le téléphone.
+
+| Contrôle | Résultat |
+|---|---|
+| Manifest et icônes sur les deux domaines | Identiques, nouvelle version, aucun ancien fichier cité |
+| Cache | Manifest revérifié à chaque fois ; icônes sous de nouveaux noms ; le service worker ne garde ni l'un ni les autres |
+| Installation neuve (Chromium, deux domaines) | Aucune erreur de manifest ni d'installation ; elle prendrait le Digling de feu |
+| Journal du serveur, 11:16:07 | Une application Android installée (Chrome 159) a téléchargé le nouveau manifest **et** la nouvelle icône, à l'heure des captures |
+
+**Ce que fait Chrome ensuite** (code source de la version 159.0.8154.112) :
+- il installe la nouvelle icône plus tard, application fermée, téléphone **en charge** et en **Wi-Fi**, entre 1 h et 23 h après la détection ;
+- si l'icône change trop (11 % ou plus), il peut garder l'ancienne ou demander l'accord du joueur. Son calcul, refait sur nos deux icônes, donne 10,8 % à toutes
+  les tailles testées : elle doit donc passer seule. La marge est mince.
+
+**Ne pas retoucher l'icône pour l'instant** : un autre dessin pourrait dépasser le seuil et bloquer les applications déjà installées. C'est aussi pourquoi rien
+n'a été modifié dans cette session.
+
+**Test à faire** : laisser le téléphone une nuit en charge et en Wi-Fi, DIG! fermé, puis regarder l'icône le lendemain.
+
+**Si la pioche est toujours là après deux nuits**, sans rien désinstaller ni effacer :
+1. dans Chrome, ouvrir `chrome://webapks`, trouver DIG! et toucher « Update DIG! » ;
+2. ouvrir DIG!, attendre quelques secondes, le fermer complètement, patienter quelques minutes ;
+3. recharger la page et noter la ligne « Update Status » (« Succeeded » ou « Failed ») : elle dira où reprendre.
+
+**Non vérifié** : aucun téléphone Android ici. L'installation neuve est contrôlée jusqu'au manifest, pas sur un écran d'accueil. Le journal ne permet pas
+d'identifier le téléphone ; l'heure et l'ouverture depuis l'icône concordent. Le service de Google qui fabrique l'application n'est pas observable.
+
+**Tests** : rapport seul, aucun code changé. **Données des joueurs** : non touchées. **API IA** : aucun appel. **Recette UX** : aucun écran modifié.
+**Changelog et Bientôt** : aucun ajout, rien de nouveau pour les joueurs. **Décision demandée** : aucune.
+
+Sources : [code de Chrome 159](https://github.com/chromium/chromium/blob/159.0.8154.112/chrome/android/java/src/org/chromium/chrome/browser/webapps/WebApkUpdateManager.java) ·
+[règles depuis Chrome 144](https://developer.chrome.com/blog/improvements-to-web-app-updates) · [mise à jour du manifest](https://web.dev/articles/manifest-updates)
+
+## 1. État réel (première livraison)
 
 **EN LIGNE — BÊTA RÉELLE (tous) — déployé en production (`aa97acf`, 30/12/2026 11:10), en attente de recette**
 
