@@ -2879,7 +2879,7 @@ app.get('/api/me/souvenir-bonuses', limit.news, (req, res) => {
     // Récolte (#204, #210) : centièmes ajoutés à chaque bloc cassé à la main, par matériau — affichage de la fiche du bloc seulement
     let harvest = {};
     try { harvest = req.session.userId ? require('./harvest').totalsOf(req.session.userId) : {}; } catch (err) { console.error('[GET /api/me/souvenir-bonuses] récolte', err.message); }
-    res.json({ ok: true, ...fp, labels: souvenirEffects.labelsFor(fp.bonuses), dayBoost, harvest });
+    res.json({ ok: true, ...fp, labels: souvenirEffects.labelsFor(fp.bonuses), harvest, dayBoost });
   } catch (err) { console.error('[GET /api/me/souvenir-bonuses]', err); res.status(500).json({ error: 'Erreur serveur.' }); }
 });
 // Fenêtre de découverte (#56, 10/11) : acquisitions réelles pas encore fermées, puis acquittement par le joueur
