@@ -17,7 +17,7 @@ const SHOTS = process.env.DIG_E2E_SHOTS || '/tmp', RUN = Date.now() % 1e6, out =
 const check = (n, ok, x = '') => out.push(`${ok ? 'OK  ' : 'FAIL'} ${n}${x !== '' ? ' — ' + x : ''}`), pause = ms => new Promise(r => setTimeout(r, ms));
 
 (async () => {
-  const db = new Database(DBF); db.pragma('busy_timeout = 5000');
+  const db = new Database(DBF); db.pragma('busy_timeout = 5000'); db.prepare("INSERT INTO challenge_play_settings (id, data, version) VALUES (1, ?, 1) ON CONFLICT(id) DO UPDATE SET data = excluded.data, version = version + 1").run(JSON.stringify(Object.fromEntries(['filons', 'galleries', 'survival', 'tower'].map(k => [k, { enabled: false }]))));   // #260 : parties libres ici, la règle a son parcours (plays-260)
   const browser = await chromium.launch({ executablePath: EXE });
   const page = async (w, h, lang) => {
     const touch = w < 800, ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch, deviceScaleFactor: touch ? 2 : 1, serviceWorkers: 'block' });
@@ -42,7 +42,7 @@ const check = (n, ok, x = '') => out.push(`${ok ? 'OK  ' : 'FAIL'} ${n}${x !== '
     db.prepare("INSERT INTO creature_eggs (uuid, scope, synthetic, edition_id, species_id, serial, channel, owner_id, original_owner_id, status, creature_uuid, test) VALUES (?, 'real', 0, 'parrains', 'mousselin', ?, 'admin', ?, ?, 'hatched', ?, 0)").run(egg, n, uid, uid, uuid);
     db.prepare("INSERT INTO creatures (uuid, scope, synthetic, egg_uuid, edition_id, species_id, serial, owner_id, original_owner_id, sex, rarity, variant, birth_stats, skills, stamina, stamina_max, test) VALUES (?, 'real', 0, ?, 'parrains', 'mousselin', ?, ?, ?, 'm', 'commun', 'normal', ?, '{\"active\":[],\"passive\":[]}', 100, 100, 0)").run(uuid, egg, n, uid, uid, JSON.stringify({ hp: 90, atk: 12, def: 12, shield: 10, speed: 14 }));
     const load = async () => { await p.goto(BASE); await p.waitForFunction(() => typeof _account !== 'undefined' && _account && _cloudReady && _invAccess.creatures); await pause(700); await p.evaluate(() => document.querySelectorAll('.modal, #discovery-modal').forEach(m => m.id === 'discovery-modal' && m.classList.add('hidden')));
-      await p.evaluate(() => { switchView('collection'); _setCollectionTab('creatures', { focus: true }); }); await p.waitForSelector('.sv-tile'); await pause(500); };
+      await p.evaluate(() => { switchView('collection'); _setCollectionTab('creatures', { focus: true }); }); await p.waitForSelector('[data-disc-node="cre:survival"]'); await pause(500); };
     const run1 = () => db.prepare('SELECT * FROM survival_runs WHERE user_id = ? ORDER BY id DESC LIMIT 1').get(uid), B = '.sv-box';
     /** Joue jusqu'à `until()` ; attend la fin de l'animation entre deux tours. */
     const play = async (name, until, smart = true) => { let n = 0, f = 0, b = 0, c = 0; const seen = {};
@@ -52,9 +52,9 @@ const check = (n, ok, x = '') => out.push(`${ok ? 'OK  ' : 'FAIL'} ${n}${x !== '
         if (!seen[k]) { seen[k] = 1; if (k === 'skill' || k === 'choice' || k === 'between') { await pause(250); await fits(`${name} ${k}`); await shot(`${name}-${k}`); const v = await p.evaluate(q => { const s = document.querySelector(`${q} .sv-stop`), r = s && s.getBoundingClientRect(); return !!r && r.bottom <= innerHeight && r.top >= 0; }, B); check(`${id} ${name} ${k} : « Terminer » visible sans défiler`, v); } }
         if (k === 'choice') { c++; await press(`${B} [data-k="${c % 2 ? 'main' : 'shield'}"]`); await p.waitForSelector(`${B} .wc-acts`); } else if (k === 'between') { await press(`${B} [data-k="main"]`); await p.waitForSelector(`${B} .wc-acts`); } else { f++; await p.evaluate(q => { document.querySelector(q).dataset.vu = '1'; }, `${B} .wc-acts`); await press(`${B} .wc-acts [data-k="${k}"]`); await p.waitForFunction(q => !document.querySelector(q), `${B} .wc-acts[data-vu]`); }
       } return { turns: f, choices: c }; };
-    await load(); await p.locator('.sv-tile').scrollIntoViewIfNeeded(); await shot('0-entree');
+    await load(); await p.locator('[data-disc-node="cre:survival"]').scrollIntoViewIfNeeded(); await shot('0-entree');
     const real = () => JSON.stringify(['survival_runs', 'survival_tiers', 'inventory_ledger', 'creature_xp_log'].map(t => db.prepare(`SELECT COUNT(*) n FROM ${t}`).get().n)), mine = () => JSON.stringify([db.prepare('SELECT COUNT(*) n FROM survival_runs WHERE user_id = ?').get(uid).n, db.prepare('SELECT stamina FROM creatures WHERE uuid = ?').get(uuid).stamina]);
-    await press('.sv-tile'); await p.waitForSelector('.sv-hero'); await pause(500); await fits('accueil'); await shot('1-accueil');
+    await press('[data-disc-node="cre:survival"]'); await p.waitForSelector('.sv-hero'); await pause(500); await fits('accueil'); await shot('1-accueil');
     check(`${id} « Commencer » visible sans défiler`, await p.evaluate(() => document.querySelector('.sv-box .wc-go').getBoundingClientRect().bottom <= innerHeight));
     // Essai gratuit, chronométré
     const m0 = mine(), t0 = Date.now(); await press(`${B} [data-k="try"]`); await p.waitForSelector(`${B} .wc-go`); await pause(400); await fits('essai accueil'); await shot('2-essai'); await press(`${B} .wc-go`); await p.waitForSelector(`${B} .wc-acts`);
@@ -66,7 +66,7 @@ const check = (n, ok, x = '') => out.push(`${ok ? 'OK  ' : 'FAIL'} ${n}${x !== '
     await press(`${B} .wc-go`); await p.waitForSelector(`${B} .wc-acts`); check(`${id} énergie débitée une fois`, db.prepare('SELECT stamina s FROM creatures WHERE uuid = ?').get(uuid).s === 85);
     await play('reel', async () => run1().waves >= 1 && JSON.parse(run1().state).phase === 'fight'); await pause(1500);
     const was = run1().state; await p.keyboard.press('Escape'); await pause(500); check(`${id} fermer = suspendre`, run1().status === 'active' && await p.locator(B).count() === 0);
-    await load(); await p.locator('.sv-tile').scrollIntoViewIfNeeded(); await shot('4-en-cours'); await press('.sv-tile'); await p.waitForSelector(`${B} .wc-acts`); await pause(400); check(`${id} reprise au même tour`, run1().state === was);
+    await load(); await p.locator('[data-disc-node="cre:survival"]').scrollIntoViewIfNeeded(); await shot('4-en-cours'); await press('[data-disc-node="cre:survival"]'); await p.waitForSelector(`${B} .wc-acts`); await pause(400); check(`${id} reprise au même tour`, run1().state === was);
     // Second appareil : même compte, tour joué ailleurs → vue remise à jour, rien de rejoué
     const s1 = JSON.parse(run1().state), r2 = await p.evaluate(b => fetch('/api/challenges/survival/turn', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(r => r.status), { runUuid: run1().uuid, wave: s1.wave, turn: s1.combat.turn, action: 'guard' }), after = run1().state;
     await press(`${B} .wc-acts [data-k="main"]`); await pause(900); check(`${id} tour périmé : rien de rejoué`, r2 === 200 && run1().state === after, r2); await fits('après un tour périmé'); await shot('5-perime');

@@ -1,5 +1,5 @@
 /**
- * challenges-admin.js — Rubrique « 🧩 Épreuves » : Résonance des filons (#159), Les Galeries oubliées (#251), Épreuve des profondeurs (#245), Tour des mineurs (#246) et salles enfouies (#249), barèmes et suivi.
+ * challenges-admin.js — Rubrique « 🧩 Épreuves » : Résonance des filons (#159), Les Galeries oubliées (#251), Épreuve des profondeurs (#245), Tour des mineurs (#246) et salles enfouies (#249), barèmes et suivi ; parties du jour communes (#260).
  * Utilise api(), adMessage(), mbCell().
  */
 'use strict';
@@ -171,4 +171,45 @@ document.getElementById('brm-save')?.addEventListener('click', async () => {
   if (!r.ok) { adMessage('brm-msg', r.data?.error || 'Erreur.', false); return; }
   adMessage('brm-msg', r.data.changed ? 'Réglages enregistrés.' : 'Aucun changement.', true);
   renderRoomsAdmin(r.data);
+});
+
+// ── Parties du jour (#260) ──
+const _plaZone = typeof admZone === 'function' ? admZone(document.getElementById('pla-card')) : null;
+const _PLA_FIELDS = { free: 'parties gratuites', base: 'prix de base', mult: 'multiplicateur', max: 'maximum par jour' };
+
+async function playsAdminLoad() {
+  const r = await api('GET', '/api/admin/challenges/plays');
+  if (!r.ok) { adMessage('pla-msg', r.data?.error || 'Erreur de chargement.', false); return; }
+  renderPlaysAdmin(r.data, !(_plaZone && admZoneDirty(_plaZone)));
+}
+function renderPlaysAdmin(d, form = true) {
+  const $ = id => document.getElementById(id), make = (tag, text) => { const e = document.createElement(tag); if (text != null) e.textContent = text; return e; }, name = Object.fromEntries(d.disciplines.map(x => [x.id, x.label]));
+  const sum = x => `${x.plays} partie(s), ${x.players} joueur(s), ${x.paid} payée(s), ${x.gems} 💎`;
+  $('pla-status').textContent = `Journée du ${d.day}. Règles version ${d.settings.version}${d.settings.updatedAt ? `, modifiées le ${d.settings.updatedAt} UTC par ${d.settings.updatedBy}` : ' (réglages de départ)'}.`;
+  if (form) {
+    $('pla-rows').textContent = '';
+    for (const x of d.disciplines) {
+      const tr = make('tr'), s = d.settings.rules[x.id], on = make('input'), td = make('td'); tr.dataset.id = x.id; mbCell(tr, x.label);
+      on.type = 'checkbox'; on.checked = s.enabled; on.dataset.f = 'enabled'; on.setAttribute('aria-label', `${x.label} : règle active`); td.appendChild(on); tr.appendChild(td);
+      for (const [k, t] of Object.entries(_PLA_FIELDS)) { const c = make('td'), i = make('input'); i.type = 'number'; [i.min, i.max] = d.limits[k].map(String); i.step = '1'; i.value = String(s[k]); i.dataset.f = k; i.style.width = '5em'; i.setAttribute('aria-label', `${x.label} : ${t}`); c.appendChild(i); tr.appendChild(c); }
+      mbCell(tr, x.prices.join(', ')); mbCell(tr, sum(x.today)); mbCell(tr, sum(x.week)); $('pla-rows').appendChild(tr);
+    }
+    const keep = $('pla-disc').value; $('pla-disc').textContent = ''; for (const x of d.disciplines) { const o = make('option', x.label); o.value = x.id; $('pla-disc').appendChild(o); } if (keep) $('pla-disc').value = keep;
+    if (_plaZone) admZoneClean(_plaZone);
+  }
+  $('pla-recent').textContent = '';
+  for (const p of d.recent) { const tr = make('tr'); for (const v of [new Date(p.startedAt).toLocaleString('fr-BE'), p.username ?? '—', name[p.discipline] || p.discipline, p.discipline === 'survival' ? '—' : p.slot ?? '—', p.n, p.price ? `${p.price} 💎` : 'gratuite', p.price ? `${p.gemsBefore} → ${p.gemsAfter}` : '—', p.voided ? 'remis à zéro' : 'compté']) mbCell(tr, String(v)); $('pla-recent').appendChild(tr); }
+}
+document.getElementById('pla-save')?.addEventListener('click', async () => {
+  const body = Object.fromEntries([...document.querySelectorAll('#pla-rows tr')].map(tr => [tr.dataset.id, Object.fromEntries([...tr.querySelectorAll('[data-f]')].map(i => [i.dataset.f, i.type === 'checkbox' ? i.checked : Number(i.value)]))]));
+  const r = await api('PUT', '/api/admin/challenges/plays', body);
+  if (!r.ok) { adMessage('pla-msg', r.data?.error || 'Erreur.', false); return; }
+  adMessage('pla-msg', r.data.changed ? 'Règles enregistrées.' : 'Aucun changement.', true);
+  renderPlaysAdmin(r.data);
+});
+document.getElementById('pla-reset')?.addEventListener('click', async () => {
+  const r = await api('POST', '/api/admin/challenges/plays/reset', { username: document.getElementById('pla-user').value, discipline: document.getElementById('pla-disc').value });
+  if (!r.ok) { adMessage('pla-msg', r.data?.error || 'Erreur.', false); return; }
+  adMessage('pla-msg', `Compteur remis à zéro : ${r.data.reset} partie(s) retirée(s) du décompte du jour.`, true);
+  renderPlaysAdmin(r.data, false);
 });

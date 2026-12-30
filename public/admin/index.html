@@ -2648,6 +2648,22 @@
   <!-- #159 : Épreuves — Résonance des filons : barème, suivi, solutions -->
   <section id="tab-challenges" class="tab-content hidden">
     <h2>🧩 Épreuves</h2>
+    <!-- #260 : droit d'entrée commun — prix, compteurs, journal, remise à zéro de recette -->
+    <div class="overview-card" id="pla-card">
+      <h4 style="margin-top:0">Parties du jour (une gratuite, puis en gemmes)</h4>
+      <p id="pla-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Chaque épreuve a son compteur par joueur et par jour (minuit à Bruxelles), commun à ses niveaux, à son défi du jour et à sa salle enfouie. Après les parties gratuites, le prix de base est multiplié à chaque nouvelle partie, jusqu'au maximum du jour. Un réglage vaut pour les parties lancées ensuite. Règle décochée : parties libres et sans coût. Reprendre une partie n'est jamais compté ; payer ne redonne aucune récompense déjà reçue.</p></div></details>
+      <div style="overflow-x:auto"><table><thead><tr><th>Épreuve</th><th>Règle active</th><th>Gratuites par jour</th><th>Prix de base (gemmes)</th><th>Multiplicateur</th><th>Maximum par jour</th><th>Prix des parties</th><th>Aujourd'hui</th><th>7 jours</th></tr></thead><tbody id="pla-rows"></tbody></table></div>
+      <button type="button" class="btn btn-primary" id="pla-save">Enregistrer</button>
+      <p id="pla-msg" class="hidden"></p>
+      <details class="mb-fold"><summary>Dernières parties</summary><div style="overflow-x:auto"><table><thead><tr><th>Départ</th><th>Joueur</th><th>Épreuve</th><th>Niveau</th><th>Partie n°</th><th>Prix</th><th>Gemmes avant → après</th><th>Compteur</th></tr></thead><tbody id="pla-recent"></tbody></table></div></details>
+      <details class="mb-fold"><summary>Remettre à zéro le compteur du jour d'un joueur (recette)</summary>
+        <p class="muted" style="font-size:0.82rem">Sa prochaine partie redevient gratuite. Aucune gemme n'est rendue, aucune récompense ni progression ne change.</p>
+        <label>Joueur <input type="text" id="pla-user" autocomplete="off"></label>
+        <label>Épreuve <select id="pla-disc"></select></label>
+        <button type="button" class="btn" id="pla-reset">Remettre à zéro</button>
+      </details>
+    </div>
     <div class="overview-card" id="fil-card">
       <h4 style="margin-top:0">Résonance des filons</h4>
       <p id="fil-status" class="contest-banner"></p>

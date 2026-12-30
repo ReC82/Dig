@@ -29,6 +29,7 @@ const DigChallenges = (() => {
       if (g.mark) g.mark(b);   // point « nouveau » (#164)
       pic.alt = ''; pic.src = g.image;
       t.append(ui.el('b', null, g.title()), ui.el('span', null, g.line()), ui.el('small', null, g.status(m)));
+      if (m.plays && typeof DigPlays !== 'undefined') t.appendChild(ui.el('small', `pl-chip${m.plays.freeLeft ? ' is-free' : ''}`, `🎟 ${DigPlays.price(m.plays)}`));   // #260 : prochaine partie
       b.append(pic, t); ui.body.appendChild(b);
     });
     if (typeof DigDiscover !== 'undefined') DigDiscover.render();

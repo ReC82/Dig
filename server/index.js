@@ -3264,7 +3264,7 @@ require('./friends').register(app, { limit, requireAdmin, actorOf: req => `admin
 require('./friendsTrial').register(app, { limit });
 require('./brotherhoods').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Confréries et chantier hebdomadaire (#248)
 require('./brotherhoodTrial').register(app, { limit });
-require('./challenges').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Épreuves : Résonance des filons (#159), Les Galeries oubliées (#251), Épreuve des profondeurs (#245), Tour des mineurs (#246)
+require('./challenges').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // Épreuves : Résonance des filons (#159), Les Galeries oubliées (#251), Épreuve des profondeurs (#245), Tour des mineurs (#246)
 require('./rooms').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Salles enfouies (#249) : portes trouvées en minant, vers les Épreuves
 require('./roomsTrial').register(app, { limit });
 require('./diglingStats').register(app, { requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Statistiques des Diglings par espèce et niveau (#254)
@@ -3953,6 +3953,7 @@ require('./creatureExplore').init();   // #158 : exploration des créatures (ajo
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./crops').applyOpening();
 require('./seals').init();       // Sceaux de maîtrise (#232) : tables en ajout seul ; bêta réelle et essai rapide ouverts une fois (GO du 29/12)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./seals').applyOpening(); require('./sealTrial').applyOpening(); }
+require('./challengePlays').init();   // Droit d'entrée des Épreuves (#260) : une partie gratuite par jour, puis en gemmes ; tables en ajout seul, compteurs à zéro
 require('./filons').init();      // Résonance des filons (#159) : tables en ajout seul ; bêta réelle ouverte une fois (GO du 29/12)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./filons').applyOpening();
 require('./galleries').init();   // Les Galeries oubliées (#251) : tables en ajout seul ; bêta réelle et essai rapide ouverts une fois (GO du 29/12)
@@ -3965,7 +3966,7 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0
 require('./brotherhoods').init();   // Confréries (#248) : tables en ajout seul ; bêta réelle et essai rapide ouverts une fois (GO du 29/12)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./brotherhoods').applyOpening(); require('./brotherhoodTrial').applyOpening(); }
 require('./tower').init();       // Tour des mineurs (#246) : tables en ajout seul ; bêta réelle et essai rapide ouverts une fois (GO du 29/12)
-if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./tower').applyOpening(); require('./towerTrial').applyOpening(); }
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./tower').applyOpening(); require('./towerTrial').applyOpening(); require('./playsTrial').applyOpening(); }
 require('./rooms').init();       // Salles enfouies (#249) : tables en ajout seul ; bêta réelle et essai rapide ouverts une fois (GO du 29/12)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./rooms').applyOpening(); require('./roomsTrial').applyOpening(); }
 require('./wildCave').init();    // Grottes sauvages (#184) : tables en ajout seul ; essai gratuit (GO du 26/12), puis progression réelle pour tous (GO du 27/12), une fois chacun

@@ -159,7 +159,7 @@ test('blocs : 10 puis 30 blocs manuels validés, jamais ceux d\'avant ni l\'Auto
 test('vraies actions branchées : expédition et culture réelles, épreuve réussie la première fois ; une panne ne casse jamais l\'action', () => {
   const src = f => fs.readFileSync(path.join(__dirname, '../server', f), 'utf8');
   assert.match(src('creatureExplore.js'), /if \(!e\.test\) require\('\.\/brotherhoods'\)\.credit\(userId, 'trip'/); assert.match(src('crops.js'), /if \(scope === 'real'\) require\('\.\/brotherhoods'\)\.credit\(userId, 'harvest'/);
-  const filons = require('../server/filons'), tower = require('../server/tower'); filons.init(); tower.init(); for (const k of ['inventory', 'filons']) previews.updateSettings(k, { mode: 'public', ...GO }); filons._setNow(() => clock);
+  const filons = require('../server/filons'), tower = require('../server/tower'); require('./helpers/free-plays')(); filons.init(); tower.init(); for (const k of ['inventory', 'filons']) previews.updateSettings(k, { mode: 'public', ...GO }); filons._setNow(() => clock);
   const u = user(); B.solo(u.id); const text = [...require('../server/filonLogic').count(filons.playerView(u.id).levels[0].grid, 1).solution].flat().join('');
   filons.solve(u.id, { slot: 'n1', cells: text, requestId: rid() }); assert.deepStrictEqual(me(u).today.done, ['challenge']); filons._setNow(null);
   c().exec('ALTER TABLE brotherhood_points RENAME TO bp_off'); const log = console.error; console.error = () => {}; try { assert.strictEqual(B.credit(u.id, 'trip', clock), false); } finally { console.error = log; c().exec('ALTER TABLE bp_off RENAME TO brotherhood_points'); }

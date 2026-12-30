@@ -2,12 +2,12 @@
 /**
  * tower.js — « Tour des mineurs » (#246, GO du propriétaire du 29/12/2026) : défis de frappes en solo, mode `tower` des Épreuves (challenges.js).
  *
- *   - SIX ÉTAGES : un nombre de frappes à atteindre dans une durée. Chacun s'ouvre par la réussite du précédent, puis se rejoue librement pour le record (meilleur temps). La partie s'arrête à l'objectif.
+ *   - SIX ÉTAGES : un nombre de frappes à atteindre dans une durée. Chacun s'ouvre par la réussite du précédent, puis se rejoue pour le record (meilleur temps). La partie s'arrête à l'objectif.
  *   - DÉFI DU JOUR (Europe/Brussels), dès l'étage 2 réussi : la cadence d'un étage déjà réussi, sur 30 à 60 s. Figé au premier départ du joueur.
  *   - ESSAI : l'heure de départ, les règles et la récompense sont figées par le serveur ; le navigateur joue hors ligne et envoie son journal de frappes,
  *     recompté par la règle des duels (towerCore.judge). Un seul essai à la fois par compte ; envoi unique et idempotent, possible pendant 2 h.
  *   - RÉCOMPENSE : une fois par compte et par étage, une fois par jour pour le défi (clé primaire de `tower_clears`, même transaction que le stock).
- *   - Un essai refusé ou raté ne coûte rien et ne sanctionne rien. Aucun coût, quota, aléa ni bonus de pioche ; aucun effet sur le minage, les duels,
+ *   - Chaque départ est une partie : une gratuite par jour, puis en gemmes (#260, challengePlays.js). Un essai raté ne sanctionne rien. Aucun aléa ni bonus de pioche ; aucun effet sur le minage, les duels,
  *     le classement, les missions, l'XP ou la sauvegarde.
  *   - DRAPEAU `tower` (#131) : OFF = mode absent des Épreuves ; réussites et records conservés. Privé/pilote : RÉEL pour les comptes listés.
  */
@@ -17,6 +17,7 @@ const previews = require('./previews');
 const pvp      = require('./pvpDuels');
 const Core     = require('./towerCore');
 const filons   = require('./filons');
+const plays    = require('./challengePlays');
 const { REWARD_ITEMS, MAX_QTY } = require('./filonData');
 
 const KEY = 'tower', TowerError = filons.FilonError, { dayOf, dayEnd } = filons;
@@ -169,19 +170,20 @@ const _card = a => { const r = JSON.parse(a.rules); return { id: a.id, slot: a.s
 const _held = userId => { if (pvp.antibotHold(userId, _now())) throw new TowerError(423, 'Une vérification est en cours : termine-la dans la mine, puis reviens.', 'antibot'); };
 
 /** Départ volontaire : règles, récompense et heure figées. Une demande renvoyée rend le même essai. */
-function start(userId, body = {}) {
+function start(userId, body = {}, { mayWrite } = {}) {
   _must(userId);
   const req = String(body.requestId ?? '');
   if (!REQ_RE.test(req)) throw new TowerError(400, 'Clé de requête invalide.', 'bad_request_id');
   return db.runTransaction(() => {
     const done = conn().prepare('SELECT * FROM tower_attempts WHERE user_id = ? AND request_id = ?').get(userId, req);
-    if (done) return { duplicate: true, started: { ..._card(done), agoMs: _now() - done.started_ms } };
+    if (done) return { duplicate: true, paid: plays.receipt(userId, KEY, req), started: { ..._card(done), agoMs: _now() - done.started_ms } };
     _held(userId);
     if (_active(userId)) throw new TowerError(409, 'Un essai est déjà en cours.', 'busy');
     const p = _slot(userId, body.slot), id = crypto.randomBytes(12).toString('hex');
+    const paid = plays.begin(userId, KEY, { requestId: req, quote: body.quote, slot: p.slot, mayWrite, now: _now() });
     conn().prepare('INSERT INTO tower_attempts (id, user_id, slot, version, rules, request_id, started_ms) VALUES (?, ?, ?, ?, ?, ?, ?)')
       .run(id, userId, p.slot, p.version, JSON.stringify({ target: p.target, seconds: p.seconds, reward: p.reward, ...Core.guard() }), req, _now());
-    return { started: { ..._card(_attempt(userId, id)), agoMs: 0 } };
+    return { paid, started: { ..._card(_attempt(userId, id)), agoMs: 0 } };
   });
 }
 
@@ -238,8 +240,8 @@ function playerView(userId) {
   const stages = s.stages.map((p, i) => sheet(`e${i + 1}`, p, { n: i + 1, unlocked: !i || clears.has(`e${i}`) }));
   let daily = null;
   if (s.daily.enabled) { const day = dayOf(now), d = _daily(userId, day, s, clears); daily = d ? sheet(`j-${day}`, { ...d, reward: s.daily.reward }, { stage: d.stage, leftMs: dayEnd(now) - now }) : { locked: true }; }
-  const a = _active(userId);
-  return { now, stages, daily, done: stages.filter(x => x.cleared).length, total: stages.length, active: a ? { ..._card(a), leftMs: Core.endOf(a.started_ms, JSON.parse(a.rules).seconds) - now } : null, items: filons.itemsView([...s.stages.map(x => x.reward), s.daily.reward, { bois: 1 }]) };
+  const a = _active(userId), p = plays.view(userId, KEY, now);
+  return { now, ...(p ? { plays: p } : {}), stages, daily, done: stages.filter(x => x.cleared).length, total: stages.length, active: a ? { ..._card(a), leftMs: Core.endOf(a.started_ms, JSON.parse(a.rules).seconds) - now } : null, items: filons.itemsView([...s.stages.map(x => x.reward), s.daily.reward, { bois: 1 }]) };
 }
 
 /** Résumé pour la page Épreuves et toute autre entrée (salles enfouies #249). */

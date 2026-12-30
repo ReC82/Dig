@@ -58,7 +58,7 @@ function brute(p) {
 }
 
 test.before(() => {
-  db.initDb(); require('../server/blockCatalog').init(); require('../server/badges').init(); previews.init(); monuments.init(); require('../server/gemLedger').init(); require('../server/village').init(); require('../server/creatures').init(); require('../server/creatureExplore').init(); require('../server/iconStudio').init(); filons.init(); galleries.init(); galleries.init(); rooms.init();
+  db.initDb(); require('./helpers/free-plays')(); require('../server/blockCatalog').init(); require('../server/badges').init(); previews.init(); monuments.init(); require('../server/gemLedger').init(); require('../server/village').init(); require('../server/creatures').init(); require('../server/creatureExplore').init(); require('../server/iconStudio').init(); filons.init(); galleries.init(); galleries.init(); rooms.init();
   c().exec('CREATE TABLE IF NOT EXISTS admin_config_decisions (id TEXT PRIMARY KEY, config_key TEXT, old_value TEXT, new_value TEXT, outcome TEXT)');
   previews.updateSettings('inventory', { mode: 'public', go: 'GO', note: 'test 251' });
   galleries._setNow(() => clock); rooms._setNow(() => clock);

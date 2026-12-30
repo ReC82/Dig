@@ -60,7 +60,7 @@ function fingerprint(skip = () => false) {
 }
 
 test.before(() => {
-  db.initDb(); require('../server/blockCatalog').init(); require('../server/badges').init(); previews.init(); monuments.init(); require('../server/gemLedger').init(); require('../server/village').init(); creatures.init(); require('../server/creatureExplore').init(); require('../server/iconStudio').init();
+  db.initDb(); require('./helpers/free-plays')(); require('../server/blockCatalog').init(); require('../server/badges').init(); previews.init(); monuments.init(); require('../server/gemLedger').init(); require('../server/village').init(); creatures.init(); require('../server/creatureExplore').init(); require('../server/iconStudio').init();
   require('../server/wildCave').init(); require('../server/seals').init(); filons.init(); survival.init(); pvp.init(); tower.init(); require('../server/brotherhoods').init(); rooms.init(); rooms.init();
   c().exec('CREATE TABLE IF NOT EXISTS admin_config_decisions (id TEXT PRIMARY KEY, config_key TEXT, old_value TEXT, new_value TEXT, outcome TEXT)');
   season = c().prepare("SELECT id FROM seasons WHERE status = 'active' LIMIT 1").get()?.id;

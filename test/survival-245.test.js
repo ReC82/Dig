@@ -73,7 +73,7 @@ function fingerprint() {
 }
 
 test.before(() => {
-  db.initDb(); require('../server/blockCatalog').init(); require('../server/badges').init(); previews.init(); monuments.init(); require('../server/gemLedger').init(); require('../server/village').init(); creatures.init(); explore.init(); training.init?.(); require('../server/iconStudio').init(); seals.init(); caves.init(); S.init();
+  db.initDb(); require('./helpers/free-plays')(); require('../server/blockCatalog').init(); require('../server/badges').init(); previews.init(); monuments.init(); require('../server/gemLedger').init(); require('../server/village').init(); creatures.init(); explore.init(); training.init?.(); require('../server/iconStudio').init(); seals.init(); caves.init(); S.init();
   c().exec('CREATE TABLE IF NOT EXISTS admin_config_decisions (id TEXT PRIMARY KEY, config_key TEXT, old_value TEXT, new_value TEXT, outcome TEXT)');
   if (!c().prepare("SELECT 1 FROM seasons WHERE status = 'active'").get()) c().prepare("INSERT INTO seasons (name, start_at, end_at, status) VALUES ('S', datetime('now', '-1 day'), datetime('now', '+6 day'), 'active')").run();
   for (const k of ['inventory', 'village', 'creatures', 'seals', 'training']) previews.updateSettings(k, { mode: 'public', go: 'GO', note: 'test 245' });

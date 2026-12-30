@@ -3986,6 +3986,7 @@ async function _collectPvpFragments() {
 // Points « nouveau » (#164) : fonctionnalités publiques jamais consultées, état serveur par compte
 if (typeof DigDiscover !== 'undefined') DigDiscover.init({ api: _apiFetch, blocks: () => GameState.stats.blocksDestroyed });
 if (typeof DigPvp !== 'undefined') {
+  if (typeof DigPlays !== 'undefined') DigPlays.init({ pay: (path, body) => _villagePay(path, body), gems: () => GameState.gems || 0 });   // Droit d'entrée des Épreuves (#260)
   if (typeof DigChallenges !== 'undefined') DigChallenges.init({ api: _apiFetch });   // Épreuves (#159)
   if (typeof DigRooms !== 'undefined') DigRooms.init({ api: _apiFetch, quiet: _rageBusy, log: (icon, text, key) => _logMineEvent(icon, text, 'success', 'door', key) });   // Salles enfouies (#249)
   DigPvp.init({ api: _apiFetch, quiet: _rageBusy, collect: _collectPvpFragments, toast: (icon, text, type) => showAchievement(icon, text, type) });
@@ -4995,7 +4996,7 @@ async function _apiFetch(method, url, body) {
 }
 
 /** Requêtes qui modifient la partie : refusées par le serveur à une page qui n'a pas la main (#35, #150). */
-const _PLAY_WRITE_RE = /^\/api\/(me\/(save|guest-transfer|missions\/(week\/)?claim|shop\/chest\/open|weekly-trophies\/collect|treasure\/(buy|claim)|chest\/claim|festive\/claim|discord\/collect|referral\/collect)|pvp\/collect|inventory\/sell|seals\/sell|shop\/materials\/buy|runes\/(buy|activate)|bombs\/(buy|use)|chest-keys\/use|rage\/(activate|hold|hold-cancel|break)|village\/)/;
+const _PLAY_WRITE_RE = /^\/api\/(me\/(save|guest-transfer|missions\/(week\/)?claim|shop\/chest\/open|weekly-trophies\/collect|treasure\/(buy|claim)|chest\/claim|festive\/claim|discord\/collect|referral\/collect)|pvp\/collect|inventory\/sell|seals\/sell|shop\/materials\/buy|runes\/(buy|activate)|bombs\/(buy|use)|chest-keys\/use|rage\/(activate|hold|hold-cancel|break)|challenges\/(filons|galleries|survival|tower)\/start|village\/)/;
 function _isPlayWrite(url) { return typeof url === 'string' && _PLAY_WRITE_RE.test(url); }
 
 /**

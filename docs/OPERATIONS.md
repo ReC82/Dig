@@ -714,6 +714,20 @@ entrée (salles enfouies) utilise `available` et `play`, sans second moteur ni s
 - **Suites** : #249 lira `survival.summary(userId).eligible` pour son entrée ; #254 et #255 changent le moteur ou le bonus de niveau (`levelPct`) sans toucher
   aux records ni aux épreuves en cours, dont les forces sont figées dans `survival_runs.params`.
 
+## Parties du jour des Épreuves (#260)
+
+- **Règle** : dans chaque épreuve, une partie gratuite par compte et par jour (minuit à Bruxelles), puis 1, 2, 4, 8, 16, 32 et 64 gemmes ; 8 parties par jour au plus.
+  Compteur commun aux niveaux, au défi du jour et à la salle enfouie. Survie : en plus de l'énergie. Duels, grottes, minage et village : non concernés.
+- **Code** : `server/challengePlays.js` (moteur unique), appelé par `start` de `logicGame.js`, `tower.js` et `survival.js` dans la transaction qui crée la partie ;
+  écran `public/js/plays.js`. Nouvelle épreuve : une ligne dans `DISCIPLINES`, un `begin` dans son départ, `plays` dans sa vue.
+- **Ce qui compte** : un départ réussi. Refus, erreur, écran ouvert et reprise ne comptent pas ; abandonner ne rend rien. Grilles : la partie reste ouverte jusqu'à la
+  réussite, même le lendemain. Un départ payant exige le devis affiché ; la même clé de requête ne débite qu'une fois.
+- **Réglages** : panel → 🧩 Épreuves → Parties du jour (règle active, gratuites, prix de base, multiplicateur, maximum), journal des 40 dernières parties, remise à zéro du
+  compteur d'un joueur pour une recette (sans rendre de gemme).
+- **Données** : `challenge_plays` (une ligne par partie : rang, prix, gemmes avant / après) et `challenge_play_settings`, en ajout seul ; `gem_ledger` débité aussi s'il est actif.
+- **Couper sans livrer** : décocher « Règle active » ; les parties redeviennent libres. **Retour arrière du code** : sans préalable, les deux tables sont ignorées ;
+  gemmes dépensées et progression restent telles quelles. Une grille lancée mais jamais touchée redevient simplement une grille neuve.
+
 ## Tour des mineurs, défis de frappes en solo (ticket #246)
 
 - **Où** : Dig → Épreuves → Tour des mineurs, et bouton « Défi solo » de la fenêtre des duels. Drapeau `tower` (bêta réelle), essai isolé `tower_trial`.
@@ -833,6 +847,7 @@ encore en place ; #269 les déplace dans Paramètres → Bêta et met ce tableau
 | Tour des mineurs : réussite, échec, nouvelle tentative, étage suivant (#246) | 30 s à 2 min par étage | ≈ 40 s | Dig → Épreuves → Tour des mineurs → « Essayer gratuitement » | `tower_trial` |
 | Coups de main entre amis : aider, puis être aidé (#247) | 6 h | 2 min au plus, ≈ 20 s de gestes | Paramètres → Bêta → « Essayer les coups de main » (même sans village) | `friends_trial` |
 | Semaine de confrérie, seul, à 2 ou à 4 (#248) | 7 jours | ≈ 10 s à 1 min | Paramètres → Bêta → « Essayer une semaine de confrérie » (même sans village) | `brotherhoods_trial` |
+| Parties du jour : gratuite, 1, 2, 4 gemmes, solde trop court, minuit (#260) | une journée | ≈ 30 s | Paramètres → Bêta → « Essayer les parties gratuites et payantes » | `plays_trial` |
 | Les Galeries oubliées : deux grilles, indice, réussite, récompense simulée (#251) | sans attente | ≈ 1 min | Paramètres → Bêta → « Essayer Les Galeries oubliées » | `galleries_trial` |
 | Salle enfouie : trois blocs, une porte, six coups, une épreuve (#249) | 10 à 20 blocs, puis au hasard | ≈ 15 s, puis ≈ 40 s de Tour | Paramètres → Bêta → « Essayer les salles enfouies » | `buried_rooms_trial`, puis `tower_trial` |
 | Aventure, lieu découvert, alchimie (#188) | 2 h 30 | ≈ 15 s | Collection → Diglings → Aventures, ou Atelier d'alchimie | `adventure_trial` |
