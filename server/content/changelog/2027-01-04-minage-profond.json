@@ -1,0 +1,24 @@
+{
+  "key": "2027-01-04-minage-profond",
+  "ticket": 266,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "⛏",
+  "availableAt": "2027-01-04T00:05:00Z",
+  "link": "dig",
+  "audience": "all",
+  "replacesSoon": "minage-profond",
+  "titles": {
+    "fr": "⛏ Creuser profond devient plus régulier",
+    "en": "⛏ Digging deep is now more even",
+    "nl": "⛏ Diep graven wordt gelijkmatiger",
+    "es": "⛏ Cavar hondo es ahora más regular"
+  },
+  "summaries": {
+    "fr": "Avec la nouvelle saison, les blocs très résistants se cassent plus vite en profondeur, et les blocs très faciles deviennent un peu plus solides. Dès 250 m, chaque bloc de pierre, grès, granite, charbon ou fer te donne 2 matériaux.",
+    "en": "With the new season, very tough blocks break faster deep down, and very easy blocks become a little sturdier. From 250 m, each stone, sandstone, granite, coal or iron block gives you 2 materials.",
+    "nl": "Met het nieuwe seizoen breken zeer harde blokken in de diepte sneller, en worden zeer makkelijke blokken iets steviger. Vanaf 250 m geeft elk blok steen, zandsteen, graniet, steenkool of ijzer je 2 materialen.",
+    "es": "Con la nueva temporada, los bloques muy resistentes se rompen más rápido en lo profundo y los muy fáciles son un poco más sólidos. Desde los 250 m, cada bloque de piedra, arenisca, granito, carbón o hierro te da 2 materiales."
+  }
+}

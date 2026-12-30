@@ -941,3 +941,14 @@ porte ni de liste, tout est conservé, les Épreuves restent accessibles ; à co
    intact ; e2e chronométré. Modèle : `test/activity-trials-219.test.js`.
 
 **Couper** : panel → 🧪 Avant-premières → le drapeau → OFF. Le bouton disparaît ; la vraie activité n'est pas touchée.
+
+## Minage profond : courbe de saison (ticket #266)
+
+- **Règle** : `server/miningRules.js`. Une saison qui commence le jour `mining_curve_from` (04/01/2027, UTC) ou après utilise la courbe adoucie
+  (`public/js/miningCurve.js`, même calcul dans le jeu et l'anti-triche) et donne 2 matériaux de base par bloc dès 250 m. Sous 100 m, rien ne change.
+- **Jamais en cours de saison** : Config → Saisons et ligues refuse une date qui changerait la saison active.
+- **Retour arrière** : Config → `mining_curve_until` = date du lundi suivant (AAAA-MM-JJ). Les anciens PV reviennent à ce reset, sans redéploiement.
+  Annuler avant la bascule : `mining_curve_from` = `jamais`, puis archiver l'annonce programmée `2027-01-04-minage-profond` (📰 Actualités).
+- **Ne pas revenir au code d'avant #266 pendant une saison adoucie** : les PV changeraient en pleine saison.
+- **Suivi** (lecture seule, agrégats) : `node tools/balance/deep-mining-266-watch.js --db /home/ubuntu/Dig/server/data/dig.sqlite`.
+- Journal d'inventaire : `mined_deep` = deuxième unité d'un bloc cassé dès 250 m.

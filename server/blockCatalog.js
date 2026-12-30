@@ -38,6 +38,7 @@ const vm   = require('vm');
 const db      = require('./db');
 const antibot = require('./antibot');
 const blockHp = require('./blockHp');
+const miningCurve = require('./miningCurve');
 
 const CATEGORIES = ['terre', 'pierre', 'minerai', 'coffre', 'gemme'];
 const RARITIES   = ['commun', 'peu-commun', 'rare', 'epique', 'legendaire'];
@@ -562,7 +563,7 @@ function _rng(seed) {
  * Simule `n` tirages par profondeur (même algorithme que le client) et compare aux probabilités
  * théoriques. Retourne, par profondeur : PV moyens, récompense moyenne et détail par type.
  */
-function simulate(types, { depths = [1, 10, 25, 50, 100, 150, 250], n = 10000, luckLevel = 0, seed = 37 } = {}) {
+function simulate(types, { depths = [1, 10, 25, 50, 100, 150, 250], n = 10000, luckLevel = 0, seed = 37, curve = null } = {}) {
   if (![10000, 100000].includes(n)) throw new CatalogError(400, 'Simulation : 10 000 ou 100 000 tirages.');
   if (!Array.isArray(depths) || !depths.length || depths.length > 12 || !depths.every(d => _int(d, 1, 1e6))) {
     throw new CatalogError(400, 'Simulation : 1 à 12 profondeurs entières ≥ 1.');
@@ -582,9 +583,11 @@ function simulate(types, { depths = [1, 10, 25, 50, 100, 150, 250], n = 10000, l
     const neutral = _pool(types, depth, 0);
     const neutralTotal = neutral.reduce((s, e) => s + e.w, 0);
     const hpScale = 1 + (depth - 1) * HP_SCALE_PER_M;
+    const odds = neutral.map(e => ({ hpBase: e.t.hpBase, p: e.w / neutralTotal }));
+    const hpOf = hpBase => (curve ? miningCurve.hpProposed(odds, hpBase, depth, 0, curve) : Math.ceil(hpBase * hpScale));   // #266
     return {
       depth,
-      avgHp: neutralTotal > 0 ? neutral.reduce((s, e) => s + (e.w / neutralTotal) * Math.ceil(e.t.hpBase * hpScale), 0) : 0,
+      avgHp: neutralTotal > 0 ? neutral.reduce((s, e) => s + (e.w / neutralTotal) * hpOf(e.t.hpBase), 0) : 0,
       avgReward: total > 0 ? pool.reduce((s, e) => s + (e.w / total) * Math.ceil(e.t.reward * (1 + (depth - 1) * REWARD_SCALE_PER_M)), 0) : 0,
       types: pool.map(e => ({ id: e.t.id, rarity: e.t.rarity, p: e.w / total, observed: counts.get(e.t.id) / n }))
         .sort((a, b) => b.p - a.p),

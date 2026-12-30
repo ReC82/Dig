@@ -25,6 +25,7 @@ const autoclickDetector = require('./autoclickDetector');
 const extensionSignatures = require('./extensionSignatures');
 const antibotResponses = require('./antibotResponses');
 const blockHp = require('./blockHp');
+const miningRules = require('./miningRules');
 const standings = require('./standings');
 const rewardPoints = require('./rewardPoints');
 const seasonThemes = require('./seasonThemes');
@@ -727,7 +728,7 @@ function _claimedBlock(save) {
  *   rerollRef : rerolls déclarés à l'ancrage ; free : réserve de sauts ; seedChanges, skipLogged, hpSeq.
  * @returns {{ depth: number, gap: number, path: string, state: object, signals: object[] }}
  */
-function _exactHpBudget({ mode, t, prev, save, claimedClicks, dtSecs, target, handRate, clickDamage, bonus = 0 }) {
+function _exactHpBudget({ mode, t, prev, save, claimedClicks, dtSecs, target, handRate, clickDamage, bonus = 0, curve = 0 }) {
   const fresh = prev == null || !Number.isSafeInteger(prev.depth);
   const x = fresh ? { depth: t.accepted_depth, credit: 0, refClicks: t.ref_clicks, gap: 0, free: FREE_SKIPS_MAX, seedChanges: 0 } : prev;
   const from = Math.max(1, mode === 'enforce' || fresh ? t.accepted_depth : x.depth);
@@ -737,6 +738,10 @@ function _exactHpBudget({ mode, t, prev, save, claimedClicks, dtSecs, target, ha
   const free = Math.min(FREE_SKIPS_MAX, (Number.isFinite(x.free) ? x.free : FREE_SKIPS_MAX) + dtSecs / FREE_SKIP_REFILL_SECS);
   const state = { ...x, free };
   delete state.depth;
+  // Courbe de la saison (#266) : certaine seulement si la sauvegarde précédente la déclarait déjà
+  const declared = curve > 0 && save?.seasonStats?.curve === curve;
+  const curveSure = declared && x.curve === curve;
+  if (declared) state.curve = curve; else delete state.curve;
 
   // Graine épinglée par le serveur à la première sauvegarde qui en porte une
   let seed = Number.isSafeInteger(x.seed) ? x.seed : null;
@@ -756,7 +761,8 @@ function _exactHpBudget({ mode, t, prev, save, claimedClicks, dtSecs, target, ha
 
   // Contrôle du bloc courant : ses PV max ne peuvent pas être inférieurs aux PV recalculés
   if (claim && claim.maxHp != null && blockHp.ensureReady() && x.hpSeq !== claim.blockSeq) {
-    const lb = blockHp.blockHp(claim.seed, claim.blockSeq, claim.blockDepth, blockHp.allVariants(), antibot.MAX_HP_REDUCTION);
+    const known = blockHp.allVariants();   // courbe adoucie : le bloc peut avoir été commencé avant qu'elle soit connue
+    const lb = blockHp.blockHp(claim.seed, claim.blockSeq, claim.blockDepth, curve ? [...known, ...known.map(v => blockHp.withCurve(v, curve))] : known, antibot.MAX_HP_REDUCTION);
     if (!(claim.maxHp >= lb)) {
       signals.push({ type: 'block_hp_mismatch', details: { depth: claim.blockDepth, seq: claim.blockSeq, maxHp: claim.maxHp, minHp: lb } });
       state.hpSeq = claim.blockSeq;
@@ -800,13 +806,13 @@ function _exactHpBudget({ mode, t, prev, save, claimedClicks, dtSecs, target, ha
     }
     // Un client utilise un seul catalogue entre deux sauvegardes : chaque variante possible est
     // évaluée séparément et la plus favorable au joueur est retenue.
-    const variants = blockHp.variantsFor(save?.blockCatalog);
+    const groups = blockHp.groupsFor(save?.blockCatalog, { version: curve, sure: curveSure });
     const lowSeq = base, skips = K;
     reach = (f, credit, tgt) => {
       let best = null;
-      for (const v of variants) {
+      for (const variants of groups) {
         const w = blockHp.minCostWalk({ seed, lowSeq: lowSeq + (f - from), skips, from: f, credit, target: tgt,
-          variants: [v], maxReduction: antibot.MAX_HP_REDUCTION });
+          variants, maxReduction: antibot.MAX_HP_REDUCTION });
         if (!best || w.depth > best.depth || (w.depth === best.depth && w.spent < best.spent)) best = w;
       }
       return best;
@@ -986,7 +992,8 @@ function validateDepth(userId, seasonId, seasonStats, config, username, nowMs = 
   const exactMode = antibot.getExactHpMode(config);
   const prevX     = exactMode !== 'off' ? _parseXhp(t.xhp_state) : null;
   const exact     = exactMode !== 'off'
-    ? _exactHpBudget({ mode: exactMode, t, prev: prevX, save, claimedClicks, dtSecs, target, handRate, clickDamage, bonus: bombs.exactHp })
+    ? _exactHpBudget({ mode: exactMode, t, prev: prevX, save, claimedClicks, dtSecs, target, handRate, clickDamage, bonus: bombs.exactHp,
+      curve: miningRules.versionOf(getSeasonById(seasonId), config) })
     : null;
 
   let bounded     = budgetMode === 'enforce' ? Math.min(target, budget.depth) : target;
@@ -1387,6 +1394,7 @@ function buildCurrentSeasonResponse(userId = null) {
       // #92 : signatures d'extensions activées pour CE joueur (vide par défaut : le jeu ne vérifie rien)
       extSignatures:        userId ? extensionSignatures.forUser(userId, config) : [],
       antiAutoclickEnabled: (config.anti_autoclick_enabled ?? 'true') === 'true',
+      miningCurve:          miningRules.versionOf(season, config),   // #266 : courbe des PV de cette saison
       economy:              getEconomy(config),
       // #95 : grande fenêtre « Sauvegardez votre progression » des invités (seuil et espacement en blocs)
       guestReminder:        guestTransfer.reminderSettings(config),

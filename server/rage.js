@@ -540,7 +540,7 @@ function _budgetHp(seed, seq, depth) {
   let exact = null;
   try {
     const blockHp = require('./blockHp');
-    if (blockHp.ensureReady()) exact = blockHp.blockHp(seed, seq, depth, blockHp.allVariants(), antibot.MAX_HP_REDUCTION);
+    if (blockHp.ensureReady()) exact = blockHp.creditHp(seed, seq, depth, antibot.MAX_HP_REDUCTION, require('./miningRules').active());
   } catch (_) { exact = null; }
   return { min, exact: Number.isFinite(exact) ? exact : null };
 }

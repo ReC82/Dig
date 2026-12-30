@@ -235,6 +235,7 @@ const Save = {
 
     const ss = data.seasonStats ?? {};
     GameState.seasonStats.seasonId         = ss.seasonId         ?? 0;
+    GameState.seasonStats.curve            = ss.curve === 1 ? 1 : 0;   // #266
     GameState.seasonStats.maxDepth         = ss.maxDepth         ?? 0;
     GameState.seasonStats.manualBlocks     = ss.manualBlocks     ?? 0;
     GameState.seasonStats.handFinalBlocks  = ss.handFinalBlocks  ?? 0;
@@ -306,7 +307,7 @@ const Save = {
     GameState.pickaxe      = Save.pickaxeFrom(null);
     GameState.microCarry   = { coins: 0 };
     GameState.coinSub      = 0;
-    GameState.seasonStats  = { seasonId: 0, maxDepth: 0, manualBlocks: 0, handFinalBlocks: 0, handFinalByType: {}, manualByType: {}, autoBlocks: 0, manualClicks: 0, suspiciousScore: 0, suspiciousBlocks: 0, suspiciousValidBlocks: 0, fastManualBlocks: 0, fastOnlyBlocks: 0, throttledHits: 0, regularityScore: 0, isActive: false };
+    GameState.seasonStats  = { seasonId: 0, curve: 0, maxDepth: 0, manualBlocks: 0, handFinalBlocks: 0, handFinalByType: {}, manualByType: {}, autoBlocks: 0, manualClicks: 0, suspiciousScore: 0, suspiciousBlocks: 0, suspiciousValidBlocks: 0, fastManualBlocks: 0, fastOnlyBlocks: 0, throttledHits: 0, regularityScore: 0, isActive: false };
     GameState.blockSeed    = 0;
     GameState.blockSeq     = 0;
     this.loadedSaveTime = null;

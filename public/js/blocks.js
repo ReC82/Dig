@@ -337,6 +337,14 @@ const Blocks = {
     return this.rng(this.current?.seq ?? GameState.blockSeq, `reward:${salt}`);
   },
 
+  /** PV d'une résistance tirée, avec la courbe de la saison en cours (#266, miningCurve.js ; server/blockHp.js fait le même calcul). */
+  hpOf(hpBase, depth, reduction = 0) {
+    const curve = typeof MiningCurve !== 'undefined' ? MiningCurve.of(GameState.seasonStats?.curve) : null;
+    if (!curve) return Math.ceil(hpBase * (1 + (depth - 1) * 0.12) * (1 - reduction));
+    const pool = this._pool(depth, 1), total = pool.reduce((s, e) => s + e.w, 0);
+    return MiningCurve.hpProposed(pool.map(e => ({ hpBase: e.type.hpBase, p: e.w / total })), hpBase, depth, reduction, curve);
+  },
+
   /**
    * Crée le bloc suivant adapté à la profondeur, en deux tirages (#32, option A) :
    *   - la nature du bloc (apparence, récompense, coffre, gemme) est tirée AVEC la Chance ;
@@ -351,9 +359,8 @@ const Blocks = {
     // ceux du tirage ordinaire de ce rang (aucune puissance de classement en plus ni en moins)
     const nature     = forceType || this._pickType(depth, this.luckMultiplier(), this.rng(seq, 'type'));
     const hpType     = this._pickType(depth, 1, this.rng(seq, 'hp'));
-    const scale      = 1 + (depth - 1) * 0.12;
     const hpReduct   = GameState.relicBonuses?.hpReduction ?? 0;
-    const hp         = Math.ceil(hpType.hpBase * scale * (1 - hpReduct));
+    const hp         = this.hpOf(hpType.hpBase, depth, hpReduct);
     // Récompense TOUJOURS celle de la nature tirée (#144 : une rune ne crée aucune pièce)
     const reward = Math.ceil(nature.reward  * (1 + (depth - 1) * 0.05));
     // Rune de transmutation active (#144) : un bloc ORDINAIRE qui apparaît prend l'apparence et le matériau choisis.

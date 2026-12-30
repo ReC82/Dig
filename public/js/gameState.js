@@ -148,6 +148,7 @@ const GameState = {
   // ── Saison compétitive ────────────────────────
   seasonStats: {
     seasonId:       0,     // ID de la saison active au dernier sync serveur
+    curve:          0,     // courbe des PV de cette saison, donnée par le serveur (#266, miningCurve.js)
     maxDepth:       0,     // profondeur maximale atteinte pendant la saison
     manualBlocks:   0,     // blocs détruits manuellement (hors autodig) pendant la saison
     handFinalBlocks: 0,    // blocs achevés par un coup manuel (jamais par l'Auto-Dig, même mixtes) — œufs fossilisés #135

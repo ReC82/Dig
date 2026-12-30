@@ -33,7 +33,7 @@ const T0 = Date.UTC(2026, 10, 5, 12, 0, 0);
 const BASE_CFG = { depth_validation_enabled: 'true', depth_max_cps: '20', damage_budget_mode: 'enforce', antibot_mode: 'shadow' };
 const SHADOW  = { ...BASE_CFG, exact_hp_mode: 'shadow' };
 const ENFORCE = { ...BASE_CFG, exact_hp_mode: 'enforce' };
-let seasonId, season2Id;
+let seasonId, season2Id, season3Id;
 let userSeq = 0;
 
 function newUser() {
@@ -53,9 +53,9 @@ function assertZeroPoints(u) {
 
 function loadClient() {
   const ctx = { Math: Object.create(Math), t: k => k, console };
-  ctx.GameState = { upgrades: { luck: 0 }, relicBonuses: { hpReduction: 0, luckPct: 0 }, blockSeed: 0, blockSeq: 0 };
+  ctx.GameState = { upgrades: { luck: 0 }, relicBonuses: { hpReduction: 0, luckPct: 0 }, blockSeed: 0, blockSeq: 0, seasonStats: { curve: 0 } };
   vm.createContext(ctx);
-  const code = fs.readFileSync(path.join(ROOT, 'public/js/blocks.js'), 'utf8');
+  const code = ['miningCurve', 'blocks'].map(f => fs.readFileSync(path.join(ROOT, `public/js/${f}.js`), 'utf8')).join('\n');
   vm.runInContext(`${code}\n;this.Blocks = Blocks;`, ctx);
   return ctx;
 }
@@ -86,6 +86,7 @@ function play(userId, o, config, tamper = null, sid = seasonId) {
   G.blockSeq = 0;
   G.relicBonuses.hpReduction = o.hpReduction ?? 0;
   G.upgrades.luck = o.luck ?? 0;
+  G.seasonStats.curve = o.curve ?? 0;
   client.Math.random = prng(o.seed ?? 12345);
   const sim = { depth: 1, maxDepth: 0, clicks: 0, manualBlocks: 0, autoBlocks: 0, rerolls: 0 };
   B.spawn(1);
@@ -106,7 +107,7 @@ function play(userId, o, config, tamper = null, sid = seasonId) {
     if ((o.lost ?? []).some(([a, b]) => t >= a && t < b)) return;
     let data = {
       blockSeed: G.blockSeed, blockSeq: G.blockSeq, block: B.snapshot(), blockCatalog: 0,
-      upgrades: { block_reroll: sim.rerolls }, ...extra,
+      upgrades: { block_reroll: sim.rerolls }, seasonStats: { curve: G.seasonStats.curve }, ...extra,
     };
     const stats = { maxDepth: sim.maxDepth, manualClicks: sim.clicks, manualBlocks: sim.manualBlocks, autoBlocks: sim.autoBlocks, regularityScore: 0.2 };
     if (tamper) ({ data } = tamper({ data, stats, t }) ?? { data });
@@ -117,6 +118,7 @@ function play(userId, o, config, tamper = null, sid = seasonId) {
   save(0);
   let carry = 0;
   for (let s = 1; s <= o.secs; s++) {
+    if (o.curveAt === s) G.seasonStats.curve = 1;   // la page apprend la courbe en cours de partie (#266)
     carry += o.cps;
     const n = Math.floor(carry);
     carry -= n;
@@ -152,6 +154,7 @@ test.before(() => {
   blockCatalog.init();
   seasonId  = db.createSeason('Test #77', '2026-11-02 00:00:00', '2026-11-08 23:59:59', 'closed').id;
   season2Id = db.createSeason('Test #77 bis', '2026-11-09 00:00:00', '2026-11-15 23:59:59', 'closed').id;
+  season3Id = db.createSeason('Test #266', '2027-01-04 00:00:00', '2027-01-10 23:59:59', 'closed').id;
 });
 
 test.after(() => {
@@ -291,6 +294,36 @@ test('ligne de suivi antérieure à #77 (xhp_state NULL) : reprise à la profond
     ENFORCE, 'sim', T0 + 250_000, { blockSeed: G.blockSeed, block: client.Blocks.snapshot(), upgrades: { block_reroll: 0 }, blockCatalog: 0 });
   assert.strictEqual(r.acceptedDepth, before);
   assert.strictEqual(r.exactDepth, before);
+});
+
+// ── Courbe adoucie de la saison (#266) ───────────────────────────────────────
+
+const CURVED = { ...ENFORCE, mining_curve_from: '2027-01-04' };
+test('courbe #266 : PV du serveur = PV du client, à toute profondeur ; crédit des bombes jamais sous le coût', () => {
+  const G = client.GameState, B = client.Blocks, old = blockHp.variantsFor(0).slice(0, 1), now = old.map(v => blockHp.withCurve(v));
+  G.seasonStats.curve = 1; G.relicBonuses.hpReduction = 0.5; G.blockSeed = 4243; G.blockSeq = 0;
+  for (let i = 0; i < 1500; i++) {
+    const depth = 1 + ((i * 37) % 3000), b = B.spawn(depth);
+    assert.strictEqual(blockHp.blockHp(4243, b.seq, depth, now, 0.5), b.maxHp, `n° ${b.seq} à ${depth} m`);
+    if (depth <= 100) assert.strictEqual(blockHp.blockHp(4243, b.seq, depth, old, 0.5), b.maxHp);
+    // Borne #25 : jamais plus sévère qu'avant (les rares blocs atténués passent déjà dessous)
+    if (depth > 100) assert.ok(b.maxHp >= Math.min(antibot.minBlockHp(depth), blockHp.blockHp(4243, b.seq, depth, old, 0.5)), `borne #25 à ${depth} m`);
+    if (depth >= 250) assert.ok(b.maxHp >= antibot.minBlockHp(depth), `borne #25 à ${depth} m`);
+    const credit = blockHp.creditHp(4243, b.seq, depth, 0.5, 1);
+    for (const v of [old, now]) assert.ok(credit >= blockHp.blockHp(4243, b.seq, depth, blockHp.allVariants().map(x => (v === now ? blockHp.withCurve(x) : x)), 0.5));
+  }
+  G.seasonStats.curve = 0;
+});
+for (const [label, o] of [['page à jour', { curve: 1 }], ['ancienne page, anciens PV', {}], ['page qui apprend la courbe à 40 min', { curveAt: 2400 }]]) {
+  test(`courbe #266, honnête (enforce) : ${label}, au-delà de 250 m, rien de perdu`, () => {
+    const u = newUser(), { saves } = play(u, { secs: 4200, cps: 12, damage: 25, autoDps: 20, hpReduction: 0.5, seed: 266, rerollEvery: 90, ...o }, CURVED, null, season3Id);
+    assertNoLoss(saves, label);
+    assert.ok(saves.at(-1).claimed > 350, `${saves.at(-1).claimed} m`); assert.deepStrictEqual(eventTypes(u), []);
+  });
+}
+test('courbe #266 : la saison décide, pas la page (curve déclarée dans une ancienne saison = ancien calcul)', () => {
+  const u = newUser(), { saves } = play(u, { secs: 3000, cps: 12, damage: 25, autoDps: 20, hpReduction: 0.5, seed: 267 }, CURVED, ({ data }) => ({ data: { ...data, seasonStats: { curve: 1 } } }));
+  assertNoLoss(saves, 'ancienne saison'); assert.strictEqual(JSON.parse(db.getDepthTracking(u).xhp_state).curve, undefined);
 });
 
 // ── Client modifié au rythme de l'incident #74 : avant / après ───────────────

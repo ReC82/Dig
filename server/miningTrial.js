@@ -71,7 +71,7 @@ const trial = Quick.create({
 
 function view(userId) {
   const s = trial.read(userId), r = s.round, legend = poolAt(s.depth, LUCK).reduce((a, e) => a + (e.rarity === 'legendaire' ? e.p : 0), 0);
-  return { mode: trial.mode(userId), now: trial.now(), stock: s.stock, job: null, depth: s.depth, depths: DEPTHS, gear: s.gear, gears: GEARS, roundMs: ROUND_MS, results: s.results,
+  return { live: require('./miningRules').active() > 0, mode: trial.mode(userId), now: trial.now(), stock: s.stock, job: null, depth: s.depth, depths: DEPTHS, gear: s.gear, gears: GEARS, roundMs: ROUND_MS, results: s.results,
     ranges: { now: rangeOf(s.depth, 'now'), next: rangeOf(s.depth, 'next') }, legendOneIn: Math.round(1 / legend),
     round: r && { side: r.side, startedAt: r.startedAt, endsAt: r.endsAt, blocks: blocksOf(s.seed, s.depth, r.side) } };
 }

@@ -25,7 +25,7 @@
  *     moyenne pondérée sur le tirage neutre du catalogue publié à cette profondeur (PV × (1 + 0,12 (prof. − 1)),
  *     sans réduction de PV des reliques : estimation prudente). La profondeur ne change pas (comme aujourd'hui).
  *   - chaque bloc tire sa nature dans ce même tirage ; seuls les matériaux de l'inventaire (#132 : ni coffre, ni
- *     bloc festif) sont crédités, 1 par bloc. Aucune pièce de plus, aucun coffre, gemme, fragment, objet de
+ *     bloc festif) sont crédités, 1 par bloc (2 matériaux de base dès 250 m avec la courbe #266). Aucune pièce de plus, aucun coffre, gemme, fragment, objet de
  *     collection, souvenir, œuf, rune, badge, mission, profondeur ni classement : rien d'autre ne bouge.
  *   - crédit dans la portée de l'inventaire (réel ou bac à sable #131), journal `autodig_offline`, rapport gardé
  *     dans autodig_offline_credits (ajout seul) et renvoyé à la page pour la fenêtre « Pendant ton absence ».
@@ -40,7 +40,7 @@ const conn = () => db.getDb();
 const MIN_MS = 60_000;                 // comme computeOfflineGains (client)
 const MAX_MS = 4 * 60 * 60 * 1000;     // comme computeOfflineGains (client) : limites Auto-Dig inchangées
 const RELIC_AUTODIG_MAX = 14;          // relicCatalog.EFFECTS.autodig_bonus.totalMax (plafond anti-bot #25)
-const HP_SCALE_PER_M = 0.12;           // Blocks.spawn / blockHp.HP_SCALE_PER_M
+const Curve = require('./miningCurve');  // PV et matériaux par bloc selon la profondeur (#266)
 const MAX_DRAWS = 20_000;              // ≥ 4 h × 1 bloc/s : borne de sécurité
 
 function init() {
@@ -103,10 +103,11 @@ function poolAt(depth, types = blockCatalog.getPublished().types ?? []) {
 }
 
 /** Secondes moyennes pour finir un bloc à cette profondeur avec `dps` dégâts par coup (1 coup/s). */
-function secsPerBlock(pool, depth, dps) {
-  const scale = 1 + (depth - 1) * HP_SCALE_PER_M;
+function secsPerBlock(pool, depth, dps, curve = null) {
+  const total = pool.reduce((s, e) => s + e.w, 0), odds = pool.map(e => ({ hpBase: e.hpBase, p: e.w / total }));
+  const hpOf = e => (curve ? Curve.hpProposed(odds, e.hpBase, depth, 0, curve) : Curve.hpNow(e.hpBase, depth));
   let tot = 0, wsum = 0;
-  for (const e of pool) { tot += e.w * Math.max(1, Math.ceil(Math.ceil(e.hpBase * scale) / dps)); wsum += e.w; }
+  for (const e of pool) { tot += e.w * Math.max(1, Math.ceil(hpOf(e) / dps)); wsum += e.w; }
   return wsum > 0 ? tot / wsum : Infinity;
 }
 
@@ -114,10 +115,10 @@ function secsPerBlock(pool, depth, dps) {
  * Estimation pure (tests, outil d'étude) : blocs cassés et matériaux tirés pour `secs` secondes d'Auto-Dig.
  * @returns {{ blocks, items: { id: n }, total, secsPerBlock }}
  */
-function estimate({ secs, dps, depth, isMaterial, types, rand = Math.random }) {
+function estimate({ secs, dps, depth, isMaterial, types, rand = Math.random, curve = null }) {
   const pool = poolAt(depth, types);
   if (!(dps > 0) || !pool.length || !(secs > 0)) return { blocks: 0, items: {}, total: 0, secsPerBlock: null };
-  const spb = secsPerBlock(pool, depth, dps);
+  const spb = secsPerBlock(pool, depth, dps, curve);
   const blocks = Math.min(MAX_DRAWS, Math.floor(secs / spb));
   const wsum = pool.reduce((s, e) => s + e.w, 0);
   const items = {};
@@ -126,8 +127,9 @@ function estimate({ secs, dps, depth, isMaterial, types, rand = Math.random }) {
     let r = rand() * wsum, pick = pool[pool.length - 1];
     for (const e of pool) { r -= e.w; if (r <= 0) { pick = e; break; } }
     if (!isMaterial(pick.id)) continue;   // coffre ou bloc festif : aucun matériau (et rien d'autre)
-    items[pick.id] = (items[pick.id] ?? 0) + 1;
-    total++;
+    const n = curve ? Curve.yieldOf(pick.id, depth, curve) : 1;
+    items[pick.id] = (items[pick.id] ?? 0) + n;
+    total += n;
   }
   return { blocks, items, total, secsPerBlock: Math.round(spb * 100) / 100 };
 }
@@ -163,7 +165,7 @@ function onClaim(userId, controllerId, { prev = null, nowMs = Date.now(), rand =
       const t = db.getDepthTracking(userId);
       const depth = season && t && t.season_id === season.id ? t.accepted_depth : 0;
       if (!(depth >= 1)) return null;
-      const est = estimate({ secs: Math.floor(capped / 1000), dps, depth, isMaterial: id => monuments.materials().has(id), rand });
+      const est = estimate({ secs: Math.floor(capped / 1000), dps, depth, isMaterial: id => monuments.materials().has(id), rand, curve: Curve.of(require('./miningRules').versionOf(season)) });
       for (const [id, n] of Object.entries(est.items)) monuments.adjustStock(scope, userId, id, n, { kind: 'autodig_offline', ref: `${userId}:${nowMs}:${id}` });
       conn().prepare(`INSERT INTO autodig_offline_credits (user_id, scope, from_ms, until_ms, secs, dps, depth, blocks, items)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(userId, scope, from, nowMs, Math.floor(capped / 1000), dps, depth, est.blocks, JSON.stringify(est.items));

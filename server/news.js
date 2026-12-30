@@ -1315,6 +1315,24 @@ const SOON_DECISIONS = [
       },
     },
   },
+  {
+    // #266 (GO du propriétaire du 30/12) : appliqué au début d'une saison (server/miningRules.js) ; la nouveauté du changelog l'archive ce jour-là.
+    id: 'issue266-soon-minage-profond-2026-12-30', soonKey: 'minage-profond',
+    item: {
+      category: SOON, icon: '⛏️', sortOrder: 28,
+      titles: { fr: 'Creuser profond, sans blocs interminables', en: 'Dig deep, without endless blocks', nl: 'Diep graven, zonder eindeloze blokken', es: 'Cavar hondo, sin bloques interminables' },
+      summaries: { fr: 'Des blocs plus réguliers en profondeur, et plus de pierre et de charbon.',
+        en: 'More even blocks deep down, and more stone and coal.',
+        nl: 'Gelijkmatigere blokken in de diepte, en meer steen en steenkool.',
+        es: 'Bloques más regulares en lo profundo, y más piedra y carbón.' },
+      bodies: {
+        fr: 'Au début d\'une prochaine saison, les blocs très résistants deviendront plus rapides à casser en profondeur. Pierre, grès, granite, charbon et fer se récolteront par deux.',
+        en: 'At the start of an upcoming season, very tough blocks will become quicker to break deep down. Stone, sandstone, granite, coal and iron will come in pairs.',
+        nl: 'Aan het begin van een volgend seizoen breek je zeer harde blokken in de diepte sneller. Steen, zandsteen, graniet, steenkool en ijzer krijg je dan per twee.',
+        es: 'Al comienzo de una próxima temporada, los bloques muy resistentes se romperán más rápido en lo profundo. Piedra, arenisca, granito, carbón y hierro se recogerán de dos en dos.',
+      },
+    },
+  },
   // Annonce « Nouvelles missions quotidiennes » (#121, demande initiale) : NON créée. #68 est activé pour
   // tous à partir du 08/12/2026 00:00 (GO du propriétaire du 07/12) et a sa propre nouveauté du changelog :
   // la consigne est de ne pas annoncer comme future une fonctionnalité active.

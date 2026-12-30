@@ -109,7 +109,7 @@ function _gainTable(value, { depths = DEPTHS, bases = BASES } = {}) {
   const v = Math.min(cents(value), cents(MicroBonus.STACK_CAP)) / 100;
   const effect = { kind: 'damage_flat', value: v, target: { type: 'all' }, schedule: {} };
   return depths.map(depth => {
-    const sim = drafts.simulate(effect, { depth, bases });
+    const sim = drafts.simulate(effect, { depth, bases, curve: require('./miningRules').curve() });
     return { depth, cells: sim.rows.map(r => ({ base: r.base, pct: r.moreBlocksPct, zero: r.zero })) };
   });
 }
@@ -117,7 +117,7 @@ function _gainTable(value, { depths = DEPTHS, bases = BASES } = {}) {
 /** Gain d'un brouillon lié (cible et Chance 0 incluses) aux profondeurs repères, en % de blocs. */
 function _draftGains(effect, { depths = DEPTHS, bases = BASES } = {}) {
   return depths.map(depth => {
-    const sim = drafts.simulate(effect, { depth, bases });
+    const sim = drafts.simulate(effect, { depth, bases, curve: require('./miningRules').curve() });
     return { depth, cells: sim.rows.map(r => ({ base: r.base, pct: r.moreBlocksPct, zero: r.zero })) };
   });
 }
