@@ -1528,9 +1528,9 @@ const DigCreatures = (() => {
       }
       const list = el('div', 'crx-zones'), many = x.zones.length > 3 || !!w, picked = many && (zoneOf(_xPick.get(c.uuid)) || x.zones[0]);
       if (many) {   // #188 : lieux découverts en grille, un seul lieu détaillé à la fois
-        const g = el('div', 'adv-grid crx-pick');
+        const g = el('div', 'xpl-grid crx-pick');
         for (const z of x.zones) {
-          const b = el('button', `adv-tilep${z === picked ? ' is-on' : ''}`); b.type = 'button'; b.setAttribute('aria-pressed', String(z === picked));
+          const b = el('button', `xpl-tilep${z === picked ? ' is-on' : ''}`); b.type = 'button'; b.setAttribute('aria-pressed', String(z === picked));
           b.style.backgroundImage = `linear-gradient(180deg, transparent 40%, rgba(12, 15, 25, 0.9)), url("${z.thumb || z.image}")`;
           b.appendChild(el('span', null, loc(z.names))); b.addEventListener('click', () => { _xPick.set(c.uuid, z.id); flash = null; _redraw(); }); g.appendChild(b);
         }

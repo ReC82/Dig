@@ -83,7 +83,7 @@ async function _account(part, n, runs = {}, village = true) {
       const b = await device(await account('b', 2, { 0: ['adventure', -1], 1: ['expedition', -1] }), 390, 844); await b.list(); await b.p.waitForSelector('.dgc'); await pause(300);
       const k = await b.p.locator('.dgg .dgc-state').evaluateAll(l => l.map(x => `${x.dataset.k}:${x.innerText.replace(/\s+/g, ' ')}`).join(' | '));
       check('retours : lieu découvert ≠ butin prêt', /found:🗺️ ?Lieu découvert/.test(k) && /back:🎒 ?Butin prêt/.test(k), k); check('« Tout récupérer » absent pour un seul butin', await b.p.locator('.dgg-all').count() === 0); await b.shot('retours-390');
-      await b.p.locator('.dgc-cell:has(.is-found) .dgc-claim').click(); await b.p.waitForSelector('.adv-found'); check('la découverte s\'affiche', (await b.p.innerText('.adv-found')).includes(PLACES[0].names.fr)); await b.ctx.close();
+      await b.p.locator('.dgc-cell:has(.is-found) .dgc-claim').click(); await b.p.waitForSelector('.xpl-found'); check('la découverte s\'affiche', (await b.p.innerText('.xpl-found')).includes(PLACES[0].names.fr)); await b.ctx.close();
     },
     // ② 50 Diglings : filtres, recherche, tri, retour à la même place, tout récupérer, hors ligne
     async c() {

@@ -44,6 +44,9 @@ demande de consentement, aucun suivi des clics.
 - **Sans décalage** : le format affiché la dernière fois est réservé dès le chargement de la page.
 - **Noms neutres** (`#top-strip`, `.gem-callout`) : les filtres cosmétiques des bloqueurs ne masquent
   pas le conteneur en laissant un vide.
+- **Tout écran de jeu** (#46, #273) : jamais de segment `ad`, `ads`, `adv`, `promo`, `sponsor` ou `pub` dans un id ou une classe, y compris créés en
+  JavaScript. `adv-box` (« Partir à l'aventure ») est dans EasyList : le voile restait, le contenu disparaissait. Garde-fou : `test/adblock-ui.test.js` ;
+  recette avec les vraies listes : `test/e2e/adventure-window-273.e2e.js` (`DIG_E2E_FILTERS`).
 
 ## Mise en service (propriétaire)
 
