@@ -388,6 +388,28 @@ PROMPTS['cistern-1'] = {
     'Centered, the cistern fills about 90% of the square. Fully transparent background: no ground, no grass, no terrain, no cast shadow on the ground, ' +
     'no text, no icon, no emoji, no border, no frame.',
 };
+// #239 (GO du propriétaire du 29/12/2026 + politique #154) : composteur niveau 1 (emprise 2×1, objet large et bas) et icône de l'engrais.
+PROMPTS['compost-1'] = {
+  kind: 'building', ref: 'well-1',
+  prompt: 'Original game asset in the exact same style as the reference image (same stylized low-poly rendering, same high ' +
+    'top-down camera at about 65 degrees, orthographic, same soft daylight from the top-left, same timber and scale logic). ' +
+    'Do NOT copy the well: create a different object of the same family, a small garden COMPOST BIN for a cozy village-builder game. ' +
+    'Its footprint is a wide low rectangle exactly TWICE AS WIDE AS DEEP (2 by 1 tiles): the whole object is about twice as wide as it is tall in the ' +
+    'image. Exactly the same viewing direction as the reference: perfectly frontal, long side parallel to the bottom edge, no three-quarter or isometric ' +
+    'rotation. Two open wooden crates side by side sharing a middle wall, made of thick warm horizontal timber slats with visible gaps and sturdy corner ' +
+    'posts: the left crate is filled with fresh green leaves, herbs, straw and a few red berries; the right crate is filled with rich dark brown crumbly ' +
+    'compost with two tiny green sprouts, and a small wooden-handled shovel stands in it. No roof, no lid, no water, no animal, no worm, no flies, no smoke, ' +
+    'no person. Centered, the object spans about 92% of the image width. Fully transparent background: no ground, no grass, no terrain, no cast shadow on the ' +
+    'ground, no text, no icon, no emoji, no border, no frame.',
+};
+PROMPTS['fertilizer'] = {
+  kind: 'building', ref: 'well-1',
+  prompt: 'Original game inventory icon in the same stylized low-poly rendering, same warm materials and same soft daylight from the top-left as the reference ' +
+    'image. Do NOT copy the well. One single object: a small plump open burlap sack, light tan, tied with a green cord around its folded rim, brimming with ' +
+    'rich dark brown crumbly fertilizer, one bright green two-leaf sprout growing out of the top. Seen from the front, slightly from above. Centered, large, ' +
+    'fills about 88% of the square, crisp clean silhouette readable at 32 pixels. Fully transparent background: no ground, no cast shadow, no text, no letters, ' +
+    'no label, no border, no frame, no watermark.',
+};
 // #203 (demande du propriétaire du 27/12/2026 + politique #154) : Fonderie niveau 1 (emprise 2×2), autour du fourneau de la Fonte (#181).
 PROMPTS['foundry-1'] = {
   kind: 'building', ref: 'furnace-on',

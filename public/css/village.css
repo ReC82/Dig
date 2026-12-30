@@ -598,3 +598,13 @@ button.vil-fg-spec { position: relative; display: flex; flex-direction: column; 
   .vil-acq .vil-line-lack { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media (max-width: 480px) and (max-height: 700px) { .vil-acq-art { display: none; } .vil-acq .vil-p { font-size: 0.84rem; margin: 4px 0; } .vil-acq .vil-h4 { margin: 6px 0 4px; } .vil-acq-why { margin: 6px 0 4px; font-size: 0.84rem; } }
+
+/* ── Composteur (#239) : visuel large et bas, engrais et son effet ── */
+.vil-hero-img.is-wide, .vil-cat-img.is-wide { aspect-ratio: 1.65; object-fit: cover; object-position: bottom; }
+.vil-cat-img.is-wide { height: auto; }
+.vil-fert-info { display: flex; align-items: center; gap: 12px; margin: 6px 0; }
+.vil-fert-info .vil-crop-ico { width: 60px; height: 60px; }
+.vil-fert-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.vil-fert-txt .vil-muted { margin: 0; font-variant-numeric: tabular-nums; }
+.vil-cp-use { margin-top: 8px; }
+.vil-fert-on { color: #9be28f; }

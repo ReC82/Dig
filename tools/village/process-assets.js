@@ -218,6 +218,8 @@ async function main() {
   if (process.argv.includes('--farm')) { console.log(JSON.stringify({ 'farm-1': await processBuilding('farm-1') }, null, 2)); return; }
   // --cistern : Citerne (#238)
   if (process.argv.includes('--cistern')) { console.log(JSON.stringify({ 'cistern-1': await processBuilding('cistern-1') }, null, 2)); return; }
+  // --compost : composteur et engrais (#239)
+  if (process.argv.includes('--compost')) { console.log(JSON.stringify({ 'compost-1': await processBuilding('compost-1'), fertilizer: await processBuilding('fertilizer', [256]) }, null, 2)); return; }
   // --keys : atelier d'artisanat et clés de coffre (#182)
   if (process.argv.includes('--keys')) {
     const out = {};

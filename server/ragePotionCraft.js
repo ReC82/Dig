@@ -190,10 +190,10 @@ function collect(userId, body = {}, opts = {}) {
 // ── Vue joueur ───────────────────────────────────────────────────────────────────
 
 /** Où trouver un ingrédient : lieux ouverts à CE joueur et régimes qui le rapportent (vraies tables), `crops` = se cultive aussi. */
-function _sources(userId, s) {
+function sourcesFor(userId, ids) {
   const explore = require('./creatureExplore'), crops = require('./crops');
   const grown = new Set(crops.scopeOf(userId, 'real') === 'real' ? crops.PLANTS.filter(p => crops.settings().plants[p.id].enabled).map(p => forage.resource(p.seed).seed.harvest) : []);
-  return Object.fromEntries([...new Set(rage.POTIONS.flatMap(p => Object.keys(s.recipes[p.id].materials)))]
+  return Object.fromEntries([...new Set(ids)]
     .map(id => [id, { places: explore.sourcesOf(id, userId), crops: grown.has(id) }]));
 }
 
@@ -203,7 +203,7 @@ function villageView(userId, now = Date.now()) {
   const s = settings(), own = rage.stockOf(userId), j = active(userId), secs = rage.settings();
   return { version: s.version, maxQty: s.maxQty, maxOwned: s.maxOwned, dailyMax: s.dailyMax, today: launchedToday(userId, now),
     items: rage.POTIONS.map(p => ({ id: p.id, tier: p.tier, names: p.names, icon: p.icon, image: image(p.id), secs: secs[`potion${p.tier}Secs`], owned: own[p.id] ?? 0, ...s.recipes[p.id] })),
-    sources: _sources(userId, s),
+    sources: sourcesFor(userId, rage.POTIONS.flatMap(p => Object.keys(s.recipes[p.id].materials))),
     job: j ? { id: j.id, item: j.item, qty: j.qty, startedAt: j.started_ms, endsAt: j.ready_ms } : null };
 }
 
@@ -221,4 +221,4 @@ function adminView() {
   };
 }
 
-module.exports = { DEFAULTS, LIMITS, init, open, isPublic, isIngredient, settings, updateSettings, start, collect, launchedToday, villageView, adminView };
+module.exports = { DEFAULTS, LIMITS, init, open, isPublic, isIngredient, settings, updateSettings, start, collect, launchedToday, sourcesFor, villageView, adminView };

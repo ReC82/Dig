@@ -4267,6 +4267,20 @@
       <details class="mb-fold"><summary>Dernières cultures</summary><div style="overflow-x:auto"><table><thead><tr><th>Plantée (UTC)</th><th>Joueur</th><th>Plante</th><th>Parcelle</th><th>Eau</th><th>État</th><th>Récolte</th><th>Graine</th></tr></thead><tbody id="crp-recent"></tbody></table></div></details>
       <details class="mb-fold"><summary>Derniers seaux du puits</summary><div style="overflow-x:auto"><table><thead><tr><th>Descendu (UTC)</th><th>Joueur</th><th>État</th><th>Eau</th></tr></thead><tbody id="crp-wells"></tbody></table></div></details>
     </div>
+    <div class="overview-card" id="cmp-card" data-sub="crops">
+      <!-- #239 : composteur et engrais -->
+      <h4 style="margin-top:10px">🌱 Composteur et engrais</h4>
+      <p id="cmp-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Un lot à la fois ; coût, durée et quantité figés au lancement. Recette : <code>herbes=3; baies=2</code>, végétaux d'expédition ou de culture seulement (jamais de graine, de monnaie ni de matériau de la mine). Un engrais réduit une seule fois le temps restant d'une culture arrosée ; le pourcentage est figé quand le joueur l'utilise. Eau, récolte et chance de graine ne changent pas. Une recette en pause laisse le lot en cours récupérable. Coût du bâtiment : onglet Bâtiments (<code>composteur</code>). Arrêt d'urgence : drapeau <code>compost</code> sur OFF. Ingrédients : <span id="cmp-ingredients"></span></p></div></details>
+      <div style="overflow-x:auto"><table><thead><tr><th>Recette</th><th>Minutes</th><th>Engrais par lot</th><th>Ingrédients</th><th>Ouverte</th></tr></thead><tbody id="cmp-rows"></tbody></table></div>
+      <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+        <label>Temps restant en moins (%)<br><input type="number" id="cmp-boostPct" min="1" max="50" style="width:5em"></label>
+        <label>Engrais possédés au plus<br><input type="number" id="cmp-maxOwned" min="1" max="100" style="width:5em"></label>
+      </div>
+      <button type="button" class="btn btn-primary" id="cmp-save">Enregistrer le composteur</button>
+      <p id="cmp-msg" class="hidden"></p>
+      <details class="mb-fold"><summary>Derniers lots</summary><div style="overflow-x:auto"><table><thead><tr><th>Lancé (UTC)</th><th>Joueur</th><th>Recette</th><th>Coût</th><th>Engrais</th><th>Prêt (UTC)</th><th>Récupéré (UTC)</th></tr></thead><tbody id="cmp-recent"></tbody></table></div></details>
+    </div>
     <div class="overview-card" id="alc-card" data-sub="alchemy">
       <!-- #169 : atelier d'alchimie — recettes des catalyseurs d'éclosion -->
       <h4 style="margin-top:10px">⚗️ Atelier d'alchimie — catalyseurs d'éclosion</h4>
@@ -5327,6 +5341,7 @@
 <script src="village-admin.js"></script>
 <script src="alchemy-admin.js"></script>
 <script src="crops-admin.js"></script>
+<script src="compost-admin.js"></script>
 <script src="yield-admin.js"></script>
 <script src="smelting-admin.js"></script>
 <script src="chest-keys-admin.js"></script>

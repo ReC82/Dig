@@ -668,6 +668,7 @@ function loadVillageAdmin() {
   if (typeof villageAdminLoad === 'function') villageAdminLoad();
   if (typeof alchemyAdminLoad === 'function') alchemyAdminLoad();
   if (typeof cropsAdminLoad === 'function') cropsAdminLoad();
+  if (typeof compostAdminLoad === 'function') compostAdminLoad();
   if (typeof yieldAdminLoad === 'function') yieldAdminLoad();   // #204
   if (typeof smeltingAdminLoad === 'function') smeltingAdminLoad();
   if (typeof chestKeysAdminLoad === 'function') chestKeysAdminLoad();

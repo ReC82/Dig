@@ -392,6 +392,24 @@ const FEATURES = {
     ownEntry: true,
     description: 'Mon village → Construire → Cultures : la Ferme 2×2 ajoute des points à la chance de retrouver la graine à chaque récolte (+5 par niveau, plafond de chaque plante). Niveaux et coûts : 🏡 Mon village ; chance de base et plafond : réglages des cultures. OFF : plus de construction ni de bonus pour les NOUVELLES plantations ; fermes, niveaux et cultures déjà semées conservés.',
   },
+  // #239 : composteur et engrais (GO du propriétaire du 29/12/2026). Comme `farm` : en privé/pilote, RÉEL pour les comptes listés.
+  compost: {
+    label: 'Composteur du village (engrais pour les cultures)',
+    ticket: 239,
+    beta: true,
+    items: 'none',
+    ownEntry: true,
+    description: 'Mon village → Construire → Cultures : le composteur 2×1 change des végétaux en engrais (un lot à la fois) ; un engrais réduit une fois le temps restant d\'une culture arrosée. Recettes, durée, effet et limite : 🏡 Mon village → Cultures. OFF : ni construction, ni lot, ni engrais posé ; composteurs, lots, stock et cultures déjà accélérées conservés.',
+  },
+  compost_trial: {
+    label: 'Composteur (essai rapide)',
+    ticket: 239,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Essai rapide (#239) : TEST gratuit seulement. Le vrai composteur a son propre drapeau, compost.',
+    description: 'Paramètres → Bêta → Essais rapides : composter, puis comparer deux champs identiques, avec et sans engrais, jusqu\'à la récolte. Règles et barèmes du vrai jeu, durées ÷ 720 (3 à 30 s). TEST : aucun débit, gain, culture ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
+  },
   well_trial: {
     label: 'Puits évolutif (essai rapide)',
     ticket: 236,

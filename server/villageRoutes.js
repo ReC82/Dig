@@ -29,6 +29,8 @@
  *   GET/PUT /api/admin/crops, POST /api/admin/crops/kit { userId }   réglages et kit de recette des cultures (#171) et du puits (#172)
  *   GET/PUT /api/admin/yield                                                coûts et durées du Rendement (#204)
  *   GET/PUT /api/admin/training                                             niveaux, XP et camp d'entraînement (#214)
+ *   POST /api/village/compost/{start,collect}, /api/village/crop/fertilize   composteur et engrais (#239)
+ *   GET/PUT /api/admin/compost        recettes, effet et limite de l'engrais (#239)
  *   POST /api/village/potions/{start,collect}                               potions de Rage à l'Atelier d'alchimie (#228)
  *   GET/PUT /api/admin/potions                                              leurs recettes et limites (#228)
  *   GET/PUT /api/admin/leather                                              réglages de la maroquinerie (#213)
@@ -46,6 +48,7 @@ const monuments = require('./monuments');
 const previews  = require('./previews');
 const alchemy   = require('./alchemy');
 const crops     = require('./crops');
+const compost   = require('./compost');
 const well      = require('./well');
 const smelting  = require('./smelting');
 const chestKeys = require('./chestKeys');
@@ -88,7 +91,7 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
       try { view = village.playerView(uid); } catch (_) { view = null; }
       res.json({ ok: true, ...r, village: view });
     } catch (err) {
-      if (err instanceof village.VillageError && ['stale', 'missing', 'parcel_busy', 'max_parcels', 'crop', 'field', 'field_gone', 'crop_gone', 'crop_here', 'crop_changed', 'crop_paused', 'crop_full', 'crop_ripe', 'not_ripe', 'no_seed', 'no_water', 'parcel_built', 'well_gone', 'well_busy', 'well_paused', 'well_empty', 'well_wait', 'smelt_busy', 'smelt_empty', 'smelt_wait', 'key_busy', 'key_empty', 'key_wait', 'key_full', 'leather_busy', 'leather_empty', 'leather_wait', 'leather_required', 'train_required', 'train_site', 'train_busy', 'train_max', 'train_away', 'train_empty', 'train_wait', 'train_ready', 'craft_required', 'incant_busy', 'incant_empty', 'incant_wait', 'stone_locked', 'sanctuary_required', 'recipe_changed', 'recipe_off', 'alchemy_required', 'collision', 'not_owned', 'house_first_parcel', 'out_of_world', 'already_owned', 'house_exists', 'max_count', 'unavailable', 'not_adjacent', 'house_required', 'house_level', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required', 'forge_tier', 'trial_empty', 'trial_wait', 'potion_busy', 'potion_empty', 'potion_wait', 'potion_full', 'potion_daily'].includes(err.code)) {
+      if (err instanceof village.VillageError && ['stale', 'missing', 'parcel_busy', 'max_parcels', 'crop', 'field', 'field_gone', 'crop_gone', 'crop_fertilized', 'crop_dry', 'no_fertilizer', 'compost_changed', 'compost_busy', 'compost_empty', 'compost_wait', 'compost_full', 'compost_required', 'crop_here', 'crop_changed', 'crop_paused', 'crop_full', 'crop_ripe', 'not_ripe', 'no_seed', 'no_water', 'parcel_built', 'well_gone', 'well_busy', 'well_paused', 'well_empty', 'well_wait', 'smelt_busy', 'smelt_empty', 'smelt_wait', 'key_busy', 'key_empty', 'key_wait', 'key_full', 'leather_busy', 'leather_empty', 'leather_wait', 'leather_required', 'train_required', 'train_site', 'train_busy', 'train_max', 'train_away', 'train_empty', 'train_wait', 'train_ready', 'craft_required', 'incant_busy', 'incant_empty', 'incant_wait', 'stone_locked', 'sanctuary_required', 'recipe_changed', 'recipe_off', 'alchemy_required', 'collision', 'not_owned', 'house_first_parcel', 'out_of_world', 'already_owned', 'house_exists', 'max_count', 'unavailable', 'not_adjacent', 'house_required', 'house_level', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required', 'forge_tier', 'trial_empty', 'trial_wait', 'potion_busy', 'potion_empty', 'potion_wait', 'potion_full', 'potion_daily'].includes(err.code)) {
         let view = null;
         try { view = village.playerView(uid); } catch (_) { view = null; }
         return res.status(err.status).json({ error: err.message, code: err.code, ...(err.extra ?? {}), village: view });
@@ -113,6 +116,9 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
   action('/api/village/crop/water', crops.water);
   action('/api/village/crop/harvest', crops.harvest);
   action('/api/village/crop/uproot', crops.uproot);
+  action('/api/village/crop/fertilize', crops.fertilize);   // #239 : engrais (404 si fermé pour ce compte)
+  action('/api/village/compost/start', compost.start);
+  action('/api/village/compost/collect', compost.collect);
   action('/api/village/crop/clear', crops.clear);       // #235 : champ vide rendu au terrain libre
   action('/api/village/well/lower', well.lower);        // #172 : puits (même recette que les cultures)
   action('/api/village/well/raise', well.raise);
@@ -142,6 +148,14 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
     res.setHeader('Cache-Control', 'no-store');
     try { const r = crops.updateSettings(req.body ?? {}, { actor: actorOf(req) }); res.json({ ...r, ...crops.adminView() }); }
     catch (err) { fail(res, err, 'PUT /api/admin/crops'); }
+  });
+  app.get('/api/admin/compost', requireAdmin, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try { res.json(compost.adminView()); } catch (err) { fail(res, err, 'GET /api/admin/compost'); }
+  });
+  app.put('/api/admin/compost', requireAdmin, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try { const r = compost.updateSettings(req.body ?? {}, { actor: actorOf(req) }); res.json({ ...r, ...compost.adminView() }); } catch (err) { fail(res, err, 'PUT /api/admin/compost'); }
   });
   app.post('/api/admin/crops/kit', requireAdmin, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');

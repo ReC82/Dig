@@ -19,6 +19,8 @@
  *     en PAUSE, jamais de perte. L'eau vient du puits (well.js, #172). Graines : expéditions des Diglings (#170).
  *   - GRAINE À LA RÉCOLTE (#227) : en plus du rendement, UN tirage serveur d'au plus une graine de la même plante, dans la transaction de la récolte.
  *     Chance (`seedPct`, plafond `seedCap`) FIGÉE à la plantation dans `seed_pct` ; null = culture semée avant #227, aucun tirage.
+ *   - ENGRAIS (#239, `fertilize`) : `boost_pct` % du temps restant en moins, une fois par culture, seulement pendant qu'elle pousse. Ni eau, ni rendement, ni
+ *     chance de graine changés. Pourcentage FIGÉ à l'application ; rendu si la culture est déterrée.
  *   - RÉCOLTE volontaire, une seule fois par cycle, sans limite de temps. DÉTERRER avant maturité rend la graine et l'eau versée.
  * Chaque action passe par village.operate : transaction, clé de requête, main de jeu, révision (deux appareils), journal.
  * OFF (urgence) : écran et actions fermés, cultures et stocks conservés, parcelles constructibles.
@@ -116,6 +118,8 @@ function init() {
   // #227 : chance de graine figée à la plantation, et résultat du tirage (0 ou 1) écrit par la récolte
   const cols = conn().prepare('PRAGMA table_info(village_crops)').all().map(r => r.name);
   for (const k of ['seed_pct', 'seed_back']) if (!cols.includes(k)) conn().exec(`ALTER TABLE village_crops ADD COLUMN ${k} INTEGER`);
+  // #239 : engrais posé sur ce cycle (NULL = aucun)
+  if (!cols.includes('boost_pct')) conn().exec('ALTER TABLE village_crops ADD COLUMN boost_pct INTEGER');
   village.registerOccupancy((villageScope, userId, st) => {
     const scope = scopeOf(userId, villageScope);
     if (!scope) return [];
@@ -294,7 +298,7 @@ function onTestLoot(userId, loot, ref) {
 
 const active = (scope, userId) => conn().prepare('SELECT * FROM village_crops WHERE scope = ? AND user_id = ? AND ended_ms IS NULL ORDER BY id').all(scope, userId);
 const _pub = r => ({ id: r.id, px: r.px, py: r.py, plant: r.plant, seed: r.seed, harvest: r.harvest, durationMs: r.duration_ms, waterNeeded: r.water_needed,
-  waterGiven: r.water_given, grownMs: r.grown_ms, sinceMs: r.since_ms, plantedMs: r.planted_ms, seedPct: r.seed_pct });
+  waterGiven: r.water_given, grownMs: r.grown_ms, sinceMs: r.since_ms, plantedMs: r.planted_ms, seedPct: r.seed_pct, boostPct: r.boost_pct ?? 0 });
 const _t = scope => (scope === 'sandbox' ? { test: true } : {});
 const _cryptoRand = n => require('crypto').randomInt(n);
 let _rand = _cryptoRand;
@@ -308,6 +312,9 @@ const seedChance = (c, bonus = 0) => Math.min(c.seedCap, c.seedPct + bonus);
 const seedBack = pct => (pct > 0 && _rand(100) < pct ? 1 : 0);
 /** Culture après un seau de plus : la pousse acquise est figée au plafond de l'eau déjà versée. */
 const watered = (crop, now) => ({ waterGiven: crop.waterGiven + 1, grownMs: Grid.cropState(crop, now).grownMs, sinceMs: now });
+
+/** Engrais (#239) : la pousse acquise est figée, la suite avance plus vite. Vraie culture et essai rapide. */
+const boosted = (crop, pct, now) => ({ boostPct: pct, grownMs: Grid.cropState(crop, now).grownMs, sinceMs: now });
 
 function _parcel(body) {
   const px = Number(body.px), py = Number(body.py);
@@ -364,6 +371,26 @@ function water(userId, body = {}, opts = {}) {
   });
 }
 
+/** Pose un engrais sur une culture qui pousse (#239) : une fois par cycle ; refus sans débit si elle attend de l'eau, est mûre ou en a déjà un. */
+function fertilize(userId, body = {}, opts = {}) {
+  _must(userId);
+  const compost = require('./compost');
+  if (!compost.open(userId)) throw new VillageError(404, 'Fonctionnalité indisponible.', 'compost_off');
+  return village.operate(userId, 'crop_fertilize', body, opts, ({ scope: vs, req, now }) => {
+    const scope = scopeIn(userId, vs), s = compost.settings(), r = _target(scope, userId, body), crop = _pub(r), st = Grid.cropState(crop, now);
+    if (scope !== 'real') throw new VillageError(404, 'Fonctionnalité indisponible.', 'compost_off');
+    if (body.version !== undefined && body.version !== s.version) throw new VillageError(409, 'L\'engrais vient d\'être réglé : vérifie avant de l\'utiliser.', 'compost_changed');
+    if (r.boost_pct != null) throw new VillageError(409, 'Cette culture a déjà reçu un engrais.', 'crop_fertilized');
+    if (st.state === 'ripe') throw new VillageError(409, 'C\'est mûr : récolte plutôt !', 'crop_ripe');
+    if (st.state !== 'growing') throw new VillageError(409, 'Arrose d\'abord cette culture.', 'crop_dry');
+    _debit(scope, userId, compost.FERTILIZER.id, req, 'crop_fertilize', 'no_fertilizer', 'Il te faut un engrais.');
+    const next = boosted(crop, s.boostPct, now);
+    if (conn().prepare('UPDATE village_crops SET boost_pct = ?, grown_ms = ?, since_ms = ? WHERE id = ? AND ended_ms IS NULL AND boost_pct IS NULL').run(next.boostPct, next.grownMs, next.sinceMs, r.id).changes !== 1) throw new VillageError(409, 'Cette culture a déjà reçu un engrais.', 'crop_fertilized');
+    const out = { cropId: r.id, boostPct: s.boostPct, beforeMs: st.leftMs, afterMs: Grid.cropState({ ...crop, ...next }, now).leftMs };
+    return { payload: { ...out, plant: r.plant }, result: out };
+  });
+}
+
 function _end(r, how, now) {
   const u = conn().prepare('UPDATE village_crops SET ended_ms = ?, ended = ? WHERE id = ? AND ended_ms IS NULL').run(now, how, r.id);
   if (u.changes !== 1) throw new VillageError(409, 'Cette culture n\'est plus là : vue actualisée.', 'crop_gone');
@@ -391,7 +418,7 @@ function harvest(userId, body = {}, opts = {}) {
   });
 }
 
-/** Déterre une culture pas encore mûre : graine et eau versée rendues, seul le temps est perdu. */
+/** Déterre une culture pas encore mûre : graine, eau versée et engrais (#239) rendus, seul le temps est perdu. */
 function uproot(userId, body = {}, opts = {}) {
   _must(userId);
   return village.operate(userId, 'crop_uproot', body, opts, ({ scope: vs, now }) => {
@@ -401,7 +428,9 @@ function uproot(userId, body = {}, opts = {}) {
     _end(r, 'uproot', now);
     move(scope, userId, r.seed, 1, 'crop_uproot', `crop:${r.id}`);
     if (r.water_given > 0) move(scope, userId, WATER, r.water_given, 'crop_uproot_water', `crop:${r.id}`);
-    return { payload: { cropId: r.id, plant: r.plant, ..._t(scope) }, result: { cropId: r.id, seed: r.seed, water: r.water_given } };
+    const fertilizer = r.boost_pct != null ? 1 : 0;
+    if (fertilizer) move(scope, userId, require('./compost').FERTILIZER.id, 1, 'crop_uproot_fertilizer', `crop:${r.id}`);
+    return { payload: { cropId: r.id, plant: r.plant, ...(fertilizer ? { fertilizer } : {}), ..._t(scope) }, result: { cropId: r.id, seed: r.seed, water: r.water_given, fertilizer } };
   });
 }
 
@@ -476,7 +505,7 @@ function adminView() {
     accounts: [...new Set([...f.privateIds, ...(f.mode === 'pilot' ? f.pilotIds : [])])].map(id => ({ id, username: name(id), open: _testing(id), stock: stockOf('sandbox', id) })),
     recentWells: require('./well').adminRecent(),
     recent: conn().prepare('SELECT * FROM village_crops ORDER BY id DESC LIMIT 30').all().map(r => ({ id: r.id, scope: r.scope, username: name(r.user_id), plant: r.plant, px: r.px, py: r.py,
-      plantedAt: new Date(r.planted_ms).toISOString(), water: `${r.water_given}/${r.water_needed}`, state: r.ended ?? Grid.cropState(_pub(r), now).state, qty: r.ended === 'harvest' ? r.yield_qty : null, seedPct: r.seed_pct, seedBack: r.seed_back })),
+      plantedAt: new Date(r.planted_ms).toISOString(), water: `${r.water_given}/${r.water_needed}`, state: r.ended ?? Grid.cropState(_pub(r), now).state, qty: r.ended === 'harvest' ? r.yield_qty : null, seedPct: r.seed_pct, seedBack: r.seed_back, boostPct: r.boost_pct })),
   };
 }
 
@@ -575,5 +604,5 @@ function applyOpening(d = OPENING) {
   }
 }
 
-module.exports = { OPENING, applyOpening, isPublic, scopeOf, scopeIn, durationOf, yieldOf, watered, seedChance, seedBack, _setRand, WATER_ITEM, move, seedSources, KEY, WATER, PLANTS, SEEDS, ITEM_IDS, DEFAULTS, KIT, OWNER_DECISIONS, init, registerSandboxPart, applyOwnerDecisions, open, settings, updateSettings, stockOf, giveKit, onTestLoot,
-  plant, water, harvest, uproot, clear, villageView, adminView };
+module.exports = { OPENING, applyOpening, isPublic, scopeOf, scopeIn, durationOf, yieldOf, watered, boosted, seedChance, seedBack, _setRand, WATER_ITEM, move, seedSources, KEY, WATER, PLANTS, SEEDS, ITEM_IDS, DEFAULTS, KIT, OWNER_DECISIONS, init, registerSandboxPart, applyOwnerDecisions, open, settings, updateSettings, stockOf, giveKit, onTestLoot,
+  plant, water, fertilize, harvest, uproot, clear, villageView, adminView };
