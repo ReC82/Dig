@@ -99,3 +99,13 @@ Aucune décision utilisateur nécessaire.
 ## Reste à réaliser
 
 Rien dans ce ticket. La citerne est dans #238 ; l'automatisation reste suspendue dans #237.
+
+## Nettoyage
+
+**Nettoyage fin de ticket #236** : 6 élément(s) supprimé(s) (737.7 Mo) · libre 18.63 Go → 19.35 Go · conservés 0 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-236-3NPfOe (18.1 Mo)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-236/server/data/test-236.sqlite (9.4 Mo)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-236/server/data/test-trial-hub-269-3953517.sqlite (916 Ko)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-236/server/data/test-trial-hub-269-3967458.sqlite (912 Ko)
+- supprimé : worktree de release /home/ubuntu/dig-worktrees/release-54e2062 (354.2 Mo)
+- supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-236 (354.2 Mo)
