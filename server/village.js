@@ -37,7 +37,7 @@ const KEY = 'village';
 const INV_KEY = monuments.INV_KEY;
 const REQ_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const ID_RE = /^[a-z][a-z0-9_]{1,31}$/;
-const KINDS = ['house', 'storage', 'workshop', 'forge', 'incubator', 'farm', 'shelter', 'expedition', 'alchemy', 'well', 'crafting', 'sanctuary', 'leather', 'training', 'foundry', 'decoration', 'other'];
+const KINDS = ['house', 'storage', 'workshop', 'forge', 'incubator', 'farm', 'shelter', 'expedition', 'alchemy', 'well', 'crafting', 'sanctuary', 'leather', 'training', 'foundry', 'cistern', 'decoration', 'other'];
 const STATUSES = ['active', 'soon', 'hidden'];
 const LANGS = ['fr', 'en', 'nl', 'es'];
 const MAX_COINS = 1_000_000_000, MAX_SMALL = 1_000_000, MAX_MAT_QTY = 10_000_000, MAX_MATS = 12, MAX_FOOT = 8;
@@ -225,6 +225,13 @@ const DEFAULT_CATALOG = [
     descriptions: N('Tes récoltes rendent plus souvent leur graine.', 'Your harvests give their seed back more often.',
       'Je oogst geeft vaker het zaad terug.', 'Tus cosechas devuelven la semilla más a menudo.'),
     recipe: { coins: 4000, gems: 0, fragments: 0, materials: { pierre: 25, argile: 10 } } },
+  // #238 (GO du propriétaire du 29/12/2026) : citerne, bâtiment seul. Aucun effet : ni stock d'eau, ni production, ni lien avec le puits. Gratuite tant
+  // qu'elle ne sert à rien (coût réglable au panel). Identifiant et type propres : un futur stockage (#237, suspendu) s'appliquera aux citernes déjà posées.
+  { id: 'citerne', kind: 'cistern', w: 2, h: 2, maxCount: 1, status: 'active', sort: 47, icon: '🛢️', color: '#8a5a34',
+    names: N('Citerne', 'Cistern', 'Waterton', 'Cisterna'),
+    descriptions: N('Fonction de stockage à venir : aucun effet sur ton eau pour l\'instant.', 'Storage feature to come: no effect on your water yet.',
+      'Opslagfunctie volgt later: nog geen effect op je water.', 'Función de almacenamiento por venir: aún sin efecto en tu agua.'),
+    recipe: { coins: 0, gems: 0, fragments: 0, materials: {} } },
   // #183 (demande du propriétaire du 25/12/2026) : pierres d'affinité (server/lithomancy.js) — invisible hors des comptes en recette.
   { id: 'sanctuaire', kind: 'sanctuary', w: 2, h: 2, maxCount: 1, status: 'active', sort: 80, icon: '💠', color: '#3f6fa8',
     names: N('Sanctuaire de lithomancie', 'Lithomancy sanctuary', 'Heiligdom van lithomantie', 'Santuario de litomancia'),

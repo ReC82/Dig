@@ -33,7 +33,7 @@ const DigVillage = (() => {
       house_banner: 'Construis ta maison principale sur ton terrain pour débloquer le reste.', build_house: '🏠 Construire la maison',
       build: '🔨 Construire', catalog_title: 'Construire', soon: 'Bientôt', built_n: '{n}/{m} construits', built_u: '{n} construits',
       // #212 — page « Bâtiments » : construire / améliorer
-      bp_title: 'Bâtiments', bp_build: 'Construire', bp_up: 'Améliorer', bp_can: 'Prêt à construire', bp_can_up: 'Prêt à améliorer', bp_later: 'Fonction à venir', bp_none: 'Rien d\'autre à construire ici pour l\'instant.', bp_none_up: 'Aucune amélioration disponible pour l\'instant.', bp_lv: 'Niv. {a} → {b}', bp_busy: 'Un autre chantier est en cours',
+      bp_title: 'Bâtiments', bp_build: 'Construire', bp_up: 'Améliorer', bp_can: 'Prêt à construire', bp_can_up: 'Prêt à améliorer', bp_later: 'Fonction à venir', bp_free: 'Gratuit, rien à payer', bp_none: 'Rien d\'autre à construire ici pour l\'instant.', bp_none_up: 'Aucune amélioration disponible pour l\'instant.', bp_lv: 'Niv. {a} → {b}', bp_busy: 'Un autre chantier est en cours',
       cat_tabs: 'Catégories', cat_village: 'Village', cat_eggs: 'Incubation', cat_craft: 'Artisanat', cat_crops: 'Cultures', cat_deco: 'Décorations', no_room: 'Pas assez de place', no_room_tip: 'Pas assez de place ? Agrandis ton village ou déplace un bâtiment (appui long sur la carte).', no_room_go: 'Agrandir le village', lack_res: 'Ressources manquantes', instant: '⏱ Immédiat', e_unavailable: 'Ce bâtiment n\'est plus disponible : rien n\'a été débité.', e_max_count: 'Tu as déjà atteint le maximum pour ce bâtiment : rien n\'a été débité.',
       close: 'Fermer',
       place_title: 'Placer : {name}', place_hint: 'Glisse le bâtiment, tape une case ou utilise les flèches.',
@@ -117,7 +117,7 @@ const DigVillage = (() => {
       house_banner: 'Build your main house on your land to unlock everything else.', build_house: '🏠 Build the house',
       build: '🔨 Build', catalog_title: 'Build', soon: 'Coming soon', built_n: '{n}/{m} built', built_u: '{n} built',
       // #212 — page « Bâtiments » : construire / améliorer
-      bp_title: 'Buildings', bp_build: 'Build', bp_up: 'Upgrades', bp_can: 'Ready to build', bp_can_up: 'Ready to upgrade', bp_later: 'Feature to come', bp_none: 'Nothing else to build here for now.', bp_none_up: 'No upgrade available for now.', bp_lv: 'Lvl {a} → {b}', bp_busy: 'Another project is under way',
+      bp_title: 'Buildings', bp_build: 'Build', bp_up: 'Upgrades', bp_can: 'Ready to build', bp_can_up: 'Ready to upgrade', bp_later: 'Feature to come', bp_free: 'Free, nothing to pay', bp_none: 'Nothing else to build here for now.', bp_none_up: 'No upgrade available for now.', bp_lv: 'Lvl {a} → {b}', bp_busy: 'Another project is under way',
       cat_tabs: 'Categories', cat_village: 'Village', cat_eggs: 'Incubation', cat_craft: 'Crafting', cat_crops: 'Crops', cat_deco: 'Decorations', no_room: 'Not enough space', no_room_tip: 'Not enough space? Expand your village or move a building (long press on the map).', no_room_go: 'Expand the village', lack_res: 'Missing resources', instant: '⏱ Instant', e_unavailable: 'This building is no longer available: nothing was charged.', e_max_count: 'You already have the maximum for this building: nothing was charged.',
       close: 'Close',
       place_title: 'Place: {name}', place_hint: 'Drag the building, tap a tile or use the arrows.',
@@ -200,7 +200,7 @@ const DigVillage = (() => {
       house_banner: 'Bouw je hoofdhuis op je grond om de rest te ontgrendelen.', build_house: '🏠 Het huis bouwen',
       build: '🔨 Bouwen', catalog_title: 'Bouwen', soon: 'Binnenkort', built_n: '{n}/{m} gebouwd', built_u: '{n} gebouwd',
       // #212 — page « Bâtiments » : construire / améliorer
-      bp_title: 'Gebouwen', bp_build: 'Bouwen', bp_up: 'Verbeteren', bp_can: 'Klaar om te bouwen', bp_can_up: 'Klaar om te verbeteren', bp_later: 'Functie volgt later', bp_none: 'Hier valt nu niets meer te bouwen.', bp_none_up: 'Nu geen verbetering beschikbaar.', bp_lv: 'Niv. {a} → {b}', bp_busy: 'Er loopt al een ander werk',
+      bp_title: 'Gebouwen', bp_build: 'Bouwen', bp_up: 'Verbeteren', bp_can: 'Klaar om te bouwen', bp_can_up: 'Klaar om te verbeteren', bp_later: 'Functie volgt later', bp_free: 'Gratis, niets te betalen', bp_none: 'Hier valt nu niets meer te bouwen.', bp_none_up: 'Nu geen verbetering beschikbaar.', bp_lv: 'Niv. {a} → {b}', bp_busy: 'Er loopt al een ander werk',
       cat_tabs: 'Categorieën', cat_village: 'Dorp', cat_eggs: 'Broeden', cat_craft: 'Ambacht', cat_crops: 'Gewassen', cat_deco: 'Decoratie', no_room: 'Niet genoeg plaats', no_room_tip: 'Niet genoeg plaats? Breid je dorp uit of verplaats een gebouw (lang drukken op de kaart).', no_room_go: 'Dorp uitbreiden', lack_res: 'Te weinig grondstoffen', instant: '⏱ Meteen klaar', e_unavailable: 'Dit gebouw is niet meer beschikbaar: er is niets afgeschreven.', e_max_count: 'Je hebt al het maximum van dit gebouw: er is niets afgeschreven.',
       close: 'Sluiten',
       place_title: 'Plaatsen: {name}', place_hint: 'Sleep het gebouw, tik op een vak of gebruik de pijlen.',
@@ -283,7 +283,7 @@ const DigVillage = (() => {
       house_banner: 'Construye tu casa principal en tu terreno para desbloquear el resto.', build_house: '🏠 Construir la casa',
       build: '🔨 Construir', catalog_title: 'Construir', soon: 'Próximamente', built_n: '{n}/{m} construidos', built_u: '{n} construidos',
       // #212 — page « Bâtiments » : construire / améliorer
-      bp_title: 'Edificios', bp_build: 'Construir', bp_up: 'Mejorar', bp_can: 'Listo para construir', bp_can_up: 'Listo para mejorar', bp_later: 'Función por venir', bp_none: 'No hay nada más que construir aquí por ahora.', bp_none_up: 'No hay mejoras disponibles por ahora.', bp_lv: 'Niv. {a} → {b}', bp_busy: 'Hay otra obra en curso',
+      bp_title: 'Edificios', bp_build: 'Construir', bp_up: 'Mejorar', bp_can: 'Listo para construir', bp_can_up: 'Listo para mejorar', bp_later: 'Función por venir', bp_free: 'Gratis, nada que pagar', bp_none: 'No hay nada más que construir aquí por ahora.', bp_none_up: 'No hay mejoras disponibles por ahora.', bp_lv: 'Niv. {a} → {b}', bp_busy: 'Hay otra obra en curso',
       cat_tabs: 'Categorías', cat_village: 'Aldea', cat_eggs: 'Incubación', cat_craft: 'Artesanía', cat_crops: 'Cultivos', cat_deco: 'Decoración', no_room: 'Falta espacio', no_room_tip: '¿No hay espacio suficiente? Amplía tu aldea o mueve un edificio (pulsación larga en el mapa).', no_room_go: 'Ampliar la aldea', lack_res: 'Faltan recursos', instant: '⏱ Inmediato', e_unavailable: 'Este edificio ya no está disponible: no se ha cobrado nada.', e_max_count: 'Ya tienes el máximo de este edificio: no se ha cobrado nada.',
       close: 'Cerrar',
       place_title: 'Colocar: {name}', place_hint: 'Arrastra el edificio, toca una casilla o usa las flechas.',
@@ -353,7 +353,7 @@ const DigVillage = (() => {
     },
     // Italien (préversion) : seulement la page « Bâtiments » (#212) ; le reste du village retombe sur l'anglais
     it: {
-      bp_title: 'Edifici', bp_build: 'Costruisci', bp_up: 'Migliora', bp_can: 'Pronto da costruire', bp_can_up: 'Pronto da migliorare', bp_later: 'Funzione in arrivo', bp_none: 'Per ora qui non c\'è altro da costruire.', bp_none_up: 'Nessun miglioramento disponibile per ora.', bp_lv: 'Liv. {a} → {b}', bp_busy: 'C\'è già un altro cantiere',
+      bp_title: 'Edifici', bp_build: 'Costruisci', bp_up: 'Migliora', bp_can: 'Pronto da costruire', bp_can_up: 'Pronto da migliorare', bp_later: 'Funzione in arrivo', bp_free: 'Gratis, niente da pagare', bp_none: 'Per ora qui non c\'è altro da costruire.', bp_none_up: 'Nessun miglioramento disponibile per ora.', bp_lv: 'Liv. {a} → {b}', bp_busy: 'C\'è già un altro cantiere',
       build: '🔨 Costruisci', catalog_title: 'Costruisci', soon: 'Prossimamente', built_n: '{n}/{m} costruiti', built_u: '{n} costruiti', cat_tabs: 'Categorie', cat_village: 'Villaggio', cat_eggs: 'Incubazione', cat_craft: 'Artigianato', cat_crops: 'Colture', cat_deco: 'Decorazioni', cr_title: 'Le mie colture',
       no_room: 'Spazio insufficiente', no_room_tip: 'Spazio insufficiente? Amplia il villaggio o sposta un edificio (tocco prolungato sulla mappa).', no_room_go: 'Amplia il villaggio', lack_res: 'Risorse mancanti', instant: '⏱ Immediato',
     },
@@ -1061,7 +1061,7 @@ const DigVillage = (() => {
   // ── Catalogue de construction (#200) : une page par-dessus la carte (caméra conservée), un onglet par catégorie non vide ──
   const CAT_TABS = ['village', 'eggs', 'craft', 'crops', 'deco'];
   /** Catégorie par type de bâtiment (les cultures se plantent sur une parcelle libre). Reste → Village. */
-  const CAT_OF = { incubator: 'eggs', forge: 'craft', foundry: 'craft', alchemy: 'craft', crafting: 'craft', leather: 'craft', training: 'eggs', sanctuary: 'craft', well: 'crops', farm: 'crops', decoration: 'deco' };
+  const CAT_OF = { incubator: 'eggs', forge: 'craft', foundry: 'craft', alchemy: 'craft', crafting: 'craft', leather: 'craft', training: 'eggs', sanctuary: 'craft', well: 'crops', farm: 'crops', cistern: 'crops', decoration: 'deco' };
   const _catTab = c => CAT_OF[c.kind] || 'village';
   /** Ce qui empêche de construire `c` : soon | max, sinon la place ET les ressources, chacune dite séparément. La place est calculée par le serveur. */
   function _blockers(c) {
@@ -1075,7 +1075,9 @@ const DigVillage = (() => {
   const _upgradable = () => ((_data && _data.buildings) || []).filter(b => b.work || b.next);
   const _onUps = () => _mode === 'view' && !!_sel && _sel.kind === 'catalog' && _sel.mode === 'up';
   /** Bâtiments posables qui n'ont encore aucune fonction (le dire dans la liste, #211). */
-  const NO_USE = ['storage', 'workshop'];
+  const NO_USE = ['storage', 'workshop', 'cistern'];
+  /** Recette vide (#238) : dit « gratuit » au lieu d'un encadré de coût sans ligne. */
+  const _noCost = r => !!r && !(r.coins > 0 || r.gems > 0 || r.fragments > 0) && !Object.keys(r.materials || {}).length;
   /** Sélection remise d'aplomb avant l'affichage : bâtiment visé → son détail, détail devenu impossible → la liste. */
   function _catNorm() {
     if (!_sel || _sel.kind !== 'catalog') return;
@@ -1111,6 +1113,7 @@ const DigVillage = (() => {
   function _catItem(c) {
     const why = _blockers(c), st = why.length ? why.map(w => [w, _whyText(w)]) : [['ok', `✓ ${tr('bp_can')}`]];
     if (c.free) st.unshift(['ok', tr('fo_free')]);   // #203
+    else if (c.status === 'active' && _noCost(c.recipe)) st.push(['ok', tr('bp_free')]);   // #238
     if (c.status === 'active' && (c.built || c.maxCount !== 1)) st.push(['n', _builtText(c)]);
     if (NO_USE.includes(c.kind)) st.push(['later', tr('bp_later')]);
     return _catRow(c.id, _catArt(c), loc(c.names), `${c.w}×${c.h}`, st, () => { _sel.item = c.id; _msg = null; render(); try { _root.querySelector('.vil-scr-back').focus({ preventScroll: true }); } catch (_) {} });
@@ -1129,7 +1132,7 @@ const DigVillage = (() => {
       if (_growAt()) tip.appendChild(btn(tr('no_room_go'), 'vil-btn vil-btn-small vil-cat-grow', _goGrow));
       box.appendChild(tip);
     }
-    if (c.free) box.appendChild(el('p', 'vil-fo-free', tr('fo_free')));   // #203
+    if (c.free || _noCost(c.recipe)) box.appendChild(el('p', 'vil-fo-free', tr(c.free ? 'fo_free' : 'bp_free')));   // #203, #238
     else { const { box: cost } = _upCost(c.recipe, c.test); cost.classList.add('vil-cat-cost'); box.appendChild(cost); }
     const foot = el('div', 'vil-cat-foot'), st = el('p', 'vil-cat-why'); st.id = `vil-why-${c.id}`;
     for (const w of why) st.appendChild(el('span', `is-${w}`, _whyText(w)));
@@ -1408,8 +1411,8 @@ const DigVillage = (() => {
     if (m) _sheet.appendChild(m);
     if (!moving) {
       const c = _cat(_ghost.type);
-      _sheet.querySelector('.vil-sheet-head .vil-h').appendChild(el('span', 'vil-pw-time', tr(_ghost.monumentId || (c && c.free) ? 'mon_free' : 'instant')));
-      if (c && c.recipe && !c.free) _sheet.append(_upCost(c.recipe, c.test).box);
+      _sheet.querySelector('.vil-sheet-head .vil-h').appendChild(el('span', 'vil-pw-time', tr(_ghost.monumentId || (c && (c.free || _noCost(c.recipe))) ? 'mon_free' : 'instant')));
+      if (c && c.recipe && !c.free && !_noCost(c.recipe)) _sheet.append(_upCost(c.recipe, c.test).box);
     }
     const pad = el('div', 'vil-pad');
     pad.appendChild(btn('←', 'vil-cbtn', () => _nudge(-1, 0), tr('left')));
@@ -2861,7 +2864,7 @@ const DigVillage = (() => {
     if (_crSub) _crReset();
     // ① Visuel + niveau actuel + description
     // Incubateur (#157) : sa chambre illustrée est l'écran principal → visuel réduit, règles dans son ⓘ (pas de description)
-    const hero = el('div', b.kind === 'incubator' || (b.kind === 'crafting' && _data.chestKeys) || (b.kind === 'leather' && _data.leather) || (b.kind === 'training' && _data.training) || (['well', 'farm'].includes(b.kind) && _cr()) || b.kind === 'forge' || b.kind === 'foundry' ? 'vil-hero vil-hero-compact' : 'vil-hero');
+    const hero = el('div', b.kind === 'incubator' || (b.kind === 'crafting' && _data.chestKeys) || (b.kind === 'leather' && _data.leather) || (b.kind === 'training' && _data.training) || (['well', 'farm'].includes(b.kind) && _cr()) || ['forge', 'foundry', 'cistern'].includes(b.kind) ? 'vil-hero vil-hero-compact' : 'vil-hero');
     const art = _heroArt(b, c);
     if (b.kind === 'house' && b.maxLevel > 1) { const lv = art.querySelector('.vil-hero-lv'); if (lv) lv.remove(); }   // #193 : niveau écrit une seule fois, dessous
     hero.appendChild(art);
