@@ -118,6 +118,12 @@ const DEFAULT_SETTINGS = {
   parcelRecipe: { coins: 8000, gems: 0, fragments: 0, materials: { pierre: 40, gres: 20, granite: 15 } },
 };
 
+/** #271 : premier terrain et maison de niveau 1 atteignables en une première courte session (mesures : tools/balance/village-start-271-sim.js). */
+const START_271 = {
+  land:  { coins: 1200, gems: 0, fragments: 0, materials: { pierre: 10, gres: 6, charbon: 2 } },
+  house: { coins: 2000, gems: 0, fragments: 0, materials: { pierre: 15, gres: 8, granite: 4 } },
+};
+
 const N = (fr, en, nl, es) => ({ fr, en, nl, es });
 /** Description de la Forge (#136, 20/12) : remplace le texte d'attente « Bientôt. » (une fois, si inchangé dans le panel). */
 const FORGE_DESC = N('Le feu de ta forge renforce ta pioche, matériau par matériau. Améliorations permanentes, travaux même hors ligne.',
@@ -654,6 +660,19 @@ const OWNER_DECISIONS = [
     apply: d => {
       const n = conn().prepare("UPDATE village_catalog SET status = 'hidden', updated_at = datetime('now'), updated_by = ? WHERE id = 'champ' AND status <> 'hidden'").run(`décision ${d.id}`).changes;
       return { champ: n ? 'hidden' : 'inchangé (déjà masqué)', placed: conn().prepare("SELECT COUNT(*) n FROM village_buildings WHERE type = 'champ'").get().n };
+    } },
+  // #271 : chaque coût n'est remplacé que s'il est encore celui d'origine ; retour arrière = ressaisir l'ancien coût au panel, jamais rejoué ici.
+  { id: 'issue271-first-land-house-2026-12-30', configKey: 'village_start_recipes',
+    note: 'GO du propriétaire du 29/12/2026 (#271) : premier terrain et maison niveau 1 nettement moins chers, pour tous les nouveaux joueurs ; '
+      + 'extensions, maison niveau 2+, autres bâtiments et acquis inchangés, aucun remboursement',
+    apply: d => {
+      const actor = `décision ${d.id}`, same = (a, b) => JSON.stringify(_normRecipe(a)) === JSON.stringify(_normRecipe(b)), out = {};
+      const land = settings().landRecipe, house = catalog().find(c => c.id === 'maison'), from = DEFAULT_CATALOG.find(c => c.id === 'maison').recipe;
+      if (same(land, DEFAULT_SETTINGS.landRecipe)) { updateSettings({ landRecipe: START_271.land }, { actor }); out.land = { from: land, to: START_271.land }; }
+      else out.land = 'inchangé (réglé au panel)';
+      if (house && same(house.recipe, from)) { saveCatalogItem('maison', { recipe: START_271.house }, { actor }); out.maison = { from: house.recipe, to: START_271.house }; }
+      else out.maison = 'inchangé (réglé au panel)';
+      return out;
     } },
 ];
 
@@ -2081,7 +2100,7 @@ function adminView() {
 module.exports = {
   effectsAt, KEY, KINDS, STATUSES, LEVEL_MODES, LEVEL_EFFECTS, DEFAULT_SETTINGS, DEFAULT_CATALOG, DEFAULT_LEVELS, OWNER_DECISIONS, VillageError,
   FORGE_TRACKS, FORGE_SLOTS, PROPOSED_PARCEL_FRAGMENTS, PROPOSED_PARCEL_COINS, nextParcelRecipe, forgeTracks, forgeRecipeSets, applyForgeRecipeSet,
-  init, applyOwnerDecisions, applyParcelWorks, PARCEL_WORKS_DECISION, PARCEL_COSTS_DECISION, registerKindGate, registerBuildOffer, registerBeforeSettle, registerTestKind, registerOccupancy, settings, catalog, updateSettings, saveCatalogItem, access, playerView, landCopy, namesOf, worksOf, visitView, shorten,
+  init, applyOwnerDecisions, applyParcelWorks, PARCEL_WORKS_DECISION, PARCEL_COSTS_DECISION, START_271, registerKindGate, registerBuildOffer, registerBeforeSettle, registerTestKind, registerOccupancy, settings, catalog, updateSettings, saveCatalogItem, access, playerView, landCopy, namesOf, worksOf, visitView, shorten,
   availability, buildingActive, buyLand, buyParcel, parcelRules, build, move, retireOld, RETIRED, upgrade, forgeUpgrade, trackLevel, trackBonus, forgeBonuses, forgeOwnedMax, levels, saveLevels, stats, adminView, parcelSeed, _setNow,
   operate: _op, checkSpot, pay: _pay, checkRecipe: _checkRecipe,   // #169 : opérations des ateliers (même transaction, même journal)
 };
