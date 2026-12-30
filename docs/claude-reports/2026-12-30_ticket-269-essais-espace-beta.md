@@ -4,7 +4,7 @@ https://github.com/ReC82/Dig/issues/269 — session du 30/12/2026
 
 ## 1. État réel
 
-**@@ETAT@@**
+**EN LIGNE — BÊTA RÉELLE (tous) — déployé en production (`63774d8`, 30/12/2026 08:45), en attente de recette**
 
 Déjà livré : les essais rapides existaient (#219), mais leurs boutons étaient mélangés au village, à la Forge, à la Collection et aux Épreuves → Cette
 session : ils ont tous quitté le jeu normal et se trouvent dans une seule liste, **Paramètres → Bêta → « Essais rapides »**.
@@ -32,14 +32,32 @@ Inchangés : durées, règles, gains, isolation, droits, état des essais en cou
 
 ## 4. SHA et procédure de test
 
-Branche `fix/269-essais-espace-beta` · `develop` : @@DEV@@
+Branche `fix/269-essais-espace-beta` · `develop` : `63774d8245c265a91b55c6bbf0e1f6756daabc2f` (branche `4a33751`)
 
 `node --test test/trial-hub-269.test.js` échoue si un écran de jeu ouvre un essai ou si un essai du serveur manque à la liste.
 Parcours réel : mode d'emploi en tête de `test/e2e/trial-hub-269.e2e.js`.
 
 ## 5. Vérifications
 
-@@VERIF@@
+**Tests locaux** : profil CRITIQUE, 365/365 fichiers, 2901/2901 verts en 19 min 39 s (arbre `ee494e62ac1a`). Preuve réutilisée pour `develop` et la release (même
+contenu). Un premier passage était rouge : cinq tests (#247, #248, #254, #255, #256) cherchaient encore l'entrée de l'essai dans `beta.js` ; ils la cherchent maintenant
+dans la liste unique et vérifient toujours qu'il n'y en a qu'une.
+
+**GitHub Actions** : success sur la [branche](https://github.com/ReC82/Dig/actions/runs/52702448548), sur
+[develop](https://github.com/ReC82/Dig/actions/runs/52705307295) et sur [main](https://github.com/ReC82/Dig/actions/runs/52705612871).
+
+**Parcours dans un navigateur** (serveur et base de test) : inscription par le vrai écran sur tablette 820 × 1180, compte neuf sans village, invité, compte avancé, 320 et
+390 px, PC au clavier, cinq langues. Les 28 essais ont été ouverts un par un : une seule phrase « Essai gratuit », retour à la liste, données réelles inchangées.
+
+**Anciens parcours des fonctions touchées**, adaptés à la nouvelle entrée : 18 passent en entier (#180, #203, #204, #219, #227 Ferme, #228, #232, #233, #245, #246, #247,
+#248, #251, #254, #255, #256, #260, #266). Sept autres ne vont pas au bout, et n'allaient
+déjà pas au bout sur `develop` avant ce ticket ; ils ne vont jamais moins loin ici. Contrôles réussis ici / avant : #224 17 / 17, #225 27 / 27, #227 graines 29 / 29,
+#229 32 / 31, #253 77 / 77, #249 26 / 12, #185 16 / 4. Ces scripts supposent un compte sans cadeau de Noël ou d'anciens écrans ; ils sont à remettre à jour (section 9).
+Les essais de ces sept tickets ont bien été ouverts par le nouveau parcours ci-dessus.
+
+**Production, en invité** (390 et PC) : phrase « Crée un compte pour ouvrir les essais rapides », aucun bouton d'essai, aucune erreur, aucun débordement.
+
+**Non vérifié** : tablette ou téléphone réel, et parcours connecté en production (aucun compte n'y a été créé).
 
 **Données des joueurs** : aucune migration, aucun drapeau changé, aucune écriture.
 
@@ -48,6 +66,10 @@ Parcours réel : mode d'emploi en tête de `test/e2e/trial-hub-269.e2e.js`.
 U1–U17 tenus sur les écrans modifiés (320, 390, tablette 820, PC ; français, anglais, néerlandais, espagnol, italien). U2 : une phrase, aucun jargon. U13 : la liste
 utilise des pictogrammes, comme les boutons qu'elle remplace ; aucun nouvel objet de jeu. U14 : aucune animation nécessaire. U17 : essais tous conservés.
 Captures avant / après relues : terrain (320, 390, tablette, PC), liste, Paramètres, Forge → Pierre, Collection → Diglings.
+
+![Ton futur terrain, avant puis après, sur téléphone et sur tablette](ticket-269/terrain-avant-apres.webp)
+
+![Liste des essais rapides sur tablette et sur téléphone](ticket-269/liste-essais.webp)
 
 ### API IA
 
@@ -60,7 +82,12 @@ n'est pas une zone du jeu et ne doit pas attirer un débutant.
 
 ## 6. Déploiement
 
-@@DEPLOY@@
+`63774d8` en service sur dig.lodygames.com et dig.lodylands.com (200, version `1.0.0+63774d8`), journal sans erreur, base contrôlée (`quick_check` ok).
+
+- **Copie de la base avant déploiement** : démarrage correct, six tables de joueurs identiques avant et après ; copie supprimée. Mêmes empreintes en production après la mise en service.
+- **Sauvegarde** : `dig-20261230-084516-pre-deploy-63774d8.sqlite`.
+- **Drapeaux** : 75 lignes, 0 restreinte, 0 à examiner, avant comme après.
+- **Retour arrière** : `9f67e19`, sans action sur la base.
 
 **Test à faire en jeu** (2 min) :
 
@@ -84,5 +111,11 @@ Aucune décision utilisateur nécessaire.
 
 ## 9. Restes
 
-- Rien pour ce ticket. #257 n'est pas concerné et n'a pas été touché.
+- **Après lancement** : remettre à jour les sept anciens parcours cités en section 5 (outils de contrôle seulement, aucun effet sur le jeu).
+- Rien d'autre pour ce ticket. #257 n'est pas concerné et n'a pas été touché.
 - Le premier terrain moins cher est le ticket #271 ; aucun coût n'a été modifié ici.
+
+## 10. Nettoyage
+
+Supprimés : dossier de session (202,5 Mo), 5 bases de test (4,4 Mo), 6 scripts temporaires, copie de la base de production, worktree de release (352,8 Mo) et worktree du ticket.
+Conservés : la branche, la sauvegarde d'avant déploiement et `/tmp/pw121` (outil partagé).
