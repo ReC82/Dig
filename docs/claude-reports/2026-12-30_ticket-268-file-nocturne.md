@@ -16,7 +16,7 @@ Ticket : https://github.com/ReC82/Dig/issues/268 · relevé du 30/12/2026, 05:47
 
 | Limite | Valeur | Origine | Consommé | Remise à zéro |
 |---|---|---|---|---|
-| Sessions par jour | 70 | locale : `cfg.max_sessions_per_day` (base d'état), même valeur dans `/opt/dig-orch/instance.env` | 8, celle-ci comprise ; reste 62 (record : 63) | 31/12 00:00 Bruxelles = 30/12 23:00 UTC |
+| Sessions par jour | 70 | locale : `cfg.max_sessions_per_day` (base d'état), même valeur dans `/opt/dig-orch/instance.env` | 7, celle-ci comprise ; reste 63 (record : 63 en un jour) | 31/12 00:00 Bruxelles = 30/12 23:00 UTC |
 | Fenêtre Claude 5 h | pause à 90 % | seuil local (défaut du code) sur une mesure du fournisseur | 11 % ; maximum récent 34 % | 30/12 08:00 = 07:00 UTC |
 | Fenêtre Claude 7 j | pause à 80 % | idem | 28 %, environ +8 points par jour | 02/01 07:00 = 06:00 UTC |
 | Dépassement payant Claude | refusé | fournisseur (désactivé au niveau de l'organisation) | – | – |
