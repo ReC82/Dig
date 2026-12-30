@@ -81,7 +81,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
       await s.page.locator('.vil-confirm .vil-btn-primary').dblclick(); await s.page.waitForSelector('[data-pw]');
       check('double clic : un seul débit', qty(A.a.uid, 'pierre') === 40 && qty(A.a.uid, 'argile') === 30, `${qty(A.a.uid, 'pierre')} / ${qty(A.a.uid, 'argile')}`);
       await pause(400); await s.shot('chantier-390');
-      p = await s.parcel(2, 3); check('#233 : une autre parcelle reste proposée, au prix du rang 2', /30 min/.test(p.txt) && await s.page.locator('.vil-parcel-go').count() === 1);
+      p = await s.parcel(2, 3); check('#233 : maison 1, place occupée ; le prix du rang 2 reste affiché', /30 min/.test(p.txt) && /\(1\/1\)/.test(p.txt) && await s.page.locator('.vil-parcel-go').count() === 0);
       await s.village(); await s.parcel(4, 3); check('après rechargement : chantier toujours là', await s.page.locator('[data-pw]').count() === 1);
       const now = Date.now(); db.prepare('UPDATE village_parcel_works SET started_ms = ?, ends_ms = ? WHERE user_id = ?').run(now - 896_000, now + 4000, A.a.uid);
       await s.village(); await s.parcel(4, 3); await s.shot('presque-390');

@@ -12,7 +12,7 @@
  *   - `adventure_trial` (#188) : partir à l'aventure, découvrir un lieu, y faire une expédition, puis fabriquer un catalyseur avec ses ressources.
  *   - `farm_trial` (#227) : construire la Ferme, passer au niveau 2, planter, récolter : la chance de graine monte à chaque étape.
  *   - `world_trial` (#229) : un Digling événementiel part en expédition ordinaire (XP, niveau), fait ses sorties du jour dans son monde, puis repart en ordinaire.
- *   - `parcels_trial` (#233) : aménager trois parcelles en même temps, chacune au prix de son rang et avec son propre compte à rebours.
+ *   - `parcels_trial` (#233) : améliorer la maison de 1 à 3 et aménager autant de parcelles en même temps, chacune au prix de son rang et avec son propre compte à rebours.
  *   - `places_trial` (#253) : deux Diglings prêtés de régimes différents, deux lieux ; on compare les chances affichées et ce qui revient.
  *   - `seeds_trial` (#227) : un Digling prêté par régime, des retours sans graine (malchance préparée), puis la graine garantie. Même tirage, même règle.
  * Moteurs partagés : village.parcelRules (rang, prix, positions des extensions), creatureExplore.trialTrip (tirage d'une sortie), leather.sourceOf, training.preview / sourceOf, crops.yieldOf / watered,
@@ -311,40 +311,61 @@ function eventView(userId) {
     steps: { start: stepView({}, tripSec()), special: stepView({}, cfg.durationMinutes * 60) }, items: itemsOf(Object.keys(s.trip?.loot ?? {})) };
 }
 
-// ── Extensions simultanées (#233) : un village de 6 parcelles et de quoi en lancer trois ──
-const LAND = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1]], SITES = 3;
+// ── Extensions simultanées (#233) : maison niveau 1 → 3, autant de chantiers à la fois que son niveau ──
+const LAND = [[0, 0], [1, 0], [-1, 0]], SITES = 6, HOUSE_MAX = 3, MAP = 2;   // MAP : le petit plan montre deux parcelles autour de la maison
 const REFINED = [require('./smelting').INGOT, require('./chestKeys').PLANK];   // hors catalogue des blocs : noms et images fournis ici
 const landHome = st => Grid.firstParcel(st.gridParcels);
 const landStart = st => { const o = landHome(st); return LAND.map(([x, y], i) => ({ px: o.px + x, py: o.py + y, ordinal: i })); };
 const landNext = (s, st) => village.parcelRules.next(s, st, village.parcelRules.house(s, st), {});   // recette telle quelle : lingots et planches sont fournis par l'essai
+const landMs = sec => Math.max(12_000, Quick.trialMs(sec));   // assez long pour voir un refus et améliorer la maison pendant un chantier court
+const landStep = (recipe, sec) => ({ ...stepView(recipe, sec), trialMs: landMs(sec) });
+/** Niveau suivant de la maison, au vrai barème ; au-delà des niveaux ouverts, celui du dernier niveau sert de modèle (essai seulement). */
+function houseStep(s, st) {
+  if (s.houseLevel >= HOUSE_MAX) return null;
+  const rows = village.levels(village.parcelRules.house(s, st).type), r = rows.find(x => x.level === s.houseLevel + 1) ?? rows.at(-1);
+  return { recipe: r?.recipe ?? {}, durationSec: r?.durationSec ?? 0 };
+}
+function landFresh() {
+  const st = village.settings(), s = { parcels: landStart(st), parcelWorks: [], houseLevel: 1 }, costs = [];
+  for (let i = 0; i < SITES; i++) { const n = landNext(s, st); if (!n) break; costs.push(n.recipe); s.parcelWorks.push({ px: -1 - i, py: -1 }); }   // rangs successifs, sans position
+  const goal = costs.length;
+  for (; s.houseLevel < HOUSE_MAX; s.houseLevel++) costs.push(houseStep(s, st).recipe);
+  return { stock: kit(...costs), job: null, parcels: s.parcels, parcelWorks: [], houseLevel: 1, houseWork: null, goal };
+}
 const parcels = Quick.create({
   key: 'parcels_trial',
-  fresh: () => {
-    const st = village.settings(), s = { parcels: landStart(st), parcelWorks: [] }, costs = [];
-    for (let i = 0; i < SITES; i++) { const n = landNext(s, st); if (!n) break; costs.push(n.recipe); s.parcelWorks.push({ px: -1 - i, py: -1 }); }   // rangs successifs, sans position
-    return { stock: kit(...costs), job: null, parcels: s.parcels, parcelWorks: [] };
-  },
-  // Comme en vrai : chaque chantier se termine seul, à son heure, et sa parcelle ne compte comme terrain qu'à ce moment-là
+  fresh: landFresh,
+  // Comme en vrai : chaque chantier se termine seul, à son heure ; sa parcelle, ou le niveau de la maison, ne compte qu'à ce moment-là
   settle: (s, now) => {
+    if (!s.houseLevel) Object.assign(s, landFresh());   // essai commencé avant la règle du 29/12 : il repart du début
     const due = s.parcelWorks.filter(w => w.endsAt <= now).sort((a, b) => a.endsAt - b.endsAt || a.index - b.index);
     for (const w of due) s.parcels.push({ px: w.px, py: w.py, ordinal: s.parcels.length });
     s.parcelWorks = s.parcelWorks.filter(w => w.endsAt > now);
+    if (s.houseWork && s.houseWork.endsAt <= now) { s.houseLevel = s.houseWork.target; s.houseWork = null; }
   },
   actions: {
     prepare(s, now, body) {
       const st = village.settings(), house = village.parcelRules.house(s, st), next = landNext(s, st), px = Number(body.px), py = Number(body.py);
       village.parcelRules.check(s, st, house, next, px, py);
       pay(s, next.recipe);
-      s.parcelWorks.push({ px, py, index: next.index, startedAt: now, endsAt: now + Quick.trialMs(next.durationSec) });
+      s.parcelWorks.push({ px, py, index: next.index, startedAt: now, endsAt: now + landMs(next.durationSec) });
+    },
+    house(s, now) {
+      if (s.houseWork) throw new village.VillageError(409, 'Des travaux sont déjà en cours sur ce bâtiment.', 'busy');
+      const up = houseStep(s, village.settings()); if (!up) throw new village.VillageError(409, 'Niveau maximum atteint.', 'max_level');
+      pay(s, up.recipe);
+      s.houseWork = { target: s.houseLevel + 1, startedAt: now, endsAt: now + landMs(up.durationSec) };
     },
   },
 });
 function parcelsView(userId) {
-  const s = parcels.read(userId), st = village.settings(), house = village.parcelRules.house(s, st), next = landNext(s, st), o = landHome(st), more = s.parcels.length - LAND.length;
-  const open = next && house.level >= next.houseLevel ? house.open : [];
-  return { ...base(parcels, userId, s), step: s.parcelWorks.length ? 'works' : more >= SITES ? 'done' : 'start', home: o, more, max: SITES,
+  const s = parcels.read(userId), st = village.settings(), house = village.parcelRules.house(s, st), next = landNext(s, st), o = landHome(st), more = s.parcels.length - LAND.length, up = houseStep(s, st);
+  const open = next && house.level >= next.houseLevel ? house.open.filter(p => Math.abs(p.px - o.px) <= MAP && Math.abs(p.py - o.py) <= MAP) : [];
+  const steps = { ...(next ? { start: landStep(next.recipe, next.durationSec) } : {}), ...(up ? { house: landStep(up.recipe, up.durationSec) } : {}) };
+  return { ...base(parcels, userId, s), step: s.parcelWorks.length ? 'works' : more >= s.goal ? 'done' : 'start', home: o, more, max: s.goal,
+    house: { level: s.houseLevel, slots: house.works.max, full: house.works.full, work: s.houseWork },
     parcels: s.parcels.map(p => ({ px: p.px, py: p.py })), works: s.parcelWorks, open: open.map(p => ({ px: p.px, py: p.py })),
-    steps: next ? { start: stepView(next.recipe, next.durationSec) } : {}, items: Object.fromEntries(REFINED.filter(i => next?.recipe.materials[i.id]).map(i => [i.id, { names: i.names, image: i.image, icon: i.icon }])) };
+    steps, items: Object.fromEntries(REFINED.filter(i => Object.values(steps).some(v => v.recipe.materials[i.id])).map(i => [i.id, { names: i.names, image: i.image, icon: i.icon }])) };
 }
 
 // ── Expéditions par destination (#253) : deux régimes, deux lieux, le même tirage qu'en vrai ──

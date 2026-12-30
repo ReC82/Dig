@@ -66,7 +66,7 @@ const CYCLE = {
   hunt(u) { run('hunt', 'incubate', u); until('hunt', u, 'hatch'); run('hunt', 'depart', u); until('hunt', u, 'claim'); },
   adventure(u) { run('adventure', 'explore', u); until('adventure', u, 'discover'); run('adventure', 'depart', u); until('adventure', u, 'claim'); run('adventure', 'craft', u); },
   world(u) { for (const a of ['depart', 'special', 'special', 'depart']) { run('world', a, u); until('world', u, 'claim'); } },
-  parcels(u) { for (let i = 0; i < 3; i++) { const v = view('parcels', u), { px, py } = v.open[0]; T.TRIALS.parcels.trial.run('prepare', u, { px, py, requestId: rid() }); clock += 2000; } clock = Math.max(...view('parcels', u).works.map(w => w.endsAt)); },
+  parcels(u) { for (let v = view('parcels', u); v.step !== 'done'; v = view('parcels', u)) { if (v.steps.house && !v.house.work) run('parcels', 'house', u); if (!v.house.full && v.open.length) T.TRIALS.parcels.trial.run('prepare', u, { ...v.open[0], requestId: rid() }); else clock += 12_000; } },
   places(u) { for (const [who, place] of [[0, 'lisiere'], [1, 'lisiere'], [1, 'rives_lac']]) { T.TRIALS.places.trial.run('depart', u, { who, place, requestId: rid() }); until('places', u, 'claim'); } },
   seeds(u) { while (!view('seeds', u).given) { run('seeds', 'send', u); until('seeds', u, 'claim'); } },
   potion(u) { for (let i = 0; i < 3; i++) { run('potion', 'brew', u); until('potion', u, 'collect'); } },
@@ -248,17 +248,25 @@ test('Digling événementiel (#229) : vraies durées et vrai barème d\'XP, nive
   digling(other, 'givrelutin'); assert.strictEqual(V().digling.names.fr, 'Niviko');
 });
 
-test('extensions simultanées (#233) : vrais rangs, prix et durées ; trois comptes à rebours indépendants ; même parcelle, non voisine et 4e sans ressources refusées', () => {
+test('extensions simultanées (#233) : maison 1 → 3, autant de chantiers que son niveau ; vrais rangs, prix et durées ; N+1e, même parcelle et non voisine refusées', () => {
   village.updateSettings({ maxParcels: 13, parcelRanks: require('../server/villageParcels').RANKS_199 });   // barème en ligne
-  run('parcels', 'reset', other); const V = () => view('parcels', other), st = village.settings(), prep = (px, py, requestId = rid()) => T.TRIALS.parcels.trial.run('prepare', other, { px, py, requestId });
-  const v0 = V(), rank = n => ({ ...village.nextParcelRecipe(st, n), ...(st.parcelRanks.length ? { materials: st.parcelRanks[n - 1].materials } : {}) }), free = v0.open;
-  assert.deepStrictEqual([v0.parcels.length, v0.more, v0.steps.start.recipe], [6, 0, rank(6)]); assert.ok(free.length >= 4);
-  assert.deepStrictEqual(Object.keys(v0.items).sort(), ['lingot_fer', 'planche_bois']); for (const it of Object.values(v0.items)) assert.ok(it.names.nl && fs.existsSync(path.join(PUB, it.image)));
-  assert.strictEqual(v0.stock.coins, rank(6).coins + rank(7).coins + rank(8).coins);
+  run('parcels', 'reset', other); const V = () => view('parcels', other), st = village.settings(), prep = (px, py, requestId = rid()) => T.TRIALS.parcels.trial.run('prepare', other, { px, py, requestId }), first = () => { const { px, py } = V().open[0]; return prep(px, py); };
+  const rank = n => ({ ...village.nextParcelRecipe(st, n), materials: st.parcelRanks[n - 1].materials }), up = village.levels('maison').find(l => l.level === 2), v0 = V(), slots = () => { const h = V().house; return [h.level, V().works.length, h.slots, h.full]; };
+  assert.deepStrictEqual([v0.parcels.length, v0.more, v0.max, v0.steps.start.recipe, slots()], [3, 0, 6, rank(3), [1, 0, 1, false]]); assert.deepStrictEqual(v0.steps.house.recipe.coins, up?.recipe.coins ?? 0);
+  assert.strictEqual(v0.items.lingot_fer.names.nl.length > 0 && fs.existsSync(path.join(PUB, v0.items.lingot_fer.image)), true);
   err(() => prep(v0.home.px + 3, v0.home.py), 'not_adjacent');
-  const k = rid(); prep(free[0].px, free[0].py, k); assert.strictEqual(prep(free[0].px, free[0].py, k).duplicate, true); err(() => prep(free[0].px, free[0].py), 'parcel_busy');
-  const first = V().works[0]; clock += 1000; assert.deepStrictEqual(V().steps.start.recipe, rank(7)); prep(free[1].px, free[1].py); clock += 1000; prep(free[2].px, free[2].py);
-  assert.deepStrictEqual([V().works.map(w => w.index), V().works[0], V().parcels.length, V().stock.coins], [[6, 7, 8], first, 6, 0]); err(() => prep(free[3].px, free[3].py), 'missing');
-  clock = first.endsAt - 1; assert.strictEqual(V().parcels.length, 6); clock += 1; assert.deepStrictEqual([V().parcels.length, V().works.length, V().step], [7, 2, 'works']);
-  clock += 60_000; assert.deepStrictEqual([V().step, V().more], ['done', 3]);
+  const k = rid(), p = v0.open[0]; prep(p.px, p.py, k); assert.strictEqual(prep(p.px, p.py, k).duplicate, true); err(() => prep(p.px, p.py), 'parcel_busy');
+  const w1 = V().works[0], kept = V().stock; assert.deepStrictEqual(slots(), [1, 1, 1, true]); err(first, 'parcel_works_full'); assert.deepStrictEqual(V().stock, kept);
+  run('parcels', 'house', other); err(() => run('parcels', 'house', other), 'busy'); err(first, 'parcel_works_full');
+  clock = w1.endsAt - 1; assert.strictEqual(V().parcels.length, 3); clock += 1; assert.deepStrictEqual([V().parcels.length, V().works.length], [4, 0]);
+  clock += 12_000; assert.deepStrictEqual(slots(), [2, 0, 2, false]); assert.deepStrictEqual(V().steps.start.recipe, rank(4));
+  first(); first(); err(first, 'parcel_works_full'); const last = V().works[1]; run('parcels', 'house', other);
+  clock = V().house.work.endsAt - 1; assert.strictEqual(V().house.level, 2); clock += 1; assert.strictEqual(V().house.level, 3); assert.ok(V().works.some(w => w.index === last.index));
+  while (V().works.length < 3) first(); err(first, 'parcel_works_full'); assert.strictEqual(V().steps.house, undefined); err(() => run('parcels', 'house', other), 'max_level');
+  clock += 60_000; while (V().step !== 'done') { first(); clock += 60_000; } assert.deepStrictEqual([V().more, V().stock.coins, V().stock.fragments, Object.values(V().stock.materials).filter(q => q > 0)], [6, 0, 0, []]);
+});
+
+test('extensions simultanées (#233) : un essai commencé avant la règle repart du début, sans erreur', () => {
+  const old = previews.getState('parcels_trial', other); delete old.houseLevel; previews.setState('parcels_trial', other, { ...old, parcelWorks: [] });
+  const v = view('parcels', other); assert.deepStrictEqual([v.house.level, v.parcels.length, v.step], [1, 3, 'start']);
 });

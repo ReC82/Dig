@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-30-extensions-niveau-maison",
+  "ticket": 233,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🏠",
+  "link": "village",
+  "audience": "registered",
+  "image": "/assets/village/v1/house-1-256.webp",
+  "titles": {
+    "fr": "🏠 Ta maison décide du nombre d'extensions en même temps",
+    "en": "🏠 Your house sets how many extensions run at once",
+    "nl": "🏠 Je huis bepaalt hoeveel uitbreidingen tegelijk lopen",
+    "es": "🏠 Tu casa decide cuántas ampliaciones haces a la vez"
+  },
+  "summaries": {
+    "fr": "Maison niveau 1 : une parcelle en travaux à la fois. Niveau 2 : deux en même temps. Les travaux déjà lancés continuent normalement, aux mêmes prix et aux mêmes durées.",
+    "en": "House level 1: one plot under works at a time. Level 2: two at once. Works already started carry on as usual, with the same prices and durations.",
+    "nl": "Huis niveau 1: één perceel in aanleg tegelijk. Niveau 2: twee tegelijk. Werken die al bezig zijn gaan gewoon door, met dezelfde prijzen en duur.",
+    "es": "Casa nivel 1: una parcela en obras a la vez. Nivel 2: dos a la vez. Las obras ya empezadas siguen con normalidad, con los mismos precios y duraciones."
+  }
+}
