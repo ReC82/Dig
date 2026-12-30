@@ -2335,10 +2335,12 @@ app.put('/api/admin/config', requireAdmin, (req, res) => {
       ?? installPrompt.validateConfigValue(key, value)
       ?? validateManualBlockRule(key, value)
       ?? require('./miningRules').validateConfigValue(key, value)
+      ?? require('./advancedCosts').validateConfigValue(key, value)
       ?? validateEconomyValue(key, value);
     if (checked.error) return res.status(400).json({ error: checked.error });
     const previous = getAdminConfig()[key];
     setAdminConfig(key, checked.value);
+    if (key === require('./advancedCosts').FROM) require('./advancedCosts').sync();   // #276 : effet immédiat, sans attendre la minute suivante
     // Audit (#25) : ancienne et nouvelle valeur, seulement si la valeur change
     if (previous !== checked.value) {
       antibot.logSecurityEvent('admin_config', {
@@ -4009,6 +4011,13 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') creatures.applyOwnerDecisions(process.env.DIG_HOLIDAY_GIFT === '0' ? creatures.OWNER_DECISIONS.filter(d => d.kind !== 'holiday168') : undefined);
 // #158 : ouverture de l'exploration de RECETTE (GO du propriétaire du 24/12 après l'éclosion #157), une seule fois
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./creatureExplore').applyOwnerDecisions();
+// Niveaux avancés (#276) : coûts en pièces de la saison du 04/01/2027, passage vérifié au démarrage puis chaque minute ; pas en test (bases neuves).
+// Après l'exploration : le bois doit déjà être une ressource connue
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') {
+  const syncCosts = () => { try { require('./advancedCosts').sync(); } catch (err) { console.error('[advancedCosts]', err.message); } };
+  syncCosts();
+  setInterval(syncCosts, 60_000).unref();
+}
 festive.init();                  // décembre festif : blocs festifs, curseurs, journal en ajout seul (#103)
 referralEgg.init();              // #157 : qualifications de filleuls (ajout seul) pour l'œuf de parrainage
 // Rétroactivité (#157) : parrainages existants réexaminés une fois au démarrage (mêmes règles, attribution idempotente)

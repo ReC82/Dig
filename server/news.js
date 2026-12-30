@@ -1333,6 +1333,24 @@ const SOON_DECISIONS = [
       },
     },
   },
+  {
+    // #276 (GO du propriétaire du 30/12) : appliqué à la date `village_costs_from` (server/advancedCosts.js) ; la nouveauté du changelog l'archive ce jour-là.
+    id: 'issue276-soon-niveaux-avances-2026-12-30', soonKey: 'niveaux-avances-pieces',
+    item: {
+      category: SOON, icon: '🪙', sortOrder: 30,
+      titles: { fr: 'Des niveaux avancés payés surtout en pièces', en: 'Advanced levels paid mostly in coins', nl: 'Hoge niveaus vooral met munten betaald', es: 'Niveles avanzados pagados sobre todo con monedas' },
+      summaries: { fr: 'Au village, plus de pièces et moins de matériaux pour les niveaux 3 à 5.',
+        en: 'In the village, more coins and fewer materials for levels 3 to 5.',
+        nl: 'In het dorp: meer munten en minder materialen voor niveaus 3 tot 5.',
+        es: 'En la aldea, más monedas y menos materiales para los niveles 3 a 5.' },
+      bodies: {
+        fr: 'Au début d\'une prochaine saison, les niveaux 3 à 5 de six bâtiments coûteront plus de pièces, et souvent moins de pierre, de charbon ou de granite. Un chantier lancé avant garde le prix payé. Le terrain, la maison et les premiers niveaux ne changent pas.',
+        en: 'At the start of an upcoming season, levels 3 to 5 of six buildings will cost more coins, and often less stone, coal or granite. Works started before keep the price paid. Land, house and first levels stay the same.',
+        nl: 'Aan het begin van een volgend seizoen kosten niveaus 3 tot 5 van zes gebouwen meer munten, en vaak minder steen, steenkool of graniet. Eerder gestarte werken behouden de betaalde prijs. Terrein, huis en eerste niveaus blijven gelijk.',
+        es: 'Al comienzo de una próxima temporada, los niveles 3 a 5 de seis edificios costarán más monedas, y a menudo menos piedra, carbón o granito. Las obras iniciadas antes conservan el precio pagado. El terreno, la casa y los primeros niveles no cambian.',
+      },
+    },
+  },
   // Annonce « Nouvelles missions quotidiennes » (#121, demande initiale) : NON créée. #68 est activé pour
   // tous à partir du 08/12/2026 00:00 (GO du propriétaire du 07/12) et a sa propre nouveauté du changelog :
   // la consigne est de ne pas annoncer comme future une fonctionnalité active.

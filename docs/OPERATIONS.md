@@ -952,3 +952,14 @@ porte ni de liste, tout est conservé, les Épreuves restent accessibles ; à co
 - **Ne pas revenir au code d'avant #266 pendant une saison adoucie** : les PV changeraient en pleine saison.
 - **Suivi** (lecture seule, agrégats) : `node tools/balance/deep-mining-266-watch.js --db /home/ubuntu/Dig/server/data/dig.sqlite`.
 - Journal d'inventaire : `mined_deep` = deuxième unité d'un bloc cassé dès 250 m.
+
+## Niveaux avancés payés surtout en pièces (ticket #276)
+
+- **Règle** : `server/advancedCosts.js`. À partir du jour `village_costs_from` (04/01/2027, 00:00 UTC), 14 niveaux (3 à 5) de six bâtiments coûtent plus
+  de pièces et moins de matériaux. Vérifié au démarrage puis chaque minute ; chaque passage est noté dans `village_audit` (`advanced_costs`).
+- **Annuler ou revenir en arrière** : Config → Saisons et ligues → `village_costs_from` = `jamais`. Les anciens coûts reviennent aussitôt ; chantiers payés,
+  niveaux et stocks ne bougent pas. Archiver aussi l'annonce `2027-01-04-niveaux-avances-pieces` si elle n'est pas encore parue.
+- **Ajuster un seul prix** : 🏡 Mon village → table des niveaux. Une valeur saisie là n'est jamais écrasée, ni à l'aller ni au retour.
+- **Revenir au code d'avant #276** ne rend pas les anciens prix : mettre d'abord `jamais`.
+- **Simulateur** : `node tools/balance/coin-sinks-276-sim.js`. Plafond à respecter : un prix unique doit rester sous les pièces libres d'une semaine d'un
+  joueur occasionnel, car les pièces repartent à zéro à chaque saison.
