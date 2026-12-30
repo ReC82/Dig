@@ -392,6 +392,15 @@ const FEATURES = {
     ownEntry: true,
     description: 'Mon village → Construire → Cultures : la Ferme 2×2 ajoute des points à la chance de retrouver la graine à chaque récolte (+5 par niveau, plafond de chaque plante). Niveaux et coûts : 🏡 Mon village ; chance de base et plafond : réglages des cultures. OFF : plus de construction ni de bonus pour les NOUVELLES plantations ; fermes, niveaux et cultures déjà semées conservés.',
   },
+  well_trial: {
+    label: 'Puits évolutif (essai rapide)',
+    ticket: 236,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Essai rapide (#236) : TEST gratuit seulement. Le vrai puits suit le drapeau des cultures, crops.',
+    description: 'Paramètres → Bêta → Essais rapides : améliorer le puits du niveau 1 au niveau 5 et récolter 1 à 5 seaux par cycle. Barèmes du vrai jeu, durées ÷ 720 (3 à 30 s). TEST : aucun débit, seau, bâtiment ni notification réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
+  },
   farm_trial: {
     label: 'Ferme (essai rapide)',
     ticket: 227,

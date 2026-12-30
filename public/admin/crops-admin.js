@@ -21,7 +21,6 @@ function renderCropsAdmin(d, form = true) {
     document.getElementById('crp-speed').value = String(d.settings.speed);
     const w = d.settings.well;
     document.getElementById('crp-well-minutes').value = String(w.minutes);
-    document.getElementById('crp-well-qty').value = String(w.qty);
     document.getElementById('crp-well-enabled').checked = w.enabled;
     const tb = document.getElementById('crp-rows');
     tb.textContent = '';
@@ -81,7 +80,7 @@ document.getElementById('crp-save')?.addEventListener('click', async () => {
     plants[tr.dataset.plant] = x;
   }
   const r = await api('PUT', '/api/admin/crops', { speed: Number(document.getElementById('crp-speed').value), plants, well: {
-    minutes: Number(document.getElementById('crp-well-minutes').value), qty: Number(document.getElementById('crp-well-qty').value),
+    minutes: Number(document.getElementById('crp-well-minutes').value),
     enabled: document.getElementById('crp-well-enabled').checked } });
   if (!r.ok) { adMessage('crp-msg', r.data?.error || 'Erreur.', false); return; }
   adMessage('crp-msg', r.data.changed ? 'Réglages enregistrés.' : 'Aucun changement.', true);

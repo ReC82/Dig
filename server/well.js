@@ -9,6 +9,8 @@
  *     réinitialisation du bac à sable `crops` le retire, sans toucher un vrai bâtiment.
  *   - CYCLE volontaire : vide → `lower` (seau descendu, durée serveur) → prêt → `raise` (eau créditée UNE fois) → vide. Aucune
  *     production passive ni relance automatique. Un seul seau par puits (index unique en base). Un seau prêt attend sans limite.
+ *   - NIVEAUX (#236) : un seul cycle à la fois, mais 1 à 5 seaux par cycle selon le niveau ACQUIS du bâtiment (table commune `village_levels`, effet
+ *     `buckets`). Le puits reste utilisable pendant ses travaux ; un cycle déjà lancé garde sa quantité, même si le niveau monte avant la remontée.
  *   - Durée et quantité FIGÉES à la descente ; durée ÷ accélération de recette des cultures (`speed`).
  *   - L'eau est l'objet `seau_eau` (inventaire réel, ou stock de test en recette), débité par l'arrosage de crops.js (contrat #171) : aucun second moteur.
  * Chaque action passe par village.operate : transaction, clé de requête, main de jeu, révision (deux appareils), journal.
@@ -39,7 +41,7 @@ function init() {
     CREATE UNIQUE INDEX IF NOT EXISTS idx_village_wells_active ON village_wells (building_id) WHERE raised_ms IS NULL;
     CREATE INDEX IF NOT EXISTS idx_village_wells_user ON village_wells (user_id, id);
   `);
-  village.registerTestKind(KIND, crops.open, () => !crops.isPublic());
+  village.registerTestKind(KIND, crops.open, () => !crops.isPublic(), () => crops.settings().speed);
   crops.registerSandboxPart({ count: uid => _sandbox(uid, 'SELECT COUNT(*) n FROM'), reset: uid => _sandbox(uid, 'DELETE FROM') });
 }
 
@@ -54,6 +56,10 @@ function _sandbox(uid, verb) {
   return n;
 }
 
+/** Seaux par cycle à ce niveau (table du panel), bornés comme elle : aucun autre multiplicateur. */
+const MAX_BUCKETS = village.LEVEL_EFFECTS[KIND].buckets.max;
+const bucketsAt = level => Math.min(MAX_BUCKETS, Math.max(1, village.effectsAt(TYPE, level)?.buckets ?? 1));
+
 const active = (scope, userId) => conn().prepare('SELECT * FROM village_wells WHERE scope = ? AND user_id = ? AND raised_ms IS NULL ORDER BY id').all(scope, userId);
 const _t = scope => (scope === 'sandbox' ? { test: true } : {});
 const _pub = r => ({ id: r.id, buildingId: r.building_id, qty: r.qty, startedMs: r.started_ms, readyMs: r.ready_ms });
@@ -65,21 +71,22 @@ function _op(userId, kind, body, opts, fn) {
   return village.operate(userId, kind, body, opts, ctx => {
     const scope = crops.scopeIn(userId, ctx.scope);
     // Puits réel (payé) et puits de recette ne se mélangent jamais
-    if (!ctx.state.buildings.some(b => b.id === bid && b.kind === KIND && !!b.test === (scope === 'sandbox'))) throw new VillageError(409, 'Ce puits n\'est plus là : vue actualisée.', 'well_gone');
-    return fn({ ...ctx, scope }, bid, active(scope, userId).find(r => r.building_id === bid) ?? null);
+    const b = ctx.state.buildings.find(v => v.id === bid && v.kind === KIND && !!v.test === (scope === 'sandbox'));
+    if (!b) throw new VillageError(409, 'Ce puits n\'est plus là : vue actualisée.', 'well_gone');
+    return fn({ ...ctx, scope, level: b.level }, bid, active(scope, userId).find(r => r.building_id === bid) ?? null);
   });
 }
 
 /** Descend le seau : rien à payer, l'eau ne sera créditée qu'à la remontée. */
 function lower(userId, body = {}, opts = {}) {
-  return _op(userId, 'well_lower', body, opts, ({ scope, now }, bid, cur) => {
+  return _op(userId, 'well_lower', body, opts, ({ scope, now, level }, bid, cur) => {
     if (cur) throw new VillageError(409, 'Un seau est déjà descendu.', 'well_busy');
     const s = crops.settings();
     if (!s.well.enabled) throw new VillageError(409, 'Le puits est en pause.', 'well_paused');
-    const ready = now + crops.durationOf(s.well.minutes, scope, s);
+    const qty = bucketsAt(level), ready = now + crops.durationOf(s.well.minutes, scope, s);
     const id = Number(conn().prepare('INSERT INTO village_wells (scope, user_id, building_id, qty, started_ms, ready_ms) VALUES (?, ?, ?, ?, ?, ?)')
-      .run(scope, userId, bid, s.well.qty, now, ready).lastInsertRowid);
-    return { payload: { buildingId: bid, wellId: id, readyMs: ready, ..._t(scope) }, result: { wellId: id, readyMs: ready } };
+      .run(scope, userId, bid, qty, now, ready).lastInsertRowid);
+    return { payload: { buildingId: bid, wellId: id, readyMs: ready, qty, ..._t(scope) }, result: { wellId: id, readyMs: ready, qty } };
   });
 }
 
@@ -95,10 +102,10 @@ function raise(userId, body = {}, opts = {}) {
   });
 }
 
-/** Bloc `crops.well` de la vue du village, dans la portée des cultures. */
-function villageView(userId, scope) {
-  const s = crops.settings();
-  return { type: TYPE, enabled: s.well.enabled, qty: s.well.qty, minutes: s.well.minutes, durationMs: crops.durationOf(s.well.minutes, scope, s), buckets: active(scope, userId).map(_pub) };
+/** Bloc `crops.well` de la vue du village, dans la portée des cultures ; `qty` : seaux du prochain cycle. */
+function villageView(userId, scope, buildings = []) {
+  const s = crops.settings(), b = buildings.find(v => v.kind === KIND);
+  return { type: TYPE, enabled: s.well.enabled, qty: bucketsAt(b?.level ?? 1), minutes: s.well.minutes, durationMs: crops.durationOf(s.well.minutes, scope, s), buckets: active(scope, userId).map(_pub) };
 }
 
 function adminRecent() {
@@ -107,4 +114,4 @@ function adminRecent() {
     startedAt: new Date(r.started_ms).toISOString(), qty: r.qty, state: r.raised_ms ? 'raised' : Grid.wellState(_pub(r), now).state }));
 }
 
-module.exports = { TYPE, KIND, init, lower, raise, villageView, adminRecent };
+module.exports = { TYPE, KIND, bucketsAt, init, lower, raise, villageView, adminRecent };

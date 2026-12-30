@@ -27,7 +27,7 @@ const PUB = path.join(__dirname, '..', 'public');
 const c = () => db.getDb(), rid = () => crypto.randomBytes(8).toString('hex');
 const err = (fn, code) => assert.throws(fn, e => e.code === code, code);
 const view = (k, u) => T.TRIALS[k].view(u), run = (k, a, u, requestId = rid()) => T.TRIALS[k].trial.run(a, u, { requestId });
-const FLAGS = ['satchel_trial', 'camp_trial', 'crops_trial', 'farm_trial', 'hunt_trial', 'hidden_trial', 'adventure_trial', 'potion_trial', 'world_trial', 'parcels_trial', 'places_trial', 'seeds_trial'], KINDS = Object.keys(T.TRIALS);
+const FLAGS = ['well_trial', 'satchel_trial', 'camp_trial', 'crops_trial', 'farm_trial', 'hunt_trial', 'hidden_trial', 'adventure_trial', 'potion_trial', 'world_trial', 'parcels_trial', 'places_trial', 'seeds_trial'], KINDS = Object.keys(T.TRIALS);
 let clock = Date.parse('2026-12-28T17:00:00Z'), lody, other, novice;
 
 function newUser(name, full) {
@@ -58,6 +58,7 @@ function until(k, u, action) {
   clock = at; if (action) run(k, action, u);
 }
 const CYCLE = {
+  well(u) { for (let v = view('well', u); v.step !== 'done'; v = view('well', u)) { if (v.steps.up) { run('well', 'upgrade', u); until('well', u); } run('well', 'lower', u); clock = view('well', u).bucket.endsAt; run('well', 'raise', u); } },
   satchel(u) { run('satchel', 'craft', u); until('satchel', u, 'collect'); run('satchel', 'equip', u); run('satchel', 'depart', u); until('satchel', u, 'claim'); },
   camp(u) { run('camp', 'build', u); until('camp', u); run('camp', 'train', u); until('camp', u, 'collect'); run('camp', 'depart', u); until('camp', u, 'claim'); },
   crops(u) { run('crops', 'plant', u); run('crops', 'lower', u); until('crops', u, 'raise'); run('crops', 'water', u); until('crops', u, 'harvest'); },
@@ -272,4 +273,13 @@ test('extensions simultanées (#233) : maison 1 → 3, autant de chantiers que s
 test('extensions simultanées (#233) : un essai commencé avant la règle repart du début, sans erreur', () => {
   const old = previews.getState('parcels_trial', other); delete old.houseLevel; previews.setState('parcels_trial', other, { ...old, parcelWorks: [] });
   const v = view('parcels', other); assert.deepStrictEqual([v.house.level, v.parcels.length, v.step], [1, 3, 'start']);
+});
+
+test('puits évolutif (#236) : vraie table, 1 à 5 seaux, cycle figé au lancement même si les travaux finissent avant, une seule récolte', () => {
+  const V = () => view('well', other), rows = village.levels('puits'); run('well', 'reset', other);
+  assert.deepStrictEqual([V().level, V().max, V().qty, V().next, V().steps.start.durationSec, V().steps.up.recipe, V().steps.up.durationSec], [1, 5, 1, 2, 1800, rows[1].recipe, 1800]);
+  err(() => run('well', 'raise', other), 'stale'); run('well', 'upgrade', other); err(() => run('well', 'upgrade', other), 'busy'); run('well', 'lower', other); err(() => run('well', 'lower', other), 'stale');
+  clock = V().bucket.endsAt - 1; err(() => run('well', 'raise', other), 'wait'); clock += 1; assert.deepStrictEqual([V().level, V().bucket.qty], [2, 1]);
+  run('well', 'raise', other); err(() => run('well', 'raise', other), 'stale'); assert.deepStrictEqual([V().got, V().water, V().qty], [1, 1, 2]);
+  CYCLE.well(other); assert.deepStrictEqual([V().level, V().got, V().stock.coins, V().steps.up], [5, 5, 0, undefined]); err(() => run('well', 'upgrade', other), 'stale');
 });

@@ -81,7 +81,7 @@ test('construction : emprise 2×2 contrôlée, un seul puits, coût affiché mai
   err(() => go(village.build, lody, { type: 'puits', x: 18, y: 12 }), 'max_count');
   assert.strictEqual(real(lody), before);
   assert.strictEqual(puits(lody).test, true);
-  assert.strictEqual(village.levels('puits').length, 0, 'niveau 1 uniquement');
+  assert.strictEqual(puits(lody).level, 1, 'niveaux : test/well-levels-236.test.js');
   err(() => go(crops.plant, lody, { px: 4, py: 3, plant: 'ble' }), 'parcel_built');
 });
 
@@ -146,15 +146,15 @@ test('boucle complète : puits → arrosage → pousse → récolte ; sans eau, 
 test('réglages : durée et quantité figées à la descente ; puits en pause, le seau descendu se remonte', () => {
   const buildingId = puits(lody).id, n = water(lody);
   go(well.lower, lody, { buildingId });
-  crops.updateSettings({ speed: 1, well: { minutes: 60, qty: 3, enabled: false } });
-  for (const bad of [{ minutes: 0 }, { qty: 21 }, { qty: 1.5 }, { enabled: 'oui' }]) err(() => crops.updateSettings({ well: bad }), 'bad_setting');
+  crops.updateSettings({ speed: 1, well: { minutes: 60, enabled: false } });
+  for (const bad of [{ minutes: 0 }, { minutes: 1.5 }, { enabled: 'oui' }]) err(() => crops.updateSettings({ well: bad }), 'bad_setting');
   clock += 30 * SEC;
   go(well.raise, lody, { buildingId });
   assert.strictEqual(water(lody), n + 1);
   err(() => go(well.lower, lody, { buildingId }), 'well_paused');
   crops.updateSettings({ well: { enabled: true } });
   assert.strictEqual(go(well.lower, lody, { buildingId }).result.readyMs - clock, 60 * MIN);
-  assert.strictEqual(view(lody).crops.well.buckets[0].qty, 3);
+  assert.strictEqual(view(lody).crops.well.buckets[0].qty, 1);
 });
 
 test('déplacement et changement de saison : seau en cours conservé', () => {
@@ -185,7 +185,7 @@ test('OFF d\'urgence : actions fermées, puits et seau conservés ; réinitialis
 
 test('panel et visuels', () => {
   const v = crops.adminView();
-  assert.deepStrictEqual(v.settings.well, { enabled: true, minutes: 60, qty: 3 });
+  assert.deepStrictEqual(v.settings.well, { enabled: true, minutes: 60 });
   go(well.lower, lody, { buildingId: puits(lody).id });
   assert.strictEqual(crops.adminView().recentWells[0].username, 'lody');
   for (const f of ['well-1', ...Assets.WELL_FILES]) for (const z of Assets.BUILDING_SIZES) assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', Assets.BASE, `${f}-${z}.webp`)), f);
