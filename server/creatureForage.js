@@ -13,6 +13,8 @@
  *   - TABLE PAR LIEU (#253) : la même liste sert à l'affichage et au tirage. Ce qui se mange ou se chasse dépend du régime ; graines et récoltes
  *     non comestibles (`CARRIED`) sont pour tous. Chance de graine PAR LIEU (`seedZones`, sinon `seedChancePct`), jamais par espèce ; `pct` = vraie
  *     chance d'en rapporter au moins un dans la sortie, nombre de trouvailles et poids compris.
+ *   - GARANTIE (#227) : au plus `seedGuarantee` retours de suite sans graine, par COMPTE. Règle et graine figées au départ (`pityOf`), série comptée au
+ *     retour (`pityStep`), une seule fois ; jamais une graine rare, jamais un second tirage.
  *   - GRAINES : contrat commun avec #171 (cultures) et #188 (aventures) : `seed = { plantId, harvest, zoneId }`.
  */
 
@@ -114,7 +116,7 @@ const DEFAULT_FORAGE = {
  * `issue205-…` de creatureExplore.js (même chance de graine par heure de sortie + repos). Le Mousselin (herbivore, premier œuf garanti à chaque compte) en rend les trois accessibles à tous.
  */
 const DEFAULT_PUBLIC = {
-  enabled: false, openedAt: null, findsMin: null, finds: 3, seedChancePct: 25, seedZones: {},
+  enabled: false, openedAt: null, findsMin: null, finds: 3, seedChancePct: 25, seedZones: {}, seedGuarantee: 0,
   tables: {
     lisiere: [...DEFAULT_FORAGE.tables.lisiere, { item: 'graine_ble', min: 1, max: 1 }, { item: 'croc', min: 1, max: 1 }, { item: 'corne', min: 1, max: 1 }],
     rives_lac: [...DEFAULT_FORAGE.tables.rives_lac.filter(e => e.item !== 'graine_roseau'), { item: 'graine_lampiole', min: 1, max: 1 }, { item: 'graine_ble', min: 1, max: 1 }],
@@ -202,7 +204,7 @@ function place(cfg, zoneId) {
     const pct = by.map(x => x[1].pct);
     items.push({ item: e.item, rarity: by[0][1].rarity, food: BY_ID.get(e.item).food, min: e.min, max: e.max * cfg.finds, diets: by.length === DIET_KEYS.length ? null : by.map(x => x[0]), pctMin: Math.min(...pct), pctMax: Math.max(...pct) });
   }
-  return { finds: cfg.finds, findsMin: _findsMin(cfg), items, seeds: base.seeds, seedChancePct: base.seedChancePct };
+  return { finds: cfg.finds, findsMin: _findsMin(cfg), items, seeds: base.seeds, seedChancePct: base.seedChancePct, seedCounts: pityCounts(base) };   // #227 : un retour d'ici compte-t-il pour la garantie ?
 }
 
 /** Tirage d'une sortie : `rand(n)` = entier uniforme 0…n-1. Une graine au plus, toujours en plus des trouvailles. */
@@ -216,6 +218,28 @@ function roll(cfg, zoneId, key, rand) {
   if (total > 0) for (let i = 0; i < finds; i++) { const x = pick(c.finds, w, total); if (x) add(x); }
   if (c.seeds.length && chance > 0 && rand(10_000) < Math.round(chance * 100)) add(pick(c.seeds, x => x.weight, c.seeds.reduce((a, x) => a + x.weight, 0)));
   return out;
+}
+
+/**
+ * #227 — garantie anti-série noire. `pityOf` : contrat figé au départ d'une sortie ordinaire, { max, item }, null si la garantie est coupée ou si le lieu n'offre
+ * aucune graine ordinaire. Tiré APRÈS tout le butin : il ne change aucun tirage. Même répartition que le jet du lieu, graines rares exclues.
+ */
+function pityOf(cfg, zoneId, rand) {
+  if (!(cfg.seedGuarantee > 0) || !(seedPct(cfg, zoneId) > 0)) return null;
+  const l = compatible(cfg, zoneId, null).seeds.filter(x => !RARE_SEEDS.has(x.item));
+  return l.length ? { max: cfg.seedGuarantee, item: l[l.length > 1 ? rand(l.length) : 0].item } : null;
+}
+const isSeed = id => BY_ID.get(id)?.food === 'seed';
+/** Sortie qui compte dans la série : son lieu offrait une graine ordinaire (table figée au départ, anciennes sorties comprises). */
+const pityCounts = f => !!f && f.seedChancePct > 0 && (f.seeds ?? []).some(x => isSeed(x.item) && !RARE_SEEDS.has(x.item));
+/**
+ * Un retour : { streak, gift }. Une graine trouvée, même rare, remet la série à zéro ; sinon la sortie qui atteint `max` rapporte SA graine figée.
+ * Une sortie partie sans contrat (avant #227) avance la série sans jamais recevoir la garantie.
+ */
+function pityStep(streak, f, loot) {
+  if (!pityCounts(f)) return { streak, gift: null };
+  if (Object.keys(loot).some(id => isSeed(id) && loot[id] > 0)) return { streak: 0, gift: null };
+  return f.pity && streak + 1 >= f.pity.max ? { streak: 0, gift: f.pity.item } : { streak: streak + 1, gift: null };
 }
 
 /** Lecture tolérante : entrées inconnues ignorées, lieux absents = valeurs par défaut. */
@@ -274,6 +298,10 @@ function check(input, before, fail) {
       if (v === null) delete next.public.seedZones[z]; else next.public.seedZones[z] = rate(v, `Chance de graine, ${z} (%)`);
     }
   }
+  if (pub?.seedGuarantee !== undefined) {   // #227 : 0 = coupée ; les sorties parties gardent leur règle
+    next.public.seedGuarantee = int(pub.seedGuarantee, 0, 50, 'Graine garantie (retours)');
+    if (next.public.seedGuarantee === 1) fail('Graine garantie : 0 (coupée) ou entre 2 et 50 retours.', 'bad_setting');
+  }
   if (pub?.findsMin !== undefined) next.public.findsMin = pub.findsMin === null ? null : int(pub.findsMin, 1, next.public.finds, 'Trouvailles minimum par sortie');
   else if (next.public.findsMin > next.public.finds) next.public.findsMin = next.public.finds;
   if (input.simulateDiet !== undefined) {
@@ -288,4 +316,4 @@ function check(input, before, fail) {
 }
 
 module.exports = { publicCfg, DEFAULT_PUBLIC, CONTRACT_VERSION, DIETS, DIET_DETAILS, DIET_KEYS, SPECIES_DIETS, RESOURCES, TEST_ZONES, DEFAULT_FORAGE, isNatural, resource: id => BY_ID.get(id) ?? null,
-  dietKey, diet, dietView, dietList, CARRIED, RARE_SEEDS, SEED_ZONES, seedPct, compatible, preview, place, roll, normalize, check };
+  dietKey, diet, dietView, dietList, CARRIED, RARE_SEEDS, SEED_ZONES, seedPct, compatible, preview, place, roll, isSeed, pityOf, pityCounts, pityStep, normalize, check };

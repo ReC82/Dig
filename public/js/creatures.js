@@ -68,7 +68,7 @@ const DigCreatures = (() => {
       ch_referral: 'Cadeau de parrainage', ch_admin: 'Essai', disc_title_ref: 'Œuf de parrainage reçu !', disc_story_ref: 'Tes filleuls ont creusé profond : ce gros œuf chaud est ta récompense. Quelque chose bouge à l\'intérieur…',
       disc_title_test: 'Œuf expérimental reçu', disc_story_test: 'Un œuf d\'essai pour découvrir l\'incubateur : place-le dans ton incubateur du village.',
       d_line: 'Régime : {d}', x_got_bag: 'Butin d\'essai (non crédité) :', x_got_real: 'Ajouté à ton inventaire :', x_natural: '{n} trouvailles selon son régime{d}', x_natural_none: 'Rien pour son régime ({d}) ici', x_seed: '{p} %', x_seed_t: 'Trouvaille rare : {p} % de chance par sortie', x_sim: 'régime simulé', x_bag: 'Inventaire d\'essai (non crédité)',
-      x_natural_txt: 'Le lieu décide de ce qui s\'y trouve, le régime de l\'espèce décide de ce que ton {DIGLING} rapporte. Les graines sont pour tous les régimes. Aucun besoin de le nourrir.', x_seed_lv: 'Graine : {p} % par sortie, dont +{b} grâce à son niveau',
+      x_natural_txt: 'Le lieu décide de ce qui s\'y trouve, le régime de l\'espèce décide de ce que ton {DIGLING} rapporte. Les graines sont pour tous les régimes. Aucun besoin de le nourrir.', x_seed_sure: '🌱 Graine garantie après une longue série sans graine.', x_seed_lv: 'Graine : {p} % par sortie, dont +{b} grâce à son niveau',
       xh_btn: 'Historique', xh_title: 'Historique d\'XP', xh_none: 'Aucun gain d\'XP pour l\'instant.', xh_never: 'Ce {DIGLING} ne gagne pas d\'XP.', xh_max: 'Niveau maximum : il ne gagne plus d\'XP.', xh_since: 'Historique disponible à partir du {d}.', xh_partial: 'Les gains plus anciens ne sont pas détaillés.', xh_all: 'Toutes les sources', xh_more: 'Voir plus', xh_err: 'Historique indisponible.', xh_cap: 'limité par le niveau maximum', xh_lvl: 'Niveau {l} atteint', xh_expedition: 'Expédition', xh_training: 'Entraînement', xh_cave: 'Victoire en grotte', xh_survival: 'Survie',
       t_xp: '{a} / {b} XP', t_max: 'Niveau maximum', t_next: 'Niveau {l} : {b} par expédition', t_lvl: 'Niveau {l}', t_line: 'Niveau {l} · {b}', t_ret: '+{n} XP au retour', t_gain: '+{n} XP', t_up: 'Niveau {l} atteint !', t_go: 'S\'entraîner', t_on: 'S\'entraîne au camp : encore {t}', t_done: 'Séance terminée : son XP l\'attend au camp.', t_collect: 'Aller au camp', s_trained: 'XP à récupérer au camp', vm_train: '{n} à l\'entraînement', e_in_training: 'Ton {DIGLING} s\'entraîne au camp.',
       e_gear_full: 'Ses deux emplacements sont pris : retire d\'abord une sacoche.', g_title: 'Sacoches', e_gear_away: 'Attends son retour d\'expédition.', e_gear_none: 'Aucune sacoche rangée : retire-la d\'abord à un autre {DIGLING}.', e_gear_same: 'Il porte déjà cette sacoche.', e_gear_unfit: 'Ce {DIGLING} ne peut pas porter de sacoche.',
@@ -174,7 +174,7 @@ const DigCreatures = (() => {
       ch_referral: 'Referral gift', ch_admin: 'Trial', disc_title_ref: 'Referral egg received!', disc_story_ref: 'Your friends dug deep: this big warm egg is your reward. Something is moving inside…',
       disc_title_test: 'Experimental egg received', disc_story_test: 'A trial egg to try the incubator: place it in your village incubator.',
       d_line: 'Diet: {d}', x_got_bag: 'Trial loot (not credited):', x_got_real: 'Added to your inventory:', x_natural: '{n} finds based on its diet{d}', x_natural_none: 'Nothing for its diet ({d}) here', x_seed: '{p}%', x_seed_t: 'Rare find: {p}% chance per trip', x_sim: 'simulated diet', x_bag: 'Trial inventory (not credited)',
-      x_natural_txt: 'The place decides what can be found, the species\' diet decides what your {DIGLING} brings back. Seeds are for every diet. You never need to feed it.', x_seed_lv: 'Seed: {p}% per trip, including +{b} from its level',
+      x_natural_txt: 'The place decides what can be found, the species\' diet decides what your {DIGLING} brings back. Seeds are for every diet. You never need to feed it.', x_seed_sure: '🌱 Guaranteed seed after a long run without one.', x_seed_lv: 'Seed: {p}% per trip, including +{b} from its level',
       xh_btn: 'History', xh_title: 'XP history', xh_none: 'No XP earned yet.', xh_never: 'This {DIGLING} doesn\'t earn XP.', xh_max: 'Maximum level: it no longer earns XP.', xh_since: 'History available from {d}.', xh_partial: 'Older gains are not listed.', xh_all: 'All sources', xh_more: 'Show more', xh_err: 'History unavailable.', xh_cap: 'limited by the maximum level', xh_lvl: 'Level {l} reached', xh_expedition: 'Expedition', xh_training: 'Training', xh_cave: 'Cave victory', xh_survival: 'Survival',
       t_xp: '{a} / {b} XP', t_max: 'Maximum level', t_next: 'Level {l}: {b} per expedition', t_lvl: 'Level {l}', t_line: 'Level {l} · {b}', t_ret: '+{n} XP on return', t_gain: '+{n} XP', t_up: 'Level {l} reached!', t_go: 'Train', t_on: 'Training at the camp: {t} left', t_done: 'Session finished: its XP is waiting at the camp.', t_collect: 'Go to the camp', s_trained: 'XP to collect at the camp', vm_train: '{n} training', e_in_training: 'Your {DIGLING} is training at the camp.',
       e_gear_full: 'Both slots are taken: take a satchel off first.', g_title: 'Satchels', e_gear_away: 'Wait until it is back from its expedition.', e_gear_none: 'No satchel in store: take it off another {DIGLING} first.', e_gear_same: 'It is already wearing this satchel.', e_gear_unfit: 'This {DIGLING} can\'t wear a satchel.',
@@ -277,7 +277,7 @@ const DigCreatures = (() => {
       ch_referral: 'Peterschapscadeau', ch_admin: 'Proef', disc_title_ref: 'Peterschapsei ontvangen!', disc_story_ref: 'Je vrienden groeven diep: dit grote warme ei is je beloning. Er beweegt iets binnenin…',
       disc_title_test: 'Experimenteel ei ontvangen', disc_story_test: 'Een proefei om de broedmachine te proberen: leg het in de broedmachine van je dorp.',
       d_line: 'Dieet: {d}', x_got_bag: 'Proefbuit (niet bijgeschreven):', x_got_real: 'Toegevoegd aan je inventaris:', x_natural: '{n} vondsten volgens zijn dieet{d}', x_natural_none: 'Hier is niets voor zijn dieet ({d})', x_seed: '{p}%', x_seed_t: 'Zeldzame vondst: {p}% kans per tocht', x_sim: 'gesimuleerd dieet', x_bag: 'Proefinventaris (niet bijgeschreven)',
-      x_natural_txt: 'De plek bepaalt wat er te vinden is, het dieet van de soort bepaalt wat je {DIGLING} meebrengt. Zaden zijn er voor elk dieet. Je hoeft hem nooit te voeren.', x_seed_lv: 'Zaad: {p}% per tocht, waarvan +{b} door zijn niveau',
+      x_natural_txt: 'De plek bepaalt wat er te vinden is, het dieet van de soort bepaalt wat je {DIGLING} meebrengt. Zaden zijn er voor elk dieet. Je hoeft hem nooit te voeren.', x_seed_sure: '🌱 Gegarandeerd zaadje na een lange reeks zonder.', x_seed_lv: 'Zaad: {p}% per tocht, waarvan +{b} door zijn niveau',
       xh_btn: 'Logboek', xh_title: 'XP-logboek', xh_none: 'Nog geen XP verdiend.', xh_never: 'Deze {DIGLING} verdient geen XP.', xh_max: 'Hoogste niveau: hij verdient geen XP meer.', xh_since: 'Logboek beschikbaar vanaf {d}.', xh_partial: 'Oudere XP staat niet in de lijst.', xh_all: 'Alle bronnen', xh_more: 'Meer tonen', xh_err: 'Logboek niet beschikbaar.', xh_cap: 'beperkt door het hoogste niveau', xh_lvl: 'Niveau {l} bereikt', xh_expedition: 'Expeditie', xh_training: 'Training', xh_cave: 'Overwinning in grot', xh_survival: 'Overleven',
       t_xp: '{a} / {b} XP', t_max: 'Hoogste niveau', t_next: 'Niveau {l}: {b} per expeditie', t_lvl: 'Niveau {l}', t_line: 'Niveau {l} · {b}', t_ret: '+{n} XP bij terugkeer', t_gain: '+{n} XP', t_up: 'Niveau {l} bereikt!', t_go: 'Trainen', t_on: 'Traint in het kamp: nog {t}', t_done: 'Sessie afgelopen: zijn XP wacht in het kamp.', t_collect: 'Naar het kamp', s_trained: 'XP op te halen in het kamp', vm_train: '{n} in training', e_in_training: 'Je {DIGLING} traint in het kamp.',
       e_gear_full: 'Beide plaatsen zijn bezet: doe eerst een tas af.', g_title: 'Tassen', e_gear_away: 'Wacht tot hij terug is van expeditie.', e_gear_none: 'Geen tas over: doe ze eerst bij een andere {DIGLING} af.', e_gear_same: 'Hij draagt deze tas al.', e_gear_unfit: 'Deze {DIGLING} kan geen tas dragen.',
@@ -380,7 +380,7 @@ const DigCreatures = (() => {
       ch_referral: 'Regalo de padrino', ch_admin: 'Prueba', disc_title_ref: '¡Huevo de padrino recibido!', disc_story_ref: 'Tus ahijados cavaron hondo: este gran huevo tibio es tu recompensa. Algo se mueve dentro…',
       disc_title_test: 'Huevo experimental recibido', disc_story_test: 'Un huevo de prueba para probar la incubadora: colócalo en la incubadora de tu aldea.',
       d_line: 'Dieta: {d}', x_got_bag: 'Botín de prueba (no acreditado):', x_got_real: 'Añadido a tu inventario:', x_natural: '{n} hallazgos según su dieta{d}', x_natural_none: 'Aquí no hay nada para su dieta ({d})', x_seed: '{p} %', x_seed_t: 'Hallazgo raro: {p} % de probabilidad por salida', x_sim: 'dieta simulada', x_bag: 'Inventario de prueba (no acreditado)',
-      x_natural_txt: 'El lugar decide lo que se puede encontrar y la dieta de la especie decide lo que trae tu {DIGLING}. Las semillas son para todas las dietas. Nunca hace falta alimentarlo.', x_seed_lv: 'Semilla: {p} % por salida, con +{b} por su nivel',
+      x_natural_txt: 'El lugar decide lo que se puede encontrar y la dieta de la especie decide lo que trae tu {DIGLING}. Las semillas son para todas las dietas. Nunca hace falta alimentarlo.', x_seed_sure: '🌱 Semilla garantizada tras una larga racha sin ninguna.', x_seed_lv: 'Semilla: {p} % por salida, con +{b} por su nivel',
       xh_btn: 'Historial', xh_title: 'Historial de XP', xh_none: 'Todavía no ha ganado XP.', xh_never: 'Este {DIGLING} no gana XP.', xh_max: 'Nivel máximo: ya no gana XP.', xh_since: 'Historial disponible desde el {d}.', xh_partial: 'Las ganancias anteriores no se detallan.', xh_all: 'Todas las fuentes', xh_more: 'Ver más', xh_err: 'Historial no disponible.', xh_cap: 'limitado por el nivel máximo', xh_lvl: 'Nivel {l} alcanzado', xh_expedition: 'Expedición', xh_training: 'Entrenamiento', xh_cave: 'Victoria en cueva', xh_survival: 'Supervivencia',
       t_xp: '{a} / {b} XP', t_max: 'Nivel máximo', t_next: 'Nivel {l}: {b} por expedición', t_lvl: 'Nivel {l}', t_line: 'Nivel {l} · {b}', t_ret: '+{n} XP al volver', t_gain: '+{n} XP', t_up: '¡Nivel {l} alcanzado!', t_go: 'Entrenar', t_on: 'Entrena en el campo: quedan {t}', t_done: 'Sesión terminada: su XP espera en el campo.', t_collect: 'Ir al campo', s_trained: 'XP por recoger en el campo', vm_train: '{n} entrenando', e_in_training: 'Tu {DIGLING} está entrenando en el campo.',
       e_gear_full: 'Los dos espacios están ocupados: quita antes un zurrón.', g_title: 'Zurrones', e_gear_away: 'Espera a que vuelva de la expedición.', e_gear_none: 'No queda ningún zurrón: quítaselo antes a otro {DIGLING}.', e_gear_same: 'Ya lleva este zurrón.', e_gear_unfit: 'Este {DIGLING} no puede llevar zurrón.',
@@ -431,6 +431,7 @@ const DigCreatures = (() => {
   // #220 — italien (langue en aperçu) : « Mes Diglings » et bestiaire ; le reste du module garde l'anglais
   const IT = {
     // #252 — fiche et activités
+    x_seed_sure: '🌱 Seme garantito dopo una lunga serie senza semi.',
     vm_adv: '{n} in avventura', vm_found: '{n} luogo/i scoperto/i', tb_act: 'Attività', tb_about: 'Panoramica', tb_skill: 'Abilità', tb_train: 'Allenamento', tb_gear: 'Equipaggiamento', g_title: 'Borse', e_gear_full: 'Entrambi i posti sono occupati: togli prima una borsa.', e_gear_away: 'Aspetta il suo ritorno dalla spedizione.', e_gear_none: 'Nessuna borsa riposta: toglila prima a un altro {DIGLING}.', e_gear_same: 'Indossa già questa borsa.', tb_aria: 'Sezioni della scheda', sh_harvest: 'Può raccogliere', sh_places: 'Vedi i luoghi', sh_ability: 'Capacità in combattimento', sh_camp: 'Sessioni al campo', sh_busy: 'Occupato per ora.', x_adv: '🧭 Avventura',
     loading: 'Caricamento…', e_net: 'Rete non disponibile: riprova, nulla verrà contato due volte.',
     v_mine: '🦎 I miei {DIGLINGS} ({n})', v_bestiary: '📖 Bestiario {d}/{t}', b_unknown: '???', b_back: '← Bestiario', b_secret: 'Fai schiudere un uovo di questa specie per scoprirla.',
@@ -1058,6 +1059,7 @@ const DigCreatures = (() => {
     const f = flash, out = [], chips = !!f.loot && Object.keys(f.loot).length > 0 && (!f.test || !!forage);
     out.push(el('p', `cri-msg${f.ok ? '' : ' is-error'}`, chips && !f.all ? tr(f.test ? 'x_got_bag' : 'x_got_real') : f.text));
     if (chips) { out.push(_lootChips(f.loot, f.shown ? '' : 'is-new')); f.shown = true; }
+    out.push(_sureLine(f));
     if (f.gear) out.push(..._gearLines(f.gear, true));   // #213, #256
     if (f.levelBonus) out.push(_levelLine(f.levelBonus));   // #214
     if (f.gain) { out.push(_gainLine(f.gain, !f.told)); f.told = true; }
@@ -1221,7 +1223,8 @@ const DigCreatures = (() => {
   }
   /** #188 — mêmes lignes de butin et même rapport de retour pour la fenêtre des aventures. */
   const zoneLoot = (z, x) => { const d = el('div', 'crx-info'); d.append(..._sureLines(z)); return [d, ...(z.forage ? [_forageBlock(z.forage, x)] : [])]; };
-  const tripReport = r => [_lootChips(r.loot, 'is-new'), ...(r.gear ? _gearLines(r.gear, true) : []), r.levelBonus && _levelLine(r.levelBonus), r.gain && _gainLine(r.gain, true)].filter(Boolean);
+  const _sureLine = r => (r.seedSure ? el('p', 'cr-line crx-sure', tr('x_seed_sure')) : null);   // #227
+  const tripReport = r => [_lootChips(r.loot, 'is-new'), _sureLine(r), ...(r.gear ? _gearLines(r.gear, true) : []), r.levelBonus && _levelLine(r.levelBonus), r.gain && _gainLine(r.gain, true)].filter(Boolean);
   const errorText = code => (code && TXT.fr[`e_${code}`] ? tr(`e_${code}`) : null);
   const _xPick = new Map();   // lieu choisi par Digling
   /** #170 — pastilles illustrées de ressources : [{ item, text, seed?, title? }] (visuel IA, repli emoji). */
@@ -1367,7 +1370,7 @@ const DigCreatures = (() => {
     if (!r) { flash = { ok: false, text: tr('e_net'), x: 'all' }; _redraw(); return; }
     _xKeys.delete('all');
     if (r.data && r.data.creatures) _take(r.data.creatures);
-    if (r.ok) { const res = r.data.result; flash = { ok: true, x: 'all', all: res, loot: res.loot, text: Cards.tr('got_all', { n: num(res.count) }) }; try { if (typeof DigMonuments !== 'undefined' && DigMonuments.load) DigMonuments.load(); } catch (_) {} }
+    if (r.ok) { const res = r.data.result; flash = { ok: true, x: 'all', all: res, loot: res.loot, seedSure: res.seedSure, text: Cards.tr('got_all', { n: num(res.count) }) }; try { if (typeof DigMonuments !== 'undefined' && DigMonuments.load) DigMonuments.load(); } catch (_) {} }
     else { const key = `e_${r.data && r.data.code}`; flash = { ok: false, x: 'all', text: TXT.fr[key] ? tr(key) : (r.data && r.data.error) || tr('err') }; }
     _redraw();
   }
@@ -1392,7 +1395,7 @@ const DigCreatures = (() => {
       return;
     } else if (kind === 'claim') {
       const res = r.data.result || {};
-      flash = { ok: true, text: tr(res.test ? 'x_got_test' : 'x_got', { l: _items(res.loot) }), x: c.uuid, loot: res.loot, test: !!res.test, gear: res.gear, gain: res.gain, levelBonus: res.levelBonus };
+      flash = { ok: true, text: tr(res.test ? 'x_got_test' : 'x_got', { l: _items(res.loot) }), x: c.uuid, loot: res.loot, seedSure: res.seedSure, test: !!res.test, gear: res.gear, gain: res.gain, levelBonus: res.levelBonus };
       try { if (typeof showAchievement === 'function') showAchievement('🎒', flash.text, 'success', { key: `explore:${res.exploration}` }); } catch (_) {}
       // #158 : butin réel crédité → l'onglet Inventaire relit son stock (sinon il resterait celui d'avant la récupération)
       if (res.credited) try { if (typeof DigMonuments !== 'undefined' && DigMonuments.load) DigMonuments.load(); } catch (_) {}

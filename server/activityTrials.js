@@ -14,6 +14,7 @@
  *   - `world_trial` (#229) : un Digling événementiel part en expédition ordinaire (XP, niveau), fait ses sorties du jour dans son monde, puis repart en ordinaire.
  *   - `parcels_trial` (#233) : aménager trois parcelles en même temps, chacune au prix de son rang et avec son propre compte à rebours.
  *   - `places_trial` (#253) : deux Diglings prêtés de régimes différents, deux lieux ; on compare les chances affichées et ce qui revient.
+ *   - `seeds_trial` (#227) : un Digling prêté par régime, des retours sans graine (malchance préparée), puis la graine garantie. Même tirage, même règle.
  * Moteurs partagés : village.parcelRules (rang, prix, positions des extensions), creatureExplore.trialTrip (tirage d'une sortie), leather.sourceOf, training.preview / sourceOf, crops.yieldOf / watered,
  * villageGrid.cropState / wellState. Digling prêté : Mousselin, jamais une créature du joueur (#224 : le Digling de Glace, en silhouette tant que
  * le vrai n'a pas éclos).
@@ -368,6 +369,35 @@ function placesView(userId) {
     steps: { start: stepView({}, tripSec()) }, items: itemsOf(explore.WOOD.id, places.flatMap(p => p.loot.flat().map(e => e.item)), s.trips.flatMap(t => Object.keys(t.loot))) };
 }
 
+// ── Graine garantie (#227) : une série sans graine, tous les régimes, puis la vraie règle du retour ──
+const seedCfg = () => { const c = forage.publicCfg(explore.settings().forage); return { ...c, seedGuarantee: c.seedGuarantee || 10 }; };   // garantie coupée au panel : l'essai garde la règle d'origine
+const oneByDiet = () => { const all = creatures.species().filter(sp => sp.catalogStatus === 'published'); return forage.DIET_KEYS.map(key => ({ key, id: all.find(sp => forage.dietKey(sp) === key)?.id })).filter(x => x.id); };
+const draw = n => crypto.randomInt(n);
+/** Vraie sortie, retirée tant qu'elle rapporte une graine : seule la malchance est préparée. */
+function unlucky(speciesId, zoneId) {
+  let t; for (let i = 0; i < 200; i++) { t = explore.trialTrip(speciesId, [], draw, zoneId); if (!Object.keys(t.loot).some(forage.isSeed)) break; }
+  return { loot: Object.fromEntries(Object.entries(t.loot).filter(([id]) => !forage.isSeed(id))), forage: { seedChancePct: t.forage.seedChancePct, seeds: t.forage.seeds, pity: forage.pityOf(seedCfg(), zoneId, draw) } };
+}
+const spell = Quick.create({
+  key: 'seeds_trial',
+  fresh: () => ({ stock: kit(), job: null, streak: 0, back: [], given: null }),
+  actions: {
+    send(s, now) { free(s); must(!s.given); const at = explore.startZones()[0].id; begin(s, 'trip', tripSec(), now, { trips: oneByDiet().map(d => ({ diet: d.key, ...unlucky(d.id, at) })) }); },
+    claim(s, now) {
+      for (const t of finish(s, 'trip', now).trips) {
+        const r = forage.pityStep(s.streak, t.forage, t.loot), loot = r.gift ? { ...t.loot, [r.gift]: 1 } : t.loot;
+        s.streak = r.streak; add(s, loot); s.back.push({ n: s.back.length + 1, diet: t.diet, loot, sure: r.gift });
+        if (r.gift) { s.given = r.gift; break; }   // série finie : l'essai s'arrête là
+      }
+    },
+  },
+});
+function seedsView(userId) {
+  const s = spell.read(userId), at = explore.startZones()[0], cfg = seedCfg();
+  return { ...base(spell, userId, s), step: s.job ? 'trip' : s.given ? 'done' : s.back.length ? 'more' : 'start', place: { names: at.names, image: at.thumb ?? at.image }, chancePct: forage.seedPct(cfg, at.id), streak: s.given ? cfg.seedGuarantee : s.streak, max: cfg.seedGuarantee, given: s.given,
+    diets: oneByDiet().map(d => { const x = forage.diet(d.key); return { key: d.key, icon: x.icon, names: x.names }; }), back: s.back.slice(-10), steps: { start: stepView({}, tripSec()) }, items: itemsOf(s.back.flatMap(b => Object.keys(b.loot))) };
+}
+
 // ── Accès, ouverture, routes ──
 const TRIALS = { satchel: { trial: satchel, view: satchelView }, camp: { trial: camp, view: campView }, crops: { trial: field, view: cropsView }, farm: { trial: farming, view: farmView, opening: {
   id: 'issue227-farm-free-test-2026-12-29', note: 'GO écrit du propriétaire du 28/12/2026 (#227) : essai public isolé de 1 à 3 minutes de la Ferme, TEST gratuit pour tous les inscrits' } }, hunt: { trial: hunt, view: huntView, opening: {
@@ -377,7 +407,8 @@ const TRIALS = { satchel: { trial: satchel, view: satchelView }, camp: { trial: 
   id: 'issue228-potion-free-test-2026-12-29', note: 'GO écrit du propriétaire du 28/12/2026 (#228) : essai public isolé de 1 à 3 minutes de la fabrication des potions de Rage, TEST gratuit pour tous les inscrits' } }, world: { trial: event, view: eventView, opening: {
   id: 'issue229-world-free-test-2026-12-29', note: 'GO écrit du propriétaire du 28/12/2026 (#229) : essais publics isolés de 1 à 3 minutes du Digling événementiel (expédition ordinaire, monde exclusif, limite du jour), TEST gratuit pour tous les inscrits' } }, parcels: { trial: parcels, view: parcelsView, opening: {
   id: 'issue233-parcels-free-test-2026-12-29', note: 'GO écrit du propriétaire du 28/12/2026 (#233) : essai public isolé de 1 à 3 minutes de plusieurs extensions de parcelles en même temps, TEST gratuit pour tous les inscrits' } }, places: { trial: where, view: placesView, opening: {
-  id: 'issue253-places-free-test-2026-12-29', note: 'GO écrit du propriétaire du 29/12/2026 (#253) : essai public isolé de 1 à 3 minutes des expéditions par destination (deux régimes, deux lieux), TEST gratuit pour tous les inscrits' } } };
+  id: 'issue253-places-free-test-2026-12-29', note: 'GO écrit du propriétaire du 29/12/2026 (#253) : essai public isolé de 1 à 3 minutes des expéditions par destination (deux régimes, deux lieux), TEST gratuit pour tous les inscrits' } }, seeds: { trial: spell, view: seedsView, opening: {
+  id: 'issue227-seeds-free-test-2026-12-30', note: 'GO écrit du propriétaire du 29/12/2026 (#227) : essai public isolé de 1 à 3 minutes de la graine garantie au dixième retour, TEST gratuit pour tous les inscrits' } } };
 /** Essais ouverts à ce compte, pour les entrées du village ; null = aucun. */
 function summary(userId) {
   const on = Object.keys(TRIALS).filter(k => TRIALS[k].trial.allowed(userId));

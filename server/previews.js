@@ -471,6 +471,15 @@ const FEATURES = {
     description: 'Paramètres → Bêta : fabriquer une sacoche, en choisir deux pour un Digling prêté, partir et comparer le butin avec et sans elles. Barème, charge et tirage du vrai jeu, durées ÷ 720 ; la ressource visée est toujours trouvée. TEST : aucun débit, gain ni XP réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/bags-256.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
   },
+  seeds_trial: {
+    label: 'Graine garantie en expédition (essai rapide)',
+    ticket: 227,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Essai rapide (#227) : TEST gratuit seulement. La vraie garantie se règle avec les butins naturels des Diglings.',
+    description: 'Paramètres → Bêta : un Digling prêté par régime part deux fois en Lisière ; la malchance est préparée, et le dixième retour rapporte la graine garantie. Tirage et règle du vrai jeu, durée ÷ 720. TEST : aucune stamina, aucun gain, aucune série ni XP réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
+  },
   places_trial: {
     label: 'Expéditions par destination (essai rapide)',
     ticket: 253,

@@ -155,3 +155,6 @@
 .fyd-odds { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 3px 14px; }
 .fyd-odds li { display: flex; align-items: center; gap: 6px; font-size: 0.86rem; }
 .fyd-odds b { margin-left: auto; color: #ffcf7a; font-variant-numeric: tabular-nums; }
+
+/* #227 : série sans graine et garantie */
+.dst-sure { color: #9be8a6; font-weight: 600; }

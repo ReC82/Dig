@@ -91,3 +91,6 @@
 .mt-cols .fyd-card { min-width: 0; }
 .mt-stat { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 0.85rem; }
 .mt-stat b { color: #ffe08a; font-variant-numeric: tabular-nums; }
+
+/* #227 : graine garantie dans la liste des retours */
+.fyd-loot > .is-sure { outline: 2px solid #9be8a6; outline-offset: 2px; border-radius: 8px; }

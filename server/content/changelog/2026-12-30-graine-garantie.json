@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-30-graine-garantie",
+  "ticket": 227,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🌱",
+  "link": "creatures",
+  "audience": "registered",
+  "image": "/assets/creatures/resources/v1/graine_ble-128.webp",
+  "titles": {
+    "fr": "🌱 Une graine au plus tard au dixième retour",
+    "en": "🌱 A seed by the tenth return at the latest",
+    "nl": "🌱 Een zaadje uiterlijk bij de tiende terugkeer",
+    "es": "🌱 Una semilla como tarde en el décimo regreso"
+  },
+  "summaries": {
+    "fr": "Fini les longues séries sans graine : après neuf retours d'expédition sans en trouver, le dixième en rapporte une. Tous tes Diglings font avancer le même compteur, visible dans la fiche du lieu. Les lieux qui n'ont qu'une graine rare ne comptent pas.",
+    "en": "No more long runs without a seed: after nine expedition returns without one, the tenth brings one back. All your Diglings move the same counter, shown on the place's page. Places with only a rare seed do not count.",
+    "nl": "Geen lange reeksen zonder zaadje meer: na negen terugkeren zonder vondst brengt de tiende er één mee. Al je Diglings laten dezelfde teller oplopen, te zien op de pagina van de plek. Plekken met alleen een zeldzaam zaadje tellen niet mee.",
+    "es": "Se acabaron las largas rachas sin semilla: tras nueve regresos de expedición sin encontrar ninguna, el décimo trae una. Todos tus Diglings hacen avanzar el mismo contador, visible en la ficha del lugar. Los lugares con solo una semilla rara no cuentan."
+  }
+}

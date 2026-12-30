@@ -840,6 +840,7 @@ encore en place ; #269 les déplace dans Paramètres → Bêta et met ce tableau
 | Statistiques par niveau (#254) | 30 min par sortie, plusieurs jours pour monter de niveau | 15 à 18 s la course, ≈ 1 min avec les trois combats | Paramètres → Bêta | `stats_trial` |
 | Compétences par affinité : trois emplacements, puis un combat (#255) | trouvailles au hasard | ≈ 30 s par combat | Paramètres → Bêta → « Essayer les compétences de combat » | `skills_trial` |
 | Expéditions par destination (#253) | 30 min par sortie | 3 s par sortie, ≈ 1 min en comparant | Paramètres → Bêta | `places_trial` |
+| Graine garantie au dixième retour, un Digling par régime (#227) | dix sorties de 30 min | ≈ 10 s | Paramètres → Bêta → « Essayer la graine garantie » | `seeds_trial` |
 | Potions de Rage I, II, III (#228) | 1 h 10 | ≈ 15 s | Atelier d'alchimie → Potions de Rage | `potion_trial` |
 | Digling événementiel et son monde exclusif (#229) | 1 h 30 | ≈ 15 s | Fiche de Niviko → Monde de Niviko, ou Collection → Diglings (œufs de progression) | `world_trial` |
 | Œuf de Glace et chasse du carnivore (#224) | 3 h 30 | ≈ 20 s | Collection → Diglings (œufs de progression), ou Incubateur | `hunt_trial` |
