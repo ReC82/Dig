@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-30-fenetre-aventure",
+  "ticket": 273,
+  "kind": "fix",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🧭",
+  "link": "collection",
+  "audience": "registered",
+  "titles": {
+    "fr": "La fenêtre d'aventure s'affiche de nouveau",
+    "en": "The adventure window shows up again",
+    "nl": "Het avonturenvenster verschijnt weer",
+    "es": "La ventana de aventura vuelve a mostrarse"
+  },
+  "summaries": {
+    "fr": "Le problème de l'écran qui s'assombrissait sans rien afficher est corrigé. Il touchait « Partir à l'aventure » et Exploration sur les navigateurs équipés d'un bloqueur de publicité.",
+    "en": "The problem where the screen went dark without showing anything is fixed. It affected going on an adventure and Exploration in browsers with an ad blocker.",
+    "nl": "Het probleem waarbij het scherm donker werd zonder iets te tonen is opgelost. Het trof op avontuur gaan en Verkenning in browsers met een advertentieblokker.",
+    "es": "El problema de la pantalla que se oscurecía sin mostrar nada está corregido. Afectaba a salir de aventura y a Exploración en navegadores con bloqueador de anuncios."
+  }
+}

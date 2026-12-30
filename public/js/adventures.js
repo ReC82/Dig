@@ -200,10 +200,10 @@ const DigAdventures = (() => {
     if (root) return;
     opener = document.activeElement; onClose = done || null;
     data = null; msg = null; report = null; key = null; touched = false; pick = null; nav = []; tab = first; want = item; with_ = uuid; sort = _get('dig_places_sort', 'base');
-    root = el('div', 'wc-modal adv-modal'); root.id = 'adventures-modal';
-    root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-labelledby', 'adv-title');
+    root = el('div', 'wc-modal xpl-modal'); root.id = 'adventures-modal';
+    root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-labelledby', 'xpl-title');
     root.addEventListener('keydown', _keys);
-    body = el('div', 'wc-box adv-box'); root.appendChild(body); document.body.appendChild(root);
+    body = el('div', 'wc-box xpl-box'); root.appendChild(body); document.body.appendChild(root);
     document.addEventListener('visibilitychange', _wake);
     draw();
     await Promise.all([load(true), DigCreatures.available() ? null : DigCreatures.load()]);
@@ -292,7 +292,7 @@ const DigAdventures = (() => {
     x.setAttribute('aria-label', tr('close'));
     if (data && s) { const b = btn('dst-back', '‹', up, 'back'); b.setAttribute('aria-label', tr('back_nav')); head.appendChild(b); }
     const h = el('h2', null, !data || !s ? tr('title') : s.k === 'place' ? loc(place(s.id).names) : s.k === 'run' ? nameOf(dig(s.id)) : tr(`who_${s.kind}`));
-    h.id = 'adv-title'; head.append(h); if (data && s && s.k === 'place' && !place(s.id).world) head.appendChild(favButton(s.id)); head.append(x); body.appendChild(head);
+    h.id = 'xpl-title'; head.append(h); if (data && s && s.k === 'place' && !place(s.id).world) head.appendChild(favButton(s.id)); head.append(x); body.appendChild(head);
     if (data) { const mb = DigModeBadge.node(data.mode, lang()); if (mb) body.appendChild(mb); }
     const m = el('p', `wc-msg${msg ? '' : ' is-empty'}`, msg || ''); m.setAttribute('role', 'status');
     const news = data && data.places.find(p => p.isNew);
@@ -308,14 +308,14 @@ const DigAdventures = (() => {
     if (typeof DigBack !== 'undefined' && DigBack.sync) DigBack.sync();
   }
   function drawFound(p) {
-    const c = el('section', 'adv-found'), im = hide(el('div', 'adv-found-pic')); im.style.backgroundImage = `url("${p.image}")`;
-    c.append(el('p', 'adv-found-kicker', tr('found')), im, el('h3', null, loc(p.names)), el('p', 'wc-note', loc(p.descriptions)), btn('btn btn-primary wc-go', tr('found_go'), () => read(p), 'main'));
+    const c = el('section', 'xpl-found'), im = hide(el('div', 'xpl-found-pic')); im.style.backgroundImage = `url("${p.image}")`;
+    c.append(el('p', 'xpl-found-kicker', tr('found')), im, el('h3', null, loc(p.names)), el('p', 'wc-note', loc(p.descriptions)), btn('btn btn-primary wc-go', tr('found_go'), () => read(p), 'main'));
     body.appendChild(c);
   }
   /** Compte rendu du dernier geste : départs (et refus, un par un), ou butin réellement reçu. */
   function drawReport() {
     if (!report) return;
-    const g = el('section', 'wc-card adv-got'); g.setAttribute('role', 'status');
+    const g = el('section', 'wc-card xpl-got'); g.setAttribute('role', 'status');
     if (report.sent) {
       const n = report.sent.length, d = n === 1 && dig(report.sent[0]);
       g.appendChild(el('p', 'dst-sent', `✓ ${d ? tr('sent_1', { d: nameOf(d) }) : tr('sent_n', { n: num(n) })}`));
@@ -340,7 +340,7 @@ const DigAdventures = (() => {
     body.appendChild(t);
     if (with_ && tab !== 'runs') { const d = dig(with_), b = btn('dst-with', null, () => { with_ = null; draw(); }, 'with'); b.append(pic(d, 'dst-with-pic'), el('span', null, nameOf(d)), hide(el('span', null, '✕'))); b.setAttribute('aria-label', `${nameOf(d)} — ${tr('clear')}`); body.appendChild(b); }
     drawReport();
-    if (!data.diglings.length && tab !== 'exp') body.appendChild(el('p', 'wc-card adv-none', tr('none')));
+    if (!data.diglings.length && tab !== 'exp') body.appendChild(el('p', 'wc-card xpl-none', tr('none')));
     ({ exp: drawPlaces, adv: drawAdventure, runs: drawRuns })[tab]();
     rules();
   }
@@ -410,7 +410,7 @@ const DigAdventures = (() => {
     t.append(el('p', null, loc(p.descriptions)), el('b', null, [tr('go', { t: dur(r.ms), c: r.cost }), p.world ? tr('daily', { u: num(p.world.daily.used), m: num(p.world.daily.max) }) : ''].filter(Boolean).join(' · '))); hero.appendChild(t); body.appendChild(hero);
     drawReport();
     if (no) body.appendChild(el('p', 'wc-note is-warn', no));
-    else if (!data.diglings.length) body.appendChild(el('p', 'wc-card adv-none', tr('none')));
+    else if (!data.diglings.length) body.appendChild(el('p', 'wc-card xpl-none', tr('none')));
     else {
       const mine = w && canGo(w, p), b = btn('btn btn-primary wc-go dst-choose', mine ? tr('send_one', { d: nameOf(w) }) : tr('choose'), () => openPick('exp', p.id, mine ? w.id : null), 'main');
       b.appendChild(el('small', null, tr('free_n', { n: num(n) }))); body.appendChild(b);
@@ -530,15 +530,15 @@ const DigAdventures = (() => {
 
   // ── Aventures ──
   function drawAdventure() {
-    const c = el('section', `adv-hero${data.blocked ? ' is-off' : ''}`), t = el('div', 'adv-hero-txt'), r = data.rules, w = with_ && dig(with_), out = outs().filter(d => d.run.kind === 'adventure').sort((a, b) => leftOf(a.run) - leftOf(b.run));
+    const c = el('section', `xpl-hero${data.blocked ? ' is-off' : ''}`), t = el('div', 'xpl-hero-txt'), r = data.rules, w = with_ && dig(with_), out = outs().filter(d => d.run.kind === 'adventure').sort((a, b) => leftOf(a.run) - leftOf(b.run));
     c.style.backgroundImage = `linear-gradient(180deg, rgba(16, 20, 32, 0) 15%, rgba(16, 20, 32, 0.78) 50%, rgba(16, 20, 32, 0.94)), url("${data.unknown.image}")`;
     t.append(el('h3', null, tr('adv')), el('p', null, tr(data.blocked || 'adv_t')));
-    if (!data.blocked && data.diglings.length) { const mine = w && !stateOf(w, null), b = btn('btn btn-primary wc-go adv-go', mine ? tr('send_one', { d: nameOf(w) }) : tr('choose'), () => openPick('adv', null, mine ? w.id : null), 'main'); b.appendChild(el('small', null, tr('go', { t: dur(r.adventureMs), c: r.adventureCost }))); t.appendChild(b); }
+    if (!data.blocked && data.diglings.length) { const mine = w && !stateOf(w, null), b = btn('btn btn-primary wc-go xpl-go', mine ? tr('send_one', { d: nameOf(w) }) : tr('choose'), () => openPick('adv', null, mine ? w.id : null), 'main'); b.appendChild(el('small', null, tr('go', { t: dur(r.adventureMs), c: r.adventureCost }))); t.appendChild(b); }
     c.appendChild(t); body.appendChild(c);
     if (out.length) runList(out);
-    const g = el('div', 'adv-grid'); body.append(el('p', 'dst-known', `${tr('count')} : ${num(data.known)}/${num(data.total)}`), g);
-    for (const p of data.places) { const b = btn('adv-tilep', null, () => { tab = 'exp'; nav = [{ k: 'place', id: p.id }]; draw(true); }, `known-${p.id}`); b.style.backgroundImage = `linear-gradient(180deg, transparent 40%, rgba(12, 15, 25, 0.9)), url("${p.thumb}")`; b.appendChild(el('span', null, loc(p.names))); g.appendChild(b); }
-    for (let i = data.known; i < data.total; i++) { const q = el('span', 'adv-tilep is-unknown', '?'); q.setAttribute('role', 'img'); q.setAttribute('aria-label', tr('mystery')); g.appendChild(q); }
+    const g = el('div', 'xpl-grid'); body.append(el('p', 'dst-known', `${tr('count')} : ${num(data.known)}/${num(data.total)}`), g);
+    for (const p of data.places) { const b = btn('xpl-tilep', null, () => { tab = 'exp'; nav = [{ k: 'place', id: p.id }]; draw(true); }, `known-${p.id}`); b.style.backgroundImage = `linear-gradient(180deg, transparent 40%, rgba(12, 15, 25, 0.9)), url("${p.thumb}")`; b.appendChild(el('span', null, loc(p.names))); g.appendChild(b); }
+    for (let i = data.known; i < data.total; i++) { const q = el('span', 'xpl-tilep is-unknown', '?'); q.setAttribute('role', 'img'); q.setAttribute('aria-label', tr('mystery')); g.appendChild(q); }
   }
 
   // ── Sorties en cours ──
@@ -568,7 +568,7 @@ const DigAdventures = (() => {
   const _runPlace = run => (run.placeId ? place(run.placeId) || run.place || null : null);
   function drawRun(s) {
     const d = dig(s.id), run = d && d.run; if (!run) { nav.pop(); draw(true); return; }
-    const left = leftOf(run), p = _runPlace(run), c = el('section', 'wc-card adv-run'), adv = run.kind === 'adventure', kind = el('p', `adv-kind is-${adv ? 'adv' : 'exp'}`);
+    const left = leftOf(run), p = _runPlace(run), c = el('section', 'wc-card xpl-run'), adv = run.kind === 'adventure', kind = el('p', `xpl-kind is-${adv ? 'adv' : 'exp'}`);
     c.dataset.run = run.uuid;
     const sc = DigCreatures.scene(p || data.unknown, { variant: d.variant, resonance: d.resonance, species: { image: d.image, icon: d.icon, facing: d.facing } }), row = el('div', 'crx-row'), bar = el('div', 'cr-bar crx-bar');
     row.append(el('span', 'crx-state'), el('span', 'crx-left')); bar.appendChild(el('span'));
@@ -592,21 +592,21 @@ const DigAdventures = (() => {
     const runs = new Map(outs().map(d => [d.run.uuid, d.run]));
     body.querySelectorAll('small[data-run]').forEach(n => { const r = runs.get(n.dataset.run); if (r) live(n, r); });
     body.querySelectorAll('[data-why]').forEach(n => { const d = dig(n.dataset.why), no = d && stateOf(d, s && s.id ? place(s.id) : null); if (no) n.textContent = `${no.i} ${no.t}`; });
-    const c = body.querySelector('.adv-run'), run = c && runs.get(c.dataset.run); if (run) stage(c, run);
+    const c = body.querySelector('.xpl-run'), run = c && runs.get(c.dataset.run); if (run) stage(c, run);
   }
 
   /** Entrée des pages Diglings et Maison ; `s` = résumé du serveur, null si fermé pour ce compte. */
   function tile(s, done) {
     if (!s) return null;
-    const b = btn(`adv-tile${s.found || s.back ? ' has-news' : ''}`, null, () => open(done));
+    const b = btn(`xpl-tile${s.found || s.back ? ' has-news' : ''}`, null, () => open(done));
     b.dataset.discNode = 'cre:adventures';   // #164
     b.style.backgroundImage = `linear-gradient(90deg, rgba(16, 20, 32, 0.92) 30%, rgba(16, 20, 32, 0.25)), url("${s.image}")`;
-    const t = el('span', 'adv-tile-txt'), title = el('b', null, tr('title')), k = s.found ? 't_found' : s.back ? 't_back' : s.away ? 't_away' : s.blocked ? s.blocked : 't_open';
-    t.append(title, el('small', null, tr('places', { k: s.known, n: s.total })), el('small', 'adv-tile-state', tr(k, { t: dur(s.nextMs || 0) })));
-    b.append(t, el('span', 'adv-tile-chev', '›')); return b;
+    const t = el('span', 'xpl-tile-txt'), title = el('b', null, tr('title')), k = s.found ? 't_found' : s.back ? 't_back' : s.away ? 't_away' : s.blocked ? s.blocked : 't_open';
+    t.append(title, el('small', null, tr('places', { k: s.known, n: s.total })), el('small', 'xpl-tile-state', tr(k, { t: dur(s.nextMs || 0) })));
+    b.append(t, el('span', 'xpl-tile-chev', '›')); return b;
   }
   /** Raccourci de la fiche d'un Digling. */
-  function shortcut(s, uuid, done) { return s ? btn('btn btn-secondary adv-short', `🧭 ${tr('adv')}`, () => open(done, uuid, { tab: 'adv' })) : null; }
+  function shortcut(s, uuid, done) { return s ? btn('btn btn-secondary xpl-short', `🧭 ${tr('adv')}`, () => open(done, uuid, { tab: 'adv' })) : null; }
   return { open, close, tile, shortcut, _txt: TXT };
 })();
 if (typeof module !== 'undefined') module.exports = DigAdventures;

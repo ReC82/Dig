@@ -71,10 +71,10 @@
 .crm-state.dgc-state.is-found { color: #ffb3e6; background: rgba(230, 100, 190, 0.18); }
 .crm-state.dgc-state.is-train, .crm-state.dgc-state.is-trained { color: #8ff0d0; }
 .crm-state.dgc-state.is-fight { color: #ff9f8f; }
-.adv-dig-txt { min-width: 0; } .adv-dig-txt small { white-space: normal; overflow-wrap: anywhere; }
-.adv-kind { margin: 0 0 6px; display: flex; flex-wrap: wrap; gap: 2px 10px; padding: 4px 8px; border-radius: 7px; font-size: 0.88rem; border-left: 3px solid currentColor; }
-.adv-kind span { color: #e6e8f0; }
-.adv-kind.is-exp { color: #9cc8ff; background: rgba(90, 150, 230, 0.16); } .adv-kind.is-adv { color: #d9b3ff; background: rgba(160, 100, 230, 0.18); }
+.xpl-dig-txt { min-width: 0; } .xpl-dig-txt small { white-space: normal; overflow-wrap: anywhere; }
+.xpl-kind { margin: 0 0 6px; display: flex; flex-wrap: wrap; gap: 2px 10px; padding: 4px 8px; border-radius: 7px; font-size: 0.88rem; border-left: 3px solid currentColor; }
+.xpl-kind span { color: #e6e8f0; }
+.xpl-kind.is-exp { color: #9cc8ff; background: rgba(90, 150, 230, 0.16); } .xpl-kind.is-adv { color: #d9b3ff; background: rgba(160, 100, 230, 0.18); }
 
 /* ── Fiche ── */
 .cr-card.dgs { padding: 0; border: 0; background: none; border-radius: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -111,7 +111,7 @@
 .dgs-pane { display: flex; flex-direction: column; gap: 8px; padding: 8px 2px; min-width: 0; }
 .dgs-pane > * { margin-top: 0; margin-bottom: 0; } .dgs-pane .crx:first-child { border-top: 0; padding-top: 0; } .dgs-pane .crx .crm-state { margin: 0; }
 .dgs-pane .crx-live { display: flex; flex-direction: column; gap: 6px; }
-.dgs-pane > .adv-short, .dgs-pane > .cr-train-btn { width: 100%; justify-content: center; }
+.dgs-pane > .xpl-short, .dgs-pane > .cr-train-btn { width: 100%; justify-content: center; }
 .dgs-progs { list-style: none; margin: 0; padding: 0; font-size: 0.88rem; } .dgs-progs li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; padding: 7px 0; border-top: 1px solid rgba(255, 255, 255, 0.1); } .dgs-progs b { color: #9be3c8; }
 @media (max-width: 359px) { .dgs-tab { min-width: 40px; padding: 0 3px; } .dgs-tab.is-on { flex-direction: column; gap: 0; font-size: 0.75rem; } .dgs-top { grid-template-columns: 92px minmax(0, 1fr); } .cr-portrait.dgs-art { width: 92px; height: 92px; } .dgs-stats dt { font-size: 0.62rem; } }
 @media (min-width: 900px) { .vil-diglings .cr-card.dgs, .vil-pg-diglings .cr-card.dgs { display: grid; grid-template-columns: minmax(320px, 380px) minmax(0, 1fr); align-items: start; gap: 14px; } .dgs > .dgg-stale { grid-column: 1 / -1; } .dgs-side { position: sticky; top: 8px; } .vil-diglings .dgs-tab, .vil-pg-diglings .dgs-tab { flex-direction: column; gap: 1px; font-size: 0.8rem; } .vil-diglings .dgs-tab b, .vil-pg-diglings .dgs-tab b { display: inline; } .vil-diglings .dgs-tab.is-on, .vil-pg-diglings .dgs-tab.is-on { flex-grow: 1; } }
