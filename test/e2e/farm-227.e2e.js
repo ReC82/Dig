@@ -47,7 +47,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
 
   // Catalogue → construction réelle
   await village(); await page.evaluate(async () => { GameState.coins = 90000; Save.save(); await _syncToCloud(); }); await village(); await page.evaluate(() => DigVillage.goTo('ferme')); await pause(900);
-  let t = await page.innerText('.vil-sheet'); check('catalogue : Ferme avec coût et description', /Ferme/.test(t) && /rendent plus souvent leur graine/.test(t), t.slice(0, 200)); await sizes('fiche');
+  let t = `${await page.innerText('.vil-title-scr')}\n${await page.innerText('.vil-sheet')}`; check('catalogue : Ferme avec coût et description', /Ferme/.test(t) && /rendent plus souvent leur graine/.test(t), t.slice(0, 200)); await sizes('fiche');
   const b = await page.evaluate(async () => { const v = await (await fetch('/api/village')).json(); const r = await fetch('/api/village/build', { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ requestId: crypto.randomUUID().replace(/-/g, ''), controllerId: _tabId, expectRev: v.rev, type: 'ferme', x: 16, y: 12 }) }); return { s: r.status, code: (await r.json()).code }; });
   check('construite', db.prepare("SELECT COUNT(*) n FROM village_buildings WHERE user_id = ? AND type = 'ferme'").get(uid).n === 1 && own('pierre') === 35, JSON.stringify(b).slice(0, 120));
