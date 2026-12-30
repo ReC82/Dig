@@ -861,7 +861,9 @@ combat : `server/wildCaveCombat.js` (`me.ability`, contrat commun à tout futur 
 
 ## Essais rapides (ticket #219)
 
-Règle : `CLAUDE.md`, « Essais accélérés obligatoires ». Le propriétaire ne valide jamais une mécanique en attendant sa durée réelle.
+Règle : `CLAUDE.md`, « Recette dans le vrai jeu d'abord ». Depuis le 30/12/2026, ces essais sont **facultatifs** : un lot autorisé part directement en réel, le
+propriétaire y joue quand il veut, et un rapport donne d'abord le chemin réel. Un nouvel essai se crée seulement pour une attente longue ou un scénario
+dangereux pour les données ; son absence ne bloque aucune livraison.
 
 **Accès** (#269) : un seul chemin, **Paramètres → Bêta → « Essais rapides »** (aussi depuis l'explication du bandeau de bêta), puis le nom de l'essai. Ouvert à
 tous les inscrits, même sans village ; aucun écran de jeu ne propose d'essai et il n'existe pas d'option pour en réafficher. La liste vient des drapeaux

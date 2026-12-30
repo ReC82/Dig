@@ -228,7 +228,7 @@ test('destinations (#253) : chances du vrai lieu pour deux régimes, même grain
 
 test('règle permanente inscrite : CLAUDE.md, critère U17, mode d\'emploi avec chaque essai', () => {
   const read = (...p) => fs.readFileSync(path.join(__dirname, '..', ...p), 'utf8'), ops = read('docs', 'OPERATIONS.md');
-  assert.match(read('CLAUDE.md'), /## Essais accélérés obligatoires pour toute attente longue/); assert.match(read('docs', 'UX-MOBILE.md'), /\| U17 \|/);
+  assert.match(read('CLAUDE.md'), /## Recette dans le vrai jeu d'abord, essais rapides facultatifs/); assert.match(read('docs', 'UX-MOBILE.md'), /\| U17 \|/);
   for (const f of FLAGS) assert.ok(ops.includes(`\`${f}\``), f);
 });
 
