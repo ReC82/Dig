@@ -70,10 +70,10 @@ test.after(() => { Date.now = realNow; });
 
 test('expédition ordinaire : mêmes lieux, durée, énergie, bois, trouvailles, graines et XP qu\'un autre Digling ; niveau dès la fiche', () => {
   const u = player(), n = digling(u), m = digling(u, 'lithor'), a = state(u, n), b = state(u, m);   // deux omnivores
-  const own = ({ durationMs, speed, ...r }) => r;   // #254 : seule la vitesse de l'espèce change la durée
+  const own = ({ durationMs, speed, byLoad, ...r }) => r;   // #254 : seule la vitesse de l'espèce change la durée
   assert.deepStrictEqual([a.mode, own(a.rules), a.zones, a.forage], [b.mode, own(b.rules), b.zones, b.forage]); assert.deepStrictEqual([a.rules.durationMs, b.rules.durationMs], [1_773_000, 1_791_000]);
   assert.ok(a.zones.length >= 2 && a.zones.some(z => z.forage.seeds.length)); assert.deepStrictEqual([a.world.id, b.world], ['givre', undefined]);
-  const view = creatures.playerView(u).creatures.find(x => x.uuid === n); assert.deepStrictEqual([view.training.level, view.training.xp, view.noXp, view.gear], [1, 0, false, { item: null }], 'aucune XP rétroactive');
+  const view = creatures.playerView(u).creatures.find(x => x.uuid === n); assert.deepStrictEqual([view.training.level, view.training.xp, view.noXp, view.gear], [1, 0, false, { item: null, slots: [null, null] }], 'aucune XP rétroactive');
   depart(u, n, 'lisiere'); depart(u, m, 'lisiere'); const [pn, pm] = [params(n), params(m)]; assert.deepStrictEqual(own(pn), own(pm)); assert.strictEqual(pn.mode, 'normal');
   clock += 31 * MIN; const rn = claim(u, n), rm = claim(u, m); assert.deepStrictEqual(rn.loot, rm.loot); assert.strictEqual(rn.gain.xp, training.settings().xp.expedition); assert.ok(rn.loot.bois >= 2);
   assert.deepStrictEqual(training.history(u, n).items.map(x => [x.source, x.xp]), [['expedition', 5]]);
@@ -82,7 +82,7 @@ test('expédition ordinaire : mêmes lieux, durée, énergie, bois, trouvailles,
 
 test('niveau, sacoche et graines : bonus dans l\'ordinaire, jamais dans son monde ; butin exclusif inchangé', () => {
   const u = player(), n = digling(u); setXp(n, 90); monuments.adjustStock('real', u, 'bois', 20, { kind: 'admin', ref: rid() }); monuments.adjustStock('real', u, 'roseau', 5, { kind: 'admin', ref: rid() });
-  const item = leather.ITEMS[0].id; leather.start(u, { item, requestId: rid() }); clock += 2 * HOUR; leather.collect(u, { requestId: rid() }); leather.equip(u, { creatureUuid: n, item, requestId: rid() }); assert.deepStrictEqual(leather.slotOf(n), { item });
+  const item = leather.ITEMS[0].id; leather.start(u, { item, requestId: rid() }); clock += 2 * HOUR; leather.collect(u, { requestId: rid() }); leather.equip(u, { creatureUuid: n, item, requestId: rid() }); assert.deepStrictEqual(leather.slotOf(n), { item, slots: [item, null] });
   depart(u, n, 'lisiere'); assert.deepStrictEqual(params(n).yield.map(y => y.id).sort(), [item, 'niveau'].sort()); clock += 31 * MIN; assert.strictEqual(claim(u, n).loot.bois, 2 + 1 + 1);
   rest(n); depart(u, n, CAVE); const p = params(n); assert.deepStrictEqual([p.mode, p.yield, p.forage, p.build, p.xp, p.durationMinutes, p.staminaCost, p.dailyMax], ['givre', [], undefined, undefined, training.settings().xp.event, 15, 30, 2]);
   clock += 16 * MIN; const r = claim(u, n); assert.deepStrictEqual([r.loot, r.gain.xp], [{ glace_antique: 1, bois: 1 }, 2]);

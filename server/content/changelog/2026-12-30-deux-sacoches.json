@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-30-deux-sacoches",
+  "ticket": 256,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🎒",
+  "link": "creatures",
+  "audience": "registered",
+  "image": "/assets/creatures/resources/v1/grande_besace-128.webp",
+  "titles": {
+    "fr": "🎒 Deux sacoches par Digling et onze nouveaux modèles",
+    "en": "🎒 Two satchels per Digling and eleven new models",
+    "nl": "🎒 Twee tassen per Digling en elf nieuwe modellen",
+    "es": "🎒 Dos bolsas por Digling y once modelos nuevos"
+  },
+  "summaries": {
+    "fr": "Chaque Digling peut porter deux sacoches en expédition : plantes, insectes, pêche, soie, cuir, pierre ou graines. Elles augmentent ce qu'il trouve, mais leur poids allonge un peu la sortie. Améliore la maroquinerie pour tout débloquer.",
+    "en": "Each Digling can carry two satchels on expeditions: plants, insects, fishing, silk, leather, stone or seeds. They add to what it finds, but their weight makes the trip a little longer. Upgrade the leather workshop to unlock them all.",
+    "nl": "Elke Digling kan twee tassen dragen op expeditie: planten, insecten, vis, zijde, leer, steen of zaden. Ze vergroten wat hij vindt, maar door hun gewicht duurt de tocht iets langer. Verbeter de leerwerkplaats voor alle modellen.",
+    "es": "Cada Digling puede llevar dos bolsas en las expediciones: plantas, insectos, pesca, seda, cuero, piedra o semillas. Aumentan lo que encuentra, pero su peso alarga un poco la salida. Mejora la marroquinería para desbloquearlas todas."
+  }
+}

@@ -1,0 +1,378 @@
+{
+ "ticket": 256,
+ "authorization": "ticket #256 du propriétaire (29/12/2026) + politique #154",
+ "calls": [
+  {
+   "at": "2026-12-30T01:44:21.416Z",
+   "source": "satchels-256",
+   "target": "satchel:filet_insectes",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "filet_insectes-20261230T014421.webp",
+   "cost_usd": 0.071,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 45600,
+   "usage": {
+    "input_tokens": 155,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 155
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1911
+   },
+   "prompt": "A single handmade carrying bag for a small creature, premium stylized 3D low-poly game item icon for a cozy mobile mining game, chunky simple shapes that stay readable at 48 pixels, crisp facets, soft warm golden light from the upper left, gentle ambient occlusion, slight three-quarter view, centred, filling about 80 percent of the frame. True transparent alpha background. No creature, no person, no hand, no text, no letters, no border, no floor, no cast shadow, not photorealistic. An original object. A light, small round pouch made of fine pale green mesh netting on a thin wooden hoop with a short woven reed strap; one shiny teal beetle is visible inside the mesh."
+  },
+  {
+   "at": "2026-12-30T01:45:07.126Z",
+   "source": "satchels-256",
+   "target": "satchel:poche_graines",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "poche_graines-20261230T014507.webp",
+   "cost_usd": 0.071,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 31747,
+   "usage": {
+    "input_tokens": 152,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 152
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1908
+   },
+   "prompt": "A single handmade carrying bag for a small creature, premium stylized 3D low-poly game item icon for a cozy mobile mining game, chunky simple shapes that stay readable at 48 pixels, crisp facets, soft warm golden light from the upper left, gentle ambient occlusion, slight three-quarter view, centred, filling about 80 percent of the frame. True transparent alpha background. No creature, no person, no hand, no text, no letters, no border, no floor, no cast shadow, not photorealistic. An original object. A tiny plump drawstring pouch of cream wild silk cloth with a purple cord, open at the top, a few big round brown and golden seeds peeking out."
+  },
+  {
+   "at": "2026-12-30T01:45:38.984Z",
+   "source": "satchels-256",
+   "target": "satchel:sacoche_cueilleur",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "sacoche_cueilleur-20261230T014538.webp",
+   "cost_usd": 0.071,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 40731,
+   "usage": {
+    "input_tokens": 145,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 145
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1901
+   },
+   "prompt": "A single handmade carrying bag for a small creature, premium stylized 3D low-poly game item icon for a cozy mobile mining game, chunky simple shapes that stay readable at 48 pixels, crisp facets, soft warm golden light from the upper left, gentle ambient occlusion, slight three-quarter view, centred, filling about 80 percent of the frame. True transparent alpha background. No creature, no person, no hand, no text, no letters, no border, no floor, no cast shadow, not photorealistic. An original object. A small open basket-like shoulder bag woven of golden reeds with a moss green rim, filled with leafy green herbs and three red berries."
+  },
+  {
+   "at": "2026-12-30T01:46:19.833Z",
+   "source": "satchels-256",
+   "target": "satchel:sac_trappeur",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "sac_trappeur-20261230T014619.webp",
+   "cost_usd": 0.071,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 35221,
+   "usage": {
+    "input_tokens": 147,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 147
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1903
+   },
+   "prompt": "A single handmade carrying bag for a small creature, premium stylized 3D low-poly game item icon for a cozy mobile mining game, chunky simple shapes that stay readable at 48 pixels, crisp facets, soft warm golden light from the upper left, gentle ambient occlusion, slight three-quarter view, centred, filling about 80 percent of the frame. True transparent alpha background. No creature, no person, no hand, no text, no letters, no border, no floor, no cast shadow, not photorealistic. An original object. A small sturdy dark brown leather bag with thick visible cream stitching, a rolled piece of tan hide strapped on top and one ivory fang-shaped toggle."
+  },
+  {
+   "at": "2026-12-30T01:46:55.168Z",
+   "source": "satchels-256",
+   "target": "satchel:sacoche_peche",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "sacoche_peche-20261230T014655.webp",
+   "cost_usd": 0.071,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 39639,
+   "usage": {
+    "input_tokens": 149,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 149
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1905
+   },
+   "prompt": "A single handmade carrying bag for a small creature, premium stylized 3D low-poly game item icon for a cozy mobile mining game, chunky simple shapes that stay readable at 48 pixels, crisp facets, soft warm golden light from the upper left, gentle ambient occlusion, slight three-quarter view, centred, filling about 80 percent of the frame. True transparent alpha background. No creature, no person, no hand, no text, no letters, no border, no floor, no cast shadow, not photorealistic. An original object. A small oval wicker fishing creel basket with a hinged lid and a blue woven strap, the silver-blue tail of one fish sticking out of the lid."
+  },
+  {
+   "at": "2026-12-30T01:47:34.916Z",
+   "source": "satchels-256",
+   "target": "satchel:sacoche_tisserand",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "sacoche_tisserand-20261230T014734.webp",
+   "cost_usd": 0.071,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 34046,
+   "usage": {
+    "input_tokens": 151,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 151
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1907
+   },
+   "prompt": "A single handmade carrying bag for a small creature, premium stylized 3D low-poly game item icon for a cozy mobile mining game, chunky simple shapes that stay readable at 48 pixels, crisp facets, soft warm golden light from the upper left, gentle ambient occlusion, slight three-quarter view, centred, filling about 80 percent of the frame. True transparent alpha background. No creature, no person, no hand, no text, no letters, no border, no floor, no cast shadow, not photorealistic. An original object. A small soft lilac fabric satchel with a woven diamond pattern on the flap, two thick spools of pale silvery silk thread sticking out of the top."
+  },
+  {
+   "at": "2026-12-30T01:48:09.136Z",
+   "source": "satchels-256",
+   "target": "satchel:sacoche_carrier",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "sacoche_carrier-20261230T014809.webp",
+   "cost_usd": 0.071,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 39516,
+   "usage": {
+    "input_tokens": 149,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 149
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1905
+   },
+   "prompt": "A single handmade carrying bag for a small creature, premium stylized 3D low-poly game item icon for a cozy mobile mining game, chunky simple shapes that stay readable at 48 pixels, crisp facets, soft warm golden light from the upper left, gentle ambient occlusion, slight three-quarter view, centred, filling about 80 percent of the frame. True transparent alpha background. No creature, no person, no hand, no text, no letters, no border, no floor, no cast shadow, not photorealistic. An original object. A small boxy grey-brown leather satchel reinforced with wooden corner pieces and a wide belt, three angular grey stone blocks visible in its open top."
+  },
+  {
+   "at": "2026-12-30T01:48:48.760Z",
+   "source": "satchels-256",
+   "target": "satchel:grande_besace",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "grande_besace-20261230T014848.webp",
+   "cost_usd": 0.071,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 32607,
+   "usage": {
+    "input_tokens": 153,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 153
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1909
+   },
+   "prompt": "A single handmade carrying bag for a small creature, premium stylized 3D low-poly game item icon for a cozy mobile mining game, chunky simple shapes that stay readable at 48 pixels, crisp facets, soft warm golden light from the upper left, gentle ambient occlusion, slight three-quarter view, centred, filling about 80 percent of the frame. True transparent alpha background. No creature, no person, no hand, no text, no letters, no border, no floor, no cast shadow, not photorealistic. An original object. A BIG tall backpack-like carrier with a strong wooden frame and two russet leather straps, loaded with a large bundle of thick firewood logs that rise high above the bag."
+  },
+  {
+   "at": "2026-12-30T01:49:21.482Z",
+   "source": "satchels-256",
+   "target": "satchel:grand_trappeur",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "grand_trappeur-20261230T014921.webp",
+   "cost_usd": 0.071,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 37101,
+   "usage": {
+    "input_tokens": 148,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 148
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1904
+   },
+   "prompt": "A single handmade carrying bag for a small creature, premium stylized 3D low-poly game item icon for a cozy mobile mining game, chunky simple shapes that stay readable at 48 pixels, crisp facets, soft warm golden light from the upper left, gentle ambient occlusion, slight three-quarter view, centred, filling about 80 percent of the frame. True transparent alpha background. No creature, no person, no hand, no text, no letters, no border, no floor, no cast shadow, not photorealistic. An original object. A BIG bulky dark brown leather backpack with two large side pockets, thick cream stitching, a large rolled fur hide strapped across the top with two belts."
+  },
+  {
+   "at": "2026-12-30T01:49:58.693Z",
+   "source": "satchels-256",
+   "target": "satchel:grand_recolte",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "grand_recolte-20261230T014958.webp",
+   "cost_usd": 0.071,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 39861,
+   "usage": {
+    "input_tokens": 148,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 148
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1904
+   },
+   "prompt": "A single handmade carrying bag for a small creature, premium stylized 3D low-poly game item icon for a cozy mobile mining game, chunky simple shapes that stay readable at 48 pixels, crisp facets, soft warm golden light from the upper left, gentle ambient occlusion, slight three-quarter view, centred, filling about 80 percent of the frame. True transparent alpha background. No creature, no person, no hand, no text, no letters, no border, no floor, no cast shadow, not photorealistic. An original object. A BIG tall woven reed backpack basket with green leather straps, overflowing with leafy herbs, red berries, golden reed stalks and one blue fish tail."
+  },
+  {
+   "at": "2026-12-30T01:50:38.666Z",
+   "source": "satchels-256",
+   "target": "satchel:grand_carrier",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "grand_carrier-20261230T015038.webp",
+   "cost_usd": 0.071,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 34686,
+   "usage": {
+    "input_tokens": 151,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 151
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1907
+   },
+   "prompt": "A single handmade carrying bag for a small creature, premium stylized 3D low-poly game item icon for a cozy mobile mining game, chunky simple shapes that stay readable at 48 pixels, crisp facets, soft warm golden light from the upper left, gentle ambient occlusion, slight three-quarter view, centred, filling about 80 percent of the frame. True transparent alpha background. No creature, no person, no hand, no text, no letters, no border, no floor, no cast shadow, not photorealistic. An original object. A BIG heavy square stone-hauling backpack of thick grey leather with riveted dark iron bands and iron corners, overloaded with large grey, sandy and reddish stone blocks."
+  },
+  {
+   "at": "2026-12-30T01:51:36.552Z",
+   "source": "satchels-256",
+   "target": "satchel:filet_insectes",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "filet_insectes-20261230T015136.webp",
+   "cost_usd": 0.0711,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 40531,
+   "usage": {
+    "input_tokens": 177,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 177
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 1933
+   },
+   "prompt": "A single handmade carrying bag for a small creature, premium stylized 3D low-poly game item icon for a cozy mobile mining game, chunky simple shapes that stay readable at 48 pixels, crisp facets, soft warm golden light from the upper left, gentle ambient occlusion, slight three-quarter view, centred, filling about 80 percent of the frame. True transparent alpha background. No creature, no person, no hand, no text, no letters, no border, no floor, no cast shadow, not photorealistic. An original object. Clean cut-out with sharp edges: no glow, no halo, no haze, no backdrop behind the object. A light, small round pouch made of fine pale green mesh netting on a thin wooden hoop with a short woven reed strap; one shiny teal beetle is visible inside the mesh."
+  }
+ ]
+}

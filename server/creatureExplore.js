@@ -482,6 +482,7 @@ function _rollBuild(build, rand) {
  * #205 — contrat de rendement (niveau du Digling #214, sacoches #213). Une source = { id, pct, items? } : `pct` % de quantité en plus, sur `items`
  * seulement s'il est donné. Les sources s'ADDITIONNENT avant un seul arrondi, dont le reste est tiré au sort (+10 % sur 2 bois = 20 % de chance
  * d'en avoir un de plus). `flat` = quantités garanties en plus ({ item: n }), ajoutées APRÈS les pourcentages, donc jamais multipliées.
+ * #256 : une sacoche dit d'abord ce qu'elle VISE (`items`, `qty`) ; `leather.resolve` fixe son `flat` après le tirage du butin, sans jamais toucher au tirage.
  * Calculé au départ, figé dans `params.yield`. Sources : sacoche portée (server/leather.js, #213) et niveau (server/training.js, #214), expéditions ordinaires de récolte seulement.
  */
 const yieldSources = (row, mode, s) => (mode === 'normal' && s.harvest.activeAt ? [...require('./leather').yieldFor(row), ...require('./training').yieldFor(row.uuid)] : []);   // #214 : niveau
@@ -612,6 +613,12 @@ function assertFree(uuid, nowMs) {
 /** Vitesse d'expédition d'un Digling (%, #254) : récoltes ordinaires seulement, jamais une recette, un monde exclusif ni une aventure. */
 const _speedOf = (row, mode) => (mode === 'normal' && isOrdinary(row) ? require('./diglingStats').speedAt(require('./creatures').speciesView(row.species_id, false), row.level) : 0);
 /** Durée d'une expédition pour CE Digling, du départ comme de l'affichage : formule unique de diglingStats.tripMs (charge des sacoches #256 : `load`). */
+/** Ce que feraient ses sacoches à la prochaine sortie : { gear, load }, même forme qu'une sortie en cours. Bois seul connu d'avance. */
+function _nextGear(row, mode, s) {
+  const L = require('./leather'), bags = mode === 'normal' && s.harvest.activeAt ? L.yieldFor(row) : [];
+  return bags.length ? _gearOf({ yield: L.resolve(bags, { [WOOD.id]: 1 }, () => 0), load: L.loadOf(bags) }) : {};
+}
+const BY_LOAD = Array.from({ length: 13 }, (_, i) => i);   // durée pour chaque charge possible (0…12 %, plafond de leather.LIMITS) : l'écran ne recalcule rien
 const tripMs = (row, params, mode, load = 0) => require('./diglingStats').tripMs(params.durationMinutes * MIN, _speedOf(row, mode), load);
 /** Butin complet d'une sortie, tiré au départ : lieu, matériau de construction, trouvailles du régime (#170), puis rendement. N'écrit rien. */
 function _rollTrip(mode, zone, s, dietOf, bonus, rand, seedPts = 0) {
@@ -623,7 +630,8 @@ function _rollTrip(mode, zone, s, dietOf, bonus, rand, seedPts = 0) {
     if (!rewards.length && !natural.items.length && !natural.seeds.length) throw new ExploreError(409, 'Rien pour son régime dans ce lieu.', 'nothing_here');   // jamais de sortie payée pour rien
     for (const [item, q] of Object.entries(forage.roll(fc, zone.id, natural.diet, rand))) loot[item] = (loot[item] ?? 0) + q;
   }
-  return { loot: applyYield(loot, bonus, rand), rewards, build, natural };
+  const done = bonus.some(x => x.items && x.gear !== undefined) ? require('./leather').resolve(bonus, loot, rand) : bonus;   // #256
+  return { loot: applyYield(loot, done, rand), rewards, build, natural, bonus: done };
 }
 /** Essais rapides (#219) : la même sortie ordinaire que `depart`, pour une espèce prêtée. Lecture seule : aucune créature, stamina ni ligne touchées. */
 const _trialZone = (s, zoneId) => { const l = [...startZones(s), ...PLACES]; return (zoneId && l.find(z => z.id === zoneId)) || l[0]; };
@@ -640,7 +648,8 @@ function trialLoot(speciesId, zoneId, seedPts = 0) {
 function trialTrip(speciesId, bonus, rand = _rand, zoneId = null, seedPts = 0) {
   const s = settings(), zone = _trialZone(s, zoneId);
   if (!zone) throw new ExploreError(409, 'Les explorations sont en pause.', 'explore_closed');
-  return { zone: _zonePublic(zone), durationSec: s.normal.durationMinutes * 60, loot: _rollTrip('normal', zone, s, () => _dietKey({ species_id: speciesId }, s), bonus, rand, seedPts).loot };
+  const r = _rollTrip('normal', zone, s, () => _dietKey({ species_id: speciesId }, s), bonus, rand, seedPts);
+  return { zone: _zonePublic(zone), durationSec: s.normal.durationMinutes * 60, loot: r.loot, bonus: r.bonus };
 }
 /** #229 — la même sortie dans un monde exclusif, pour l'essai rapide ; null = lieu inconnu. Lecture seule. */
 function trialWorldTrip(worldId, zoneId, rand = _rand) {
@@ -665,16 +674,15 @@ function depart(userId, body = {}, { rand = _rand } = {}) {
       const d = worldUsedToday(userId, w.id, nowMs);
       if (d.used >= p.dailyMax) throw new ExploreError(409, 'Plus d\'expédition spéciale aujourd\'hui : reviens demain.', 'daily_limit', { used: d.used, max: p.dailyMax, resetInMs: d.resetMs - nowMs });
     }
-    const speed = _speedOf(row, m.mode), durationMs = tripMs(row, p, m.mode);
+    const speed = _speedOf(row, m.mode), sources = yieldSources(row, m.mode, s), load = require('./leather').loadOf(sources), durationMs = tripMs(row, p, m.mode, load);
     const endsMs = nowMs + durationMs;
     const before = spendForTrip(row, p.staminaCost, nowMs, endsMs, regen);
-    const bonus = yieldSources(row, m.mode, s);
-    const { loot, rewards, build, natural } = _rollTrip(m.mode, zone, s, () => _dietKey(row, s), bonus, rand, _seedBonus(row, m.mode, s));
+    const { loot, rewards, build, natural, bonus } = _rollTrip(m.mode, zone, s, () => _dietKey(row, s), sources, rand, _seedBonus(row, m.mode, s));
     const xp = m.mode !== 'test' && s.harvest.activeAt ? require('./training').expeditionXp(row.uuid, special ? w.xpKey : 'expedition') : 0;   // #214/#229 : figée, comptée à la récupération
     const uuid = crypto.randomUUID();
     const params = { mode: m.mode, durationMinutes: p.durationMinutes, staminaCost: p.staminaCost, staminaRegenPerHour: regen, rewards,
       ...(s.harvest.activeAt && m.mode !== 'test' ? { rev: HARVEST_REV, ...(build ? { build } : {}), yield: bonus, ...(xp ? { xp } : {}) } : {}),
-      ...(speed ? { speed, durationMs } : {}), ...(special ? { dailyMax: p.dailyMax } : {}), ...(natural ? { forage: natural } : {}) };
+      ...(speed || load ? { ...(speed ? { speed } : {}), ...(load ? { load } : {}), durationMs } : {}), ...(special ? { dailyMax: p.dailyMax } : {}), ...(natural ? { forage: natural } : {}) };
     const id = Number(conn().prepare(`INSERT INTO creature_explorations (uuid, user_id, creature_uuid, test, zone_id, started_ms, ends_ms, stamina_cost, loot, params)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(uuid, userId, row.uuid, row.test ? 1 : 0, zone.id, nowMs, endsMs, p.staminaCost, JSON.stringify(loot), JSON.stringify(params)).lastInsertRowid);
     return { payload: { exploration: uuid, zone: zone.id, mode: m.mode, durationMinutes: p.durationMinutes, staminaCost: p.staminaCost, staminaBefore: before },
@@ -736,7 +744,7 @@ function claim(userId, body = {}) {
     if (test) try { require('./crops').onTestLoot(userId, loot, e.uuid); } catch (err) { console.warn(`[crops] graines de recette non reportées : ${err.message}`); }
     const gain = !test && params.xp > 0 ? require('./training').grant(row.uuid, 'expedition', e.uuid, params.xp) : null;   // #214
     return { payload: { exploration: e.uuid, zone: e.zone_id, loot, test, ...(gain ? { gain } : {}) },
-      result: { exploration: e.uuid, zone: e.zone_id, loot, test, credited: !test, ..._gearOf(params), ...(gain ? { gain } : {}) } };
+      result: { exploration: e.uuid, zone: e.zone_id, loot, test, credited: !test, ..._gearOf(params, true), ...(gain ? { gain } : {}) } };
   });
 }
 
@@ -766,14 +774,20 @@ function claimAll(userId, body = {}) {
 /** #205 — matériaux de construction qu'une sortie avait le droit de rapporter (liste fermée, table figée au départ). */
 const _buildIds = params => new Set((params?.build?.items ?? []).map(x => x.item).filter(i => BUILD_ITEMS.has(i)));
 
-/** #213/#214 — équipement et niveau qui ont compté dans une sortie, figés au départ : { gear: [{ item, bonus }], levelBonus: { level, bonus } }, ou rien. Compris dans le butin, jamais en plus. */
-function _gearOf(params) {
-  const all = (Array.isArray(params?.yield) ? params.yield : []).filter(x => x.flat), lv = all.find(x => x.level);
-  const g = all.filter(x => x.gear).map(x => ({ item: x.id, bonus: x.flat }));
-  return { ...(g.length ? { gear: g } : {}), ...(lv ? { levelBonus: { level: lv.level, bonus: lv.flat } } : {}) };
+/**
+ * #213/#214 — équipement et niveau qui ont compté dans une sortie, figés au départ : { gear: [{ item, bonus }], levelBonus: { level, bonus } }, ou rien. Compris dans
+ * le butin, jamais en plus. #256 : tant que le butin est caché (`done` faux), une sacoche dit ce qu'elle vise (`wait`), pas ce qu'elle a trouvé ; le bois, garanti, est
+ * dit tout de suite. Au retour, `bonus` vide = sans effet cette fois.
+ */
+function _gearOf(params, done = false) {
+  const all = Array.isArray(params?.yield) ? params.yield : [], lv = all.find(x => x.level && x.flat), wait = x => !done && !!x.items && !x.items.includes(WOOD.id);
+  const g = all.filter(x => x.gear && (x.flat || x.items)).map(x => ({ item: x.id, bonus: (!wait(x) && x.flat) || {}, ...(wait(x) ? { wait: true } : {}) }));
+  return { ...(g.length ? { gear: g } : {}), ...(params?.load ? { load: params.load } : {}), ...(lv ? { levelBonus: { level: lv.level, bonus: lv.flat } } : {}) };
 }
 /** Expéditions ordinaires de récolte ouvertes à tous (#205) : condition pour vendre un effet de récolte. */
 const harvestOpen = (s = settings()) => s.normal.enabled && !!s.harvest.activeAt;
+/** #256 — au moins une de ces ressources peut-elle revenir d'une expédition ordinaire ouverte ? */
+const harvests = (items, s = settings()) => harvestOpen(s) && items.some(i => i === WOOD.id || (BUILD_ITEMS.has(i) ? s.harvest.build.enabled && s.harvest.build.chancePct > 0 : !!_forageOf('normal', s)));
 /** Vrai Digling, qui progresse et part comme les autres : toutes les espèces, événementielles comprises (#229), sauf la recette. Indépendant des drapeaux. */
 function isOrdinary(c) {
   const row = typeof c === 'string' ? _creatureRow(c) : c;
@@ -792,7 +806,7 @@ function _expView(e, nowMs) {
   return { uuid: e.uuid, zoneId: adventure ? null : e.zone_id, ...(adventure ? { kind: 'adventure', image: UNKNOWN.image } : {}), status: e.status, phase, test: !!e.test, startedAt: new Date(e.started_ms).toISOString(), endsAt: new Date(e.ends_ms).toISOString(),
     trip: { out: PHASE_DEPART, back: PHASE_RETURN },
     durationMs: e.ends_ms - e.started_ms, leftMs: Math.max(0, e.ends_ms - nowMs), progress: Math.max(0, Math.min(1, (nowMs - e.started_ms) / Math.max(1, e.ends_ms - e.started_ms))),
-    ..._gearOf(_json(e.params, {})), ...(e.status === 'away' && _json(e.params, {}).xp ? { xp: _json(e.params, {}).xp } : {}),   // #214
+    ..._gearOf(_json(e.params, {}), e.status === 'claimed'), ...(e.status === 'away' && _json(e.params, {}).xp ? { xp: _json(e.params, {}).xp } : {}),   // #214
     // Le butin reste secret jusqu'à la récupération
     ...(e.status === 'claimed' ? { loot: _json(e.loot, {}) } : {}) };
 }
@@ -831,16 +845,16 @@ function creatureState(creature, userId, { nowMs = Date.now(), s = settings() } 
   const last = conn().prepare("SELECT * FROM creature_explorations WHERE creature_uuid = ? AND status = 'claimed' AND kind = 'expedition' ORDER BY id DESC LIMIT 1").get(row.uuid);
   const tl = m.mode === 'test' ? splitLegacy(lootTotals(userId, { test: true })) : null;
   const pts = _seedBonus(row, m.mode, s), fc = _withSeed(_forageOf(m.mode, s), pts), dk = fc ? _dietKey(row, s) : null;
-  const lastView = _expView(last, nowMs);
+  const next = _nextGear(row, m.mode, s), lastView = _expView(last, nowMs);
   if (lastView && lastView.loot) { const b = _buildIds(_json(last.params, {})); lastView.legacy = Object.keys(splitLegacy(lastView.loot).legacy).filter(i => !b.has(i)); }
   return {
     mode: m.mode ?? 'world', stamina: st.value, staminaMax: row.stamina_max, staminaFullInMs: st.fullInMs,
     staminaReadyInMs: readyIn(p.staminaCost),
-    rules: { durationMinutes: p.durationMinutes, durationMs: m.mode ? tripMs(row, p, m.mode) : p.durationMinutes * MIN, staminaCost: p.staminaCost, staminaRegenPerHour: regen },
+    rules: { durationMinutes: p.durationMinutes, durationMs: m.mode ? tripMs(row, p, m.mode, next.load ?? 0) : p.durationMinutes * MIN, ...(m.mode === 'normal' ? { byLoad: BY_LOAD.map(n => tripMs(row, p, m.mode, n)) } : {}), staminaCost: p.staminaCost, staminaRegenPerHour: regen },
     zones: !m.mode ? [] : _zonesOf(m.mode, s, userId).filter(z => z.status === 'active').map(z => ({ ..._zonePublic(z), ..._harvestView(m.mode, z, s), ...(fc ? { forage: forage.preview(fc, z.id, dk) } : {}) })),
     ...(fc ? { forage: { diet: forage.dietView(forage.diet(dk) && { diet: forage.diet(dk).id, dietDetail: forage.diet(dk).detail }), simulated: !!row.test && !!s.forage.simulateDiet } } : {}),
     ...(open ? { world: _worldView(w, row, userId, nowMs, s, readyIn) } : {}),
-    current: _expView(cur, nowMs), last: lastView,
+    ...(next.gear ? { next } : {}), current: _expView(cur, nowMs), last: lastView,
     testLoot: tl ? tl.current : null, testLootLegacy: tl && Object.keys(tl.legacy).length ? tl.legacy : null,
   };
 }
@@ -862,11 +876,12 @@ function placeTable(zone, s = settings()) {
   const fc = _forageOf('normal', s);
   return { ..._harvestView('normal', zone, s), ...(fc ? { forage: forage.place(fc, zone.id) } : {}) };
 }
-/** #253 — ce qui compte pour choisir un Digling : durée de SA sortie, bonus déjà compris dans son butin (niveau, sacoche) et XP du retour. */
+/** #253 — ce qui compte pour choisir un Digling : durée de SA sortie, bonus garanti déjà compris dans son butin (niveau, sacoches à bois), sacoches qui visent une trouvaille, charge et XP du retour. */
 function tripFacts(uuid, s = settings()) {
-  const row = _creatureRow(uuid), bonus = {};
-  for (const x of yieldSources(row, 'normal', s)) for (const [item, q] of Object.entries(x.flat ?? {})) bonus[item] = (bonus[item] ?? 0) + q;
-  return { ms: tripMs(row, s.normal, 'normal'), bonus, xp: s.harvest.activeAt ? require('./training').expeditionXp(uuid, 'expedition') : 0 };
+  const row = _creatureRow(uuid), bonus = {}, leather = require('./leather'), sources = yieldSources(row, 'normal', s), load = leather.loadOf(sources), bags = sources.filter(x => x.items && x.gear !== undefined);
+  // Le bois est toujours là ; le reste dépend du lieu et du tirage
+  for (const x of leather.resolve(sources, { [WOOD.id]: 1 }, () => 0)) for (const [item, q] of Object.entries(x.flat ?? {})) bonus[item] = (bonus[item] ?? 0) + q;
+  return { ms: tripMs(row, s.normal, 'normal', load), bonus, ...(bags.length ? { gear: { load, bags: bags.map(({ id, items, qty, chance }) => ({ item: id, items, qty, ...(chance ? { chance } : {}) })) } } : {}), xp: s.harvest.activeAt ? require('./training').expeditionXp(uuid, 'expedition') : 0 };
 }
 
 /** Noms et icônes des objets que les zones peuvent rapporter (affichage du joueur). */
@@ -1129,7 +1144,7 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
 
 module.exports = {
   openPublicForage, ExploreError, DEFAULT_SETTINGS, DEFAULT_ZONES, WOOD, init, settings, updateSettings, staminaAt, rollLoot,
-  creatureOp: _op, harvestOpen, sourcesOf, isOrdinary, isAway, inCave: _inCave, trialTrip, trialFinds, trialLoot, depart, departMany, placeTable, tripFacts, claim, claimAll, creatureState, itemInfo, lootTotals, splitLegacy, LISIERE_PUBLIC_REWARDS, resetTest, retireForCreature, adminView, OWNER_DECISIONS, applyOwnerDecisions,
+  creatureOp: _op, harvestOpen, harvests, sourcesOf, isOrdinary, isAway, inCave: _inCave, trialTrip, trialFinds, trialLoot, depart, departMany, placeTable, tripFacts, claim, claimAll, creatureState, itemInfo, lootTotals, splitLegacy, LISIERE_PUBLIC_REWARDS, resetTest, retireForCreature, adminView, OWNER_DECISIONS, applyOwnerDecisions,
   BUILD_ITEMS, DEFAULT_HARVEST, applyYield, WORLDS: worlds.WORLDS, trialWorldTrip, brusselsDay, worldUsedToday, restOf, spendForCave,
   startZones, zoneById, assertFree, spendForTrip, modeOf: _mode, creatureRow: _creatureRow,
 };

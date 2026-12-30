@@ -168,7 +168,7 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
   });
   app.put('/api/admin/leather', requireAdmin, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
-    try { const r = leather.updateSettings(req.body ?? {}, { actor: actorOf(req) }); res.json({ ...r, ...leather.adminView() }); }
+    try { const r = leather.updateSettings(req.body ?? {}, { actor: actorOf(req) }); res.json({ ...leather.adminView(), ...r }); /* `r` en dernier : l'aperçu demandé prime */ }
     catch (err) { fail(res, err, 'PUT /api/admin/leather'); }
   });
   app.get('/api/admin/smelting', requireAdmin, (req, res) => {

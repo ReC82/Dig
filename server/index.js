@@ -3269,6 +3269,7 @@ require('./rooms').register(app, { limit, requireAdmin, actorOf: req => `admin (
 require('./roomsTrial').register(app, { limit });
 require('./diglingStats').register(app, { requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Statistiques des Diglings par espèce et niveau (#254)
 require('./statsTrial').register(app, { limit });
+require('./bagsTrial').register(app, { limit });   // #256 : deux sacoches, essai rapide
 require('./skillTrial').register(app, { limit });   // #255 : compétences par emplacement, essai rapide
 require('./adventureRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
 require('./foundryRoutes').register(app, { limit });   // essai gratuit de la Fonderie (#203)
@@ -3956,7 +3957,7 @@ require('./filons').init();      // Résonance des filons (#159) : tables en ajo
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./filons').applyOpening();
 require('./galleries').init();   // Les Galeries oubliées (#251) : tables en ajout seul ; bêta réelle et essai rapide ouverts une fois (GO du 29/12)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./galleries').applyOpening(); require('./galleryTrial').applyOpening(); }
-if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./statsTrial').applyOpening(); require('./skillTrial').applyOpening(); }   // #254 : essai rapide, ouvert une fois (GO du 29/12)
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./statsTrial').applyOpening(); require('./skillTrial').applyOpening(); require('./bagsTrial').applyOpening(); }   // #254 : essai rapide, ouvert une fois (GO du 29/12)
 require('./survival').init();    // Épreuve des profondeurs (#245) : tables en ajout seul ; bêta réelle et essai rapide ouverts une fois (GO du 29/12)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./survival').applyOpening(); require('./survivalTrial').applyOpening(); }
 require('./friends').init();     // Amis (#247) : tables en ajout seul ; bêta réelle et essai rapide ouverts une fois (GO du 29/12)
