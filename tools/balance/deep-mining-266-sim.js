@@ -63,7 +63,7 @@ table(['Profondeur', 'Chance 0', 'Chance 6', 'Chance 12', 'Chance 12 + Lentille 
 })]));
 
 console.log('\n## 2. PV d\'un bloc, identiques pour TOUS les matériaux (tirage séparé), sans relique ; coups de l\'ancien joueur');
-for (const n of ['Actuel', 'A 0,06']) { console.log(`\n**${n}**`); table(['Profondeur', 'Min', 'P10', 'Médiane', 'P90', 'P99', 'Max', 'Coups médiane / P90 / max'], [20, 100, ...DEPTHS.slice(1)].map(d => { const x = exact(S[n], { ...old, red: 0 }, d), y = exact(S[n], old, d); return [`${d} m`, f(x.min), f(x.q(0.1)), f(x.q(0.5)), f(x.q(0.9)), f(x.q(0.99)), f(x.max), [y.q(0.5), y.q(0.9), y.max].map(h => f(hitsOf(h, old))).join(' / ')]; })); }
+for (const n of ['Actuel', 'A 0,08']) { console.log(`\n**${n}**`); table(['Profondeur', 'Min', 'P10', 'Médiane', 'P90', 'P99', 'Max', 'Coups médiane / P90 / max'], [20, 100, ...DEPTHS.slice(1)].map(d => { const x = exact(S[n], { ...old, red: 0 }, d), y = exact(S[n], old, d); return [`${d} m`, f(x.min), f(x.q(0.1)), f(x.q(0.5)), f(x.q(0.9)), f(x.q(0.99)), f(x.max), [y.q(0.5), y.q(0.9), y.max].map(h => f(hitsOf(h, old))).join(' / ')]; })); }
 
 console.log('\n## 3. Mètres par heure active à équipement figé');
 for (const [pn, e] of Object.entries(P)) { console.log(`\n**${pn}**`); table(['Scénario', ...DEPTHS.map(d => `${d} m`)], Object.entries(S).map(([n, sc]) => [n, ...DEPTHS.map(d => f(exact(sc, e, d).mh))])); }
