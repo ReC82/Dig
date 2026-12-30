@@ -61,7 +61,7 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
     await show();
     check('une seule fiche, 17 tuiles, niveau écrit une fois', await page.locator('.vil-fg-card').count() === 1 && await page.locator('.vil-fg-tile').count() === 17 && (await text()).match(/1 \/ 5/g)?.length === 1);
     check('accessibles d\'abord, puis verrouillées par niveau', (await page.locator('.vil-fg-tile').evaluateAll(a => a.map(e => (e.classList.contains('is-locked') ? Number(e.textContent.replace(/\D/g, '')) : 0)).join())).match(/^0,0,0(,2)+(,3)+(,4)+(,5)+$/) !== null);
-    check('aucune amélioration réalisable → aucun point trompeur ; Pierre réalisable', await tile('pierre').evaluate(e => e.classList.contains('is-can')) && !await tile('gres').evaluate(e => e.classList.contains('is-can')));
+    check('aucune amélioration réalisable → aucun point trompeur ; Pierre réalisable', await tile('pierre').evaluate(e => e.classList.contains('is-can')) && !await tile('charbon').evaluate(e => e.classList.contains('is-can')));
     check('plus de « branches »', !/branche/i.test(await text()));
     await shots('forge', '.vil-fg-go');
     // Verrouillé

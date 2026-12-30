@@ -693,6 +693,18 @@ Code : `server/monumentParts.js` (parts, simulateur, ouverture, droits, pose), `
 - **Retour arrière du code** : suspendre les bonus, puis redéployer ; les tables `monument_parts`, `monument_rewards`, `inventory_fractions`, `harvest_*` sont
   ignorées et un chantier V2 refuse tout don (recette vide). Un monument posé s'affiche alors comme un bâtiment inconnu, sans perte.
 
+## Rendement de la Forge (ticket #204)
+
+Forge → Pierre, Grès ou Granite → **Rendement** : 1,1 à 1,5 matériau par bloc cassé à la main (niveaux 1 à 5), réel et ouvert à tous.
+
+- **Code** : `server/harvestYield.js` (niveaux, coûts, travaux) ; le crédit passe par `server/harvest.js` (#210), au centième, avec le même reliquat que les
+  monuments. Table `village_yields` (niveau et travaux par matériau), `village_yield_settings` (barème modifié). Aucun lien avec la Puissance.
+- **Ce qui compte** : blocs à la main (règle `any_hit`) et Rage naturelle. Auto-Dig seul, bombes, runes, duels, potions de Rage, expéditions : quantité de base.
+- **Régler** : panel → Village, carte « Rendement » (coûts et durées ; un travail déjà lancé garde son échéance). Le gain par niveau est fixe.
+- **Couper** : drapeau `harvest_yield` sur OFF : plus d'achat ni de bonus, niveaux et stocks conservés. Les blocs cassés pendant l'arrêt ne sont pas rattrapés.
+- **Retour arrière du code** : couper d'abord le drapeau, puis redéployer ; les deux tables sont ignorées par l'ancien code, rien n'est perdu.
+- **Parcours** : `test/e2e/harvest-yield-204.e2e.js` (vrai minage compris).
+
 ## Épreuves et Résonance des filons (ticket #159)
 
 Page « Épreuves » (bouton sous le bloc de l'écran Dig) : registre serveur `server/challenges.js` (`MODES`, `available(uid)`) et registre client
@@ -846,7 +858,7 @@ tous les inscrits, même sans village ; aucun écran de jeu ne propose d'essai e
 | Activité | Durée réelle | Essai | Nom dans la liste | Drapeau |
 |---|---|---|---|---|
 | Forge, +1 dégât Pierre (#180) | 4 h 30 | ≈ 25 s | Forge : +1 dégât | `forge_power` |
-| Forge, Rendement (#204, pas encore réel) | — | ≈ 1 min | Forge : rendement | `forge_yield` |
+| Forge, Rendement (#204) | 1 h au niveau 1 | ≈ 1 min | Forge : rendement | `forge_yield` |
 | Fonderie (#203) | 15 min par lingot | 15 s par lingot | Fonderie | `foundry` |
 | Sacoche (#213) | 50 min | ≈ 10 s | Sacoche | `satchel_trial` |
 | Deux sacoches : fabriquer, en porter deux, comparer durée et butin (#256) | 20 min de fabrication, puis 30 min de sortie | ≈ 30 s | Deux sacoches | `bags_trial` |
