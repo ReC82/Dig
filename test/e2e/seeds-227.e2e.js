@@ -55,7 +55,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
   check('stock vide : tous les Diglings, chance et lieux', /Envoie un Digling en expédition/.test(t) && /6,25 % de chance par sortie, jusqu'à \+2,25/.test(t) && /Lisière/.test(t), t.slice(0, 200)); await sizes('vide');
   // Avec graines : chance avant de planter, puis récoltes
   put('graine_ble', 2); put('seau_eau', 2); await village(); await page.click('.vil-crops-open'); await pause(250); await page.click('.vil-sheet .vil-btn-wide:has-text("Planter")'); await pause(300);
-  check('choix : chance affichée', /🌱 60 %/.test(await sheet())); await sizes('choix');
+  check('choix : chance affichée', /🌱\s60\s%/.test(await sheet())); await sizes('choix');
   const cycle = async (force, tag) => {
     await page.click('.vil-crop-list .vil-btn-small:not([disabled])'); await pause(200); t = await sheet(); check(`${tag} : chance dans la confirmation`, /60 % de chance de retrouver la graine/.test(t));
     await page.click('.vil-sheet .vil-btn-primary:visible >> nth=0'); await page.waitForSelector('.vil-crop-acts'); await page.click('.vil-crop-acts .vil-btn-primary'); await pause(500);
@@ -82,7 +82,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
   await page.waitForSelector('.fyd-done'); await pause(400); t = await page.innerText('.fyd-box');
   check('essai : graine assurée, chance réelle dite', /Graine de blé/.test(t) && /En vrai : 60 % de chance/.test(t), t.slice(0, 160)); check('essai : moins de 60 s', Date.now() - t0 < 60000, `${Math.round((Date.now() - t0) / 1000)} s`); await sizes('essai');
   await press('Replanter'); await pause(500); check('essai : le cycle repart', /2\. Le puits/.test(await page.innerText('.fyd-box'))); check('essai : stock réel intact', own('graine_ble') === 1);
-  for (const [l, re] of [['en', /chance per trip|🌱 60%/], ['nl', /🌱 60%/], ['es', /🌱 60 %/]]) { await page.evaluate(x => localStorage.setItem('dig_lang', x), l); await village(); await page.click('.vil-crops-open'); await pause(250); await page.click('.vil-sheet .vil-btn-primary.vil-btn-wide >> nth=0'); await pause(300); t = await sheet(); check(`${l} : chance traduite`, re.test(t) && !/undefined|\{/.test(t), t.slice(0, 90)); await page.setViewportSize({ width: 320, height: 640 }); await page.screenshot({ path: `${SHOTS}/s227-${l}-320.png` }); await page.setViewportSize({ width: 390, height: 844 }); }
+  for (const [l, re] of [['en', /chance per trip|🌱\s60%/], ['nl', /🌱\s60%/], ['es', /🌱\s60\s%/]]) { await page.evaluate(x => localStorage.setItem('dig_lang', x), l); await village(); await page.click('.vil-crops-open'); await pause(250); await page.click('.vil-sheet .vil-btn-primary.vil-btn-wide >> nth=0'); await pause(300); t = await sheet(); check(`${l} : chance traduite`, re.test(t) && !/undefined|\{/.test(t), t.slice(0, 90)); await page.setViewportSize({ width: 320, height: 640 }); await page.screenshot({ path: `${SHOTS}/s227-${l}-320.png` }); await page.setViewportSize({ width: 390, height: 844 }); }
   check('aucune erreur', !errors.length, errors.slice(0, 3).join(' | '));
   await browser.close();
 })().catch(e => { results.push(`FAIL parcours interrompu — ${e.message.slice(0, 300)}`); }).finally(() => { console.log(results.join('\n')); console.log(`${results.filter(r => r.startsWith('OK')).length} OK, ${results.filter(r => r.startsWith('FAIL')).length} FAIL`); process.exit(results.some(r => r.startsWith('FAIL')) ? 1 : 0); });

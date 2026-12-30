@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-30T20:39:06.646Z",
+  "material": "graine_prismefleur",
+  "candidate": "graine_prismefleur-20261230-203837-a",
+  "ok": true,
+  "model": "gpt-image-2.5-sunburst",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "prompt": "One rare magical prism flower seed, premium stylized 3D low-poly game resource icon. A single faceted oval seed with a smooth pearly white shell showing soft pastel rainbow reflections, held by a small pale green two-part cap, one tiny green sprout on top; it must read as a seed, not a gem. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem. Palette: pearly white shell, pastel rainbow sheen, pale green cap and sprout. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+    "size": "1024x1024",
+    "quality": "high",
+    "n": 1,
+    "background": "transparent",
+    "output_format": "png",
+    "reference": "pierre.png"
+  },
+  "prompt_sha256": "d92588cd3b28669363f0ef668b4aca85dd74d854d2ebe11f0141e183c71aa515",
+  "usage": {
+    "input_tokens": 1310,
+    "input_tokens_details": {
+      "image_tokens": 1024,
+      "text_tokens": 286
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+      "image_tokens": 1756,
+      "text_tokens": 0
+    },
+    "total_tokens": 3066
+  },
+  "cost_usd": 0.0819,
+  "cost_basis": "usage API × tarifs configurés (estimation)",
+  "duration_ms": 29409,
+  "raw_sha256": "4ae71ce5687d971a8e83d0b0fd37fdfc172c802ae5cff9d76053a929fe737cff",
+  "prompt": "One rare magical prism flower seed, premium stylized 3D low-poly game resource icon. A single faceted oval seed with a smooth pearly white shell showing soft pastel rainbow reflections, held by a small pale green two-part cap, one tiny green sprout on top; it must read as a seed, not a gem. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem. Palette: pearly white shell, pastel rainbow sheen, pale green cap and sprout. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+  "prompt_source": "prompt-master.md",
+  "prompt_master_version": "v1.0",
+  "revised_prompt": null,
+  "reference": "art/icons/v1/reference/pierre.png",
+  "processing": {
+    "source": {
+      "file": "graine_prismefleur-brut.png",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "stats": {
+        "transparentRatio": 0.6345367431640625,
+        "partialRatio": 0.3654632568359375,
+        "cornersTransparent": true,
+        "bbox": {
+          "left": 199,
+          "top": 46,
+          "right": 815,
+          "bottom": 979,
+          "width": 617,
+          "height": 934
+        }
+      },
+      "ok": true,
+      "problems": []
+    },
+    "margins": {
+      "left": 0.2490234375,
+      "top": 0.1201171875,
+      "right": 0.2490234375,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+    },
+    "legibility": {
+      "objectMeanRgb": [
+        191,
+        182,
+        167
+      ],
+      "highlightRatio": 0.839,
+      "contrast": {
+        "bloc pierre (#4b5563)": 3.77,
+        "bloc pierre (#374151)": 5.14,
+        "page (#111827)": 8.84
+      }
+    },
+    "verify": {
+      "png": {
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 774423,
+        "sha256": "5ce4b61c8f8ad0bd70777526809ff448cf6ee722fc2e40519c30e069090905a2"
+      },
+      "webp256": {
+        "width": 256,
+        "height": 256,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 9778,
+        "sha256": "47b0160e4d3cbc4cd92e543b841a72e8369caf74079cd8b4d2e796611d925faf"
+      },
+      "webp128": {
+        "width": 128,
+        "height": 128,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 4350,
+        "sha256": "202180af1617688001517faf0295549859dc26013d5d21520cd36aa02842f1e0"
+      }
+    }
+  },
+  "processing_error": null,
+  "tool": "tools/icons/generate.js",
+  "library": "v1"
+}

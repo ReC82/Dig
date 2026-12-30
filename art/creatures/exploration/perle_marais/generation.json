@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-30T20:37:40.051Z",
+  "material": "perle_marais",
+  "candidate": "perle_marais-20261230-203709-a",
+  "ok": true,
+  "model": "gpt-image-2.5-sunburst",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "prompt": "One cluster of magical marsh pearl bulbs, premium stylized 3D low-poly game resource icon. Three round translucent plant bulbs of different sizes grouped on one short thick teal root crown with fine rootlets, each bulb soft and milky like a water-filled onion with a faint aqua glow inside, one narrow curled teal leaf; clearly a plant bulb, not a jewel or a shell. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem. Palette: milky aqua and pale mint bulbs, deep teal leaf and roots. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+    "size": "1024x1024",
+    "quality": "high",
+    "n": 1,
+    "background": "transparent",
+    "output_format": "png",
+    "reference": "pierre.png"
+  },
+  "prompt_sha256": "5ba5ddcb11a0752140e58743d01fea825bf814cc2976085d4d21b7fd495a50f0",
+  "usage": {
+    "input_tokens": 1318,
+    "input_tokens_details": {
+      "image_tokens": 1024,
+      "text_tokens": 294
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+      "image_tokens": 1756,
+      "text_tokens": 0
+    },
+    "total_tokens": 3074
+  },
+  "cost_usd": 0.0819,
+  "cost_basis": "usage API × tarifs configurés (estimation)",
+  "duration_ms": 30254,
+  "raw_sha256": "338758827b98d5e3bd54ed12ab3f6e150854e430231edfbe957d14ed8ea6df9b",
+  "prompt": "One cluster of magical marsh pearl bulbs, premium stylized 3D low-poly game resource icon. Three round translucent plant bulbs of different sizes grouped on one short thick teal root crown with fine rootlets, each bulb soft and milky like a water-filled onion with a faint aqua glow inside, one narrow curled teal leaf; clearly a plant bulb, not a jewel or a shell. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem. Palette: milky aqua and pale mint bulbs, deep teal leaf and roots. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+  "prompt_source": "prompt-master.md",
+  "prompt_master_version": "v1.0",
+  "revised_prompt": null,
+  "reference": "art/icons/v1/reference/pierre.png",
+  "processing": {
+    "source": {
+      "file": "perle_marais-brut.png",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "stats": {
+        "transparentRatio": 0.5975122451782227,
+        "partialRatio": 0.40248775482177734,
+        "cornersTransparent": true,
+        "bbox": {
+          "left": 159,
+          "top": 79,
+          "right": 907,
+          "bottom": 980,
+          "width": 749,
+          "height": 902
+        }
+      },
+      "ok": true,
+      "problems": []
+    },
+    "margins": {
+      "left": 0.1845703125,
+      "top": 0.1201171875,
+      "right": 0.1845703125,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+    },
+    "legibility": {
+      "objectMeanRgb": [
+        144,
+        175,
+        160
+      ],
+      "highlightRatio": 0.732,
+      "contrast": {
+        "bloc pierre (#4b5563)": 3.19,
+        "bloc pierre (#374151)": 4.35,
+        "page (#111827)": 7.48
+      }
+    },
+    "verify": {
+      "png": {
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 925139,
+        "sha256": "e9e3346c847be2b746134fd7981411afa8ff241e437c5d02562a2cb092fc0cb9"
+      },
+      "webp256": {
+        "width": 256,
+        "height": 256,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 14878,
+        "sha256": "38ec09b3556a2d59526903e70360815e0fd1997a12a826d4cc657623c16c046d"
+      },
+      "webp128": {
+        "width": 128,
+        "height": 128,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 6070,
+        "sha256": "4a0d59505d4ae68589183da8663b1c2134676f3cbbd2e35bd5feb0a7ebba2c31"
+      }
+    }
+  },
+  "processing_error": null,
+  "tool": "tools/icons/generate.js",
+  "library": "v1"
+}

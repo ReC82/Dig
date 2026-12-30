@@ -31,7 +31,7 @@ const N = (fr, en, nl, es, it) => ({ fr, en, nl, es, it });
 
 /** Familles visées. Jamais croc, corne, graine rare ni ressource d'un monde exclusif. */
 const PLANTS = ['baies', 'herbes', 'roseau', 'saxifrage', 'algues', 'champignon', 'pomme', 'racine_doree', 'airelle'], INSECTS = ['insectes', 'luciole'], HUNT = ['cuir', 'viande'];
-const STONES = ['pierre', 'gres', 'argile', 'granite'], SEEDS = ['graine_ble', 'graine_roncier', 'graine_roseau', 'graine_saxifrage', 'graine_champignon', 'graine_pommier'];
+const STONES = ['pierre', 'gres', 'argile', 'granite'], SEEDS = ['graine_ble', 'graine_roncier', 'graine_roseau', 'graine_saxifrage', 'graine_champignon', 'graine_pommier', 'graine_cendrelle', 'graine_radis_ambre', 'graine_perle_marais'];
 const T = {
   wood: N('bois', 'wood', 'hout', 'madera', 'legno'), insect: N('insecte trouvé', 'insect found', 'gevonden insect', 'insecto encontrado', 'insetto trovato'),
   plant: N('plante trouvée', 'plant found', 'gevonden plant', 'planta encontrada', 'pianta trovata'), hunt: N('cuir ou viande', 'leather or meat', 'leer of vlees', 'cuero o carne', 'cuoio o carne'),

@@ -370,7 +370,10 @@ html.vil-open, html.vil-open body { overscroll-behavior: none; }
 .vil-crop-gain { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 1.1rem; color: #ffe08a; }
 .vil-crop-tip { display: grid; gap: 8px; margin: 4px 0 10px; }
 .vil-crop-tip .vil-p { margin: 0; }
-.vil-crop-src { display: block; }
+.vil-crop-src, .vil-crop-use { display: block; }
+.vil-crop-more { margin-top: 8px; }
+.vil-crop-more summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 0.88rem; opacity: 0.9; }
+.vil-crop-more summary:focus-visible { outline: 2px solid #8fd3ff; outline-offset: 2px; }
 .vil-crop-gain .vil-crop-ico { width: 64px; height: 64px; }
 .vil-crop-seed { justify-content: center; text-align: center; font-size: 1rem; }
 .vil-crop-seed .vil-crop-ico { width: 44px; height: 44px; }

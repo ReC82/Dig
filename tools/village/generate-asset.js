@@ -43,6 +43,8 @@ const cropPrompt = plants => 'Keep the garden bed of the reference image exactly
   'frame, same camera, same light, same stylized low-poly rendering. Only add plants growing in its furrows: ' + plants + '. The plants stay ' +
   'inside the bed and inside the image, evenly spread over the whole bed, left-right balanced. ' + CROP_END;
 
+const ALL_ROWS = 'plants filling ALL FOUR furrows including the bottom (front) one, no furrow left empty, no loose seeds left. The plants: ';
+
 /** Éléments naturels du terrain (#173) : petits sprites posés sur les parcelles non acquises. */
 const natureProp = what => 'Original game asset in the exact same style as the reference image (same stylized low-poly rendering, same high ' +
   'top-down camera at about 65 degrees, orthographic, same soft daylight from the top-left). Do NOT copy the building of the reference. ' + what +
@@ -185,6 +187,19 @@ const PROMPTS = {
   'crop-airelle-ripe': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('frosted lingonberries ready to harvest: four full low bushes with glossy dark green leaves covered with many large bright red berries lightly dusted with white frost') },
   'crop-roseau-grow': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('young reeds: four small clumps of short thin upright green blades, soil clearly visible around them') },
   'crop-roseau-ripe': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('ripe reeds ready to harvest: four dense clumps of tall upright green reeds with chunky brown velvety cattail heads') },
+  // #240 (demande du propriétaire du 29/12/2026 + politique #154) : six plantes propres à DIG!, par lots de trois
+  'crop-cendrelle-grow': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt(ALL_ROWS + 'young magical ember herbs: four small low tufts of dark ash-grey leaves with thin faint orange veins, soil clearly visible around them') },
+  'crop-cendrelle-ripe': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt(ALL_ROWS + 'magical ember herbs ready to harvest: four full bushy clumps of large pointed curled leaves, ash grey and dark burgundy, with edges and veins glowing warm orange like embers, no flame, no smoke') },
+  'crop-radis_ambre-grow': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt(ALL_ROWS + 'young radishes: four rows of short broad fresh green leaf tufts, no root visible, soil clearly visible between them') },
+  'crop-radis_ambre-ripe': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt(ALL_ROWS + 'amber radishes ready to harvest: four rows of big round translucent honey-amber radish roots half out of the soil, softly glowing, each topped with a tuft of broad fresh green leaves') },
+  'crop-perle_marais-grow': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt(ALL_ROWS + 'young marsh bulbs: four small clumps of narrow curled teal leaves, no bulb visible, soil clearly visible around them') },
+  'crop-perle_marais-ripe': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt(ALL_ROWS + 'marsh pearl bulbs ready to harvest: four generous clusters of large round translucent milky aqua bulbs sitting on the soil, softly glowing, each cluster with a few curled deep teal leaves') },
+  'crop-prismefleur-grow': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt(ALL_ROWS + 'young magical flowers: four small pale green rosettes, each with one short stem and one closed pearly white bud, soil clearly visible around them') },
+  'crop-prismefleur-ripe': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt(ALL_ROWS + 'magical prism flowers in full bloom ready to pick: four dense clumps of large wide open flowers with broad petals shifting through pastel rose, gold, mint, sky blue and lilac, pearly hearts, pale green leaves') },
+  'crop-givretille-grow': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt(ALL_ROWS + 'young frost blossoms: four small clumps of thin silvery blue-green shoots with tiny closed white buds, soil clearly visible around them, no snow on the soil') },
+  'crop-givretille-ripe': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt(ALL_ROWS + 'frost blossoms in full bloom ready to pick: four dense clumps of slender silvery blue-green stems covered with many icy pale blue bell flowers with white frosted tips, no snow on the soil') },
+  'crop-sauge_lune-grow': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt(ALL_ROWS + 'young moon sage: four small low rosettes of velvety silver-green leaves, no flower at all, soil clearly visible around them') },
+  'crop-sauge_lune-ripe': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt(ALL_ROWS + 'moon sage ready to harvest: four full rounded bushes of broad velvety silver-green leaves with pale yellow glowing crescent veins, topped with several short lavender flower spikes') },
   // #172 (demande du propriétaire du 25/12/2026 + politique #154) : puits niveau 1 (emprise 2×2), fond de l'écran du puits et seau suspendu.
   'well-1': {
     kind: 'building', ref: 'incubator-1',

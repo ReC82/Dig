@@ -66,7 +66,8 @@ const VillageAssets = (() => {
   const AFFINITY_FILES = AFFINITY.map(m => `affinity-${m}`);
 
   /** Cultures (#171) : même carré de terre à tous les stades (cadre identique), `sown` commun à toutes les plantes. */
-  const CROPS = ['ble', 'roncier', 'lampiole', 'saxifrage', 'champignon', 'pommier', 'racine_doree', 'airelle', 'roseau'];   // #188 : six dernières, graines des lieux découverts en aventure
+  const CROPS = ['ble', 'roncier', 'lampiole', 'saxifrage', 'champignon', 'pommier', 'racine_doree', 'airelle', 'roseau',   // #188 : six dernières, graines des lieux découverts en aventure
+    'cendrelle', 'radis_ambre', 'perle_marais', 'prismefleur', 'givretille', 'sauge_lune'];   // #240
   const CROP_FILES = ['crop-sown', ...CROPS.flatMap(p => [`crop-${p}-grow`, `crop-${p}-ripe`])];
   const FIELD_FILE = 'crop-empty';   // #235 : champ vide, tiré de crop-sown (tools/village/derive-empty-field.js)
   function cropFile(plant, stage) { return stage === 'sown' ? 'crop-sown' : CROPS.includes(plant) ? `crop-${plant}-${stage}` : null; }

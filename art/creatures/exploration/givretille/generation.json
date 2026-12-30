@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-30T20:39:39.727Z",
+  "material": "givretille",
+  "candidate": "givretille-20261230-203909-a",
+  "ok": true,
+  "model": "gpt-image-2.5-sunburst",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "prompt": "One sprig of magical frost blossoms, premium stylized 3D low-poly game resource icon. A single slender silvery blue-green stem carrying three small bell-like five-petalled flowers, petals thin and icy pale blue with white frosted tips, two narrow frosted leaves; clearly a flower sprig, not an icicle. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem. Palette: icy pale blue petals, white frosted tips, silvery blue-green stem and leaves. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+    "size": "1024x1024",
+    "quality": "high",
+    "n": 1,
+    "background": "transparent",
+    "output_format": "png",
+    "reference": "pierre.png"
+  },
+  "prompt_sha256": "4935738f7fbf57c891ad02b8846d5917fc8b011ee6f43b4fdc29dbf2f7416501",
+  "usage": {
+    "input_tokens": 1313,
+    "input_tokens_details": {
+      "image_tokens": 1024,
+      "text_tokens": 289
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+      "image_tokens": 1756,
+      "text_tokens": 0
+    },
+    "total_tokens": 3069
+  },
+  "cost_usd": 0.0819,
+  "cost_basis": "usage API × tarifs configurés (estimation)",
+  "duration_ms": 30148,
+  "raw_sha256": "942eaa85576887c3434a7bf702aac43c3445438569d9856ba6975b383d480c15",
+  "prompt": "One sprig of magical frost blossoms, premium stylized 3D low-poly game resource icon. A single slender silvery blue-green stem carrying three small bell-like five-petalled flowers, petals thin and icy pale blue with white frosted tips, two narrow frosted leaves; clearly a flower sprig, not an icicle. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem. Palette: icy pale blue petals, white frosted tips, silvery blue-green stem and leaves. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+  "prompt_source": "prompt-master.md",
+  "prompt_master_version": "v1.0",
+  "revised_prompt": null,
+  "reference": "art/icons/v1/reference/pierre.png",
+  "processing": {
+    "source": {
+      "file": "givretille-brut.png",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "stats": {
+        "transparentRatio": 0.7355670928955078,
+        "partialRatio": 0.2644329071044922,
+        "cornersTransparent": true,
+        "bbox": {
+          "left": 208,
+          "top": 65,
+          "right": 920,
+          "bottom": 978,
+          "width": 713,
+          "height": 914
+        }
+      },
+      "ok": true,
+      "problems": []
+    },
+    "margins": {
+      "left": 0.2041015625,
+      "top": 0.1201171875,
+      "right": 0.203125,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+    },
+    "legibility": {
+      "objectMeanRgb": [
+        152,
+        169,
+        180
+      ],
+      "highlightRatio": 0.695,
+      "contrast": {
+        "bloc pierre (#4b5563)": 3.12,
+        "bloc pierre (#374151)": 4.25,
+        "page (#111827)": 7.32
+      }
+    },
+    "verify": {
+      "png": {
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 630324,
+        "sha256": "6b47b14309a968ec86e1daf066bc32cfdd8921fc7265444cb6880f8fb946c0a4"
+      },
+      "webp256": {
+        "width": 256,
+        "height": 256,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 15568,
+        "sha256": "8ee41c65a1db4c2bfefa307de963dd7cb0874725256b48a4fa18acb6d32a9c44"
+      },
+      "webp128": {
+        "width": 128,
+        "height": 128,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 6008,
+        "sha256": "c6cf08ece472517ba80c6ac822b2f222a752af200ea8790f176cc4710d8b9223"
+      }
+    }
+  },
+  "processing_error": null,
+  "tool": "tools/icons/generate.js",
+  "library": "v1"
+}

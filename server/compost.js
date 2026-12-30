@@ -29,6 +29,10 @@ const FERTILIZER = { id: 'engrais', category: 'refined', rarity: 'commun', icon:
 const RECIPES = [
   { id: 'herbes', names: { fr: 'Herbes et baies', en: 'Herbs and berries', nl: 'Kruiden en bessen', es: 'Hierbas y bayas', it: 'Erbe e bacche' } },
   { id: 'paille', names: { fr: 'Paille de blé', en: 'Wheat straw', nl: 'Tarwestro', es: 'Paja de trigo', it: 'Paglia di grano' } },
+  // #240 : une recette par plante ordinaire, montrée quand le joueur connaît la plante
+  { id: 'radis', names: { fr: 'Radis d\'ambre', en: 'Amber radish', nl: 'Barnsteenradijs', es: 'Rábano de ámbar', it: 'Ravanello d\'ambra' } },
+  { id: 'braise', names: { fr: 'Cendrelle', en: 'Emberleaf', nl: 'Gloeiblad', es: 'Brasilla', it: 'Bracella' } },
+  { id: 'perles', names: { fr: 'Perle des marais', en: 'Marsh pearl', nl: 'Moerasparel', es: 'Perla del pantano', it: 'Perla di palude' } },
 ];
 const BY_ID = new Map(RECIPES.map(r => [r.id, r]));
 /** Barème de départ proposé par le propriétaire (tools/balance/compost-239-sim.js), réglable au panel. */
@@ -37,6 +41,9 @@ const DEFAULTS = {
   recipes: {
     herbes: { enabled: true, minutes: 20, output: 1, materials: { herbes: 3, baies: 2 } },
     paille: { enabled: true, minutes: 20, output: 1, materials: { ble: 2, herbes: 2 } },
+    radis:  { enabled: true, minutes: 20, output: 1, materials: { radis_ambre: 2, herbes: 1 } },
+    braise: { enabled: true, minutes: 10, output: 1, materials: { cendrelle: 2 } },                 // la plus rapide
+    perles: { enabled: true, minutes: 30, output: 2, materials: { perle_marais: 3, herbes: 2 } },   // deux engrais d'un coup
   },
 };
 const LIMITS = { boostPct: [1, 50], maxOwned: [1, 100], minutes: [1, 1440], output: [1, 10], material: [1, 1000] };
@@ -184,10 +191,12 @@ function collect(userId, body = {}, opts = {}) {
 /** Bloc `compost` de la vue du village ; null = fermé pour ce compte. */
 function villageView(userId) {
   if (!open(userId)) return null;
-  const s = settings(), j = active(userId);
+  const s = settings(), j = active(userId), hidden = require('./crops').unknownHarvests(userId);
+  const shown = RECIPES.filter(r => !Object.keys(s.recipes[r.id].materials).some(k => hidden.has(k)));   // #240 : aucun indice sur une plante inconnue
   return { type: TYPE, version: s.version, boostPct: s.boostPct, maxOwned: s.maxOwned, item: FERTILIZER, owned: stockOf(userId),
-    recipes: RECIPES.map(r => ({ ...r, ...s.recipes[r.id] })),
-    sources: require('./ragePotionCraft').sourcesFor(userId, RECIPES.flatMap(r => Object.keys(s.recipes[r.id].materials))),
+    recipes: shown.map(r => ({ ...r, ...s.recipes[r.id] })),
+    sources: require('./ragePotionCraft').sourcesFor(userId, shown.flatMap(r => Object.keys(s.recipes[r.id].materials))),
+    resources: Object.fromEntries(shown.flatMap(r => Object.keys(s.recipes[r.id].materials)).map(k => [k, require('./creatureForage').resource(k)]).filter(x => x[1]).map(([k, r]) => [k, { names: r.names, image: r.image }])),   // #240 : nom et image de chaque ingrédient
     job: j ? { id: j.id, recipe: j.recipe, qty: j.qty, startedAt: j.started_ms, endsAt: j.ready_ms } : null };
 }
 

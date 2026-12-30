@@ -1,6 +1,6 @@
 {
   "version": "v1",
-  "ticket": "158, 170, 171, 188, 228",
+  "ticket": "158, 170, 171, 188, 228, 240",
   "materials": {
     "bois": {
       "subject": "A small bundle of three freshly cut wooden logs, firewood gathered at the edge of a forest",
@@ -158,6 +158,66 @@
       "subject": "One single spiral animal horn",
       "details": "One chunky curved ram-like horn, wide ringed base tapering to a rounded tip, clearly visible growth ridges, lying alone, no head, no skull, no animal, no blood. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem.",
       "palette": "Palette: warm amber-brown horn, darker chocolate ridges, pale honey highlight near the tip."
+    },
+    "cendrelle": {
+      "subject": "One small bunch of magical ember leaves",
+      "details": "Three thick pointed curled leaves joined on one short charcoal-dark stem; the leaf edges and veins glow softly like warm embers, the leaf bodies are matte ash grey and dark burgundy; clearly a leafy herb, no flame, no smoke. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: ash grey and dark burgundy leaves, glowing orange veins and edges, charcoal stem."
+    },
+    "graine_cendrelle": {
+      "subject": "One magical ember-leaf seed",
+      "details": "A single plump almond-shaped seed with a matte charcoal ridged husk, one thin crack along its length showing a soft orange ember glow, and one tiny burgundy leaf sprout on top; it must read as a seed. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: charcoal husk, warm orange inner glow, burgundy sprout."
+    },
+    "radis_ambre": {
+      "subject": "One magical amber radish",
+      "details": "A single round plump radish root with chunky facets, its skin translucent honey-amber with a lighter glowing core, a thin curled root tip at the bottom and three short broad fresh green leaves on top; clearly a vegetable. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: honey amber and golden orange root, pale yellow core, fresh green leaves."
+    },
+    "graine_radis_ambre": {
+      "subject": "One magical amber radish seed",
+      "details": "A single small teardrop-shaped seed with a glossy honey-amber shell marked by two darker brown bands, and a tiny bright green two-leaf sprout on top; it must read as a seed. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: honey amber shell, brown bands, bright green sprout."
+    },
+    "perle_marais": {
+      "subject": "One cluster of magical marsh pearl bulbs",
+      "details": "Three round translucent plant bulbs of different sizes grouped on one short thick teal root crown with fine rootlets, each bulb soft and milky like a water-filled onion with a faint aqua glow inside, one narrow curled teal leaf; clearly a plant bulb, not a jewel or a shell. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: milky aqua and pale mint bulbs, deep teal leaf and roots."
+    },
+    "graine_perle_marais": {
+      "subject": "One magical marsh pearl seed",
+      "details": "A single round soft translucent aqua seed pod sitting in a small dark teal three-part husk, a tiny paler germ visible inside and one thin curled mint sprout on top; it must read as a seed. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: translucent aqua pod, dark teal husk, mint sprout."
+    },
+    "prismefleur": {
+      "subject": "One cut magical prism flower",
+      "details": "A single thick pale green stem with two small leaves bearing one wide open flower with six broad faceted petals, each petal shifting softly through a different pastel hue like light through a prism, and a small pearly white heart; clearly a flower with soft petals, not a crystal. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: iridescent petals from rose to gold to mint to sky blue to lilac, pearly heart, pale green stem."
+    },
+    "graine_prismefleur": {
+      "subject": "One rare magical prism flower seed",
+      "details": "A single faceted oval seed with a smooth pearly white shell showing soft pastel rainbow reflections, held by a small pale green two-part cap, one tiny green sprout on top; it must read as a seed, not a gem. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: pearly white shell, pastel rainbow sheen, pale green cap and sprout."
+    },
+    "givretille": {
+      "subject": "One sprig of magical frost blossoms",
+      "details": "A single slender silvery blue-green stem carrying three small bell-like five-petalled flowers, petals thin and icy pale blue with white frosted tips, two narrow frosted leaves; clearly a flower sprig, not an icicle. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: icy pale blue petals, white frosted tips, silvery blue-green stem and leaves."
+    },
+    "graine_givretille": {
+      "subject": "One rare magical frost blossom seed",
+      "details": "A single elongated seed with a dark navy blue ribbed shell dusted with white frost at the top, two tiny feathery white seed hairs and one small icy blue sprout; it must read as a seed, not a gem. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: navy blue shell, white frost, icy blue sprout."
+    },
+    "sauge_lune": {
+      "subject": "One small bouquet of magical moon sage",
+      "details": "Three broad velvety rounded sage leaves in soft silver-green on one short stem, each leaf with a pale glowing crescent-shaped vein, and one short spike of tiny lavender buds in the middle; clearly a leafy herb. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: silver green leaves, pale moonlight yellow glow, lavender buds."
+    },
+    "graine_sauge_lune": {
+      "subject": "One rare magical moon sage seed",
+      "details": "A single crescent-shaped plump seed with a matte lavender-grey shell, a pale moonlight-yellow glowing inner edge and one tiny silver-green two-leaf sprout on top; it must read as a seed. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: lavender grey shell, pale moonlight yellow edge, silver green sprout."
     }
   }
 }

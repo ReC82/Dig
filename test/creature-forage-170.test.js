@@ -65,7 +65,7 @@ test.after(() => { Date.now = realNow; });
 
 test('catalogue : ids stables, textes, visuels, rien de minable ni d\'exclusif à Niviko, contrat des graines', () => {
   assert.deepStrictEqual(forage.RESOURCES.map(r => r.id), ['baies', 'herbes', 'roseau', 'insectes', 'soie', 'poisson', 'viande', 'cuir', 'croc', 'corne', 'graine_roncier', 'graine_roseau',
-    'graine_ble', 'ble', 'graine_lampiole', 'lampiole', ...require('../server/adventureData').RESOURCES.map(r => r.id)], 'puis cultures (#171) et lieux découverts (#188)');
+    'graine_ble', 'ble', 'graine_lampiole', 'lampiole', ...forage.SEEDS_240.flatMap(id => [id, forage.resource(id).seed.harvest]), ...require('../server/adventureData').RESOURCES.map(r => r.id)], 'puis cultures (#171), plantes de #240 et lieux découverts (#188)');
   const ADV = {}; for (const p of require('../server/adventureData').PLACES) for (const e of p.table) if (e.item.startsWith('graine_')) (ADV[e.item] ??= []).push(p.id);
   const reserved = new Set(explore.WORLDS.flatMap(w => w.resources.map(r => r.id)));
   for (const r of forage.RESOURCES) {
