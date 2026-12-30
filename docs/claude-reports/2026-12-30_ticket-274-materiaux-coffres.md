@@ -130,3 +130,14 @@ Aucune décision utilisateur nécessaire.
 
 Rien dans ce ticket.
 
+## Nettoyage
+
+**Nettoyage fin de ticket #274** : 7 élément(s) supprimé(s) (363.5 Mo) · libre 18.88 Go → 19.23 Go · conservés 0 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-274-9S9Vs1 (1.5 Mo)
+- supprimé : dossier de session /tmp/dig-session-274-G6RU7O (4 Ko)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-274/server/data/test-trial-hub-269-4018973.sqlite (912 Ko)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-274/server/data/test-trial-hub-269-4020241.sqlite (912 Ko)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-274/server/data/test-trial-hub-269-4035078.sqlite (912 Ko)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-274/server/data/test-trial-hub-269-4049901.sqlite (912 Ko)
+- supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-274 (358.4 Mo)
+- supprimé auparavant : worktree de release `release-c324866`
