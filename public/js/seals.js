@@ -52,6 +52,8 @@ const DigSeals = (() => {
   const loc = o => (o && (o[lang()] || o.en || o.fr)) || '';
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const btn = (cls, text, fn, k) => { const b = el('button', cls, text); b.type = 'button'; if (k) b.dataset.k = k; b.addEventListener('click', fn); return b; };
+  /** Famille puis effet, sans répéter le mot quand l'effet commence par lui. */
+  const kindText = s => { const k = tr(`k_${s.kind}`), e = effectText(s.effect, s.kind); return e.startsWith(`${k} ·`) ? e : `${k} · ${e}`; };
   const num = n => { try { return n.toLocaleString(lang()); } catch (_) { return String(n); } };
   const rar = r => { try { return I18n.t(`rarity.${r.replace('-', '_')}`); } catch (_) { return r; } };
   const BASE_IMG = { attack: '/assets/creatures/combat/v1/attack.webp', guard: '/assets/creatures/combat/v1/guard.webp', talent: '/assets/creatures/combat/v1/skill.webp' }, SLOTS = ['attack', 'guard', 'talent'];
@@ -123,7 +125,7 @@ const DigSeals = (() => {
     if (pet.busy) ui.body.appendChild(el('p', 'wc-note', tr(pet.busy)));
     ui.body.append(...slotCards(v, pet, (slot, id) => act(ui, 'equip', { creatureUuid: at.uuid, slot, sealId: id })));
     const can = v.list.filter(s => s.qty > 0 && !pet.learned.includes(s.id)), row = s => {
-      const w = why(v, s, pet), r = el('div', `sl-row rar-${s.rarity}${w ? ' is-off' : ''}`); r.append(pic(s.image), named2(`${loc(s.names)} ${tr('stock', { n: num(s.qty) })}`, `${tr(`k_${s.kind}`)} · ${effectText(s.effect, s.kind)}`));
+      const w = why(v, s, pet), r = el('div', `sl-row rar-${s.rarity}${w ? ' is-off' : ''}`); r.append(pic(s.image), named2(`${loc(s.names)} ${tr('stock', { n: num(s.qty) })}`, kindText(s)));
       r.appendChild(w ? el('span', 'sl-tag is-why', w) : btn('btn btn-primary sl-btn', tr('teach_n'), () => askTeach(ui, s, at.uuid, pet), `le:${s.id}`)); return r;
     };
     if (can.length) {
@@ -218,7 +220,7 @@ const DigSeals = (() => {
   function sheet(id, v) {
     const s = v && v.list.find(x => x.id === id); if (!s) return null;
     const pets = Object.keys(v.creatures).length > 0;
-    return { kind: 'seal', sealId: id, image: s.image, title: loc(s.names), rarity: s.rarity, kicker: tr('disc'), context: `${tr(`k_${s.kind}`)} · ${effectText(s.effect, s.kind)}`, story: loc(s.texts), note: pets || !v.nextEggDepth ? tr('disc_note') : `${tr('disc_note')} ${tr('disc_egg', { d: num(v.nextEggDepth) })}`,
+    return { kind: 'seal', sealId: id, image: s.image, title: loc(s.names), rarity: s.rarity, kicker: tr('disc'), context: kindText(s), story: loc(s.texts), note: pets || !v.nextEggDepth ? tr('disc_note') : `${tr('disc_note')} ${tr('disc_egg', { d: num(v.nextEggDepth) })}`,
       ok: tr('disc_ok'), go: tr(pets ? 'disc_go' : 'disc_go2'), pets };
   }
   /** Avant un combat : les trois gestes du Digling. `f` : { strike, cover, ability, skill } ; null si rien à montrer. */
