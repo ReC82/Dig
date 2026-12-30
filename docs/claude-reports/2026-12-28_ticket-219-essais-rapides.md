@@ -229,3 +229,54 @@ Aucune. À savoir : #269 est P1 et la file traite d'abord les P1 plus anciens. P
 - Onglet Bientôt : aucune annonce, pas de nouvelle fonctionnalité.
 - API IA : aucun appel. Recette UX : aucun écran modifié.
 - Classement : après lancement.
+
+---
+
+# Suite du 30/12/2026 — recette dans le vrai jeu d'abord, essais rapides facultatifs
+
+Ticket : [#219](https://github.com/ReC82/Dig/issues/219). Retour traité : [commentaire du 30/12 à 18:13](https://github.com/ReC82/Dig/issues/219#issuecomment-8228604070).
+
+## 1. État réel
+
+**EN LIGNE — TEST GRATUIT (tous)** pour les essais rapides, inchangés. Version servie : `1.0.0+c324866`. Cette session change les règles de travail, pas le jeu : rien à déployer.
+
+Déjà livré : les essais rapides, regroupés dans Paramètres → Bêta par #269 → Cette session : ils ne sont plus une étape obligatoire de la recette.
+
+## 2. Ce qui change
+
+- **Nouveau lot autorisé** : mis en ligne en réel après tests automatiques, sauvegarde et retour arrière prêt, sans essai accéléré préalable ni OK intermédiaire.
+- **Rapports, commentaires et mails** : le chemin réel et le résultat attendu d'abord ; l'essai rapide ensuite, s'il est utile, et marqué facultatif.
+- **Nouvel essai rapide** : créé seulement pour une attente longue ou un scénario dangereux pour les données. Son absence ne bloque plus une livraison.
+- **Vue « à essayer »** (`owner-status.js`) : neuf tickets donnent maintenant le chemin réel en premier : #204, #227, #229, #233, #236, #247, #248, #249 et #274. #239 n'est pas touché : sa règle va changer (engrais cumulables).
+
+**Conservé** : espace Bêta et essais existants, durées réelles, tests automatiques des échéances, retours arrière. Les concepts et les activations réservées à une date ou à ta validation restent fermés, par exemple #266 (reset du 04/01).
+
+Fichiers : `CLAUDE.md` (section #219 et rappels #139 et #197), `docs/OPERATIONS.md` (« Essais rapides »), `docs/UX-MOBILE.md` (U17), `test/activity-trials-219.test.js` (titre de la règle).
+
+## 3. Vérifications
+
+- **Tests locaux** : 143/143, profil STANDARD, 14 fichiers sur 375, 36 s.
+- **GitHub Actions** : voir le commentaire du ticket.
+- Aucun écran, réglage, drapeau ni donnée joueur modifié ; pas d'essai en navigateur.
+
+**Procédure de contrôle** : `node scripts/validate.js`, puis `node scripts/owner-status.js` : chaque essai cité ci-dessus commence par le chemin réel.
+
+## 4. À essayer
+
+Rien de nouveau pour ce ticket. L'ancienne demande (essai du camp en 1 min) est retirée : elle devient facultative. Le camp réel s'observe à l'usage : Village → Camp d'entraînement → récupérer la séance terminée ; attendu, +10 XP pour le Digling.
+
+## 5. Choix faits seul
+
+- **Ticket renommé** : l'ancien titre disait « obligatoires », ce qui n'est plus vrai.
+- **Anciens rapports non réécrits** : seule la vue « à essayer » est corrigée.
+
+## 6. Décisions demandées et reste à faire
+
+Aucune décision utilisateur nécessaire. Rien ne reste à réaliser.
+
+## 7. Divers
+
+- **Déploiement** : aucun. **Retour arrière** : annuler le commit de règles sur `develop`.
+- **Changelog joueur** : aucun (règles internes). **Onglet Bientôt** : aucune annonce, aucune fonctionnalité nouvelle.
+- **API IA** : aucun appel. **Recette UX** : aucun écran modifié.
+- Classement : après lancement.
