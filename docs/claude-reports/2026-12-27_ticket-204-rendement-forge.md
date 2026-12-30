@@ -1,3 +1,95 @@
+# Ticket #204 — [P2][Économie Forge] Rendement minier réel : pierre, grès, granite
+
+https://github.com/ReC82/Dig/issues/204 · Session DIGORCH du 30/12/2026 (essai et barème : 27/12, plus bas)
+
+## État réel
+**EN LIGNE — BÊTA RÉELLE (tous)**, SHA servi `2bbe6ab`. Après lancement. Aucun blocage.
+
+Déjà livré : l'essai gratuit du Rendement, validé (« 204 ok ») → Cette session : le **vrai** Rendement, avec tes réponses A/A/A.
+
+### Test à faire en jeu
+1. **Rapide (1 min, rien de réel)** : Paramètres → Bêta → **Essais rapides** → « Forge : rendement ». Casse un bloc, passe au niveau 1 (5 s), puis « Casser 10 blocs » : **+11**.
+2. **Réel** : Village → Forge → Pierre → **Rendement**. Au niveau 0, tu vois « 1 → 1,1 par bloc », 25 000 pièces, 5 charbons et 1 h. Rien n'est payé avant ta confirmation.
+
+L'heure réelle de travaux ne bloque rien : l'échéance est prouvée par les tests automatiques.
+
+![Forge, choix du Rendement](img/ticket-204-reel.webp)
+
+## Ce qui a changé
+| Niveau | Par bloc à la main | Pièces | Matériaux | Durée |
+|---|---|---|---|---|
+| 1 | 1,1 | 25 000 | 5 charbons | 1 h |
+| 2 | 1,2 | 75 000 | 1 lingot de fer | 3 h |
+| 3 | 1,3 | 200 000 | 1 lingot + 1 pierre d'affinité du matériau | 8 h |
+| 4 | 1,4 | 500 000 | 2 lingots + 1 pierre d'affinité | 16 h |
+| 5 | 1,5 | 1 200 000 | 3 lingots + 2 pierres d'affinité | 24 h |
+
+Granite demande une Forge niveau 2, comme pour la Puissance.
+
+- La Forge propose deux choix par matériau : **Puissance** (dégâts) et **Rendement** (récolte). Ils sont indépendants : autres coûts, autre chantier, aucun n'attend l'autre. Un seul chantier de Rendement à la fois.
+- Les dixièmes s'accumulent dans l'inventaire (par exemple 43,3). Seules les unités entières se vendent ou se dépensent.
+- Le gain s'**ajoute** à celui d'un monument, sans se multiplier : 1 + 0,1 (Forge) + monument.
+- La fiche du bloc affiche « Récolte à la main : 1,1 par bloc » quand un bonus est actif.
+
+| Compte pour le bonus | Quantité de base seulement |
+|---|---|
+| Bloc cassé à la main | Auto-Dig seul |
+| Bloc touché au moins une fois à la main, fini par l'Auto-Dig | Bombes, runes, duels |
+| Rage naturelle | Potions de Rage, expéditions, récompenses, autres sources |
+
+Classement, œufs, stocks et niveaux de Puissance n'ont pas changé. Rien n'est repris de l'essai. Aucun autre matériau n'est ouvert.
+
+## Choix faits seul
+- **Potions de Rage** : exclues du bonus de la Forge seulement. Un bonus de monument continue de s'y appliquer, comme avant.
+- **Départ** : le bonus compte à partir de la fin des travaux, jamais sur les blocs déjà cassés.
+- **Réglage** : coûts et durées modifiables dans le panel (Village → Rendement). Un chantier lancé garde son échéance. Le gain par niveau reste fixe.
+- **Essai gratuit** : il lit maintenant le vrai barème, pour rester fidèle s'il est ajusté.
+- Pas d'annonce « Bientôt » : le Rendement est ouvert directement.
+
+## Validation
+- **Tests locaux** : profil CRITIQUE, 369/369 fichiers, **2936/2936** verts, 19 min 31 s, sur le contenu exact mis en ligne (arbre `a47b2096862e`). Une première passe avait trouvé 2 échecs venant du ticket (texte italien manquant, ordre d'une réponse), corrigés avant la livraison.
+- **GitHub Actions** : success sur develop `2bbe6ab` (https://github.com/ReC82/Dig/actions/runs/52745060188). Pour main : même SHA.
+- **Version servie** : `1.0.0+2bbe6ab` sur les deux adresses.
+- **Vérifié automatiquement** (`test/harvest-yield-204.test.js`, 13 tests) : 10 blocs au niveau 1 = 11 ; cumul avec un monument ; double envoi payé une fois ; refus 1 ms avant l'échéance, niveau acquis à l'heure et hors ligne ; dixièmes conservés, y compris au changement de saison ; Auto-Dig seul et fausses déclarations sans bonus ; potions exclues ; arrêt du panel.
+- **Parcours navigateur** : vrais coups de pioche, 9 pierres cassées à la main font passer le stock de 40 à 49,9. Double clic payé une fois. Parcours de la Forge et de l'essai rejoués.
+
+## Données et retour arrière
+- Deux tables ajoutées, vides : `village_yields` et `village_yield_settings`. Aucune donnée joueur modifiée.
+- Copie de la base puis production comparées à la sauvegarde : comptes, sauvegardes de jeu, stocks et classements identiques. Copie supprimée.
+- Drapeau `harvest_yield` : absent → **public** (ton GO du 28/12) ; `forge_yield` reste en essai gratuit. Audit des drapeaux : aucune restriction nouvelle.
+- **Pour couper** : panel → Avant-premières → `harvest_yield` → OFF. Niveaux, stocks et dixièmes sont gardés.
+- **Retour du code** : `6a7f7af`, après avoir coupé le drapeau. Sauvegarde : `dig-20261230-131922-pre-deploy-2bbe6ab.sqlite`.
+
+## Recette UX (captures 320 / 390 / PC relues)
+- **Tenus** : coût, durée et bouton visibles sans défiler (390 et 320), règles derrière ⓘ, boutons d'au moins 44 px, clavier, Retour ferme la fenêtre sans rien débiter, aucun défilement horizontal, rien de coupé en quatre langues.
+- **U13** : illustrations existantes du jeu, aucun placeholder ajouté. Les emojis de quelques matériaux rares dans la grille existaient déjà. **U14** : barre de travaux et message de réussite dans la fiche.
+
+## API IA
+Aucun appel IA.
+
+## Changelog joueur
+`2026-12-30-rendement-forge` (nouveauté), publié après 10 min de service stable.
+
+## Limites
+- Non vérifié sur un vrai téléphone.
+- Aucun joueur n'a encore acheté un niveau : le premier usage réel reste à observer.
+
+## Nettoyage (#138)
+**Nettoyage fin de ticket #204** : 6 élément(s) supprimé(s) (24.3 Mo) · libre 19.10 Go → 19.13 Go · conservés 1 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-204-fSQplW (11.4 Mo)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-204/server/data/test-204.sqlite (9.4 Mo)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-204/server/data/test-trial-hub-269-3849685.sqlite (912 Ko)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-204/server/data/test-trial-hub-269-3862168.sqlite (912 Ko)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-204/server/data/test-trial-hub-269-3869592.sqlite (912 Ko)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-204/server/data/test-trial-hub-269-3873027.sqlite (912 Ko)
+- conservé : /home/ubuntu/dig-worktrees/ticket-204 — worktree du ticket conservé (ajouter --remove-worktree une fois tout intégré)
+- supprimé avant ce bilan : worktrees de release `release-6e7ffef` et `release-2bbe6ab`, copie de la base
+- signalé, hors ticket : le test des essais rapides (#269) laisse à chaque passage une petite base `test-trial-hub-269-*.sqlite` dans `server/data`
+
+---
+
+# Session du 27/12/2026 : essai gratuit et barème (historique)
+
 # Ticket #204 — [P2][Économie Forge] Rendement par matériau : essai public gratuit et barème proposé
 
 https://github.com/ReC82/Dig/issues/204 · Session DIGORCH du 27/12/2026
