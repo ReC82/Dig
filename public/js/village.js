@@ -804,7 +804,8 @@ const DigVillage = (() => {
     bar.appendChild(fill);
     box.appendChild(bar);
     box.appendChild(el('p', 'vil-prog-txt', tr('progress', { p: pct })));
-    if (!noBuy && !_data.sandbox) { const row = el('div', 'vil-find'); for (const l of chk.lines) if (l.missing > 0 && l.res === 'material' && _canFind(l.id)) row.appendChild(_findBtn(l.id)); if (row.childElementCount) box.appendChild(row); }
+    if (!noBuy && !_data.sandbox && _data.stage === 'developing') { const row = el('div', 'vil-find');   // #271 : avant la maison, pas encore de Digling à envoyer — la mine suffit
+      for (const l of chk.lines) if (l.missing > 0 && l.res === 'material' && _canFind(l.id)) row.appendChild(_findBtn(l.id)); if (row.childElementCount) box.appendChild(row); }
     return { box, ok: chk.ok };
   }
 
@@ -891,6 +892,13 @@ const DigVillage = (() => {
   }
   const _upGain = tier => (tier >= 2 && tier <= 5 ? tr(`up_gain_${tier}`) : '');
 
+  /** #271 : il manque des ressources → bouton d'achat éteint et, à côté, le chemin vers la mine (jamais d'achat de matériaux imposé). */
+  function _mineRow(off) {
+    const row = el('div', 'vil-row vil-start-row');
+    row.append(off, btn(`⛏ ${tr('go_mine')}`, 'vil-btn vil-start-mine', () => { if (hooks.mine) hooks.mine(); }));
+    return row;
+  }
+
   function _renderAcq() {
     _stage = null; _canvas = null; _sheet = null;
     _root.textContent = '';
@@ -898,7 +906,7 @@ const DigVillage = (() => {
     if (_monOpen() || _pgOpen()) { const pg = el('div', 'vil-acq vil-acq-mon'); pg.appendChild(_monOpen() ? _monPage() : _pgPage()); _root.appendChild(pg); return; }   // #210, #193 : ne demande pas de village
     const box = el('div', 'vil-acq');
     if (_data.sandbox) box.appendChild(el('p', 'vil-sandbox', tr('sandbox')));
-    box.appendChild(el('div', 'vil-acq-art', '🏞️'));
+    const art = el('img', 'vil-acq-art'); art.src = '/assets/village/v1/house-1-256.webp'; art.alt = ''; art.decoding = 'async'; box.appendChild(art);   // #271 : la maison à venir
     box.appendChild(el('h3', 'vil-h', tr('acq_title')));
     box.appendChild(el('p', 'vil-p', tr('acq_intro')));
     box.appendChild(el('h4', 'vil-h4', tr('recipe')));
@@ -916,7 +924,7 @@ const DigVillage = (() => {
       });
       b.disabled = !ok;
       if (!ok) { const why = el('p', 'vil-acq-why', tr('missing_hint')); why.id = 'vil-acq-why'; b.setAttribute('aria-describedby', why.id); box.appendChild(why); }   // #269 : la raison, juste avant le bouton éteint
-      box.appendChild(b);
+      if (ok) box.appendChild(b); else box.appendChild(_mineRow(b));
     }
     box.append(el('p', 'vil-muted', tr('coins_note')), el('p', 'vil-steps', tr('acq_steps')));   // la suite après l'action : le bouton reste visible sans défiler (#269)
     _root.appendChild(box);
@@ -977,7 +985,7 @@ const DigVillage = (() => {
     if (_pg && _sheet.contains(_pg.host)) return;   // page déjà affichée : défilement et saisie conservés
     const at = _sel ? `${_sel.kind} ${_sel.px},${_sel.py}` : ''; if (at !== _sheetAt) { _sheetAt = at; _sheet.scrollTop = 0; }   // #219 : une autre feuille s'ouvre en haut, sans le défilement de la précédente
     _sheet.textContent = '';
-    _sheet.classList.remove('is-dock', 'is-catalog');
+    _sheet.classList.remove('is-dock', 'is-catalog', 'is-start');
     const m = _msgEl();
     if (_mode === 'place' || _mode === 'move') { _sheetPlace(m); return; }
     if (m) _sheet.appendChild(m);
@@ -989,9 +997,16 @@ const DigVillage = (() => {
     if (_sel && _sel.kind === 'parcel') { _sheetParcel(); return; }
     if (_sel && _sel.kind === 'crops') { _sheetCrops(); return; }
     if (_data.stage === 'house_required') {
-      _sheet.appendChild(el('p', 'vil-p', tr('house_banner')));
+      _sheet.classList.add('is-start');
+      if (!m) _sheet.appendChild(el('p', 'vil-p', tr('house_banner')));   // « Terrain acheté ! Construis maintenant ta maison » dit déjà la même chose
       const house = (_data.catalog || []).find(c => c.kind === 'house' && c.status === 'active');
-      if (house) _sheet.appendChild(btn(tr('build_house'), 'vil-btn vil-btn-primary vil-btn-wide', () => _startPlace(house)));
+      if (house) {   // #271 : le coût se lit avant de placer ; insuffisant → bouton éteint, raison, retour à la mine
+        const { box: rb, ok } = _recipeBox(house.recipe), b = btn(tr('build_house'), 'vil-btn vil-btn-primary vil-btn-wide', () => _startPlace(house));
+        rb.classList.add('vil-recipe-compact', 'vil-up-cost'); _sheet.appendChild(rb);
+        b.disabled = !ok;
+        if (ok) _sheet.appendChild(b);
+        else { const why = el('p', 'vil-acq-why', tr('missing_hint')); why.id = 'vil-house-why'; b.setAttribute('aria-describedby', why.id); _sheet.append(why, _mineRow(b)); }
+      }
       const mid = _midBubbles(); if (mid.length) { const d = el('div', 'vil-dock-mid'); d.append(...mid); _sheet.appendChild(_decorate(d)); }
       return;
     }

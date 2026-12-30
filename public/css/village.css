@@ -47,7 +47,7 @@ html.vil-open, html.vil-open body { overscroll-behavior: none; }
   flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 14px 16px calc(24px + env(safe-area-inset-bottom, 0px));
   max-width: 560px; width: 100%; margin: 0 auto; box-sizing: border-box;
 }
-.vil-acq-art { font-size: 3.2rem; text-align: center; margin: 4px 0 2px; }
+.vil-acq-art { display: block; width: 112px; height: 112px; object-fit: contain; margin: 0 auto 2px; }
 .vil-h { font-size: 1.05rem; margin: 6px 0; }
 .vil-h4 { font-size: 0.92rem; margin: 14px 0 6px; opacity: 0.9; }
 .vil-p { font-size: 0.9rem; line-height: 1.4; margin: 6px 0; }
@@ -88,6 +88,7 @@ html.vil-open, html.vil-open body { overscroll-behavior: none; }
 .vil-btn-small { min-height: 40px; padding: 6px 10px; font-size: 0.82rem; }
 .vil-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .vil-row .vil-btn { flex: 1 1 auto; }
+.vil-start-row .vil-btn { flex: 1 1 0; min-width: 0; margin: 0; white-space: normal; }   /* #271 : achat éteint et mine côte à côte */
 .vil-confirm { margin: 10px 0; padding: 10px; border-radius: 10px; background: rgba(255, 213, 74, 0.1); border: 1px solid rgba(255, 213, 74, 0.4); }
 .vil-confirm-txt { margin: 0 0 4px; font-size: 0.9rem; }
 .vil-msg { font-size: 0.84rem; padding: 6px 10px; border-radius: 8px; margin: 6px 0; }
@@ -117,6 +118,7 @@ html.vil-open, html.vil-open body { overscroll-behavior: none; }
   box-sizing: border-box;
 }
 .vil-sheet:empty { display: none; }
+.vil-sheet.is-start { max-height: 66%; }   /* #271 : coût, bouton et bulles visibles sans défiler */
 .vil-sheet-head { display: flex; align-items: center; gap: 8px; }
 .vil-sheet-head .vil-h { flex: 1 1 auto; margin: 0; }
 .vil-x { min-width: 40px; min-height: 40px; border-radius: 10px; border: 0; background: rgba(255, 255, 255, 0.08); color: inherit; cursor: pointer; }

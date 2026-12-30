@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-30-premier-terrain-accessible",
+  "ticket": 271,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🏡",
+  "link": "village",
+  "audience": "registered",
+  "image": "/assets/village/v1/house-1-256.webp",
+  "titles": {
+    "fr": "🏡 Ton village commence bien plus tôt",
+    "en": "🏡 Your village starts much sooner",
+    "nl": "🏡 Je dorp begint veel vroeger",
+    "es": "🏡 Tu aldea empieza mucho antes"
+  },
+  "summaries": {
+    "fr": "Le premier terrain et la maison principale demandent beaucoup moins de pièces et de matériaux. Mine un peu de pierre, de grès, de charbon et de granite, puis fonde ton village.",
+    "en": "The first plot of land and the main house need far fewer coins and materials. Mine a little stone, sandstone, coal and granite, then found your village.",
+    "nl": "Het eerste stuk grond en het hoofdhuis vragen veel minder munten en materialen. Mijn wat steen, zandsteen, steenkool en graniet en sticht daarna je dorp.",
+    "es": "El primer terreno y la casa principal piden muchas menos monedas y materiales. Mina un poco de piedra, arenisca, carbón y granito y funda tu aldea."
+  }
+}
