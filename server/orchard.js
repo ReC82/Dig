@@ -351,6 +351,7 @@ function harvest(userId, body = {}, opts = {}) {
     const qty = yieldOf({ min: r.yield_min, max: r.yield_max }), next = _time(userId, r.plant, r.fruit_ms, now);
     _one(conn().prepare('UPDATE village_orchards SET cycle_ms = ?, cycle_fruit_ms = ?, cycles = cycles + 1 WHERE id = ? AND ended_ms IS NULL AND cycles = ?').run(now, next.pct ? next.ms : null, r.id, r.cycles).changes);
     monuments.adjustStock('real', userId, p.fruit, qty, { kind: 'orchard_harvest', ref: `orchard:${r.id}:${r.cycles + 1}` });
+    require('./grimoire').act(userId, 'harvest', now);   // #292 : morceau de page
     const out = { orchardId: r.id, item: p.fruit, qty, cycle: r.cycles + 1, nextMs: now + next.ms };
     return { payload: { ...out, plant: r.plant, ...weather.stamp(next) }, result: out };
   });

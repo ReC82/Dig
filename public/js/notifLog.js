@@ -39,6 +39,7 @@
     egg:        'œuf trouvé (premier œuf, fossile, événement)',
     seal:       'sceau de maîtrise trouvé',
     orchard_seed: 'graine de verger trouvée',
+    grimoire:   'morceau de la page du Grimoire trouvé (#292)',
     gem:        'gemme réellement créditée',
     find:       'objet de collection',
     souvenir:   'souvenir d\'événement mensuel',

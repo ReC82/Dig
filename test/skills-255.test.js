@@ -67,7 +67,8 @@ const fight = (me, foe = FOE, over = {}) => ({ me, foe, st: { ...Combat.begin(me
 
 test('catalogue : 24 sceaux, une attaque et une protection au moins pour chacune des neuf affinités, effets bornés, images, quatre langues', () => {
   assert.strictEqual(SEALS.length, 24); assert.strictEqual(new Set(SEALS.map(s => s.id)).size, 24); assert.strictEqual(new Set(SEALS.map(s => s.names.fr)).size, 24);
-  const types = creatures.types().map(t => t.id); assert.strictEqual(types.length, 9);
+  const types = creatures.types().map(t => t.id).filter(t => t !== 'esprit'); assert.strictEqual(types.length, 9);
+  for (const kind of ['attack', 'guard', 'support']) assert.ok(SEALS.some(s => s.kind === kind && !s.types), `${kind} : universel, seul choix du type Esprit (#292)`);
   for (const t of types) for (const kind of ['attack', 'guard']) {
     assert.ok(SEALS.some(s => s.element === t && s.kind === kind) || (t === 'cristal' && kind === 'guard'), `${t} ${kind}`);   // Cristal : Voile minéral, Écran conducteur et Rempart astral
     assert.ok(SEALS.some(s => s.kind === kind && s.types?.includes(t)), `${t} : ${kind} compatible`);

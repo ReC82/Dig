@@ -795,6 +795,7 @@ function claim(userId, body = {}) {
     const r = conn().prepare("UPDATE creature_explorations SET status = 'claimed', claimed_ms = ? WHERE id = ? AND status = 'away'").run(nowMs, e.id);
     if (r.changes !== 1) throw new ExploreError(409, 'Aucun butin à récupérer.', 'nothing_to_claim');
     if (!e.test) require('./brotherhoods').credit(userId, 'trip', nowMs);   // #248 : chantier de confrérie
+    if (!e.test) require('./grimoire').act(userId, e.kind === 'adventure' ? 'discovery' : 'trip', nowMs);   // #292 : morceau de page
     require('./tripHistory').credited(userId, e, nowMs);   // #259 : fiche de retour à lire
     const sick = require('./climate').onReturn(userId, e, _json(e.params, {}), nowMs);   // #279 : tirage unique, sans effet sur le butin ni l'XP
     if (e.kind === 'adventure') {   // #188 : le lieu réservé au départ devient connu, une seule fois ; aucun butin ni XP

@@ -252,6 +252,7 @@ function create({ key: KEY, table, ticket, event, dayLabel, opening, data, rules
       const reward = _pay(userId, p.reward, `${KEY}:${userId}:${p.slot}`, KEY);
       conn().prepare(`INSERT INTO ${table}_solves (user_id, slot, version, reward, request_id, first_ms) VALUES (?, ?, ?, ?, ?, ?)`).run(userId, p.slot, p.version, JSON.stringify(reward), req, _now());
       require('./brotherhoods').credit(userId, 'challenge', _now());   // #248 : chantier de confrérie
+      require('./grimoire').act(userId, 'challenge', _now());   // #292 : morceau de page
       try { db.logUserEvent(userId, event, { slot: p.slot, reward }); } catch (_) { /* journal facultatif */ }
       return { first: true, slot: p.slot, reward };
     });

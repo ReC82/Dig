@@ -58,6 +58,7 @@ const STAT_KEYS = ['hp', 'atk', 'def', 'shield', 'speed'];
 const BESTIARY_MODES = ['auto', 'shown', 'hidden'];
 const { facingOf } = require('./creatureFacing');   // #186 : côté vers lequel regarde l'illustration
 const FIRSTDAY = require('./firstDaySpecies286');   // #286 : œuf des missions du premier du mois
+const SPIRIT = require('./spiritSpecies292');   // #292 : type Esprit, œuf du Grimoire des voiles
 const forage = require('./creatureForage');   // #170 : catalogue des régimes (données pures)
 const DIETS = Object.keys(forage.DIETS);   // #177 / #170 : métadonnée descriptive, aucun nourrissage
 
@@ -74,6 +75,7 @@ const DEFAULT_TYPES = [
   { id: 'cristal', icon: '💎', color: '#9b7fe0', sort: 50, names: N('Cristal', 'Crystal', 'Kristal', 'Cristal') },
   { id: 'terre', icon: '🟤', color: '#a0703c', sort: 60, names: N('Terre', 'Earth', 'Aarde', 'Tierra') },
   ...FOSSIL.FOSSIL_TYPES_177,   // #177 : Glace, Foudre, Air (gamme initiale de 9 types, table toujours extensible)
+  SPIRIT.TYPE_292,   // #292 : Esprit, dixième type, neutre
 ];
 const TYPE_STATUSES = ['active', 'hidden'];
 /** Type initial des espèces existantes (posé une seule fois par la décision #163, jamais par-dessus un choix du panel). */
@@ -354,6 +356,8 @@ const DEFAULT_SPECIES = [
   ...HIDDEN.SPECIES_225,
   // #286 — espèce des missions du premier du mois : brouillon jusqu'à la décision #286
   ...FIRSTDAY.SPECIES_286,
+  // #292 — espèce de l'incantation du Grimoire des voiles : brouillon jusqu'à la décision #292
+  ...SPIRIT.SPECIES_292,
 ];
 
 /**
@@ -394,6 +398,7 @@ const DEFAULT_EDITIONS = [
   ...COMMON224.COMMON_EDITIONS_224,
   ...HIDDEN.EDITIONS_225,   // #225 : œufs cachés
   ...FIRSTDAY.EDITIONS_286,   // #286 : missions du premier du mois
+  ...SPIRIT.EDITIONS_292,   // #292 : Grimoire des voiles
 ];
 
 const OWNER_DECISIONS = [
@@ -433,6 +438,8 @@ const OWNER_DECISIONS = [
     note: 'GO du propriétaire du 29/12/2026 (#262) : œufs cachés, de 24 à 30 — trois épiques permanents (Roche, Feu, Cristal), deux rares (Eau, Air) et un peu commun (Foudre) ; chances et garanties par rareté inchangées, une fois par compte et par espèce, tirage fossile inchangé ; bêta réelle pour tous' },
   { id: 'issue286-first-day-egg-2026-12-31', kind: 'firstDay286',
     note: 'GO du propriétaire du 31/12/2026 (#286) : œuf exclusif pour qui termine toutes ses missions du jour le 01/01/2027 (Bruxelles), puis le 1er de chaque mois dès février, une seule fois par compte ; aucun quota' },
+  { id: 'issue292-spirit-egg-2026-12-31', kind: 'spirit292',
+    note: 'GO du propriétaire du 31/12/2026 (#292) : type Esprit et son premier Digling, œuf unique par compte obtenu par l\'incantation du Grimoire des voiles ; aucun quota' },
   { id: 'issue157-public-incubation-2026-12-24', kind: 'publicIncubation157',
     note: 'GO du propriétaire du 24/12/2026 (#157, commentaire 8035051389) : éclosion de recette validée, verrou levé — incubation publique des œufs pour tous les inscrits (paramètres normaux par espèce) ; exploration publique non ouverte' },
   { id: 'issue170-species-diets-2026-12-26', kind: 'diets170',
@@ -916,6 +923,11 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
       catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
       continue;
     }
+    if (d.kind === 'spirit292') {
+      try { const r = applySpirit292(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
+      catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
+      continue;
+    }
     if (d.kind === 'hidden225') {
       try { const r = applyHidden225(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
       catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
@@ -1202,6 +1214,23 @@ function applyFirstDay286(d) {
     _audit('owner_decision', { id: d.id, note: d.note, done }, actor);
     c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
       .run(d.id, 'creatures_firstDay286', JSON.stringify({ firstDay: before }), JSON.stringify(done), 'applied');
+    return { id: d.id, done };
+  });
+}
+
+/** #292 — publie l'espèce Esprit (deux visuels versionnés exigés) et active son édition, UNE fois. La quête a son propre drapeau (grimoire.js). */
+function applySpirit292(d) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return null; }
+  return db.runTransaction(() => {
+    if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+    const actor = `décision ${d.id}`, ed = SPIRIT.EDITIONS_292[0], before = _edition(ed.id).status, vis = _fossilVisuals(ed.speciesId);
+    if (vis) _importFoundingVisuals({ id: d.id, speciesId: ed.speciesId, visuals: vis });
+    if (_species(ed.speciesId).catalogStatus !== 'published') publishSpecies(ed.speciesId, { go: 'GO', note: d.note }, { actor });
+    if (before === 'draft') saveEdition(ed.id, { status: 'active', go: 'GO', note: d.note }, { actor });
+    const done = { edition: _edition(ed.id).status };
+    _audit('owner_decision', { id: d.id, note: d.note, done }, actor);
+    c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)').run(d.id, 'creatures_spirit292', JSON.stringify({ edition: before }), JSON.stringify(done), 'applied');
     return { id: d.id, done };
   });
 }
@@ -2996,6 +3025,7 @@ function originOf(e) {
   if (!e) return 'other';
   if (PROGRESS_IDS.includes(e.id)) return 'progress';
   if (e.channels.hidden.quota > 0) return 'hidden';   // #225
+  if (e.id === SPIRIT.EDITION_ID) return 'other';   // #292 : quête permanente, pas un événement
   if (e.category === 'event' || e.id === FIRSTDAY.EDITION_ID) return 'event';   // #286 : œuf d'événement, incubateur ordinaire
   if (e.channels.cave.quota > 0) return 'cave';   // #184
   return e.channels.mining.quota > 0 ? 'fossil' : 'other';
@@ -3616,6 +3646,8 @@ function _publicSources(spId, st = settings()) {
     if (cave && previews.settings('wild_caves').mode === 'public') out.push({ kind: 'cave', level: cave.level, editionNames: e.names });
     const first = e.id === FIRSTDAY.EDITION_ID && require('./firstDayEgg').publicSource();   // #286 : rien avant le premier jour
     if (first) out.push({ ...first, editionNames: e.names });
+    const rite = require('./grimoire').publicSource(e.id);   // #292
+    if (rite) out.push({ ...rite, editionNames: e.names });
     // #168 — source DATÉE : affichée pendant la fenêtre (live) et après (période passée), jamais une probabilité
     if (st.holiday.editionId === e.id && e.channels.event.quota > 0 && (st.holiday.enabled || e.channels.event.issued > 0)) {
       const now = Date.now();
@@ -3710,7 +3742,7 @@ function _playerView(userId, { nowMs = Date.now() } = {}) {
   // #177 : éditions du pool fossile → type de l'œuf (jamais l'espèce avant l'éclosion) pour le texte de découverte
   const poolIds = new Set(dropPool(drop));
   const typeOf = new Map(types().map(t => [t.id, { id: t.id, icon: t.icon, color: t.color, names: t.names }]));
-  const ed = id => { if (!eds.has(id)) { const e = _edition(id); const isProg = !!e && PROGRESS_IDS.includes(e.id), isHid = !!e && HIDDEN_IDS.includes(e.id); const t = e && (isProg || isHid || poolIds.has(e.id)) ? typeOf.get(spMap.get(e.speciesId)?.typeId) ?? null : null;
+  const ed = id => { if (!eds.has(id)) { const e = _edition(id); const isProg = !!e && PROGRESS_IDS.includes(e.id), isHid = !!e && (HIDDEN_IDS.includes(e.id) || e.id === SPIRIT.EDITION_ID); const t = e && (isProg || isHid || poolIds.has(e.id)) ? typeOf.get(spMap.get(e.speciesId)?.typeId) ?? null : null;
     eds.set(id, e ? { id: e.id, names: e.names, cap: _openEdition(e.id) ? null : e.cap, origin: originOf(e), ...(t ? { ...(isProg || isHid ? { rarity: spMap.get(e.speciesId).rarity, depth: e.minDepth } : { fossil: true }), type: t } : {}) } : { id, names: {}, cap: null }); } return eds.get(id); };
   // #184 : œuf ou créature de recette d'une espèce encore en brouillon → visuels du brouillon
   const spView = (id, sc = scope, test = false) => _speciesPublic(spMap.get(id), test && !spMap.get(id)?.published ? 'sandbox' : sc) ?? { id, names: {}, rarity: null, icon: '❔' };
@@ -3779,6 +3811,7 @@ function _playerView(userId, { nowMs = Date.now() } = {}) {
       species: e.status === 'stored' || e.status === 'incubating' ? { id: null, icon: '🥚', hidden: true } : spView(e.speciesId, e.scope, e.test),
       eggImage: spView(e.speciesId, e.scope, e.test).eggImage ?? null, seen: e.scope !== 'real' || !!e.seenAt,
       firstDay: e.provenance?.source === 'first_day',   // #286
+      ritual: e.provenance?.source === 'ritual',   // #292
       holiday: e.channel === 'event' && e.provenance?.source === 'holiday',   // #168 : œuf de Noël (fenêtre festive, libellé dédié)
       test: !!e.test, canIncubate: (va.incubation && e.scope === scope) || (e.test && e.scope === 'real'), incubation: incs.get(e.uuid) ?? null,
       from: foundView(e),   // #244
@@ -4089,7 +4122,7 @@ module.exports = {
   // #168 — incubateur événementiel + 2 h (recette du 25/12)
   EVENT_INC_168, applyEventIncubator168, eggClass, incubatorTypeFor,
   // #168 — cadeau de Noël 2026
-  applyFirstDay286, HOLIDAY_168, GIVRELUTIN_TALENTS, applyHoliday168, NIVIKO_168, applyNiviko168, processHoliday, reconcileHoliday, holidayInWindow, holidayView, holidayStats,
+  applyFirstDay286, applySpirit292, HOLIDAY_168, GIVRELUTIN_TALENTS, applyHoliday168, NIVIKO_168, applyNiviko168, processHoliday, reconcileHoliday, holidayInWindow, holidayView, holidayStats,
   _resetHolidayCache: () => _holidayDone.clear(),
   // #177 — collection fossile multi-types (pool à jet unique)
   FOSSIL_177, applyFossil177, publishCaves184, dropPool, DIETS,

@@ -214,6 +214,7 @@ function submit(userId, body = {}) {
       out.first = true; out.reward = filons.pay(userId, rules.reward, `tower:${userId}:${a.slot}`, KEY);
       conn().prepare('INSERT INTO tower_clears (user_id, slot, attempt_id, reward, first_ms) VALUES (?, ?, ?, ?, ?)').run(userId, a.slot, a.id, JSON.stringify(out.reward), now);
       require('./brotherhoods').credit(userId, 'challenge', now);   // #248 : chantier de confrérie
+      require('./grimoire').act(userId, 'challenge', now);   // #292 : morceau de page
       try { db.logUserEvent(userId, 'tower_cleared', { slot: a.slot, reward: out.reward }); } catch (_) { /* journal facultatif */ }
     }
     conn().prepare('UPDATE tower_attempts SET status = ?, ended_ms = ?, input = ?, raw = ?, score = ?, reached_ms = ?, flags = ?, hash = ?, result = ? WHERE id = ?')

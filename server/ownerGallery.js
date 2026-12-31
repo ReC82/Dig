@@ -35,7 +35,7 @@ const SIZES = { mini: { px: 256, quality: 76 }, grande: { px: 768, quality: 84 }
 /** Au-delà, le plafond d'une édition est une simple sécurité technique (œuf de départ, Noël) : pas une « édition limitée ». */
 const LIMITED_CAP = 100_000;
 const RARITY_FR = { commun: 'Commun', 'peu-commun': 'Peu commun', rare: 'Rare', epique: 'Épique', legendaire: 'Légendaire' };
-const SOURCE_FR = { fossil: 'Fossile', event: 'Événement', referral: 'Parrainage', starter: 'Premier œuf', progress: 'Progression', hidden: 'Œuf caché', cave: 'Grotte', test: 'Recette', other: 'Autre', none: 'Sans édition' };
+const SOURCE_FR = { fossil: 'Fossile', event: 'Événement', referral: 'Parrainage', starter: 'Premier œuf', progress: 'Progression', hidden: 'Œuf caché', cave: 'Grotte', test: 'Recette', quest: 'Grimoire', other: 'Autre', none: 'Sans édition' };
 
 // ── Accès ───────────────────────────────────────────────────────────────────────
 
@@ -135,6 +135,7 @@ const fr = o => o?.fr || o?.en || '';
 
 function _sourceOf(e, pool) {
   if (e.id === creatures.TEST_EDITION) return 'test';
+  if (e.id === require('./spiritSpecies292').EDITION_ID) return 'quest';   // #292
   if (e.category === 'event' || e.channels.event.quota > 0) return 'event';
   if (pool.has(e.id) || e.channels.mining.quota > 0) return 'fossil';
   if (e.channels.referral.quota > 0) return 'referral';

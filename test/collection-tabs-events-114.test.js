@@ -245,7 +245,7 @@ test('page : onglets accessibles, Semaine par défaut, vues masquées vidées, l
   const main = read('public/js/main.js');
   const tabs = html.slice(html.indexOf('id="collection-tabs"'), html.indexOf('id="coll-panel-week"'));
   assert.match(tabs, /role="tablist"/);
-  for (const k of ['week', 'events', 'creatures', 'inventory', 'trades']) {
+  for (const k of ['week', 'events', 'creatures', 'inventory', 'trades', 'grimoire']) {
     assert.match(tabs, new RegExp(`role="tab" id="coll-tab-${k}" data-coll-tab="${k}"(?: data-disc-node="coll:${k}")? aria-controls="coll-panel-${k}"`));
     assert.match(html, new RegExp(`id="coll-panel-${k}" role="tabpanel" aria-labelledby="coll-tab-${k}"`));
   }

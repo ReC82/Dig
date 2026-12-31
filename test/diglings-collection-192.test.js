@@ -16,7 +16,7 @@ const body = (src, name, end = '\n}\n') => { const i = src.indexOf(`function ${n
 
 test('Collection : onglet Diglings fermé par défaut, à la place des Reliques, plus aucun onglet Diglings dans l\'inventaire', () => {
   const tabs = html.slice(html.indexOf('id="collection-tabs"'), html.indexOf('id="coll-panel-week"'));
-  assert.deepStrictEqual([...tabs.matchAll(/data-coll-tab="(\w+)"/g)].map(m => m[1]), ['week', 'events', 'creatures', 'inventory', 'trades']);
+  assert.deepStrictEqual([...tabs.matchAll(/data-coll-tab="(\w+)"/g)].map(m => m[1]), ['week', 'events', 'creatures', 'inventory', 'trades', 'grimoire']);
   assert.match(tabs, /id="coll-tab-creatures"[^>]*hidden/);
   assert.doesNotMatch(mon, /'cre'|paneCreatures/);
   assert.match(mon, /\['egg', _cr\(\)\.tr\('tab_special'\)\]/, 'les œufs restent dans l\'inventaire');

@@ -18,7 +18,7 @@ const db = require('./db');
 const conn = () => db.getDb();
 const STATS = ['hp', 'atk', 'def', 'shield', 'speed'], GROWN = ['hp', 'atk', 'def'];
 const PROFILES = ['equilibre', 'robuste', 'offensif', 'agile'];
-const TYPES = ['air', 'cristal', 'eau', 'feu', 'foudre', 'glace', 'nature', 'roche', 'terre'];
+const TYPES = ['air', 'cristal', 'eau', 'esprit', 'feu', 'foudre', 'glace', 'nature', 'roche', 'terre'];
 /** Repère des profils : valeurs médianes du catalogue du 30/12/2026. Écart minimal avec la moyenne pour quitter « équilibré ». */
 const REF = { hp: 108, atk: 12.5, def: 12.5, speed: 12 }, EDGE = 0.12;
 const MIN_STEP = { hp: 1, atk: 0.1, def: 0.1 }, FLOOR = 5 / 6;
@@ -29,7 +29,7 @@ const DEFAULTS = {
     equilibre: { hp: 4, atk: 3, def: 2 }, robuste: { hp: 5, atk: 2.5, def: 2.5 }, offensif: { hp: 3.5, atk: 4, def: 1.5 }, agile: { hp: 3.5, atk: 3.5, def: 1.5 },
   },
   initiative: 1,   // points par niveau après le premier
-  trip: { base: { air: 5, foudre: 4, eau: 3.5, nature: 3, feu: 2.5, glace: 2, cristal: 1.5, terre: 1, roche: 0.5 }, perLevel: 1.5, max: 20 },
+  trip: { base: { air: 5, foudre: 4, eau: 3.5, nature: 3, feu: 2.5, esprit: 2.5, glace: 2, cristal: 1.5, terre: 1, roche: 0.5 }, perLevel: 1.5, max: 20 },
   species: {},     // { id: { profile?, trip? } } : valeurs imposées par le panel
 };
 const LIMITS = { growth: { hp: [0.5, 10], atk: [0.5, 10], def: [0.5, 10] }, initiative: [0, 5], base: [0, 5], perLevel: [0, 5], max: [0, 20] };

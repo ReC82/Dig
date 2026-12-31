@@ -763,6 +763,10 @@ app.post('/api/me/save', limit.save, (req, res) => {
     let doorFind = null;
     try { doorFind = require('./rooms').onSave(req.session.userId, { seasonStats: data.seasonStats }); }
     catch (err) { console.error('[POST /api/me/save] salles enfouies', err.message); }
+    // Grimoire (#292) : morceau de page trouvé en minant ; `grimoireNews` = morceaux de toute activité dont la fenêtre n'a pas été fermée
+    let grimoireNews = [];
+    try { const g = require('./grimoire'); g.onSave(req.session.userId, { seasonStats: data.seasonStats }); grimoireNews = g.news(req.session.userId); }
+    catch (err) { console.error('[POST /api/me/save] grimoire', err.message); }
     // Registre de gemmes (#49) : observation après validation des blocs (badges) ; sauvegarde jamais modifiée.
     // `gems` n'est renvoyé qu'en mode `enforce` (activation réservée au propriétaire).
     // Pioche à charges (#71) : contrôle anti-fraude en observation (temps serveur), sauvegarde jamais modifiée
@@ -784,7 +788,7 @@ app.post('/api/me/save', limit.save, (req, res) => {
     catch (err) { console.error('[POST /api/me/save] gemmes', err.message); }
     res.json({ ok: true, revision: version, version, ...(badgesEarned.length ? { badgesEarned } : {}), ...(eventFinds.length ? { eventFinds } : {}),
       ...(collectionFinds.length ? { collectionFinds } : {}), ...(weeklyTrophiesEarned.length ? { weeklyTrophies: weeklyTrophiesEarned } : {}),
-      ...(festiveSpawn ? { festiveSpawn } : {}), ...(creatureFind ? { creatureFind } : {}), ...(firstDayFind ? { firstDayEgg: firstDayFind } : {}), ...(progressEggs.length ? { progressEggs } : {}), ...(sealFinds.length ? { sealFinds } : {}), ...(seedFinds.length ? { seedFinds } : {}), ...(seedNews.length ? { seedNews } : {}), ...(doorFind ? { doorFind } : {}), ...(pioneerNew ? { pioneer: pioneerNew } : {}),
+      ...(festiveSpawn ? { festiveSpawn } : {}), ...(creatureFind ? { creatureFind } : {}), ...(firstDayFind ? { firstDayEgg: firstDayFind } : {}), ...(progressEggs.length ? { progressEggs } : {}), ...(sealFinds.length ? { sealFinds } : {}), ...(seedFinds.length ? { seedFinds } : {}), ...(seedNews.length ? { seedNews } : {}), ...(doorFind ? { doorFind } : {}), ...(grimoireNews.length ? { grimoireNews } : {}), ...(pioneerNew ? { pioneer: pioneerNew } : {}),
       ...(gemsAuthoritative !== null ? { gems: gemsAuthoritative } : {}), ...(runeState ? { runes: runeState } : {}), ...(rageState ? { rage: rageState } : {}),
       antibot: antibotState, ...(antibotRecipe ? { antibotRecipe: true } : {}) });
   } catch (err) {
@@ -3307,6 +3311,8 @@ require('./challenges').register(app, { limit, requireAdmin, actorOf: req => `ad
 require('./dailyHub').register(app, { limit });   // Quotidien : onglet Épreuves et rappel du village (#267), lecture seule
 require('./rooms').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Salles enfouies (#249) : portes trouvées en minant, vers les Épreuves
 require('./roomsTrial').register(app, { limit });
+require('./grimoire').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Grimoire des voiles (#292) : morceaux de page, incantation, œuf Esprit
+require('./grimoireTrial').register(app, { limit });
 require('./tripHistory').register(app, { limit, requireAdmin });   // Historique des sorties et fiche de retour (#259)
 require('./palmares').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Palmarès par activité (#250) : lecture seule, honorifique
 require('./diglingStats').register(app, { requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Statistiques des Diglings par espèce et niveau (#254)
@@ -4021,6 +4027,7 @@ require('./tower').init();       // Tour des mineurs (#246) : tables en ajout se
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./tower').applyOpening(); require('./towerTrial').applyOpening(); require('./playsTrial').applyOpening(); }
 require('./palmares').init();    // Palmarès par activité (#250) : tables en ajout seul ; ouvert à tous (GO du 29/12), une fois
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./palmares').applyOpening();
+require('./grimoire').init();    // Grimoire (#292) : tables en ajout seul
 require('./rooms').init();       // Salles enfouies (#249) : tables en ajout seul ; bêta réelle et essai rapide ouverts une fois (GO du 29/12)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./rooms').applyOpening(); require('./roomsTrial').applyOpening(); }
 require('./wildCave').init();    // Grottes sauvages (#184) : tables en ajout seul ; essai gratuit (GO du 26/12), puis progression réelle pour tous (GO du 27/12), une fois chacun
@@ -4056,6 +4063,7 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0
 // #168 : DIG_HOLIDAY_GIFT=0 (posé par scripts/run-tests.js) — pas de cadeau de Noël dans les serveurs de test des autres suites
 // (l'horloge réelle peut tomber dans la fenêtre) ; la production n'a pas cette variable.
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') creatures.applyOwnerDecisions(process.env.DIG_HOLIDAY_GIFT === '0' ? creatures.OWNER_DECISIONS.filter(d => d.kind !== 'holiday168') : undefined);
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./grimoire').applyOpening(); require('./grimoireTrial').applyOpening(); }   // #292 : une fois, APRÈS l'activation de l'édition de l'œuf (GO du 31/12)
 // #286 : journées du premier du mois terminées selon le serveur mais pas encore servies (panne, mise en ligne tardive) ; idempotent
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') {
   try { const r = require('./firstDayEgg').reconcile(); if (r.granted) console.log(`[first-day-egg] rattrapage : ${JSON.stringify(r)}`); }

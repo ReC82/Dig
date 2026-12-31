@@ -1,0 +1,37 @@
+{
+ "ticket": 292,
+ "authorization": "ticket #292 du propriétaire (31/12/2026) + politique #154",
+ "calls": [
+  {
+   "at": "2026-12-31T20:46:00.698Z",
+   "source": "grimoire-292",
+   "target": "grimoire:voiles",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1536",
+    "quality": "high",
+    "background": "transparent"
+   },
+   "ok": true,
+   "file": "source-20261231T204600.webp",
+   "cost_usd": 0.056,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 43537,
+   "usage": {
+    "input_tokens": 216,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 216
+    },
+    "output_tokens": 1372,
+    "output_tokens_details": {
+     "image_tokens": 1372,
+     "text_tokens": 0
+    },
+    "total_tokens": 1588
+   },
+   "prompt": "A single loose page torn long ago from an old magical grimoire, for a cozy mobile mining game, stylized softly faceted low-poly illustration, seen perfectly flat from the front, portrait format, filling about 94 percent of the frame. Thick warm cream parchment with slightly irregular worn edges, faint stains and a thin ornamental border of dark violet ink vines. In the middle, a large hand-painted illumination: flowing translucent lilac and pale teal veils swirling in a wide ring around an open glowing empty circle of soft light. Small painted crescent moons and little stars in the four corners, a painted ink feather at the bottom, a painted candle at the top. Rich readable shapes, soft warm light, gentle mysterious mood, not scary. True transparent alpha background around the page. No text, no letters, no writing, no numbers, no runes, no creature, no person, no hand, no egg, no floor, no cast shadow, page not torn into pieces. An original object, not resembling any existing franchise item."
+  }
+ ]
+}

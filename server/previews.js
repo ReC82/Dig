@@ -408,6 +408,23 @@ const FEATURES = {
     ownEntry: true,
     description: 'Dig : un bloc ordinaire cassé à la main révèle parfois une porte, dégagée en quelques coups sans coût ni gain, qui ouvre une épreuve déjà en ligne. Mêmes règles, progression et récompenses que par la page Épreuves. OFF : plus de porte ni de liste des salles ; portes et salles conservées, Épreuves toujours accessibles. Cadence : 🧩 Épreuves. Privé/pilote : RÉEL pour les comptes listés.',
   },
+  grimoire: {
+    label: 'Grimoire des voiles (page déchirée, incantation, œuf Esprit)',
+    ticket: 292,
+    beta: true,
+    items: 'none',
+    ownEntry: true,
+    description: 'Collection → Grimoire : cinq morceaux d\'une page à trouver en minant à la main, dans les Épreuves, au retour d\'une Récolte ou d\'une Découverte et en récoltant une culture, avec garantie et voie de secours par le minage ; puis une incantation gratuite qui fait apparaître un œuf Esprit, un seul par compte. OFF : plus de morceau, d\'incantation ni d\'onglet ; morceaux, compteurs et œufs conservés. Barème : 🧩 Épreuves. Privé/pilote : RÉEL pour les comptes listés.',
+  },
+  grimoire_trial: {
+    label: 'Grimoire des voiles (essai rapide)',
+    ticket: 292,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Essai rapide (#292) : TEST gratuit seulement. La vraie quête a son propre drapeau, grimoire.',
+    description: 'Paramètres → Bêta → Essais rapides : cinq morceaux prêtés, la page à assembler, l\'incantation. TEST : aucun morceau, œuf ni compteur réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    testReady: 'test/grimoire-292.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
+  },
   buried_rooms_trial: {
     label: 'Salles enfouies (essai rapide)',
     ticket: 249,

@@ -63,6 +63,7 @@ const FACING = Object.freeze({
   '56f0a3705d49cfdd': 'right',  // driftan
   '27fe427ff4864c85': 'left',   // ampidu
   '85545a5e2041d07d': 'right',  // avelyr (#286)
+  'fc482992f66ae56b': 'left',   // evanyth (#292)
 });
 const DEFAULT = 'left';
 

@@ -174,9 +174,9 @@ test('panel : OFF sans perte ni rattrapage, valeurs contrôlées ; tirage fossil
 
 test('couverture : 45 cases, communs et légendaires complets, états exacts, épuisement visible ; régimes : viande et cuir réellement accessibles', () => {
   const v = creatures.coverage(), cell = (t, r) => v.cells.find(x => x.typeId === t && x.rarity === r);
-  assert.strictEqual(v.total, 45);
-  for (const r of ['commun', 'legendaire']) assert.ok(v.cells.filter(x => x.rarity === r).every(x => x.covered), r);
-  assert.strictEqual(v.covered, 45, JSON.stringify(v.cells.filter(x => !x.covered).map(x => `${x.typeId}/${x.rarity}`)));
+  assert.strictEqual(v.total, 50);   // #292 : Esprit, sans obligation de remplir ses cinq raretés
+  for (const r of ['commun', 'legendaire']) assert.ok(v.cells.filter(x => x.rarity === r && x.typeId !== 'esprit').every(x => x.covered), r);
+  assert.deepStrictEqual(v.cells.filter(x => !x.covered && x.typeId !== 'esprit').map(x => `${x.typeId}/${x.rarity}`), []);
   // #286 : l'espèce du premier du mois partage cette case ; son état dépend de la date (contrôlé dans first-day-egg-286)
   assert.deepStrictEqual(cell('cristal', 'rare').species.filter(s => s.id !== 'avelyr').map(s => [s.id, s.state, s.kinds]), [['opalisse', 'live', ['hidden']]]);
   assert.ok(!v.cells.some(x => x.species.some(s => s.id === 'ambrelin')), 'espèce masquée non comptée');
