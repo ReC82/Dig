@@ -2,6 +2,85 @@
 
 Ticket : [#288 — [P1][Économie/Village/Boutique] Rééquilibrer structurellement la production, les besoins en matériaux et la circulation des stocks](https://github.com/ReC82/Dig/issues/288)
 
+## Mise à jour du 31/12/2026, 17:40 : ton stock réel, point de référence avant le 04/01
+
+**État** : toujours **EN LIGNE — BÊTA RÉELLE (tous)**, version servie `1.0.0+f38197f`. Déjà livré : recettes, prime de vente, minage profond programmé → Cette session : analyse de ta capture et outil de mesure complété. **Aucun réglage du jeu ne change, aucun déploiement.**
+
+### Réponse à ton commentaire
+
+1. **Tes stocks viennent surtout des dépenses, comme tu le supposais.** Du 16 au 31/12, les 4 joueurs ont gagné plus de fer (312) que d'or (230). Mais 80 % du fer est reparti, contre 8 % de l'or.
+2. **Le charbon part surtout dans l'incubateur** : 180 sur 466, soit 39 %. Bâtiments et Forge : 30 % à eux deux. Le premier rapport ne le montrait pas.
+3. **La Forge sera le plus gros consommateur de charbon.** Ses 17 améliorations complètes en demandent environ 2 090, contre environ 290 pour tout le village. Chacune prend au moins 108 charbons et environ 54 fers, même celle du rubis ou du diamant.
+4. **Tes minerais précieux n'ont presque pas d'usage.** Platine, argent, émeraude, saphir, améthyste et diamant : 0 dépensé. Tu as déjà plus de rubis, de platine et d'émeraudes que toute la Forge n'en demandera jamais.
+5. **Les Diglings aident pour quatre matières seulement** : pierre, grès, granite et argile, environ 3 unités par heure de trajet et par Digling. Jamais de fer ni de charbon : c'est ta décision du 25/12.
+
+### Ta capture face aux besoins restants
+
+| Matériau | Ton stock | Toute la Forge | Tout le village | Lecture |
+|---|---|---|---|---|
+| Charbon | 30 | 2 088 | environ 290 | Manque durable |
+| Fer | 30 | 984 | environ 650 | Manque durable |
+| Granite | 111 | 120 | environ 790 | Suffit pour les prochains chantiers |
+| Grès | 405 | 120 | environ 1 100 | Confortable |
+| Or | 193 | 45 | environ 170 | Presque tout est couvert |
+| Argent | 115 | 60 | environ 57 | Presque tout est couvert |
+| Platine | 66 | 45 | 0 | Trop, sans autre usage |
+| Rubis | 106 | 30 | 0 | Trop, sans autre usage |
+| Émeraude | 48 | 15 | 0 | Trop, sans autre usage |
+| Saphir | 32 | 30 | 0 | Juste couvert |
+| Diamant | 22 | 15 | 0 | Trop, sans autre usage |
+
+Besoins comptés depuis zéro : ce que tu as déjà construit est à déduire. Monuments, incubateur, alchimie et clés ne sont pas comptés. La pierre n'est pas dans ta capture : je n'en déduis rien.
+
+### Où partent les matières de base (16 au 31/12, 4 joueurs)
+
+| Matériau | Bâtiments | Extensions | Forge | Incubateur | Fonte | Alchimie et mana | Monuments | Autres | Total |
+|---|---|---|---|---|---|---|---|---|---|
+| Pierre | 495 | 833 | 0 | 0 | 0 | 0 | 55 | 62 | 1 445 |
+| Charbon | 70 | 20 | 70 | 180 | 29 | 50 | 26 | 21 | 466 |
+| Fer | 70 | 0 | 64 | 0 | 87 | 4 | 19 | 5 | 249 |
+| Granite | 195 | 199 | 80 | 0 | 0 | 0 | 22 | 4 | 500 |
+| Grès | 60 | 315 | 0 | 0 | 0 | 0 | 27 | 8 | 410 |
+
+« Forge » comprend l'agrandissement du bâtiment. Ces dépenses datent presque toutes des anciennes recettes. Les extensions prenaient 58 % de la pierre : c'est ce que les nouvelles recettes réduisent.
+
+### Ce que rapportent les récoltes
+
+| Destination | Trajets | Matières de base | Par heure de trajet |
+|---|---|---|---|
+| Lisière | 50 | 41 pierre, 44 granite | 3,1 |
+| Rives du lac | 37 | 23 grès, 28 argile | 2,8 |
+| Vallon des lucioles | 21 | 23 pierre, 15 grès | 3,8 |
+| Marais lumineux | 17 | 12 pierre, 16 argile | 3,4 |
+| Ravin des racines | 15 | 9 granite, 11 argile | 2,8 |
+| Forêt des brumes | 12 | 9 pierre, 8 granite | 3,0 |
+
+Les Diglings ont donné 48 % de l'argile, mais 6 % de la pierre et 4 % du grès. Ces matières n'existent dans les récoltes que depuis fin décembre.
+
+### Pourquoi je ne change rien ce soir
+
+- **Charbon et fer doublent dès 250 m le 04/01** (#266), puis passent à ×3 et ×4 en profondeur le 11/01. Ajouter autre chose maintenant empêcherait de savoir ce qui a marché.
+- **La Forge donne des dégâts**, donc un avantage au classement : pas de changement à quatre jours du reset.
+- **Vendre tes gemmes ne règle rien** : 50 000 pièces par jour au plus, face à tes 34,7 millions.
+
+### Suite proposée
+
+| Quand | Quoi |
+|---|---|
+| 06/01 | Écrire « mesure » ici. Si le charbon ou le fer reste dépensé à plus de 85 %, alléger d'abord l'incubateur, qui n'influence pas le classement. |
+| #287 (déjà autorisé) | Donner un usage aux lingots d'or, d'argent et de platine, avec peu de charbon et de fer. C'est le meilleur débouché pour ces surplus. Les gemmes restent sans solution. |
+| Après le 11/01 | Si le manque continue : moins de charbon par amélioration de Forge, au début d'une saison. |
+| Seulement si tu le demandes | Un peu de charbon dans une récolte longue. Cela modifierait ta décision du 25/12 ; je le déconseille avant les mesures. |
+
+**Décision demandée : aucune.**
+
+### Contrôles de cette mise à jour
+
+- `materials-288-watch.js` montre maintenant les gemmes, le platine et la terre, les dépenses par usage et l'apport de chaque destination. Lecture seule, sans nom.
+- Un test ajouté : usages bien séparés, trajets d'essai exclus.
+- **Tests locaux** : profil STANDARD, 7/399 fichiers, 71/71 verts en 31 s (arbre `b79ecfdd9cbf`). GitHub Actions : verdict et liens dans le commentaire du ticket.
+- **Changelog joueur, Bientôt, API IA, recette UX, drapeaux** : sans objet, rien ne change dans le jeu.
+
 ## État réel
 
 **EN LIGNE — BÊTA RÉELLE (tous)**, version servie `1.0.0+f38197f`, 31/12/2026. En attente de ta recette.

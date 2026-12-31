@@ -107,3 +107,20 @@ test('besoins des prochains chantiers : prochains niveaux et prochaine extension
   const v = village.playerView(u), want = {}; for (const r of [v.buildings[0].next?.recipe, v.nextParcel.recipe]) for (const [k, q] of Object.entries(r?.materials ?? {})) want[k] = (want[k] ?? 0) + q;
   assert.ok(Object.keys(want).length); assert.deepStrictEqual(sale.playerView(u).planned, want); assert.deepStrictEqual(sale.playerView(user()).planned, {});
 });
+
+test('outil de mesure : dépenses classées par usage, apport par destination, essais et autres joueurs jamais confondus', () => {
+  const u = user(), v = user(), put = (id, kind, item, delta, ref) => c().prepare("INSERT INTO inventory_ledger (user_id, kind, item, delta, qty_after, ref, created_at) VALUES (?, ?, ?, ?, 0, ?, '2027-06-02 10:00:00')").run(id, kind, item, delta, ref);
+  const op = (id, kind, ref, payload) => c().prepare("INSERT INTO village_ops (scope, user_id, kind, request_id, payload) VALUES ('real', ?, ?, ?, ?)").run(id, kind, ref, JSON.stringify(payload));
+  op(u, 'upgrade', 'w-1', { type: 'forge' }); op(u, 'parcel', 'w-2', { px: 1 }); op(v, 'build', 'w-2', { type: 'puits' });
+  put(u, 'village', 'minerai_fer', -20, 'w-1'); put(u, 'village', 'minerai_fer', -7, 'w-2'); put(u, 'incubator', 'charbon', -9, 'w-3'); put(u, 'mined', 'rubis', 4, 'w-4');
+  const trip = (id, test, zone) => Number(c().prepare("INSERT INTO creature_explorations (uuid, user_id, creature_uuid, test, zone_id, status, started_ms, ends_ms, stamina_cost, loot, params, created_at) VALUES (?, ?, 'x', ?, ?, 'claimed', 0, 7200000, 0, '[]', '{}', '2027-06-02 10:00:00')").run(rid(), id, test, zone).lastInsertRowid);
+  const loot = (id, e, item, qty, credited) => c().prepare('INSERT INTO creature_explore_loot (user_id, exploration_id, item, qty, test, credited) VALUES (?, ?, ?, ?, ?, ?)').run(id, e, item, qty, 1 - credited, credited);
+  loot(u, trip(u, 0, 'lisiere'), 'pierre', 6, 1); loot(u, trip(u, 1, 'lisiere'), 'pierre', 50, 0);
+  c().pragma('wal_checkpoint(TRUNCATE)');
+  const out = require('child_process').execFileSync(process.execPath, [path.join(__dirname, '..', 'tools', 'balance', 'materials-288-watch.js'), '--db', process.env.DB_FILE, '--from', '2027-06-01', '--to', '2027-06-30'], { encoding: 'utf8', timeout: 60_000 });
+  const uses = out.slice(out.indexOf('| Dépensé pour'), out.indexOf('| Destination')), row = (txt, id) => txt.split('\n').find(l => l.startsWith(`| ${id} |`)) ?? '';
+  assert.equal(row(uses, 'minerai_fer'), '| minerai_fer | 0 | 7 | 20 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |', 'la Forge et l\'extension ne se mélangent pas, même identifiant de requête chez un autre joueur');
+  assert.equal(row(uses, 'charbon'), '| charbon | 0 | 0 | 0 | 0 | 9 | 0 | 0 | 0 | 0 | 0 |');
+  assert.equal(row(out, 'lisiere'), '| lisiere | 1 | 2 | 0 | 6 | 0 | 0 | 0 | 0 | 0 | 3 |', 'une exploration d\'essai ne compte pas');
+  assert.match(row(out, 'rubis'), /^\| rubis \| 4 \|/);
+});
