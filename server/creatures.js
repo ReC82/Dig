@@ -2385,6 +2385,14 @@ function _egg(uuid) {
 function _manualValidated(userId) {
   return Math.max(0, conn().prepare('SELECT COALESCE(SUM(MIN(effective_manual_blocks, manual_blocks)), 0) AS n FROM season_rankings WHERE user_id = ?').get(userId).n);
 }
+/**
+ * #280 — des blocs manuels déclarés attendent-ils encore la décision de l'anti-autoclic ? Sous 3 s il ne juge pas et laisse sa référence en
+ * place (seasons.processAntiCheat, « pending »). Blocs refusés, réduits ou consommés par un défi : référence avancée, donc jugés → faux.
+ */
+function _manualUndecided(userId, seasonId, seasonStats) {
+  const t = db.getClickTracking(userId), declared = _count(seasonStats?.manualBlocks);
+  return !!t && declared != null && t.season_id === seasonId && declared > t.last_blocks;
+}
 function _antibotHold(userId, nowMs) {
   try { return require('./festive').antibotHold(userId, nowMs); } catch (_) { return null; }
 }
@@ -2569,6 +2577,7 @@ function _maxRageId(userId) {
  * UNIFORMÉMENT parmi les éditions accessibles au joueur (stock restant, pas encore détenue) — une édition épuisée ou déjà
  * détenue est simplement exclue, sans nouveau jet ; aucune édition accessible = aucun jet. Quota, plafond et limite par joueur
  * relus DANS la transaction (atomique, concurrence sûre). Renvoie le premier œuf trouvé (et `count`) ou null.
+ * #280 : exactement un jet par bloc, quel que soit le rythme des sauvegardes (curseur retenu tant que le bloc manuel n'est pas jugé).
  */
 function processSave(userId, { seasonStats = null, nowMs = Date.now(), rand = Math.random } = {}) {
   const s = settings().drop;
@@ -2589,6 +2598,10 @@ function processSave(userId, { seasonStats = null, nowMs = Date.now(), rand = Ma
     const cur = conn().prepare('SELECT * FROM creature_cursors WHERE user_id = ?').get(userId);
     const fresh = !cur || cur.epoch !== s.epoch || (mat && cur.mat_id !== mat);
     const minDepth = Math.min(...open0.map(e => e.minDepth));
+    // #280 : bloc manuel pas encore jugé par l'anti-autoclic (sauvegardes à moins de 3 s) → TOUT le curseur attend sa décision, sinon le
+    // légendaire est « déjà vu » quand son bloc manuel est enfin validé et son jet est perdu. Rien au-delà du palier, ou vérification
+    // anti-bot en cours : rien à garder, le curseur avance comme avant (ces blocs restent exclus).
+    if (!fresh && depth > minDepth && _manualUndecided(userId, season, seasonStats) && !_antibotHold(userId, nowMs)) return null;
     // Rage naturelle (#177) : curseur propre ; premier passage (ou ancienne ligne sans curseur) = point de départ, aucun rétro-drop
     const rage = fresh || cur.last_rage_id == null ? { rows: [], barred: 0, last: _maxRageId(userId) }
       : _rageEligible(userId, { since: cur.last_rage_id, seasonId: season, mats, minDepth, depthNow: depth });

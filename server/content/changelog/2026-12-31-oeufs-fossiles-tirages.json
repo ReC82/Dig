@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-31-oeufs-fossiles-tirages",
+  "ticket": 280,
+  "kind": "fix",
+  "importance": "major",
+  "category": "update",
+  "icon": "🥚",
+  "link": "collection",
+  "audience": "registered",
+  "titles": {
+    "fr": "🥚 Le problème des œufs fossiles manqués est corrigé",
+    "en": "🥚 The missed fossil eggs problem is fixed",
+    "nl": "🥚 Het probleem met gemiste fossiele eieren is opgelost",
+    "es": "🥚 El problema de los huevos fósiles perdidos está corregido"
+  },
+  "summaries": {
+    "fr": "Quand tu cassais un bloc légendaire juste après un autre bloc, sa chance de cacher un œuf fossile pouvait être oubliée. C'est corrigé : chaque bloc légendaire cassé à la main à partir de 250 m a maintenant toujours sa chance. Les chances elles-mêmes ne changent pas.",
+    "en": "When you broke a legendary block right after another block, its chance to hide a fossil egg could be skipped. This is fixed: every legendary block you break by hand from 250 m down now always gets its chance. The odds themselves have not changed.",
+    "nl": "Als je een legendarisch blok vlak na een ander blok brak, kon de kans op een fossiel ei worden overgeslagen. Dat is opgelost: elk legendarisch blok dat je vanaf 250 m met de hand breekt, krijgt nu altijd zijn kans. De kansen zelf zijn niet veranderd.",
+    "es": "Cuando rompías un bloque legendario justo después de otro bloque, su probabilidad de esconder un huevo fósil podía perderse. Está corregido: cada bloque legendario que rompes a mano a partir de 250 m tiene ahora siempre su oportunidad. Las probabilidades no cambian."
+  }
+}
