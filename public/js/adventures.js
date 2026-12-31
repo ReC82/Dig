@@ -453,7 +453,7 @@ const DigAdventures = (() => {
   function stateOf(d, p) {
     if (d.run) { const a = d.run.kind === 'adventure', l = leftOf(d.run); return l > 0 ? { i: a ? '🧭' : '🧺', t: `${tr(a ? 's_adv' : 's_exp')} · ${dur(l)}` } : { i: a ? '🗺️' : '🎒', t: tr(a ? 's_found' : 's_loot') }; }
     const camp = d.campMs - since(), rest = (p ? (p.world ? d.worldInMs || 0 : d.expeditionInMs) : d.adventureInMs) - since();
-    return camp > 0 ? { i: '🎯', t: tr('camp', { t: dur(camp) }) } : d.inCave ? { i: '⚔️', t: tr('s_cave') } : sickOf(d) > 0 ? { i: '🤒', t: `${DigClimate.tr('sick')} · ${dur(sickOf(d))}` } : rest > 0 ? { i: '💤', t: tr('rest', { t: dur(rest) }) } : null;
+    return camp > 0 ? { i: '🎯', t: tr('camp', { t: dur(camp) }) } : d.inCave ? { i: '⚔️', t: tr('s_cave') } : sickOf(d) > 0 ? { i: '🤒', t: `${DigClimate.say('sick')} · ${dur(sickOf(d))}` } : rest > 0 ? { i: '💤', t: tr('rest', { t: dur(rest) }) } : null;
   }
   function openPick(kind, placeId, uuid) {
     pick = { kind, placeId, sel: new Set(uuid ? [uuid] : []), q: '', type: '', diet: '', sort: want && placeId ? 'chance' : 'stamina', open: false, shown: LOT };
@@ -508,7 +508,7 @@ const DigAdventures = (() => {
         if (!p.world && d.gear && data.bags) { const g = hide(el('span', 'dst-bags')); for (const b of d.gear.bags) g.appendChild(DigBags.pic(DigBags.find(data.bags, b.item), 'bg-mini')); g.appendChild(el('small', null, tr('load', { n: num(d.gear.load) }))); t.appendChild(g); }   // #256
         if (item) t.appendChild(el('small', l ? 'dst-chance' : 'dst-no', l ? (l.g === 'sure' ? tr('g_sure') : pct(l.lo, l.hi, l.g === 'seed' ? 2 : 1)) : '0\u00a0%'));
       }
-      if (!no && !(p && p.world) && d.health && d.health.pct > 0) t.appendChild(el('small', 'clm-risk', `🤒 ${DigClimate.tr('pick', { p: DigClimate.pct(d.health.pct) })}`));   // #279
+      if (!no && !(p && p.world) && d.health && d.health.pct > 0) t.appendChild(el('small', 'clm-risk', `🤒 ${DigClimate.say('pick', { p: DigClimate.pct(d.health.pct) })}`));   // #279
       b.append(pic(d, 'dst-dig-pic'), t, hide(el('span', 'dst-check', on ? '✓' : ''))); return b;
     }
     /** Ce que la sélection peut rapporter, puis la confirmation : rien ne part sans ce bouton. */

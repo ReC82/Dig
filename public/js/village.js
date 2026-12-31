@@ -1973,7 +1973,7 @@ const DigVillage = (() => {
   const _remedyReady = () => { const j = _data && _data.pharmacy && _data.pharmacy.job; return !!j && j.endsAt <= _srvNow(); };
   let _phPick = null, _phGot = null;   // remède choisi ; { id, qty } tout juste récupéré (animation, une fois)
   _screens.pharmacy = box => {
-    const P = _data.pharmacy, t = DigClimate.tr;
+    const P = _data.pharmacy, t = DigClimate.say;
     if (!P) { box.appendChild(el('p', 'vil-soon-note', t('p_closed'))); return; }
     const job = P.job, ready = _remedyReady(), lock = _busy || !!_confirm, got = _phGot, by = id => P.remedies.find(r => r.id === id), sick = P.remedies.reduce((n, r) => n + r.sick, 0); _phGot = null;
     const can = r => r.enabled && r.owned + r.output <= P.maxOwned && Object.entries(r.materials).every(([k, q]) => (_data.have.materials[k] || 0) >= q);

@@ -136,6 +136,6 @@ const DigClimate = (() => {
     if (s.leftMs > 0 && opts) { const b = care(s, uuid, opts); b.querySelector('.clm-txt b').textContent = `🤒 ${tr('back_sick')} : ${loc(s.names)}`; return b; }
     return el('p', 'trp-line', `🤒 ${tr('back_sick')} : ${loc(s.names)}${s.leftMs > 0 ? ` · ${tr('heals', { t: dur(s.leftMs) })}` : s.by === 'remedy' ? ` · ${tr('cured_by')}` : ''}`);
   }
-  return { bar, line, care, tripNote, pickNote, heal, tr, err, pct, changesIn, _txt: TXT };
+  return { bar, line, care, tripNote, pickNote, heal, say: tr, err, pct, changesIn, _txt: TXT };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = DigClimate;

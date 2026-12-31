@@ -92,7 +92,7 @@ test('sortie : premières sorties protégées, risque figé au départ, un seul 
   for (let i = 3; i > 0; i--) { assert.deepStrictEqual([climate.view(u).newcomerLeft, climate.health(d).safe, climate.health(d).pct], [i, 'new', 0]); assert.strictEqual(trip(u, d, true).sick, undefined); clock += 2 * HOUR; }
   toClimate('gel'); assert.deepStrictEqual([climate.health(d).fragile, climate.health(d).pct], [false, 0]); assert.strictEqual(trip(u, d, true).sick, undefined);
   toClimate('cendres'); const h = climate.health(d); assert.ok(h.fragile && h.pct > 3 && h.pct < 6); assert.strictEqual(h.pct, climate.chanceBp(h.resist.value) / 100);
-  go(u, d); const p = paramsOf(d).climate; assert.deepStrictEqual(p, { id: 'cendres', bp: h.pct * 100, resist: h.resist.value, heal: 120 });
+  go(u, d); const p = paramsOf(d).climate; assert.deepStrictEqual(p, { id: 'cendres', bp: Math.round(h.pct * 100), resist: h.resist.value, heal: 120 });
   climate.updateSettings({ basePct: 25, healMinutes: 700 }); clock += 31 * MIN; let asked = 0; climate._setRand(n => { asked++; assert.strictEqual(n, 10_000); return p.bp - 1; });
   const loot = JSON.parse(c().prepare("SELECT loot FROM creature_explorations WHERE creature_uuid = ? AND status = 'away'").get(d).loot), key = rid(), r = back(u, d, key).result;
   assert.deepStrictEqual([r.sick.climate, r.loot, !!r.gain, asked], ['cendres', loot, true, 1]);

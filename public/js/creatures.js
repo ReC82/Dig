@@ -1037,7 +1037,7 @@ const DigCreatures = (() => {
   }
   function _actPane(c) {
     const x = c.exploration, out = [], idle = !(x && x.current) && !(_trLeft(c.training) > 0), k = mineState(c).k;
-    if (k === 'sick') return [el('p', 'cr-line', DigClimate.tr('later'))];   // #279
+    if (k === 'sick') return [el('p', 'cr-line', DigClimate.say('later'))];   // #279
     if (k === 'fight') out.push(el('p', 'cr-line', tr('sh_busy')));
     if (idle && x && x.mode !== 'test' && data.adventures && !data.adventures.blocked && typeof DigAdventures !== 'undefined') out.push(DigAdventures.shortcut(data.adventures, c.uuid, _again));   // #188
     if (x) out.push(_exploreBlock(c));
