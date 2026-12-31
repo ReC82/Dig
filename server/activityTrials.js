@@ -13,6 +13,7 @@
  *   - `farm_trial` (#227) : construire la Ferme, passer au niveau 2, planter, récolter : la chance de graine monte à chaque étape.
  *   - `world_trial` (#229) : un Digling événementiel part en expédition ordinaire (XP, niveau), fait ses sorties du jour dans son monde, puis repart en ordinaire.
  *   - `well_trial` (#236) : améliorer le puits de 1 à 5 et récolter autant de seaux par cycle ; un cycle lancé avant la fin des travaux garde sa quantité.
+ *   - `climate_trial` (#279) : remède préparé d'avance, climat défavorable à l'un des deux Diglings prêtés, retour malade (imposé), soin ou guérison seule, jour suivant.
  *   - `compost_trial` (#239) : composter, semer deux champs identiques, poser un à trois engrais sur l'un et comparer jusqu'à la récolte.
  *   - `orchard_trial` (#241) : préparer le terrain, planter la graine prêtée, arroser, puis récolter deux fois la même plante.
  *   - `parcels_trial` (#233) : améliorer la maison de 1 à 3 et aménager autant de parcelles en même temps, chacune au prix de son rang et avec son propre compte à rebours.
@@ -31,6 +32,8 @@ const crops     = require('./crops');
 const farm      = require('./farm');
 const well      = require('./well');
 const compost   = require('./compost');
+const climate   = require('./climate');
+const pharmacy  = require('./pharmacy');
 const orchard   = require('./orchard');
 const forage    = require('./creatureForage');
 const hiddenEggs = require('./hiddenEggs225');
@@ -267,6 +270,33 @@ function compostView(userId) {
     plant: p.plant.id, harvest, item: item.id, pct: p.pct, fields, realMs: p.cfg.minutes * 60_000, output: p.r.output,
     steps: { start: stepView({ materials: p.r.materials }, p.r.minutes * 60), sow: stepView(p.sow, p.cfg.minutes * 60) },
     items: { ...itemsOf(p.plant.seed, harvest, crops.WATER, Object.keys(p.r.materials)), [item.id]: { names: item.names, image: item.image, icon: item.icon } } };
+}
+
+// ── Climats et Pharmacie (#279) : le Digling fragile rentre malade (imposé), l'autre non ──
+function climatePlan() {
+  const s = climate.settings(), day = climate.dayOf(Date.now()).n, of = id => creatures.speciesView(id, false), sp = of(SPECIES), c = climate.CLIMATES.find(x => s.affinity[x.id] === sp.typeId), left = Array.from({ length: 9 }, (_, i) => climate.climateOn(day + i, s)).find(x => x.id !== c.id);
+  const r = pharmacy.REMEDIES.find(x => x.treats.includes(c.id)), who = (x, fragile) => { const resist = climate.resistance({ uuid: null, level: 1, sp: x }, s).value; return { names: x.names, image: x.image, icon: x.icon, type: x.typeId, resist, pct: fragile ? climate.chanceBp(resist, s) / 100 : 0 }; };
+  return { s, c, next: left, r, recipe: pharmacy.settings().recipes[r.id], pair: [who(sp, true), who(of(HUNTER), false)] };
+}
+const sky = Quick.create({
+  key: 'climate_trial',
+  fresh: () => ({ stock: kit({ materials: climatePlan().recipe.materials }), job: null, made: false, trip: null, sick: null, healed: null, night: false }),
+  settle(s, now) { if (s.sick && !s.healed && now >= s.sick.endsAt) s.healed = 'self'; },
+  actions: {
+    brew(s, now) { free(s); must(!s.made); const { recipe } = climatePlan(); pay(s, { materials: recipe.materials }); begin(s, 'brew', recipe.minutes * 60, now); },
+    collect(s, now) { finish(s, 'brew', now); s.made = true; add(s, { [climatePlan().r.id]: 1 }); },
+    depart(s, now) { free(s); must(s.made && !s.trip); leave(s, now, []); },
+    claim(s, now) { comeBack(s, now); s.sick = { startedAt: now, endsAt: now + Quick.trialMs(climatePlan().s.healMinutes * 60) }; },
+    heal(s) { must(s.sick && !s.healed); pay(s, { materials: { [climatePlan().r.id]: 1 } }); s.healed = 'remedy'; },
+    midnight(s) { must(s.healed && !s.night); s.night = true; },
+  },
+});
+function climateView(userId) {
+  const s = sky.read(userId), p = climatePlan(), today = s.night ? p.next : p.c, item = p.r;
+  return { ...base(sky, userId, s), step: s.night ? 'done' : s.healed ? 'healed' : s.sick ? 'sick' : s.job ? s.job.kind : s.made ? 'ready' : 'start', climate: climate.publicOf(today.id, p.s), ill: p.c.ill, pair: p.pair.map(x => (s.night ? { ...x, pct: p.s.affinity[today.id] === x.type ? climate.chanceBp(x.resist, p.s) / 100 : 0 } : x)),
+    sick: s.sick && !s.healed ? s.sick : null, healed: s.healed, trip: s.trip, remedy: { id: item.id, names: item.names, image: item.image }, healMs: p.s.healMinutes * 60_000, basePct: p.s.basePct,
+    steps: { start: stepView({ materials: p.recipe.materials }, p.recipe.minutes * 60), ready: stepView({}, tripSec()) },
+    items: { ...itemsOf(Object.keys(p.recipe.materials), Object.keys(s.trip?.loot ?? {})), [item.id]: { names: item.names, image: item.image, icon: item.icon } } };
 }
 
 // ── Verger (#241) : une plante, deux récoltes ; même calcul d'état que le vrai verger ──
@@ -522,7 +552,8 @@ function seedsView(userId) {
 }
 
 // ── Accès, ouverture, routes ──
-const TRIALS = { orchard: { trial: grove, view: groveView, opening: {
+const TRIALS = { climate: { trial: sky, view: climateView, opening: {
+  id: 'issue279-climate-free-test-2026-12-31', note: 'GO écrit du propriétaire du 30/12/2026 (#279) : essai isolé de 1 à 3 minutes des climats, d\'une maladie, de la Pharmacie et des deux guérisons, TEST gratuit pour tous les inscrits' } }, orchard: { trial: grove, view: groveView, opening: {
   id: 'issue241-orchard-free-test-2026-12-30', note: 'GO écrit du propriétaire du 29/12/2026 (#241) : essai public isolé de 1 à 3 minutes du verger (préparation, plantation, deux récoltes), TEST gratuit pour tous les inscrits' } }, compost: { trial: rot, view: compostView, opening: {
   id: 'issue239-compost-free-test-2026-12-30', note: 'GO écrit du propriétaire du 29/12/2026 (#239) : essai public isolé de 1 à 3 minutes du composteur et de l\'engrais, TEST gratuit pour tous les inscrits' } }, well: { trial: shaft, view: wellView, opening: {
   id: 'issue236-well-free-test-2026-12-30', note: 'GO écrit du propriétaire du 29/12/2026 (#236) : essai public isolé de 1 à 3 minutes du puits amélioré du niveau 1 au niveau 5, TEST gratuit pour tous les inscrits' } }, satchel: { trial: satchel, view: satchelView }, camp: { trial: camp, view: campView }, crops: { trial: field, view: cropsView }, farm: { trial: farming, view: farmView, opening: {

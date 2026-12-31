@@ -93,6 +93,7 @@ function register(app, { limit, requireAdmin, actorOf }) {
   action('/api/creatures/explore/claim', (uid, b) => explore.claim(uid, b));
   action('/api/creatures/explore/claim-all', (uid, b) => explore.claimAll(uid, b));   // #252
   action('/api/creatures/gear', (uid, b) => require('./leather').equip(uid, b));   // #213 : sacoche mise (`item`) ou retirée (`item: null`)
+  action('/api/creatures/heal', (uid, b) => require('./pharmacy').heal(uid, b));   // #279 : remède donné à un Digling malade
   app.post('/api/creatures/seen', limit.profile, (req, res) => {
     const uid = player(req, res); if (!uid) return;
     try { res.json({ ok: true, ...creatures.markSeen(uid, req.body ?? {}) }); } catch (err) { fail(res, err, 'POST /api/creatures/seen'); }

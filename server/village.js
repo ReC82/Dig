@@ -37,7 +37,7 @@ const KEY = 'village';
 const INV_KEY = monuments.INV_KEY;
 const REQ_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const ID_RE = /^[a-z][a-z0-9_]{1,31}$/;
-const KINDS = ['house', 'storage', 'workshop', 'forge', 'incubator', 'farm', 'shelter', 'expedition', 'alchemy', 'well', 'crafting', 'sanctuary', 'leather', 'training', 'foundry', 'cistern', 'compost', 'arcane', 'decoration', 'other'];
+const KINDS = ['house', 'storage', 'workshop', 'forge', 'incubator', 'farm', 'shelter', 'expedition', 'alchemy', 'well', 'crafting', 'sanctuary', 'leather', 'training', 'foundry', 'cistern', 'compost', 'arcane', 'pharmacy', 'decoration', 'other'];
 const STATUSES = ['active', 'soon', 'hidden'];
 const LANGS = ['fr', 'en', 'nl', 'es'];
 const MAX_COINS = 1_000_000_000, MAX_SMALL = 1_000_000, MAX_MAT_QTY = 10_000_000, MAX_MATS = 12, MAX_FOOT = 8;
@@ -244,6 +244,12 @@ const DEFAULT_CATALOG = [
     descriptions: N('Apprends la magie du mineur et fabrique ton mana.', 'Learn miner\'s magic and make your mana.',
       'Leer mijnwerkersmagie en maak je mana.', 'Aprende la magia del minero y fabrica tu maná.'),
     recipe: { coins: 5000, gems: 0, fragments: 0, materials: { pierre: 20, charbon: 10 } } },
+  // #279 (GO du propriétaire du 30/12/2026) : remèdes des Diglings malades (server/pharmacy.js). Bois d'expédition et pierre : ouvert à tous dès le premier Digling.
+  { id: 'pharmacie', kind: 'pharmacy', w: 2, h: 2, maxCount: 1, status: 'active', sort: 83, icon: '🌿', color: '#3f9c7c',
+    names: N('Pharmacie', 'Pharmacy', 'Apotheek', 'Farmacia'),
+    descriptions: N('Prépare des remèdes pour soigner plus vite un Digling malade.', 'Prepares remedies to heal a sick Digling faster.',
+      'Maakt remedies om een zieke Digling sneller te genezen.', 'Prepara remedios para curar antes a un Digling enfermo.'),
+    recipe: { coins: 2500, gems: 0, fragments: 0, materials: { bois: 6, pierre: 15 } } },
   // #183 (demande du propriétaire du 25/12/2026) : pierres d'affinité (server/lithomancy.js) — invisible hors des comptes en recette.
   { id: 'sanctuaire', kind: 'sanctuary', w: 2, h: 2, maxCount: 1, status: 'active', sort: 80, icon: '💠', color: '#3f6fa8',
     names: N('Sanctuaire de lithomancie', 'Lithomancy sanctuary', 'Heiligdom van lithomantie', 'Santuario de litomancia'),
@@ -1631,12 +1637,13 @@ function playerView(userId) {
     forge: _forgeView(a.scope, userId, s, have, st, now),
     yields: (() => { try { return require('./harvestYield').villageView(userId, a.scope); } catch (err) { console.error('[village] rendement', err.message); return null; } })(),   // #204 : null = fermé
     // #139 : pastille BÊTA / TEST de chaque atelier (null = aucune), identique pour tous les comptes
-    modes: Object.fromEntries(['alchemy', 'crops', 'smelting', 'chest_keys', 'lithomancy', 'leather', 'training', 'foundry_building', 'farm', 'compost', 'orchard'].map(k => [k, previews.playerMode(k, userId)])),
+    modes: Object.fromEntries(['alchemy', 'crops', 'smelting', 'chest_keys', 'lithomancy', 'leather', 'training', 'foundry_building', 'farm', 'compost', 'orchard', 'climates'].map(k => [k, previews.playerMode(k, userId)])),
     alchemy: (() => { try { return require('./alchemy').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #169
     crops: (() => { try { return require('./crops').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #171 : null hors recette
     orchard: (() => { try { return a.scope === 'real' ? require('./orchard').villageView(userId) : null; } catch (err) { console.error('[village] verger', err.message); return null; } })(),   // #241 : null = fermé
     compost: (() => { try { return a.scope === 'real' ? require('./compost').villageView(userId) : null; } catch (err) { console.error('[village] composteur', err.message); return null; } })(),   // #239 : null = fermé
     magic: (() => { try { return a.scope === 'real' ? require('./magic').villageView(userId) : null; } catch (err) { console.error('[village] magie', err.message); return null; } })(),   // #263 : null = fermé ou fragment pas trouvé
+    pharmacy: (() => { try { return a.scope === 'real' ? require('./pharmacy').villageView(userId) : null; } catch (err) { console.error('[village] pharmacie', err.message); return null; } })(),   // #279 : null = fermée
     smelting: (() => { try { return require('./smelting').villageView(userId, a.scope, s.buildings, now); } catch (_) { return null; } })(),   // #181 : null = fonte fermée
     chestKeys: (() => { try { return require('./chestKeys').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #182 : null = clés fermées
     lithomancy: (() => { try { return require('./lithomancy').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #183 : null = sanctuaire fermé

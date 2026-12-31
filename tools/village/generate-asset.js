@@ -495,6 +495,29 @@ PROMPTS['grimoire-fragment'] = {
     'grey rock, with a single simple zigzag lightning-shaped symbol made of exactly three straight strokes glowing violet-blue on the parchment. Warm brown parchment, burnt torn edges, small stone chips. ' +
     'No other symbol, no text, no letters, no hand. Centred with a small margin. Fully transparent background, no ground shadow, no border.' };
 
+// #279 (GO du propriétaire du 30/12/2026 + politique #154) : Pharmacie 2×2, trois remèdes, et UNE planche 3×3 pour les neuf climats (découpée par process-assets.js --pharmacy)
+PROMPTS['pharmacy-1'] = {
+  kind: 'building', ref: 'cistern-1',
+  prompt: 'Original game asset in the exact same style, camera angle, light and rendering as the reference image, but a completely different building: a small cozy village ' +
+    'herbalist PHARMACY for a village-builder game where cute creatures are cared for. A compact square cottage with cream plaster walls, sturdy warm timber beams, a soft teal-green shingle ' +
+    'roof, bundles of drying herbs hanging under the eaves, a wide open wooden counter window showing small coloured jars and bottles, a wooden mortar and pestle on the counter, two ' +
+    'clay pots of healing plants by the door, and a round wooden shop sign carved with one simple green leaf. No red cross, no snake, no letters, no text, no person, no animal, no barrel. ' +
+    'Whole building visible and centred with a small margin. Fully transparent background, no ground tile, no shadow on the ground, no border.' };
+const remedy = what => ({ kind: 'sprite', prompt: 'Original game icon, stylized low-poly hand-painted rendering for a cozy mobile village and mining game: ' + what + ' Bold readable silhouette at ' +
+  '32 pixels, high contrast, fills the frame with a small margin, centred. No text, no letters, no label, no cross, no skull, no needle. Fully transparent background, no shadow, no border.' });
+PROMPTS['remedy-balm'] = remedy('one low round open tin of smooth balm, the balm itself swirled half warm orange and half cool icy blue, a small mint leaf resting on top, warm bronze tin.');
+PROMPTS['remedy-syrup'] = remedy('one tall slender glass bottle with a cork stopper, filled with clear fresh green-teal syrup, three bright dew drops on the glass and a thin reed tied around its neck with twine.');
+PROMPTS['remedy-ointment'] = remedy('one squat rough clay jar filled to the brim with thick ochre and grey mineral clay ointment, a tiny wooden spatula stuck in it, two small polished pebbles in front.');
+PROMPTS['climates'] = {
+  kind: 'sprite',
+  prompt: 'A sprite sheet of exactly NINE separate small weather icons for a cozy underground fantasy mining game, arranged in a perfectly regular 3 by 3 grid on a fully transparent background, all the ' +
+    'same size, each one centred in its own cell and well separated from its neighbours by wide empty transparent gaps, nothing crossing from one cell to another. Same stylized low-poly hand-painted ' +
+    'rendering, bold readable silhouettes at 32 pixels, high contrast, no outline frame. In reading order: ' +
+    'row 1: (1) a glowing orange-red molten core radiating heat waves, (2) a cluster of pale blue ice stalactites with frost sparkles, (3) a grey ash cloud with falling ash flakes and a few embers; ' +
+    'row 2: (4) a cracked dry ochre rock with one last small water drop above it, (5) a rising brown-teal muddy underground wave, (6) a swirling sickly yellow-green corrosive mist; ' +
+    'row 3: (7) a still dark navy bubble-like sphere of calm air with three faint horizontal lines, (8) a violet fog cloud crossed by two yellow electric arcs, (9) a split grey rock slab with vibration ' +
+    'waves on both sides. No text, no numbers, no letters, no grid lines, no border, no background.' };
+
 function lotEntries(){ return oa.readLedger(LOT_LEDGER); }
 
 function latestSource(id) {

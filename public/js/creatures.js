@@ -1016,6 +1016,7 @@ const DigCreatures = (() => {
   function _now(c) {
     const s = mineState(c), n = el('span'), out = [n]; n.dataset.uuid = c.uuid; Cards.plate(n, s);
     if (s.k === 'back' || s.k === 'found') { const b = el('button', 'btn btn-primary crx-claim', tr(s.k === 'found' ? 'xa_claim' : 'x_claim')); b.type = 'button'; b.disabled = busy; b.addEventListener('click', () => _xact('claim', c)); out.push(b); }
+    if (s.k === 'sick') out.push(DigClimate.care(c.health.sick, c.uuid, { end: c.health.sick.endsAt - _skew, done: r => { if (r.data && r.data.creatures) { _take(r.data.creatures); _redraw(); } else _again(); } }));   // #279
     if (flash && flash.x === c.uuid) { const r = el('div', 'dgs-report'); r.setAttribute('role', 'status'); r.append(..._report(c.exploration && c.exploration.forage)); out.push(r); }
     if (!_gTimer) _gTimer = setInterval(_gTick, 1000);
     return out;
@@ -1036,6 +1037,7 @@ const DigCreatures = (() => {
   }
   function _actPane(c) {
     const x = c.exploration, out = [], idle = !(x && x.current) && !(_trLeft(c.training) > 0), k = mineState(c).k;
+    if (k === 'sick') return [el('p', 'cr-line', DigClimate.tr('later'))];   // #279
     if (k === 'fight') out.push(el('p', 'cr-line', tr('sh_busy')));
     if (idle && x && x.mode !== 'test' && data.adventures && !data.adventures.blocked && typeof DigAdventures !== 'undefined') out.push(DigAdventures.shortcut(data.adventures, c.uuid, _again));   // #188
     if (x) out.push(_exploreBlock(c));
@@ -1066,6 +1068,7 @@ const DigCreatures = (() => {
     const sta = c.exploration ? c.exploration.stamina : c.stamina, sb = el('div', 'cr-bar cr-stamina'), f = el('span'), sl = el('div', 'dgs-sta'); f.style.width = `${Math.round((sta / Math.max(1, c.staminaMax)) * 100)}%`; sb.appendChild(f);
     sl.append(el('span', 'cr-line', tr('stamina', { a: num(sta), b: num(c.staminaMax) })), sb); card.appendChild(sl);
     if (typeof DigStats !== 'undefined') card.append(...DigStats.block(c));   // #254 : valeurs du niveau, les mêmes qu'en combat
+    { const r = typeof DigClimate !== 'undefined' && DigClimate.line(c.health, data.climate); if (r) card.appendChild(r); }   // #279
     for (const n of [_ability(c), _harvest(c)]) if (n) card.appendChild(n);
     const gear = _gearRow(c), panes = [['act', '⏱️', () => _actPane(c)], ['about', '📜', () => _aboutPane(c)], ['skill', '✨', () => _skillPane(c)], ['train', '🎯', () => _trainPane(c)], ['gear', '👜', () => gear && [gear]]].map(([k, i, fn]) => [k, i, fn()]).filter(p => p[2]);
     const nav = el('div', 'dgs-tabs'), pane = el('div', 'dgs-pane'); nav.setAttribute('role', 'tablist'); nav.setAttribute('aria-label', tr('tb_aria')); pane.setAttribute('role', 'tabpanel'); pane.id = 'dgs-pane';
@@ -1151,7 +1154,7 @@ const DigCreatures = (() => {
   }
   /** Galerie et Diglings d'essai éventuels (repliés, hors du compte). */
   function _gallery() {
-    const out = [Cards.gallery(_galleryHost())], real = new Set(_real()), odd = data.creatures.filter(c => !real.has(c));
+    const clm = typeof DigClimate !== 'undefined' && DigClimate.bar(data.climate), out = [...(clm ? [clm] : []), Cards.gallery(_galleryHost())], real = new Set(_real()), odd = data.creatures.filter(c => !real.has(c));
     if (odd.length) { const d = el('details', 'cr-fold'); d.append(el('summary', null, `${Cards.tr('trials')} · ${num(odd.length)}`), Cards.plain(odd, _galleryHost())); out.push(d); }
     if (!_gTimer) _gTimer = setInterval(_gTick, 1000);
     return out;
@@ -1259,7 +1262,7 @@ const DigCreatures = (() => {
   const zoneLoot = (z, x) => { const d = el('div', 'crx-info'); d.append(..._sureLines(z)); return [d, ...(z.forage ? [_forageBlock(z.forage, x)] : [])]; };
   const _sureLine = r => (r.seedSure ? el('p', 'cr-line crx-sure', tr('x_seed_sure')) : null);   // #227
   const tripReport = r => [_lootChips(r.loot, 'is-new'), _sureLine(r), ...(r.gear ? _gearLines(r.gear, true) : []), r.levelBonus && _levelLine(r.levelBonus), r.gain && _gainLine(r.gain, true)].filter(Boolean);
-  const errorText = code => (code && TXT.fr[`e_${code}`] ? tr(`e_${code}`) : null);
+  const errorText = code => (code && TXT.fr[`e_${code}`] ? tr(`e_${code}`) : typeof DigClimate !== 'undefined' ? DigClimate.err(code) : null);
   const _xPick = new Map();   // lieu choisi par Digling
   /** #170 — pastilles illustrées de ressources : [{ item, text, seed?, title? }] (visuel IA, repli emoji). */
   function _resChips(list, cls = '') {
@@ -1433,7 +1436,7 @@ const DigCreatures = (() => {
     if (r.data && r.data.creatures) _take(r.data.creatures);
     if (!r.ok) {
       const key = `e_${r.data && r.data.code}`;
-      flash = { ok: false, text: TXT.fr[key] ? tr(key) : (r.data && r.data.error) || tr('err'), x: c.uuid };
+      flash = { ok: false, text: TXT.fr[key] ? tr(key) : errorText(r.data && r.data.code) || (r.data && r.data.error) || tr('err'), x: c.uuid };
     } else if (kind === 'claim' && r.data.result && r.data.result.adventure) {   // #188 : la découverte s'affiche dans la fenêtre des aventures
       _redraw();
       if (typeof DigAdventures !== 'undefined') DigAdventures.open(() => load().then(_redraw), c.uuid);
@@ -2381,6 +2384,8 @@ const DigCreatures = (() => {
     if (camp) return camp.endsAt > nowMs ? st('train', '🎯', Cards.tr('camp'), dur(camp.endsAt - nowMs)) : st('trained', '🎯', own('s_trained'));
     const pet = data && data.seals && data.seals.creatures && data.seals.creatures[c.uuid];
     if (pet && pet.busy === 'fight') return st('fight', '⚔️', Cards.tr('fight'));
+    const ill = c.health && c.health.sick;   // #279
+    if (ill && ill.endsAt > nowMs) return st('sick', '🤒', Cards.tr('sick'), dur(ill.endsAt - nowMs), { due: ill.endsAt - nowMs < 1000 });
     if (x.mode === 'world' && x.world.daily.used >= x.world.daily.max) return st('done', '🌙', own('s_done'));
     if (x.stamina < x.rules.staminaCost) {
       const left = Math.max(0, (x.staminaReadyInMs || 0) - (Date.now() - _loadedAt));

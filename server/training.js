@@ -274,6 +274,7 @@ function start(userId, body = {}, opts = {}) {
     if (!row || row.owner_id !== userId || !eligible(row)) throw new VillageError(404, 'Digling introuvable.', 'train_unfit');
     if (row.level >= s.curve.maxLevel) throw new VillageError(409, 'Ce Digling est au niveau maximum.', 'train_max');
     if (_explore().isAway(row.uuid, now) || _explore().inCave(row.uuid)) throw new VillageError(409, 'Ce Digling est occupé ailleurs.', 'train_away');
+    if (require('./climate').sickMs(row.uuid, now)) throw new VillageError(409, 'Ce Digling est malade : soigne-le ou laisse-le guérir.', 'train_sick');   // #279
     const cost = { coins: p.coins, gems: 0, fragments: 0, materials: {} };
     const paid = village.pay(scope, userId, stockKey, cost, req), readyMs = now + p.minutes * 60_000;
     const id = Number(conn().prepare('INSERT INTO training_sessions (user_id, creature_uuid, program, xp, coins, version, started_ms, ready_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
@@ -327,7 +328,7 @@ function villageView(userId, buildings = [], nowMs = Date.now()) {
     diglings: rows.map(r => {
       const sp = creatures.speciesView(r.species_id, false);
       return { uuid: r.uuid, names: r.nickname ? { fr: r.nickname } : sp.names, image: sp.image, icon: sp.icon, color: sp.color, variant: r.variant, progress: progress(r, s),
-        state: r.level >= s.curve.maxLevel ? 'max' : j?.creature_uuid === r.uuid && j.ready_ms > nowMs ? 'training' : _explore().isAway(r.uuid, nowMs) || _explore().inCave(r.uuid) ? 'away' : 'free',
+        state: r.level >= s.curve.maxLevel ? 'max' : j?.creature_uuid === r.uuid && j.ready_ms > nowMs ? 'training' : _explore().isAway(r.uuid, nowMs) || _explore().inCave(r.uuid) ? 'away' : require('./climate').sickMs(r.uuid, nowMs) ? 'sick' : 'free',
         plans: Object.fromEntries(PROGRAMS.map(p => [p.id, preview(r, s.programs[p.id].xp, s)])) };
     }),
   };

@@ -472,6 +472,23 @@ const FEATURES = {
     description: 'Paramètres → Bêta → Essais rapides : préparer, planter, arroser et récolter deux fois le même arbre en une minute. TEST : aucune parcelle, graine, eau ni fruit réels.',
     testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
   },
+  climates: {
+    label: 'Climats du jour, maladies des Diglings et Pharmacie',
+    ticket: 279,
+    beta: true,
+    items: 'none',
+    ownEntry: true,
+    description: 'Un climat par jour (Bruxelles) fragilise un type de Digling : petit risque de rentrer malade d\'une récolte ordinaire ou d\'une découverte. Guérison gratuite automatique, ou remède de la Pharmacie. Calendrier, risque, résistance, durées et recettes : 🐾 Diglings → Climats et Pharmacie. OFF : plus de climat, de risque ni de blocage, malades libérés ; bâtiments, lots et remèdes conservés.',
+  },
+  climate_trial: {
+    label: 'Climats et Pharmacie (essai rapide)',
+    ticket: 279,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Essai rapide (#279) : TEST gratuit seulement. Les vrais climats ont leur propre drapeau, climates.',
+    description: 'Paramètres → Bêta → Essais rapides : climat défavorable imposé, deux Diglings prêtés, retour malade, remède ou guérison naturelle, puis jour suivant. Règles et barèmes du vrai jeu, durées ÷ 720. TEST : aucun Digling, stock ni notification réels.',
+    testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
+  },
   compost: {
     label: 'Composteur du village (engrais pour les cultures)',
     ticket: 239,

@@ -4346,7 +4346,7 @@ function renderDaily() {
   html += `<div class="daily-tabs" role="tablist" aria-label="${escapeHtml(t('ui.view_daily'))}">${tabs.map(id => `
       <button type="button" class="daily-tab" role="tab" id="daily-tab-${id}" data-tab="${id}" aria-controls="daily-panel-${id}"${id === 'week' ? ' data-disc-node="daily:week"' : id === 'challenges' ? ' data-disc-node="daily:challenges"' : ''}>
         <span class="daily-tab-ico" aria-hidden="true">${DAILY_TAB_ICONS[id]()}</span><span class="daily-tab-name">${escapeHtml(_dailyTabName(id))}</span><span class="daily-tab-n" id="daily-tab-n-${id}"></span></button>`).join('')}</div>
-    <div class="daily-panel" id="daily-panel-day" role="tabpanel" aria-labelledby="daily-tab-day"><section class="dh-village" id="daily-village" hidden></section><div id="daily-missions-list"></div></div>
+    <div class="daily-panel" id="daily-panel-day" role="tabpanel" aria-labelledby="daily-tab-day"><div id="daily-climate" hidden></div><section class="dh-village" id="daily-village" hidden></section><div id="daily-missions-list"></div></div>
     <div class="daily-panel" id="daily-panel-week" role="tabpanel" aria-labelledby="daily-tab-week"><div id="weekly-missions-list"></div></div>
     <div class="daily-panel" id="daily-panel-challenges" role="tabpanel" aria-labelledby="daily-tab-challenges"><div id="daily-challenges-list"></div></div>`;
 
@@ -4402,6 +4402,7 @@ function renderDaily() {
 function _renderDailyHub() {
   DigDailyHub.render(document.getElementById('daily-challenges-list'));
   DigDailyHub.renderVillage(document.getElementById('daily-village'));
+  DigDailyHub.renderClimate(document.getElementById('daily-climate'));   // #279
 }
 /** Vue relue : onglet, cartes, rappel, et pastille « Butin prêt » retirée si le rappel la remplace. */
 function _dailyHubChanged() {

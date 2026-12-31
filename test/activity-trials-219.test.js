@@ -27,7 +27,7 @@ const PUB = path.join(__dirname, '..', 'public');
 const c = () => db.getDb(), rid = () => crypto.randomBytes(8).toString('hex');
 const err = (fn, code) => assert.throws(fn, e => e.code === code, code);
 const view = (k, u) => T.TRIALS[k].view(u), run = (k, a, u, requestId = rid()) => T.TRIALS[k].trial.run(a, u, { requestId });
-const FLAGS = ['orchard_trial', 'compost_trial', 'well_trial', 'satchel_trial', 'camp_trial', 'crops_trial', 'farm_trial', 'hunt_trial', 'hidden_trial', 'adventure_trial', 'potion_trial', 'world_trial', 'parcels_trial', 'places_trial', 'seeds_trial'], KINDS = Object.keys(T.TRIALS);
+const FLAGS = ['climate_trial', 'orchard_trial', 'compost_trial', 'well_trial', 'satchel_trial', 'camp_trial', 'crops_trial', 'farm_trial', 'hunt_trial', 'hidden_trial', 'adventure_trial', 'potion_trial', 'world_trial', 'parcels_trial', 'places_trial', 'seeds_trial'], KINDS = Object.keys(T.TRIALS);
 let clock = Date.parse('2026-12-28T17:00:00Z'), lody, other, novice;
 
 function newUser(name, full) {
@@ -59,6 +59,7 @@ function until(k, u, action) {
 }
 const CYCLE = {
   orchard(u) { run('orchard', 'prepare', u); until('orchard', u, 'plant'); run('orchard', 'water', u); clock = view('orchard', u).job.endsAt; for (let i = 0; i < 2; i++) until('orchard', u, 'harvest'); },
+  climate(u) { run('climate', 'brew', u); until('climate', u, 'collect'); run('climate', 'depart', u); until('climate', u, 'claim'); run('climate', 'heal', u); run('climate', 'midnight', u); },
   compost(u) { run('compost', 'compost', u); until('compost', u, 'collect'); run('compost', 'sow', u); run('compost', 'fertilize', u); for (const field of [0, 1]) { const at = view('compost', u).fields[field].endsAt; clock = at - 1; err(() => T.TRIALS.compost.trial.run('harvest', u, { field, requestId: rid() }), 'wait'); clock = at; T.TRIALS.compost.trial.run('harvest', u, { field, requestId: rid() }); } },
   well(u) { for (let v = view('well', u); v.step !== 'done'; v = view('well', u)) { if (v.steps.up) { run('well', 'upgrade', u); until('well', u); } run('well', 'lower', u); clock = view('well', u).bucket.endsAt; run('well', 'raise', u); } },
   satchel(u) { run('satchel', 'craft', u); until('satchel', u, 'collect'); run('satchel', 'equip', u); run('satchel', 'depart', u); until('satchel', u, 'claim'); },
@@ -76,7 +77,7 @@ const CYCLE = {
 };
 
 test.before(() => {
-  db.initDb(); require('../server/blockCatalog').init(); require('../server/badges').init(); previews.init(); monuments.init(); require('../server/gemLedger').init(); village.init(); leather.init(); training.init(); require('../server/orchard').init(); require('../server/compost').init(); require('../server/alchemy').init(); require('../server/iconStudio').init(); creatures.init(); explore.init(); require('../server/adventures').init(); crops.init();
+  db.initDb(); require('../server/blockCatalog').init(); require('../server/badges').init(); previews.init(); monuments.init(); require('../server/gemLedger').init(); village.init(); leather.init(); training.init(); require('../server/orchard').init(); require('../server/climate').init(); require('../server/pharmacy').init(); require('../server/compost').init(); require('../server/alchemy').init(); require('../server/iconStudio').init(); creatures.init(); explore.init(); require('../server/adventures').init(); crops.init();
   c().exec('CREATE TABLE IF NOT EXISTS admin_config_decisions (id TEXT PRIMARY KEY, config_key TEXT, old_value TEXT, new_value TEXT, outcome TEXT)');
   for (const k of ['inventory', 'village', 'creatures', 'leather', 'training', 'crops']) previews.updateSettings(k, { mode: 'public', go: 'GO', note: 'test 219' });
   creatures.applyOwnerDecisions(creatures.OWNER_DECISIONS.filter(d => ['diets170', 'progress224', 'hidden225'].includes(d.kind)));
@@ -295,6 +296,17 @@ test('verger (#241) : vrai coût, une graine prêtée, même plante récoltée d
   assert.strictEqual(V().step, 'water'); run('orchard', 'water', other); err(() => run('orchard', 'water', other), 'stale'); assert.strictEqual(V().step, 'grow'); err(() => run('orchard', 'harvest', other), 'wait');
   clock = V().job.endsAt; assert.strictEqual(V().step, 'fruiting'); until('orchard', other, 'harvest'); assert.deepStrictEqual([V().step, V().cycles, V().stage], ['fruiting', 1, 'adult']);
   until('orchard', other, 'harvest'); assert.deepStrictEqual([V().step, V().cycles, V().stock.materials[V().fruit]], ['done', 2, V().got]); err(() => run('orchard', 'harvest', other), 'stale');
+});
+test('climats (#279) : vraie recette, vrai risque affiché, maladie imposée au seul type fragile, remède ou guérison à l\'échéance, puis jour suivant', () => {
+  const climate = require('../server/climate'), pharmacy = require('../server/pharmacy'), V = () => view('climate', other), s = climate.settings();
+  run('climate', 'reset', other); let v = V(); const r = pharmacy.settings().recipes[v.remedy.id];
+  assert.deepStrictEqual([v.steps.start.recipe.materials, v.steps.start.durationSec, v.healMs], [r.materials, r.minutes * 60, s.healMinutes * 60_000]);
+  assert.deepStrictEqual([v.pair[0].pct, v.pair[1].pct], [climate.chanceBp(v.pair[0].resist) / 100, 0]); assert.strictEqual(v.pair[0].type, v.climate.type.id);
+  err(() => run('climate', 'depart', other), 'stale'); err(() => run('climate', 'heal', other), 'stale');
+  run('climate', 'brew', other); until('climate', other, 'collect'); run('climate', 'depart', other); until('climate', other, 'claim'); v = V();
+  assert.deepStrictEqual([v.step, v.stock.materials[v.remedy.id]], ['sick', 1]); err(() => run('climate', 'midnight', other), 'stale');
+  clock = v.sick.endsAt - 1; assert.strictEqual(V().step, 'sick'); clock++; assert.deepStrictEqual([V().step, V().healed], ['healed', 'self']); err(() => run('climate', 'heal', other), 'stale');
+  assert.strictEqual(V().stock.materials[v.remedy.id], 1, 'guérison seule : remède gardé'); run('climate', 'midnight', other); assert.notStrictEqual(V().climate.id, v.climate.id);
 });
 test('composteur (#239) : vraie recette, deux champs identiques, 20 % du temps restant en moins à chaque engrais (80, 64, 51,2 %), trois au plus, sans engrais rien ne change', () => {
   const compost = require('../server/compost'), V = () => view('compost', other), s = compost.settings(), r = s.recipes.herbes, harvest = field => T.TRIALS.compost.trial.run('harvest', other, { field, requestId: rid() });

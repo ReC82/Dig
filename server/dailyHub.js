@@ -9,6 +9,7 @@
  *   modes:   [{ …résumé du registre, card: { digling, minutes | seconds, resume, prize: { items: [{ id, qty, names?, image?, icon? }], xp?, wave? } | null, team } }]
  *            team (épreuve à Digling) : { state: 'ready' | 'none' | 'back' | 'away' | 'camp' | 'fighting' | 'tired', readyInMs }
  *   starter: sans Digling seulement — { incubation: { buildingId, ready } | null, eggs, goal: { depth } | null } : la vraie voie d'obtention, sans nom d'espèce
+ *   climate: climat du jour et de demain (climate.view, #279), null = fermé ou aucun Digling
  *   village: [{ kind: 'trips' | 'place' | 'egg' | 'crop' | 'craft' | 'training', n, buildingId? }] — vide = rien à montrer
  * }
  */
@@ -64,6 +65,7 @@ const CRAFTS = [
   ['./chestKeys', 'artisanat', "SELECT 1 FROM chest_key_crafts WHERE scope = 'real' AND user_id = ? AND collected_ms IS NULL AND ready_ms <= ?"],
   ['./leather', 'maroquinerie', 'SELECT 1 FROM leather_crafts WHERE user_id = ? AND collected_ms IS NULL AND ready_ms <= ?'],
   ['./ragePotionCraft', 'alchimie', 'SELECT 1 FROM potion_crafts WHERE user_id = ? AND collected_ms IS NULL AND ready_ms <= ?'],
+  ['./pharmacy', 'pharmacie', 'SELECT 1 FROM pharmacy_batches WHERE user_id = ? AND collected_ms IS NULL AND ready_ms <= ?'],
   ['./compost', 'composteur', 'SELECT 1 FROM compost_batches WHERE user_id = ? AND collected_ms IS NULL AND ready_ms <= ?'],
   ['./magic', require('./magic').TYPE, 'SELECT 1 FROM mana_batches WHERE user_id = ? AND collected_ms IS NULL AND ready_ms <= ?'],
   ['./lithomancy', 'sanctuaire', "SELECT 1 FROM village_incantations WHERE scope = 'real' AND user_id = ? AND collected_ms IS NULL AND ready_ms <= ?"],
@@ -96,7 +98,8 @@ function village(userId, now = Date.now()) {
 
 function view(userId) {
   const list = modes(userId);
-  return { modes: list, starter: list.some(m => m.card?.team?.state === 'none') ? _try('premier Digling', () => starter(userId), null) : null, village: _try('rappel', () => village(userId), []) };
+  return { modes: list, starter: list.some(m => m.card?.team?.state === 'none') ? _try('premier Digling', () => starter(userId), null) : null, village: _try('rappel', () => village(userId), []),
+    climate: _try('climat', () => (conn().prepare("SELECT 1 FROM creatures WHERE owner_id = ? AND scope = 'real' AND test = 0 AND retired_at IS NULL LIMIT 1").get(userId) ? require('./climate').view(userId) : null), null) };   // #279
 }
 
 function register(app, { limit }) {
