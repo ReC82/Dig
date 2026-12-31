@@ -4403,6 +4403,19 @@
         </div>
         <details class="mb-fold"><summary>Journal de la recette</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Action</th><th>Œuf</th><th>Détails</th></tr></thead><tbody id="cre-ot-log"></tbody></table></div></details>
       </div>
+      <!-- #286 : œuf des missions du premier du mois -->
+      <div id="cre-first-day" class="cre-box" style="border:1px dashed #5ec8c4;border-radius:10px;padding:10px;margin:8px 0">
+        <h4 style="margin-top:0">🌅 Œuf des missions du premier du mois (#286)</h4>
+        <details class="mb-fold adm-help"><summary>ⓘ Règles</summary><div class="adm-help-body"><p class="muted" style="font-size:0.85rem">Un joueur inscrit qui termine <strong>toutes</strong> ses missions du jour un premier du mois ouvert reçoit l'œuf, une seule fois pour toujours. Le premier jour compte même sans répétition. Pour refuser un mois, ajoute-le aux mois exclus. « Actif » décoché suspend la distribution : au retour, une journée terminée dans les 40 derniers jours est honorée au redémarrage du jeu.</p></div></details>
+        <p id="cre-fd-state" class="contest-banner"></p>
+        <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+          <label><input type="checkbox" id="cre-fd-on"> Actif</label>
+          <label><input type="checkbox" id="cre-fd-rec"> Chaque premier du mois</label>
+          <label>Premier jour<br><input type="date" id="cre-fd-date"></label>
+          <label>Mois exclus (AAAA-MM)<br><input type="text" id="cre-fd-skip" style="width:14em" autocomplete="off" placeholder="2027-03, 2027-08"></label>
+          <button type="button" class="btn btn-primary" id="cre-fd-save">Enregistrer</button>
+        </div>
+      </div>
       <!-- #168 : cadeau de Noël 2026 (œuf Niviko) et expéditions hivernales exclusives -->
       <div id="cre-holiday" class="cre-box" style="border:1px dashed #d94a4a;border-radius:10px;padding:10px;margin:8px 0">
         <h4 style="margin-top:0">🎄 Cadeau de Noël 2026 — œuf Niviko (#168)</h4>

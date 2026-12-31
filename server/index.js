@@ -518,6 +518,12 @@ function _holidayTouch(userId, trigger) {
   catch (err) { console.error(`[holiday168] ${trigger}`, err.message); return null; }
 }
 
+/** Œuf des missions du premier du mois (#286) : jamais bloquant ; null si rien n'est dû à cet instant. */
+function _firstDayEgg(userId, source) {
+  try { return require('./firstDayEgg').check(userId, { source }); }
+  catch (err) { console.error(`[first-day-egg] ${source}`, err.message); return null; }
+}
+
 /** Œufs dus à un compte qui arrive (inscription, connexion, reprise) : cadeau de Noël (#168) et paliers de profondeur déjà atteints (#206). */
 function _eggTouch(userId, trigger) {
   _holidayTouch(userId, trigger);
@@ -765,6 +771,7 @@ app.post('/api/me/save', limit.save, (req, res) => {
     // Missions quotidiennes du serveur (#68, étape B) : progression du jour cumulée ; sans effet si le drapeau est OFF
     try { missionsLive.observeSave(req.session.userId, data); }
     catch (err) { console.error('[POST /api/me/save] missions', err.message); }
+    const firstDayFind = _firstDayEgg(req.session.userId, 'save');   // #286 : dernière mission d'un premier du mois → œuf, sans réclamation ni reconnexion
     // Missions de la semaine (#217) : mêmes compteurs, période de la saison
     try { weeklyMissions.observeSave(req.session.userId, data); }
     catch (err) { console.error('[POST /api/me/save] semaine', err.message); }
@@ -777,7 +784,7 @@ app.post('/api/me/save', limit.save, (req, res) => {
     catch (err) { console.error('[POST /api/me/save] gemmes', err.message); }
     res.json({ ok: true, revision: version, version, ...(badgesEarned.length ? { badgesEarned } : {}), ...(eventFinds.length ? { eventFinds } : {}),
       ...(collectionFinds.length ? { collectionFinds } : {}), ...(weeklyTrophiesEarned.length ? { weeklyTrophies: weeklyTrophiesEarned } : {}),
-      ...(festiveSpawn ? { festiveSpawn } : {}), ...(creatureFind ? { creatureFind } : {}), ...(progressEggs.length ? { progressEggs } : {}), ...(sealFinds.length ? { sealFinds } : {}), ...(seedFinds.length ? { seedFinds } : {}), ...(seedNews.length ? { seedNews } : {}), ...(doorFind ? { doorFind } : {}), ...(pioneerNew ? { pioneer: pioneerNew } : {}),
+      ...(festiveSpawn ? { festiveSpawn } : {}), ...(creatureFind ? { creatureFind } : {}), ...(firstDayFind ? { firstDayEgg: firstDayFind } : {}), ...(progressEggs.length ? { progressEggs } : {}), ...(sealFinds.length ? { sealFinds } : {}), ...(seedFinds.length ? { seedFinds } : {}), ...(seedNews.length ? { seedNews } : {}), ...(doorFind ? { doorFind } : {}), ...(pioneerNew ? { pioneer: pioneerNew } : {}),
       ...(gemsAuthoritative !== null ? { gems: gemsAuthoritative } : {}), ...(runeState ? { runes: runeState } : {}), ...(rageState ? { rage: rageState } : {}),
       antibot: antibotState, ...(antibotRecipe ? { antibotRecipe: true } : {}) });
   } catch (err) {
@@ -2613,7 +2620,12 @@ app.post('/api/admin/security/suspension/:id/lift', requireAdmin, (req, res) => 
 
 /** GET /api/me/missions → { live:false } (jeu inchangé) ou missions du jour, progression serveur, réclamations. */
 app.get('/api/me/missions', requireUser, (req, res) => {
-  try { res.set('Cache-Control', 'no-store'); res.json(missionsLive.playerView(req.session.userId)); }
+  try {
+    res.set('Cache-Control', 'no-store');
+    const uid = req.session.userId, view = missionsLive.playerView(uid);
+    if (view.live) { _firstDayEgg(uid, 'view'); view.firstDay = require('./firstDayEgg').playerView(uid); }   // #286
+    res.json(view);
+  }
   catch (err) { console.error('[GET /api/me/missions]', err); res.status(500).json({ error: 'Erreur serveur.' }); }
 });
 
@@ -2642,8 +2654,9 @@ app.post('/api/me/missions/claim', limit.chest, requireUser, (req, res) => {
       try { gemLedger.credit(userId, r.reward.gems, `mission:${missionsLive.today()}:${r.slot}`, { reason: 'daily_mission' }); }
       catch (err) { if (err.code !== 'no_account') console.error('[POST /api/me/missions/claim] gemmes', err.message); }
     }
+    const firstDayFind = _firstDayEgg(userId, 'claim');   // #286
     res.json({ ok: true, replayed: r.replayed, reward: r.reward, newCoins: r.coins, newCoinsCents: r.coinsCents, newGems: r.gems, revision: r.revision,
-      bonusGranted: !!r.bonusGranted, boost: r.boost ?? null });
+      bonusGranted: !!r.bonusGranted, boost: r.boost ?? null, ...(firstDayFind ? { firstDayEgg: firstDayFind } : {}) });
   } catch (err) {
     console.error('[POST /api/me/missions/claim]', err);
     res.status(500).json({ error: 'Erreur serveur.' });
@@ -4038,6 +4051,11 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0
 // #168 : DIG_HOLIDAY_GIFT=0 (posé par scripts/run-tests.js) — pas de cadeau de Noël dans les serveurs de test des autres suites
 // (l'horloge réelle peut tomber dans la fenêtre) ; la production n'a pas cette variable.
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') creatures.applyOwnerDecisions(process.env.DIG_HOLIDAY_GIFT === '0' ? creatures.OWNER_DECISIONS.filter(d => d.kind !== 'holiday168') : undefined);
+// #286 : journées du premier du mois terminées selon le serveur mais pas encore servies (panne, mise en ligne tardive) ; idempotent
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') {
+  try { const r = require('./firstDayEgg').reconcile(); if (r.granted) console.log(`[first-day-egg] rattrapage : ${JSON.stringify(r)}`); }
+  catch (err) { console.warn('[first-day-egg] rattrapage', err.message); }
+}
 // #158 : ouverture de l'exploration de RECETTE (GO du propriétaire du 24/12 après l'éclosion #157), une seule fois
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./creatureExplore').applyOwnerDecisions();
 // Niveaux avancés (#276) : coûts en pièces de la saison du 04/01/2027, passage vérifié au démarrage puis chaque minute ; pas en test (bases neuves).

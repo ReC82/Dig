@@ -177,7 +177,8 @@ test('couverture : 45 cases, communs et légendaires complets, états exacts, é
   assert.strictEqual(v.total, 45);
   for (const r of ['commun', 'legendaire']) assert.ok(v.cells.filter(x => x.rarity === r).every(x => x.covered), r);
   assert.strictEqual(v.covered, 45, JSON.stringify(v.cells.filter(x => !x.covered).map(x => `${x.typeId}/${x.rarity}`)));
-  assert.deepStrictEqual(cell('cristal', 'rare').species.map(s => [s.id, s.state, s.kinds]), [['opalisse', 'live', ['hidden']]]);
+  // #286 : l'espèce du premier du mois partage cette case ; son état dépend de la date (contrôlé dans first-day-egg-286)
+  assert.deepStrictEqual(cell('cristal', 'rare').species.filter(s => s.id !== 'avelyr').map(s => [s.id, s.state, s.kinds]), [['opalisse', 'live', ['hidden']]]);
   assert.ok(!v.cells.some(x => x.species.some(s => s.id === 'ambrelin')), 'espèce masquée non comptée');
   c().prepare("UPDATE creature_edition_channels SET issued = quota WHERE edition_id = 'fossile_air' AND channel = 'mining'").run();
   assert.strictEqual(creatures.coverage().cells.find(x => x.typeId === 'air' && x.rarity === 'legendaire').species[0].state, 'sold_out');

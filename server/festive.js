@@ -316,6 +316,7 @@ function publicConfig(nowMs = Date.now()) {
   const open = inWindow(s, nowMs);
   return {
     version: VERSION,
+    nowMs, endsAt: s.endsAt,   // #286 : une page restée ouverte s'arrête d'elle-même à la fin exacte
     snow: { on: open && s.snow === 'on', intensity: s.snowIntensity },
     festive: { on: open && s.mode === 'on', endsAt: s.endsAt, dailyCap: s.dailyCap, periodCap: s.periodCap, fragments: FRAGMENTS },
     types: FESTIVE_IDS,

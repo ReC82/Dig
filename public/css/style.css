@@ -2826,6 +2826,22 @@ button.streak-day:focus-visible { outline: 2px solid var(--gold); outline-offset
 .day-bonus-text { color: var(--gold); font-weight: 700; }
 .day-bonus-done .day-bonus-text { color: var(--green); }
 .day-bonus-still { color: var(--gold); font-weight: 600; flex-basis: 100%; padding-left: 24px; }
+/* Œuf des missions du premier du mois (#286) */
+.first-day {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; border: 1px solid rgba(94,200,196,0.55);
+  background: linear-gradient(120deg, rgba(47,140,150,0.28), rgba(227,176,75,0.18)), var(--surface);
+}
+.first-day-egg { flex: 0 0 48px; height: 48px; display: grid; place-items: center; font-size: 1.8rem; }
+.first-day-egg img { width: 48px; height: 48px; object-fit: contain; }
+.first-day-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 0.82rem; line-height: 1.25; color: var(--text); }
+.first-day-sub { font-size: 0.76rem; }
+.first-day-sub b { color: var(--gold); }
+.first-day.is-got { border-color: rgba(74,222,128,0.55); }
+.first-day-go { flex: 0 0 auto; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--gold); color: #1d120b; font: inherit; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) {
+  .first-day.is-got .first-day-egg { animation: first-day-in 0.5s ease-out; }
+  @keyframes first-day-in { from { transform: scale(0.6) rotate(-10deg); } 60% { transform: scale(1.12) rotate(4deg); } to { transform: none; } }
+}
 /* Repère 🎁 sur le compteur de pièces quand le bonus du jour est actif */
 .stat-btn { position: relative; }
 .stat .stat-day { position: absolute; top: 2px; right: 3px; font-size: 0.7rem; line-height: 1; }

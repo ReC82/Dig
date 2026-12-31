@@ -202,7 +202,7 @@ test('client : neige CSS légère, sans clic, derrière le bloc ; réglage par a
   assert.match(css, /prefers-reduced-motion: reduce\) \{\s*#snow-layer \{ display: none; \}/);
   assert.match(css, /#snow-layer\.is-paused \.snowflake \{ animation-play-state: paused; \}/);
   const store = new Map();
-  const ctx = { localStorage: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k) },
+  const ctx = { setTimeout: () => 0, clearTimeout: () => {}, localStorage: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k) },
     navigator: { hardwareConcurrency: 2 }, innerWidth: 390, matchMedia: () => ({ matches: false }), document: undefined };
   vm.createContext(ctx);
   vm.runInContext(`${read('public/js/festive.js')}\nthis.F = DigFestive;`, ctx);
