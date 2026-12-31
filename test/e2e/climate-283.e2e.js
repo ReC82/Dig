@@ -15,7 +15,7 @@ const PW = process.env.DIG_E2E_BROWSERS || `${process.env.HOME}/.cache/ms-playwr
 const EXE = fs.readdirSync(PW).sort().reverse().flatMap(d => [`${PW}/${d}/chrome-linux64/chrome`, `${PW}/${d}/chrome-headless-shell-linux64/chrome-headless-shell`]).find(f => fs.existsSync(f));
 const results = [], pause = ms => new Promise(r => setTimeout(r, ms));
 const check = (name, cond, extra = '') => { results.push(`${cond ? 'OK  ' : 'FAIL'} ${name}${!cond && extra !== '' ? ' — ' + String(extra).slice(0, 600) : ''}`); };
-const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
+const SIZES = [[320, 640, '320'], [390, 844, '390'], [768, 1024, 'tab'], [1280, 900, 'pc']];
 
 (async () => {
   const db = new Database(DBF), errors = [], browser = await chromium.launch({ executablePath: EXE });
@@ -51,16 +51,16 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
     await page.setViewportSize({ width: 390, height: 844 }); await pause(120);
   };
   const last = id => { const e = db.prepare('SELECT * FROM creature_explorations WHERE creature_uuid = ? ORDER BY id DESC').get(id); return e && { ms: e.ends_ms - e.started_ms, p: JSON.parse(e.params) }; };
-  const X = () => page.innerText('#adventures-modal'), explore = async () => { await page.evaluate(() => DigAdventures.open()); await page.waitForSelector('.dst-tabs'); await pause(300); };
+  const plain = t => t.replace(/[\u00a0\u202f]/g, ' '), X = async () => plain(await page.innerText('#adventures-modal')), explore = async () => { await page.evaluate(() => DigAdventures.open()); await page.waitForSelector('.dst-tabs'); await pause(300); };
 
   // Carte du village, feuille du climat, Quotidien
   await boot('village'); check('carte : bouton du climat', await page.locator('.vil-sky').count() === 1); await shots('carte', '.vil-over'); await page.locator('.vil-sky').click(); await pause(300);
-  const V = () => page.innerText('#view-village, .vil, body'); check('climat : bienfaits et gêne en mots, demain', /Récoltes · .*Glace : −15\s%/.test(await V()) && /Puits : \+20\s%/.test(await V()) && /Plantes de givre/.test(await V()) && /Demain/.test(await V()), await V()); await shots('climat', '.clm');
-  await boot('daily'); await pause(800); check('Quotidien : pastilles', await page.locator('#daily-climate .clm-chip').count() === 5, await page.innerText('#daily-climate')); await shots('quotidien', '#daily-climate');
+  const V = async () => plain(await page.innerText('body')); check('climat : bienfaits et gêne en mots, demain', /Récoltes · .*Glace : −15\s%/.test(await V()) && /Puits : \+20\s%/.test(await V()) && /Plantes de givre/.test(await V()) && /Demain/.test(await V()), await V()); await shots('climat', '.clm');
+  await boot('daily'); await pause(800); check('Quotidien : pastilles', await page.locator('#daily-climate .clm-now .clm-chip').count() === 5, await page.innerText('#daily-climate')); await shots('quotidien', '#daily-climate');
 
   // Récolte
   await boot(); await explore(); await page.locator('#adventures-modal .dst-card').first().click(); await pause(300); check('lieu : bienfait du jour', /Récoltes · .*Glace : −15/.test(await X()), await X()); await shots('lieu', '#adventures-modal', '.dst-choose'); await page.locator('.dst-choose').click(); await pause(300);
-  check('choix : rappel sur les seuls Diglings Glace', await page.locator('.clm-day').count() === 3); await page.locator(`[data-k="dig-${ice}"]`).click(); await pause(200); check('avant l\'envoi : durée réelle et normale', /25 min \d+ s au lieu de 29 min \d+ s|2\d min( \d+ s)? au lieu de/.test(await X()), await X()); await shots('envoi', '#adventures-modal', '[data-k="send"]');
+  check('choix : rappel sur les seuls Diglings Glace', await page.locator('.clm-day').count() === 3); await page.locator(`[data-k="dig-${ice}"]`).click(); await pause(200); check('avant l\'envoi : durée réelle et normale', /25 min( \d+ s)? au lieu de 29 min \d+ s/.test(await X()), await X()); await shots('envoi', '#adventures-modal', '[data-k="send"]');
   await page.locator(`[data-k="dig-${fire}"]`).click(); await pause(200); check('sélection mêlée : combien en profitent', /plus rapide pour 1 sur 2/.test(await X()), await X()); const said = await page.innerText('[data-k="send"]'); await page.locator('[data-k="send"]').click(); await pause(800);
   check('récolte : climat figé pour la Glace seule', last(ice)?.p.weather?.pct === -15 && last(ice).ms < last(ice).p.weather.plainMs && !last(fire)?.p.weather, JSON.stringify([last(ice), said]));
 
@@ -70,14 +70,16 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
   if (!await page.locator(`[data-k="dig-${ice2}"][aria-pressed="true"]`).count()) await page.locator(`[data-k="dig-${ice2}"]`).click(); await pause(200); check('nouvelle durée affichée', /1 h 48 min au lieu de 2 h/.test(await X()), await X()); await page.locator('[data-k="send"]').click(); await pause(700); check('découverte partie sous le nouveau climat', last(ice2)?.ms === 108 * 60_000, JSON.stringify(last(ice2)));
   await page.evaluate(() => DigAdventures.close()); sky('gel');
 
-  // Fiche du Digling
-  await boot('village'); await page.evaluate(id => DigCreatures.openMine ? DigCreatures.openMine(id) : null, ice3); await pause(300);
+
+  // Fiche du Digling, puis historique des sorties
+  await boot('collection'); await page.locator('#coll-tab-creatures').click(); await page.waitForSelector('.dgc'); await page.locator(`.dgc[data-uuid="${ice3}"]`).click(); await page.waitForSelector('.dgs-tab'); let sheet = '';
+  for (const t of await page.locator('.dgs-tab').evaluateAll(l => l.map(x => x.dataset.t))) { await page.locator(`.dgs-tab[data-t="${t}"]`).click(); await pause(150); const s = plain(await page.innerText('.dgs')); if (/au lieu de/.test(s)) { sheet = s; await shots('fiche', '.dgs'); break; } } check('fiche : durée du jour face à la normale', /25 min( \d+ s)? au lieu de 29 min/.test(sheet), plain(await page.innerText('.dgs')));
 
   // Culture et puits
   await boot('village'); await page.locator('.vil-crops-open').click(); await pause(300); check('cultures : climat en tête', await page.locator('.vil-sheet .clm').count() === 1); await shots('cultures', '.vil-sheet');
-  await page.locator('.vil-sheet .vil-btn-primary', { hasText: /Planter/ }).first().click(); await pause(300); const li = page.locator('.vil-crop-list li', { hasText: 'givretille' }).first(); check('graine : famille et durée du jour', /Plantes de givre/.test(await li.innerText()) && /20 h 24 min au lieu de 24 h/.test(await li.innerText()), await li.innerText()); check('autre famille : durée normale', !/au lieu de/.test(await page.locator('.vil-crop-list li', { hasText: 'blé' }).first().innerText())); await shots('graines', '.vil-sheet');
+  await page.locator('.vil-sheet .vil-btn-primary', { hasText: /Planter/ }).first().click(); await pause(300); const txt = async l => plain(await l.innerText()), li = page.locator('.vil-crop-list li', { hasText: 'givretille' }).first(); check('graine : famille et durée du jour', /Plantes de givre/.test(await txt(li)) && /20 h 24 min au lieu de 24 h/.test(await txt(li)), await li.innerText()); check('autre famille : durée normale', !/au lieu de/.test(await page.locator('.vil-crop-list li', { hasText: 'blé' }).first().innerText())); await shots('graines', '.vil-sheet');
   await li.locator('button').click(); await pause(200); await page.locator('.vil-confirm .vil-btn-primary').click(); await pause(800); const crop = db.prepare('SELECT * FROM village_crops WHERE user_id = ? ORDER BY id DESC').get(uid); check('culture : durée figée', crop?.duration_ms === 1224 * 60_000, JSON.stringify(crop));
-  await boot('village'); await page.evaluate(() => DigVillage.goTo('puits')); await page.waitForSelector('.vil-well-act'); await pause(400); const S = () => page.innerText('.vil-bscreen'); check('puits : plus long, dit avant', /36 min au lieu de 30 min/.test(await S()), await S()); await shots('puits', '.vil-bscreen', '.vil-well-act');
+  await boot('village'); await page.evaluate(() => DigVillage.goTo('puits')); await page.waitForSelector('.vil-well-act'); await pause(400); const S = async () => plain(await page.innerText('.vil-bscreen')); check('puits : plus long, dit avant', /36 min au lieu de 30 min/.test(await S()), await S()); await shots('puits', '.vil-bscreen', '.vil-well-act');
   sky('maree'); await page.locator('.vil-well-act').click(); await pause(700); check('puits : climat changé, aucun seau descendu', /Le climat vient de changer/.test(await page.innerText('body')) && !db.prepare('SELECT 1 FROM village_wells WHERE user_id = ?').get(uid)); check('puits : 24 min', /24 min au lieu de 30 min/.test(await S()), await S()); await page.locator('.vil-well-act').click(); await pause(900); const w = db.prepare('SELECT * FROM village_wells WHERE user_id = ?').get(uid); check('puits : échéance figée à 24 min', w && w.ready_ms - w.started_ms === 24 * 60_000);
   void own;
 

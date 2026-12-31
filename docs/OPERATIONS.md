@@ -1043,3 +1043,17 @@ porte ni de liste, tout est conservé, les Épreuves restent accessibles ; à co
 - Tracé direct sur le bloc (#291) : `public/js/blockDraw.js` écoute le bloc sans annuler ni retarder aucun coup ; `DigMagic.wireBlock` applique la règle du sort et passe par
   la même route `/api/magic/cast`. Au doigt, le premier contact reste un coup de pioche ; à la souris, le clic qui clôt un symbole n'en est pas un. Seuils (taille, débord, durée) en tête de
   fichier ; mesure : `node tools/magic/gesture-bench-291.js`. Nouveau symbole = une ligne dans `SpellGesture.GLYPHS` et son cas dans `done` (`magic.js`). Même arrêt : `mining_magic` OFF.
+
+## Bienfaits du climat (#283)
+
+`server/climateEffects.js` : chaque climat #279 change la **durée** des activités lancées ce jour-là (récolte, découverte, plante, puits), figée au lancement. Jamais le
+butin, les chances, les coûts, l'énergie, l'XP ni les maladies. Même calendrier (minuit à Bruxelles) et mêmes réglages : panel → 🌡️ Climats et Pharmacie → « Bienfaits et gênes du jour ».
+
+- **Réglages** : un effet par activité et par type ou famille, entier de −20 à +20 %, au moins un bienfait par climat, aperçu en direct. Un changement vaut pour les prochains
+  lancements ; ce qui est en cours garde sa durée. Une sortie ne descend jamais sous 70 % de sa durée de base, vitesse et sacoche comprises.
+- **Arrêt** : décocher « Bienfaits actifs » et « Gênes actives » (les maladies ont leur propre case). Le drapeau `climates` sur OFF arrête tout : climat, maladies et bienfaits.
+- **Retour au code d'avant** : décocher d'abord les deux cases. Les durées déjà figées restent lues par l'ancien code ; seule exception, un arbre dont le cycle avait été
+  raccourci (`village_orchards.cycle_fruit_ms`) reprend sa durée normale. Aucune donnée à réparer.
+- **Nouvelle plante** : l'ajouter à une famille de `FAMILIES` (un test l'exige). **Écran resté ouvert à minuit** : le lancement est refusé (409 `climate_changed`), rien n'est
+  débité et la nouvelle durée s'affiche.
+- **Mesure** : `node tools/balance/climate-283-sim.js`. Parcours : `test/e2e/climate-283.e2e.js`.

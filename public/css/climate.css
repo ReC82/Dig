@@ -55,6 +55,7 @@
 .clm-more .clm-fx { margin: 0 0 4px; }
 .clm-fx.is-good, .clm-more .clm-fx.is-good, .dst-dig-txt .clm-day.is-good { color: #a5ecb0; }
 .clm-fx.is-bad, .clm-more .clm-fx.is-bad, .clm-more .clm-weak, .dst-dig-txt .clm-day.is-bad { color: #ffbf8a; }
+.vil-crop-fam { display: block; }
 .vil-cat-info .clm-fx { margin: 2px 0 0; gap: 5px; font-size: 0.82rem; }
 .vil-cat-info .clm-fx > .clm-pic { width: 22px; height: 22px; }
 .vil-sky { pointer-events: auto; margin: 0 0 6px; width: 44px; height: 44px; padding: 3px; border-radius: 50%; border: 1px solid rgba(150, 190, 255, 0.45); background: rgba(24, 32, 54, 0.82); cursor: pointer; display: grid; place-items: center; font-size: 1.4rem; }
