@@ -4,7 +4,7 @@
  * identique à chaque lancement.
  *   node tools/balance/climate-279-sim.js
  * Calendrier, résistances, chances et recettes lus dans server/climate.js et server/pharmacy.js. Un joueur ouvre le jeu à heures fixes ; à chaque visite il récupère, puis
- * renvoie tous ses Diglings disponibles (30 min, ⚡10, énergie +10/h, 100 au plus). Deux façons de jouer : sans jamais soigner, ou remède donné dès qu'un malade bloque un départ.
+ * renvoie tous ses Diglings disponibles (30 min, ⚡10, énergie +20/h, 100 au plus). Deux façons de jouer : sans jamais soigner, ou remède donné dès qu'un malade bloque un départ.
  */
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path');
@@ -30,7 +30,7 @@ function play(count, level, visits, cured, types = 9) {
           x.run = null;
         }
         if (x.sick > now) { blocked++; if (cured) { used++; x.sick = 0; } else { lost++; continue; } }
-        x.st = Math.min(100, x.st + (now - x.at) / 6); x.at = now; if (x.st < 10) continue;
+        x.st = Math.min(100, x.st + (now - x.at) / 3); x.at = now; if (x.st < 10) continue;
         x.st -= 10; trips++; x.run = { end: now + SLOT, bp: c.type === x.type && trips > S.newcomerTrips ? climate.chanceBp(x.res, S) : 0 };
       }
     }

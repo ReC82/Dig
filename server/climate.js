@@ -230,7 +230,8 @@ function illnessesOf(ids, nowMs = Date.now()) {
 
 // ── Vues ─────────────────────────────────────────────────────────────────────────
 
-const _type = id => { const t = require('./creatures').types().find(x => x.id === id); return { id, icon: t?.icon ?? null, names: t?.names ?? { fr: id } }; };
+const TYPES_IT = { glace: 'Ghiaccio', feu: 'Fuoco', nature: 'Natura', eau: 'Acqua', terre: 'Terra', roche: 'Roccia', air: 'Aria', foudre: 'Fulmine', cristal: 'Cristallo' };   // le catalogue des types n'a que 4 langues
+const _type = id => { const t = require('./creatures').types().find(x => x.id === id); return { id, icon: t?.icon ?? null, names: { it: TYPES_IT[id], ...(t?.names ?? { fr: id }) } }; };
 const _pub = (c, s) => ({ id: c.id, icon: c.icon, image: c.image, names: c.names, why: c.why, type: _type(s.affinity[c.id]) });
 /** Climat du jour et de demain pour ce joueur ; null = fermé. */
 function view(userId, nowMs = Date.now()) {

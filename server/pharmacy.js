@@ -99,7 +99,7 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     if (x?.materials !== undefined) {
       if (!x.materials || typeof x.materials !== 'object' || Array.isArray(x.materials) || !Object.keys(x.materials).length) bad(`${label} : il faut au moins un ingrédient.`, 'bad_recipe');
       for (const [m, q] of Object.entries(x.materials)) {
-        if (!isIngredient(m)) bad(`${label} : « ${String(m).slice(0, 40)} » refusé. Ressources courantes seulement (jamais de graine, de ressource rare, de gemme ni de monnaie).`, 'bad_material');
+        if (!isIngredient(m)) bad(`${label} : « ${String(m).slice(0, 40)} » refusé. Ressources courantes seulement (jamais de graine, d'exclusivité, de gemme ni de monnaie).`, 'bad_material');
         int(q, LIMITS.material, `${label} : ${m}`);
       }
       cur.materials = village.checkRecipe({ materials: x.materials }, label).materials;
