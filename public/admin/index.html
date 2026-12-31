@@ -4709,6 +4709,13 @@
         <label>Maximum<br><input type="number" id="clm-max" min="0" max="80" step="1" style="width:5.5em"></label>
         <label>Par espèce (<code>espece=valeur; …</code>)<br><input type="text" id="clm-species" style="width:18em"></label>
       </div></details>
+      <h4>Bienfaits et gênes du jour</h4>
+      <div class="mb-row" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+        <label><input type="checkbox" id="clm-boons"> Bienfaits actifs</label>
+        <label><input type="checkbox" id="clm-banes"> Gênes actives</label>
+      </div>
+      <p class="muted" style="font-size:0.82rem">Durée des activités lancées ce jour-là, figée au lancement : négatif = plus court. De −20 à +20 %, au moins un bienfait par climat. Butin, chances, coûts et maladies ne changent pas. Une sortie ne descend jamais sous 70 % de sa durée de base.</p>
+      <details class="mb-fold" id="clm-fx-fold"><summary>Effets par climat</summary><div style="overflow-x:auto"><table><thead><tr><th>Climat</th><th>Activité</th><th>Pour</th><th>Durée (%)</th><th>Aperçu</th></tr></thead><tbody id="clm-fx"></tbody></table></div></details>
       <details class="mb-fold"><summary>Calendrier (à partir de demain)</summary><div style="overflow-x:auto"><table><thead><tr><th>Jour</th><th>Climat (type fragile)</th></tr></thead><tbody id="clm-days"></tbody></table></div></details>
       <details class="mb-fold"><summary>Types fragiles (chacun une fois)</summary><div style="overflow-x:auto"><table><thead><tr><th>Climat</th><th>Maladie</th><th>Type fragile</th></tr></thead><tbody id="clm-aff"></tbody></table></div></details>
       <div style="overflow-x:auto"><table><thead><tr><th>Remède</th><th>Soigne</th><th>Minutes</th><th>Par lot</th><th>Ingrédients</th><th>Ouverte</th></tr></thead><tbody id="clm-rows"></tbody></table></div>

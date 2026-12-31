@@ -1556,7 +1556,7 @@ const DigCreatures = (() => {
     const b = el('button', 'btn btn-primary crx-go', tr('x_go', { t: rules.durationMs && typeof DigStats !== 'undefined' ? DigStats.exact(rules.durationMs) : dur(rules.durationMinutes * 60_000), c: rules.staminaCost })); b.type = 'button';
     b.setAttribute('aria-label', `${loc(z.names)} · ${b.textContent}`);
     b.disabled = busy || off || (!z.rewards.length && !!z.forage && !z.forage.items.length && !z.forage.seeds.length);   // #170 : rien à y trouver
-    b.addEventListener('click', () => _xact('explore', c, { zoneId: z.id }));
+    b.addEventListener('click', () => _xact('explore', c, { zoneId: z.id, ...(data.climate ? { climate: data.climate.key } : {}) }));
     t.appendChild(b);
     const l = x.long, v = data && data.carts;   // #281 : récolte longue, réglée dans Exploration (butin, carriole et durée dits avant l'envoi)
     if (l && v && v.open && data.adventures && x.zones.includes(z) && typeof DigAdventures !== 'undefined' && typeof DigCart !== 'undefined') {
@@ -1631,6 +1631,7 @@ const DigCreatures = (() => {
         }
         box.appendChild(g);
       }
+      const wx = typeof DigClimate !== 'undefined' && DigClimate.time(data.climate, x.rules.durationMs, x.rules.plainMs); if (wx) list.appendChild(wx);   // #283
       for (const z of many ? [picked] : x.zones) list.appendChild(_zoneCard(c, z, x.rules, tired, x));
       box.appendChild(list);
     }

@@ -31,6 +31,7 @@ const previews = require('./previews');
 const monuments = require('./monuments');
 const village  = require('./village');
 const forage   = require('./creatureForage');
+const weather  = require('./climateEffects');   // #283
 const Grid     = require('../public/js/villageGrid');
 
 const conn = () => db.getDb();
@@ -329,6 +330,12 @@ const seedBack = pct => (pct > 0 && _rand(100) < pct ? 1 : 0);
 /** Culture après un seau de plus : la pousse acquise est figée au plafond de l'eau déjà versée. */
 const watered = (crop, now) => ({ waterGiven: crop.waterGiven + 1, grownMs: Grid.cropState(crop, now).grownMs, sinceMs: now });
 
+/** Durée de pousse d'une plante semée maintenant (#283) ; bac à sable : jamais de climat. */
+function growTime(userId, id, scope, s, now = Date.now()) {
+  const ms = durationOf(s.plants[id].minutes, scope, s);
+  return scope === 'real' ? weather.timed(userId, 'plants', id, ms, now) : { ms, plainMs: ms, pct: 0 };
+}
+
 function _parcel(body) {
   const px = Number(body.px), py = Number(body.py);
   if (!Number.isSafeInteger(px) || !Number.isSafeInteger(py)) throw new VillageError(400, 'Parcelle invalide.', 'bad_parcel');
@@ -358,13 +365,14 @@ function plant(userId, body = {}, opts = {}) {
     if (!c.enabled) throw new VillageError(409, 'Cette plante est en pause.', 'crop_paused');
     _debit(scope, userId, p.seed, req, 'crop_plant', 'no_seed', 'Tu n\'as pas cette graine.');
     const harvest = forage.resource(p.seed).seed.harvest;
-    const duration = durationOf(c.minutes, scope, s);
+    if (scope === 'real' && weather.stale(userId, body.climate, now)) throw new VillageError(409, ...weather.STALE);
+    const time = growTime(userId, p.id, scope, s, now), duration = time.ms;   // #283 : climat du jour de plantation, figé
     const qty = yieldOf(c);   // figé à la plantation : identique sur tous les appareils
     const pct = seedChance(c, require('./farm').bonusOf(userId, state.buildings));   // #227 : figée elle aussi, Ferme comprise
     const id = Number(conn().prepare(`INSERT INTO village_crops (scope, user_id, px, py, plant, seed, harvest, yield_qty, duration_ms, water_needed, since_ms, planted_ms, seed_pct)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(scope, userId, at.px, at.py, p.id, p.seed, harvest, qty, duration, c.water, now, now, pct).lastInsertRowid);
     _field({ scope, user_id: userId, ...at }, now);   // #235
-    return { payload: { ...at, plant: p.id, seedPct: pct, ..._t(scope) }, result: { cropId: id, ...at, plant: p.id } };
+    return { payload: { ...at, plant: p.id, seedPct: pct, ...weather.stamp(time), ..._t(scope) }, result: { cropId: id, ...at, plant: p.id } };
   });
 }
 
@@ -520,8 +528,8 @@ function villageView(userId, villageScope, buildings = []) {
   const shown = _shown(scope, own, sources, plots), uses = scope === 'real' ? usesOf(userId) : {};
   return { test: scope === 'sandbox', version: s.version, speed: scope === 'sandbox' ? s.speed : 1, water: WATER,
     stock: Object.fromEntries(ITEM_IDS.filter(id => own[id] > 0).map(id => [id, own[id]])), items,
-    plants: PLANTS.filter(shown).map(p => ({ id: p.id, seed: p.seed, harvest: forage.resource(p.seed).seed.harvest, names: p.names, ...s.plants[p.id],
-      durationMs: durationOf(s.plants[p.id].minutes, scope, s), sources: sources[p.seed] ?? [], uses: uses[forage.resource(p.seed).seed.harvest] ?? [], chancePct: seedChance(s.plants[p.id], farm) })),
+    plants: PLANTS.filter(shown).map(p => { const t = growTime(userId, p.id, scope, s); return { id: p.id, seed: p.seed, harvest: forage.resource(p.seed).seed.harvest, names: p.names, ...s.plants[p.id],
+      durationMs: t.ms, ...(t.pct ? { plainMs: t.plainMs } : {}), ...(scope === 'real' ? { family: weather.familyOf(p.id) } : {}), sources: sources[p.seed] ?? [], uses: uses[forage.resource(p.seed).seed.harvest] ?? [], chancePct: seedChance(s.plants[p.id], farm) }; }),
     farmBonus: farm,   // #227 : points de la Ferme, déjà comptés dans chancePct
     seedTrip: scope === 'real' ? seedTrip(userId) : null,
     plots: plots.map(_pub), fields: emptyFields(scope, userId, villageScope, village.settings().parcelSize), well: require('./well').villageView(userId, scope, buildings) };

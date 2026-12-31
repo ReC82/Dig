@@ -19,6 +19,7 @@ const viewCache = require('./viewCache');
 const previews  = require('./previews');
 const explore   = require('./creatureExplore');
 const climate   = require('./climate');
+const weather   = require('./climateEffects');   // #283
 const { PLACES, UNKNOWN, byId } = require('./adventureData');
 
 const { ExploreError } = explore;
@@ -116,8 +117,12 @@ const _adventureMs = (s, foundCount) => (s.adventureMinutes + s.extraMinutesPerP
  * calculée ici : `finds` et `tables` viennent des tables du tirage.
  */
 const _facts = (c, sp, uuid, view, x) => { const t = explore.tripFacts(uuid, x); return { level: c.level ?? 1, rarity: c.rarity ?? sp.rarity ?? 'commun', type: sp.typeId ?? null, no: c.publicId ?? `#${c.serial}`, species: sp.names,
-  tripMs: t.ms, bonus: t.bonus, ...(t.gear ? { gear: t.gear } : {}), xp: t.xp, ...(t.long ? { long: { ...t.long, readyInMs: view?.current ? 0 : view?.long?.readyInMs ?? 0 } } : {}), ...(view?.world ? { world: view.world.id, worldInMs: view.current ? 0 : view.world.staminaReadyInMs, worldXp: view.world.xp } : {}) }; };
+  tripMs: t.ms, ...(t.weatherPct ? { plainMs: t.plainMs, weatherPct: t.weatherPct } : {}), bonus: t.bonus, ...(t.gear ? { gear: t.gear } : {}), xp: t.xp, ...(t.long ? { long: { ...t.long, readyInMs: view?.current ? 0 : view?.long?.readyInMs ?? 0 } } : {}), ...(view?.world ? { world: view.world.id, worldInMs: view.current ? 0 : view.world.staminaReadyInMs, worldXp: view.world.xp } : {}) }; };
+/** #283 — durée d'une découverte pour CE Digling aujourd'hui. */
+const _advTime = t => ({ advMs: t.ms, ...(t.pct ? { advPct: t.pct } : {}) });
 const _pub = p => ({ id: p.id, icon: p.icon, names: p.names, descriptions: p.descriptions, image: p.image, thumb: p.thumb });
+
+const _typeId = row => require('./creatures').speciesView(row.species_id, false).typeId;
 
 // ── Actions du joueur ────────────────────────────────────────────────────────────
 
@@ -129,11 +134,12 @@ function depart(userId, body = {}, { rand = n => crypto.randomInt(0, n) } = {}) 
     const m = explore.modeOf(row);
     if (!m.mode) throw new ExploreError(409, 'Les explorations sont en pause.', 'explore_closed');
     explore.assertFree(row.uuid, nowMs);
+    if (weather.stale(userId, body.climate, nowMs)) throw new ExploreError(409, ...weather.STALE);
     const s = settings(), st = _state(userId, s);
     if (st.blocked) throw new ExploreError(409, st.blocked === 'all_discovered' ? 'Tous les lieux sont découverts.' : 'Tes découvertes en cours visent déjà les derniers lieux.', st.blocked);
-    const place = st.free[rand(st.free.length)], durationMs = _adventureMs(s, st.found.size), ends = nowMs + durationMs, uuid = crypto.randomUUID();
+    const place = st.free[rand(st.free.length)], baseMs = _adventureMs(s, st.found.size), time = weather.trip(userId, 'discovery', _typeId(row), baseMs, baseMs, nowMs), durationMs = time.ms, ends = nowMs + durationMs, uuid = crypto.randomUUID();
     explore.spendForTrip(row, s.adventureCost, nowMs, ends);
-    const params = { mode: 'adventure', durationMinutes: durationMs / MIN, staminaCost: s.adventureCost, version: s.version, ...climate.freeze(row, nowMs) };   // #279
+    const params = { mode: 'adventure', durationMinutes: baseMs / MIN, staminaCost: s.adventureCost, version: s.version, ...weather.stamp(time), ...climate.freeze(row, nowMs) };   // #279
     conn().prepare(`INSERT INTO creature_explorations (uuid, user_id, creature_uuid, test, kind, zone_id, started_ms, ends_ms, stamina_cost, loot, params)
       VALUES (?, ?, ?, 0, 'adventure', ?, ?, ?, ?, '{}', ?)`).run(uuid, userId, row.uuid, place.id, nowMs, ends, s.adventureCost, JSON.stringify(params));
     return { payload: { exploration: uuid, durationMinutes: params.durationMinutes, staminaCost: s.adventureCost }, result: { exploration: uuid, endsAt: new Date(ends).toISOString() } };
@@ -168,13 +174,13 @@ const playerView = userId => viewCache.during(() => { const v = _playerView(user
 function _playerView(userId) {
   _must(userId);
   const creatures = require('./creatures'), training = require('./training');
-  const now = Date.now(), s = settings(), st = _state(userId, s), x = explore.settings(), finds = {}, worlds = {};
+  const now = Date.now(), s = settings(), st = _state(userId, s), x = explore.settings(), finds = {}, worlds = {}, advMs = _adventureMs(s, st.found.size);
   const diglings = _own(userId).map(uuid => {
     const c = creatures.creature(uuid), sp = creatures.speciesView(c.speciesId, false), view = explore.creatureState({ uuid }, userId, { nowMs: now, s: x });
     const rest = explore.restOf(uuid, s.adventureCost, now), camp = training.busyMs(uuid, now), pts = view?.mode === 'normal' ? training.seedBonus(uuid) : 0, diet = `${sp.diet ? `${sp.diet.id}/${sp.diet.detail ?? ''}` : ''}${pts ? `+${pts}` : ''}`;   // #227 : le niveau change la chance de graine
     if (view?.mode === 'normal') finds[diet] ??= Object.fromEntries(view.zones.map(z => [z.id, { rewards: z.rewards, build: z.build ?? null, forage: z.forage ?? null }]));   // mêmes chances pour un même régime et un même bonus de niveau
     if (view?.world) worlds[view.world.id] ??= { id: view.world.id, icon: view.world.icon, names: view.world.names, rules: view.world.rules, daily: view.world.daily, zones: view.world.zones };   // #253 : lieux exclusifs, à part
-    return { id: uuid, ..._facts(c, sp, uuid, view, x), names: c.nickname ? { fr: c.nickname } : sp.names, image: sp.image, icon: sp.icon, facing: sp.facing ?? 'left', variant: c.variant ?? 'normal', resonance: c.resonance ?? 'normal', diet, dietNames: sp.diet?.names ?? null,
+    return { id: uuid, ..._facts(c, sp, uuid, view, x), ..._advTime(weather.trip(userId, 'discovery', sp.typeId, advMs, advMs, now)), names: c.nickname ? { fr: c.nickname } : sp.names, image: sp.image, icon: sp.icon, facing: sp.facing ?? 'left', variant: c.variant ?? 'normal', resonance: c.resonance ?? 'normal', diet, dietNames: sp.diet?.names ?? null,
       ordinary: view?.mode === 'normal', stamina: rest.stamina, staminaMax: rest.staminaMax, adventureInMs: rest.state === 'tired' ? rest.readyInMs : 0,
       expeditionInMs: view?.mode === 'normal' && !view.current ? view.staminaReadyInMs : 0, campMs: camp, inCave: explore.inCave(uuid), health: climate.health(uuid, now),
       run: view?.current ? { uuid: view.current.uuid, kind: view.current.kind ?? 'expedition', ...(view.current.cart ? { long: true } : {}), placeId: view.current.zoneId, ...(view.current.zoneId && !st.known.some(p => p.id === view.current.zoneId) ? { place: _pub(explore.zoneById(view.current.zoneId) ?? UNKNOWN) } : {}), durationMs: view.current.durationMs, leftMs: view.current.leftMs } : null };

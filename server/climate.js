@@ -4,7 +4,8 @@
  *
  *   - CLIMAT : une condition mondiale par jour civil de Bruxelles, sans rapport avec la saison de classement. Neuf climats, un par type de Digling. Le calendrier
  *     se CALCULE (cycles de neuf jours mélangés, jamais deux jours de suite le même) : rien à tenir à jour, même réponse partout. Le panel peut imposer un jour À VENIR.
- *   - SEUL EFFET : un Digling du type fragile risque de rentrer malade d'une récolte ordinaire ou d'une découverte. Ni PV de bloc, ni pièces, ni culture, ni œuf, ni
+ *   - BIENFAITS (#283) : durées raccourcies du jour, dans server/climateEffects.js ; réglages enregistrés ici.
+ *   - MALADIE, seul autre effet : un Digling du type fragile risque de rentrer malade d'une récolte ordinaire ou d'une découverte. Ni PV de bloc, ni pièces, ni culture, ni œuf, ni
  *     combat, ni monde exclusif. Butin, XP, graine et énergie de la sortie ne changent jamais.
  *   - RISQUE = `basePct` × (1 − résistance / 100). Climat, chance et durée sont FIGÉS au départ (`params.climate`) ; UN tirage au retour, dans la transaction de
  *     la récupération, inscrit dans `climate_rolls` (une ligne par sortie, unique). Une sortie partie avant cette version, ou sans risque, n'a pas de tirage.
@@ -19,6 +20,7 @@ const crypto    = require('crypto');
 const db        = require('./db');
 const previews  = require('./previews');
 const viewCache = require('./viewCache');
+const effects   = require('./climateEffects');   // #283
 
 const conn = () => db.getDb();
 const KEY = 'climates', DAY = 86_400_000, MIN = 60_000, TZ = 'Europe/Brussels';
@@ -51,7 +53,7 @@ const BY_ID = new Map(CLIMATES.map(c => [c.id, c])), TYPES = CLIMATES.map(c => c
 const DEFAULTS = {
   risk: true, basePct: 6, healMinutes: 120, newcomerTrips: 3,
   resist: { profile: { equilibre: 14, robuste: 18, offensif: 11, agile: 9 }, speciesSpread: 6, ownSpread: 3, perLevel: 1, max: 40, species: {} },
-  affinity: Object.fromEntries(CLIMATES.map(c => [c.id, c.type])), calendar: {},
+  affinity: Object.fromEntries(CLIMATES.map(c => [c.id, c.type])), calendar: {}, ...effects.DEFAULTS,   // #283
 };
 const LIMITS = { basePct: [0, 25], healMinutes: [5, 720], newcomerTrips: [0, 50], profile: [0, 40], speciesSpread: [0, 20], ownSpread: [0, 10], perLevel: [0, 3], max: [0, 80], species: [0, 80] };
 
@@ -102,9 +104,9 @@ const settings = () => viewCache.once('climate.settings', () => {
   let r = null;
   try { r = conn().prepare('SELECT * FROM climate_settings WHERE id = 1').get(); } catch (_) { r = null; }
   const d = _json(r?.data, {}), out = structuredClone(DEFAULTS);
-  for (const k of ['risk', 'basePct', 'healMinutes', 'newcomerTrips', 'calendar']) if (d[k] !== undefined) out[k] = d[k];
+  for (const k of ['risk', 'basePct', 'healMinutes', 'newcomerTrips', 'calendar', 'boons', 'banes']) if (d[k] !== undefined) out[k] = d[k];
   out.resist = { ...out.resist, ...d.resist, profile: { ...out.resist.profile, ...d.resist?.profile } };
-  out.affinity = { ...out.affinity, ...d.affinity };
+  out.affinity = { ...out.affinity, ...d.affinity }; out.effects = { ...out.effects, ...d.effects };
   return { ...out, version: r?.version ?? 0, updatedAt: r?.updated_at ?? null, updatedBy: r?.updated_by ?? null };
 });
 
@@ -134,6 +136,8 @@ function updateSettings(input = {}, { actor = 'admin', nowMs = Date.now() } = {}
     for (const [id, t] of obj(input.affinity, 'Types fragiles')) { if (!BY_ID.has(id)) bad(`Climat inconnu : ${String(id).slice(0, 40)}.`); next.affinity[id] = t; }
     if (new Set(Object.values(next.affinity)).size !== TYPES.length || !Object.values(next.affinity).every(t => TYPES.includes(t))) bad('Types fragiles : chaque type une fois, et une seule.', 'bad_affinity');
   }
+  for (const [k, label] of [['boons', 'Bienfaits'], ['banes', 'Gênes']]) if (input[k] !== undefined) { if (typeof input[k] !== 'boolean') bad(`${label} : vrai ou faux.`); next[k] = input[k]; }   // #283
+  if (input.effects !== undefined) for (const [id, list] of obj(input.effects, 'Effets')) { const c = BY_ID.get(id); if (!c) bad(`Climat inconnu : ${String(id).slice(0, 40)}.`); next.effects[id] = effects.checkEffects(list, c.names.fr, TYPES, bad); }
   next.calendar = Object.fromEntries(Object.entries(next.calendar).filter(([k]) => k >= today));   // jours passés : le climat est déjà figé dans les sorties
   if (input.calendar !== undefined) for (const [k, id] of obj(input.calendar, 'Calendrier')) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || new Date(`${k}T00:00:00Z`).toISOString().slice(0, 10) !== k) bad(`Date invalide : ${String(k).slice(0, 40)}.`, 'bad_day');
@@ -232,12 +236,12 @@ function illnessesOf(ids, nowMs = Date.now()) {
 
 const TYPES_IT = { glace: 'Ghiaccio', feu: 'Fuoco', nature: 'Natura', eau: 'Acqua', terre: 'Terra', roche: 'Roccia', air: 'Aria', foudre: 'Fulmine', cristal: 'Cristallo' };   // le catalogue des types n'a que 4 langues
 const _type = id => { const t = require('./creatures').types().find(x => x.id === id); return { id, icon: t?.icon ?? null, names: { it: TYPES_IT[id], ...(t?.names ?? { fr: id }) } }; };
-const _pub = (c, s) => ({ id: c.id, icon: c.icon, image: c.image, names: c.names, why: c.why, type: _type(s.affinity[c.id]) });
+const _pub = (c, s) => ({ id: c.id, icon: c.icon, image: c.image, names: c.names, why: c.why, type: _type(s.affinity[c.id]), effects: effects.listOf(c.id, s, _type) });
 /** Climat du jour et de demain pour ce joueur ; null = fermé. */
 function view(userId, nowMs = Date.now()) {
   if (!open(userId)) return null;
   const s = settings(), n = dayOf(nowMs).n;
-  return { today: _pub(climateOn(n, s), s), tomorrow: _pub(climateOn(n + 1, s), s), changesInMs: require('./creatureExplore').brusselsDay(nowMs).resetMs - nowMs,
+  return { key: effects.keyOf(userId, nowMs), today: _pub(climateOn(n, s), s), tomorrow: _pub(climateOn(n + 1, s), s), changesInMs: require('./creatureExplore').brusselsDay(nowMs).resetMs - nowMs,
     risk: s.risk && s.basePct > 0, maxPct: s.basePct, healMinutes: s.healMinutes, newcomerLeft: newcomerLeft(userId, s), pharmacy: require('./pharmacy').summary(userId) };
 }
 /** Santé d'un Digling pour sa fiche, sa carte et le choix d'un départ. null = climats fermés, ou Digling de recette. */
@@ -250,7 +254,7 @@ function health(uuid, nowMs = Date.now()) {
 function adminView(nowMs = Date.now()) {
   const s = settings(), c = conn(), n = dayOf(nowMs).n, one = (sql, ...a) => c.prepare(sql).get(...a);
   const rolls = one('SELECT COUNT(*) n, COALESCE(SUM(sick), 0) sick, COALESCE(SUM(chance_bp), 0) bp, COUNT(DISTINCT user_id) players FROM climate_rolls');
-  return { feature: previews.settings(KEY).mode, settings: s, defaults: DEFAULTS, limits: LIMITS, climates: CLIMATES.map(x => ({ id: x.id, name: x.names.fr, ill: x.ill.fr, type: s.affinity[x.id] })), types: TYPES,
+  return { feature: previews.settings(KEY).mode, settings: s, defaults: DEFAULTS, limits: LIMITS, climates: CLIMATES.map(x => ({ id: x.id, name: x.names.fr, ill: x.ill.fr, type: s.affinity[x.id] })), types: TYPES, effects: effects.adminView(s),
     days: Array.from({ length: 18 }, (_, i) => ({ day: _keyOf(n + i), climate: climateOn(n + i, s).id, forced: !!s.calendar[_keyOf(n + i)] })),
     stats: { rolls: rolls.n, sick: rolls.sick, expected: Math.round(rolls.bp / 100) / 100, players: rolls.players, now: one('SELECT COUNT(*) n FROM climate_rolls WHERE sick = 1 AND ended_ms IS NULL AND until_ms > ?', nowMs).n,
       remedy: one("SELECT COUNT(*) n FROM climate_rolls WHERE ended_by = 'remedy'").n },

@@ -9,7 +9,7 @@
  *   modes:   [{ …résumé du registre, card: { digling, minutes | seconds, resume, prize: { items: [{ id, qty, names?, image?, icon? }], xp?, wave? } | null, team } }]
  *            team (épreuve à Digling) : { state: 'ready' | 'none' | 'back' | 'away' | 'camp' | 'fighting' | 'tired', readyInMs }
  *   starter: sans Digling seulement — { incubation: { buildingId, ready } | null, eggs, goal: { depth } | null } : la vraie voie d'obtention, sans nom d'espèce
- *   climate: climat du jour et de demain (climate.view, #279), null = fermé ou aucun Digling
+ *   climate: climat du jour et de demain (climate.view, #279), null = fermé, ou ni Digling ni village (#283 : plantes et puits)
  *   village: [{ kind: 'trips' | 'place' | 'egg' | 'crop' | 'craft' | 'training', n, buildingId? }] — vide = rien à montrer
  * }
  */
@@ -100,7 +100,7 @@ function village(userId, now = Date.now()) {
 function view(userId) {
   const list = modes(userId);
   return { modes: list, starter: list.some(m => m.card?.team?.state === 'none') ? _try('premier Digling', () => starter(userId), null) : null, village: _try('rappel', () => village(userId), []),
-    climate: _try('climat', () => (conn().prepare("SELECT 1 FROM creatures WHERE owner_id = ? AND scope = 'real' AND test = 0 AND retired_at IS NULL LIMIT 1").get(userId) ? require('./climate').view(userId) : null), null) };   // #279
+    climate: _try('climat', () => (conn().prepare("SELECT 1 FROM creatures WHERE owner_id = ? AND scope = 'real' AND test = 0 AND retired_at IS NULL UNION ALL SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? LIMIT 1").get(userId, userId) ? require('./climate').view(userId) : null), null) };   // #279
 }
 
 function register(app, { limit }) {

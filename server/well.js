@@ -20,6 +20,7 @@ const db       = require('./db');
 const previews = require('./previews');
 const village  = require('./village');
 const crops    = require('./crops');
+const weather  = require('./climateEffects');   // #283
 const Grid     = require('../public/js/villageGrid');
 
 const conn = () => db.getDb();
@@ -77,16 +78,20 @@ function _op(userId, kind, body, opts, fn) {
   });
 }
 
+/** Durée d'un cycle lancé maintenant (#283) ; bac à sable : jamais de climat. */
+function _time(userId, scope, s, now = Date.now()) { const ms = crops.durationOf(s.well.minutes, scope, s); return scope === 'real' ? weather.timed(userId, 'well', null, ms, now) : { ms, plainMs: ms, pct: 0 }; }
+
 /** Descend le seau : rien à payer, l'eau ne sera créditée qu'à la remontée. */
 function lower(userId, body = {}, opts = {}) {
   return _op(userId, 'well_lower', body, opts, ({ scope, now, level }, bid, cur) => {
     if (cur) throw new VillageError(409, 'Un seau est déjà descendu.', 'well_busy');
     const s = crops.settings();
     if (!s.well.enabled) throw new VillageError(409, 'Le puits est en pause.', 'well_paused');
-    const qty = bucketsAt(level), ready = now + crops.durationOf(s.well.minutes, scope, s);
+    if (scope === 'real' && weather.stale(userId, body.climate, now)) throw new VillageError(409, ...weather.STALE);
+    const qty = bucketsAt(level), time = _time(userId, scope, s, now), ready = now + time.ms;   // #283 : climat du jour, figé à la descente
     const id = Number(conn().prepare('INSERT INTO village_wells (scope, user_id, building_id, qty, started_ms, ready_ms) VALUES (?, ?, ?, ?, ?, ?)')
       .run(scope, userId, bid, qty, now, ready).lastInsertRowid);
-    return { payload: { buildingId: bid, wellId: id, readyMs: ready, qty, ..._t(scope) }, result: { wellId: id, readyMs: ready, qty } };
+    return { payload: { buildingId: bid, wellId: id, readyMs: ready, qty, ...weather.stamp(time), ..._t(scope) }, result: { wellId: id, readyMs: ready, qty } };
   });
 }
 
@@ -104,8 +109,8 @@ function raise(userId, body = {}, opts = {}) {
 
 /** Bloc `crops.well` de la vue du village, dans la portée des cultures ; `qty` : seaux du prochain cycle. */
 function villageView(userId, scope, buildings = []) {
-  const s = crops.settings(), b = buildings.find(v => v.kind === KIND);
-  return { type: TYPE, enabled: s.well.enabled, qty: bucketsAt(b?.level ?? 1), minutes: s.well.minutes, durationMs: crops.durationOf(s.well.minutes, scope, s), buckets: active(scope, userId).map(_pub) };
+  const s = crops.settings(), b = buildings.find(v => v.kind === KIND), t = _time(userId, scope, s);
+  return { type: TYPE, enabled: s.well.enabled, qty: bucketsAt(b?.level ?? 1), minutes: s.well.minutes, durationMs: t.ms, ...(t.pct ? { plainMs: t.plainMs } : {}), buckets: active(scope, userId).map(_pub) };
 }
 
 function adminRecent() {

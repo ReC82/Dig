@@ -12,6 +12,7 @@
  *     graine rendue, aucun lien avec la Ferme (#227).
  *   - ENGRAIS (#239) : UN au plus, pendant la pousse initiale seulement.
  *   - RETRAIT volontaire et confirmé : le végétal et la préparation sont perdus, jamais le terrain. Refusé si des fruits sont mûrs.
+ * CLIMAT (#283) : la pousse et le premier lot de fruits prennent le climat du jour de plantation, chaque lot suivant celui de la récolte précédente (`cycle_fruit_ms`).
  * Durées, eau et rendement FIGÉS à la plantation. L'état vient de VillageGrid.orchardState (temps serveur, hors ligne compris) : aucune écriture différée.
  * Chaque action passe par village.operate : transaction, clé de requête, main de jeu, révision (deux appareils), journal.
  * DRAPEAU `orchard` (#131) : OFF = ni graine trouvée, ni action ; arbres, stock et parcelles conservés.
@@ -20,6 +21,7 @@ const db        = require('./db');
 const previews  = require('./previews');
 const monuments = require('./monuments');
 const village   = require('./village');
+const weather   = require('./climateEffects');   // #283
 const Grid      = require('../public/js/villageGrid');
 
 const conn = () => db.getDb();
@@ -116,8 +118,9 @@ function init() {
     );
   `);
   // #244 : bloc source d'une graine, seulement s'il est prouvé (blockProof.js) ; ajouts seuls
-  const addCol = (t, col) => { if (!conn().prepare(`PRAGMA table_info(${t})`).all().some(x => x.name === col)) conn().exec(`ALTER TABLE ${t} ADD COLUMN ${col} TEXT`); };
+  const addCol = (t, col, type = 'TEXT') => { if (!conn().prepare(`PRAGMA table_info(${t})`).all().some(x => x.name === col)) conn().exec(`ALTER TABLE ${t} ADD COLUMN ${col} ${type}`); };
   addCol('orchard_cursors', 'last_types'); addCol('orchard_finds', 'block_id');
+  addCol('village_orchards', 'cycle_fruit_ms', 'INTEGER');   // #283 : durée du lot en cours ; NULL = `fruit_ms`, la durée de base figée à la plantation
   _ready = true;
   // Occupée même drapeau fermé : un arbre permanent n'est jamais recouvert
   village.registerOccupancy((scope, userId, st) => (scope === 'real' ? active(userId).map(r => ({ ...Grid.parcelRect(r, st.parcelSize), orchard: true })) : []));
@@ -242,7 +245,7 @@ let _ready = false;   // tables créées ; sans elles (module non démarré), au
 const active = userId => !_ready ? [] : conn().prepare('SELECT * FROM village_orchards WHERE user_id = ? AND ended_ms IS NULL ORDER BY id').all(userId);
 /** Verger sur cette parcelle ? Interrogé par les cultures avant de semer. */
 const occupies = (userId, at) => active(userId).some(r => r.px === at.px && r.py === at.py);
-const _pub = r => ({ id: r.id, px: r.px, py: r.py, prepMs: r.prep_ms, readyMs: r.ready_ms, plant: r.plant, growMs: r.grow_ms, fruitMs: r.fruit_ms, min: r.yield_min, max: r.yield_max, waterNeeded: r.water_needed, waterGiven: r.water_given,
+const _pub = r => ({ id: r.id, px: r.px, py: r.py, prepMs: r.prep_ms, readyMs: r.ready_ms, plant: r.plant, growMs: r.grow_ms, fruitMs: r.cycle_fruit_ms ?? r.fruit_ms, min: r.yield_min, max: r.yield_max, waterNeeded: r.water_needed, waterGiven: r.water_given,
   grownMs: r.grown_ms, sinceMs: r.since_ms, boostPct: r.boost_pct ?? 0, cycleMs: r.cycle_ms, cycles: r.cycles });
 const _cryptoRand = n => require('crypto').randomInt(n);
 let _rand = _cryptoRand;
@@ -269,6 +272,9 @@ function _debit(userId, item, req, kind, code, message) {
   monuments.adjustStock('real', userId, item, -1, { kind, ref: String(req) });
 }
 const _version = (body, s) => { if (body.version !== undefined && body.version !== s.version) throw new VillageError(409, 'Le verger vient d\'être réglé : vérifie avant de confirmer.', 'orchard_changed'); };
+
+/** Durée d'une étape lancée maintenant, sous le climat du jour (#283). */
+const _time = (userId, plant, ms, now = Date.now()) => weather.timed(userId, 'plants', plant, ms, now);
 
 /** Affecte une parcelle libre (ou un champ vide) au verger : coût débité, échéance figée. */
 function prepare(userId, body = {}, opts = {}) {
@@ -298,10 +304,12 @@ function plant(userId, body = {}, opts = {}) {
     if (st.state !== 'ready') throw new VillageError(409, 'Le terrain n\'est pas encore prêt.', 'orchard_wait');
     _version(body, s);
     if (!c.enabled) throw new VillageError(409, 'Cette plante est en pause.', 'crop_paused');
+    if (weather.stale(userId, body.climate, now)) throw new VillageError(409, ...weather.STALE);
+    const grow = _time(userId, p.id, c.growMinutes * 60_000, now), fruit = _time(userId, p.id, c.fruitMinutes * 60_000, now);
     _debit(userId, p.seed, req, 'orchard_plant', 'no_seed', 'Tu n\'as pas cette graine.');
-    _one(conn().prepare(`UPDATE village_orchards SET plant = ?, version = ?, grow_ms = ?, fruit_ms = ?, yield_min = ?, yield_max = ?, water_needed = ?, since_ms = ?, planted_ms = ? WHERE id = ? AND ended_ms IS NULL AND plant IS NULL`)
-      .run(p.id, s.version, c.growMinutes * 60_000, c.fruitMinutes * 60_000, c.min, c.max, c.water, now, now, r.id).changes);
-    return { payload: { orchardId: r.id, plant: p.id }, result: { orchardId: r.id, plant: p.id } };
+    _one(conn().prepare(`UPDATE village_orchards SET plant = ?, version = ?, grow_ms = ?, fruit_ms = ?, cycle_fruit_ms = ?, yield_min = ?, yield_max = ?, water_needed = ?, since_ms = ?, planted_ms = ? WHERE id = ? AND ended_ms IS NULL AND plant IS NULL`)
+      .run(p.id, s.version, grow.ms, fruit.plainMs, fruit.pct ? fruit.ms : null, c.min, c.max, c.water, now, now, r.id).changes);
+    return { payload: { orchardId: r.id, plant: p.id, ...weather.stamp(grow) }, result: { orchardId: r.id, plant: p.id } };
   });
 }
 
@@ -340,11 +348,11 @@ function harvest(userId, body = {}, opts = {}) {
   return _op(userId, 'harvest', body, opts, ({ now }) => {
     const { r, st } = _target(userId, body, now), p = BY_ID.get(r.plant);
     if (!p || st.state !== 'ripe') throw new VillageError(409, 'Les fruits ne sont pas encore mûrs.', 'not_ripe');
-    const qty = yieldOf({ min: r.yield_min, max: r.yield_max });
-    _one(conn().prepare('UPDATE village_orchards SET cycle_ms = ?, cycles = cycles + 1 WHERE id = ? AND ended_ms IS NULL AND cycles = ?').run(now, r.id, r.cycles).changes);
+    const qty = yieldOf({ min: r.yield_min, max: r.yield_max }), next = _time(userId, r.plant, r.fruit_ms, now);
+    _one(conn().prepare('UPDATE village_orchards SET cycle_ms = ?, cycle_fruit_ms = ?, cycles = cycles + 1 WHERE id = ? AND ended_ms IS NULL AND cycles = ?').run(now, next.pct ? next.ms : null, r.id, r.cycles).changes);
     monuments.adjustStock('real', userId, p.fruit, qty, { kind: 'orchard_harvest', ref: `orchard:${r.id}:${r.cycles + 1}` });
-    const out = { orchardId: r.id, item: p.fruit, qty, cycle: r.cycles + 1, nextMs: now + r.fruit_ms };
-    return { payload: { ...out, plant: r.plant }, result: out };
+    const out = { orchardId: r.id, item: p.fruit, qty, cycle: r.cycles + 1, nextMs: now + next.ms };
+    return { payload: { ...out, plant: r.plant, ...weather.stamp(next) }, result: out };
   });
 }
 
@@ -373,12 +381,12 @@ function unknownFruits(userId) {
 
 /** Bloc `orchard` de la vue du village ; null = fermé pour ce compte. Fermé avec un verger en place : `closed`, la carte continue de le montrer. Le détail d'une espèce jamais trouvée n'est pas envoyé. */
 function villageView(userId) {
-  const closed = !open(userId), plots = active(userId).map(_pub);
+  const closed = !open(userId), plots = active(userId).map(r => { const t = !closed && r.plant ? _time(userId, r.plant, r.fruit_ms) : null; return { ..._pub(r), ...(t?.pct ? { nextFruitMs: t.ms, plainFruitMs: t.plainMs } : {}) }; });
   if (closed && !plots.length) return null;
   const s = settings(), own = monuments.stockOf('real', userId), uses = require('./crops').usesOf(userId), list = known(userId, own);
   return { closed, version: s.version, prepMs: s.prepMinutes * 60_000, recipe: s.recipe, total: PLANTS.length, drop: s.drop.enabled ? { chancePct: s.drop.chancePerMillion / 10_000, minDepth: s.drop.minDepth } : null,
     items: Object.fromEntries(list.flatMap(p => [p.seed, p.fruit]).map(id => { const r = resource(id); return [id, { id, icon: r.icon, image: r.image, names: r.names, rarity: r.rarity }]; })),
-    plants: list.map(p => { const c = s.plants[p.id]; return { ...p, enabled: c.enabled, water: c.water, growMs: c.growMinutes * 60_000, fruitMs: c.fruitMinutes * 60_000, min: c.min, max: c.max, seeds: own[p.seed] ?? 0, fruits: own[p.fruit] ?? 0, uses: uses[p.fruit] ?? [] }; }),
+    plants: list.map(p => { const c = s.plants[p.id], g = _time(userId, p.id, c.growMinutes * 60_000), f = _time(userId, p.id, c.fruitMinutes * 60_000); return { ...p, family: weather.familyOf(p.id), enabled: c.enabled, water: c.water, growMs: g.ms, fruitMs: f.ms, ...(g.pct ? { plainGrowMs: g.plainMs, plainFruitMs: f.plainMs } : {}), min: c.min, max: c.max, seeds: own[p.seed] ?? 0, fruits: own[p.fruit] ?? 0, uses: uses[p.fruit] ?? [] }; }),
     plots };
 }
 

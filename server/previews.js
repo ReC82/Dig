@@ -495,7 +495,7 @@ const FEATURES = {
     beta: true,
     items: 'none',
     ownEntry: true,
-    description: 'Un climat par jour (Bruxelles) fragilise un type de Digling : petit risque de rentrer malade d\'une récolte ordinaire ou d\'une découverte. Guérison gratuite automatique, ou remède de la Pharmacie. Calendrier, risque, résistance, durées et recettes : 🐾 Diglings → Climats et Pharmacie. OFF : plus de climat, de risque ni de blocage, malades libérés ; bâtiments, lots et remèdes conservés.',
+    description: 'Un climat par jour (Bruxelles) fragilise un type de Digling : petit risque de rentrer malade d\'une récolte ordinaire ou d\'une découverte. Guérison gratuite automatique, ou remède de la Pharmacie. Calendrier, risque, résistance, durées et recettes : 🐾 Diglings → Climats et Pharmacie. #283 : bienfaits du jour (durées raccourcies). OFF : plus de climat, de risque ni de blocage, malades libérés ; bâtiments, lots et remèdes conservés.',
   },
   climate_trial: {
     label: 'Climats et Pharmacie (essai rapide)',
