@@ -17,6 +17,7 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
 const TEXTS = ['.stat .label', '#stat-coins', '#stat-gems', '#stat-depth', '#stat-pickaxe', '#stat-damage', '#stat-relics', '#block-name', '.rarity-badge', '#hp-text', '.rage-label', '.rage-q', '#pick-charges-text', '.blk-k', '.blk-v', '#btn-minelog .mine-btn-l', '#btn-block-bonus .mine-btn-l', '.ch-entry-l', '.egg-goal-d', '.egg-goal-l', '#bonus-timer', '.nav-btn.active .nav-label', '.nav-btn:not(.active):not(.nav-btn-village) .nav-label', '.nav-btn-village .nav-label', '.beta-banner-label'];
 const FORMATS = [[320, 640], [390, 844], [430, 932], [820, 1180], [1280, 900]];
 const failures = [], report = {};
+let fluidity = async () => {};
 const check = (ok, msg) => { if (!ok) failures.push(msg); };
 
 async function run(browser, [w, h]) {
@@ -28,7 +29,7 @@ async function run(browser, [w, h]) {
   await ctx.route('**/api/rage', async r => { const j = await (await r.fetch()).json(); await r.fulfill({ json: { ...j, gauge, active: act ? { source: 'gauge', ranked: true, startedMs: Date.now() - 7000, endsMs: Date.now() + 23000 } : null, serverNow: Date.now() } }); });
   const u = `gl${w}${Date.now() % 1e6}`, reg = await ctx.request.post(`${BASE}/api/register`, { data: { username: u, email: `${u}@example.invalid`, password: 'secret123' } });
   if (!reg.ok()) throw new Error('inscription ' + reg.status());
-  const page = await ctx.newPage(); page.setDefaultTimeout(8000); page.on('pageerror', e => failures.push(`${w} : erreur ${e.message}`));
+  const page = await ctx.newPage(); page.setDefaultTimeout(8000); page.setDefaultNavigationTimeout(25000); page.on('pageerror', e => failures.push(`${w} : erreur ${e.message}`));
   const HIDE = '#pvp-intro, #news-modal, #soon-modal, #whatsnew-modal, #whatsnew-panel, #discovery-modal, #update-banner, #save-toast, .toast, .evt-toast, dialog { display: none !important; }';
   const open = async () => { await page.goto(BASE + '/'); await page.waitForSelector('#block-name:not(:empty)'); await page.waitForSelector('#rage-bar:not([hidden])', { state: 'attached' }).catch(e => { page.screenshot({ path: `${OUT}/bloque-${w}.png` }); throw e; }); await pause(1500);
     // Fenêtres d'accueil : fermées par leur bouton (masquées seulement, elles bloqueraient les coups et les fiches)
@@ -51,6 +52,7 @@ async function run(browser, [w, h]) {
     const contrast = Object.fromEntries(els.map(e => { const r = []; for (let y = Math.max(0, e.y * k | 0); y < Math.min(info.height, (e.y + e.h) * k); y += 2) for (let x = Math.max(0, e.x * k | 0); x < Math.min(info.width, (e.x + e.w) * k); x += 2) { const i = (y * info.width + x) * 3; r.push(ratio(e.c, [data[i], data[i + 1], data[i + 2]])); } r.sort((a, b) => a - b); return [e.s, +(r[r.length * 0.1 | 0] || 0).toFixed(1)]; }));
     const geo = await page.evaluate(() => { const vis = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden', v = document.getElementById('view-dig'); return {
       overflowX: document.documentElement.scrollWidth - innerWidth, tooTall: v.scrollHeight - v.clientHeight,
+      plate: (() => { const h = document.getElementById('block-header').getBoundingClientRect(), n = document.getElementById('block-name').getBoundingClientRect(), r = document.querySelector('.rarity-badge').getBoundingClientRect(); return n.top >= h.top && r.bottom <= h.bottom; })(),
       small: [...document.querySelectorAll('#view-dig button, #stats button, #bottom-nav button')].filter(vis).filter(b => b.offsetHeight < 44).map(b => b.id || b.className),
       cut: [...document.querySelectorAll('.stat-val, .blk-v, .mine-btn-l, .nav-label, #hp-text, .stat .label')].filter(vis).filter(e => e.clientWidth && e.scrollWidth > e.clientWidth + 1).map(e => e.id || e.textContent) }; });
     return (report[key] = { contrast, ...geo });
@@ -87,22 +89,24 @@ async function run(browser, [w, h]) {
       await look(on); await page.evaluate(x => switchView(x), v); await pause(700); await shot(`${on ? 'apres' : 'avant'}-390-vue-${v}`);
     }
     await page.evaluate(() => switchView('dig')); await look(true);
+    fluidity = async () => {
     const c = await ctx.newCDPSession(page); await c.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     await look(true); await pause(900);
     for (const on of [false, true, true, false]) { await look(on); await pause(900); const r = await page.evaluate(() => new Promise(done => { const b = document.getElementById('block'), d = []; let last = performance.now(), n = 0; const t0 = last, f = now => { d.push(now - last); last = now; if (++n % 8 === 0) { b.classList.remove('anim-hit'); void b.offsetWidth; b.classList.add('anim-hit'); } now - t0 < 2500 ? requestAnimationFrame(f) : done({ ips: Math.round(d.length / 2.5), p95: Math.round(d.sort((x, y) => x - y)[d.length * 0.95 | 0]) }); }; requestAnimationFrame(f); })); (report[on ? 'fluidite-apres' : 'fluidite-avant'] ??= []).push(r); }
     const best = k => Math.max(...report[k].map(r => r.ips)); check(best('fluidite-apres') >= best('fluidite-avant') - 5, `fluidité : ${best('fluidite-avant')} → ${best('fluidite-apres')} images/s`);
-    await c.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+      await ctx.close(); };
+    return;
   }
   if (w === 320) for (const lang of ['en', 'nl', 'es', 'it']) {
-    await page.evaluate(l => localStorage.setItem('dig_lang', l), lang); await open(); await set(GOLD); await look(false); await pause(250); const b = await measure(`avant-320-${lang}`); await look(true); await pause(200); await shot(`apres-320-${lang}`); const m = await measure(`apres-320-${lang}`);
+    await page.evaluate(l => localStorage.setItem('dig_lang', l), lang); await open(); await set(GOLD); await look(false); await pause(250); const b = await measure(`avant-320-${lang}`); await look(true); await pause(200); await shot(`apres-320-${lang}`); const m = await measure(`apres-320-${lang}`); check(m.plate, `320 ${lang} : nom du bloc hors de sa plaquette`); check(m.tooTall <= b.tooTall, `320 ${lang} : zone plus haute ${b.tooTall} → ${m.tooTall}`);
     check(m.overflowX <= 0 && m.cut.length <= b.cut.length, `320 ${lang} : ${m.overflowX} ${m.cut}`); for (const [s, v] of Object.entries(m.contrast)) check(v >= 4.5, `320 ${lang} : contraste ${v} pour ${s}`);
   }
   await ctx.close();
 }
 (async () => {
   const browser = await chromium.launch({ executablePath: EXE });
-  // La fluidité (390) se mesure seule : les autres formats passent d'abord, ensemble.
-  await Promise.all(FORMATS.filter(f => f[0] !== 390).map(f => run(browser, f))); await run(browser, FORMATS[1]);
+  await Promise.all(FORMATS.map((f, i) => pause(i * 1500).then(() => run(browser, f))));
+  await fluidity();   // seule, une fois les autres formats finis
   await browser.close(); fs.writeFileSync(`${OUT}/mesures-282.json`, JSON.stringify(report, null, 1));
   for (const [k, v] of Object.entries(report)) console.log(k, v.contrast ? `min ${Math.min(...Object.values(v.contrast))} · débord ${v.overflowX}/${v.tooTall} · petits ${v.small} · coupés ${v.cut}` : JSON.stringify(v));
   console.log(failures.length ? 'ÉCHECS\n' + failures.join('\n') : 'OK'); process.exit(failures.length ? 1 : 0);

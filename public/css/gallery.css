@@ -44,17 +44,14 @@ html, body { background: #1a0f08; }
 .nav-badge { border-color: #472a14; }
 
 /* ── 3. Écran Dig ───────────────────────────── */
-/* Décor : les deux bords de l'image restent visibles à toute largeur, fondus au centre calme. Calques fixes, sans clic ni animation. */
+/* Décor : les deux bords de l'image restent visibles à toute largeur ; le fondu du bord droit est DANS l'image (un masque CSS ferait perdre des
+   images par seconde pendant les coups). Calque fixe, sans clic ni animation. */
 [data-screen="dig"] #app { position: relative; isolation: isolate; background: #3a2110; }
-[data-screen="dig"] #app::before, [data-screen="dig"] #app::after {
+[data-screen="dig"] #app::before {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: url('/assets/decor/v1/galerie.webp') left top / auto 100% no-repeat;
+  background: url('/assets/decor/v1/galerie-droite.webp') right top / auto 100% no-repeat, url('/assets/decor/v1/galerie.webp') left top / auto 100% no-repeat;
 }
-[data-screen="dig"] #app::after {
-  background-position: right top;
-  -webkit-mask-image: linear-gradient(90deg, transparent 38%, #000 62%); mask-image: linear-gradient(90deg, transparent 38%, #000 62%);
-}
-#block-header { background: rgba(38, 20, 8, 0.76); border-radius: 12px; padding: 0 12px; height: 46px; margin-bottom: 4px; }
+#block-header { background: rgba(38, 20, 8, 0.76); border-radius: 12px; padding: 0 12px; height: 50px; gap: 2px; margin-bottom: 3px; }
 
 /* Cadre du bloc : calque à part, les lueurs de rareté, de PV critiques, de rune, de bombe et de Rage du jeu restent intactes. */
 #block { --frame-line: var(--wood-edge); border-radius: 24px; box-shadow: 0 12px 26px rgba(20, 8, 0, 0.55), 0 0 60px rgba(255, 180, 80, 0.4); }

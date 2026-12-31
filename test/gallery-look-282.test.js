@@ -48,10 +48,11 @@ test('réglage absent ou inconnu : galerie ; les autres clés ne sont pas concer
 test('décor : fichier présent et léger, écran Dig seulement, jamais cliquable ; aucune animation ajoutée', () => {
   const css = read('public/css/gallery.css').replace(/\/\*[\s\S]*?\*\//g, '');
   const files = [...css.matchAll(/url\('([^']+)'\)/g)].map(m => m[1]);
-  assert.deepStrictEqual(files, ['/assets/decor/v1/galerie.webp']); assert.ok(fs.statSync(path.join(ROOT, 'public', files[0])).size < 80_000);
-  assert.match(css, /\[data-screen="dig"\] #app::before, \[data-screen="dig"\] #app::after \{[^}]*pointer-events: none/);
+  assert.deepStrictEqual(files, ['/assets/decor/v1/galerie-droite.webp', '/assets/decor/v1/galerie.webp']);
+  assert.ok(files.reduce((n, f) => n + fs.statSync(path.join(ROOT, 'public', f)).size, 0) < 100_000);
+  assert.match(css, /\[data-screen="dig"\] #app::before \{[^}]*pointer-events: none/);
   assert.match(css, /#block::before \{[^}]*pointer-events: none/);
-  assert.doesNotMatch(css, /@keyframes|animation:|display: none|!important/);
+  assert.doesNotMatch(css, /@keyframes|animation:|display: none|!important|mask/);
   assert.match(read('public/js/main.js'), /dataset\.screen = viewId/); assert.match(read('public/index.html'), /<html lang="fr" data-screen="dig">/);
 });
 

@@ -973,7 +973,7 @@ porte ni de liste, tout est conservé, les Épreuves restent accessibles ; à co
 - **Retour arrière immédiat, sans redéploiement** : panel → Config → 🎨 Affichage → « Habillage du jeu » = `classique`. Chaque joueur retrouve
   l'ancien thème à son prochain chargement. Retour : `galerie`. Clé `game_look` ; aucune donnée de joueur n'est lue ni écrite.
 - **Une seule feuille** : `public/css/gallery.css`, toujours chargée en dernier ; `server/gameLook.js` la retire de la page en `classique`. Le
-  décor (`public/assets/decor/v1/galerie.webp`, 43 Ko) n'apparaît que si `html[data-screen="dig"]` (posé par `switchView`).
+  décor (`public/assets/decor/v1/`, deux fichiers ; fondu du bord droit : `art/concepts/265/fondu-droit.js`) n'apparaît que si `html[data-screen="dig"]` (posé par `switchView`).
 - **Nouvel écran** : utiliser les variables (`--bg`, `--surface`, `--text`, `--muted`…), jamais un fond bleuté écrit en dur. Nouveau dessin du
   décor : nouveau nom de fichier (cache d'un an).
 - **Contrôle visuel** : `test/e2e/gallery-look-282.e2e.js` (avant / après, 5 largeurs, 5 langues, contraste, fluidité).
