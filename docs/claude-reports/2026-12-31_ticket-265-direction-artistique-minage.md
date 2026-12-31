@@ -92,3 +92,8 @@ Rien ne sera développé avant ta réponse. Le ticket n'en bloque aucun autre.
 - Refaire les captures : `OUT=<dossier> NODE_PATH=<playwright-core> node art/concepts/265/capture.js` (serveur de test sur le port 3101), puis `planche.js`.
 - Choix faits seul : captures réelles plutôt que dessins, disposition conservée pour comparer, décors limités à deux images.
 - Classement : **Après lancement**.
+- **SHA `develop`** : `c3ef3f8` (branche `cfd4ff6`).
+- **Tests locaux** : profil RAPIDE, 10 fichiers sur 388, 108/108 verts en 32 s ; preuve réutilisée pour `develop` (même arbre `848ce507e175`).
+- **GitHub Actions** : « Verdict (RAPIDE) » vert sur la [branche](https://github.com/ReC82/Dig/actions/runs/52910646009) et sur [`develop`](https://github.com/ReC82/Dig/actions/runs/52910652876).
+- **Version servie** : `1.0.0+0149035`, inchangée.
+- **Nettoyage #138** : 1 élément supprimé (dossier de session, 21,7 Mo), 0 échec ; worktree retiré après intégration de ce rapport.
