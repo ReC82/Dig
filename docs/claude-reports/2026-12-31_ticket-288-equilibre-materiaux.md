@@ -229,3 +229,13 @@ Aucune décision utilisateur nécessaire.
 - **Changelog joueur** : `2026-12-31-village-materiaux-equilibres`, `2026-12-31-materiaux-recherches`, et `2027-01-11-materiaux-en-profondeur` (programmée). **Bientôt** : annonce `materiaux-en-profondeur` ajoutée, archivée par cette dernière.
 - **Drapeaux** : aucun changé.
 - Classement : **Après lancement**.
+
+## Nettoyage
+
+Copies de la base de production et worktree de release supprimés avant ce bilan.
+
+**Nettoyage fin de ticket #288** : 4 élément(s) supprimé(s) (428.8 Mo) · libre 17.59 Go → 18.01 Go · conservés 0 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-288-gVUZeV (4 Ko)
+- supprimé : dossier de session /tmp/dig-session-288-ne7ab2 (4.1 Mo)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-288/server/data/test-trial-hub-269-584036.sqlite (956 Ko)
+- supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-288 (423.7 Mo)
