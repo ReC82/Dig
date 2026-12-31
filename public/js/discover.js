@@ -29,6 +29,7 @@ const DigDiscover = (() => {
     farm: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:ferme'] },   // #227
     pharmacy: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:pharmacie'] },   // #279
     sawmill: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:scierie'] },   // #281
+    mechanics: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:mecanique'] },   // #287
     compost: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:composteur'] },   // #239
     cistern: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:citerne'] },   // #238
     craft_workshop: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:artisanat'] },   // #182

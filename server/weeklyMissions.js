@@ -85,6 +85,7 @@ const ACTIVITY = {
     'SELECT COUNT(*) n FROM potion_crafts WHERE user_id = ? AND collected_ms IS NOT NULL',
     'SELECT COUNT(*) n FROM compost_batches WHERE user_id = ? AND collected_ms IS NOT NULL',
     'SELECT COUNT(*) n FROM sawmill_crafts WHERE user_id = ? AND collected_ms IS NOT NULL',
+    'SELECT COUNT(*) n FROM mechanics_crafts WHERE user_id = ? AND collected_ms IS NOT NULL',
     'SELECT COUNT(*) n FROM pharmacy_batches WHERE user_id = ? AND collected_ms IS NOT NULL',
     "SELECT COUNT(*) n FROM alchemy_ledger WHERE user_id = ? AND scope = 'real' AND kind = 'craft'"],
 };

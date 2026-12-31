@@ -480,6 +480,14 @@ const FEATURES = {
     ownEntry: true,
     description: 'Mon village → Scierie : les planches s\'y fabriquent (même recette, un seul réglage), avec une carriole durable. Un Digling équipé peut partir en récolte longue. Recettes, durée, énergie et rendement : 🏡 Mon village → Niveaux & forge. OFF : plus de construction, de fabrication ni de départ long ; planches de nouveau à l\'Atelier d\'artisanat ; bâtiments, carrioles, lots et sorties en cours conservés.',
   },
+  mechanics: {
+    label: 'Atelier de mécanique : engrenages, ressorts, axes',
+    ticket: 287,
+    beta: true,
+    items: 'none',
+    ownEntry: true,
+    description: 'Mon village → Atelier de mécanique : trois pièces fabriquées avec des lingots, sans usage pour l\'instant (aucune recette n\'en demande). Recettes, durées et taille de lot : 🏡 Mon village → Niveaux & forge. OFF : plus de construction ni de fabrication ; bâtiments, pièces et lots en cours conservés. La fonte de l\'or, de l\'argent et du platine se règle à part, dans la carte Fonte.',
+  },
   cart_trial: {
     label: 'Scierie et récolte longue (essai rapide)',
     ticket: 281,

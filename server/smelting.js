@@ -1,6 +1,6 @@
 'use strict';
 /**
- * smelting.js — Fonte : minerai de fer + charbon → lingots de fer (#181, puis production unitaire de la Fonderie #203, GO du 28/12/2026).
+ * smelting.js — Fonte : minerai + charbon → lingots de fer (#181, puis production unitaire de la Fonderie #203, GO du 28/12/2026), d'or, d'argent et de platine (#287).
  *
  *   - LIEU : la Fonderie (server/foundryBuilding.js) ; tant qu'elle n'est pas posée, la Forge. Même file, même stock, mêmes règles.
  *   - RECETTES : catalogue extensible (RECIPES), ingrédients et durée réglables au panel, version +1 à chaque changement. Un seul
@@ -8,6 +8,7 @@
  *   - PRODUCTION UNITAIRE (server/smeltQueue.js) : un lingot par intervalle, déposé dans le stock de sortie (`village_smelt_output`), que le
  *     joueur vide quand il veut. Stock plein → pause sans perte ni temps accumulé. Tout est calculé à la lecture, d'après les heures
  *     enregistrées (hors ligne compris) : aucune tâche de fond. Taille du stock et durée d'un lingot : niveau de la Fonderie (1 sans elle).
+ *   - NIVEAU (#287) : `level` d'une recette = niveau de Fonderie exigé (1 à la Forge). Un lot déjà payé n'est jamais bloqué.
  *   - LOT ANTÉRIEUR à #203 (`base_ms` nul) : calendrier d'origine conservé, jamais mis en pause ; dépasse au besoin la taille du stock.
  *   - Ingrédients, durée de base et version sont FIGÉS au lancement : un réglage ne touche jamais un lot en cours.
  *   - EXCLUSIVITÉ : le fourneau est INDÉPENDANT des améliorations de pioche (`village_tracks`, 4 h à 4 jours). Une spécialisation
@@ -36,17 +37,28 @@ const _json = (s, d) => { try { return s ? JSON.parse(s) : d; } catch (_) { retu
 
 const INGOT = { id: 'lingot_fer', category: 'refined', rarity: 'peu-commun', icon: '🔩', color: '#aab7c4', image: '/assets/village/v1/ingot-iron-256.webp',
   names: { fr: 'Lingot de fer', en: 'Iron ingot', nl: 'IJzerstaaf', es: 'Lingote de hierro', it: 'Lingotto di ferro' } };
-const ITEMS = [INGOT];
+const _ingot = (id, file, color, names) => ({ ...INGOT, id, rarity: 'rare', icon: '🪙', color, image: `/assets/village/v1/${file}-256.webp`, names });
+/** #287 — seuls métaux que la mine donne vraiment (pas de cuivre). Leur usage : les pièces de l'Atelier de mécanique (mechanics.js). */
+const ITEMS = [INGOT,
+  _ingot('lingot_or', 'ingot-gold', '#e2b33c', { fr: 'Lingot d\'or', en: 'Gold ingot', nl: 'Goudstaaf', es: 'Lingote de oro', it: 'Lingotto d\'oro' }),
+  _ingot('lingot_argent', 'ingot-silver', '#dfe5ea', { fr: 'Lingot d\'argent', en: 'Silver ingot', nl: 'Zilverstaaf', es: 'Lingote de plata', it: 'Lingotto d\'argento' }),
+  _ingot('lingot_platine', 'ingot-platinum', '#a9d3d6', { fr: 'Lingot de platine', en: 'Platinum ingot', nl: 'Platinastaaf', es: 'Lingote de platino', it: 'Lingotto di platino' }),
+];
 /** Recettes connues (id = ressource produite). Ajouter un matériau raffiné = une ligne ici, dans ITEMS et dans DEFAULTS. */
-const RECIPES = [{ id: INGOT.id, output: INGOT.id }];
+const RECIPES = ITEMS.map(i => ({ id: i.id, output: i.id }));
 const BY_ID = new Map(RECIPES.map(r => [r.id, r]));
 
-/** Barème de départ validé par le propriétaire le 26/12/2026 (tools/balance/smelting-181-sim.js), réglable au panel : par lingot. */
+/** Par lingot, réglable au panel. Fer : validé par le propriétaire le 26/12/2026 (tools/balance/smelting-181-sim.js). Autres (#287) : peu de charbon, qui manque (#288). */
 const DEFAULTS = {
   maxQty: 10, speed: 60,
-  recipes: { lingot_fer: { enabled: true, minutes: 15, materials: { minerai_fer: 3, charbon: 1 } } },
+  recipes: {
+    lingot_fer: { enabled: true, minutes: 15, level: 1, materials: { minerai_fer: 3, charbon: 1 } },
+    lingot_or: { enabled: true, minutes: 15, level: 1, materials: { minerai_or: 4, charbon: 1 } },
+    lingot_argent: { enabled: true, minutes: 15, level: 1, materials: { minerai_argent: 4, charbon: 1 } },
+    lingot_platine: { enabled: true, minutes: 20, level: 2, materials: { minerai_platine: 4, charbon: 1 } },
+  },
 };
-const LIMITS = { maxQty: [1, 100], speed: [1, 3600], minutes: [1, 1440], material: [1, 1000] };
+const LIMITS = { maxQty: [1, 100], speed: [1, 3600], minutes: [1, 1440], level: [1, 5], material: [1, 1000] };
 const KIT = { minerai_fer: 60, charbon: 20 };
 
 // ── Schéma (ajout seul, idempotent) ─────────────────────────────────────────────
@@ -168,6 +180,7 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
       cur.enabled = x.enabled;
     }
     if (x?.minutes !== undefined) cur.minutes = int(x.minutes, LIMITS.minutes, `${label} : minutes`);
+    if (x?.level !== undefined) cur.level = int(x.level, LIMITS.level, `${label} : niveau de Fonderie`);
     // Quantités seulement : les ingrédients d'une recette sont fixés dans le code (stock de test, visuels et textes en dépendent)
     for (const [m, q] of Object.entries(x?.materials ?? {})) {
       if (!Object.hasOwn(cur.materials, m)) throw new VillageError(400, `${label} : ingrédient inconnu « ${String(m).slice(0, 40)} ».`, 'bad_recipe');
@@ -296,7 +309,7 @@ function _op(userId, kind, body, opts, fn) {
  * Règles d'un lancement, sans aucune écriture : recette ouverte, quantité, barème vu par le joueur, fourneau libre, ingrédients présents.
  * Partagées par la vraie fonte et l'essai de la Fonderie (#203, server/foundry.js) : une seule définition, donc jamais deux barèmes.
  */
-function plan(s, { recipe, qty, version, busy, stock }) {
+function plan(s, { recipe, qty, version, busy, stock, level = 1 }) {
   const r = BY_ID.get(String(recipe ?? ''));
   if (!r) throw new VillageError(400, 'Recette inconnue.', 'bad_recipe');
   const x = s.recipes[r.id];
@@ -304,6 +317,7 @@ function plan(s, { recipe, qty, version, busy, stock }) {
   if (busy) throw new VillageError(409, 'Le fourneau est déjà occupé.', 'smelt_busy');
   if (version !== undefined && version !== s.version) throw new VillageError(409, 'La recette vient de changer : vérifie le nouveau coût.', 'recipe_changed');
   if (!x.enabled) throw new VillageError(409, 'Cette recette est en pause.', 'recipe_off');
+  if (level < x.level) throw new VillageError(409, `Ce métal demande une Fonderie de niveau ${x.level}.`, 'smelt_level', { needLevel: x.level });
   const materials = Object.fromEntries(Object.entries(x.materials).map(([k, q]) => [k, q * qty]));
   const cost = { coins: 0, gems: 0, fragments: 0, materials };
   const cmp = Grid.compare(cost, { coins: 0, gems: 0, fragments: 0, materials: stock() });
@@ -316,7 +330,7 @@ function start(userId, body = {}, opts = {}) {
   const r = BY_ID.get(String(body.recipe ?? ''));
   const qty = body.qty;
   return _op(userId, 'smelt_start', body, opts, ({ scope, villageScope, req, now }, q) => {
-    const s = settings(), { materials, cost } = plan(s, { recipe: body.recipe, qty, version: body.version, busy: !!q.cur, stock: () => stockOf(scope, userId) });
+    const s = settings(), { materials, cost } = plan(s, { recipe: body.recipe, qty, version: body.version, busy: !!q.cur, level: q.rule.level, stock: () => stockOf(scope, userId) });
     for (const [item, n] of Object.entries(materials)) _move(scope, userId, item, -n, 'smelt', req);
     const base = _unitMs(s, r.id, scope), first = Queue.stepAt(_steps(_foundryRow(villageScope, userId), base, scope === 'sandbox' ? s.speed : 1), now);
     const readyMs = now + first.unitMs * qty;
@@ -342,13 +356,14 @@ function collect(userId, body = {}, opts = {}) {
     conn().prepare('UPDATE village_smelts SET claimed_ms = ? WHERE scope = ? AND user_id = ? AND collected_ms IS NOT NULL AND claimed_ms IS NULL').run(now, scope, userId);
     settle(scope, userId, villageScope, now);
     const item = Object.keys(q.out.items)[0], qty = q.out.total;
-    return { payload: { item, qty, ...(q.cur ? { smeltId: q.cur.id } : {}), ...(scope === 'sandbox' ? { test: true } : {}) }, result: { item, qty } };
+    const items = Object.keys(q.out.items).length > 1 ? { items: q.out.items } : {};   // plusieurs métaux dans le stock prêt (#287)
+    return { payload: { item, qty, ...items, ...(q.cur ? { smeltId: q.cur.id } : {}), ...(scope === 'sandbox' ? { test: true } : {}) }, result: { item, qty, ...items } };
   });
 }
 
 // ── Vues ─────────────────────────────────────────────────────────────────────────
 
-const recipesView = (s, scope) => RECIPES.map(r => ({ id: r.id, ..._item(r.output), enabled: s.recipes[r.id].enabled, materials: s.recipes[r.id].materials, minutes: s.recipes[r.id].minutes, unitMs: _unitMs(s, r.id, scope) }));
+const recipesView = (s, scope) => RECIPES.map(r => ({ id: r.id, ..._item(r.output), enabled: s.recipes[r.id].enabled, materials: s.recipes[r.id].materials, minutes: s.recipes[r.id].minutes, needLevel: s.recipes[r.id].level, unitMs: _unitMs(s, r.id, scope) }));
 /** Bloc `smelting` de la vue du village ; null = fermé pour ce compte (l'onglet reste « bientôt »). */
 function villageView(userId, villageScope, buildings = [], now = Date.now()) {
   const scope = scopeOf(userId, villageScope);
@@ -356,7 +371,8 @@ function villageView(userId, villageScope, buildings = [], now = Date.now()) {
   const s = settings(), own = stockOf(scope, userId), q = settle(scope, userId, villageScope, now), speed = scope === 'sandbox' ? s.speed : 1, base = _unitMs(s, RECIPES[0].id, scope);
   return { test: scope === 'sandbox', version: s.version, maxQty: s.maxQty, speed: scope === 'sandbox' ? s.speed : 1,
     stock: Object.fromEntries(itemIds().map(id => [id, own[id] ?? 0])),
-    recipes: recipesView(s, scope),
+    // Durée d'un lingot et ouverture au niveau actuel de la Fonderie
+    recipes: recipesView(s, scope).map(r => ({ ...r, nowMs: _unitAt(r.unitMs, _rule(q.rule.level), speed), locked: q.rule.level < r.needLevel })),
     host: _host(buildings)?.kind ?? null, level: q.rule.level, cap: q.rule.cap, out: q.out,
     levels: village.levels(FOUNDRY).map(l => { const x = _rule(l.level); return { level: l.level, stock: x.stock, unitMs: _unitAt(base, x, speed) }; }),
     job: q.cur ? jobView(q.cur, q.job, q.out.total, q.steps) : null };

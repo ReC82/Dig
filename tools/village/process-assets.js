@@ -247,6 +247,13 @@ async function main() {
   if (process.argv.includes('--compost')) { console.log(JSON.stringify({ 'compost-1': await processBuilding('compost-1'), fertilizer: await processBuilding('fertilizer', [256]) }, null, 2)); return; }
   // --sawmill : Scierie et carriole de récolte (#281)
   if (process.argv.includes('--sawmill')) { console.log(JSON.stringify({ 'sawmill-1': await processBuilding('sawmill-1'), 'harvest-cart': await processBuilding('harvest-cart', [256, 128]) }, null, 2)); return; }
+  // --mechanics : lingots d'or, d'argent et de platine, Atelier de mécanique et ses pièces (#287)
+  if (process.argv.includes('--mechanics')) {
+    const o = { 'mechanics-1': await processBuilding('mechanics-1') };
+    for (const id of ['ingot-gold', 'ingot-silver', 'ingot-platinum']) o[id] = await processBuilding(id);
+    for (const id of ['part-gear', 'part-spring', 'part-axle']) o[id] = await processBuilding(id, [256, 128]);
+    console.log(JSON.stringify(o, null, 2)); return;
+  }
   // --pharmacy : Pharmacie, remèdes et climats du jour (#279)
   if (process.argv.includes('--pharmacy')) {
     const o = { 'pharmacy-1': await processBuilding('pharmacy-1'), climates: await processClimates() };

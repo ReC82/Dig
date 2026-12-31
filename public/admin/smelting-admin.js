@@ -41,6 +41,7 @@ function renderSmeltingAdmin(d, form = true) {
         l.append(`${name(m)} `, i); return l;
       }));
       const min = input('number', 'minutes', s.minutes, d.limits.minutes); min.setAttribute('aria-label', `${r.name} : minutes`); cell(min);
+      const lv = input('number', 'level', s.level, d.limits.level); lv.setAttribute('aria-label', `${r.name} : niveau de Fonderie`); cell(lv);
       const on = input('checkbox', 'enabled', s.enabled); on.setAttribute('aria-label', `${r.name} : ouverte`); cell(on);
       tb.appendChild(tr);
     }
