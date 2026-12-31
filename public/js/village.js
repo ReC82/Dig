@@ -2732,7 +2732,7 @@ const DigVillage = (() => {
       b.setAttribute('aria-pressed', String(on)); b.disabled = lock || !!job; b.dataset.saw = k.id; im.src = k.image; im.alt = ''; im.decoding = 'async'; b.append(im, el('b', 'vil-key-n', num(k.owned))); row.appendChild(b);
     }
     const info = el('div', 'vil-smelt-info'), l = it.long; info.append(el('b', null, name), el('span', 'vil-muted', it.plank ? tr('pl_use') : T('sm_cart'))); box.append(row, info);
-    if (l) box.appendChild(el('p', 'vil-smelt-gives', `${T('long')} : ⏱\u00a0${_crDur(l.durationMinutes * 60).replace(/ /g, '\u00a0')} · ⚡${num(l.staminaCost)} · ${T('times', { n: num(l.rounds) })}`));
+    if (l) box.appendChild(el('p', 'vil-saw-long', `${T('long')} : ⏱\u00a0${_crDur(l.durationMinutes * 60).replace(/ /g, '\u00a0')} · ⚡${num(l.staminaCost)} · ${T('times', { n: num(l.rounds) }).replace(/ /g, '\u00a0')}`));
     if (ready) {
       const p = el('p', 'vil-smelt-gives vil-smelt-ready', it.plank ? tr('pl_ready') : T('sm_ready_c')), go = btn(tr('ky_collect', { n: num(job.qty) }), 'vil-btn vil-btn-primary vil-btn-wide vil-saw-act', () => {
         _msg = null; _pending = { path: '/api/village/sawmill/collect', body: { craftId: job.id, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true, ok: () => '', done: d => { _swNew = d.result.item; } }; _send();
@@ -2742,11 +2742,11 @@ const DigVillage = (() => {
     else if (!it.enabled) box.appendChild(el('p', 'vil-muted', T('paused')));
     else {
       const n = _swQty = Math.max(1, Math.min(it.maxQty, _swQty)), cost = _timesRecipe({ coins: it.coins, gems: 0, fragments: 0, materials: it.materials }, n), time = _crDur(it.minutes * 60 * n), { box: rb, ok } = _recipeBox(cost); rb.classList.add('vil-recipe-compact');
-      const go = btn(it.plank ? tr('pl_go', { n: num(n) }) : T('sm_go'), `vil-btn vil-btn-primary vil-saw-act${it.maxQty > 1 ? ' vil-alch-go' : ' vil-btn-wide'}`, () => {
+      const go = btn(it.plank ? tr('pl_go', { n: num(n) }) : `${T('sm_go')} · ⏱\u00a0${time.replace(/ /g, '\u00a0')}`, `vil-btn vil-btn-primary vil-saw-act${it.maxQty > 1 ? ' vil-alch-go' : ' vil-btn-wide'}`, () => {
         _msg = null; _pending = { path: '/api/village/sawmill/start', body: { item: it.id, qty: n, version: S.version, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true, ok: () => '', done: () => { _swQty = 1; } };
         _confirm = { text: tr('ky_confirm', { n: num(n), item: name, cost: _costText(cost), t: time }), run: () => _send() }; render();
       });
-      go.disabled = !ok || lock; box.append(rb, el('p', 'vil-smelt-gives', `→ ${num(n)} × ${name} · ⏱\u00a0${time.replace(/ /g, '\u00a0')}`));
+      go.disabled = !ok || lock; box.appendChild(rb); if (it.maxQty > 1) box.appendChild(el('p', 'vil-smelt-gives', `→ ${num(n)} × ${name} · ⏱\u00a0${time.replace(/ /g, '\u00a0')}`));
       if (it.maxQty > 1) {
         const step = (txt, to, aria, off) => { const b = btn(txt, 'vil-btn vil-alch-step', () => { _swQty = to; _msg = null; render(); }, aria); b.disabled = off || lock; return b; }, r = el('div', 'vil-row vil-alch-row');
         r.append(step('−', n - 1, tr('sm_minus'), n <= 1), step('+', n + 1, tr('sm_plus'), n >= it.maxQty), go); box.appendChild(r);

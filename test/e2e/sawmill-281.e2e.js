@@ -15,14 +15,14 @@ const PW = `${process.env.HOME}/.cache/ms-playwright`;
 const EXE = fs.readdirSync(PW).sort().reverse().flatMap(d => [`${PW}/${d}/chrome-linux64/chrome`, `${PW}/${d}/chrome-headless-shell-linux64/chrome-headless-shell`]).find(f => fs.existsSync(f));
 const SHOTS = process.env.DIG_E2E_SHOTS || '/tmp', RUN = Date.now() % 1e6, out = [], errors = [];
 const check = (n, ok, x = '') => out.push(`${ok ? 'OK  ' : 'FAIL'} ${n}${!ok && x !== '' ? ' — ' + x : ''}`), pause = ms => new Promise(r => setTimeout(r, ms));
-const LONG = { fr: 'Récolte longue', en: 'Long gathering', nl: 'Lange verzameltocht', es: 'Recolección larga' };
+const LONG = { fr: 'Récolte longue', en: 'Long gathering', nl: 'Lange tocht', es: 'Recolección larga' };
 
 (async () => {
   const db = new Database(DBF); db.pragma('busy_timeout = 5000'); db.prepare('UPDATE beta_settings SET banner_enabled = 1').run();
   const browser = await chromium.launch({ executablePath: EXE });
   const device = async (w, h, lang) => {
     const touch = w < 800, ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch, deviceScaleFactor: touch ? 2 : 1, serviceWorkers: 'block' });
-    await ctx.addInitScript(l => { localStorage.setItem('dig_lang', l); localStorage.setItem('dig_tutorial', JSON.stringify({ v: 1, state: 'skipped', step: 0, at: new Date().toISOString() }));
+    await ctx.addInitScript(l => { if (location.protocol === 'about:') return; localStorage.setItem('dig_lang', l); localStorage.setItem('dig_tutorial', JSON.stringify({ v: 1, state: 'skipped', step: 0, at: new Date().toISOString() }));
       addEventListener('DOMContentLoaded', () => { const e = document.createElement('style'); e.textContent = '#pvp-intro, #news-modal, #soon-modal, #whatsnew-modal, #discovery-modal { display: none !important; }'; document.head.appendChild(e); }); }, lang);
     const p = await ctx.newPage(), id = `${w}-${lang}`; p.setDefaultTimeout(12_000); p.on('pageerror', e => errors.push(`${id} ${e.message}`));
     p.on('response', r => { if (r.status() >= 400 && /sawmill|assets|creatures|adventures|quick-trial/.test(r.url())) errors.push(`${r.status()} ${r.url()}`); });
@@ -39,7 +39,7 @@ const LONG = { fr: 'Récolte longue', en: 'Long gathering', nl: 'Lange verzamelt
   const past = (uid, ms) => { const t = db.prepare("SELECT sql FROM sqlite_master WHERE name = 'trg_creature_expl_frozen'").get().sql; db.transaction(() => { db.exec('DROP TRIGGER trg_creature_expl_frozen'); db.prepare('UPDATE creature_explorations SET started_ms = started_ms - ?, ends_ms = ends_ms - ? WHERE user_id = ?').run(ms, ms, uid); db.exec(t); })(); };
   const run = async (w, h, lang) => {
     const d = await device(w, h, lang), { p, id, uid, fits, press, shot } = d, uuids = [];
-    for (let i = 0; i < 2; i++) { const uuid = crypto.randomUUID(), egg = crypto.randomUUID(), n = 6000 + w + i; uuids.push(uuid);
+    for (let i = 0; i < 2; i++) { const uuid = crypto.randomUUID(), egg = crypto.randomUUID(), n = 100_000 + RUN * 10 + [320, 390, 1280].indexOf(w) * 2 + i; uuids.push(uuid);
       db.prepare("INSERT INTO creature_eggs (uuid, scope, synthetic, edition_id, species_id, serial, channel, owner_id, original_owner_id, status, creature_uuid, test) VALUES (?, 'real', 0, 'parrains', 'lithor', ?, 'admin', ?, ?, 'hatched', ?, 0)").run(egg, n, uid, uid, uuid);
       db.prepare("INSERT INTO creatures (uuid, scope, synthetic, egg_uuid, edition_id, species_id, serial, owner_id, original_owner_id, sex, rarity, variant, birth_stats, skills, stamina, stamina_max, test, level) VALUES (?, 'real', 0, ?, 'parrains', 'lithor', ?, ?, ?, 'm', 'commun', 'normal', '{\"hp\":100,\"atk\":8,\"def\":18,\"shield\":14,\"speed\":9}', '{\"active\":[],\"passive\":[]}', 100, 100, 0, 1)").run(uuid, egg, n, uid, uid); }
     db.prepare("INSERT INTO village_plots (scope, user_id, rev) VALUES ('real', ?, 1)").run(uid); [[3, 3], [4, 3]].forEach(([x, y], i) => db.prepare("INSERT INTO village_parcels (scope, user_id, px, py, ordinal) VALUES ('real', ?, ?, ?, ?)").run(uid, x, y, i));
@@ -55,9 +55,10 @@ const LONG = { fr: 'Récolte longue', en: 'Long gathering', nl: 'Lange verzamelt
     await go('artisanat'); await p.waitForSelector('.vil-moved'); await pause(300); await fits('ancien atelier', V); await shot('04-atelier'); check(`${id} plus de planches à l'Atelier`, await p.locator(`${V} .vil-key`).count() === 3);
     // Pose offerte, par la même route que l'écran
     const offer = await p.evaluate(async () => { const v = (await _apiFetch('GET', '/api/village')).data, c = v.catalog.find(x => x.id === 'scierie'); const r = await _apiFetch('POST', '/api/village/build', { type: 'scierie', x: 16, y: 14, requestId: crypto.randomUUID(), expectRev: v.rev, free: true }); return [c.free, r.status, JSON.stringify(r.data).slice(0, 200)]; }); check(`${id} Scierie offerte et posée`, !!offer[0] && offer[1] === 200, String(offer));
+    await p.goto('about:blank'); await pause(400);
+    db.prepare("UPDATE user_saves SET data = json_set(data, '$.coins', 5000, '$.coinsCents', 500000) WHERE user_id = ?").run(uid);
     await go('scierie'); await p.waitForSelector('.vil-saw'); await pause(400); await fits('scierie', V); await shot('05-scierie', true); await shot('05b-scierie');
     await press('[data-saw="carriole"]'); await pause(250); await fits('carriole', V); await shot('06-carriole'); await p.locator('.vil-saw-act').click(); await p.waitForSelector('.vil-confirm'); await shot('07-confirmer');
-    db.prepare("UPDATE user_saves SET data = json_set(data, '$.coins', 5000, '$.coinsCents', 500000) WHERE user_id = ?").run(uid);
     await p.locator('.vil-confirm .vil-btn-primary').dblclick().catch(() => {}); await pause(900); check(`${id} fabrication : un seul débit`, db.prepare("SELECT qty FROM inventory_stock WHERE user_id = ? AND item = 'planche_bois'").get(uid).qty === 0, await p.innerText(V));
     await shot('08-en-cours'); db.prepare('UPDATE sawmill_crafts SET started_ms = started_ms - 960000, ready_ms = ready_ms - 960000 WHERE user_id = ?').run(uid);
     await go('scierie'); await press('.vil-saw-act'); await p.waitForSelector('.vil-key.is-new'); await pause(600); await fits('récupérée', V); await shot('09-recuperee'); check(`${id} une carriole`, db.prepare('SELECT COUNT(*) n FROM sawmill_gear WHERE user_id = ?').get(uid).n === 1);

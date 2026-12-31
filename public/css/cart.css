@@ -13,5 +13,9 @@
 .ct-need p { margin: 0; }
 .dst-dig .dst-cart { color: #ffe08a; }
 .vil-saw { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 6px 0; }
-.crx-long { margin-top: 6px; width: 100%; justify-content: center; }
+.crx-go, .crx-long { min-height: 44px; }
+.dst-bag { display: flex; align-items: center; gap: 6px; }
+.vil-saw-long { margin: 4px 0; font-size: 0.86rem; color: #ffe08a; }
+.saw-group { padding: 4px 10px; }
+.crx-long { grid-column: 1 / -1; white-space: normal; margin-top: 6px; width: 100%; justify-content: center; }
 @media (max-width: 359px) { .ct-opt { flex-direction: column; text-align: center; gap: 2px; } .ct-pic { width: 34px; height: 34px; } }

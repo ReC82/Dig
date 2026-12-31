@@ -213,3 +213,18 @@ test('essai rapide : carriole, récolte normale puis longue ; environ une minute
   }
   assert.strictEqual(print(), before); B.trial._setNow();
 });
+
+test('écran : cinq langues complètes, images légères, même agrandissement du butin que le tirage, essai ouvert depuis Paramètres → Bêta seulement', () => {
+  const { DigCart, DigCartTrial } = require('../public/js/cart.js'), langs = ['fr', 'en', 'nl', 'es', 'it'];
+  for (const T of [DigCart._txt, DigCartTrial._txt]) { assert.deepStrictEqual(Object.keys(T), langs); for (const l of langs) { assert.deepStrictEqual(Object.keys(T[l]).sort(), Object.keys(T.fr).sort(), l); for (const [k, x] of Object.entries(T[l])) assert.deepStrictEqual((x.match(/\{\w+\}/g) ?? []).sort(), (T.fr[k].match(/\{\w+\}/g) ?? []).sort(), `${l}.${k}`); } }
+  assert.ok(!/\b(BÊTA|BETA|TEST|pilote)\b/.test(JSON.stringify([DigCart._txt, DigCartTrial._txt])));
+  for (const i of S.CARTS) assert.deepStrictEqual(Object.keys(i.names), langs);
+  for (const [f, max] of [['harvest-cart-256', 40_000], ['harvest-cart-128', 20_000], ['sawmill-1-256', 60_000], ['sawmill-1-768', 200_000]]) assert.ok(fs.statSync(path.join(PUB, 'assets/village/v1', `${f}.webp`)).size < max, f);
+  // Chances annoncées = fréquences tirées ; graine et rareté : lignes inchangées
+  const L = [{ g: 'sure', item: 'bois', min: 2, max: 4, lo: 100, hi: 100 }, { g: 'plant', item: 'x', min: 1, max: 2, lo: 40, hi: 60 }, { g: 'plant', item: 'r', rarity: 'rare', min: 1, max: 1, lo: 5, hi: 5 }, { g: 'seed', item: 's', min: 1, max: 1, lo: 6, hi: 6 }], G = DigCart.grow(L, 4);
+  assert.deepStrictEqual([G[0].min, G[0].max, G[0].lo], [8, 16, 100]); assert.ok(Math.abs(G[1].lo - 87.04) < 0.001 && G[1].min === 1 && G[1].max === 8); assert.deepStrictEqual(G.slice(2), L.slice(2));
+  const f = explore.trialLoot('mousselin', 'lisiere').forage.items.find(x => x.rarity !== 'rare'), want = DigCart.grow([{ g: 'plant', ...f, lo: f.pct, hi: f.pct }], 4)[0].lo; let n = 0;
+  for (let i = 0; i < 800; i++) if (explore.trialTrip('mousselin', [], dice(i), 'lisiere', 0, 4).loot[f.item]) n++;
+  assert.ok(Math.abs(n / 8 - want) < 6, `${f.item} : ${n / 8} % tiré, ${want} % annoncé`);
+  const uses = fs.readdirSync(path.join(PUB, 'js')).filter(x => x.endsWith('.js') && /DigCartTrial\.open/.test(fs.readFileSync(path.join(PUB, 'js', x), 'utf8'))); assert.deepStrictEqual(uses, ['trialHub.js']);
+});

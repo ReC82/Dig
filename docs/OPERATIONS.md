@@ -792,6 +792,17 @@ entrée (salles enfouies) utilise `available` et `play`, sans second moteur ni s
 - Tri et favoris : gardés sur l'appareil (`dig_digling_sort`, `dig_digling_favs`), pas sur le compte.
 - Aucune migration ni drapeau. Retour arrière : redéployer la version précédente. Parcours réel : `test/e2e/mes-diglings-252.e2e.js`.
 
+## Scierie et carriole de récolte (ticket #281)
+
+Module `server/sawmill.js`, écran `public/js/cart.js` + `_screens.sawmill` (village.js), panel 🏡 Mon village → Niveaux & forge → « 🪚 Scierie et carriole ».
+
+- **Bâtiment** `scierie` (2×1, sans niveau) : 2 000 pièces, 4 bois, 15 pierre, donc ni planche ni lingot. Offerte une fois à un compte dont l'Atelier d'artisanat existait à l'ouverture.
+- **Planches** : recette, stock et provenance inchangés (2 bois, 10 min, 5 par lot), réglage unique dans `chest_key_settings`. Un lot lancé à l'ancien atelier s'y récupère toujours.
+- **Carriole** : 4 planches, 6 bois, 2 lingots de fer, 1 000 pièces, 15 min. Permanente, une par Digling, à part des deux sacoches ; un départ long prend seul une carriole rangée.
+- **Récolte longue** (lieux ordinaires seulement) : 2 h avant vitesse et charge, ⚡36, quatre récoltes ordinaires tirées à la suite, chacune avec ses bonus de sacoche et de niveau, XP ×2. Graine, trouvailles rares, garantie de graine, risque de maladie et mission : comptés une fois. Règles figées dans `params.cart`.
+- **Équilibrage** : `node tools/balance/cart-281-sim.js` (moins d'une minute) compare une longue à quatre courtes avec le vrai moteur.
+- **Retour arrière** : drapeau `sawmill` sur OFF **avant** tout retour de code. Planches de nouveau à l'Atelier, départs longs refusés ; carrioles, lots et sorties en cours conservés. Ajouter une carriole : une entrée dans `CARTS` et `DEFAULTS.carts`, plus son image.
+
 ## Deux sacoches par Digling (ticket #256)
 
 - **Emplacements** : `leather_gear.slot` = `sacoche` (1) ou `sacoche_2` (2). La base refuse elle-même un troisième objet, un même objet porté deux fois et deux
@@ -887,6 +898,7 @@ tous les inscrits, même sans village ; aucun écran de jeu ne propose d'essai e
 | Forge, Rendement (#204) | 1 h au niveau 1 | ≈ 1 min | Forge : rendement | `forge_yield` |
 | Fonderie (#203) | 15 min par lingot | 15 s par lingot | Fonderie | `foundry` |
 | Sacoche (#213) | 50 min | ≈ 10 s | Sacoche | `satchel_trial` |
+| Carriole : fabriquer, comparer récolte normale et longue (#281) | 15 min de fabrication, 30 min puis 2 h de sortie | ≈ 25 s | Carriole et récolte longue | `cart_trial` |
 | Deux sacoches : fabriquer, en porter deux, comparer durée et butin (#256) | 20 min de fabrication, puis 30 min de sortie | ≈ 30 s | Deux sacoches | `bags_trial` |
 | Camp d'entraînement (#214) | 1 h 40 | ≈ 15 s | Camp d'entraînement | `camp_trial` |
 | Puits et cultures, champ gardé après la récolte (#171, #172, #235) | 4 h 30 | ≈ 25 s | Puits et cultures | `crops_trial` |
