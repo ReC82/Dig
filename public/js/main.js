@@ -1832,6 +1832,7 @@ async function _creatureDiscoveries() {
     // #163 (recette du 24/12) : fenêtre de découverte VOLONTAIRE (#56) au lieu de la fiche ; plus d'acquittement à
     // l'ouverture (la fenêtre pouvait se fermer sous les taps de minage et ne plus jamais revenir)
     const eggs = d && Array.isArray(d.eggs) ? d.eggs.filter(e => e.real && !e.seen) : [];
+    for (const m of DigCreatures.missedLogs(eggs)) if (NotifLog.add({ icon: '🥚', type: 'success', cat: 'mine', ev: 'egg', ...m })) _onNotifLogged();   // #244 : annonce perdue (F5, autre appareil)
     if (eggs.length) _queueDiscoveries(DigCreatures.discoveries(eggs));   // #206 : œufs de progression regroupés
     if (d && d.seals && typeof DigSeals !== 'undefined') _queueDiscoveries(d.seals.list.filter(s => !s.seen).map(s => DigSeals.sheet(s.id, d.seals)));   // #232
     if (d && d.seedNews && typeof DigVillage !== 'undefined') _queueDiscoveries(d.seedNews.map(DigVillage.seedSheet));   // #241
@@ -5333,7 +5334,7 @@ async function _pushSave(retry) {
     // Œuf fossilisé (#135) : trouvé par le serveur sur les blocs validés → annonce + inventaire à jour
     if (res.data.creatureFind && typeof DigCreatures !== 'undefined') {
       const cf = res.data.creatureFind;   // #163 : premier œuf (source starter) → message dédié
-      showAchievement(cf.holiday ? '🎄' : '🥚', cf.starter ? DigCreatures.tr('found_toast_starter') : cf.holiday ? DigCreatures.tr('found_toast_xmas') : cf.hidden ? DigCreatures.tr('found_toast_hidden') : DigCreatures.tr('found_toast', { n: cf.serial }), 'success', { cat: 'mine', ev: 'egg', key: `creature-find:${cf.uuid}` });
+      showAchievement(cf.holiday ? '🎄' : '🥚', DigCreatures.foundLog(cf), 'success', { cat: 'mine', ev: 'egg', key: `creature-find:${cf.uuid}` });
       _creatureDiscoveries();
       setNavBadge('collection');
     }

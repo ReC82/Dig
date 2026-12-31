@@ -115,6 +115,9 @@ function init() {
       blocks        INTEGER NOT NULL DEFAULT 0
     );
   `);
+  // #244 : bloc source d'une graine, seulement s'il est prouvé (blockProof.js) ; ajouts seuls
+  const addCol = (t, col) => { if (!conn().prepare(`PRAGMA table_info(${t})`).all().some(x => x.name === col)) conn().exec(`ALTER TABLE ${t} ADD COLUMN ${col} TEXT`); };
+  addCol('orchard_cursors', 'last_types'); addCol('orchard_finds', 'block_id');
   _ready = true;
   // Occupée même drapeau fermé : un arbre permanent n'est jamais recouvert
   village.registerOccupancy((scope, userId, st) => (scope === 'real' ? active(userId).map(r => ({ ...Grid.parcelRect(r, st.parcelSize), orchard: true })) : []));
@@ -196,21 +199,23 @@ function onSave(userId, { seasonStats = null, rand = Math.random, nowMs = Date.n
     const c = conn(), cur = c.prepare('SELECT * FROM orchard_cursors WHERE user_id = ?').get(userId), p = creatures.ordinaryProgress(userId, seasonStats, cur, s.drop.minDepth);
     if (p.pending) return [];                                               // bloc manuel pas encore validé : reporté
     const blocks = creatures.antibotHold(userId, nowMs) ? 0 : p.blocks, base = cur?.blocks ?? 0, out = [];
-    c.prepare(`INSERT INTO orchard_cursors (user_id, last_manual, last_ordinary, last_fossil, last_depth, season_id, blocks) VALUES (?, ?, ?, ?, ?, ?, ?)
+    const snap = require('./blockProof').snapshot(userId, seasonStats);
+    c.prepare(`INSERT INTO orchard_cursors (user_id, last_manual, last_ordinary, last_fossil, last_depth, season_id, blocks, last_types) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(user_id) DO UPDATE SET last_manual = excluded.last_manual, last_ordinary = excluded.last_ordinary, last_fossil = excluded.last_fossil,
-        last_depth = excluded.last_depth, season_id = excluded.season_id, blocks = excluded.blocks`).run(userId, p.manual, p.ordinary, p.fossil, p.depth, p.season, base + blocks);
+        last_depth = excluded.last_depth, season_id = excluded.season_id, blocks = excluded.blocks, last_types = excluded.last_types`).run(userId, p.manual, p.ordinary, p.fossil, p.depth, p.season, base + blocks, snap && JSON.stringify(snap));
     let any = !!c.prepare('SELECT 1 FROM orchard_finds WHERE user_id = ? LIMIT 1').get(userId);
     for (let i = 1; i <= blocks; i++) {
       const sure = !any && s.drop.firstGuarantee > 0 && base + i >= s.drop.firstGuarantee, hit = roll(s, rand, sure);
       if (!hit) continue;
       any = true;
-      const depth = Math.max(s.drop.minDepth, p.depth - blocks + i), exact = blocks === 1;   // plusieurs blocs dans la même sauvegarde : profondeur approchée, dite comme telle
+      const from = creatures.ordinaryProof(seasonStats, cur, p, snap), blockId = from.block?.id ?? null;   // #244 : même preuve et même profondeur que les œufs
+      const depth = Math.max(s.drop.minDepth, p.depth - 1 - blocks + i), exact = blocks === 1 && from.depthExact;   // plusieurs blocs dans la même sauvegarde : profondeur approchée, dite comme telle
       const first = !c.prepare('SELECT 1 FROM orchard_finds WHERE user_id = ? AND seed = ? LIMIT 1').get(userId, hit.seed);
-      const id = Number(c.prepare('INSERT INTO orchard_finds (user_id, seed, depth, exact, sure, block_no, season_id, found_ms, seen_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-        .run(userId, hit.seed, depth, exact ? 1 : 0, sure ? 1 : 0, base + i, p.season, nowMs, first ? null : nowMs).lastInsertRowid);
+      const id = Number(c.prepare('INSERT INTO orchard_finds (user_id, seed, depth, exact, sure, block_no, season_id, found_ms, seen_ms, block_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .run(userId, hit.seed, depth, exact ? 1 : 0, sure ? 1 : 0, base + i, p.season, nowMs, first ? null : nowMs, blockId).lastInsertRowid);
       monuments.adjustStock('real', userId, hit.seed, 1, { kind: 'orchard_seed', ref: `orchard_find:${id}` });
-      db.logUserEvent(userId, 'orchard_seed_found', { seed: hit.seed, depth, exact, source: 'mining' });
-      out.push({ seed: hit.seed, names: resource(hit.seed).names, image: resource(hit.seed).image, depth, exact, first });
+      db.logUserEvent(userId, 'orchard_seed_found', { seed: hit.seed, depth, exact, blockId, source: 'mining' });
+      out.push({ seed: hit.seed, names: resource(hit.seed).names, image: resource(hit.seed).image, depth, exact, blockId, first });
     }
     return out;
   });
@@ -220,9 +225,9 @@ function onSave(userId, { seasonStats = null, rand = Math.random, nowMs = Date.n
 function discoveries(userId) {
   if (!open(userId)) return [];
   const s = settings(), ready = !!village.landCopy(userId);
-  return conn().prepare('SELECT seed, depth, exact FROM orchard_finds WHERE user_id = ? AND seen_ms IS NULL ORDER BY id').all(userId).map(r => {
+  return conn().prepare('SELECT seed, depth, exact, block_id FROM orchard_finds WHERE user_id = ? AND seen_ms IS NULL ORDER BY id').all(userId).map(r => {
     const p = PLANTS.find(x => x.seed === r.seed), it = resource(r.seed);
-    return p && { seed: r.seed, plant: p.names, kind: p.kind, names: it.names, image: it.image.replace('-128', '-256'), rarity: it.rarity, depth: r.depth, exact: !!r.exact, fruit: resource(p.fruit).names, everyMs: s.plants[p.id].fruitMinutes * 60_000, village: ready };
+    return p && { seed: r.seed, plant: p.names, kind: p.kind, names: it.names, image: it.image.replace('-128', '-256'), rarity: it.rarity, depth: r.depth, exact: !!r.exact, blockId: r.block_id ?? null, fruit: resource(p.fruit).names, everyMs: s.plants[p.id].fruitMinutes * 60_000, village: ready };
   }).filter(Boolean);
 }
 function seen(userId, body = {}) {
