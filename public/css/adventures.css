@@ -158,3 +158,21 @@
 
 /* #227 : série sans graine et garantie */
 .dst-sure { color: #9be8a6; font-weight: 600; }
+
+/* #289 : sélection groupée — filtre nommé, compteurs, filtres actifs, choisis hors filtre */
+.dst-tools .dst-all { min-width: 0; font: inherit; font-size: 0.9rem; font-weight: 700; line-height: 1.2; white-space: normal; }
+.dst-filter { flex: 0 0 auto; padding: 0 12px; font-weight: 700; }
+.dst-state { display: flex; flex-direction: column; gap: 4px; }
+.dst-state:empty { display: none; }
+.dst-state p { margin: 0; }
+.dst-count-line, .dst-out { margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 0 10px; min-height: 32px; font-size: 0.85rem; color: #dfe3f0; font-variant-numeric: tabular-nums; }
+.dst-out { color: #ffbf8a; }
+.dst-count-line > span, .dst-out > span { flex: 1 1 0; min-width: 0; line-height: 1.25; }
+.dst-count-line > .dgg-link, .dst-out > .dgg-link { flex: 0 1 auto; text-align: right; }
+@media (max-width: 359px) { .dst-filter { padding: 0 8px; } .dst-state { gap: 2px; } }
+.dst-on { display: flex; flex-wrap: wrap; gap: 6px; }
+.dst-on-b { min-height: 44px; max-width: 100%; padding: 0 12px; border-radius: 22px; border: 1px solid #ffcf7a; background: rgba(255, 207, 122, 0.14); color: #ffe9bf; font: inherit; font-size: 0.86rem; font-weight: 600; overflow-wrap: anywhere; cursor: pointer; }
+.dst-on-b:focus-visible { outline: 2px solid #ffcf7a; outline-offset: 2px; }
+.dst-brief { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; margin-left: 8px; font-variant-numeric: tabular-nums; color: #ffcf7a; }
+.dst-brief .dst-ico { flex-basis: 20px; width: 20px; height: 20px; }
+.dst-exp[open] .dst-brief { display: none; }

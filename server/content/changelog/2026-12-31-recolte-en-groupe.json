@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-31-recolte-en-groupe",
+  "ticket": 289,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🧺",
+  "link": "creatures",
+  "audience": "registered",
+  "titles": {
+    "fr": "🧺 Envoie tes Diglings récolter par groupe",
+    "en": "🧺 Send your Diglings gathering in groups",
+    "nl": "🧺 Stuur je Diglings in groep verzamelen",
+    "es": "🧺 Envía a tus Diglings a recolectar en grupo"
+  },
+  "summaries": {
+    "fr": "En un geste, sélectionne tous tes Diglings disponibles ou seulement un groupe : par type, par régime ou selon ce qu'ils peuvent rapporter du lieu. Tu vois combien sont choisis et le butin possible avant de les envoyer.",
+    "en": "In one tap, select all your available Diglings or just a group: by type, by diet or by what they can bring back from the place. You see how many are selected and the possible loot before sending them.",
+    "nl": "Selecteer in één tik al je beschikbare Diglings of alleen een groep: op type, op dieet of op wat ze van de plek kunnen meebrengen. Je ziet hoeveel er gekozen zijn en de mogelijke buit voor je ze stuurt.",
+    "es": "Con un toque, selecciona a todos tus Diglings disponibles o solo a un grupo: por tipo, por dieta o según lo que pueden traer del lugar. Ves cuántos has elegido y el botín posible antes de enviarlos."
+  }
+}
