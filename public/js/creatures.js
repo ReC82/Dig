@@ -22,7 +22,7 @@ const DigCreatures = (() => {
       fr_hidden: 'Œuf caché', fr_fossil: 'Œuf fossilisé', fr_starter: 'Premier œuf, trouvé en minant à la main', fr_progress: 'Palier de {d} m atteint', fr_cave: 'Nid d\'une grotte sauvage, niveau {n}', fr_holiday: 'Cadeau de Noël', fr_referral: 'Cadeau de parrainage', fr_test: 'Œuf d\'essai', fr_unknown: 'Provenance non enregistrée', fr_about: 'vers {d} m', fr_several: 'bloc exact indéterminé', fr_unrecorded: 'bloc non enregistré', fr_rage: 'détruit par ta Rage', fr_help_btn: 'D\'où viennent les œufs ?',
       fr_help_h: 'Œufs cachés : sous un bloc ordinaire cassé à la main. {odds}', fr_help_f: 'Œufs fossilisés, en nombre limité : {m}, à la main{rage} dès {d} m, 1 chance sur {k}.', fr_help_r: 'La rareté de l\'œuf ne dépend pas de celle du bloc : un bloc commun peut cacher un œuf épique. Le nom du bloc s\'affiche seulement quand le jeu en est certain.',
       found_toast_hidden: 'Tu as trouvé un œuf caché ! 🥚', disc_title_hidden: 'Œuf caché découvert !', disc_story_hidden: 'Il dormait sous un bloc tout à fait ordinaire. Fais-le éclore pour découvrir le {DIGLING} qui s\'y cache.',
-      bf_btn: 'Rechercher et filtrer', bf_search: 'Nom du {DIGLING}', bf_type: 'Type', bf_rar: 'Rareté', bf_diet: 'Régime', bf_all: 'Tous', bf_none: 'Aucun {DIGLING} ne correspond.', bf_secret: 'Le nom et le régime n\'apparaissent qu\'après l\'éclosion.', bf_reset: 'Tout afficher',
+      bf_btn: 'Filtres', bf_search: 'Nom, type, rareté', bf_ph: 'Rechercher', bf_clear: 'Effacer la recherche', bf_depth: 'Profondeur', bf_upto: 'jusqu\'à {d} m', bf_count: 'Résultats : {n}', hd_more: 'Voir les {t} œufs et leur profondeur', bf_type: 'Type', bf_rar: 'Rareté', bf_diet: 'Régime', bf_all: 'Tous', bf_none: 'Aucun {DIGLING} ne correspond.', bf_secret: 'Le nom et le régime n\'apparaissent qu\'après l\'éclosion.', bf_reset: 'Tout afficher',
       egg_progress: 'Œuf de progression', disc_title_progress: 'Œuf de progression découvert !', disc_title_group: '{n} œufs de progression découverts !',
       disc_story_progress: 'Tu as atteint {d} m : cet œuf est pour toi.', disc_story_progress_first: 'Tu as atteint {d} m : cet œuf est pour toi. Fais-le éclore et ton {DIGLING} explorera pour rapporter des ressources à ton village.',
       disc_story_group: 'Tu as atteint ces profondeurs : ces œufs sont pour toi. Fais-les éclore et tes {DIGLINGS} exploreront pour ton village.', found_toast_progress: 'Œuf de progression découvert à {d} m ! 🥚', found_toast_group: '{n} œufs de progression t\'attendent ! 🥚',
@@ -131,7 +131,7 @@ const DigCreatures = (() => {
       fr_hidden: 'Hidden egg', fr_fossil: 'Fossil egg', fr_starter: 'First egg, found while mining by hand', fr_progress: 'Reached {d} m', fr_cave: 'Nest of a wild cave, level {n}', fr_holiday: 'Christmas present', fr_referral: 'Referral gift', fr_test: 'Trial egg', fr_unknown: 'Origin not recorded', fr_about: 'around {d} m', fr_several: 'exact block unknown', fr_unrecorded: 'block not recorded', fr_rage: 'destroyed by your Rage', fr_help_btn: 'Where do eggs come from?',
       fr_help_h: 'Hidden eggs: under an ordinary block broken by hand. {odds}', fr_help_f: 'Fossil eggs, in limited numbers: {m}, by hand{rage} from {d} m, 1 chance in {k}.', fr_help_r: 'The egg\'s rarity doesn\'t depend on the block\'s: a common block can hide an epic egg. The block\'s name only appears when the game is certain.',
       found_toast_hidden: 'You found a hidden egg! 🥚', disc_title_hidden: 'Hidden egg discovered!', disc_story_hidden: 'It was sleeping under a perfectly ordinary block. Hatch it to discover the {DIGLING} inside.',
-      bf_btn: 'Search and filter', bf_search: '{DIGLING} name', bf_type: 'Type', bf_rar: 'Rarity', bf_diet: 'Diet', bf_all: 'All', bf_none: 'No {DIGLING} matches.', bf_secret: 'Name and diet only appear after hatching.', bf_reset: 'Show all',
+      bf_btn: 'Filters', bf_search: 'Name, type, rarity', bf_ph: 'Search', bf_clear: 'Clear search', bf_depth: 'Depth', bf_upto: 'up to {d} m', bf_count: 'Results: {n}', hd_more: 'See all {t} eggs and their depth', bf_type: 'Type', bf_rar: 'Rarity', bf_diet: 'Diet', bf_all: 'All', bf_none: 'No {DIGLING} matches.', bf_secret: 'Name and diet only appear after hatching.', bf_reset: 'Show all',
       egg_progress: 'Progress egg', disc_title_progress: 'Progress egg discovered!', disc_title_group: '{n} progress eggs discovered!',
       disc_story_progress: 'You reached {d} m: this egg is yours.', disc_story_progress_first: 'You reached {d} m: this egg is yours. Hatch it and your {DIGLING} will explore and bring back resources for your village.',
       disc_story_group: 'You reached these depths: these eggs are yours. Hatch them and your {DIGLINGS} will explore for your village.', found_toast_progress: 'Progress egg discovered at {d} m! 🥚', found_toast_group: '{n} progress eggs are waiting for you! 🥚',
@@ -237,7 +237,7 @@ const DigCreatures = (() => {
       fr_hidden: 'Verborgen ei', fr_fossil: 'Fossiel ei', fr_starter: 'Eerste ei, gevonden bij het graven met de hand', fr_progress: '{d} m bereikt', fr_cave: 'Nest van een wilde grot, niveau {n}', fr_holiday: 'Kerstcadeau', fr_referral: 'Cadeau voor uitnodigingen', fr_test: 'Proefei', fr_unknown: 'Herkomst niet geregistreerd', fr_about: 'rond {d} m', fr_several: 'exact blok onbekend', fr_unrecorded: 'blok niet geregistreerd', fr_rage: 'vernietigd door je Woede', fr_help_btn: 'Waar komen eieren vandaan?',
       fr_help_h: 'Verborgen eieren: onder een gewoon blok dat je met de hand breekt. {odds}', fr_help_f: 'Fossiele eieren, in beperkt aantal: {m}, met de hand{rage} vanaf {d} m, 1 kans op {k}.', fr_help_r: 'De zeldzaamheid van het ei hangt niet af van die van het blok: een gewoon blok kan een episch ei verbergen. De naam van het blok verschijnt alleen als het spel er zeker van is.',
       found_toast_hidden: 'Je hebt een verborgen ei gevonden! 🥚', disc_title_hidden: 'Verborgen ei ontdekt!', disc_story_hidden: 'Het sliep onder een doodgewoon blok. Broed het uit en ontdek welke {DIGLING} erin zit.',
-      bf_btn: 'Zoeken en filteren', bf_search: 'Naam van de {DIGLING}', bf_type: 'Type', bf_rar: 'Zeldzaamheid', bf_diet: 'Dieet', bf_all: 'Alle', bf_none: 'Geen enkele {DIGLING} past hierbij.', bf_secret: 'Naam en dieet verschijnen pas na het uitkomen.', bf_reset: 'Alles tonen',
+      bf_btn: 'Filters', bf_search: 'Naam, type, zeldzaamheid', bf_ph: 'Zoeken', bf_clear: 'Zoekopdracht wissen', bf_depth: 'Diepte', bf_upto: 'tot {d} m', bf_count: 'Resultaten: {n}', hd_more: 'Bekijk de {t} eieren en hun diepte', bf_type: 'Type', bf_rar: 'Zeldzaamheid', bf_diet: 'Dieet', bf_all: 'Alle', bf_none: 'Geen enkele {DIGLING} past hierbij.', bf_secret: 'Naam en dieet verschijnen pas na het uitkomen.', bf_reset: 'Alles tonen',
       egg_progress: 'Voortgangsei', disc_title_progress: 'Voortgangsei ontdekt!', disc_title_group: '{n} voortgangseieren ontdekt!',
       disc_story_progress: 'Je hebt {d} m bereikt: dit ei is voor jou.', disc_story_progress_first: 'Je hebt {d} m bereikt: dit ei is voor jou. Broed het uit en je {DIGLING} gaat op verkenning en brengt grondstoffen mee voor je dorp.',
       disc_story_group: 'Je hebt deze dieptes bereikt: deze eieren zijn voor jou. Broed ze uit en je {DIGLINGS} gaan op verkenning voor je dorp.', found_toast_progress: 'Voortgangsei ontdekt op {d} m! 🥚', found_toast_group: 'Er wachten {n} voortgangseieren op je! 🥚',
@@ -343,7 +343,7 @@ const DigCreatures = (() => {
       fr_hidden: 'Huevo oculto', fr_fossil: 'Huevo fósil', fr_starter: 'Primer huevo, encontrado picando a mano', fr_progress: '{d} m alcanzados', fr_cave: 'Nido de una cueva salvaje, nivel {n}', fr_holiday: 'Regalo de Navidad', fr_referral: 'Regalo por invitar', fr_test: 'Huevo de prueba', fr_unknown: 'Origen no registrado', fr_about: 'hacia los {d} m', fr_several: 'bloque exacto desconocido', fr_unrecorded: 'bloque no registrado', fr_rage: 'destruido por tu Furia', fr_help_btn: '¿De dónde vienen los huevos?',
       fr_help_h: 'Huevos ocultos: bajo un bloque normal roto a mano. {odds}', fr_help_f: 'Huevos fósiles, en número limitado: {m}, a mano{rage} desde {d} m, 1 posibilidad entre {k}.', fr_help_r: 'La rareza del huevo no depende de la del bloque: un bloque común puede ocultar un huevo épico. El nombre del bloque solo aparece cuando el juego está seguro.',
       found_toast_hidden: '¡Has encontrado un huevo oculto! 🥚', disc_title_hidden: '¡Huevo oculto descubierto!', disc_story_hidden: 'Dormía bajo un bloque de lo más normal. Haz que nazca para descubrir el {DIGLING} que esconde.',
-      bf_btn: 'Buscar y filtrar', bf_search: 'Nombre del {DIGLING}', bf_type: 'Tipo', bf_rar: 'Rareza', bf_diet: 'Dieta', bf_all: 'Todos', bf_none: 'Ningún {DIGLING} coincide.', bf_secret: 'El nombre y la dieta solo aparecen tras la eclosión.', bf_reset: 'Mostrar todo',
+      bf_btn: 'Filtros', bf_search: 'Nombre, tipo, rareza', bf_ph: 'Buscar', bf_clear: 'Borrar la búsqueda', bf_depth: 'Profundidad', bf_upto: 'hasta {d} m', bf_count: 'Resultados: {n}', hd_more: 'Ver los {t} huevos y su profundidad', bf_type: 'Tipo', bf_rar: 'Rareza', bf_diet: 'Dieta', bf_all: 'Todos', bf_none: 'Ningún {DIGLING} coincide.', bf_secret: 'El nombre y la dieta solo aparecen tras la eclosión.', bf_reset: 'Mostrar todo',
       egg_progress: 'Huevo de progresión', disc_title_progress: '¡Huevo de progresión descubierto!', disc_title_group: '¡{n} huevos de progresión descubiertos!',
       disc_story_progress: 'Has llegado a {d} m: este huevo es para ti.', disc_story_progress_first: 'Has llegado a {d} m: este huevo es para ti. Hazlo eclosionar y tu {DIGLING} explorará y traerá recursos para tu aldea.',
       disc_story_group: 'Has alcanzado estas profundidades: estos huevos son para ti. Hazlos eclosionar y tus {DIGLINGS} explorarán para tu aldea.', found_toast_progress: '¡Huevo de progresión descubierto a {d} m! 🥚', found_toast_group: '¡Te esperan {n} huevos de progresión! 🥚',
@@ -452,7 +452,7 @@ const DigCreatures = (() => {
     v_mine: '🦎 I miei {DIGLINGS} ({n})', v_bestiary: '📖 Bestiario {d}/{t}', b_unknown: '???', b_back: '← Bestiario', b_secret: 'Fai schiudere un uovo di questa specie per scoprirla.',
     b_sources: 'Dove trovarla', b_none_src: 'Fonte in arrivo.', b_egg_held: '🥚 Hai un uovo di questa specie.', b_mine: 'I tuoi {DIGLINGS}', b_none_mine: 'Non ne possiedi ancora.', b_empty: 'Nessuna specie da scoprire per ora.',
     b_count: 'Specie scoperte: {d} / {t}', b_test_note: 'Il tuo {DIGLING} di prova non entra nel bestiario.', d_line: 'Dieta: {d}',
-    bf_btn: 'Cerca e filtra', bf_search: 'Nome del {DIGLING}', bf_type: 'Tipo', bf_rar: 'Rarità', bf_diet: 'Dieta', bf_all: 'Tutti', bf_none: 'Nessun {DIGLING} corrisponde.', bf_secret: 'Nome e dieta appaiono solo dopo la schiusa.', bf_reset: 'Mostra tutto',
+    bf_btn: 'Filtri', bf_search: 'Nome, tipo, rarità', bf_ph: 'Cerca', bf_clear: 'Cancella la ricerca', bf_depth: 'Profondità', bf_upto: 'fino a {d} m', bf_count: 'Risultati: {n}', hd_more: 'Vedi le {t} uova e la loro profondità', bf_type: 'Tipo', bf_rar: 'Rarità', bf_diet: 'Dieta', bf_all: 'Tutti', bf_none: 'Nessun {DIGLING} corrisponde.', bf_secret: 'Nome e dieta appaiono solo dopo la schiusa.', bf_reset: 'Mostra tutto',
     r_commun: 'Comune', r_peu_commun: 'Non comune', r_rare: 'Rara', r_epique: 'Epica', r_legendaire: 'Leggendaria',
     o_all: 'Tutti', o_progress: 'Progressione', o_hidden: 'Nascosti', o_fossil: 'Fossili', o_cave: 'Grotte', o_event: 'Eventi', o_other: 'Altri', o_aria: 'Filtra per provenienza', o_none: 'Nessun {DIGLING} di questa famiglia per ora.',
     src_progress: '⛏️ Garantito raggiungendo {d} m · 1 per account', src_hidden: '⛏️ Nascosto sotto un blocco comune rotto a mano da {d} m · 1 per account', src_cave: '🕳️ Nel nido delle grotte selvagge, livello {n} · 1 per account',
@@ -818,14 +818,20 @@ const DigCreatures = (() => {
 
   /**
    * #225 — carte compacte des œufs cachés : une puce par œuf (type, rareté par la couleur du contour, trouvé ou profondeur), règle derrière ⓘ, essai
-   * rapide. Jamais le nom ni l'image du {DIGLING}.
+   * rapide. Jamais le nom ni l'image du {DIGLING}. `fold` (#262, bestiaire) : la liste se déplie, pour ne pas repousser la recherche et les tuiles.
    */
-  function _hiddenCard() {
+  let _hdOpen = false;
+  function _hiddenCard({ fold = false } = {}) {
     const h = data && data.hidden;
     if (!h) return null;
     const card = el('article', 'cr-fossil-card cr-hidden-card'), head = el('div', 'cr-pg-head');
     head.append(el('strong', 'cr-fossil-title', tr('hd_title')), el('span', 'cr-pg-count', tr('pg_count', { o: num(h.owned), t: num(h.list.length) })));
     card.append(head, el('p', 'cr-fossil-line', h.owned >= h.list.length ? tr('hd_done') : tr('hd_line', { d: num(h.minDepth) })));
+    let into = card;
+    if (fold) {
+      into = el('details', 'cr-fold cr-hd-fold'); into.open = _hdOpen; into.addEventListener('toggle', () => { _hdOpen = into.open; });
+      into.appendChild(el('summary', null, tr('hd_more', { t: num(h.list.length) }))); card.appendChild(into);
+    }
     for (const o of h.odds) {
       const row = el('div', 'cr-hd-row'), chips = el('div', 'cr-fossil-types');
       for (const x of h.list.filter(x => x.rarity === o.rarity)) {
@@ -835,7 +841,7 @@ const DigCreatures = (() => {
         chips.appendChild(c);
       }
       row.append(el('span', `cr-hd-rar rar-${o.rarity}`, _rar(o.rarity)), chips);
-      card.appendChild(row);
+      into.appendChild(row);
     }
     card.appendChild(_fold(tr('pg_help_btn'), tr('hd_help', { odds: _oddsText(h) }), 'cr-fossil-help'));
     return card;
@@ -1127,10 +1133,10 @@ const DigCreatures = (() => {
   }
   /** Redessine un écran sans perdre la place, ni le texte en cours de saisie dans la recherche. */
   function _keep(box, paint) {
-    const s = box.isConnected ? _scroller(box) : null, y = s ? s.scrollTop : 0, a = document.activeElement, q = a && box.contains(a) ? a : null, typed = q && q.classList.contains('dgg-q') ? [q.selectionStart, q.selectionEnd] : null, id = q && q.dataset.uuid, t = q && q.dataset.t;
+    const s = box.isConnected ? _scroller(box) : null, y = s ? s.scrollTop : 0, a = document.activeElement, q = a && box.contains(a) ? a : null, typed = q && (q.classList.contains('dgg-q') || q.classList.contains('cr-bf-q')) ? [q.selectionStart, q.selectionEnd] : null, id = q && q.dataset.uuid, t = q && q.dataset.t;
     paint();
     if (s) s.scrollTop = y;
-    const n = typed ? box.querySelector('.dgg-q') : id ? [...box.querySelectorAll('.dgc')].find(b => b.dataset.uuid === id) : t ? box.querySelector('.dgs-tab.is-on') : null;
+    const n = typed ? box.querySelector(q.classList.contains('cr-bf-q') ? '.cr-bf-q' : '.dgg-q') : id ? [...box.querySelectorAll('.dgc')].find(b => b.dataset.uuid === id) : t ? box.querySelector('.dgs-tab.is-on') : null;
     if (n) { n.focus({ preventScroll: true }); if (typed) try { n.setSelectionRange(...typed); } catch (_) {} }
   }
   let _gTimer = 0, _gAt = 0;
@@ -1703,46 +1709,67 @@ const DigCreatures = (() => {
     return a;
   }
   /**
-   * #225 — recherche et filtres du bestiaire (type, rareté, régime), repliés par défaut. Ils masquent les tuiles sur place : le champ garde le focus.
-   * Une espèce non découverte n'a ni nom ni régime : ces deux critères ne la montrent jamais.
+   * #225, #262 — recherche du bestiaire, toujours visible près du compteur ; filtres (type, rareté, régime, profondeur) sous un bouton. Ils se combinent
+   * entre eux et avec la provenance, et masquent les tuiles sur place : le champ garde le focus.
+   * Une espèce non découverte n'est trouvée que par ce que son étiquette montre déjà (type, rareté, provenance, profondeur), jamais par son nom ni son régime.
    */
-  const _bf = { open: false, q: '', type: '', rarity: '', diet: '' };
+  const BF_NONE = { q: '', type: '', rarity: '', diet: '', depth: '' }, BF_DEPTHS = [100, 250, 500, 1000];
+  const _bf = { open: false, ...BF_NONE };
   const _norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  function _bestiaryFilter(list, tiles, none) {
-    const box = el('details', 'cr-fold cr-bfilter'), body = el('div', 'cr-bf-body'), RANK = ['commun', 'peu-commun', 'rare', 'epique', 'legendaire'];
-    box.open = _bf.open || !!(_bf.q || _bf.type || _bf.rarity || _bf.diet);
-    box.addEventListener('toggle', () => { _bf.open = box.open; });
-    box.append(el('summary', null, `🔎 ${tr('bf_btn')}`), body);
-    const uniq = pick => [...new Map(list.map(pick).filter(Boolean).map(x => [x[0], x])).values()];
+  /** Première profondeur où un œuf de l'espèce peut apparaître ; null : la source ne dépend pas de la profondeur du joueur. */
+  function _bDepth(x) {
+    const d = (x.sources || []).map(s => (s.kind === 'progress' ? s.depth : ['hidden', 'mining'].includes(s.kind) ? s.minDepth : NaN)).filter(Number.isFinite);
+    return d.length ? Math.min(...d) : null;
+  }
+  const _dietKey = x => (x.discovered && x.diet ? x.diet.detail || x.diet.id : null);
+  function _bMatch(x, f) {
+    const words = _norm(f.q).split(/\s+/).filter(Boolean), depth = f.depth ? _bDepth(x) : null;
+    const text = words.length ? _norm([x.type && loc(x.type.names), _rar(x.rarity), tr(`o_${x.origin}`), ...(x.discovered ? [loc(x.names), x.diet && loc(x.diet.names)] : [])].filter(Boolean).join(' ')) : '';
+    return words.every(w => text.includes(w)) && (!f.type || (x.type && x.type.id === f.type)) && (!f.rarity || x.rarity === f.rarity)
+      && (!f.diet || _dietKey(x) === f.diet) && (!f.depth || (depth !== null && depth <= Number(f.depth)));
+  }
+  /** `all` : tout le bestiaire (choix des listes) ; `list` et `tiles` : espèces affichées après le filtre de provenance. */
+  function _bestiaryFilter(all, list, tiles, none) {
+    const box = el('div', 'cr-bfilter'), bar = el('div', 'cr-bf-bar'), body = el('div', 'cr-bf-row'), RANK = ['commun', 'peu-commun', 'rare', 'epique', 'legendaire'];
+    const uniq = pick => [...new Map(all.map(pick).filter(Boolean).map(x => [x[0], x])).values()];
     const opts = {
       type: uniq(x => x.type && [x.type.id, `${x.type.icon || ''} ${loc(x.type.names)}`.trim()]),
       rarity: uniq(x => x.rarity && [x.rarity, _rar(x.rarity)]).sort((a, b) => RANK.indexOf(a[0]) - RANK.indexOf(b[0])),
-      diet: uniq(x => x.diet && [x.diet.detail || x.diet.id, `${x.diet.icon || ''} ${loc(x.diet.names)}`.trim()]),
+      diet: uniq(x => _dietKey(x) && [_dietKey(x), `${x.diet.icon || ''} ${loc(x.diet.names)}`.trim()]),
+      depth: BF_DEPTHS.map(d => [String(d), tr('bf_upto', { d: num(d) })]),
     };
-    const q = el('input', 'cr-bf-q'); q.type = 'search'; q.value = _bf.q; q.placeholder = tr('bf_search'); q.setAttribute('aria-label', tr('bf_search')); q.maxLength = 30; q.autocomplete = 'off';
+    const field = el('div', 'cr-bf-field'), q = el('input', 'cr-bf-q'), clear = el('button', 'cr-bf-x', '✕');
+    q.type = 'search'; q.value = _bf.q; q.placeholder = tr('bf_ph'); q.setAttribute('aria-label', tr('bf_search')); q.maxLength = 30; q.autocomplete = 'off'; q.enterKeyHint = 'search';
     q.addEventListener('input', () => { _bf.q = q.value; apply(); });
-    body.appendChild(q);
-    const row = el('div', 'cr-bf-row'), sels = {};
-    for (const [k, label] of [['type', 'bf_type'], ['rarity', 'bf_rar'], ['diet', 'bf_diet']]) {
+    clear.type = 'button'; clear.setAttribute('aria-label', tr('bf_clear')); clear.title = tr('bf_clear');
+    clear.addEventListener('click', () => { _bf.q = q.value = ''; apply(); q.focus(); });
+    field.append(el('span', 'cr-bf-ico', '🔎'), q, clear); field.firstChild.setAttribute('aria-hidden', 'true');
+    const more = el('button', 'cr-bf-more'); more.type = 'button';
+    more.addEventListener('click', () => { _bf.open = !_bf.open; apply(); });
+    bar.append(field, more);
+    const sels = {};
+    for (const [k, label] of [['type', 'bf_type'], ['rarity', 'bf_rar'], ['diet', 'bf_diet'], ['depth', 'bf_depth']]) {
       const l = el('label', 'cr-bf-l', tr(label)), sel = sels[k] = el('select');
       if (!opts[k].some(o => o[0] === _bf[k])) _bf[k] = '';
       for (const [v, t] of [['', tr('bf_all')], ...opts[k]]) { const o = el('option', null, t); o.value = v; sel.appendChild(o); }
       sel.value = _bf[k]; sel.disabled = !opts[k].length;
       sel.addEventListener('change', () => { _bf[k] = sel.value; apply(); });
-      l.appendChild(sel); row.appendChild(l);
+      l.appendChild(sel); body.appendChild(l);
     }
-    const reset = el('button', 'cr-pg-link', tr('bf_reset')); reset.type = 'button';
-    reset.addEventListener('click', () => { Object.assign(_bf, { q: '', type: '', rarity: '', diet: '' }); q.value = ''; for (const x of Object.values(sels)) x.value = ''; apply(); });
-    const secret = el('p', 'mon-note muted', tr('bf_secret'));
-    body.append(row, secret, reset);
+    const line = el('div', 'cr-bf-line'), count = el('span'), reset = el('button', 'cr-bf-reset', tr('bf_reset')), secret = el('p', 'mon-note muted', tr('bf_secret'));
+    count.setAttribute('role', 'status'); reset.type = 'button';
+    reset.addEventListener('click', () => {
+      Object.assign(_bf, BF_NONE);
+      if (_origin) { _origin = null; _redraw(); return; }
+      q.value = ''; for (const x of Object.values(sels)) x.value = ''; apply(); q.focus({ preventScroll: true });
+    });
+    line.append(count, reset); box.append(bar, body, line, secret);
     function apply() {
-      const want = _norm(_bf.q).trim(); let n = 0;
-      list.forEach((x, i) => {
-        const ok = (!want || (x.discovered && _norm(loc(x.names)).includes(want))) && (!_bf.type || (x.type && x.type.id === _bf.type)) && (!_bf.rarity || x.rarity === _bf.rarity)
-          && (!_bf.diet || (x.diet && (x.diet.detail || x.diet.id) === _bf.diet));
-        tiles[i].hidden = !ok; if (ok) n++;
-      });
-      none.hidden = n > 0; secret.hidden = !(want || _bf.diet); reset.hidden = !(want || _bf.type || _bf.rarity || _bf.diet);
+      const picked = ['type', 'rarity', 'diet', 'depth'].filter(k => _bf[k]).length, typed = !!_bf.q.trim(); let n = 0;
+      list.forEach((x, i) => { const ok = _bMatch(x, _bf); tiles[i].hidden = !ok; if (ok) n++; });
+      more.textContent = picked ? `${tr('bf_btn')} (${picked})` : tr('bf_btn'); more.classList.toggle('is-on', picked > 0); more.setAttribute('aria-expanded', String(_bf.open));
+      body.hidden = !_bf.open; clear.hidden = !_bf.q; line.hidden = !(typed || picked); count.textContent = tr('bf_count', { n: num(n) });
+      none.hidden = n > 0; secret.hidden = !(typed || _bf.diet);
     }
     apply();
     return box;
@@ -1753,8 +1780,9 @@ const DigCreatures = (() => {
     wrap.appendChild(el('p', 'cr-bcount', tr('b_count', { d: num(b.discovered), t: num(b.total) })));
     if ((data.creatures || []).some(c => c.test || c.synthetic)) wrap.appendChild(el('p', 'cr-bnote', tr('b_test_note')));
     const nav = _originNav(b.species, x => x.origin); if (nav) wrap.appendChild(nav);
+    const top = nav;   // #262 : la recherche se place entre le compteur et les provenances
     if (_origin === 'progress') { const pg = _progressCard({ link: true }); if (pg) wrap.appendChild(pg); }
-    if (_origin === 'hidden') { const hd = _hiddenCard(); if (hd) wrap.appendChild(hd); }   // #225
+    if (_origin === 'hidden') { const hd = _hiddenCard({ fold: true }); if (hd) wrap.appendChild(hd); }   // #225
     const box = el('div', 'cr-bgrid');
     wrap.appendChild(box);
     if (!b.species.length) { box.appendChild(el('p', 'mon-note muted', tr('b_empty'))); return wrap; }
@@ -1775,7 +1803,7 @@ const DigCreatures = (() => {
       box.appendChild(tile); tiles.push(tile);
     }
     const none = el('p', 'mon-note muted', tr('bf_none')); none.setAttribute('role', 'status'); none.hidden = true;
-    wrap.insertBefore(_bestiaryFilter(ordered, tiles, none), box); wrap.appendChild(none);   // #225
+    wrap.insertBefore(_bestiaryFilter(b.species, ordered, tiles, none), top || box); wrap.appendChild(none);   // #225
     return wrap;
   }
   function _bestiaryDetail(sp) {
@@ -2465,6 +2493,6 @@ const DigCreatures = (() => {
 
   return { load, reload: () => load().then(() => { if (_mine && _mine.box.isConnected) _drawMine(); _redraw(); }), mapIncubations, available, sandbox, paneSpecial, paneCreatures, mountTab, unmountTab, discoverySheet, discoveries, foundLog, fromLine, missedLogs, setRedraw, clearFlash, tr, dur, mountIncubator, stopIncubator: _stopIncubator,
     animDemo, resonate, scene: _xScene, sceneAt: _sceneAt, zoneLoot, tripReport, errorText, _xPlace, _xPhase, mineState, mineSummary, mountMine, mineDepth, mineHead, mineUp, bestiaryButton, stopMine: _stopMine, creatureName,
-    _txt: TXT, _it: IT, _set: d => { data = _unpack(d); }, _project, _catMsg };
+    _txt: TXT, _it: IT, _bMatch, _bDepth, _set: d => { data = _unpack(d); }, _project, _catMsg };
 })();
 if (typeof module !== 'undefined') module.exports = DigCreatures;

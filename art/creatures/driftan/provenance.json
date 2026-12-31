@@ -1,0 +1,175 @@
+{
+ "ticket": 262,
+ "authorization": "Demande du propriétaire (#262) + politique #154 (autorisation générale images du 21/12/2026) : API images dans les crédits disponibles, une image par appel, créature puis œuf",
+ "pipeline": "server/iconStudio.js (_generateOne) sur base de travail, contrôles tools/icons/process.js, WebP 256 ; œuf avec la créature validée comme référence",
+ "assets": {
+  "creature": {
+   "target": "creature:driftan",
+   "sha": "56f0a3705d49cfdd",
+   "file": "creature-56f0a3705d49cfdd.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small original sugar glider creature named Driftan, standing upright on its hind legs with both arms spread wide to show its gliding membranes, premium stylized 3D low-poly game collectible item icon. Slim small mammal body with soft pearl-grey fur, wide thin gliding membranes between its arms and legs patterned with pale lavender and sky-blue swirls like flowing wind, one dark plum stripe from its nose to its back, cream belly, long fluffy tail curling at the tip, large round dark eyes, rounded pink-grey ears, mouth closed, no leaves, no wind lines, nothing around it, fully empty transparent background; cute rounded proportions, an original creature, not resembling any existing franchise character. Palette: pearl grey fur, pale lavender and sky-blue membranes, plum stripe, cream belly. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small original sugar glider creature named Driftan, standing upright on its hind legs with both arms spread wide to show its gliding membranes",
+     "details": "Slim small mammal body with soft pearl-grey fur, wide thin gliding membranes between its arms and legs patterned with pale lavender and sky-blue swirls like flowing wind, one dark plum stripe from its nose to its back, cream belly, long fluffy tail curling at the tip, large round dark eyes, rounded pink-grey ears, mouth closed, no leaves, no wind lines, nothing around it, fully empty transparent background; cute rounded proportions, an original creature, not resembling any existing franchise character.",
+     "palette": "Palette: pearl grey fur, pale lavender and sky-blue membranes, plum stripe, cream belly.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small original sugar glider creature named Driftan, standing upright on its hind legs with both arms spread wide to show its gliding membranes, premium stylized 3D low-poly game collectible item icon. Slim small mammal body with soft pearl-grey fur, wide thin gliding membranes between its arms and legs patterned with pale lavender and sky-blue swirls like flowing wind, one dark plum stripe from its nose to its back, cream belly, long fluffy tail curling at the tip, large round dark eyes, rounded pink-grey ears, mouth closed, no leaves, no wind lines, nothing around it, fully empty transparent background; cute rounded proportions, an original creature, not resembling any existing franchise character. Palette: pearl grey fur, pale lavender and sky-blue membranes, plum stripe, cream belly. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0825,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 40503,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.1416015625,
+      "right": 0.1201171875,
+      "bottom": 0.140625,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       162,
+       146,
+       142
+      ],
+      "highlightRatio": 0.578,
+      "contrast": {
+       "bloc pierre (#4b5563)": 2.54,
+       "bloc pierre (#374151)": 3.46,
+       "page (#111827)": 5.96
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.589,
+      "partialRatio": 0.4114
+     }
+    },
+    "masterSha256": "ddb732f6f1ea34ec343fa72043ca082827ca6affd577809e73b49314c7ba328e"
+   }
+  },
+  "egg": {
+   "target": "creature:driftan/oeuf",
+   "sha": "440b5402aed61d92",
+   "file": "oeuf-440b5402aed61d92.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small egg of the same sugar glider creature, standing upright, premium stylized 3D low-poly game collectible item icon. Single oval egg with a soft pearl-grey shell, pale lavender and sky-blue swirls like flowing wind across it, one dark plum vertical stripe, a small fluffy cream fur ring at its base, no leaves, no wind lines, nothing around it, fully empty transparent background; same materials as the reference creature, but only the egg is visible. Palette: pearl grey, pale lavender, sky blue, plum, cream. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small egg of the same sugar glider creature, standing upright",
+     "details": "Single oval egg with a soft pearl-grey shell, pale lavender and sky-blue swirls like flowing wind across it, one dark plum vertical stripe, a small fluffy cream fur ring at its base, no leaves, no wind lines, nothing around it, fully empty transparent background; same materials as the reference creature, but only the egg is visible.",
+     "palette": "Palette: pearl grey, pale lavender, sky blue, plum, cream.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small egg of the same sugar glider creature, standing upright, premium stylized 3D low-poly game collectible item icon. Single oval egg with a soft pearl-grey shell, pale lavender and sky-blue swirls like flowing wind across it, one dark plum vertical stripe, a small fluffy cream fur ring at its base, no leaves, no wind lines, nothing around it, fully empty transparent background; same materials as the reference creature, but only the egg is visible. Palette: pearl grey, pale lavender, sky blue, plum, cream. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "driftan.png"
+    },
+    "reference": "creature:driftan@56f0a3705d49cfdd",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0746,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 32857,
+    "checks": {
+     "margins": {
+      "left": 0.220703125,
+      "top": 0.12109375,
+      "right": 0.21875,
+      "bottom": 0.1201171875,
+      "coverage": 0.7587890625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       169,
+       153,
+       153
+      ],
+      "highlightRatio": 0.678,
+      "contrast": {
+       "bloc pierre (#4b5563)": 2.77,
+       "bloc pierre (#374151)": 3.78,
+       "page (#111827)": 6.51
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.682,
+      "partialRatio": 0.3182
+     }
+    },
+    "masterSha256": "fa5778f7bbfd9aa2d581f901db46fdbc8c3b38fa0126d1876757a4c5929ec865"
+   }
+  }
+ },
+ "calls": [
+  {
+   "target": "creature:driftan",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0825,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 35294,
+   "usage": {
+    "input_tokens": 1427,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 403
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3183
+   }
+  },
+  {
+   "target": "creature:driftan/oeuf",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0746,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 28422,
+   "usage": {
+    "input_tokens": 609,
+    "input_tokens_details": {
+     "image_tokens": 256,
+     "text_tokens": 353
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 2365
+   }
+  }
+ ]
+}

@@ -61,6 +61,11 @@ test('catalogue : toutes les espèces et tous les bâtiments des tables réelles
     assert.ok(['live', 'published', 'illustrated', 'draft'].includes(d.state));
     assert.strictEqual(d.missing.length, (d.image ? 0 : 1) + (d.egg ? 0 : 1), d.id);
   }
+  // #262 : les œufs cachés viennent de la source, avec leurs données de jeu ; date du dernier changement du bestiaire
+  const H = require('../server/hiddenEggs225'), cached = g.diglings.filter(d => d.sources.includes('hidden'));
+  assert.strictEqual(cached.length, H.EDITIONS_225.length);
+  for (const s of H.SPECIES_225) { const d = g.diglings.find(x => x.id === s.id); assert.ok(d.incubationHours > 0 && d.skills.length === 2 && d.diet && d.type, s.id); assert.deepStrictEqual(d.stats, s.stats, s.id); }
+  assert.ok(cached.every(d => d.minDepth === null || d.minDepth >= 100)); assert.ok(!Number.isNaN(Date.parse(g.changedAt)));
   const house = g.buildings.find(b => b.id === 'village:maison');
   assert.ok(house.steps[0].image && !house.steps[0].reused);
   assert.ok(house.steps.slice(1).every(s => s.reused), 'niveau sans visuel propre : signalé, jamais caché');

@@ -53,7 +53,7 @@ test.before(() => {
 test('fiches : rareté, régimes variés, noms internationaux, statistiques entre communs et légendaires, compétences uniques, visuels versionnés', () => {
   const all = creatures.DEFAULT_SPECIES, avg = r => { const l = all.filter(s => s.rarity === r).map(sum); return l.reduce((a, b) => a + b, 0) / l.length; };
   assert.strictEqual(new Set(all.map(s => s.id)).size, all.length); assert.strictEqual(new Set(all.map(s => s.names.fr)).size, all.length, 'aucun nom en double');
-  assert.strictEqual(new Set(H.SPECIES_225.map(s => `${s.typeId}/${s.rarity}`)).size, NEW.length, 'une case par espèce');
+  assert.strictEqual(new Set(H.SPECIES_225.map(s => `${s.typeId}/${s.rarity}/${s.cell ?? 1}`)).size, NEW.length, 'une place par espèce');
   assert.ok(H.SPECIES_225.filter(s => s.diet === 'carnivore' && !s.dietDetail).length >= 2, 'plusieurs carnivores généralistes');
   assert.ok(avg('commun') < avg('peu-commun') && avg('peu-commun') < avg('rare') && avg('rare') < avg('legendaire'));
   const skills = all.flatMap(s => [...s.skills.active, ...s.skills.passive].map(k => k.id));
@@ -152,13 +152,13 @@ test('garantie : œuf peu commun au plus tard au 200e bloc éligible, rare au 60
 
 test('épique : rien avant la première profondeur épique, garanti au plus tard au 2 000e bloc éligible, puis compteur remis à zéro', () => {
   const epics = H.EDITIONS_225.filter(e => e.id.endsWith('_4')), min = Math.min(...epics.map(e => e.minDepth)), cfg = H.DEFAULT_HIDDEN.epique;
-  assert.strictEqual(epics.length, 6); assert.ok(min >= 350, 'plus profond que le premier rare');
+  assert.strictEqual(epics.length, 9, 'un épique par type'); assert.ok(min >= 350, 'plus profond que le premier rare');
   const near = miner({ depth: min - 50 }); near.mine(40); assert.ok(!near.pity().epique, 'compteur épique arrêté avant la profondeur');
   const m = miner({ depth: 700 }), drawn = () => c().prepare('SELECT blocks FROM creature_hidden_cursors WHERE user_id = ?').get(m.u).blocks; let won = null;
   for (let i = 0; i < 300 && !won; i++) if (m.mine(10)?.rarity === 'epique') won = drawn();   // blocs réellement tirés : la fin d'une sauvegarde qui donne un œuf ne compte pas
   assert.strictEqual(won, cfg.guaranteeBlocks); assert.strictEqual(m.pity().epique, 0);
   const got = eggs(m.u).filter(e => e.edition_id.endsWith('_4')); assert.strictEqual(got.length, 1);
-  assert.ok(!/mossaro|tidalo|loambo|tuskino|joltelo|nimbato/i.test(JSON.stringify(creatures.hiddenView(m.u))), 'nom secret');
+  assert.ok(!new RegExp(NEW.join('|'), 'i').test(JSON.stringify(creatures.hiddenView(m.u))), 'nom secret');
 });
 
 test('panel : OFF sans perte ni rattrapage, valeurs contrôlées ; tirage fossile sur tous les blocs → aucun double jet', () => {
@@ -176,7 +176,7 @@ test('couverture : 45 cases, communs et légendaires complets, états exacts, é
   const v = creatures.coverage(), cell = (t, r) => v.cells.find(x => x.typeId === t && x.rarity === r);
   assert.strictEqual(v.total, 45);
   for (const r of ['commun', 'legendaire']) assert.ok(v.cells.filter(x => x.rarity === r).every(x => x.covered), r);
-  assert.strictEqual(v.covered, 9 + 9 + 3 + H.EDITIONS_225.length, JSON.stringify(v.cells.filter(x => !x.covered).map(x => `${x.typeId}/${x.rarity}`)));
+  assert.strictEqual(v.covered, 45, JSON.stringify(v.cells.filter(x => !x.covered).map(x => `${x.typeId}/${x.rarity}`)));
   assert.deepStrictEqual(cell('cristal', 'rare').species.map(s => [s.id, s.state, s.kinds]), [['opalisse', 'live', ['hidden']]]);
   assert.ok(!v.cells.some(x => x.species.some(s => s.id === 'ambrelin')), 'espèce masquée non comptée');
   c().prepare("UPDATE creature_edition_channels SET issued = quota WHERE edition_id = 'fossile_air' AND channel = 'mining'").run();
@@ -184,4 +184,25 @@ test('couverture : 45 cases, communs et légendaires complets, états exacts, é
   const cfg = forage.publicCfg(explore.settings().forage), items = id => forage.preview(cfg, 'lisiere', forage.dietKey(creatures.speciesDiet(id))).items.map(x => x.item);
   for (const s of H.SPECIES_225) assert.strictEqual(['viande', 'cuir', 'croc', 'corne'].every(k => items(s.id).includes(k)), s.diet === 'carnivore' && !s.dietDetail, s.id);
   assert.ok(creatures.adminView().coverage && creatures.adminView().hiddenStats.editions.length);
+});
+
+test('#262 : 30 œufs cachés, 9 épiques permanents, identifiants d\'avant inchangés, nouvelles profondeurs dans les plages existantes', () => {
+  const eds = H.EDITIONS_225, rar = id => H.SPECIES_225.find(s => s.id === id)?.rarity ?? 'rare', by = (lots, r) => eds.filter(e => lots.some(l => H.LOTS_225[l].includes(e.id)) && rar(e.speciesId) === r);
+  assert.deepStrictEqual([eds.length, new Set(eds.map(e => e.id)).size, new Set(eds.map(e => e.speciesId)).size], [30, 30, 30]);
+  assert.deepStrictEqual(H.TIERS.map(t => by([1, 2, 3, 4, 5], t).length), [10, 11, 9]);
+  // Empreinte des 24 premiers (espèce, édition, profondeur) : figée
+  const old = [1, 2, 3, 4].flatMap(l => H.LOTS_225[l]).map(id => { const e = eds.find(x => x.id === id); return `${e.id}:${e.speciesId}:${e.minDepth}`; });
+  assert.strictEqual(old.length, 24); assert.strictEqual(crypto.createHash('sha256').update(old.join()).digest('hex').slice(0, 16), '8398987b23ffef1e');
+  // Aucune rareté ne s'ouvre plus tôt qu'avant : la chance globale à chaque profondeur est la même
+  for (const t of H.TIERS) assert.ok(Math.min(...by([5], t).map(e => e.minDepth)) >= Math.min(...by([1, 2, 3, 4], t).map(e => e.minDepth)), t);
+  assert.ok(eds.every(e => !e.id.includes(e.speciesId)), 'identifiant neutre');
+  const five = H.SPECIES_225.slice(-6); assert.ok(five.filter(s => s.diet === 'carnivore' && !s.dietDetail).length >= 2); assert.ok(new Set(five.map(s => s.dietDetail ?? s.diet)).size >= 4);
+});
+
+test('#262 : 24 ou 30 espèces, même nombre d\'œufs par rareté (graine fixe) ; dans une rareté, chaque espèce a la même chance', () => {
+  const lcg = seed => { let s = seed; return () => (s = (s * 48271) % 2147483647) / 2147483647; }, ids = (n, k) => Array.from({ length: n }, (_, i) => `${k}${i}`);
+  const run = sizes => { const pools = Object.fromEntries(H.TIERS.map((t, i) => [t, ids(sizes[i], t)])), rand = lcg(11), n = {}, per = {}; let pity = {};
+    for (let i = 0; i < 300_000; i++) { const r = H.roll(H.DEFAULT_HIDDEN, pools, pity, 1, rand); pity = r.pity; if (r.tier) { n[r.tier] = (n[r.tier] || 0) + 1; per[r.edition] = (per[r.edition] || 0) + 1; } } return { n, per }; };
+  const a = run([9, 9, 6]), b = run([10, 11, 9]); assert.deepStrictEqual(b.n, a.n);
+  const u = ids(10, 'peu-commun').map(k => b.per[k]); assert.ok(Math.max(...u) / Math.min(...u) < 1.4, u.join());
 });

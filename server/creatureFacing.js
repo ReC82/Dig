@@ -56,6 +56,12 @@ const FACING = Object.freeze({
   '9a0578e34d78faf9': 'left',   // tuskino
   'db004216632bb0b1': 'left',   // joltelo
   'bb0c36c28a1d0dec': 'left',   // nimbato
+  '233f6ec781d04408': 'right',  // gorvund (#262)
+  '6c6555ef7630d49c': 'left',   // varkesh
+  '26eac7b930563a1a': 'left',   // shimrel
+  '7c41d4a8d2ab54f6': 'right',  // lagorn
+  '56f0a3705d49cfdd': 'right',  // driftan
+  '27fe427ff4864c85': 'left',   // ampidu
 });
 const DEFAULT = 'left';
 
