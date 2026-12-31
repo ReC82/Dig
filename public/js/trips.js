@@ -58,13 +58,17 @@ const DigTrips = (() => {
     return ul;
   }
   function details(t, v, fresh) {
-    if (t.kind === 'adventure') { const p = el('p', 'trp-found'); p.append(hide(el('span', null, '🧭 ')), el('span', null, `${tr('found')} : `), el('b', null, loc(t.place.names))); return [p]; }
+    if (t.kind === 'adventure') { const p = el('p', 'trp-found'); p.append(hide(el('span', null, '🧭 ')), el('span', null, `${tr('found')} : `), el('b', null, loc(t.place.names))); return [p, ...sickNote(t, fresh)]; }
     const out = [t.loot.length ? lootList(t, v, fresh) : el('p', 'wc-note', tr('nothing'))];
     for (const id of t.idle || []) out.push(el('p', 'trp-line', tr('idle', { b: loc((v.bags[id] || {}).names) })));
     if (!t.detail) out.push(el('p', 'trp-line', tr('no_detail')));
     if (t.xp) { const p = el('p', `trp-xp${t.levelUp ? ' is-up' : ''}`); p.appendChild(el('b', null, tr('xp', { n: num(t.xp) }))); if (t.levelUp) p.appendChild(el('span', null, tr('up', { l: num(t.levelUp) }))); out.push(p); }
-    return out;
+    out.push(...sickNote(t, fresh)); return out;
   }
+  /** #279 — rentré malade ; soignable directement depuis la fiche de retour. */
+  const sickNote = (t, fresh) => (t.sick && typeof DigClimate !== 'undefined' ? [DigClimate.tripNote(t.sick, t.creature, fresh ? { done: async () => { try { deps.onCollected(); } catch (_) { /* écrans fermés */ } await refresh(); if (win) draw(); }, leave: () => { if (win) win.close(); leaveAll(); } } : null)] : []);
+  /** Vers le village : ferme les fenêtres ouvertes dessous (Exploration). */
+  const leaveAll = () => { try { if (typeof DigAdventures !== 'undefined') DigAdventures.close(); } catch (_) { /* déjà fermée */ } };
   const chips = (totals, v) => { const ul = el('ul', 'trp-sum'); for (const x of totals) { const li = el('li'); li.append(iicon(x.item, v), el('span', 'trp-sum-n', iname(x.item, v)), el('b', null, `×${num(x.qty)}`)); ul.appendChild(li); } return ul; };
 
   // ── Fenêtre commune (Échap, Retour du téléphone, focus gardé dedans) ──

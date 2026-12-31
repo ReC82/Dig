@@ -4665,6 +4665,37 @@
       <details class="mb-fold"><summary>Journal des réglages (ajout seul)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Action</th><th>Détails</th><th>Par</th></tr></thead><tbody id="cre-audit"></tbody></table></div></details>
       </div>
     </div>
+    <div class="overview-card" id="clm-card" data-sub="climate">
+      <!-- #279 : climats du jour, maladies et Pharmacie -->
+      <h4 style="margin-top:10px">🌡️ Climats et Pharmacie</h4>
+      <p id="clm-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Un climat par jour, à minuit heure de Bruxelles, fragilise un type. Chance de rentrer malade = risque de base × (1 − résistance / 100), pour les récoltes ordinaires et les découvertes de ce type seulement ; climat, chance et durée sont figés au départ, un seul tirage au retour. Résistance = profil de l'espèce + écart d'espèce + écart individuel + niveau, plafonnée ; la rareté n'y entre pas. Un malade guérit seul, même hors ligne. <strong>Arrêt d'urgence</strong> : décocher « Risque de maladie » (tous les malades guérissent aussitôt), ou drapeau <code>climates</code> sur OFF. Coût du bâtiment : onglet Bâtiments (<code>pharmacie</code>). Ingrédients : <span id="clm-ingredients"></span></p></div></details>
+      <label><input type="checkbox" id="clm-risk"> Risque de maladie actif</label>
+      <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+        <label>Risque de base (%)<br><input type="number" id="clm-basePct" min="0" max="25" step="0.1" style="width:5.5em"></label>
+        <label>Guérison seule (min)<br><input type="number" id="clm-healMinutes" min="5" max="720" step="1" style="width:5.5em"></label>
+        <label>Premières sorties protégées<br><input type="number" id="clm-newcomerTrips" min="0" max="50" step="1" style="width:5.5em"></label>
+      </div>
+      <details class="mb-fold"><summary>Résistance aux maladies</summary><div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+        <label>Équilibré<br><input type="number" id="clm-p-equilibre" min="0" max="40" step="1" style="width:5.5em"></label>
+        <label>Robuste<br><input type="number" id="clm-p-robuste" min="0" max="40" step="1" style="width:5.5em"></label>
+        <label>Offensif<br><input type="number" id="clm-p-offensif" min="0" max="40" step="1" style="width:5.5em"></label>
+        <label>Agile<br><input type="number" id="clm-p-agile" min="0" max="40" step="1" style="width:5.5em"></label>
+        <label>Écart d'espèce (0 à)<br><input type="number" id="clm-speciesSpread" min="0" max="20" step="1" style="width:5.5em"></label>
+        <label>Écart individuel (±)<br><input type="number" id="clm-ownSpread" min="0" max="10" step="1" style="width:5.5em"></label>
+        <label>Par niveau<br><input type="number" id="clm-perLevel" min="0" max="3" step="0.1" style="width:5.5em"></label>
+        <label>Maximum<br><input type="number" id="clm-max" min="0" max="80" step="1" style="width:5.5em"></label>
+        <label>Par espèce (<code>espece=valeur; …</code>)<br><input type="text" id="clm-species" style="width:18em"></label>
+      </div></details>
+      <details class="mb-fold"><summary>Calendrier (à partir de demain)</summary><div style="overflow-x:auto"><table><thead><tr><th>Jour</th><th>Climat (type fragile)</th></tr></thead><tbody id="clm-days"></tbody></table></div></details>
+      <details class="mb-fold"><summary>Types fragiles (chacun une fois)</summary><div style="overflow-x:auto"><table><thead><tr><th>Climat</th><th>Maladie</th><th>Type fragile</th></tr></thead><tbody id="clm-aff"></tbody></table></div></details>
+      <div style="overflow-x:auto"><table><thead><tr><th>Remède</th><th>Soigne</th><th>Minutes</th><th>Par lot</th><th>Ingrédients</th><th>Ouverte</th></tr></thead><tbody id="clm-rows"></tbody></table></div>
+      <div class="form-row">
+        <label>Remèdes de chaque sorte au plus<br><input type="number" id="clm-maxOwned" min="1" max="100" step="1" style="width:5.5em"></label>
+      </div>
+      <button type="button" class="btn btn-primary" id="clm-save">Enregistrer les climats et la Pharmacie</button>
+      <p id="clm-msg" class="hidden"></p>
+    </div>
     <div class="overview-card" id="adva-card" data-sub="adventures">
       <!-- #188 : aventures de découverte, vrais Diglings (28/12) -->
       <h4 style="margin-top:10px">🧭 Aventures de découverte</h4>
@@ -5399,6 +5430,7 @@
 <script src="alchemy-admin.js"></script>
 <script src="crops-admin.js"></script>
 <script src="compost-admin.js"></script>
+<script src="climate-admin.js"></script>
 <script src="magic-admin.js"></script>
 <script src="orchard-admin.js"></script>
 <script src="yield-admin.js"></script>

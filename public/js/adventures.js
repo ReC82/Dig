@@ -342,6 +342,7 @@ const DigAdventures = (() => {
       t.appendChild(b);
     }
     body.appendChild(t);
+    if (tab !== 'runs' && data.diglings.length) { const c = DigClimate.bar(data.climate); if (c) body.appendChild(c); }   // #279
     if (with_ && tab !== 'runs') { const d = dig(with_), b = btn('dst-with', null, () => { with_ = null; draw(); }, 'with'); b.append(pic(d, 'dst-with-pic'), el('span', null, nameOf(d)), hide(el('span', null, '✕'))); b.setAttribute('aria-label', `${nameOf(d)} — ${tr('clear')}`); body.appendChild(b); }
     drawReport();
     if (!data.diglings.length && tab !== 'exp') body.appendChild(el('p', 'wc-card xpl-none', tr('none')));
@@ -446,11 +447,13 @@ const DigAdventures = (() => {
   }
 
   // ── Choix des Diglings ──
+  /** Temps avant la guérison (#279), 0 = en forme. */
+  const sickOf = d => (d.health && d.health.sick ? Math.max(0, d.health.sick.leftMs - since()) : 0);
   /** Raison d'indisponibilité pour ce départ, ou null. `p` = lieu, null = aventure. */
   function stateOf(d, p) {
     if (d.run) { const a = d.run.kind === 'adventure', l = leftOf(d.run); return l > 0 ? { i: a ? '🧭' : '🧺', t: `${tr(a ? 's_adv' : 's_exp')} · ${dur(l)}` } : { i: a ? '🗺️' : '🎒', t: tr(a ? 's_found' : 's_loot') }; }
     const camp = d.campMs - since(), rest = (p ? (p.world ? d.worldInMs || 0 : d.expeditionInMs) : d.adventureInMs) - since();
-    return camp > 0 ? { i: '🎯', t: tr('camp', { t: dur(camp) }) } : d.inCave ? { i: '⚔️', t: tr('s_cave') } : rest > 0 ? { i: '💤', t: tr('rest', { t: dur(rest) }) } : null;
+    return camp > 0 ? { i: '🎯', t: tr('camp', { t: dur(camp) }) } : d.inCave ? { i: '⚔️', t: tr('s_cave') } : sickOf(d) > 0 ? { i: '🤒', t: `${DigClimate.say('sick')} · ${dur(sickOf(d))}` } : rest > 0 ? { i: '💤', t: tr('rest', { t: dur(rest) }) } : null;
   }
   function openPick(kind, placeId, uuid) {
     pick = { kind, placeId, sel: new Set(uuid ? [uuid] : []), q: '', type: '', diet: '', sort: want && placeId ? 'chance' : 'stamina', open: false, shown: LOT };
@@ -505,6 +508,7 @@ const DigAdventures = (() => {
         if (!p.world && d.gear && data.bags) { const g = hide(el('span', 'dst-bags')); for (const b of d.gear.bags) g.appendChild(DigBags.pic(DigBags.find(data.bags, b.item), 'bg-mini')); g.appendChild(el('small', null, tr('load', { n: num(d.gear.load) }))); t.appendChild(g); }   // #256
         if (item) t.appendChild(el('small', l ? 'dst-chance' : 'dst-no', l ? (l.g === 'sure' ? tr('g_sure') : pct(l.lo, l.hi, l.g === 'seed' ? 2 : 1)) : '0\u00a0%'));
       }
+      if (!no && !(p && p.world) && d.health && d.health.pct > 0) t.appendChild(el('small', 'clm-risk', `🤒 ${DigClimate.say('pick', { p: DigClimate.pct(d.health.pct) })}`));   // #279
       b.append(pic(d, 'dst-dig-pic'), t, hide(el('span', 'dst-check', on ? '✓' : ''))); return b;
     }
     /** Ce que la sélection peut rapporter, puis la confirmation : rien ne part sans ce bouton. */
@@ -512,6 +516,7 @@ const DigAdventures = (() => {
       foot.replaceChildren(); const sel = [...pick.sel].map(dig).filter(Boolean); foot.hidden = !sel.length; if (!sel.length) return;
       const n = sel.length;
       if (p) foot.appendChild(expected(sel, p));
+      if (!(p && p.world)) { const w = DigClimate.pickNote(sel.map(d => d.health), data.climate); if (w) foot.appendChild(w); }   // #279 : risque réel, avant l'envoi
       const ms = p ? sel.map(d => (p.world ? rulesOf(p).ms : d.tripMs)) : [data.rules.adventureMs], lo = Math.min(...ms), hi = Math.max(...ms), v = { n: num(n), t: lo === hi ? exact(lo) : `${exact(lo)} – ${exact(hi)}`, c: p ? rulesOf(p).cost : data.rules.adventureCost };
       const b = btn('btn btn-primary wc-go', tr(n > 1 ? 'confirm_n' : 'confirm', v), send, 'send'); b.disabled = busy; foot.appendChild(b);
     }
@@ -590,8 +595,8 @@ const DigAdventures = (() => {
   /** Chaque seconde : comptes à rebours ; à un retour ou à une fin de repos, UNE relecture du serveur (sans déranger une saisie). */
   function tick() {
     if (!root || busy || !data) return;
-    const s = top(), waits = s && s.k === 'pick' ? data.diglings.filter(d => !d.run).flatMap(d => [d.campMs, s.id && worldOf(s.id) ? d.worldInMs || 0 : s.id ? d.expeditionInMs : d.adventureInMs]).filter(x => x > 0) : [];
-    const due = outs().some(d => d.run.leftMs > 0 && leftOf(d.run) <= 0) || waits.some(x => x - since() <= 0), a = document.activeElement;
+    const s = top(), waits = s && s.k === 'pick' ? data.diglings.filter(d => !d.run).flatMap(d => [d.campMs, d.health && d.health.sick ? d.health.sick.leftMs : 0, s.id && worldOf(s.id) ? d.worldInMs || 0 : s.id ? d.expeditionInMs : d.adventureInMs]).filter(x => x > 0) : [];
+    const due = (data.climate && DigClimate.changesIn(data.climate) <= 0) || outs().some(d => d.run.leftMs > 0 && leftOf(d.run) <= 0) || waits.some(x => x - since() <= 0), a = document.activeElement;
     if (due && !(a && /^(INPUT|SELECT)$/.test(a.tagName) && body.contains(a))) { clearInterval(clock); load(); return; }
     const runs = new Map(outs().map(d => [d.run.uuid, d.run]));
     body.querySelectorAll('small[data-run]').forEach(n => { const r = runs.get(n.dataset.run); if (r) live(n, r); });

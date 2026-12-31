@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-31-climats-pharmacie",
+  "ticket": 279,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🌡️",
+  "image": "/assets/village/v1/pharmacy-1-256.webp",
+  "link": "creatures",
+  "audience": "registered",
+  "titles": {
+    "fr": "🌡️ Un climat par jour, et une Pharmacie pour soigner tes Diglings",
+    "en": "🌡️ A new climate every day, and a Pharmacy to heal your Diglings",
+    "nl": "🌡️ Elke dag een ander klimaat, en een Apotheek om je Diglings te genezen",
+    "es": "🌡️ Un clima cada día y una Farmacia para curar a tus Diglings"
+  },
+  "summaries": {
+    "fr": "Chaque jour, un climat fragilise un type de Digling : il peut parfois rentrer malade, sans perdre son butin. Il guérit seul en deux heures, ou aussitôt avec un remède de ta nouvelle Pharmacie. Le risque est affiché avant chaque départ ; tes trois premières sorties sont protégées.",
+    "en": "Every day, a climate makes one type of Digling fragile: it can sometimes come back sick, without losing its loot. It recovers on its own in two hours, or at once with a remedy from your new Pharmacy. The risk is shown before each departure; your first three trips are protected.",
+    "nl": "Elke dag maakt een klimaat één type Digling kwetsbaar: soms komt hij ziek terug, zonder buit te verliezen. Hij geneest vanzelf in twee uur, of meteen met een remedie uit je nieuwe Apotheek. Het risico staat bij elk vertrek; je eerste drie tochten zijn beschermd.",
+    "es": "Cada día, un clima vuelve frágil a un tipo de Digling: a veces puede volver enfermo, sin perder su botín. Se cura solo en dos horas, o al momento con un remedio de tu nueva Farmacia. El riesgo se muestra antes de cada salida; tus tres primeras salidas están protegidas."
+  }
+}

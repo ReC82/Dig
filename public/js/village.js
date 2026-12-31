@@ -408,7 +408,7 @@ const DigVillage = (() => {
     return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
   }
   /** Ressource fabriquée (lingot #181/#182, pierre d'affinité #183) : hors catalogue des blocs, décrit par le serveur. */
-  const _refined = id => _data?.resources?.[id] || _data?.alchemy?.resources?.[id] || _data?.compost?.resources?.[id] || _data?.chestKeys?.refined?.[id] || _data?.lithomancy?.items.find(i => i.id === id) || null;
+  const _refined = id => _data?.resources?.[id] || _data?.alchemy?.resources?.[id] || _data?.compost?.resources?.[id] || _data?.pharmacy?.resources?.[id] || _data?.pharmacy?.remedies.find(r => r.id === id) || _data?.chestKeys?.refined?.[id] || _data?.lithomancy?.items.find(i => i.id === id) || null;
   function _matName(id) {
     try { const t = typeof Blocks !== 'undefined' ? Blocks.byId(id) : null; if (t) return Blocks.displayName(t); } catch (_) {}
     const r = _refined(id);
@@ -1111,7 +1111,7 @@ const DigVillage = (() => {
   // ── Catalogue de construction (#200) : une page par-dessus la carte (caméra conservée), un onglet par catégorie non vide ──
   const CAT_TABS = ['village', 'eggs', 'craft', 'crops', 'deco'];
   /** Catégorie par type de bâtiment (les cultures se plantent sur une parcelle libre). Reste → Village. */
-  const CAT_OF = { incubator: 'eggs', forge: 'craft', foundry: 'craft', alchemy: 'craft', crafting: 'craft', leather: 'craft', training: 'eggs', sanctuary: 'craft', well: 'crops', farm: 'crops', cistern: 'crops', compost: 'crops', arcane: 'craft', decoration: 'deco' };
+  const CAT_OF = { incubator: 'eggs', forge: 'craft', foundry: 'craft', alchemy: 'craft', crafting: 'craft', leather: 'craft', training: 'eggs', sanctuary: 'craft', well: 'crops', farm: 'crops', cistern: 'crops', compost: 'crops', arcane: 'craft', pharmacy: 'eggs', decoration: 'deco' };
   const _catTab = c => CAT_OF[c.kind] || 'village';
   /** Ce qui empêche de construire `c` : soon | max, sinon la place ET les ressources, chacune dite séparément. La place est calculée par le serveur. */
   function _blockers(c) {
@@ -1969,6 +1969,45 @@ const DigVillage = (() => {
     go.disabled = !ok || lock; box.appendChild(go);
     _lackSources(box, C.sources, r.materials, lock);
   }
+  // ── Pharmacie (#279) : trois remèdes, un à la fois ; le soin se fait depuis la fiche du malade ──
+  const _remedyReady = () => { const j = _data && _data.pharmacy && _data.pharmacy.job; return !!j && j.endsAt <= _srvNow(); };
+  let _phPick = null, _phGot = null;   // remède choisi ; { id, qty } tout juste récupéré (animation, une fois)
+  _screens.pharmacy = box => {
+    const P = _data.pharmacy, t = DigClimate.say;
+    if (!P) { box.appendChild(el('p', 'vil-soon-note', t('p_closed'))); return; }
+    const job = P.job, ready = _remedyReady(), lock = _busy || !!_confirm, got = _phGot, by = id => P.remedies.find(r => r.id === id), sick = P.remedies.reduce((n, r) => n + r.sick, 0); _phGot = null;
+    const can = r => r.enabled && r.owned + r.output <= P.maxOwned && Object.entries(r.materials).every(([k, q]) => (_data.have.materials[k] || 0) >= q);
+    const sel = by(job ? job.remedy : _phPick) || P.remedies.find(r => r.sick > r.owned) || P.remedies.find(can) || P.remedies[0];
+    if (got) { const p = el('p', 'vil-smelt-gives vil-smelt-ready', t('p_got', { n: num(got.qty), r: loc(by(got.id).names) })); p.setAttribute('role', 'status'); box.appendChild(p); }
+    const act = () => {
+      if (ready) {
+        const p = el('p', 'vil-smelt-gives vil-smelt-ready', t('p_ready')); p.setAttribute('role', 'status'); box.appendChild(p);
+        const go = btn(t('p_take', { n: num(job.qty) }), 'vil-btn vil-btn-primary vil-btn-wide vil-ph-act', () => {
+          _msg = null; _pending = { path: '/api/village/pharmacy/collect', body: { batchId: job.id, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true, ok: () => '', done: d => { _phGot = { id: d.result.remedy, qty: d.result.qty }; } }; _send();
+        });
+        go.disabled = _busy; box.appendChild(go); return;
+      }
+      if (job) { box.appendChild(_countdown(job, x => `${loc(sel.names)} · ${t('p_works', { t: x })}`)); return; }
+      if (!sel.enabled) { box.appendChild(el('p', 'vil-muted', t('p_off'))); return; }
+      if (sel.owned + sel.output > P.maxOwned) { box.appendChild(el('p', 'vil-muted', t('p_full', { m: num(sel.owned) }))); return; }
+      const cost = { coins: 0, gems: 0, fragments: 0, materials: sel.materials }, time = _crDur(sel.minutes * 60), { box: rb, ok } = _recipeBox(cost, _data.have.materials); rb.classList.add('vil-recipe-compact'); box.appendChild(rb);
+      const go = btn(`${t('p_go')} · ⏱\u00a0${time.replace(/ /g, '\u00a0')}`, 'vil-btn vil-btn-primary vil-btn-wide vil-ph-act', () => {
+        _msg = null; _pending = { path: '/api/village/pharmacy/start', body: { remedy: sel.id, version: P.version, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true, ok: () => '' };
+        _confirm = { text: t('p_ask', { r: loc(sel.names), cost: _costText(cost), t: time }), run: () => _send() }; render();
+      });
+      go.disabled = !ok || lock; box.appendChild(go); _lackSources(box, P.sources, sel.materials, lock);
+    };
+    const list = el('div', 'vil-ph-list'); list.setAttribute('role', 'group'); list.setAttribute('aria-label', t('p_pick'));
+    for (const r of P.remedies) {
+      const b = btn('', `vil-ph${r === sel ? ' is-on' : ''}${got && got.id === r.id ? ' is-new' : ''}`, () => { _phPick = r.id; _msg = null; render(); }), im = el('img'), x = el('span', 'vil-ph-txt'); im.src = r.image; im.alt = '';
+      x.append(el('b', null, loc(r.names)), el('small', null, `${t('p_treats')} : ${r.treats.map(c => `${c.type.icon || ''}\u00a0${loc(c.type.names)}`).join(', ')}`), el('small', r.sick ? 'is-sick' : null, [t('p_stock', { n: num(r.owned), m: num(P.maxOwned) }), r.sick ? `🤒 ${t('p_sick', { n: num(r.sick) })}` : ''].filter(Boolean).join(' · ')));
+      b.append(im, x); b.setAttribute('aria-pressed', String(r === sel)); b.disabled = lock || !!job; list.appendChild(b);
+    }
+    box.appendChild(list); act();
+    if (sick) _toDiglings(box, 'ph_mine', lock, t('p_mine')); else if (!job) box.appendChild(el('p', 'vil-muted', t('p_all')));
+    const bar = DigClimate.bar(P.climate); if (bar) box.appendChild(bar);
+    const h = el('details', 'vil-alch-help'); h.append(el('summary', null, `ⓘ ${tr('al_help')}`), el('p', 'vil-muted', t('p_help'))); box.appendChild(h);
+  };
   // ── Atelier des arcanes (#263) : apprendre le sort, fabriquer du mana ; tout vient du serveur ──
   const _manaReady = () => { const j = _data && _data.magic && _data.magic.job; return !!j && j.endsAt <= _srvNow(); };
   let _manaGot = 0, _learnt = false;   // animation jouée une fois après la réponse du serveur
@@ -2739,10 +2778,10 @@ const DigVillage = (() => {
     box.appendChild(h);
   };
   /** Raccourci vers « Mes Diglings » de la maison (matériaux à aller chercher, sacoche à mettre). */
-  function _toDiglings(box, key, off) {
+  function _toDiglings(box, key, off, label = tr(key)) {
     const house = (_data.buildings || []).find(b => b.kind === 'house');
     if (!house) return;
-    const f = btn(tr(key), `vil-btn vil-btn-wide vil-to-${key.slice(3)}`, () => { _openScreen(house.id); _crOpen('list'); });
+    const f = btn(label, `vil-btn vil-btn-wide vil-to-${key.slice(3)}`, () => { _openScreen(house.id); _crOpen('list'); });
     f.disabled = off; box.appendChild(f);
   }
   // ── Camp d'entraînement (#214) : un Digling à la fois, tout vient du serveur (XP, niveaux, coût, fin de séance) ──
@@ -2792,7 +2831,7 @@ const DigVillage = (() => {
     const d = t.diglings.find(x => x.uuid === _tnWho) || t.diglings.find(x => x.state === 'free') || t.diglings[0]; _tnWho = d.uuid;
     const row = el('div', 'vil-tn-who'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', tr('tn_pick'));
     for (const x of t.diglings) {
-      const b = btn('', `vil-key vil-tn-pic${x.uuid === d.uuid ? ' is-on' : ''}${x.state === 'away' ? ' is-away' : ''}${gain && gain.uuid === x.uuid ? ' is-new' : ''}`, () => { _tnWho = x.uuid; _msg = null; render(); }, `${loc(x.names)} — ${tr('tn_lvl', { l: num(x.progress.level) })}`);
+      const b = btn('', `vil-key vil-tn-pic${x.uuid === d.uuid ? ' is-on' : ''}${['away', 'sick'].includes(x.state) ? ' is-away' : ''}${gain && gain.uuid === x.uuid ? ' is-new' : ''}`, () => { _tnWho = x.uuid; _msg = null; render(); }, `${loc(x.names)} — ${tr('tn_lvl', { l: num(x.progress.level) })}`);
       b.setAttribute('aria-pressed', String(x.uuid === d.uuid)); b.disabled = lock || !!job;
       if (x.image) { const im = el('img'); im.src = x.image; im.alt = ''; im.decoding = 'async'; b.appendChild(im); } else b.appendChild(el('span', 'vil-tn-ico', x.icon || '🦎'));
       b.appendChild(el('b', 'vil-key-n', num(x.progress.level))); row.appendChild(b);
@@ -2811,7 +2850,8 @@ const DigVillage = (() => {
       box.appendChild(_countdown(job, x => `${tr('tn_works', { t: x })} · ${tr('tn_gain', { n: num(job.gain) })}`));
       const s = btn(tr('tn_stop'), 'vil-btn vil-tn-stop', () => { send('stop', { sessionId: job.id }); _confirm = { text: tr('tn_stop_ask'), run: () => _send() }; render(); });
       s.disabled = lock; box.appendChild(s);
-    } else if (d.state === 'away') box.appendChild(el('p', 'vil-muted', tr('tn_away')));
+    } else if (d.state === 'sick') box.appendChild(el('p', 'vil-muted', DigClimate.err('sick')));   // #279
+    else if (d.state === 'away') box.appendChild(el('p', 'vil-muted', tr('tn_away')));
     else if (d.state !== 'max') {
       const progs = t.programs.filter(p => p.enabled);
       if (!progs.length) { box.appendChild(el('p', 'vil-muted', tr('tn_paused'))); help(); return; }
@@ -3158,7 +3198,7 @@ const DigVillage = (() => {
     if (_crSub) _crReset();
     // ① Visuel + niveau actuel + description
     // Incubateur (#157) : sa chambre illustrée est l'écran principal → visuel réduit, règles dans son ⓘ (pas de description)
-    const hero = el('div', b.kind === 'incubator' || (b.kind === 'crafting' && _data.chestKeys) || (b.kind === 'leather' && _data.leather) || (b.kind === 'training' && _data.training) || (b.kind === 'compost' && _data.compost) || (b.kind === 'arcane' && _data.magic) || (['well', 'farm'].includes(b.kind) && _cr()) || ['forge', 'foundry', 'cistern'].includes(b.kind) ? 'vil-hero vil-hero-compact' : 'vil-hero');
+    const hero = el('div', b.kind === 'incubator' || (b.kind === 'crafting' && _data.chestKeys) || (b.kind === 'leather' && _data.leather) || (b.kind === 'training' && _data.training) || (b.kind === 'compost' && _data.compost) || (b.kind === 'pharmacy' && _data.pharmacy) || (b.kind === 'arcane' && _data.magic) || (['well', 'farm'].includes(b.kind) && _cr()) || ['forge', 'foundry', 'cistern'].includes(b.kind) ? 'vil-hero vil-hero-compact' : 'vil-hero');
     const art = _heroArt(b, c);
     if (b.kind === 'house' && b.maxLevel > 1) { const lv = art.querySelector('.vil-hero-lv'); if (lv) lv.remove(); }   // #193 : niveau écrit une seule fois, dessous
     hero.appendChild(art);
@@ -3171,7 +3211,7 @@ const DigVillage = (() => {
     if (!(b.kind === 'forge' && !_onTrial()) && !(b.kind === 'sanctuary' && _data.lithomancy) && !(b.kind === 'foundry' && _data.smelting) && !(b.kind === 'alchemy' && _data.alchemy && _data.alchemy.potions)) scr.appendChild(hero);   // #181/#202/#228 : ces ateliers montrent d'abord leurs produits
     const m = _confirm && _confirm.modal ? null : _msgEl(); if (m) scr.appendChild(m);
     if (_confirm && !_confirm.modal) scr.appendChild(_confirmBox());
-    _modeBadge(scr, { sanctuary: 'lithomancy', alchemy: 'alchemy', crafting: 'chest_keys', leather: 'leather', training: 'training', well: 'crops', farm: 'farm', compost: 'compost', foundry: 'smelting', forge: _onSmelt() ? 'smelting' : null }[b.kind]);
+    _modeBadge(scr, { sanctuary: 'lithomancy', alchemy: 'alchemy', crafting: 'chest_keys', leather: 'leather', training: 'training', well: 'crops', farm: 'farm', compost: 'compost', pharmacy: 'climates', foundry: 'smelting', forge: _onSmelt() ? 'smelting' : null }[b.kind]);
     // ② Contenu métier du type (maison, forge… : chacun le sien)
     const body = el('div', 'vil-scr-body');
     const fn = _screens[b.kind];
@@ -3349,6 +3389,7 @@ const DigVillage = (() => {
     else if (code === 'max_parcels') _msg = { text: tr('parcel_max'), kind: 'err' };
     else if (['already_placed', 'house_level', 'parcel_busy', 'parcel_works_full', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required', 'forge_tier', 'recipe_changed', 'recipe_off', 'alchemy_required',
       'arcane_required', 'magic_known', 'mana_busy', 'mana_full', 'mana_empty', 'mana_wait', 'orchard_gone', 'orchard_here', 'orchard_wait', 'orchard_changed', 'orchard_fed', 'orchard_grown', 'crop_gone', 'crop_soon', 'crop_dry', 'no_fertilizer', 'compost_changed', 'compost_busy', 'compost_empty', 'compost_wait', 'compost_full', 'compost_required', 'field_gone', 'crop_here', 'crop_changed', 'crop_paused', 'crop_full', 'crop_ripe', 'not_ripe', 'no_seed', 'no_water', 'parcel_built', 'well_gone', 'well_busy', 'well_paused', 'well_empty', 'well_wait', 'smelt_busy', 'smelt_empty', 'smelt_wait', 'key_locked', 'key_busy', 'key_empty', 'key_wait', 'key_full', 'craft_required', 'train_required', 'train_site', 'train_busy', 'train_max', 'train_away', 'train_empty', 'train_wait', 'train_ready', 'incant_busy', 'incant_empty', 'incant_wait', 'stone_locked', 'sanctuary_required', 'trial_empty', 'trial_wait', 'potion_busy', 'potion_empty', 'potion_wait', 'potion_full', 'potion_daily', 'potion_depth'].includes(code)) _msg = { text: tr(`e_${code}`), kind: 'err' };
+    else if (/^(pharmacy_|train_sick$)/.test(code)) _msg = { text: DigClimate.err(code) || d.error, kind: 'err' };   // #279
     else if (SPOT_TXT[code]) _msg = { text: tr(SPOT_TXT[code]), kind: 'err' };
     else _msg = { text: tr('e_generic', { msg: d.error || r.status }), kind: 'err' };
     if (r.status === 404 && code === 'preview_off') { _setAllowed(false); return; }
@@ -3601,6 +3642,7 @@ const DigVillage = (() => {
       if (inc.state !== 'empty') _drawGauge(ctx, b.x * T, b.y * T, b.w * T, b.h * T, inc, !!b.work);
       if (b.kind === 'well' && _bucket(b.id) && G.wellState(_bucket(b.id), _srvNow()).state === 'ready') _mark(ctx, '💧', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #172
       if (b.kind === 'arcane' && _manaReady()) _mark(ctx, '✨', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #263 : mana prêt
+      if (b.kind === 'pharmacy' && _remedyReady()) _mark(ctx, '🌿', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #279 : remède prêt
       if (b.kind === 'compost' && _compostReady()) _mark(ctx, '🌱', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #239 : engrais prêt
       const smelter = b.kind === (_foundryB() ? 'foundry' : 'forge');   // #203
       if (smelter && _smeltReady()) _mark(ctx, '🔥', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #181 : lingots prêts

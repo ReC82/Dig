@@ -609,6 +609,7 @@ const ADM_NAV = [
     subs: [
       { id: 'tests',      label: '🧪 Tests admin',        keywords: 'recette incubation opalisse œuf expérimental exploration bac à sable test éclosion' },
       { id: 'adventures', label: '🧭 Aventures',           keywords: 'aventure découverte lieu destination expédition durée énergie butin graine' },
+      { id: 'climate',    label: '🌡️ Climats et Pharmacie', keywords: 'climat jour météo maladie malade résistance risque pharmacie remède soin guérison calendrier affinité type fragile' },
       { id: 'caves',      label: '🕳️ Grottes',             keywords: 'sceau sceaux maîtrise compétence apprise capacité grotte sauvage pve combat étape karsto nid attente heure niveau énergie stamina colonie gardienne essai test' },
       { id: 'incubation', label: 'Incubation',            keywords: 'durée combustible charbon caresse soin réserve horloge' },
       { id: 'drop',       label: 'Drop & éditions',       keywords: 'drop minage probabilité édition quota plafond palier go' },
@@ -685,6 +686,7 @@ function loadCreaturesAdmin() {
   if (typeof wildCaveAdminLoad === 'function') wildCaveAdminLoad();   // #184
   if (typeof sealsAdminLoad === 'function') sealsAdminLoad();   // #232
   if (typeof adventuresAdminLoad === 'function') adventuresAdminLoad();   // #188
+  if (typeof climateAdminLoad === 'function') climateAdminLoad();   // #279
 }
 /** Articles de la Boutique payés en pièces : revente/stock des matériaux (#134), runes (#144), bombes (#146). */
 function loadConsumablesAdmin() {

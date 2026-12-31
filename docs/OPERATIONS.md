@@ -891,6 +891,7 @@ tous les inscrits, même sans village ; aucun écran de jeu ne propose d'essai e
 | Camp d'entraînement (#214) | 1 h 40 | ≈ 15 s | Camp d'entraînement | `camp_trial` |
 | Puits et cultures, champ gardé après la récolte (#171, #172, #235) | 4 h 30 | ≈ 25 s | Puits et cultures | `crops_trial` |
 | Puits évolutif, niveaux 1 à 5, récolte de 1 à 5 seaux (#236) | 7 h 30 de travaux, 30 min par collecte | ≈ 1 min | Puits amélioré | `well_trial` |
+| Climats et Pharmacie : remède préparé d'avance, retour malade imposé, soin ou guérison seule, jour suivant (#279) | 30 min de récolte, 2 h de maladie | ≈ 40 s | Climats et Pharmacie | `climate_trial` |
 | Composteur et engrais : composter, puis deux champs côte à côte, un à trois engrais sur l'un (#239) | 20 min de compost, 4 h de pousse | ≈ 45 s | Composteur | `compost_trial` |
 | Verger : préparer, planter, arroser, puis récolter deux fois la même plante (#241) | 30 min, 6 h de pousse, 4 h entre deux récoltes | ≈ 75 s | Verger | `orchard_trial` |
 | Ferme (#227) | 4 h 30 | ≈ 25 s | Ferme | `farm_trial` |

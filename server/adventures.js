@@ -18,6 +18,7 @@ const db        = require('./db');
 const viewCache = require('./viewCache');
 const previews  = require('./previews');
 const explore   = require('./creatureExplore');
+const climate   = require('./climate');
 const { PLACES, UNKNOWN, byId } = require('./adventureData');
 
 const { ExploreError } = explore;
@@ -132,7 +133,7 @@ function depart(userId, body = {}, { rand = n => crypto.randomInt(0, n) } = {}) 
     if (st.blocked) throw new ExploreError(409, st.blocked === 'all_discovered' ? 'Tous les lieux sont découverts.' : 'Tes découvertes en cours visent déjà les derniers lieux.', st.blocked);
     const place = st.free[rand(st.free.length)], durationMs = _adventureMs(s, st.found.size), ends = nowMs + durationMs, uuid = crypto.randomUUID();
     explore.spendForTrip(row, s.adventureCost, nowMs, ends);
-    const params = { mode: 'adventure', durationMinutes: durationMs / MIN, staminaCost: s.adventureCost, version: s.version };
+    const params = { mode: 'adventure', durationMinutes: durationMs / MIN, staminaCost: s.adventureCost, version: s.version, ...climate.freeze(row, nowMs) };   // #279
     conn().prepare(`INSERT INTO creature_explorations (uuid, user_id, creature_uuid, test, kind, zone_id, started_ms, ends_ms, stamina_cost, loot, params)
       VALUES (?, ?, ?, 0, 'adventure', ?, ?, ?, ?, '{}', ?)`).run(uuid, userId, row.uuid, place.id, nowMs, ends, s.adventureCost, JSON.stringify(params));
     return { payload: { exploration: uuid, durationMinutes: params.durationMinutes, staminaCost: s.adventureCost }, result: { exploration: uuid, endsAt: new Date(ends).toISOString() } };
@@ -175,12 +176,12 @@ function _playerView(userId) {
     if (view?.world) worlds[view.world.id] ??= { id: view.world.id, icon: view.world.icon, names: view.world.names, rules: view.world.rules, daily: view.world.daily, zones: view.world.zones };   // #253 : lieux exclusifs, à part
     return { id: uuid, ..._facts(c, sp, uuid, view, x), names: c.nickname ? { fr: c.nickname } : sp.names, image: sp.image, icon: sp.icon, facing: sp.facing ?? 'left', variant: c.variant ?? 'normal', resonance: c.resonance ?? 'normal', diet, dietNames: sp.diet?.names ?? null,
       ordinary: view?.mode === 'normal', stamina: rest.stamina, staminaMax: rest.staminaMax, adventureInMs: rest.state === 'tired' ? rest.readyInMs : 0,
-      expeditionInMs: view?.mode === 'normal' && !view.current ? view.staminaReadyInMs : 0, campMs: camp, inCave: explore.inCave(uuid),
+      expeditionInMs: view?.mode === 'normal' && !view.current ? view.staminaReadyInMs : 0, campMs: camp, inCave: explore.inCave(uuid), health: climate.health(uuid, now),
       run: view?.current ? { uuid: view.current.uuid, kind: view.current.kind ?? 'expedition', placeId: view.current.zoneId, ...(view.current.zoneId && !st.known.some(p => p.id === view.current.zoneId) ? { place: _pub(explore.zoneById(view.current.zoneId) ?? UNKNOWN) } : {}), durationMs: view.current.durationMs, leftMs: view.current.leftMs } : null };
   });
   return { mode: previews.playerMode(KEY, userId), nowMs: now, unknown: UNKNOWN,
     rules: { adventureMs: _adventureMs(s, st.found.size), adventureCost: s.adventureCost, expeditionMs: x.normal.durationMinutes * MIN, expeditionCost: x.normal.staminaCost, regenPerHour: x.normal.staminaRegenPerHour },
-    known: st.known.length, total: st.total, blocked: st.blocked, seedSeries: explore.seedSeries(userId, x), finds, diglings, worlds: Object.values(worlds), diets: require('./creatureForage').dietList(), types: _types(diglings), bags: (() => { try { const v = require('./leather').creaturesView(userId); return v && { items: v.items.filter(i => i.owned > 0) }; } catch (_) { return null; } })(),   // #256
+    climate: climate.view(userId, now), known: st.known.length, total: st.total, blocked: st.blocked, seedSeries: explore.seedSeries(userId, x), finds, diglings, worlds: Object.values(worlds), diets: require('./creatureForage').dietList(), types: _types(diglings), bags: (() => { try { const v = require('./leather').creaturesView(userId); return v && { items: v.items.filter(i => i.owned > 0) }; } catch (_) { return null; } })(),   // #256
     places: st.known.map(p => { const f = st.found.get(p.id); return { ..._pub(p), table: explore.placeTable(p, x), closed: s.closed.includes(p.id), discoveredMs: f?.discovered_ms ?? null, isNew: !!f && f.seen_ms == null }; }) };
 }
 const _types = list => { const own = new Set(list.map(d => d.type)); return require('./creatures').types().filter(t => own.has(t.id)).map(t => ({ id: t.id, icon: t.icon, names: t.names })); };

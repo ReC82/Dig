@@ -69,7 +69,7 @@ function breakdown(rows, params, gift = null) {
 function _views(list) {
   if (!list.length) return [];
   const x = _explore(), s = x.settings(), marks = a => a.map(() => '?').join(','), ids = list.map(e => e.id), uuids = list.map(e => e.uuid);
-  const loot = new Map(), xp = new Map();
+  const loot = new Map(), xp = new Map(), ills = require('./climate').illnessesOf(ids);   // #279
   for (const r of conn().prepare(`SELECT exploration_id id, item, qty FROM creature_explore_loot WHERE test = 0 AND exploration_id IN (${marks(ids)}) ORDER BY id`).all(...ids)) loot.set(r.id, [...(loot.get(r.id) ?? []), { item: r.item, qty: r.qty }]);
   for (const r of conn().prepare(`SELECT ref, xp, level_from f, level_to t FROM creature_xp_log WHERE source = 'expedition' AND ref IN (${marks(uuids)})`).all(...uuids)) xp.set(r.ref, r);
   return list.map(e => {
@@ -80,7 +80,7 @@ function _views(list) {
       place: { id: e.zone_id, names: z?.names ?? { fr: e.zone_id }, icon: z?.icon ?? null, thumb: z?.thumb ?? null, image: z?.image ?? null }, ...(w ? { world: w.names } : {}),
       ...(level ? { level } : {}), ...(bags.length ? { bags } : {}), ...(p.load ? { load: p.load } : {}),
       ...(b ? { detail: b.detail, loot: b.lines.map(l => (own.has(l.item) ? { ...l, only: true } : l)), idle: b.idle } : {}),
-      ...(g ? { xp: g.xp, ...(g.t > g.f ? { levelUp: g.t } : {}) } : {}) };
+      ...(g ? { xp: g.xp, ...(g.t > g.f ? { levelUp: g.t } : {}) } : {}), ...(ills.has(e.id) ? { sick: ills.get(e.id) } : {}) };
   });
 }
 

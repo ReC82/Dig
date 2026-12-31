@@ -193,6 +193,23 @@ async function processWell() {
   return out;
 }
 
+/** Climats du jour (#279) : une planche 3×3, dans l'ordre de server/climate.js. Voile de fond laissé par le modèle (alpha moyen) retiré, chaque dessin recadré et centré. */
+const CLIMATE_IDS = ['fournaise', 'gel', 'cendres', 'secheresse', 'maree', 'brumes', 'calme', 'brouillard', 'fremissement'];
+async function processClimates(size = 128) {
+  const { data, info } = await sharp(latest('climates')).ensureAlpha().raw().toBuffer({ resolveWithObject: true }), W = info.width, cell = Math.floor(W / 3), out = {};
+  for (let k = 0; k < data.length; k += 4) { data[k + 3] = Math.round(smooth((data[k + 3] - 176) / 64) * 255); if (!data[k + 3]) data[k] = data[k + 1] = data[k + 2] = 0; }
+  for (const [i, id] of CLIMATE_IDS.entries()) {
+    const cx = (i % 3) * cell, cy = Math.floor(i / 3) * cell; let x0 = W, y0 = W, x1 = 0, y1 = 0;
+    for (let y = cy; y < cy + cell; y++) for (let x = cx; x < cx + cell; x++) if (data[(y * W + x) * 4 + 3] > 128) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+    const file = path.join(OUT, `climate-${id}-${size}.webp`);
+    await sharp(data, { raw: { width: W, height: info.height, channels: 4 } }).extract({ left: x0, top: y0, width: x1 - x0 + 1, height: y1 - y0 + 1 })
+      .resize(size - 8, size - 8, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).extend({ top: 4, bottom: 4, left: 4, right: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } })
+      .webp({ quality: 86, alphaQuality: 100, effort: 6 }).toFile(file);
+    out[id] = fs.statSync(file).size;
+  }
+  return out;
+}
+
 async function main() {
   const i = process.argv.indexOf('--checks');
   const checks = i > 0 ? process.argv[i + 1] : null;
@@ -221,6 +238,12 @@ async function main() {
   if (process.argv.includes('--cistern')) { console.log(JSON.stringify({ 'cistern-1': await processBuilding('cistern-1') }, null, 2)); return; }
   // --compost : composteur et engrais (#239)
   if (process.argv.includes('--compost')) { console.log(JSON.stringify({ 'compost-1': await processBuilding('compost-1'), fertilizer: await processBuilding('fertilizer', [256]) }, null, 2)); return; }
+  // --pharmacy : Pharmacie, remèdes et climats du jour (#279)
+  if (process.argv.includes('--pharmacy')) {
+    const o = { 'pharmacy-1': await processBuilding('pharmacy-1'), climates: await processClimates() };
+    for (const f of ['remedy-balm', 'remedy-syrup', 'remedy-ointment']) o[f] = await processBuilding(f, [256]);
+    console.log(JSON.stringify(o, null, 2)); return;
+  }
   // --arcane : atelier des arcanes, mana et fragment de grimoire (#263)
   if (process.argv.includes('--arcane')) { console.log(JSON.stringify({ 'arcane-1': await processBuilding('arcane-1'), mana: await processBuilding('mana', [256]), 'grimoire-fragment': await processBuilding('grimoire-fragment', [256], { mirror: true }) }, null, 2)); return; }
   // --orchard : verger (#241), même cadre pour toutes les étapes
