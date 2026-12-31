@@ -9995,15 +9995,23 @@ function onBlockHit(cx, cy, ev) {
   }
   renderCharges();
 
+  // Magie (#263) : bloc touché par un sort — pièces, matériau et mètre, rien de ce qui est réservé au minage à la main
+  if (destroyed && Blocks.current.magic) {
+    handleBlockDestroyed(cx, cy, { isSuspicious: suspicious });
+    renderBlock();
+    renderStats();
+    Save.save();
+    return;
+  }
+
   // Œufs fossilisés (#153) : matériau NATUREL du bloc achevé à la main — un bloc transmuté par une rune (#144) n'y entre jamais
-  const spelled = !!Blocks.current.magic;   // #263 : bloc touché par un sort — pièces et matériau, rien de réservé au minage à la main
-  const handNatural = destroyed && !suspicious && !spelled && !(Blocks.current.runeId || (Blocks.current.nature && Blocks.current.nature !== Blocks.current.type))
+  const handNatural = destroyed && !suspicious && !(Blocks.current.runeId || (Blocks.current.nature && Blocks.current.nature !== Blocks.current.type))
     ? Blocks.idOf(Blocks.natureOf(Blocks.current)) : null;
   // Classement (#118, GO du 26/12) : une dernière tape trop rapide n'annule plus un coup valide déjà porté à ce bloc
   const counted = Blocks.handBreakCountsManual(Blocks.current, suspicious, _manualBlockRule);
-  if (destroyed) handleBlockDestroyed(cx, cy, spelled ? { isSuspicious: suspicious } : { isManual: counted, isSuspicious: !counted, fastFinish: counted && suspicious });
+  if (destroyed) handleBlockDestroyed(cx, cy, { isManual: counted, isSuspicious: !counted, fastFinish: counted && suspicious });
   // Œufs fossilisés (#135, 17/12) : bloc achevé par un COUP MANUEL non suspect (jamais un bloc mixte fini par l'Auto-Dig)
-  if (destroyed && !suspicious && !spelled) GameState.seasonStats.handFinalBlocks = (GameState.seasonStats.handFinalBlocks || 0) + 1;
+  if (destroyed && !suspicious) GameState.seasonStats.handFinalBlocks = (GameState.seasonStats.handFinalBlocks || 0) + 1;
   if (handNatural) {
     const byType = GameState.seasonStats.handFinalByType || (GameState.seasonStats.handFinalByType = {});
     byType[handNatural] = (byType[handNatural] || 0) + 1;

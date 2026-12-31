@@ -164,7 +164,9 @@ test('budget : dégâts max par clic et par seconde = valeurs max du client', ()
   // Une seule source de dégâts par type : clic (GameState.damage) et Auto-Dig (1 coup par seconde)
   const main = fs.readFileSync(path.join(ROOT, 'public/js/main.js'), 'utf8');
   // Pioche à charges (#71) : le coup manuel passe par PickaxeCharges.hit(GameState.damage), qui renvoie ces dégâts ou 1
-  assert.deepStrictEqual([...main.matchAll(/Blocks\.hit\(([^)]*)\)/g)].map(m => m[1]).sort(), ['dmg', 'strike.damage']);
+  // #263 : c.damage = sort décidé et enregistré par le serveur (magic.cast), crédité une fois au budget par magic.depthCredit
+  assert.deepStrictEqual([...main.matchAll(/Blocks\.hit\(([^)]*)\)/g)].map(m => m[1]).sort(), ['c.damage', 'dmg', 'strike.damage']);
+  assert.match(main, /hit = r\.data\.cast;/); assert.match(fs.readFileSync(path.join(ROOT, 'server/seasons.js'), 'utf8'), /require\('\.\/magic'\)\.depthCredit/);
   // #81 : coup plein = GameState.damage + bonus de souvenirs, plafonné par GameState.eventBonusCaps.damage ; #242 : + Potion de Force active (forcePotion.extraDamage au serveur)
   assert.match(main, /const usual = MicroBonus\.clickDamage\(GameState\.damage, GameState\.eventBonuses, \{ block: Blocks\.natureOf\(Blocks\.current\), cap: GameState\.eventBonusCaps\.damage \}\);\s+const force = _forceBonus\(\), full = GameState\.normAmount\(usual \+ force\);\s+(?:\/\/[^\n]*\n\s+)?const savePct = MicroBonus\.chargeSavePct\([^\n]+\n\s+const strike = PickaxeCharges\.hit\(full, Date\.now\(\), savePct\);/);
   // Les bonus n'entrent dans le jeu QUE par GameState.setEventBonuses, qui borne aux bornes techniques SAFETY_BOUNDS
