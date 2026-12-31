@@ -693,6 +693,16 @@ Code : `server/monumentParts.js` (parts, simulateur, ouverture, droits, pose), `
 - **Retour arrière du code** : suspendre les bonus, puis redéployer ; les tables `monument_parts`, `monument_rewards`, `inventory_fractions`, `harvest_*` sont
   ignorées et un chantier V2 refuse tout don (recette vide). Un monument posé s'affiche alors comme un bâtiment inconnu, sans perte.
 
+## Retirer un chantier à dons libres (ticket #261)
+
+- **Archiver** (panel → Monuments → Modifier → état `archived`) retire un chantier inachevé des écrans joueur, du « ! » et des dons : ancien lien ou page
+  restée ouverte → 410 `retired`, « Ce chantier a été retiré. ». Rien n'est supprimé (définition, stades, dons, journal). Achevé, il reste en galerie.
+- **Restitution** : jamais automatique depuis le panel. Une décision `retire: [slugs]` de `OWNER_DECISIONS` (`server/monuments.js`) archive puis rend chaque don
+  réel dont le débit est prouvé (même compte, clé, matériau et quantité dans `inventory_ledger`), une fois : crédit `monument_refund` et ligne
+  `monument_refunds` (ajout seul). Un cas douteux n'est pas rendu et figure dans `unclear` (audit `refund`).
+- **Réutiliser** : remettre l'état `active` et de nouvelles dates ; un don rendu ne compte plus dans la progression.
+- **Noël 2026** : décision `issue261-retire-noel-2026-2026-12-31`, une seule fois. La Statue du premier mineur (#210) n'est pas concernée.
+
 ## Rendement de la Forge (ticket #204)
 
 Forge → Pierre, Grès ou Granite → **Rendement** : 1,1 à 1,5 matériau par bloc cassé à la main (niveaux 1 à 5), réel et ouvert à tous.

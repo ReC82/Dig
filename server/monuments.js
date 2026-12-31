@@ -167,6 +167,21 @@ function init() {
     CREATE TRIGGER IF NOT EXISTS trg_monument_completions_real_no_delete BEFORE DELETE ON monument_completions
       WHEN old.scope = 'real'
       BEGIN SELECT RAISE(ABORT, 'Achèvements réels figés (#132) : seul le bac à sable se réinitialise'); END;
+    -- Dons rendus aux joueurs d'un chantier retiré (#261) : au plus UNE restitution par don. Le don d'origine reste intact ; le compte
+    -- se lit dans monument_contributions, jamais recopié ici.
+    CREATE TABLE IF NOT EXISTS monument_refunds (
+      contribution_id  INTEGER PRIMARY KEY,
+      debit_ledger_id  INTEGER NOT NULL UNIQUE,
+      credit_ledger_id INTEGER NOT NULL UNIQUE,
+      item             TEXT    NOT NULL,
+      qty              INTEGER NOT NULL CHECK (qty > 0),
+      reason           TEXT    NOT NULL,
+      created_at       TEXT    NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE TRIGGER IF NOT EXISTS trg_monument_refunds_no_update BEFORE UPDATE ON monument_refunds
+      BEGIN SELECT RAISE(ABORT, 'monument_refunds est en ajout seul (#261)'); END;
+    CREATE TRIGGER IF NOT EXISTS trg_monument_refunds_no_delete BEFORE DELETE ON monument_refunds
+      BEGIN SELECT RAISE(ABORT, 'monument_refunds est en ajout seul (#261)'); END;
   `);
   // Stades illustrés (#132, GO du propriétaire du 19/12) : colonne AJOUTÉE, nulle = pas de stade (image de repli)
   if (!conn().prepare('PRAGMA table_info(monuments)').all().some(c => c.name === 'stages')) conn().exec('ALTER TABLE monuments ADD COLUMN stages TEXT');
@@ -286,7 +301,34 @@ const OWNER_DECISIONS = [
     note: 'Illustrations par stade des Pères Noël (#132, GO du propriétaire du 19/12/2026)',
     features: [], monuments: [],
     stages: Object.fromEntries(NOEL_2026.map(m => [m.slug, [0, 25, 50, 75, 100].map(at => ({ at, image: `asset:${m.slug}-${at}` }))])) },
+  // #261, GO du propriétaire du 29/12/2026 : les 3 Pères Noël (et eux seuls) sont retirés des chantiers, sans rien supprimer ; les dons
+  // réels dont le débit est prouvé dans inventory_ledger sont rendus, une fois chacun. Monument achevé : intouché.
+  { id: 'issue261-retire-noel-2026-2026-12-31', configKey: 'monuments_retired',
+    note: 'Retrait des trois chantiers de Noël et restitution des dons réels (#261, GO du propriétaire du 29/12/2026)',
+    features: [], monuments: [], retire: NOEL_2026.map(m => m.slug) },
 ];
+
+/**
+ * Rend les dons RÉELS d'un chantier retiré et inachevé (#261) : exactement la quantité débitée, une fois par don. Un don n'est rendu que
+ * si son débit est retrouvé sans ambiguïté (même compte, même clé, même matériau, même quantité, une seule ligne) et que le compte existe
+ * encore ; sinon il est laissé tel quel et listé dans `unclear`. À appeler dans une transaction.
+ */
+function _refundRetired(m, reason) {
+  const c = conn(), out = { gifts: 0, units: 0, already: 0, unclear: [] };
+  for (const g of c.prepare("SELECT * FROM monument_contributions WHERE scope = 'real' AND monument_id = ? ORDER BY id").all(m.id)) {
+    if (c.prepare('SELECT 1 FROM monument_refunds WHERE contribution_id = ?').get(g.id)) { out.already++; continue; }
+    const debits = c.prepare("SELECT id, delta FROM inventory_ledger WHERE user_id = ? AND kind = 'contribute' AND ref = ? AND item = ?").all(g.user_id, g.request_id, g.item);
+    if (debits.length !== 1 || debits[0].delta !== -g.qty || !c.prepare('SELECT 1 FROM users WHERE id = ?').get(g.user_id)) { out.unclear.push(g.id); continue; }
+    const ref = `monument_refund:${g.id}`;
+    _adjust('real', g.user_id, g.item, g.qty, { kind: 'monument_refund', ref });
+    const credit = c.prepare("SELECT id FROM inventory_ledger WHERE user_id = ? AND kind = 'monument_refund' AND ref = ?").get(g.user_id, ref).id;
+    c.prepare('INSERT INTO monument_refunds (contribution_id, debit_ledger_id, credit_ledger_id, item, qty, reason) VALUES (?, ?, ?, ?, ?, ?)')
+      .run(g.id, debits[0].id, credit, g.item, g.qty, reason);
+    out.gifts++; out.units += g.qty;
+  }
+  if (out.gifts || out.unclear.length) _audit(m.id, 'refund', out, reason);
+  return out;
+}
 
 function applyOwnerDecisions(list = OWNER_DECISIONS) {
   const c = conn();
@@ -319,6 +361,15 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
           if (_json(m.stages, []).length) { (done.stages ??= {})[slug] = 'inchangés (déjà choisis dans le panel)'; continue; }
           saveMonument(m.id, { stages: list }, { actor: `décision ${d.id}` });   // illustration manquante → erreur, retentée au prochain démarrage
           (done.stages ??= {})[slug] = list.map(x => x.at).join('/');
+        }
+        for (const slug of d.retire ?? []) {
+          const m = getMonument(c.prepare('SELECT id FROM monuments WHERE slug = ?').get(slug)?.id);
+          if (!m) { (done.retired ??= {})[slug] = 'absent'; continue; }
+          if (m.parts || _progressOf('real', m).complete || c.prepare("SELECT 1 FROM monument_completions WHERE scope = 'real' AND monument_id = ?").get(m.id)) {
+            (done.retired ??= {})[slug] = m.parts ? 'inchangé (participations)' : 'inchangé (achevé)'; continue;
+          }
+          if (m.status !== 'archived') saveMonument(m.id, { status: 'archived' }, { actor: `décision ${d.id}` });
+          (done.retired ??= {})[slug] = _refundRetired(m, `décision ${d.id}`);
         }
         for (const slug of d.monuments ?? []) {
           const m = c.prepare('SELECT id, visibility, updated_by FROM monuments WHERE slug = ?').get(slug);
@@ -515,15 +566,20 @@ function _row(r) {
 const getMonument = id => _row(conn().prepare('SELECT * FROM monuments WHERE id = ?').get(Number(id)));
 const allMonuments = () => conn().prepare('SELECT * FROM monuments ORDER BY sort_order, id').all().map(_row);
 
+/** Chantier à dons libres archivé avant d'être achevé (#261) : retiré, donc absent des écrans joueur. Achevé, il reste dans la galerie. */
+const _retired = (m, scope) => !!m && !m.parts && m.status === 'archived' && !_progressOf(scope, m).complete;
+
 function _visibleIn(m, scope) {
-  if (!m || m.status === 'draft') return false;
+  if (!m || m.status === 'draft' || _retired(m, scope)) return false;
   if (m.parts) return scope === 'real' && m.visibility === 'public' && !!m.parts.lockedAt;   // #210 : jamais de part de TEST
   return scope === 'sandbox' ? VISIBILITY.includes(m.visibility) : m.visibility === 'public';
 }
 
+// Un don rendu (#261) reste au journal mais ne compte plus : ni progression, ni contributeurs, même si le chantier est rouvert un jour.
+const NOT_REFUNDED = 'id NOT IN (SELECT contribution_id FROM monument_refunds)';
 function _given(scope, monumentId) {
   const out = {};
-  for (const r of conn().prepare('SELECT item, SUM(qty) q FROM monument_contributions WHERE scope = ? AND monument_id = ? GROUP BY item').all(scope, monumentId)) out[r.item] = r.q;
+  for (const r of conn().prepare(`SELECT item, SUM(qty) q FROM monument_contributions WHERE scope = ? AND monument_id = ? AND ${NOT_REFUNDED} GROUP BY item`).all(scope, monumentId)) out[r.item] = r.q;
   return out;
 }
 
@@ -557,7 +613,7 @@ function _contributors(scope, m, limit = 10) {
   }
   const need = Object.fromEntries(m.recipe.map(x => [x.item, x.qty]));
   const rows = conn().prepare(`SELECT user_id, item, SUM(qty) q, MIN(id) first FROM monument_contributions
-      WHERE scope = ? AND monument_id = ? AND user_id > 0 AND ${db.NOT_QA('user_id')} GROUP BY user_id, item`).all(scope, m.id);
+      WHERE scope = ? AND monument_id = ? AND user_id > 0 AND ${NOT_REFUNDED} AND ${db.NOT_QA('user_id')} GROUP BY user_id, item`).all(scope, m.id);
   const by = new Map();
   const total = Object.values(need).reduce((a, b) => a + b, 0) || 1;
   for (const r of rows) {
@@ -654,7 +710,7 @@ function _playerMonument(scope, m, userId, nowMs, stock = null) {
   const c = _contributors(scope, m);
   const mine = c.all.find(x => x.userId === userId) ?? null;
   const myItems = {};
-  for (const r of conn().prepare('SELECT item, SUM(qty) q FROM monument_contributions WHERE scope = ? AND monument_id = ? AND user_id = ? GROUP BY item')
+  for (const r of conn().prepare(`SELECT item, SUM(qty) q FROM monument_contributions WHERE scope = ? AND monument_id = ? AND user_id = ? AND ${NOT_REFUNDED} GROUP BY item`)
     .all(scope, m.id, userId)) myItems[r.item] = r.q;
   return {
     id: m.id, slug: m.slug, eventKey: m.eventKey, names: m.names, descriptions: m.descriptions, rewardNote: m.rewardNote, icon: m.icon,
@@ -700,6 +756,11 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
     myMonuments: ma?.scope === 'real' ? Parts.rewards(userId) : [] };
 }
 
+/** Ancien lien ou page restée ouverte (#261) : dit que le chantier est retiré (410), seulement s'il était public ; sinon 404 habituel. */
+function _refuseRetired(m, scope) {
+  if (_retired(m, scope) && (scope === 'sandbox' || m.visibility === 'public')) throw new MonumentError(410, 'Ce chantier a été retiré.', 'retired');
+}
+
 /** Journal du joueur (portée courante) : dons faits, plus derniers dons de tous sur un monument. */
 function history(userId, { monumentId = null, limit = 30 } = {}) {
   const { scope } = _monMust(userId);
@@ -710,6 +771,7 @@ function history(userId, { monumentId = null, limit = 30 } = {}) {
   let recent = [];
   if (monumentId != null) {
     const m = getMonument(monumentId);
+    _refuseRetired(m, scope);
     if (!_visibleIn(m, scope)) throw new MonumentError(404, 'Monument introuvable.', 'not_found');
     recent = conn().prepare(`SELECT id, user_id, item, qty, created_at FROM monument_contributions WHERE scope = ? AND monument_id = ?
         ORDER BY id DESC LIMIT ?`).all(scope, m.id, n)
@@ -737,6 +799,7 @@ function contribute(userId, monumentId, { item, qty, requestId } = {}, { nowMs =
       return { duplicate: true, contribution: { id: dup.id, item: dup.item, qty: dup.qty }, stockLeft: stockOf(scope, userId, stockKey ?? INV_KEY)[it] ?? 0 };
     }
     const m = getMonument(monumentId);
+    _refuseRetired(m, scope);
     if (!_visibleIn(m, scope)) throw new MonumentError(404, 'Monument introuvable.', 'not_found');
     if (m.parts) throw new MonumentError(409, 'Ce monument se construit par participations.', 'parts_only');
     const line = m.recipe.find(x => x.item === it);
@@ -834,6 +897,8 @@ function completions(scope = 'real') {
   }));
 }
 
+const _refundsOf = id => conn().prepare(`SELECT COUNT(*) gifts, COALESCE(SUM(r.qty), 0) units FROM monument_refunds r
+  JOIN monument_contributions g ON g.id = r.contribution_id WHERE g.monument_id = ?`).get(id);
 function _realGiven(id) { return conn().prepare("SELECT COUNT(*) n FROM monument_contributions WHERE scope = 'real' AND monument_id = ?").get(id).n; }
 
 /** Création (bouton « Ajouter ») ou mise à jour. Une recette ne peut pas descendre sous ce qui est déjà donné en réel. */
@@ -969,7 +1034,7 @@ function adminView({ nowMs = Date.now() } = {}) {
       const c = _contributors(scope, m, 20);
       scopes[scope] = { progress: prog, phase: _phase(m, prog, nowMs), contributors: c.top, contributorCount: c.count, stage: stageOf(m, prog).stage };
     }
-    return { ...m, image: _imageUrl(m.imageSha), imageCandidate: _imageUrl(m.imageCandidateSha), realContributions: _realGiven(m.id), scopes,
+    return { ...m, image: _imageUrl(m.imageSha), imageCandidate: _imageUrl(m.imageCandidateSha), realContributions: _realGiven(m.id), refunds: _refundsOf(m.id), scopes,
       stagesResolved: (m.stages ?? []).map(x => ({ ...x, url: stageImage(x.image)?.thumb ?? null })) };
   });
   const realStock = conn().prepare('SELECT COUNT(DISTINCT user_id) players, COALESCE(SUM(qty), 0) units FROM inventory_stock').get();
