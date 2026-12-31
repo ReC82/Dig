@@ -78,7 +78,7 @@ Les Diglings ont donné 48 % de l'argile, mais 6 % de la pierre et 4 % du grès.
 
 - `materials-288-watch.js` montre maintenant les gemmes, le platine et la terre, les dépenses par usage et l'apport de chaque destination. Lecture seule, sans nom.
 - Un test ajouté : usages bien séparés, trajets d'essai exclus.
-- **Tests locaux** : profil STANDARD, 7/399 fichiers, 71/71 verts en 31 s (arbre `b79ecfdd9cbf`). GitHub Actions : verdict et liens dans le commentaire du ticket.
+- **Tests locaux** : profil STANDARD, 7/399 fichiers, 71/71 verts en 31 s (arbre `b79ecfdd9cbf`). GitHub Actions : success sur [branche](https://github.com/ReC82/Dig/actions/runs/53000616867) et [`develop`](https://github.com/ReC82/Dig/actions/runs/53000622887), SHA `a51a5bb`.
 - **Changelog joueur, Bientôt, API IA, recette UX, drapeaux** : sans objet, rien ne change dans le jeu.
 
 ## État réel
@@ -317,4 +317,10 @@ Copies de la base de production et worktree de release supprimés avant ce bilan
 - supprimé : dossier de session /tmp/dig-session-288-gVUZeV (4 Ko)
 - supprimé : dossier de session /tmp/dig-session-288-ne7ab2 (4.1 Mo)
 - supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-288/server/data/test-trial-hub-269-584036.sqlite (956 Ko)
+- supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-288 (423.7 Mo)
+
+Mise à jour de 17:40 :
+
+**Nettoyage fin de ticket #288** : 2 élément(s) supprimé(s) (423.7 Mo) · libre 17.59 Go → 18.00 Go · conservés 0 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-288-zQ6bay (4 Ko)
 - supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-288 (423.7 Mo)
