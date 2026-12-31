@@ -55,7 +55,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
       setSanta('archived'); const before = db.prepare('SELECT SUM(qty) q FROM inventory_stock WHERE user_id = ?').get(uid).q;
       await page.click('.mon-confirm'); await page.waitForSelector('.mon-msg[role=status]');
       const said = await page.textContent('.mon-msg[role=status]'), want = await page.evaluate(l => DigMonuments._txt[l].e_retired, lang);
-      check(`${tag} : « ${want} »`, said === want, said); check(`${tag} : retour à la liste sans le chantier`, (await tiles()).length === 1);
+      check(`${tag} : « ${want} »`, said === want, said); check(`${tag} : retour à la liste et aux trois onglets`, (await tiles()).length === 1 && (await page.$$('.mon-tab')).length === 3);
       check(`${tag} : aucun débit`, db.prepare('SELECT SUM(qty) q FROM inventory_stock WHERE user_id = ?').get(uid).q === before);
       await page.screenshot({ path: `${SHOTS}/m261-${tag}-retire.png` });
       const direct = await page.evaluate(async id => { const r = await fetch(`/api/monuments/history?monument=${id}`); return [r.status, (await r.json()).code]; }, santa);

@@ -878,9 +878,9 @@ const DigMonuments = (() => {
     const tabs = _tabList();
     if (vil && !tabs.length) { host.appendChild(el('p', 'mon-note muted', tr('mon_empty'))); return; }
     if (!tabs.some(([k]) => k === tab)) tab = tabs[0][0];
-    if (tabs.length > 1 && !(vil && detail != null)) host.appendChild(_tabs());
     // #261 : fiche ouverte (ou ancien lien) d'un chantier retiré → retour aux chantiers, avec une phrase
     if (detail != null && tab !== 'inv' && tab !== 'egg' && data.monumentsEnabled && !data.monuments.some(m => m.id === detail)) { detail = null; pending = null; _flashMsg = tr('e_retired'); setTimeout(() => { if (_flashMsg === tr('e_retired')) _flashMsg = null; }, 4000); }
+    if (tabs.length > 1 && !(vil && detail != null)) host.appendChild(_tabs());
     if (_flashMsg) { const f = el('p', 'mon-msg', _flashMsg); f.setAttribute('role', 'status'); host.appendChild(f); }
     if (tab === 'egg') host.appendChild(_cr().paneSpecial());
     else if (tab === 'inv') host.appendChild(_inventory());
