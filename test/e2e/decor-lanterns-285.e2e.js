@@ -55,7 +55,9 @@ async function run(browser, f) {
   const [w, h] = f, p = await open(browser, f, false), { page, look, set, shot } = p;
   await set(GOLD);
   if (OLD) { await look(false); await pause(200); await shot(`avant-${w}`); await look(true); await pause(200); }
-  await shot(`apres-${w}`); await contrast(p, `${w}`);
+  await shot(`apres-${w}`);
+  const glow = at => page.evaluate(at => document.getAnimations().filter(a => /^lantern-/.test(a.animationName)).forEach(a => { if (at == null) return a.play(); a.pause(); a.currentTime = (a.effect.getComputedTiming().delay || 0) + at[a.animationName] * a.effect.getComputedTiming().duration; }), at);
+  await glow({ 'lantern-glow': 0.371, 'lantern-flame': 0.501 }); await contrast(p, `${w} lueur au maximum`); await glow(null);
   const off = await anchor(page); check(Math.max(...off) <= 2, `${w} : halo décalé ${off}`);
   await page.setViewportSize({ width: w, height: h - 140 }); await pause(200); const off2 = await anchor(page); check(Math.max(...off2) <= 2, `${w} redimensionné : halo décalé ${off2}`); await page.setViewportSize({ width: w, height: h });
   const n = await page.evaluate(() => { const r = [...document.querySelectorAll('#lanterns i')].map(e => e.getBoundingClientRect()); return { anims: document.getAnimations().filter(a => /^lantern-/.test(a.animationName)).length, catches: r.some(b => document.elementsFromPoint(b.x + b.width / 2, b.y + b.height / 2).some(e => e.closest('#lanterns'))), overflow: document.documentElement.scrollWidth - innerWidth }; });
