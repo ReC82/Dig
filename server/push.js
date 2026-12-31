@@ -318,6 +318,7 @@ function _timers(uid, want) {
     for (const x of all('SELECT id, ready_ms e FROM leather_crafts WHERE user_id = ? AND collected_ms IS NULL', uid)) out.push({ subject: `l:${x.id}`, cat: 'craft', due: x.e });
     for (const x of all('SELECT id, ready_ms e FROM potion_crafts WHERE user_id = ? AND collected_ms IS NULL', uid)) out.push({ subject: `r:${x.id}`, cat: 'craft', due: x.e });   // #228
     for (const x of all('SELECT id, ready_ms e FROM pharmacy_batches WHERE user_id = ? AND collected_ms IS NULL', uid)) out.push({ subject: `h:${x.id}`, cat: 'craft', due: x.e });   // #279
+    for (const x of all('SELECT id, ready_ms e FROM sawmill_crafts WHERE user_id = ? AND collected_ms IS NULL', uid)) out.push({ subject: `w:${x.id}`, cat: 'craft', due: x.e });   // #281
     for (const x of all('SELECT id, ready_ms e FROM compost_batches WHERE user_id = ? AND collected_ms IS NULL', uid)) out.push({ subject: `q:${x.id}`, cat: 'craft', due: x.e });   // #239
   }
   if (want.has('craft')) for (const x of all('SELECT id, ready_ms e FROM mana_batches WHERE user_id = ? AND collected_ms IS NULL', uid)) out.push({ subject: `m:${x.id}`, cat: 'craft', due: x.e });   // #263
@@ -432,6 +433,7 @@ function _fact(uid, e, ref, now, cache) {
   if (k === 'l') return one('SELECT 1 FROM leather_crafts WHERE id = ? AND user_id = ? AND collected_ms IS NULL AND ready_ms <= ?', Number(a), uid, now) ? { kind: 'leather' } : null;
   if (k === 'r') return one('SELECT 1 FROM potion_crafts WHERE id = ? AND user_id = ? AND collected_ms IS NULL AND ready_ms <= ?', Number(a), uid, now) ? { kind: 'potion' } : null;   // #228
   if (k === 'h') return one('SELECT 1 FROM pharmacy_batches WHERE id = ? AND user_id = ? AND collected_ms IS NULL AND ready_ms <= ?', Number(a), uid, now) ? { kind: 'remedy' } : null;   // #279
+  if (k === 'w') { const x = one('SELECT item FROM sawmill_crafts WHERE id = ? AND user_id = ? AND collected_ms IS NULL AND ready_ms <= ?', Number(a), uid, now); return x ? { kind: x.item === 'planche_bois' ? 'planks' : 'cart' } : null; }   // #281
   if (k === 'q') return one('SELECT 1 FROM compost_batches WHERE id = ? AND user_id = ? AND collected_ms IS NULL AND ready_ms <= ?', Number(a), uid, now) ? { kind: 'compost' } : null;   // #239
   if (k === 'm') return one('SELECT 1 FROM mana_batches WHERE id = ? AND user_id = ? AND collected_ms IS NULL AND ready_ms <= ?', Number(a), uid, now) ? { kind: 'mana' } : null;   // #263
   if (k === 'e') return one("SELECT 1 FROM training_sessions WHERE id = ? AND user_id = ? AND status = 'active' AND ready_ms <= ?", Number(a), uid, now) ? { kind: 'training' } : null;

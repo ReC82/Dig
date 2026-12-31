@@ -3269,6 +3269,7 @@ require('./runeRoutes').register(app, { limit, requireAdmin, actorOf: req => `ad
 require('./bombRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // bombes (#146)
 require('./magic').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // magie du mineur (#263)
 require('./magicTrial').register(app, { limit });
+require('./sawmill').register(app, { requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Scierie (#281)
 require('./climate').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // climats et Pharmacie (#279)
 require('./rageRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // mode Rage + potions (#166)
 require('./mineLots').register(app, { limit });   // derniers lots de matériaux (#274)
@@ -3295,6 +3296,7 @@ require('./statsTrial').register(app, { limit });
 require('./chestTrial').register(app, { limit });   // #274 : coffres de la mine, à la main ou à la clé
 require('./miningTrial').register(app, { limit });   // #266 : minage profond, actuel / proposé
 require('./bagsTrial').register(app, { limit });   // #256 : deux sacoches, essai rapide
+require('./cartTrial').register(app, { limit });   // #281 : carriole et récolte longue, essai rapide
 require('./skillTrial').register(app, { limit });   // #255 : compétences par emplacement, essai rapide
 require('./adventureRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
 require('./foundryRoutes').register(app, { limit });   // essai gratuit de la Fonderie (#203)
@@ -4016,6 +4018,8 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0
 require('./climate').init();   // Climats du jour, maladies et Pharmacie (#279) : tables en ajout seul ; ouverts à tous (GO du 30/12), une fois
 require('./pharmacy').init();
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./climate').applyOpening();
+require('./sawmill').init();   // Scierie et carriole de récolte (#281) : tables en ajout seul ; ouvertes à tous (GO du 31/12), une fois, après les textes de l'artisanat (#199)
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./sawmill').applyOwnerDecisions(); require('./cartTrial').applyOpening(); }
 require('./compost').init();   // Composteur et engrais (#239) : table en ajout seul ; ouvert à tous (GO du 29/12), une fois
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./compost').applyOwnerDecisions();
 require('./farm').init();   // Ferme (#227) : porte du bâtiment ; ouverte à tous (GO du 28/12), une fois

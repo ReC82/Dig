@@ -4195,6 +4195,15 @@
       <div id="smt-accounts"></div>
       <details class="mb-fold"><summary>Derniers lots</summary><div style="overflow-x:auto"><table><thead><tr><th>Lancé (UTC)</th><th>Portée</th><th>Joueur</th><th>Lot</th><th>Débité</th><th>Barème</th><th>État</th></tr></thead><tbody id="smt-recent"></tbody></table></div></details>
     </div>
+    <div class="overview-card" id="saw-card" data-sub="levels">
+      <!-- #281 : Scierie, planches et carriole -->
+      <h4 style="margin-top:10px">🪚 Scierie et carriole de récolte</h4>
+      <p id="saw-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Une fabrication à la fois, débitée au lancement ; coût et durée figés pour un lot en cours. La recette de la planche est unique : la modifier ici ou dans l'Atelier d'artisanat revient au même. Récolte longue : « récoltes à la suite » tire autant de récoltes ordinaires, chacune avec ses bonus de sacoche et de niveau ; graine, trouvailles rares et garantie de graine ne comptent qu'une fois. Durée allongée par la charge et réduite par la vitesse, comme une récolte normale. Départs déjà faits : règles inchangées. Coût du bâtiment : onglet Bâtiments (<code>scierie</code>).</p></div></details>
+      <div id="saw-form"></div>
+      <button type="button" class="btn btn-primary" id="saw-save">Enregistrer la Scierie</button>
+      <p id="saw-msg" class="hidden"></p>
+    </div>
     <div class="overview-card" id="cky-card" data-sub="levels">
       <!-- #182 : clés des coffres de la mine — ouvertes à tous avec la fonte le 26/12/2026 -->
       <h4 style="margin-top:10px">🗝️ Atelier d'artisanat — clés des coffres de la mine</h4>
@@ -5437,6 +5446,7 @@
 <script src="smelting-admin.js"></script>
 <script src="chest-keys-admin.js"></script>
 <script src="leather-admin.js"></script>
+<script src="sawmill-admin.js"></script>
 <script src="training-admin.js"></script>
 <script src="digling-stats-admin.js"></script>
 <script src="lithomancy-admin.js"></script>

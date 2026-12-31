@@ -13,7 +13,8 @@
  *     le mécanisme de coffre normal : même tirage (graine + numéro du bloc), ni relance, ni butin de plus, ni effet sur le bloc suivant.
  *     JAMAIS compté manuel (classement), aucune chance d'œuf, aucune frappe de Rage, aucune charge. Refus SANS débit : autre
  *     bloc, mauvais coffre, bloc festif ou transmuté, duel, vérification anti-bot, page sans la main, bloc déjà ouvert (clé, Rage, bombe).
- *   - PLANCHES (#199) : matériau de construction des extensions du village, fabriqué au même établi dès le niveau 1.
+ *   - PLANCHES (#199) : matériau de construction. Fabriquées à la Scierie (#281, sawmill.js) dès qu'elle est ouverte à ce compte ; la recette, elle, se règle
+ *     toujours ici. Scierie fermée : à cet établi, dès le niveau 1. Un lot de planches commencé ici s'y récupère toujours.
  *   - DRAPEAU `chest_keys` (#131). Privé/pilote = RECETTE : bâtiment non débité, ingrédients et clés de TEST, durée ÷ `speed`,
  *     ouverture SIMULÉE (contenu montré, coffre intact, rien crédité). Public = RÉEL ; attend l'accord du propriétaire sur le barème et le
  *     classement (« GO » + note). OFF = tout est fermé et conservé.
@@ -309,12 +310,15 @@ function _op(userId, kind, body, opts, fn) {
   });
 }
 
+/** #281 — planches parties à la Scierie pour ce compte. */
+const _moved = userId => { try { return require('./sawmill').open(userId); } catch (_) { return false; } };
 /** Lance un lot de clés. `version` = barème vu par le joueur : refus sans débit s'il a changé. */
 function start(userId, body = {}, opts = {}) {
   const it = BY_ID.get(String(body.item ?? '')), qty = body.qty;
   return _op(userId, 'key_start', body, opts, ({ scope, req, now, level }, cur) => {
     if (!it) throw new VillageError(400, 'Recette inconnue.', 'bad_item');
     const s = settings(), x = s.recipes[it.id], rows = village.levels(TYPE);
+    if (it === PLANK && _moved(userId)) throw new VillageError(409, 'Les planches se fabriquent maintenant à la Scierie.', 'plank_moved');
     if (!Number.isSafeInteger(qty) || qty < 1 || qty > s.maxQty) throw new VillageError(400, `Quantité : entre 1 et ${s.maxQty}.`, 'bad_qty');
     if (!_unlocked(it, level, rows)) throw new VillageError(409, 'Cette clé demande un atelier de niveau supérieur.', 'key_locked', { needLevel: _needLevel(it, rows) });
     if (cur) throw new VillageError(409, 'L\'atelier est déjà occupé.', 'key_busy');
@@ -433,12 +437,12 @@ function depthCredit(userId, seasonId, claimedDepth, nowMs = Date.now()) {
 function villageView(userId, villageScope, buildings = []) {
   const scope = scopeOf(userId, villageScope);
   if (!scope) return null;
-  const s = settings(), own = stockOf(scope, userId), mats = materialsOf(scope, userId), rows = village.levels(TYPE), level = _workshop(buildings, scope)?.level ?? 0;
+  const s = settings(), own = stockOf(scope, userId), mats = materialsOf(scope, userId), rows = village.levels(TYPE), level = _workshop(buildings, scope)?.level ?? 0, cur = active(scope, userId), moved = _moved(userId);
   return { test: scope === 'sandbox', version: s.version, maxQty: s.maxQty, maxOwned: s.maxOwned, speed: scope === 'sandbox' ? s.speed : 1, level,
     refined: Object.fromEntries([...smelting.ITEMS, ...MATERIALS, WOOD()].map(i => [i.id, { names: i.names, image: i.image }])),
-    stock: mats, job: _pub(active(scope, userId)),
+    stock: mats, job: _pub(cur), ...(moved ? { moved: { type: 'scierie', built: buildings.some(b => b.type === 'scierie') } } : {}),   // #281 : où sont les planches
     items: ITEMS.map(i => ({ ...i, ...s.recipes[i.id], unitMs: _unitMs(s, i.id, scope), owned: own[i.id], needLevel: _needLevel(i, rows), locked: !_unlocked(i, level, rows) })),
-    planks: MATERIALS.map(i => ({ ...i, ...s.recipes[i.id], unitMs: _unitMs(s, i.id, scope), owned: mats[i.id], needLevel: 1, locked: false })) };
+    planks: MATERIALS.filter(i => !moved || cur?.item === i.id).map(i => ({ ...i, ...s.recipes[i.id], unitMs: _unitMs(s, i.id, scope), owned: mats[i.id], needLevel: 1, locked: false })) };
 }
 
 /** Écran de minage : clés possédées, et ouverture réelle payée mais pas encore appliquée par le client (coupure, F5). */

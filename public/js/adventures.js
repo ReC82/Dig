@@ -136,6 +136,7 @@ const DigAdventures = (() => {
   let root = null, body = null, opener = null, onClose = null, data = null, seenAt = 0, busy = false, msg = null, report = null, key = null, touched = false, clock = null;
   /** Où l'on est : onglet, puis pile d'écrans ({ k: 'place' | 'pick' | 'run', … }) ; un niveau de Retour chacun. `with_` : Digling choisi à l'ouverture (fiche). */
   let tab = 'exp', nav = [], with_ = null, want = '', sort = 'base', pick = null;
+  let far = false, aim = null;   // #281 : récolte longue choisie ; lieu demandé à l'ouverture (fiche)
   /** Vue du serveur : les durées sont décomptées depuis cet instant, sans lire l'heure du téléphone. */
   function take(d) { data = d; seenAt = performance.now(); }
   const since = () => performance.now() - seenAt;
@@ -153,6 +154,11 @@ const DigAdventures = (() => {
     return z ? { ...z, world: w, table: { rewards: z.rewards } } : null;
   }
   const rulesOf = p => (p.world ? { ms: p.world.rules.durationMinutes * 60_000, cost: p.world.rules.staminaCost } : { ms: data.rules.expeditionMs, cost: data.rules.expeditionCost });
+  // #281 — récolte longue : lieux ordinaires seulement, avec une carriole attelée ou rangée
+  const carts = p => (p && !p.world && data.carts && data.carts.open ? data.carts : null);
+  const isLong = p => far && !!carts(p);
+  const longRules = () => { const l = data.carts.items[0].long; return { ms: l.durationMinutes * 60_000, cost: l.staminaCost, rounds: l.rounds }; };
+  const hasCart = d => !!(d.long && d.long.item), kindOf = run => (run.kind === 'adventure' ? { i: '🧭', s: tr('s_adv'), k: tr('k_adv') } : run.long ? { i: '🛒', s: DigCart.tr('long'), k: DigCart.tr('long') } : { i: '🧺', s: tr('s_exp'), k: tr('k_exp') });
   const at = id => outs().filter(d => d.run.kind !== 'adventure' && d.run.placeId === id);
   /** Ce que CE Digling peut rapporter de ce lieu : calculé par le serveur avec les règles du tirage. */
   const lootOf = (d, p) => (p.world ? p.table : (data.finds[d.diet] || {})[p.id] || null);
@@ -172,12 +178,13 @@ const DigAdventures = (() => {
   const qty = (a, b) => (a === b ? num(b) : `${num(a)}–${num(b)}`);
   const pct = (a, b = a, d = 1) => { const x = num(a, d), y = num(b, d); return `${x === y ? x : `${x}–${y}`}\u00a0%`; };
   /** Contenu d'un lieu en lignes : { g, item, min, max, lo, hi, diets?, only? } ; `lo`–`hi` = vraie chance (%). `t` : table du lieu, ou butin d'un Digling. */
-  function lines(t) {
+  function lines(t, rounds = 1) {
     if (!t) return [];
+    if (rounds > 1) return DigCart.grow(lines(t), rounds);   // #281
     const out = t.rewards.map(r => ({ g: 'sure', item: r.item, min: r.min, max: r.max, lo: 100, hi: 100 })), b = t.build, f = t.forage;
     if (b) for (const e of b.items) out.push({ g: 'build', item: e.item, min: e.min, max: e.max, lo: b.chancePct / b.items.length, hi: b.chancePct / b.items.length });
     if (f) {
-      for (const e of f.items) { const n = { g: gathered(e.item) ? 'plant' : 'hunt', item: e.item, min: e.min, max: e.max, lo: e.pctMin ?? e.pct, hi: e.pctMax ?? e.pct, diets: e.diets || null, only: e.only }; out.push(n); }
+      for (const e of f.items) { const n = { g: gathered(e.item) ? 'plant' : 'hunt', item: e.item, min: e.min, max: e.max, lo: e.pctMin ?? e.pct, hi: e.pctMax ?? e.pct, diets: e.diets || null, only: e.only, rarity: e.rarity }; out.push(n); }
       for (const e of f.seeds) out.push({ g: 'seed', item: e.item, min: e.min, max: e.max, lo: e.pct, hi: e.pct, only: e.only });
     }
     return out;
@@ -186,8 +193,8 @@ const DigAdventures = (() => {
   const gathered = item => { for (const p of data.places) { const e = p.table && p.table.forage && p.table.forage.items.find(x => x.item === item); if (e) return e.food === 'plant' || !e.diets; } return true; };
   const GROUPS = ['sure', 'build', 'plant', 'hunt', 'seed'];
   /** Ligne(s) d'une ressource cherchée ; « n'importe quelle graine » : le jet est unique, c'est la chance du lieu. */
-  function found(t, item) {
-    const l = lines(t);
+  function found(t, item, rounds = 1) {
+    const l = lines(t, rounds);
     if (item !== SEEDS) return l.find(x => x.item === item) || null;
     const s = l.filter(x => x.g === 'seed'); return s.length ? { g: 'seed', item, lo: t.forage.seedChancePct, hi: t.forage.seedChancePct } : null;
   }
@@ -196,10 +203,10 @@ const DigAdventures = (() => {
 
   // ── Ouverture, chargement, fermeture ──
   /** `uuid` : Digling choisi à l'ouverture (fiche) ; `item` : ressource à chercher (id, ou « seeds »). */
-  async function open(done, uuid = null, { item = '', tab: first = 'exp' } = {}) {
+  async function open(done, uuid = null, { item = '', tab: first = 'exp', place: to = null, long = false } = {}) {
     if (root) return;
     opener = document.activeElement; onClose = done || null;
-    data = null; msg = null; report = null; key = null; touched = false; pick = null; nav = []; tab = first; want = item; with_ = uuid; sort = _get('dig_places_sort', 'base');
+    data = null; msg = null; report = null; key = null; touched = false; pick = null; nav = []; tab = first; want = item; with_ = uuid; aim = to; far = long; sort = _get('dig_places_sort', 'base');
     root = el('div', 'wc-modal xpl-modal'); root.id = 'adventures-modal';
     root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-labelledby', 'xpl-title');
     root.addEventListener('keydown', _keys);
@@ -216,6 +223,7 @@ const DigAdventures = (() => {
     if (r && r.ok) {
       take(r.data); msg = null; if (typeof DigDiscover !== 'undefined') DigDiscover.visit('cre:adventures');
       if (first && with_) { const d = dig(with_); if (!d) with_ = null; else if (d.run) { tab = 'runs'; nav = [{ k: 'run', id: d.id }]; with_ = null; } }
+      if (first && aim && place(aim) && !(top() && top().k === 'run')) { const p = place(aim), d = with_ && dig(with_); nav = [{ k: 'place', id: aim }]; if (d && canGo(d, p) && !(isLong(p) && !hasCart(d) && !DigCart.free(data.carts))) { openPick('exp', aim, d.id); return; } }   // #281
     } else {
       msg = tr('net');
       if (data) { for (const { run } of outs()) run.leftMs = run.leftMs > 0 ? Math.max(leftOf(run), 5000) : 0; seenAt = performance.now(); }   // retour sans réseau : nouvel essai dans 5 s
@@ -255,7 +263,7 @@ const DigAdventures = (() => {
     draw();
     return null;
   }
-  const why = x => (ERRORS.includes(x.code) ? tr(x.code) : DigCreatures.errorText(x.code) || x.error || tr('net'));
+  const why = x => (ERRORS.includes(x.code) ? tr(x.code) : (typeof DigCart !== 'undefined' && DigCart.err(x.code)) || DigCreatures.errorText(x.code) || x.error || tr('net'));
   /** Même clé tant que la même demande n'a pas eu de réponse : rien n'est joué deux fois. */
   async function go(kind, id, payload) {
     const k = `${kind}:${id}`;
@@ -278,9 +286,9 @@ const DigAdventures = (() => {
   /** #259 — fiche de retour commune ; le compte rendu en ligne ne reste que si elle n'a pas pu être lue. */
   function _recap() { if (typeof DigTrips === 'undefined') return; const mine = report; DigTrips.show().then(ok => { if (ok && root && report === mine) { report = null; draw(); } }).catch(() => {}); }
   async function send() {
-    const { kind, placeId, sel } = pick, ids = [...sel];
+    const { kind, placeId, sel } = pick, ids = [...sel], long = isLong(placeId && place(placeId));
     if (kind === 'adv') { const r = await go('depart', ids[0], { creatureUuid: ids[0] }); if (!r) return; report = { sent: [ids[0]], refused: [] }; nav.pop(); }
-    else { const r = await go('send', `${placeId}:${ids.join()}`, { creatureUuids: ids, zoneId: placeId }); if (!r) return; report = { sent: r.result.sent.map(x => x.creatureUuid), refused: r.result.refused }; nav.pop(); }
+    else { const r = await go('send', `${placeId}:${ids.join()}${long ? ':long' : ''}`, { creatureUuids: ids, zoneId: placeId, ...(long ? { long } : {}) }); if (!r) return; report = { sent: r.result.sent.map(x => x.creatureUuid), refused: r.result.refused }; nav.pop(); }
     pick = null; with_ = null; draw(true);
   }
   async function read(p) { const r = await act('seen', { placeId: p.id }); if (r) { tab = 'exp'; nav = [{ k: 'place', id: p.id }]; draw(true); } }
@@ -408,25 +416,37 @@ const DigAdventures = (() => {
     const d = p.world.daily; if (d.used >= d.max) return tr('daily_done', { t: dur(Math.max(0, d.resetInMs - since())) });
     return outs().some(x => x.run.placeId && worldOf(x.run.placeId) === p.world) ? tr('busy_one') : '';
   }
+  /** #281 — récolte normale ou longue ; sans carriole, où en fabriquer une. */
+  function kindRow(p) {
+    const c = carts(p); if (!c) return [];
+    const r = rulesOf(p), out = [DigCart.choice({ long: far, view: c, normal: { ms: r.ms, cost: r.cost }, extra: longRules(), set: v => { far = v; msg = null; draw(); } })];
+    if (far && !DigCart.owned(c)) {
+      const n = el('div', 'wc-card ct-need'), v = typeof DigVillage !== 'undefined' && DigVillage.goTo && DigVillage.isAllowed(); n.appendChild(el('p', 'wc-note', DigCart.tr('need')));
+      if (v) n.appendChild(btn('btn btn-primary wc-go', DigCart.tr('to_shop'), () => { close(); DigVillage.goTo(c.buildType); }, 'saw')); out.push(n);
+    }
+    return out;
+  }
   const canGo = (d, p) => !stateOf(d, p) && (p.world ? d.world === p.world.id : d.ordinary && !!lootOf(d, p));
   function drawPlace(s) {
-    const p = place(s.id), r = rulesOf(p), hero = el('div', 'dst-hero'), t = el('div', 'dst-hero-txt'), no = shut(p), n = data.diglings.filter(d => canGo(d, p)).length, w = with_ && dig(with_);
+    const p = place(s.id), long = isLong(p), r = long ? longRules() : rulesOf(p), none = long && !DigCart.owned(data.carts), hero = el('div', 'dst-hero'), t = el('div', 'dst-hero-txt'), no = shut(p), n = data.diglings.filter(d => canGo(d, p)).length, w = with_ && dig(with_);
     hero.style.backgroundImage = `linear-gradient(180deg, rgba(16, 20, 32, 0) 20%, rgba(16, 20, 32, 0.92) 85%), url("${p.image}")`;
     t.append(el('p', null, loc(p.descriptions)), el('b', null, [tr('go', { t: dur(r.ms), c: r.cost }), p.world ? tr('daily', { u: num(p.world.daily.used), m: num(p.world.daily.max) }) : ''].filter(Boolean).join(' · '))); hero.appendChild(t); body.appendChild(hero);
     drawReport();
     if (no) body.appendChild(el('p', 'wc-note is-warn', no));
     else if (!data.diglings.length) body.appendChild(el('p', 'wc-card xpl-none', tr('none')));
     else {
-      const mine = w && canGo(w, p), b = btn('btn btn-primary wc-go dst-choose', mine ? tr('send_one', { d: nameOf(w) }) : tr('choose'), () => openPick('exp', p.id, mine ? w.id : null), 'main');
-      b.appendChild(el('small', null, tr('free_n', { n: num(n) }))); body.appendChild(b);
+      body.append(...kindRow(p));
+      const mine = w && canGo(w, p) && (!long || hasCart(w) || DigCart.free(data.carts) > 0), b = btn('btn btn-primary wc-go dst-choose', mine ? tr('send_one', { d: nameOf(w) }) : tr('choose'), () => openPick('exp', p.id, mine ? w.id : null), 'main');
+      b.appendChild(el('small', null, tr('free_n', { n: num(n) }))); if (!none) body.appendChild(b);
     }
     const here = at(p.id).sort((a, b) => leftOf(a.run) - leftOf(b.run));
     if (here.length) { body.appendChild(el('h3', 'dst-h', tr('here'))); runList(here, p.id); }
     body.appendChild(el('h3', 'dst-h', tr('loot_h')));
-    const all = lines(p.table), f = p.table && p.table.forage;
+    const all = lines(p.table, long ? r.rounds : 1), f = p.table && p.table.forage;
+    if (long) body.appendChild(el('p', 'dst-hint', `🛒 ${DigCart.tr('is_on', { n: num(r.rounds) })}. ${DigCart.tr('once')}`));
     for (const g of GROUPS) {
       const l = all.filter(x => x.g === g); if (!l.length) continue;
-      const box = el('section', `dst-loot is-${g}`), h = el('h4', null, tr(`g_${g}`)), note = g === 'build' ? tr('n_build') : g === 'seed' ? `${pct(f.seedChancePct, f.seedChancePct, 2)} · ${tr('n_seed')}` : g === 'plant' || g === 'hunt' ? tr('n_finds', { n: qty(f.findsMin, f.finds) }) : '';
+      const box = el('section', `dst-loot is-${g}`), h = el('h4', null, tr(`g_${g}`)), note = g === 'build' ? (long ? '' : tr('n_build')) : g === 'seed' ? `${pct(f.seedChancePct, f.seedChancePct, 2)} · ${tr('n_seed')}` : g === 'plant' || g === 'hunt' ? tr('n_finds', { n: qty(f.findsMin * (long ? r.rounds : 1), f.finds * (long ? r.rounds : 1)) }) : '';
       if (note) h.appendChild(el('small', null, note)); box.appendChild(h);
       const ul = el('ul'); l.forEach(x => ul.appendChild(lootRow(p, x))); box.appendChild(ul);
       if (g === 'seed') box.appendChild(el('p', 'dst-hint', tr('seed_up')));
@@ -449,10 +469,11 @@ const DigAdventures = (() => {
   // ── Choix des Diglings ──
   /** Temps avant la guérison (#279), 0 = en forme. */
   const sickOf = d => (d.health && d.health.sick ? Math.max(0, d.health.sick.leftMs - since()) : 0);
+  const restIn = (d, p) => (!p ? d.adventureInMs : p.world ? d.worldInMs || 0 : isLong(p) && d.long ? d.long.readyInMs : d.expeditionInMs);
   /** Raison d'indisponibilité pour ce départ, ou null. `p` = lieu, null = aventure. */
   function stateOf(d, p) {
-    if (d.run) { const a = d.run.kind === 'adventure', l = leftOf(d.run); return l > 0 ? { i: a ? '🧭' : '🧺', t: `${tr(a ? 's_adv' : 's_exp')} · ${dur(l)}` } : { i: a ? '🗺️' : '🎒', t: tr(a ? 's_found' : 's_loot') }; }
-    const camp = d.campMs - since(), rest = (p ? (p.world ? d.worldInMs || 0 : d.expeditionInMs) : d.adventureInMs) - since();
+    if (d.run) { const a = d.run.kind === 'adventure', l = leftOf(d.run); const o = kindOf(d.run); return l > 0 ? { i: o.i, t: `${o.s} · ${dur(l)}` } : { i: a ? '🗺️' : '🎒', t: tr(a ? 's_found' : 's_loot') }; }
+    const camp = d.campMs - since(), rest = restIn(d, p) - since();
     return camp > 0 ? { i: '🎯', t: tr('camp', { t: dur(camp) }) } : d.inCave ? { i: '⚔️', t: tr('s_cave') } : sickOf(d) > 0 ? { i: '🤒', t: `${DigClimate.say('sick')} · ${dur(sickOf(d))}` } : rest > 0 ? { i: '💤', t: tr('rest', { t: dur(rest) }) } : null;
   }
   function openPick(kind, placeId, uuid) {
@@ -463,8 +484,12 @@ const DigAdventures = (() => {
     const { kind, placeId } = pick, p = placeId ? place(placeId) : null, many = kind === 'exp' && !p.world, item = p && want && found(p.table, want) ? want : '';
     const pool = data.diglings.filter(d => (p && p.world ? d.world === p.world.id : p ? d.ordinary : true));
     for (const id of [...pick.sel]) { const d = pool.find(x => x.id === id); if (!d || stateOf(d, p)) pick.sel.delete(id); }
-    const wood = d => Object.values(d.bonus || {}).reduce((a, q) => a + q, 0), chance = d => { const l = item && found(lootOf(d, p), item); return l ? l.hi : 0; };
-    if (p) { const l = el('p', 'dst-to', null); const im = hide(el('span', 'dst-to-pic')); im.style.backgroundImage = `url("${p.thumb}")`; l.append(im, el('b', null, loc(p.names))); if (item) l.appendChild(el('span', null, `🔍 ${item === SEEDS ? tr('g_seed') : iname(item)}`)); body.appendChild(l); }
+    const long = isLong(p), rounds = long ? longRules().rounds : 1;
+    /** Carrioles rangées encore libres pour cette sélection (#281) : chaque Digling sans carriole en prend une. */
+    const spare = () => (long ? DigCart.free(data.carts) - [...pick.sel].filter(id => !hasCart(dig(id))).length : Infinity);
+    if (long) for (const id of [...pick.sel].reverse()) if (spare() < 0 && !hasCart(dig(id))) pick.sel.delete(id);
+    const wood = d => Object.values(d.bonus || {}).reduce((a, q) => a + q, 0), chance = d => { const l = item && found(lootOf(d, p), item, rounds); return l ? l.hi : 0; };
+    if (p) { const l = el('p', 'dst-to', null); const im = hide(el('span', 'dst-to-pic')); im.style.backgroundImage = `url("${p.thumb}")`; l.append(im, el('b', null, loc(p.names))); if (item) l.appendChild(el('span', null, `🔍 ${item === SEEDS ? tr('g_seed') : iname(item)}`)); body.append(l, ...kindRow(p)); if (long && !DigCart.owned(data.carts)) return; if (long) body.appendChild(el('p', 'dst-hint', DigCart.tr('left', { n: num(DigCart.free(data.carts)) }))); }
     else body.appendChild(el('p', 'wc-note', tr('adv_t')));
     const tools = el('div', 'dst-tools'), panel = el('div', 'dgg-panel'), list = el('div', 'dst-list'), foot = el('div', 'dst-foot-bar');
     if (pool.length > 6) {
@@ -477,7 +502,7 @@ const DigAdventures = (() => {
       tools.appendChild(more);
     }
     else panel.hidden = true;
-    const all = btn('btn btn-secondary dst-all', '', () => { if (pick.sel.size) pick.sel.clear(); else free().slice(0, MAX_SEND).forEach(d => pick.sel.add(d.id)); paint(); }, 'all'); if (many) tools.appendChild(all);
+    const all = btn('btn btn-secondary dst-all', '', () => { if (pick.sel.size) pick.sel.clear(); else for (const d of free()) if (pick.sel.size < MAX_SEND && (hasCart(d) || spare() > 0)) pick.sel.add(d.id); paint(); }, 'all'); if (many) tools.appendChild(all);
     if (tools.childElementCount) body.append(tools, panel);
     body.append(list, foot);
     const cmp = { chance: (a, b) => chance(b) - chance(a), stamina: (a, b) => b.stamina - a.stamina, level: (a, b) => b.level - a.level, bonus: (a, b) => wood(b) - wood(a), name: () => 0 };
@@ -491,20 +516,21 @@ const DigAdventures = (() => {
       for (const d of rows.slice(0, pick.shown)) list.appendChild(row(d));
       if (rows.length > pick.shown) list.appendChild(btn('btn dst-more', tr('more', { n: num(rows.length - pick.shown) }), () => { pick.shown += LOT; paint(); }));
       if (k) { const b = [...list.children].find(x => x.dataset.k === k); if (b) b.focus({ preventScroll: true }); }
-      const n = Math.min(MAX_SEND, free().length); all.textContent = pick.sel.size ? tr('clear') : tr('all_free', { n: num(n) }); all.disabled = !pick.sel.size && !n;
+      const f = free(), own = long ? f.filter(hasCart).length : f.length, n = Math.min(MAX_SEND, own + (long ? Math.min(f.length - own, DigCart.free(data.carts)) : 0)); all.textContent = pick.sel.size ? tr('clear') : tr('all_free', { n: num(n) }); all.disabled = !pick.sel.size && !n;
       footer();
     }
+    const msOf = d => (p.world ? rulesOf(p).ms : long && d.long ? d.long.durationMs : d.tripMs);
     function row(d) {
-      const no = stateOf(d, p), on = pick.sel.has(d.id), b = btn(`dst-dig${on ? ' is-on' : ''}${no ? ' is-off' : ''}`, null, () => {
+      const on = pick.sel.has(d.id), no = stateOf(d, p) || (!on && !hasCart(d) && spare() <= 0 ? { i: '🛒', t: DigCart.tr('no_cart'), cart: true } : null), b = btn(`dst-dig${on ? ' is-on' : ''}${no ? ' is-off' : ''}`, null, () => {
         if (on) pick.sel.delete(d.id); else { if (!many) pick.sel.clear(); if (pick.sel.size < MAX_SEND) pick.sel.add(d.id); }
         paint();
       }, `dig-${d.id}`), t = el('span', 'dst-dig-txt'), type = data.types.find(x => x.id === d.type), info = [tr('level', { n: num(d.level) }), type && type.icon, loc(d.dietNames), `⚡${num(d.stamina)}`].filter(Boolean).join(' · ');
       b.disabled = !!no; b.setAttribute('aria-pressed', String(on));
       t.append(el('b', null, nameOf(d)), el('small', null, `${d.no} · ${info}`));
-      if (no) { const s = el('small', 'dst-no', `${no.i} ${no.t}`); s.dataset.why = d.id; t.appendChild(s); }
+      if (no) { const s = el('small', 'dst-no', `${no.i} ${no.t}`); if (!no.cart) s.dataset.why = d.id; t.appendChild(s); }
       else if (p) {
-        const l = item && found(lootOf(d, p), item), x = p.world ? [] : Object.entries(d.bonus || {}).map(([i, q]) => `+${num(q)} ${iname(i).toLowerCase()}`);
-        t.appendChild(el('small', 'dst-yes', [exact(p.world ? rulesOf(p).ms : d.tripMs), ...x].join(' · ')));
+        const l = item && found(lootOf(d, p), item, rounds), x = p.world ? [] : Object.entries(d.bonus || {}).map(([i, q]) => `+${num(q * rounds)} ${iname(i).toLowerCase()}`);
+        t.appendChild(el('small', 'dst-yes', [exact(msOf(d)), ...x].join(' · ')));
         if (!p.world && d.gear && data.bags) { const g = hide(el('span', 'dst-bags')); for (const b of d.gear.bags) g.appendChild(DigBags.pic(DigBags.find(data.bags, b.item), 'bg-mini')); g.appendChild(el('small', null, tr('load', { n: num(d.gear.load) }))); t.appendChild(g); }   // #256
         if (item) t.appendChild(el('small', l ? 'dst-chance' : 'dst-no', l ? (l.g === 'sure' ? tr('g_sure') : pct(l.lo, l.hi, l.g === 'seed' ? 2 : 1)) : '0\u00a0%'));
       }
@@ -515,22 +541,23 @@ const DigAdventures = (() => {
     function footer() {
       foot.replaceChildren(); const sel = [...pick.sel].map(dig).filter(Boolean); foot.hidden = !sel.length; if (!sel.length) return;
       const n = sel.length;
-      if (p) foot.appendChild(expected(sel, p));
+      if (p) foot.appendChild(expected(sel, p, rounds));
       if (!(p && p.world)) { const w = DigClimate.pickNote(sel.map(d => d.health), data.climate); if (w) foot.appendChild(w); }   // #279 : risque réel, avant l'envoi
-      const ms = p ? sel.map(d => (p.world ? rulesOf(p).ms : d.tripMs)) : [data.rules.adventureMs], lo = Math.min(...ms), hi = Math.max(...ms), v = { n: num(n), t: lo === hi ? exact(lo) : `${exact(lo)} – ${exact(hi)}`, c: p ? rulesOf(p).cost : data.rules.adventureCost };
+      const ms = p ? sel.map(msOf) : [data.rules.adventureMs], lo = Math.min(...ms), hi = Math.max(...ms), v = { n: num(n), t: lo === hi ? exact(lo) : `${exact(lo)} – ${exact(hi)}`, c: p ? (long ? longRules().cost : rulesOf(p).cost) : data.rules.adventureCost };
       const b = btn('btn btn-primary wc-go', tr(n > 1 ? 'confirm_n' : 'confirm', v), send, 'send'); b.disabled = busy; foot.appendChild(b);
     }
     paint();
   }
   /** Butin possible d'une sélection : garanties additionnées (bonus compris), chance réunie d'en rapporter au moins un. */
-  function expected(sel, p) {
+  function expected(sel, p, rounds = 1) {
     const box = el('details', 'dst-exp'), sum = new Map(), n = sel.length; box.open = pick.exp !== false; box.addEventListener('toggle', () => { if (pick) pick.exp = box.open; });
-    for (const d of sel) for (const x of lines(lootOf(d, p))) { const s = sum.get(x.item) || { g: x.g, item: x.item, min: 0, max: 0, miss: 1 }, plus = p.world ? 0 : (d.bonus || {})[x.item] || 0; if (x.g === 'sure') { s.min += x.min + plus; s.max += x.max + plus; } s.miss *= 1 - x.lo / 100; sum.set(x.item, s); }
-    const ul = el('ul', 'dst-chips'); for (const s of [...sum.values()].sort((a, b) => GROUPS.indexOf(a.g) - GROUPS.indexOf(b.g))) { const li = el('li', `is-${s.g}`); li.append(iicon(s.item), el('span', null, `${iname(s.item)} `), el('b', null, s.g === 'sure' ? qty(s.min, s.max) : pct(100 * (1 - s.miss), undefined, s.g === 'seed' ? 2 : 1))); ul.appendChild(li); }
+    for (const d of sel) for (const x of lines(lootOf(d, p), rounds)) { const s = sum.get(x.item) || { g: x.g, item: x.item, min: 0, max: 0, miss: 1 }, plus = p.world ? 0 : ((d.bonus || {})[x.item] || 0) * rounds; if (x.g === 'sure') { s.min += x.min + plus; s.max += x.max + plus; } else if (rounds > 1) { s.min = s.max ? Math.min(s.min, x.min) : x.min; s.max += x.max; } s.miss *= 1 - x.lo / 100; sum.set(x.item, s); }
+    const ul = el('ul', 'dst-chips'); for (const s of [...sum.values()].sort((a, b) => GROUPS.indexOf(a.g) - GROUPS.indexOf(b.g))) { const li = el('li', `is-${s.g}`); li.append(iicon(s.item), el('span', null, `${iname(s.item)} `), el('b', null, s.g === 'sure' ? qty(s.min, s.max) : `${rounds > 1 && s.g !== 'seed' ? `${qty(s.min, s.max)} · ` : ''}${pct(100 * (1 - s.miss), undefined, s.g === 'seed' ? 2 : 1)}`)); ul.appendChild(li); }
     box.append(el('summary', null, n > 1 ? tr('maybe_n', { n: num(n) }) : tr('maybe')), ul);
-    const f = n === 1 && (lootOf(sel[0], p) || {}).forage, xp = sel.reduce((a, d) => a + (p.world ? d.worldXp || 0 : d.xp || 0), 0);
+    const f = n === 1 && (lootOf(sel[0], p) || {}).forage, xp = sel.reduce((a, d) => a + (p.world ? d.worldXp || 0 : (rounds > 1 && d.long ? d.long.xp : d.xp) || 0), 0);
     if (f && f.seedBonus && f.seeds.length) box.appendChild(el('p', 'dst-hint', tr('seed_why', { b: num(f.seedChancePct - f.seedBonus, 2), l: num(f.seedBonus, 2) })));
     if (xp) box.appendChild(el('p', 'dst-hint', `+${num(xp)} XP`));
+    if (rounds > 1) { const l = el('p', 'dst-hint dst-bag'); l.append(DigBags.pic(data.carts.items[0], 'bg-mini'), el('span', null, `${DigCart.tr('is_on', { n: num(rounds) })}. ${DigCart.tr('once')}`)); box.appendChild(l); }   // #281
     const packs = p.world || !data.bags ? [] : sel.flatMap(d => (d.gear ? d.gear.bags.map(b => ({ d, b, it: DigBags.find(data.bags, b.item) })) : [])).filter(x => x.it);   // #256 : effet visé, et s'il peut servir dans ce lieu pour ce Digling
     if (n > 1 && packs.length) box.appendChild(el('p', 'dst-hint', tr('bags_n', { n: num(packs.length) })));
     else for (const { d, b, it } of packs) if (it.target !== 'wood') { const ok = b.items.some(i => found(lootOf(d, p), i)), l = el('p', `dst-hint dst-bag${ok ? '' : ' is-off'}`); l.append(DigBags.pic(it, 'bg-mini'), el('span', null, `${loc(it.names)} : ${ok ? loc(it.effect) : tr('bag_no')}`)); box.appendChild(l); }
@@ -562,7 +589,7 @@ const DigAdventures = (() => {
     for (const d of list.slice(0, runsShown)) {
       const adv = d.run.kind === 'adventure', p = _runPlace(d.run), li = el('li', `is-${adv ? 'adv' : 'exp'}`), b = btn('dst-run', null, () => { nav.push({ k: 'run', id: d.id }); msg = null; report = null; draw(true); }, `run-${d.id}`), t = el('span', 'dst-dig-txt'), bar = el('span', 'cr-bar');
       bar.appendChild(el('span')); hide(bar);
-      const s = el('small'); s.dataset.run = d.run.uuid; t.append(el('b', null, nameOf(d)), el('small', 'dst-kind', `${adv ? '🧭' : '🧺'} ${tr(adv ? 's_adv' : 's_exp')} · ${adv ? tr('k_new') : p ? loc(p.names) : ''}`), s, bar); b.append(pic(d, 'dst-dig-pic'), t); li.appendChild(b);
+      const s = el('small'); s.dataset.run = d.run.uuid; t.append(el('b', null, nameOf(d)), el('small', 'dst-kind', `${kindOf(d.run).i} ${kindOf(d.run).s} · ${adv ? tr('k_new') : p ? loc(p.names) : ''}`), s, bar); b.append(pic(d, 'dst-dig-pic'), t); li.appendChild(b);
       if (leftOf(d.run) <= 0) { const g = btn('btn btn-primary dst-claim', tr(adv ? 'discover' : 'claim_s'), () => claim(d), `claim-${d.id}`); g.setAttribute('aria-label', `${g.textContent} — ${nameOf(d)}`); li.appendChild(g); }
       ul.appendChild(li); live(s, d.run);
     }
@@ -581,7 +608,7 @@ const DigAdventures = (() => {
     c.dataset.run = run.uuid;
     const sc = DigCreatures.scene(p || data.unknown, { variant: d.variant, resonance: d.resonance, species: { image: d.image, icon: d.icon, facing: d.facing } }), row = el('div', 'crx-row'), bar = el('div', 'cr-bar crx-bar');
     row.append(el('span', 'crx-state'), el('span', 'crx-left')); bar.appendChild(el('span'));
-    kind.append(el('b', null, `${adv ? '🧭' : '🧺'} ${tr(adv ? 'k_adv' : 'k_exp')}`), el('span', null, adv ? tr('k_new') : p ? loc(p.names) : ''));   // #252 : le lieu d'une aventure reste inconnu
+    kind.append(el('b', null, `${kindOf(run).i} ${kindOf(run).k}`), el('span', null, adv ? tr('k_new') : p ? loc(p.names) : ''));   // #252 : le lieu d'une aventure reste inconnu
     c.append(kind, sc, row, bar);
     if (left <= 0) c.appendChild(btn('btn btn-primary wc-go', tr(adv ? 'discover' : 'claim'), () => claim(d), 'main'));
     body.appendChild(c); stage(c, run);
@@ -595,7 +622,7 @@ const DigAdventures = (() => {
   /** Chaque seconde : comptes à rebours ; à un retour ou à une fin de repos, UNE relecture du serveur (sans déranger une saisie). */
   function tick() {
     if (!root || busy || !data) return;
-    const s = top(), waits = s && s.k === 'pick' ? data.diglings.filter(d => !d.run).flatMap(d => [d.campMs, d.health && d.health.sick ? d.health.sick.leftMs : 0, s.id && worldOf(s.id) ? d.worldInMs || 0 : s.id ? d.expeditionInMs : d.adventureInMs]).filter(x => x > 0) : [];
+    const s = top(), waits = s && s.k === 'pick' ? data.diglings.filter(d => !d.run).flatMap(d => [d.campMs, d.health && d.health.sick ? d.health.sick.leftMs : 0, restIn(d, s.id ? place(s.id) : null)]).filter(x => x > 0) : [];
     const due = (data.climate && DigClimate.changesIn(data.climate) <= 0) || outs().some(d => d.run.leftMs > 0 && leftOf(d.run) <= 0) || waits.some(x => x - since() <= 0), a = document.activeElement;
     if (due && !(a && /^(INPUT|SELECT)$/.test(a.tagName) && body.contains(a))) { clearInterval(clock); load(); return; }
     const runs = new Map(outs().map(d => [d.run.uuid, d.run]));

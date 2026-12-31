@@ -1,0 +1,21 @@
+/* cart.css — carriole et récolte longue (#281) : choix du départ, emplacement de la fiche. Bases : bags.css, adventures.css. */
+.ct-kind { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+.ct-opt { display: flex; align-items: center; gap: 8px; min-height: 72px; min-width: 0; padding: 6px 8px; border-radius: 12px; border: 2px solid rgba(255, 200, 120, 0.4); background: rgba(0, 0, 0, 0.22); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ct-opt.is-on { border-color: #ffcf7a; background: rgba(255, 207, 122, 0.18); }
+.ct-opt:focus-visible { outline: 2px solid #ffcf7a; outline-offset: 2px; }
+.ct-pic { flex: none; width: 40px; height: 40px; display: grid; place-items: center; font-size: 1.7rem; }
+.ct-pic img { width: 100%; height: 100%; object-fit: contain; }
+.ct-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; font-size: 0.86rem; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.ct-txt b { font-size: 0.92rem; }
+.ct-txt small { font-size: 0.8rem; color: #ffe08a; }
+.ct-panel { padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+.ct-need { display: flex; flex-direction: column; gap: 6px; }
+.ct-need p { margin: 0; }
+.dst-dig .dst-cart { color: #ffe08a; }
+.vil-saw { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 6px 0; }
+.crx-go, .crx-long { min-height: 44px; }
+.dst-bag { display: flex; align-items: center; gap: 6px; }
+.vil-saw-long { margin: 4px 0; font-size: 0.86rem; color: #ffe08a; }
+.saw-group { padding: 4px 10px; }
+.crx-long { grid-column: 1 / -1; white-space: normal; margin-top: 6px; width: 100%; justify-content: center; }
+@media (max-width: 359px) { .ct-opt { flex-direction: column; text-align: center; gap: 2px; } .ct-pic { width: 34px; height: 34px; } }

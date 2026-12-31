@@ -518,6 +518,21 @@ PROMPTS['climates'] = {
     'row 3: (7) a still dark navy bubble-like sphere of calm air with three faint horizontal lines, (8) a violet fog cloud crossed by two yellow electric arcs, (9) a split grey rock slab with vibration ' +
     'waves on both sides. No text, no numbers, no letters, no grid lines, no border, no background.' };
 
+// #281 (GO du propriétaire du 31/12/2026 + politique #154) : Scierie 2×1 (large et basse) et carriole de récolte portée par un Digling
+PROMPTS['sawmill-1'] = {
+  kind: 'building', ref: 'compost-1',
+  prompt: 'Original game asset in the exact same style, high top-down frontal camera, light and rendering as the reference image, but a completely different building (do NOT copy the compost bin): a small, wide and LOW open-air village ' +
+    'SAWMILL, clearly wider than tall (about twice as wide as high). A long sturdy timber workbench under a simple slanted plank roof carried by four posts, a big round steel saw blade standing ' +
+    'in the middle of the bench, half cutting a thick brown log; on the left a neat pile of round logs with visible growth rings, on the right a tidy stack of freshly cut golden planks, a little ' +
+    'heap of sawdust under the bench. Perfectly frontal, long side parallel to the bottom edge, no isometric rotation, spanning about 92% of the image width. Warm honey wood tones, muted moss-green roof edge. No door, no wall in front, no barrel, no water, no person, no animal, no letters, no text. ' +
+    'Whole building visible and centred with a small margin. Fully transparent background, no ground tile, no shadow on the ground, no border.' };
+PROMPTS['harvest-cart'] = {
+  kind: 'sprite',
+  prompt: 'Original game icon, stylized low-poly hand-painted rendering for a cozy mobile village and mining game: one small sturdy wooden two-wheeled HARVEST CART seen in three-quarter view, ' +
+    'golden plank sides, two big chunky wooden wheels with dark iron rims, a short front shaft with a soft leather harness strap, loaded with a few logs, two grey stones and a bunch of leafy ' +
+    'greens on top. Bold readable silhouette at 32 pixels, high contrast, fills the frame with a small margin, centred. No animal, no person, no text, no letters. Fully transparent background, no ' +
+    'shadow, no border.' };
+
 function lotEntries(){ return oa.readLedger(LOT_LEDGER); }
 
 function latestSource(id) {

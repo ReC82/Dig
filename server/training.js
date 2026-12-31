@@ -204,11 +204,11 @@ function grant(uuid, source, ref, amount) {
 // ── Branchements : expéditions et grottes ───────────────────────────────────────
 
 /** XP d'une sortie, à figer au départ ; `kind` = clé du barème (ordinaire, ou monde exclusif #229). 0 = drapeau fermé, niveau maximum ou créature qui ne progresse pas. */
-function expeditionXp(uuid, kind = 'expedition') {
+function expeditionXp(uuid, kind = 'expedition', times = 1) {
   const row = _row(uuid);
   if (!eligible(row) || !open(row.owner_id)) return 0;
   const s = settings();
-  return preview(row, s.xp[kind], s).gain;
+  return preview(row, s.xp[kind] * times, s).gain;   // `times` : récolte longue (#281)
 }
 /** Source de rendement d'un départ (contrat de creatureExplore.applyYield). */
 function yieldFor(uuid) {

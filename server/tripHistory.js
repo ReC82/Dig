@@ -49,11 +49,12 @@ function credited(userId, e, nowMs) {
 
 /**
  * Provenance de chaque ressource versée. `rows` = lignes du registre [{ item, qty }], `params` figés au départ, `gift` = graine garantie.
- * → { detail, lines: [{ item, qty, base?, parts? }], idle } ; parts : { k: 'bag' | 'level' | 'sure', qty, id?, level? } ; idle = sacoches portées restées sans effet.
+ * → { detail, lines: [{ item, qty, base?, parts? }], idle } ; parts : { k: 'cart' | 'bag' | 'level' | 'sure', qty, id?, level? } (cart : récoltes de plus de la carriole, #281) ; idle = sacoches portées restées sans effet.
  */
 function breakdown(rows, params, gift = null) {
   const src = Array.isArray(params?.yield) ? params.yield : null, known = !!src && src.every(x => !x.pct);   // un pourcentage arrondi au sort ne se décompose pas
-  const of = item => [
+  const cart = params?.cart, of = item => [
+    ...(cart?.extra?.[item] > 0 ? [{ k: 'cart', id: cart.item, qty: cart.extra[item] }] : []),
     ...(src ?? []).filter(x => x.flat?.[item] > 0).map(x => (x.gear !== undefined ? { k: 'bag', id: x.id, qty: x.flat[item] } : { k: 'level', level: x.level ?? null, qty: x.flat[item] })),
     ...(gift === item ? [{ k: 'sure', qty: 1 }] : [])];
   let detail = known;
@@ -76,7 +77,7 @@ function _views(list) {
     const p = _json(e.params, {}), adventure = e.kind === 'adventure', z = x.zoneById(e.zone_id, s), w = worlds.byId(p.mode), g = xp.get(e.uuid);
     const own = new Set((w?.resources ?? []).map(r => r.id)), b = adventure ? null : breakdown(loot.get(e.id) ?? [], p, e.seed_gift);
     const level = p.level ?? p.yield?.find?.(y => y.level)?.level ?? null, bags = (p.yield ?? []).filter(y => y.gear !== undefined).map(y => y.id);
-    return { uuid: e.uuid, creature: e.creature_uuid, kind: adventure ? 'adventure' : w ? 'special' : 'harvest', at: e.claimed_ms, startedAt: e.started_ms, durationMs: e.ends_ms - e.started_ms,
+    return { uuid: e.uuid, creature: e.creature_uuid, kind: adventure ? 'adventure' : w ? 'special' : p.cart ? 'long' : 'harvest', ...(p.cart ? { cart: p.cart.item } : {}), at: e.claimed_ms, startedAt: e.started_ms, durationMs: e.ends_ms - e.started_ms,
       place: { id: e.zone_id, names: z?.names ?? { fr: e.zone_id }, icon: z?.icon ?? null, thumb: z?.thumb ?? null, image: z?.image ?? null }, ...(w ? { world: w.names } : {}),
       ...(level ? { level } : {}), ...(bags.length ? { bags } : {}), ...(p.load ? { load: p.load } : {}),
       ...(b ? { detail: b.detail, loot: b.lines.map(l => (own.has(l.item) ? { ...l, only: true } : l)), idle: b.idle } : {}),
@@ -86,8 +87,8 @@ function _views(list) {
 
 /** Noms et images de tout ce que la réponse cite : Diglings, ressources, sacoches. Les blocs de mine viennent du catalogue du navigateur. */
 function _names(trips, more = {}) {
-  const creatures = require('./creatures'), info = _explore().itemInfo({ natural: true }), bags = new Map(require('./leather').ITEMS.map(i => [i.id, i]));
-  const who = new Set([...trips.map(t => t.creature), ...(more.creatures ?? [])]), items = new Set([...trips.flatMap(t => (t.loot ?? []).map(l => l.item)), ...(more.items ?? [])]), worn = new Set(trips.flatMap(t => t.bags ?? []));
+  const creatures = require('./creatures'), info = _explore().itemInfo({ natural: true }), bags = new Map([...require('./leather').ITEMS, ...require('./sawmill').CARTS].map(i => [i.id, i]));
+  const who = new Set([...trips.map(t => t.creature), ...(more.creatures ?? [])]), items = new Set([...trips.flatMap(t => (t.loot ?? []).map(l => l.item)), ...(more.items ?? [])]), worn = new Set(trips.flatMap(t => [...(t.bags ?? []), ...(t.cart ? [t.cart] : [])]));
   const diglings = {}, species = new Map();
   if (who.size) for (const c of conn().prepare(`SELECT uuid, species_id sp, nickname, variant, resonance FROM creatures WHERE uuid IN (${[...who].map(() => '?').join(',')})`).all(...who)) {
     if (!species.has(c.sp)) species.set(c.sp, creatures.speciesView(c.sp, false));
@@ -140,8 +141,8 @@ function recap(userId, nowMs = Date.now()) {
   const due = _due(userId, nowMs), x = _explore(), s = x.settings();
   const rows = conn().prepare('SELECT e.* FROM creature_trip_recaps r JOIN creature_explorations e ON e.id = r.exploration_id WHERE r.user_id = ? AND r.seen_ms IS NULL ORDER BY r.claimed_ms, r.exploration_id LIMIT ?').all(userId, RECAP_MAX);
   const trips = _views(rows), ready = due.slice(0, RECAP_MAX).map(e => {
-    const z = e.kind === 'adventure' ? null : x.zoneById(e.zone_id, s);
-    return { uuid: e.uuid, creature: e.creature_uuid, kind: e.kind === 'adventure' ? 'adventure' : worlds.byId(_json(e.params, {}).mode) ? 'special' : 'harvest', endedAt: e.ends_ms, ...(z ? { place: { id: z.id, names: z.names, icon: z.icon ?? null, thumb: z.thumb ?? null } } : {}) };
+    const z = e.kind === 'adventure' ? null : x.zoneById(e.zone_id, s), p = _json(e.params, {});
+    return { uuid: e.uuid, creature: e.creature_uuid, kind: e.kind === 'adventure' ? 'adventure' : worlds.byId(p.mode) ? 'special' : p.cart ? 'long' : 'harvest', endedAt: e.ends_ms, ...(z ? { place: { id: z.id, names: z.names, icon: z.icon ?? null, thumb: z.thumb ?? null } } : {}) };
   });
   const next = conn().prepare("SELECT MIN(ends_ms) t FROM creature_explorations WHERE user_id = ? AND status = 'away' AND test = 0 AND ends_ms > ?").get(userId, nowMs).t;
   return { ready, readyCount: due.length, trips, nextMs: next == null ? null : next - nowMs, ..._names(trips, { creatures: ready.map(r => r.creature) }) };
@@ -183,7 +184,7 @@ function placeSeen(userId, placeId, nowMs = Date.now()) {
 const AUDIT_MAX = 5000;
 /** Compare, pour les derniers retours réels : butin figé au départ, registre de butin et mouvement d'inventaire. Aucune correction, aucun crédit, aucun joueur nommé. */
 function audit() {
-  const c = conn(), led = new Map(), loot = new Map(), bonus = { bag: { n: 0, qty: 0 }, level: { n: 0, qty: 0 }, sure: { n: 0, qty: 0 } }, versions = {}, odd = [];
+  const c = conn(), led = new Map(), loot = new Map(), bonus = { cart: { n: 0, qty: 0 }, bag: { n: 0, qty: 0 }, level: { n: 0, qty: 0 }, sure: { n: 0, qty: 0 } }, versions = {}, odd = [];
   for (const r of c.prepare("SELECT ref, item, SUM(delta) qty, COUNT(*) n FROM inventory_ledger WHERE kind = 'exploration' AND ref LIKE 'explore:%' GROUP BY ref, item").iterate()) led.set(`${r.ref.slice(8)}|${r.item}`, r);
   const list = c.prepare(`SELECT e.* FROM creature_explorations e WHERE ${REAL} AND e.kind = 'expedition' ORDER BY e.id DESC LIMIT ?`).all(AUDIT_MAX);
   for (const r of c.prepare('SELECT exploration_id id, item, qty FROM creature_explore_loot WHERE test = 0 AND exploration_id >= ?').iterate(list.at(-1)?.id ?? 0)) loot.set(r.id, [...(loot.get(r.id) ?? []), r]);

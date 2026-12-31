@@ -1112,6 +1112,7 @@ const DigCreatures = (() => {
     out.push(el('p', `cri-msg${f.ok ? '' : ' is-error'}`, chips && !f.all ? tr(f.test ? 'x_got_bag' : 'x_got_real') : f.text));
     if (chips) { out.push(_lootChips(f.loot, f.shown ? '' : 'is-new')); f.shown = true; }
     out.push(_sureLine(f));
+    out.push(..._cartLine(f.cart, true));   // #281
     if (f.gear) out.push(..._gearLines(f.gear, true));   // #213, #256
     if (f.levelBonus) out.push(_levelLine(f.levelBonus));   // #214
     if (f.gain) { out.push(_gainLine(f.gain, !f.told)); f.told = true; }
@@ -1261,7 +1262,7 @@ const DigCreatures = (() => {
   /** #188 — mêmes lignes de butin et même rapport de retour pour la fenêtre des aventures. */
   const zoneLoot = (z, x) => { const d = el('div', 'crx-info'); d.append(..._sureLines(z)); return [d, ...(z.forage ? [_forageBlock(z.forage, x)] : [])]; };
   const _sureLine = r => (r.seedSure ? el('p', 'cr-line crx-sure', tr('x_seed_sure')) : null);   // #227
-  const tripReport = r => [_lootChips(r.loot, 'is-new'), _sureLine(r), ...(r.gear ? _gearLines(r.gear, true) : []), r.levelBonus && _levelLine(r.levelBonus), r.gain && _gainLine(r.gain, true)].filter(Boolean);
+  const tripReport = r => [_lootChips(r.loot, 'is-new'), _sureLine(r), ..._cartLine(r.cart, true), ...(r.gear ? _gearLines(r.gear, true) : []), r.levelBonus && _levelLine(r.levelBonus), r.gain && _gainLine(r.gain, true)].filter(Boolean);
   const errorText = code => (code && TXT.fr[`e_${code}`] ? tr(`e_${code}`) : typeof DigClimate !== 'undefined' ? DigClimate.err(code) : null);
   const _xPick = new Map();   // lieu choisi par Digling
   /** #170 — pastilles illustrées de ressources : [{ item, text, seed?, title? }] (visuel IA, repli emoji). */
@@ -1297,6 +1298,7 @@ const DigCreatures = (() => {
   const _wornBags = c => ((c.gear && (c.gear.slots || [c.gear.item])) || []).map(_gearItem).filter(Boolean);
   const _bonusText = bonus => Object.entries(bonus || {}).filter(([, q]) => q > 0).map(([item, q]) => `+${num(q)}\u00a0${_iname(item).toLowerCase()}`).join(' · ');
   /** Une ligne par sacoche d'une sortie : effet visé en route, bonus réellement compris dans le butin au retour. */
+  const _cartLine = (cart, done) => (cart && typeof DigCart !== 'undefined' ? DigCart.line(cart, data && data.carts, _iname, done) : []);   // #281
   const _gearLines = (gear, done) => (typeof DigBags === 'undefined' ? [] : DigBags.lines(gear, data && data.gear, _iname, done));
   // ── Niveau, XP et entraînement (#214) : tout vient du serveur ──
   /** « Niveau 4 · +1 bois · +5 XP au retour » : bonus compris dans le butin et XP de la sortie, une seule ligne. */
@@ -1393,13 +1395,15 @@ const DigCreatures = (() => {
   }
   function _gearRow(c) {
     const g = data && data.gear, r = c.exploration && c.exploration.rules;
-    if (!g || !c.gear || typeof DigBags === 'undefined' || (!g.open && !_wornBags(c).length)) return null;
+    const bags = !!g && !!c.gear && typeof DigBags !== 'undefined' && (g.open || _wornBags(c).length > 0), ct = data && data.carts, cart = !!ct && !!c.cart && typeof DigCart !== 'undefined';   // #281
+    if (!bags && !cart) return null;
     const cur = c.exploration && c.exploration.current, away = !!cur && _xPhase(cur, Date.now() + _skew).phase !== 'back', village = typeof DigVillage !== 'undefined' && DigVillage.goTo && DigVillage.isAllowed();
     const box = el('div', 'cr-gear-box'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', tr('g_title'));
-    box.appendChild(DigBags.panel({ key: c.uuid, view: g, worn: { slots: c.gear.slots || [c.gear.item, null] }, byLoad: r && r.byLoad, away, busy, act: (slot, item) => _xact('gear', c, { slot, item }), make: village ? () => DigVillage.goTo(g.buildType) : null }));
+    if (bags) box.appendChild(DigBags.panel({ key: c.uuid, view: g, worn: { slots: c.gear.slots || [c.gear.item, null] }, byLoad: r && r.byLoad, away, busy, act: (slot, item) => _xact('gear', c, { slot, item }), make: village ? () => DigVillage.goTo(g.buildType) : null }));
+    if (cart) box.appendChild(DigCart.panel({ view: ct, item: c.cart.item, long: c.exploration && c.exploration.long, away, busy, act: item => _xact('cart', c, { item }), make: village ? () => DigVillage.goTo(ct.buildType) : null }));
     return box;
   }
-  const _XPATH = { explore: '/api/creatures/explore?compact=1', claim: '/api/creatures/explore/claim?compact=1', gear: '/api/creatures/gear?compact=1' };
+  const _XPATH = { explore: '/api/creatures/explore?compact=1', claim: '/api/creatures/explore/claim?compact=1', gear: '/api/creatures/gear?compact=1', cart: '/api/creatures/cart?compact=1' };
   function _take(v) { data = _unpack(v); _stale = false; _skew = (data.nowMs || Date.now()) - Date.now(); _loadedAt = _dataAt = Date.now(); }
   /** #252 — toutes les expéditions rentrées en un geste : le serveur récupère chaque sortie comme sur sa fiche. */
   async function _claimAll() {
@@ -1436,14 +1440,14 @@ const DigCreatures = (() => {
     if (r.data && r.data.creatures) _take(r.data.creatures);
     if (!r.ok) {
       const key = `e_${r.data && r.data.code}`;
-      flash = { ok: false, text: TXT.fr[key] ? tr(key) : errorText(r.data && r.data.code) || (r.data && r.data.error) || tr('err'), x: c.uuid };
+      flash = { ok: false, text: (kind === 'cart' && typeof DigCart !== 'undefined' && DigCart.err(r.data && r.data.code, true)) || (TXT.fr[key] ? tr(key) : errorText(r.data && r.data.code) || (r.data && r.data.error) || tr('err')), x: c.uuid };
     } else if (kind === 'claim' && r.data.result && r.data.result.adventure) {   // #188 : la découverte s'affiche dans la fenêtre des aventures
       _redraw();
       if (typeof DigAdventures !== 'undefined') DigAdventures.open(() => load().then(_redraw), c.uuid);
       return;
     } else if (kind === 'claim') {
       const res = r.data.result || {};
-      flash = { ok: true, text: tr(res.test ? 'x_got_test' : 'x_got', { l: _items(res.loot) }), x: c.uuid, loot: res.loot, seedSure: res.seedSure, test: !!res.test, gear: res.gear, gain: res.gain, levelBonus: res.levelBonus };
+      flash = { ok: true, text: tr(res.test ? 'x_got_test' : 'x_got', { l: _items(res.loot) }), x: c.uuid, loot: res.loot, seedSure: res.seedSure, test: !!res.test, gear: res.gear, cart: res.cart, gain: res.gain, levelBonus: res.levelBonus };
       if (res.credited) _recap();
       // #158 : butin réel crédité → l'onglet Inventaire relit son stock (sinon il resterait celui d'avant la récupération)
       if (res.credited) try { if (typeof DigMonuments !== 'undefined' && DigMonuments.load) DigMonuments.load(); } catch (_) {}
@@ -1543,6 +1547,11 @@ const DigCreatures = (() => {
     b.disabled = busy || off || (!z.rewards.length && !!z.forage && !z.forage.items.length && !z.forage.seeds.length);   // #170 : rien à y trouver
     b.addEventListener('click', () => _xact('explore', c, { zoneId: z.id }));
     t.appendChild(b);
+    const l = x.long, v = data && data.carts;   // #281 : récolte longue, réglée dans Exploration (butin, carriole et durée dits avant l'envoi)
+    if (l && v && v.open && data.adventures && x.zones.includes(z) && typeof DigAdventures !== 'undefined' && typeof DigCart !== 'undefined') {
+      const g = el('button', 'btn btn-secondary crx-long', `🛒 ${DigCart.tr('long')} · ${DigStats.exact(l.durationMs)} · ⚡${num(l.staminaCost)}`); g.type = 'button'; g.disabled = busy; g.setAttribute('aria-label', `${loc(z.names)} · ${g.textContent}`);
+      g.addEventListener('click', () => DigAdventures.open(_again, c.uuid, { place: z.id, long: true })); t.appendChild(g);
+    }
     return t;
   }
   const _worldName = w => `${w.icon || '✨'} ${loc(w.names)}`;
@@ -1582,7 +1591,7 @@ const DigCreatures = (() => {
       row.appendChild(el('span', 'crx-left', p.leftMs > 0 ? tr('x_left', { t: dur(p.leftMs) }) : ''));
       live.appendChild(row);
       const bar = el('div', 'cr-bar crx-bar'); const f = el('span'); f.style.width = _xPct(p); bar.appendChild(f); live.appendChild(bar);
-      live.append(..._gearLines(x.current.gear, false));   // #213, #256 : figé au départ ; les trouvailles restent cachées
+      live.append(..._cartLine(x.current.cart, false), ..._gearLines(x.current.gear, false));   // #213, #256 : figé au départ ; les trouvailles restent cachées
       const lv = _levelLine(x.current.levelBonus, x.current.xp); if (lv) live.appendChild(lv);   // #214
       box.appendChild(live);
       if (p.phase !== 'back' && !_xTimer) _xTimer = setInterval(_xTick, 1000);
@@ -1618,7 +1627,7 @@ const DigCreatures = (() => {
     // les anciennes ressources de mine sont sur une ligne à part, marquées comme retirées (journal et registre inchangés).
     if (x.last && x.last.loot && x.mode !== 'test' && Object.keys(x.last.loot).length) {   // #205 : dernier butin réel, icônes de l'inventaire
       if (!(flash && flash.x === c.uuid)) {
-        const l = el('div', 'crx-last'); l.append(el('span', 'cr-line muted', tr('x_last', { l: '' }).trim()), _lootChips(x.last.loot), ..._gearLines(x.last.gear, true)); box.appendChild(l);
+        const l = el('div', 'crx-last'); l.append(el('span', 'cr-line muted', tr('x_last', { l: '' }).trim()), _lootChips(x.last.loot), ..._cartLine(x.last.cart, true), ..._gearLines(x.last.gear, true)); box.appendChild(l);
       }
     } else if (x.last && x.last.loot && !(flash && flash.x === c.uuid)) box.appendChild(el('p', 'cr-line muted crx-last', tr(x.mode === 'test' ? 'x_last_test' : 'x_last', { l: _items(x.last.loot, x.last.legacy || []) })));
     if (x.testLoot && Object.keys(x.testLoot).length) {
@@ -2378,7 +2387,7 @@ const DigCreatures = (() => {
       const p = _xPhase(x.current, nowMs), end = { end: x.current.endsAt };
       if (x.current.kind === 'adventure') return p.phase === 'back' ? st('found', '🗺️', Cards.tr('found')) : st('adv', '🧭', Cards.tr('adv'), `${dur(p.leftMs)} · ${Cards.tr('place_new')}`, end);
       const z = [...(x.zones || []), ...(x.world && x.world.zones ? x.world.zones : [])].find(q => q.id === x.current.zoneId), at = z ? loc(z.names) : '';
-      return p.phase === 'back' ? st('back', '🎒', Cards.tr('loot'), at) : st('away', '🧺', Cards.tr('exp'), [dur(p.leftMs), at].filter(Boolean).join(' · '), end);
+      return p.phase === 'back' ? st('back', '🎒', Cards.tr('loot'), at) : st('away', x.current.cart ? '🛒' : '🧺', x.current.cart && typeof DigCart !== 'undefined' ? DigCart.tr('long') : Cards.tr('exp'), [dur(p.leftMs), at].filter(Boolean).join(' · '), end);
     }
     const camp = c.training && c.training.session;   // #214
     if (camp) return camp.endsAt > nowMs ? st('train', '🎯', Cards.tr('camp'), dur(camp.endsAt - nowMs)) : st('trained', '🎯', own('s_trained'));
