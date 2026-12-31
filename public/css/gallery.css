@@ -1,0 +1,104 @@
+/* gallery.css — habillage « Galerie des mineurs » (#282, direction B de l'étude #265). Toujours la DERNIÈRE feuille chargée.
+   Retour arrière : panel → Config → Habillage du jeu = classique (server/gameLook.js retire cette feuille de la page).
+   1. teintes chaudes communes à tous les écrans ; 2. en-tête, compteurs et barre du bas en bois ; 3. écran Dig (html[data-screen="dig"]) ;
+   4. fenêtres et fiches au fond bleuté écrit en dur. Couleurs et volumes seulement : aucune taille, position ni règle de jeu. */
+
+/* ── 1. Teintes ─────────────────────────────── */
+:root {
+  --bg: #21150d; --surface: #35251a; --surface2: #443124; --border: rgba(255, 214, 160, 0.17);
+  --text: #fbf1e2; --muted: #cbb398; --text-dim: #cbb398; --gold: #ffd257; --purple: #dcb8ff;
+  --wood-hi: #6b4526; --wood-lo: #4a2d17; --wood-edge: #2b1709; --wood-shine: rgba(255, 220, 160, 0.3); --panel: #2a1d13;
+}
+html, body { background: #1a0f08; }
+#app { background: var(--bg); }
+.rarity-commun { background: #5d4632; color: #f6e6cd; }
+.rarity-rare { background: #1d3357; color: #a9d0ff; }
+.rarity-legendaire { background: #4d3408; }
+
+/* ── 2. En-tête, compteurs, barre du bas ────── */
+.hdr-btn { position: relative; isolation: isolate; }
+.hdr-btn::before { content: ''; position: absolute; inset: 3px; z-index: -1; border-radius: 12px; background: rgba(38, 20, 8, 0.66); }
+#stats {
+  gap: 0; margin: 8px 12px 0; padding: 0; overflow: hidden; border-radius: 12px; border: 2px solid var(--wood-edge);
+  background: repeating-linear-gradient(178deg, transparent 0 9px, rgba(40, 18, 4, 0.16) 9px 11px), linear-gradient(180deg, var(--wood-hi), #50311a);
+  box-shadow: inset 0 2px 0 var(--wood-shine), 0 4px 10px rgba(20, 8, 0, 0.45);
+}
+.stat { background: none; border: 0; border-radius: 0; border-left: 1px solid rgba(35, 16, 4, 0.6); }
+.stat:first-child { border-left: 0; }
+.stat-btn:hover, .stat-btn[aria-expanded="true"] { background: rgba(255, 210, 87, 0.14); }
+.stat-btn:focus-visible { outline-offset: -3px; border-radius: 10px; }
+.stat .label { color: #f3dcb8; }
+#stat-damage { color: #ffb3a1; }
+#stat-relics { color: #7ff0ee; }
+
+#bottom-nav {
+  border-top: 3px solid var(--wood-edge); backdrop-filter: none; -webkit-backdrop-filter: none;
+  background: repeating-linear-gradient(179deg, transparent 0 11px, rgba(40, 18, 4, 0.18) 11px 13px), linear-gradient(180deg, #65401f, #472a14);
+  box-shadow: inset 0 2px 0 var(--wood-shine), 0 -4px 12px rgba(20, 8, 0, 0.4);
+}
+.nav-btn, #bottom-nav.hdr-view-open .nav-btn.active { color: #f0d9b5; }
+.nav-btn.active { color: #ffdc6e; background: radial-gradient(60% 90% at 50% 40%, rgba(255, 196, 80, 0.3), transparent); }
+#bottom-nav.hdr-view-open .nav-btn.active { background: none; }
+.nav-btn.active::before { height: 4px; }
+.nav-btn:focus-visible { outline-offset: -4px; }
+.nav-badge { border-color: #472a14; }
+
+/* ── 3. Écran Dig ───────────────────────────── */
+/* Décor : les deux bords de l'image restent visibles à toute largeur, fondus au centre calme. Calques fixes, sans clic ni animation. */
+[data-screen="dig"] #app { position: relative; isolation: isolate; background: #3a2110; }
+[data-screen="dig"] #app::before, [data-screen="dig"] #app::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: url('/assets/decor/v1/galerie.webp') left top / auto 100% no-repeat;
+}
+[data-screen="dig"] #app::after {
+  background-position: right top;
+  -webkit-mask-image: linear-gradient(90deg, transparent 38%, #000 62%); mask-image: linear-gradient(90deg, transparent 38%, #000 62%);
+}
+#block-header { background: rgba(38, 20, 8, 0.76); border-radius: 12px; padding: 0 12px; height: 46px; margin-bottom: 4px; }
+
+/* Cadre du bloc : calque à part, les lueurs de rareté, de PV critiques, de rune, de bombe et de Rage du jeu restent intactes. */
+#block { --frame-line: var(--wood-edge); border-radius: 24px; box-shadow: 0 12px 26px rgba(20, 8, 0, 0.55), 0 0 60px rgba(255, 180, 80, 0.4); }
+#block::before {
+  content: ''; position: absolute; inset: -9px; border-radius: 30px; border: 5px solid #a86f35; pointer-events: none;
+  box-shadow: 0 0 0 2px var(--wood-edge), inset 0 0 0 2px var(--frame-line);
+}
+#block.rarity-rare { --frame-line: #5b9bff; }
+#block.rarity-epique { --frame-line: #c07bff; }
+#block.rarity-legendaire { --frame-line: #ffd257; }
+#block.dex-on, #block.force-on { outline-offset: 9px; }
+#block:focus-visible { outline-offset: 10px; }
+
+#hp-bar-wrap, .rage-gauge, .pick-charges-bar { background: #21120a; border: 2px solid #8a5c30; }
+.mine-btn, #btn-minelog, #btn-pvp, .ch-entry, .egg-goal, .rm-spot {
+  background: linear-gradient(180deg, #6a4526, #4b2e18); border: 2px solid var(--wood-edge); box-shadow: inset 0 1px 0 var(--wood-shine); color: #fff0d6;
+}
+.mine-btn:hover, .mine-btn:focus-visible, #btn-minelog:hover, #btn-minelog:focus-visible, #btn-pvp:hover, #btn-pvp:focus-visible,
+.ch-entry:hover, .ch-entry:focus-visible, .egg-goal:hover, .egg-goal:focus-visible { border-color: var(--gold); }
+#btn-block-bonus .mine-btn-i { fill: #f0d9b5; }
+.rm-spot.is-new { border-color: var(--gold); }
+.rm-spot-go, .rm-spot-x { color: #fff0d6; }
+.mine-sum { background: rgba(42, 22, 9, 0.8); border-radius: 14px; }
+#block-reward .blk-k { color: #e8d0ac; }
+.rage-pbtn, .pick-charges-btn { background: rgba(43, 24, 11, 0.88); }
+.bonus-btn { background: #1f3a1c; }
+.bonus-btn-n, .rage-pbtn .rage-pn { box-shadow: 0 0 0 2px var(--wood-edge); }
+.rune-quick.is-off, .bomb-quick.is-off { opacity: 0.8; background: #33200f; }
+.rune-hud { background: #3a2266; }
+.rage-sub:not(:empty), .pick-charges-sub:not(:empty), .festive-hint:not(:empty) { align-self: center; border-radius: 8px; padding: 2px 8px; background: rgba(38, 20, 8, 0.86); }
+.rage-sub { color: #f0dcbc; }
+.egg-goal-pop, .bonus-pop, .rune-pick, .evt-toast { background: #26180e; }
+
+/* ── 4. Fenêtres et fiches des autres écrans ── */
+.wc-box, .rt-box, .dst-tabs, .dst-sel, .dst-foot-bar, .trp-foot { background-color: var(--panel); }
+.trp-foot { box-shadow: 0 -8px 12px var(--panel); }
+.dst-card, .ch-card, .rm-room, .rm-tile { background-color: #3a291d; }
+.dst-count, .dst-tag { background-color: #5a402c; }
+.dgg-q, .dgg-sort, .dgg-f select, .cr-bf-l select, .cr-bf-q, .pal-pick select, .fr-why textarea, .fr-line input { background-color: #1b110a; }
+#update-banner, #install-card { background: linear-gradient(160deg, #4a3120, #33221a); }
+.upgrade-btn[data-locked]:disabled:not(.is-maxed), .relic-unlock-btn:disabled, .relic-upgrade-btn:disabled, .bonus-watch:disabled { background: #46352a; color: #dcc9ae; }
+
+/* ── Grands écrans : la galerie se prolonge en pénombre de chaque côté ── */
+@media (min-width: 500px) {
+  body { background: radial-gradient(60% 80% at 50% 38%, #4a2c16 0%, #2a180d 55%, #1a0f08 100%); }
+  #app { border-color: var(--wood-edge); }
+}

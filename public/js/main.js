@@ -521,6 +521,7 @@ function switchView(viewId, opts = {}) {
     v.classList.toggle('hidden', v.id !== `view-${viewId}`);
   });
 
+  document.documentElement.dataset.screen = viewId;   // #282 : décor de la galerie sur l'écran Dig seulement
   if (typeof DigTrips !== 'undefined') DigTrips.chip();   // #259
 
   // Remettre le scroll en haut à chaque changement d'onglet
