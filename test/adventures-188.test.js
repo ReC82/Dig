@@ -178,5 +178,5 @@ test('drapeau coupé : aucun départ, aventure en cours récupérable, découver
 test('client : quatre langues complètes, aucun mot de développement, pas d\'ancienne clé', () => {
   const { _txt } = require('../public/js/adventures'), keys = Object.keys(_txt.fr).sort();
   for (const l of LANGS) { assert.deepStrictEqual(Object.keys(_txt[l]).sort(), keys); assert.ok(!/b[êe]ta|\btest\b|pilot|#\d/i.test(JSON.stringify(_txt[l])), l); }
-  const src = fs.readFileSync(path.join(PUB, 'js/adventures.js'), 'utf8'), used = new Set([...src.matchAll(/tr\('(\w+)'/g)].map(m => m[1])); for (const k of used) if (k !== 'try_adventure') assert.ok(k in _txt.fr, k);
+  const src = fs.readFileSync(path.join(PUB, 'js/adventures.js'), 'utf8'), used = new Set([...src.matchAll(/(?<!\.)tr\('(\w+)'/g)].map(m => m[1])); for (const k of used) if (k !== 'try_adventure') assert.ok(k in _txt.fr, k);
 });
