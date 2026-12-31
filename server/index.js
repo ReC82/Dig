@@ -3284,6 +3284,7 @@ require('./brotherhoodTrial').register(app, { limit });
 require('./challenges').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // Épreuves : Résonance des filons (#159), Les Galeries oubliées (#251), Épreuve des profondeurs (#245), Tour des mineurs (#246)
 require('./rooms').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Salles enfouies (#249) : portes trouvées en minant, vers les Épreuves
 require('./roomsTrial').register(app, { limit });
+require('./tripHistory').register(app, { limit, requireAdmin });   // Historique des sorties et fiche de retour (#259)
 require('./palmares').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Palmarès par activité (#250) : lecture seule, honorifique
 require('./diglingStats').register(app, { requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Statistiques des Diglings par espèce et niveau (#254)
 require('./statsTrial').register(app, { limit });

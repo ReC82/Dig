@@ -4470,6 +4470,12 @@
           <label>Remise à zéro : tape RESET<br><input type="text" id="cre-x-reset-confirm" style="width:6em" autocomplete="off"></label>
           <button type="button" class="btn" id="cre-x-reset">♻️ Annuler l'exploration en cours + stamina pleine</button>
         </div>
+        <details class="mb-fold"><summary>🧾 Butins crédités : contrôle des retours réels (#259)</summary>
+          <p class="muted" style="font-size:0.8rem">Compare, sur les 5 000 derniers retours, le butin figé au départ, le registre de butin et le mouvement d'inventaire. Lecture seule : rien n'est corrigé ni crédité, aucun joueur nommé.</p>
+          <button type="button" class="btn" id="cre-trips-check">Vérifier</button>
+          <p id="cre-trips-sum" role="status" style="font-size:0.85rem"></p>
+          <div style="overflow-x:auto"><table hidden id="cre-trips-table"><thead><tr><th>Sortie</th><th>Formule</th><th>Ressource</th><th>Versé</th><th>Écart</th></tr></thead><tbody id="cre-trips-rows"></tbody></table></div>
+        </details>
         <details class="mb-fold"><summary>Explorations récentes</summary><div style="overflow-x:auto"><table><thead><tr><th>Départ (UTC)</th><th>Joueur</th><th>Zone</th><th>État</th><th>Butin</th></tr></thead><tbody id="cre-x-log"></tbody></table></div></details>
       </div>
       <div id="cre-sandbox" class="cre-box" style="border:1px dashed #5b7bd5;border-radius:10px;padding:10px;margin:8px 0">

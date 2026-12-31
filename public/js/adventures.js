@@ -249,7 +249,7 @@ const DigAdventures = (() => {
     try { r = await _apiFetch('POST', `/api/adventures/${kind}`, payload); } catch (_) { r = null; }
     busy = false;
     if (r && r.data && r.data.adventures) take(r.data.adventures);
-    if (r && r.ok) return r.data;
+    if (r && r.ok) { if (['depart', 'send'].includes(kind) && typeof DigTrips !== 'undefined') DigTrips.refresh(); return r.data; }
     msg = !r || !r.data ? tr('net') : why(r.data);
     if (r) key = null;   // refusé : la prochaine demande est nouvelle ; sans réponse, la même clé évite un double départ
     draw();
@@ -267,14 +267,16 @@ const DigAdventures = (() => {
   const _stock = () => { try { if (typeof DigMonuments !== 'undefined' && DigMonuments.load) DigMonuments.load(); } catch (_) {} };
   async function claim(d) {
     const r = await go('claim', d.id, { creatureUuid: d.id }); if (!r) return;
-    if (!r.result.adventure) { report = { ...r.result, who: nameOf(d) }; _stock(); }
+    if (!r.result.adventure) { report = { ...r.result, who: nameOf(d) }; _stock(); _recap(); }
     if (top() && top().k === 'run') nav.pop();
     draw(true);
   }
   async function claimAll(zoneId) {
     const r = await go('claim-all', zoneId || '', zoneId ? { zoneId } : {}); if (!r) return;
-    report = { loot: r.result.loot, seedSure: r.result.seedSure, who: tr('got_n', { n: num(r.result.count) }) }; _stock(); draw(true);
+    report = { loot: r.result.loot, seedSure: r.result.seedSure, who: tr('got_n', { n: num(r.result.count) }) }; _stock(); _recap(); draw(true);
   }
+  /** #259 — fiche de retour commune ; le compte rendu en ligne ne reste que si elle n'a pas pu être lue. */
+  function _recap() { if (typeof DigTrips === 'undefined') return; const mine = report; DigTrips.show().then(ok => { if (ok && root && report === mine) { report = null; draw(); } }).catch(() => {}); }
   async function send() {
     const { kind, placeId, sel } = pick, ids = [...sel];
     if (kind === 'adv') { const r = await go('depart', ids[0], { creatureUuid: ids[0] }); if (!r) return; report = { sent: [ids[0]], refused: [] }; nav.pop(); }
@@ -292,7 +294,9 @@ const DigAdventures = (() => {
     x.setAttribute('aria-label', tr('close'));
     if (data && s) { const b = btn('dst-back', '‹', up, 'back'); b.setAttribute('aria-label', tr('back_nav')); head.appendChild(b); }
     const h = el('h2', null, !data || !s ? tr('title') : s.k === 'place' ? loc(place(s.id).names) : s.k === 'run' ? nameOf(dig(s.id)) : tr(`who_${s.kind}`));
-    h.id = 'xpl-title'; head.append(h); if (data && s && s.k === 'place' && !place(s.id).world) head.appendChild(favButton(s.id)); head.append(x); body.appendChild(head);
+    h.id = 'xpl-title'; head.append(h); if (data && s && s.k === 'place' && !place(s.id).world) head.appendChild(favButton(s.id));
+    if (data && !s && typeof DigTrips !== 'undefined') head.appendChild(DigTrips.historyButton());   // #259
+    head.append(x); body.appendChild(head);
     if (data) { const mb = DigModeBadge.node(data.mode, lang()); if (mb) body.appendChild(mb); }
     const m = el('p', `wc-msg${msg ? '' : ' is-empty'}`, msg || ''); m.setAttribute('role', 'status');
     const news = data && data.places.find(p => p.isNew);

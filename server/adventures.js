@@ -147,8 +147,11 @@ function discover(userId, run, nowMs) {
 /** Fenêtre de découverte lue (sur n'importe quel appareil). */
 function seen(userId, body = {}) {
   _must(userId);
-  return { seen: conn().prepare("UPDATE adventure_places SET seen_ms = ? WHERE scope = 'real' AND user_id = ? AND place_id = ? AND seen_ms IS NULL").run(Date.now(), userId, String(body.placeId ?? '')).changes === 1 };
+  const now = Date.now(), done = markSeen(userId, String(body.placeId ?? ''), now);
+  require('./tripHistory').placeSeen(userId, body.placeId ?? '', now);   // #259 : la fiche de retour ne le répète pas
+  return { seen: done };
 }
+function markSeen(userId, placeId, nowMs) { return conn().prepare("UPDATE adventure_places SET seen_ms = ? WHERE scope = 'real' AND user_id = ? AND place_id = ? AND seen_ms IS NULL").run(nowMs, userId, placeId).changes === 1; }
 
 // ── Vues ─────────────────────────────────────────────────────────────────────────
 
@@ -239,4 +242,4 @@ function applyRealOpening(d = REAL_OPENING) {
   }
 }
 
-module.exports = { KEY, DEFAULTS, LIMITS, REAL_OPENING, init, allowed, settings, updateSettings, openPlaces, depart, discover, seen, playerView, summary, findable, adminView, applyRealOpening };
+module.exports = { KEY, DEFAULTS, LIMITS, REAL_OPENING, init, allowed, settings, updateSettings, openPlaces, depart, discover, seen, markSeen, playerView, summary, findable, adminView, applyRealOpening };

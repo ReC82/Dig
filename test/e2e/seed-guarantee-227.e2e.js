@@ -51,7 +51,7 @@ db.pragma('busy_timeout = 8000'); db.prepare('UPDATE beta_settings SET banner_en
   // Dixième retour, récupéré à l'écran puis sur un second appareil
   await send([ids[6]]); await pause(1100); back(); await load();
   await place(); await p.locator('.dst-run, .dst-row').first().click().catch(() => {}); await pause(300);
-  await p.locator(`${M} button:visible`, { hasText: /Récupérer/i }).first().click(); await p.waitForSelector('.crx-sure'); check('compte rendu : graine garantie et pastille', /Graine garantie/.test(await p.innerText('.xpl-got')) && /Graine de/.test(await p.innerText('.xpl-got'))); await sizes('retour', '.crx-sure');
+  await p.locator(`${M} button:visible`, { hasText: /Récupérer/i }).first().click(); await p.waitForSelector('#trips-recap .trp-one'); check('fiche de retour : graine garantie', /garanti/i.test(await p.innerText('#trips-recap')) && /Graine de/.test(await p.innerText('#trips-recap')), await p.innerText('#trips-recap')); await sizes('retour', '#trips-recap .trp-one'); await p.click('#trips-recap [data-k="main"]'); await p.waitForSelector('#trips-recap', { state: 'detached' });
   const st2 = (await ctx.request.post(`${BASE}/api/adventures/claim`, { data: { creatureUuid: ids[6], requestId: crypto.randomUUID() } })).status();
   check('second appareil refusé, une seule graine', st2 === 409 && seeds() === 1, `${st2} ${seeds()}`);
   await load(); await place(); check('série remise à zéro', /0\s\/\s10/.test(await p.innerText('.dst-sure')));
