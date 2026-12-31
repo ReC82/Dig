@@ -521,6 +521,8 @@ function switchView(viewId, opts = {}) {
     v.classList.toggle('hidden', v.id !== `view-${viewId}`);
   });
 
+  if (typeof DigTrips !== 'undefined') DigTrips.chip();   // #259
+
   // Remettre le scroll en haut à chaque changement d'onglet
   const activeView = document.getElementById(`view-${viewId}`);
   if (activeView) activeView.scrollTop = 0;
@@ -3290,6 +3292,7 @@ async function _loadInventoryAccess() {
     if (_account) DigRage.load().catch(() => {});
     else DigRage.reset();
   }
+  if (typeof DigTrips !== 'undefined') { if (_account) DigTrips.refresh(); else DigTrips.reset(); }   // #259
   _loadTradesAccess();
   _loadCardsAccess();   // #137 : fiches en cartes (décision serveur)
 }
@@ -5508,6 +5511,20 @@ function _whatsNewCanShow() {
   if (typeof DigPvp !== 'undefined' && DigPvp.busy) return false;   // #164 : jamais pendant un duel (manche ou fenêtre)
   return ![...document.querySelectorAll('[role="dialog"][aria-modal="true"]')]
     .some(d => d.id !== 'whatsnew-recap' && !d.hidden && d.getClientRects().length > 0);
+}
+
+// ── Fiche de retour des Diglings (#259) ──
+/** S'ouvre seule sur Dig, Quotidien ou la carte du village, au même moment calme que « Quoi de neuf ? » : ni Rage, ni duel, ni épreuve, ni geste en cours, ni autre fenêtre. */
+function _tripsCanOpen() {
+  if (!(isViewActive('dig') || isViewActive('daily') || (isViewActive('village') && DigVillage.backDepth() === 0))) return false;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')) return false;
+  return _whatsNewCanShow() && !(typeof DigNews !== 'undefined' && DigNews.isRecapOpen && DigNews.isRecapOpen());
+}
+/** Écrans déjà ouverts : stocks, Diglings et village relus après une récolte faite dans la fiche. */
+function _tripsCollected() {
+  if (typeof DigMonuments !== 'undefined' && DigMonuments.load) DigMonuments.load();
+  if (typeof DigCreatures !== 'undefined' && DigCreatures.available()) DigCreatures.reload();
+  if (typeof DigVillage !== 'undefined') DigVillage.reload().catch(() => {});
 }
 
 /** Bouton « Ouvrir » d'une nouveauté : l'écran du jeu concerné (liste fermée côté serveur). */
@@ -10181,6 +10198,7 @@ function init() {
   DigInstall.hooks({ canShow: _installPromptCanShow, toast: msg => showAchievement('📲', msg, 'success') });
   // Centre d'actualités (#50) : cloche à gauche du logo, pastille des annonces non lues.
   DigNews.init();
+  DigTrips.init({ api: _apiFetch, canOpen: _tripsCanOpen, chipOn: () => !!_account && !Save.disabled && (isViewActive('dig') || isViewActive('daily')), onCollected: _tripsCollected });   // #259
   // « Quoi de neuf ? » (#102) : jamais par-dessus une autre fenêtre (anti-bot, découverte, invité, installation…)
   DigNews.hooks({ canShow: _whatsNewCanShow, go: _whatsNewGo, toast: msg => showAchievement('📰', msg) });
   _updateMinelogDot();   // pastille du Journal (#106) : événements notés depuis la dernière lecture

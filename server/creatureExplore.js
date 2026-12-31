@@ -194,6 +194,7 @@ function init() {
   for (const w of worlds.WORLDS) try { monuments.registerResourceSource(w.resourceSource, () => w.resources); } catch (_) { /* déjà enregistrée */ }   // #168
   try { monuments.registerResourceSource('nature', _circulatingNatural); } catch (_) { /* déjà enregistrée */ }   // #170
   require('./resourceOrigins').register('expedition', 'expedition', producedItems);   // #226
+  require('./tripHistory').init();   // #259
 }
 
 /**
@@ -691,7 +692,7 @@ function depart(userId, body = {}, { rand = _rand } = {}) {
     const xp = m.mode !== 'test' && s.harvest.activeAt ? require('./training').expeditionXp(row.uuid, special ? w.xpKey : 'expedition') : 0;   // #214/#229 : figée, comptée à la récupération
     const uuid = crypto.randomUUID();
     const params = { mode: m.mode, durationMinutes: p.durationMinutes, staminaCost: p.staminaCost, staminaRegenPerHour: regen, rewards,
-      ...(s.harvest.activeAt && m.mode !== 'test' ? { rev: HARVEST_REV, ...(build ? { build } : {}), yield: bonus, ...(xp ? { xp } : {}) } : {}),
+      ...(s.harvest.activeAt && m.mode !== 'test' ? { rev: HARVEST_REV, level: row.level, ...(build ? { build } : {}), yield: bonus, ...(xp ? { xp } : {}) } : {}),
       ...(speed || load ? { ...(speed ? { speed } : {}), ...(load ? { load } : {}), durationMs } : {}), ...(special ? { dailyMax: p.dailyMax } : {}), ...(natural ? { forage: natural } : {}) };
     const id = Number(conn().prepare(`INSERT INTO creature_explorations (uuid, user_id, creature_uuid, test, zone_id, started_ms, ends_ms, stamina_cost, loot, params)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(uuid, userId, row.uuid, row.test ? 1 : 0, zone.id, nowMs, endsMs, p.staminaCost, JSON.stringify(loot), JSON.stringify(params)).lastInsertRowid);
@@ -759,6 +760,7 @@ function claim(userId, body = {}) {
     const r = conn().prepare("UPDATE creature_explorations SET status = 'claimed', claimed_ms = ? WHERE id = ? AND status = 'away'").run(nowMs, e.id);
     if (r.changes !== 1) throw new ExploreError(409, 'Aucun butin à récupérer.', 'nothing_to_claim');
     if (!e.test) require('./brotherhoods').credit(userId, 'trip', nowMs);   // #248 : chantier de confrérie
+    require('./tripHistory').credited(userId, e, nowMs);   // #259 : fiche de retour à lire
     if (e.kind === 'adventure') {   // #188 : le lieu réservé au départ devient connu, une seule fois ; aucun butin ni XP
       const place = require('./adventures').discover(userId, e, nowMs);
       return { payload: { exploration: e.uuid, adventure: true, place: e.zone_id }, result: { exploration: e.uuid, adventure: true, place, loot: {}, credited: false } };

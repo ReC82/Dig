@@ -1363,6 +1363,11 @@ const DigCreatures = (() => {
     p.hidden = !s.open; p.setAttribute('aria-busy', String(s.busy));
     if (!s.open) { p.replaceChildren(); return; }
     const out = [], m = s.meta, say = k => out.push(el('p', 'cr-line muted', k));
+    if (typeof DigTrips !== 'undefined' && !c.test && !c.synthetic) {   // #259 : XP ou butins, même entrée
+      const t = el('div', 'trp-tabs'); t.setAttribute('role', 'tablist');
+      for (const k of ['xp', 'loot']) { const b = el('button', null, DigTrips.tr(`t_${k}`)), on = (s.tab || 'xp') === k; b.type = 'button'; b.dataset.k = `xh-${k}`; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(on)); b.addEventListener('click', () => { s.tab = k; _xhFill(p, c, s); const n = p.querySelector(`[data-k="xh-${k}"]`); if (n) n.focus({ preventScroll: true }); }); t.appendChild(b); }
+      out.push(t); if (s.tab === 'loot') { p.setAttribute('aria-busy', 'false'); if (!p.querySelector('.trp-hist')) p.replaceChildren(...out, DigTrips.list(c.uuid)); return; }
+    }
     if (m && m.max) say(tr('xh_max'));
     if (m && m.sources.length > 1) {
       const f = el('select', 'cr-xh-sel'); f.setAttribute('aria-label', tr('xh_all'));
@@ -1398,9 +1403,15 @@ const DigCreatures = (() => {
     if (!r) { flash = { ok: false, text: tr('e_net'), x: 'all' }; _redraw(); return; }
     _xKeys.delete('all');
     if (r.data && r.data.creatures) _take(r.data.creatures);
-    if (r.ok) { const res = r.data.result; flash = { ok: true, x: 'all', all: res, loot: res.loot, seedSure: res.seedSure, text: Cards.tr('got_all', { n: num(res.count) }) }; try { if (typeof DigMonuments !== 'undefined' && DigMonuments.load) DigMonuments.load(); } catch (_) {} }
+    if (r.ok) { const res = r.data.result; flash = { ok: true, x: 'all', all: res, loot: res.loot, seedSure: res.seedSure, text: Cards.tr('got_all', { n: num(res.count) }) }; _recap(); try { if (typeof DigMonuments !== 'undefined' && DigMonuments.load) DigMonuments.load(); } catch (_) {} }
     else { const key = `e_${r.data && r.data.code}`; flash = { ok: false, x: 'all', text: TXT.fr[key] ? tr(key) : (r.data && r.data.error) || tr('err') }; }
     _redraw();
+  }
+  /** #259 — butin crédité : la fiche de retour commune remplace le compte rendu en ligne, gardé seulement si elle n'a pas pu être lue. */
+  function _recap() {
+    if (typeof DigTrips === 'undefined') return;
+    const mine = flash;
+    DigTrips.show().then(ok => { if (ok && flash === mine) { flash = null; _redraw(); } }).catch(() => {});
   }
   async function _xact(kind, c, extra = {}) {
     if (busy || !api) return;
@@ -1424,10 +1435,10 @@ const DigCreatures = (() => {
     } else if (kind === 'claim') {
       const res = r.data.result || {};
       flash = { ok: true, text: tr(res.test ? 'x_got_test' : 'x_got', { l: _items(res.loot) }), x: c.uuid, loot: res.loot, seedSure: res.seedSure, test: !!res.test, gear: res.gear, gain: res.gain, levelBonus: res.levelBonus };
-      try { if (typeof showAchievement === 'function') showAchievement('🎒', flash.text, 'success', { key: `explore:${res.exploration}` }); } catch (_) {}
+      if (res.credited) _recap();
       // #158 : butin réel crédité → l'onglet Inventaire relit son stock (sinon il resterait celui d'avant la récupération)
       if (res.credited) try { if (typeof DigMonuments !== 'undefined' && DigMonuments.load) DigMonuments.load(); } catch (_) {}
-    }
+    } else if (kind === 'explore' && typeof DigTrips !== 'undefined') DigTrips.refresh();   // #259 : prochain retour attendu
     _redraw();
   }
   function _xPhase(x, nowMs) {
@@ -2452,7 +2463,7 @@ const DigCreatures = (() => {
   function setRedraw(fn) { redraw = typeof fn === 'function' ? fn : null; }
   function clearFlash() { flash = null; }
 
-  return { load, mapIncubations, available, sandbox, paneSpecial, paneCreatures, mountTab, unmountTab, discoverySheet, discoveries, foundLog, fromLine, missedLogs, setRedraw, clearFlash, tr, dur, mountIncubator, stopIncubator: _stopIncubator,
+  return { load, reload: () => load().then(() => { if (_mine && _mine.box.isConnected) _drawMine(); _redraw(); }), mapIncubations, available, sandbox, paneSpecial, paneCreatures, mountTab, unmountTab, discoverySheet, discoveries, foundLog, fromLine, missedLogs, setRedraw, clearFlash, tr, dur, mountIncubator, stopIncubator: _stopIncubator,
     animDemo, resonate, scene: _xScene, sceneAt: _sceneAt, zoneLoot, tripReport, errorText, _xPlace, _xPhase, mineState, mineSummary, mountMine, mineDepth, mineHead, mineUp, bestiaryButton, stopMine: _stopMine, creatureName,
     _txt: TXT, _it: IT, _set: d => { data = _unpack(d); }, _project, _catMsg };
 })();

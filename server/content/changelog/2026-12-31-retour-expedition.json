@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-31-retour-expedition",
+  "ticket": 259,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🎒",
+  "link": "creatures",
+  "audience": "registered",
+  "titles": {
+    "fr": "🎒 Savoure le retour de tes Diglings",
+    "en": "🎒 Enjoy your Diglings' return",
+    "nl": "🎒 Geniet van de terugkeer van je Diglings",
+    "es": "🎒 Disfruta del regreso de tus Diglings"
+  },
+  "summaries": {
+    "fr": "Quand tes Diglings rentrent, une vraie fiche te montre leur butin, l'XP gagnée et ce que chaque sacoche ou niveau a ajouté. Tu peux tout récolter depuis l'écran de minage. L'historique de leurs sorties se trouve dans Exploration et sur la fiche de chaque Digling.",
+    "en": "When your Diglings come back, a proper sheet shows their loot, the XP earned and what each satchel or level added. You can collect everything from the mining screen. The history of their trips is in Exploration and on each Digling's sheet.",
+    "nl": "Als je Diglings terugkomen, toont een echte fiche hun buit, de verdiende XP en wat elke tas of elk niveau heeft toegevoegd. Je haalt alles op vanaf het mijnscherm. Het logboek van hun tochten staat in Verkenning en op de fiche van elke Digling.",
+    "es": "Cuando tus Diglings vuelven, una ficha de verdad muestra su botín, la XP ganada y lo que ha añadido cada bolsa o nivel. Puedes recogerlo todo desde la pantalla de minería. El historial de sus salidas está en Exploración y en la ficha de cada Digling."
+  }
+}

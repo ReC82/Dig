@@ -535,6 +535,16 @@ function _creVisuals(d, spId) {
     : 'Fiche en BROUILLON : rien n\'est visible en jeu, aucune édition ne peut être publiée ni aucun drop activé avec cette espèce.';
 }
 
+/** #259 — butin versé = registre = inventaire ? Lecture seule. */
+async function creaturesAdminTripsCheck() {
+  const sum = _creEl('cre-trips-sum'), b = _creEl('cre-trips-check'); b.disabled = true; sum.textContent = 'Vérification…';
+  const r = await api('GET', '/api/admin/trips'); b.disabled = false;
+  if (!r.ok) { sum.textContent = r.data?.error || 'Vérification impossible.'; return; }
+  const d = r.data, x = k => `${d.bonus[k].n} (+${d.bonus[k].qty})`;
+  sum.textContent = `${d.oddCount ? `⚠️ ${d.oddCount} écart(s)` : '✅ Aucun écart'} sur ${d.trips} retour(s) et ${d.lines} ligne(s) de butin. Bonus versés : sacoches ${x('bag')}, niveaux ${x('level')}, graines garanties ${x('sure')}. Détail des bonus indisponible : ${d.noDetail}. Formules : ${Object.entries(d.versions).map(([k, n]) => `${k} × ${n}`).join(', ') || 'aucune'}. Fiches non lues : ${d.unread}.`;
+  const body = _creEl('cre-trips-rows'); body.textContent = ''; _creEl('cre-trips-table').hidden = !d.odd.length;
+  for (const o of d.odd) { const tr = document.createElement('tr'); for (const v of [o.trip, o.version, o.item, o.credited, o.why]) mbCell(tr, String(v)); body.appendChild(tr); }
+}
 async function _creSend(method, path, body, okText) {
   const r = await api(method, path, body);
   if (!r.ok) { adMessage('cre-msg', r.data?.error || 'Erreur.', false); return false; }
@@ -604,6 +614,7 @@ if (_creEl('cre-card')) {
   _creEl('cre-anim-save').addEventListener('click', creaturesAdminAnimSave);
   _creEl('cre-x-save-zones').addEventListener('click', creaturesAdminExploreZones);
   _creEl('cre-x-reset').addEventListener('click', creaturesAdminExploreReset);
+  _creEl('cre-trips-check').addEventListener('click', creaturesAdminTripsCheck);   // #259
   _creEl('cre-fo-save').addEventListener('click', creaturesAdminForageSave);
   _creEl('cre-hol-save')?.addEventListener('click', creaturesAdminHolidaySave);   // #168
   _creEl('cre-gv-save')?.addEventListener('click', creaturesAdminGivreSave);
