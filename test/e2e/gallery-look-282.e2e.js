@@ -30,7 +30,12 @@ async function run(browser, [w, h]) {
   if (!reg.ok()) throw new Error('inscription ' + reg.status());
   const page = await ctx.newPage(); page.setDefaultTimeout(8000); page.on('pageerror', e => failures.push(`${w} : erreur ${e.message}`));
   const HIDE = '#pvp-intro, #news-modal, #soon-modal, #whatsnew-modal, #whatsnew-panel, #discovery-modal, #update-banner, #save-toast, .toast, .evt-toast, dialog { display: none !important; }';
-  const open = async () => { await page.goto(BASE + '/'); await page.waitForSelector('#block-name:not(:empty)'); await page.waitForSelector('#rage-bar:not([hidden])', { state: 'attached' }).catch(e => { page.screenshot({ path: `${OUT}/bloque-${w}.png` }); throw e; }); await pause(1200); await page.addStyleTag({ content: HIDE }); };
+  const open = async () => { await page.goto(BASE + '/'); await page.waitForSelector('#block-name:not(:empty)'); await page.waitForSelector('#rage-bar:not([hidden])', { state: 'attached' }).catch(e => { page.screenshot({ path: `${OUT}/bloque-${w}.png` }); throw e; }); await pause(1500);
+    // Fenêtres d'accueil : fermées par leur bouton (masquées seulement, elles bloqueraient les coups et les fiches)
+    for (let i = 0; i < 5; i++) { let hit = false; for (const s of ['#pvp-intro .pvp-btn-outline', '#btn-wn-later', '#btn-discovery-close']) if (!hit && await page.locator(`${s}:visible`).count()) { await page.locator(s).click(); hit = true; } await pause(hit ? 700 : 250); }
+    await page.addStyleTag({ content: HIDE }); await page.waitForSelector('.nav-btn-village:not([hidden])', { state: 'attached' }).catch(() => console.log(w, 'village non reçu (limite de requêtes ?)'));
+    await calm(); };
+  const calm = () => page.evaluate(() => document.querySelectorAll('[role="dialog"][id*="modal"]:not([hidden])').forEach(d => { d.hidden = true; }));
   const look = on => page.evaluate(on => { document.querySelector('link[href*="gallery.css"]').disabled = !on; }, on);
   const set = async st => { act = st.rage; gauge = st.rage ? 0 : 248; await page.evaluate(async st => {
     Object.assign(GameState, { depth: 214 }); GameState.coinsCents = 4862000; GameState.gems = 37; GameState.pickaxeLevel = 42; Relics.applyBonuses();
@@ -64,13 +69,18 @@ async function run(browser, [w, h]) {
       check(m.small.length <= b.small.length, `${w} : boutons trop petits ${m.small}`); check(m.cut.length <= b.cut.length, `${w} : textes coupés ${m.cut}`);
     }
   }
+  // Vrais coups au centre et au bord du bloc : le cadre et le décor ne retiennent aucun toucher
+  await set({ ...GOLD, pct: 1 }); await look(true);
+  const box = await page.locator('#block').boundingBox(), hp = () => page.evaluate(() => Blocks.current.hp);
+  for (const [dx, dy] of [[0.5, 0.5], [0.06, 0.5], [0.5, 0.95]]) { const h0 = await hp(); await page.mouse.click(box.x + box.width * dx, box.y + box.height * dy); await pause(260); const h1 = await hp(); check(h1 < h0, `${w} : coup ignoré en ${dx},${dy} (${h0} → ${h1})`); }
+  await set(GOLD);
   if (main) {
     for (const [n, st] of Object.entries({ commun: { type: 'pierre', pct: 1, charges: 5000 }, legendaire: { type: 'diamant', pct: 0.14, charges: 420, rage: true } }))
       for (const on of [false, true]) { await look(on); await set(st); await pause(250); await shot(`${on ? 'apres' : 'avant'}-390-${n}`); if (on) for (const [s, v] of Object.entries((await measure(`apres-390-${n}`)).contrast)) check(v >= 4.5, `${n} : contraste ${v} pour ${s}`); }
     await set(GOLD); await look(true);
     for (const [n, sel] of Object.entries({ rage: '.rage-gauge-btn', oeuf: '#egg-goal', bonus: '#btn-bonus-boost', journal: '#btn-minelog', fiche: '.stat-btn[data-hud="pickaxe"]', epreuves: '#btn-challenges' })) {
       if (!await page.locator(sel).isVisible()) { console.log('absent', sel); continue; }
-      await page.click(sel); await pause(600); await shot(`fenetre-${n}`); await open(); await set(GOLD);
+      await page.click(sel); await pause(600); await shot(`fenetre-${n}`); await page.keyboard.press('Escape'); await pause(200); await calm(); await page.evaluate(() => switchView('dig'));
     }
     for (const v of ['upgrades', 'collection', 'daily', 'season', 'shop', 'profile', 'settings', 'village']) for (const on of [false, true]) {
       if (on === false && !['shop', 'collection'].includes(v)) continue;
@@ -78,11 +88,13 @@ async function run(browser, [w, h]) {
     }
     await page.evaluate(() => switchView('dig')); await look(true);
     const c = await ctx.newCDPSession(page); await c.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-    for (const on of [false, true, false, true]) { await look(on); await pause(500); const r = await page.evaluate(() => new Promise(done => { const b = document.getElementById('block'), d = []; let last = performance.now(), n = 0; const t0 = last, f = now => { d.push(now - last); last = now; if (++n % 8 === 0) { b.classList.remove('anim-hit'); void b.offsetWidth; b.classList.add('anim-hit'); } now - t0 < 2500 ? requestAnimationFrame(f) : done({ ips: Math.round(d.length / 2.5), p95: Math.round(d.sort((x, y) => x - y)[d.length * 0.95 | 0]) }); }; requestAnimationFrame(f); })); (report[on ? 'fluidite-apres' : 'fluidite-avant'] ??= []).push(r); }
+    await look(true); await pause(900);
+    for (const on of [false, true, true, false]) { await look(on); await pause(900); const r = await page.evaluate(() => new Promise(done => { const b = document.getElementById('block'), d = []; let last = performance.now(), n = 0; const t0 = last, f = now => { d.push(now - last); last = now; if (++n % 8 === 0) { b.classList.remove('anim-hit'); void b.offsetWidth; b.classList.add('anim-hit'); } now - t0 < 2500 ? requestAnimationFrame(f) : done({ ips: Math.round(d.length / 2.5), p95: Math.round(d.sort((x, y) => x - y)[d.length * 0.95 | 0]) }); }; requestAnimationFrame(f); })); (report[on ? 'fluidite-apres' : 'fluidite-avant'] ??= []).push(r); }
+    const best = k => Math.max(...report[k].map(r => r.ips)); check(best('fluidite-apres') >= best('fluidite-avant') - 5, `fluidité : ${best('fluidite-avant')} → ${best('fluidite-apres')} images/s`);
     await c.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   }
   if (w === 320) for (const lang of ['en', 'nl', 'es', 'it']) {
-    await page.evaluate(l => localStorage.setItem('dig_lang', l), lang); await open(); await set(GOLD); await look(false); const b = await measure(`avant-320-${lang}`); await look(true); await pause(200); await shot(`apres-320-${lang}`); const m = await measure(`apres-320-${lang}`);
+    await page.evaluate(l => localStorage.setItem('dig_lang', l), lang); await open(); await set(GOLD); await look(false); await pause(250); const b = await measure(`avant-320-${lang}`); await look(true); await pause(200); await shot(`apres-320-${lang}`); const m = await measure(`apres-320-${lang}`);
     check(m.overflowX <= 0 && m.cut.length <= b.cut.length, `320 ${lang} : ${m.overflowX} ${m.cut}`); for (const [s, v] of Object.entries(m.contrast)) check(v >= 4.5, `320 ${lang} : contraste ${v} pour ${s}`);
   }
   await ctx.close();
