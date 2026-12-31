@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-31-epreuves-quotidien",
+  "ticket": 267,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🎟",
+  "link": "daily",
+  "audience": "registered",
+  "image": "/assets/challenges/v1/tour.webp",
+  "titles": {
+    "fr": "🎟 Les Épreuves arrivent dans Quotidien",
+    "en": "🎟 Challenges are now in Daily",
+    "nl": "🎟 De Proeven staan nu bij Dagelijks",
+    "es": "🎟 Las Pruebas llegan a Diario"
+  },
+  "summaries": {
+    "fr": "Un nouvel onglet Épreuves t'indique ce que tu peux jouer maintenant, avec ou sans Digling, et ce que tu peux gagner. L'onglet Jour te rappelle aussi ce qui t'attend au village : récolte, fabrication ou Digling de retour.",
+    "en": "A new Challenges tab shows what you can play right now, with or without a Digling, and what you can win. The Day tab also reminds you what awaits in your village: harvest, crafting or a returning Digling.",
+    "nl": "Een nieuw tabblad Proeven toont wat je nu kunt spelen, met of zonder Digling, en wat je kunt winnen. Het tabblad Dag herinnert je ook aan wat in je dorp op je wacht: oogst, maakwerk of een Digling die terug is.",
+    "es": "Una nueva pestaña Pruebas te muestra a qué puedes jugar ahora, con o sin Digling, y qué puedes ganar. La pestaña Día también te recuerda lo que te espera en el pueblo: cosecha, fabricación o un Digling de vuelta."
+  }
+}

@@ -543,6 +543,7 @@ function switchView(viewId, opts = {}) {
     clearNavBadge('collection');
   }
   if (viewId === 'daily') {
+    DigDailyHub.stale();   // #267 : relu à chaque arrivée (récolte ou épreuve faite ailleurs)
     renderDaily();
     updateDailyBadge();
   }
@@ -4280,13 +4281,14 @@ function _openItemSheet(o, opener) {
 /** Récompenses de connexion (daily.js) : emoji → pictogramme d'interface (#67). */
 const DAILY_ICON_IDS = { '💰': 'pieces', '💎': 'gemmes', '⚡': 'boost', '🎁': 'cadeau' };
 
-let _dailyTab = 'day';   // #217 : Jour | Semaine, gardé pendant la visite
+let _dailyTab = 'day';   // #217, #267 : Jour | Semaine | Épreuves, gardé pendant la visite
 
-const DAILY_TAB_ICONS = { day: () => UiIcons.html('missions_jour', '🎯'), week: () => UiIcons.html('quotidien', '📅') };
+const DAILY_TAB_ICONS = { day: () => UiIcons.html('missions_jour', '🎯'), week: () => UiIcons.html('quotidien', '📅'), challenges: () => '<img src="/assets/challenges/v1/eclat.webp" alt="">' };
+const _dailyTabName = id => (id === 'challenges' ? DigDailyHub.tr('tab') : DigWeekly.tx(id));
 
-/** Onglets visibles : « Semaine » disparaît seulement si le serveur la ferme à ce compte. */
+/** Onglets visibles : « Semaine » et « Épreuves » (#267) disparaissent seulement si le serveur les ferme à ce compte. */
 function _dailyTabs() {
-  return ['day', 'week'].filter(id => id !== 'week' || (typeof DigWeekly !== 'undefined' && DigWeekly.visible()));
+  return ['day', 'week', 'challenges'].filter(id => (id !== 'week' || (typeof DigWeekly !== 'undefined' && DigWeekly.visible())) && (id !== 'challenges' || DigDailyHub.visible()));
 }
 
 function renderDaily() {
@@ -4338,14 +4340,15 @@ function renderDaily() {
       </details>
     </div></section>`;
 
-  // Onglets Jour | Semaine (#217) : grille, jamais de défilement horizontal
+  // Onglets Jour | Semaine (#217) | Épreuves (#267) : grille, jamais de défilement horizontal
   const tabs = _dailyTabs();
   if (!tabs.includes(_dailyTab)) _dailyTab = 'day';
   html += `<div class="daily-tabs" role="tablist" aria-label="${escapeHtml(t('ui.view_daily'))}">${tabs.map(id => `
-      <button type="button" class="daily-tab" role="tab" id="daily-tab-${id}" data-tab="${id}" aria-controls="daily-panel-${id}"${id === 'week' ? ' data-disc-node="daily:week"' : ''}>
-        <span class="daily-tab-ico" aria-hidden="true">${DAILY_TAB_ICONS[id]()}</span><span class="daily-tab-name">${escapeHtml(DigWeekly.tx(id))}</span><span class="daily-tab-n" id="daily-tab-n-${id}"></span></button>`).join('')}</div>
-    <div class="daily-panel" id="daily-panel-day" role="tabpanel" aria-labelledby="daily-tab-day"><div id="daily-missions-list"></div></div>
-    <div class="daily-panel" id="daily-panel-week" role="tabpanel" aria-labelledby="daily-tab-week"><div id="weekly-missions-list"></div></div>`;
+      <button type="button" class="daily-tab" role="tab" id="daily-tab-${id}" data-tab="${id}" aria-controls="daily-panel-${id}"${id === 'week' ? ' data-disc-node="daily:week"' : id === 'challenges' ? ' data-disc-node="daily:challenges"' : ''}>
+        <span class="daily-tab-ico" aria-hidden="true">${DAILY_TAB_ICONS[id]()}</span><span class="daily-tab-name">${escapeHtml(_dailyTabName(id))}</span><span class="daily-tab-n" id="daily-tab-n-${id}"></span></button>`).join('')}</div>
+    <div class="daily-panel" id="daily-panel-day" role="tabpanel" aria-labelledby="daily-tab-day"><section class="dh-village" id="daily-village" hidden></section><div id="daily-missions-list"></div></div>
+    <div class="daily-panel" id="daily-panel-week" role="tabpanel" aria-labelledby="daily-tab-week"><div id="weekly-missions-list"></div></div>
+    <div class="daily-panel" id="daily-panel-challenges" role="tabpanel" aria-labelledby="daily-tab-challenges"><div id="daily-challenges-list"></div></div>`;
 
   container.innerHTML = html;
 
@@ -4391,7 +4394,22 @@ function renderDaily() {
 
   renderDailyMissions();   // injecte les cards dans #daily-missions-list
   renderWeeklyMissions();
+  _renderDailyHub();
   _setDailyTab(_dailyTab);
+}
+
+/** #267 : onglet Épreuves et rappel du village (DigDailyHub, serveur seul). */
+function _renderDailyHub() {
+  DigDailyHub.render(document.getElementById('daily-challenges-list'));
+  DigDailyHub.renderVillage(document.getElementById('daily-village'));
+}
+/** Vue relue : onglet, cartes, rappel, et pastille « Butin prêt » retirée si le rappel la remplace. */
+function _dailyHubChanged() {
+  if (!isViewActive('daily')) return;
+  if (!!document.getElementById('daily-tab-challenges') !== _dailyTabs().includes('challenges')) { renderDaily(); return; }
+  _renderDailyHub(); _renderDailyTabCounts();
+  if (typeof DigTrips !== 'undefined') DigTrips.chip();
+  if (typeof DigDiscover !== 'undefined') DigDiscover.render();
 }
 
 /** Affiche un onglet du Quotidien. */
@@ -4405,9 +4423,12 @@ function _setDailyTab(id) {
   }
   for (const p of document.querySelectorAll('.daily-panel')) p.hidden = p.id !== `daily-panel-${_dailyTab}`;
   _renderDailyTabCounts();
+  DigDailyHub.load();
+  if (typeof DigTrips !== 'undefined') DigTrips.chip();
   DigWeekly.load(false, true);   // compteur de l'onglet compris ; au plus toutes les 30 s
   if (typeof DigDiscover !== 'undefined') {
     if (_dailyTab === 'week' && isViewActive('daily') && _account) DigDiscover.visit('daily:week');   // #164 : destination consultée
+    if (_dailyTab === 'challenges' && isViewActive('daily') && _account) DigDiscover.visit('daily:challenges');   // #267
     DigDiscover.render();
   }
 }
@@ -4415,13 +4436,14 @@ function _setDailyTab(id) {
 /** Compteurs x/N des onglets et repère « à réclamer ». */
 function _renderDailyTabCounts() {
   const day = DailyMissions.counts();
-  const n = { day: `${day.claimed}/${day.total}`, week: DigWeekly.count() };
+  const n = { day: `${day.claimed}/${day.total}`, week: DigWeekly.count(), challenges: DigDailyHub.count() };
   const ready = { day: DailyMissions.hasUnclaimedCompleted(), week: DigWeekly.claimable() };
   for (const [id, txt] of Object.entries(n)) {
     const el = document.getElementById(`daily-tab-n-${id}`);
     if (!el) continue;
     el.textContent = txt;
-    el.parentElement.classList.toggle('has-claim', ready[id]);
+    if (id === 'challenges') { const l = txt && DigDailyHub.countLabel(); if (l) { el.setAttribute('role', 'img'); el.setAttribute('aria-label', l); } else { el.removeAttribute('role'); el.removeAttribute('aria-label'); } }
+    el.parentElement.classList.toggle('has-claim', !!ready[id]);
   }
 }
 
@@ -5220,6 +5242,7 @@ async function _doLogout() {
   if (typeof DigChallenges !== 'undefined') DigChallenges.onAccount(null);   // Épreuves (#159)
   if (typeof DigRooms !== 'undefined') DigRooms.onAccount(null);   // #249
   if (typeof DigPvp !== 'undefined') DigPvp.onAccount(null);   // duels PvP (#126)
+  if (typeof DigDailyHub !== 'undefined') DigDailyHub.onAccount();   // #267
   if (typeof DigWeekly !== 'undefined') DigWeekly.onAccount();   // #217
   if (typeof DigDiscover !== 'undefined') DigDiscover.onAccount(null);   // points « nouveau » (#164) : aucun pour l'invité
   if (typeof DigCompanies !== 'undefined') DigCompanies.onAccount(null);   // Compagnies (#82)
@@ -5531,6 +5554,7 @@ function _tripsCanOpen() {
 }
 /** Écrans déjà ouverts : stocks, Diglings et village relus après une récolte faite dans la fiche. */
 function _tripsCollected() {
+  if (isViewActive('daily')) DigDailyHub.load(true);   // #267
   if (typeof DigMonuments !== 'undefined' && DigMonuments.load) DigMonuments.load();
   if (typeof DigCreatures !== 'undefined' && DigCreatures.available()) DigCreatures.reload();
   if (typeof DigVillage !== 'undefined') DigVillage.reload().catch(() => {});
@@ -5736,6 +5760,7 @@ async function _syncAfterLogin(forceCloud = false) {
       if (!localStorage.getItem(Save.KEY)) Save.writeLocal();
       await _syncToCloud();
     }
+    DigDailyHub.onAccount();   // #267
     DigWeekly.onAccount();   // missions de la semaine (#217)
     _loadLiveMissions(true);   // missions du serveur (#68) si le drapeau est actif pour ce compte
     _rageUnknownUntil = Date.now() + RAGE_UNKNOWN_MAX_MS;   // #120 : F5 pendant une Rage → les fenêtres attendent son état
@@ -10271,11 +10296,12 @@ function init() {
   DigInstall.hooks({ canShow: _installPromptCanShow, toast: msg => showAchievement('📲', msg, 'success') });
   // Centre d'actualités (#50) : cloche à gauche du logo, pastille des annonces non lues.
   DigNews.init();
-  DigTrips.init({ api: _apiFetch, canOpen: _tripsCanOpen, chipOn: () => !!_account && !Save.disabled && (isViewActive('dig') || isViewActive('daily')), onCollected: _tripsCollected });   // #259
+  DigTrips.init({ api: _apiFetch, canOpen: _tripsCanOpen, chipOn: () => !!_account && !Save.disabled && (isViewActive('dig') || (isViewActive('daily') && !(_dailyTab === 'day' && DigDailyHub.showsTrips()))), onCollected: _tripsCollected });   // #259
   // « Quoi de neuf ? » (#102) : jamais par-dessus une autre fenêtre (anti-bot, découverte, invité, installation…)
   DigNews.hooks({ canShow: _whatsNewCanShow, go: _whatsNewGo, toast: msg => showAchievement('📰', msg) });
   _updateMinelogDot();   // pastille du Journal (#106) : événements notés depuis la dernière lecture
   // Notifications du téléphone (#209) : aucun appel ni demande tant que le joueur n'a rien activé
+  DigDailyHub.init({ api: _apiFetch, account: () => _account, active: () => isViewActive('daily'), changed: _dailyHubChanged, go: _whatsNewGo, register: _openRegisterForm, num: n => DailyMissions.fmt(n), dur: _fmtDuration });   // #267
   DigWeekly.init({ api: _apiFetch, account: () => _account, card: _missionCard, changed: _weeklyChanged, credit: _creditWeekly, toast: showAchievement, register: _openRegisterForm, duration: _fmtDuration,
     sync: async () => { Save.save(); return (await _syncToCloud()) !== 'adopted'; } });
   if (typeof DigPush !== 'undefined') DigPush.init({ api: _apiFetch, account: () => _account, go: _whatsNewGo, changed: () => { if (isViewActive('settings')) renderSettings(); } });

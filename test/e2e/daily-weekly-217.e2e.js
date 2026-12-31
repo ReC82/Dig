@@ -75,7 +75,7 @@ const BANNED = /\bB[ÊE]TA\b|\bTEST\b|recette|pilote|undefined|\{[a-z]\}|NaN|\[o
     ok(l, h, `[${tag}] Semaine`);
     check(await page.evaluate(() => [...document.querySelectorAll('#weekly-missions-list .mission-card')].every(c => (c.querySelector('.wk-gain-q img, .wk-gain-q .wk-pic') || /^\p{Extended_Pictographic}/u.test(c.querySelector('.wk-gain-q').textContent)) && c.querySelector('.wk-gain small').textContent.trim() && !c.querySelector('.mission-claim-btn'))), `[${tag}] récompense illustrée et nommée, pas de bouton avant la fin`);
     await page.screenshot({ path: `${OUT}/217-${tag}-semaine.png` });
-    check(await page.evaluate(() => { const b = [...document.querySelectorAll('.daily-tab')], r = b.map(x => x.getBoundingClientRect()), g = document.querySelector('.daily-tabs').getBoundingClientRect(); return b.map(x => x.dataset.tab).join() === 'day,week' && !document.querySelector('#quests-list,#daily-panel-goals') && Math.abs(r[0].width - r[1].width) < 2 && Math.abs(r[1].right - g.right) < 2; }), `[${tag}] deux onglets, toute la largeur, plus d'Objectifs`);
+    check(await page.evaluate(() => { const b = [...document.querySelectorAll('.daily-tab')], r = b.map(x => x.getBoundingClientRect()), g = document.querySelector('.daily-tabs').getBoundingClientRect(); return b.map(x => x.dataset.tab).join() === 'day,week,challenges' && !document.querySelector('#quests-list,#daily-panel-goals') && Math.abs(r[0].width - r[1].width) < 2 && Math.abs(r[2].right - g.right) < 2; }), `[${tag}] trois onglets, toute la largeur, plus d'Objectifs`);
     check(!errors.length, `[${tag}] aucune erreur`, errors.join(' | '));
     await ctx.close();
   }

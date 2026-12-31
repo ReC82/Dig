@@ -39,6 +39,8 @@ const DigChallenges = (() => {
     if (typeof DigDiscover !== 'undefined') DigDiscover.visit('dig:challenges');   // #164
     win.open(() => { const b = button(); if (b && !b.hidden) b.focus({ preventScroll: true }); });
   }
+  /** Liste relue ailleurs (Quotidien, #267) : même registre, même bouton. */
+  function take(list) { seq++; modes = ready(list); render(); }
   /** Ouvre directement une épreuve disponible ; false si elle ne l'est pas pour ce compte. */
   function play(id, done) { if (!modes.some(m => m.id === id)) return false; games.get(id).open(done); return true; }
 
@@ -67,6 +69,6 @@ const DigChallenges = (() => {
     api = d.api; const b = button(); if (b) b.addEventListener('click', e => { e.stopPropagation(); open(); });
     if (typeof I18n !== 'undefined' && I18n.onLangChange) I18n.onLangChange(render);
   }
-  return { init, onAccount, add, open, play, has, game, close: win.close, isOpen: win.isOpen, _txt: TXT };
+  return { init, onAccount, add, open, play, take, has, game, close: win.close, isOpen: win.isOpen, _txt: TXT };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = DigChallenges;

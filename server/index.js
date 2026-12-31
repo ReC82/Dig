@@ -3284,6 +3284,7 @@ require('./friendsTrial').register(app, { limit });
 require('./brotherhoods').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Confréries et chantier hebdomadaire (#248)
 require('./brotherhoodTrial').register(app, { limit });
 require('./challenges').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // Épreuves : Résonance des filons (#159), Les Galeries oubliées (#251), Épreuve des profondeurs (#245), Tour des mineurs (#246)
+require('./dailyHub').register(app, { limit });   // Quotidien : onglet Épreuves et rappel du village (#267), lecture seule
 require('./rooms').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Salles enfouies (#249) : portes trouvées en minant, vers les Épreuves
 require('./roomsTrial').register(app, { limit });
 require('./tripHistory').register(app, { limit, requireAdmin });   // Historique des sorties et fiche de retour (#259)

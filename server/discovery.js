@@ -166,6 +166,9 @@ const FEATURES = [
   { key: 'weekly_missions', since: '2026-12-28', minBlocks: 30, label: 'Quotidien › Semaine',
     gate: () => { try { return require('./missionsLive').onForAll() && require('./missionCatalog').getPublished().weekly.enabled; } catch (_) { return false; } },
     evidence: 'SELECT 1 FROM weekly_mission_claims WHERE user_id = ? LIMIT 1' },
+  // #267 (31/12) : onglet Épreuves du Quotidien, dès qu'une épreuve est ouverte à tous
+  { key: 'daily_challenges', since: '2026-12-31', minBlocks: 15, label: 'Quotidien › Épreuves',
+    gate: uid => ['filons', 'galleries', 'tower', 'survival'].some(k => { try { const m = require(`./${k}`); return m.isPublic() && m.open(uid); } catch (_) { return false; } }) },
   // #209 (27/12) : notifications du téléphone (Paramètres), seulement si elles sont ouvertes à tous
   { key: 'phone_notifs', since: '2026-12-27', minBlocks: 100, label: 'Profil › Paramètres › Notifications du téléphone',
     gate: () => { try { return require('./push').settings().enabled; } catch (_) { return false; } },
