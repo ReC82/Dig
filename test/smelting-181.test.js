@@ -32,6 +32,8 @@ const go = (fn, uid, body = {}, opts) => fn(uid, { requestId: rid(), ...body }, 
 const start = (uid, qty = 1, body = {}, opts) => go(smelting.start, uid, { recipe: 'lingot_fer', qty, ...body }, opts);
 const collect = (uid, body, opts) => go(smelting.collect, uid, body, opts);
 const view = uid => village.playerView(uid).smelting;
+/** Stock du fer seul : les métaux de #287 sont tous à zéro ici (leurs tests : mechanics-287). */
+const iron = v => { const { lingot_fer, minerai_fer, charbon, ...rest } = v.stock; assert.ok(Object.values(rest).every(n => n === 0)); return { lingot_fer, minerai_fer, charbon }; };
 const inv = uid => Object.fromEntries(c().prepare('SELECT item, qty FROM inventory_stock WHERE user_id = ? AND qty > 0 ORDER BY item').all(uid).map(r => [r.item, r.qty]));
 const real = uid => JSON.stringify([inv(uid), db.getUserSave(uid)?.data, c().prepare('SELECT * FROM village_tracks WHERE user_id = ?').all(uid)]);
 const setMode = (mode, x = {}) => previews.updateSettings('smelting', { mode, ...x });
@@ -72,7 +74,7 @@ test('fermée par défaut : aucun indice, aucune action, lingot hors circulation
 test('décision : recette privée avec kit, une seule fois, jamais rejouée après un OFF', () => {
   const r = smelting.applyOwnerDecisions();
   assert.deepStrictEqual(r[0].done, { smelting: 'private', accounts: ['lody'], kit: smelting.KIT });
-  assert.deepStrictEqual(view(lody).stock, { lingot_fer: 0, minerai_fer: 60, charbon: 20 });
+  assert.deepStrictEqual(iron(view(lody)), { lingot_fer: 0, minerai_fer: 60, charbon: 20 });
   setMode('off');
   assert.deepStrictEqual(smelting.applyOwnerDecisions(), []);
   assert.strictEqual(previews.settings('smelting').mode, 'off');
@@ -86,10 +88,10 @@ test('décision : recette privée avec kit, une seule fois, jamais rejouée apr�
 test('lancement : TOUS les ingrédients débités une fois, durée × quantité, rejeu sans second débit, rien de réel', () => {
   const before = real(lody), requestId = rid(), rev = village.playerView(lody).rev;
   const r = start(lody, 4, { requestId, expectRev: rev, version: view(lody).version });
-  assert.deepStrictEqual(view(lody).stock, { lingot_fer: 0, minerai_fer: 48, charbon: 16 });
+  assert.deepStrictEqual(iron(view(lody)), { lingot_fer: 0, minerai_fer: 48, charbon: 16 });
   assert.strictEqual(r.result.readyMs, clock + 4 * 15 * SEC, '15 min ÷ 60 par lingot');
   assert.strictEqual(start(lody, 4, { requestId, expectRev: rev }).duplicate, true);
-  assert.deepStrictEqual(view(lody).stock, { lingot_fer: 0, minerai_fer: 48, charbon: 16 });
+  assert.deepStrictEqual(iron(view(lody)), { lingot_fer: 0, minerai_fer: 48, charbon: 16 });
   refused(lody, () => start(lody, 1, { expectRev: rev }), 'stale');
   refused(lody, () => start(lody, 1), 'smelt_busy');
   assert.strictEqual(real(lody), before);
@@ -114,7 +116,7 @@ test('récupération : pas avant le premier lingot, puis une seule fois, même l
 test('refus sans débit : quantité, recette, stock, version, forge absente', () => {
   for (const q of [0, -1, 1.5, 11, '2', null]) refused(lody, () => start(lody, q), 'bad_qty');
   refused(lody, () => start(lody, 1, { qty: undefined }), 'bad_qty');
-  refused(lody, () => start(lody, 1, { recipe: 'lingot_or' }), 'bad_recipe');
+  refused(lody, () => start(lody, 1, { recipe: 'lingot_cuivre' }), 'bad_recipe');
   refused(lody, () => start(lody, 1, { version: 99 }), 'recipe_changed');
   previews.adjustStock('smelting', lody, 'charbon', -view(lody).stock.charbon);
   refused(lody, () => start(lody, 1), 'missing');
@@ -150,7 +152,7 @@ test('OFF : lot et stock conservés ; réinitialiser la recette n\'efface que de
   assert.deepStrictEqual(view(lody), kept);
   assert.ok(previews.sandboxCounts('smelting', lody).extra > 0);
   previews.resetSandbox('smelting', lody, { confirm: 'smelting' });
-  assert.deepStrictEqual([view(lody).job, view(lody).stock], [null, { lingot_fer: 0, minerai_fer: 0, charbon: 0 }]);
+  assert.deepStrictEqual([view(lody).job, iron(view(lody))], [null, { lingot_fer: 0, minerai_fer: 0, charbon: 0 }]);
   assert.strictEqual(real(lody), before);
 });
 

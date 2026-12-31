@@ -37,7 +37,7 @@ const KEY = 'village';
 const INV_KEY = monuments.INV_KEY;
 const REQ_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const ID_RE = /^[a-z][a-z0-9_]{1,31}$/;
-const KINDS = ['house', 'storage', 'workshop', 'forge', 'incubator', 'farm', 'shelter', 'expedition', 'alchemy', 'well', 'crafting', 'sanctuary', 'leather', 'training', 'foundry', 'cistern', 'compost', 'arcane', 'pharmacy', 'sawmill', 'decoration', 'other'];
+const KINDS = ['house', 'storage', 'workshop', 'forge', 'incubator', 'farm', 'shelter', 'expedition', 'alchemy', 'well', 'crafting', 'sanctuary', 'leather', 'training', 'foundry', 'cistern', 'compost', 'arcane', 'pharmacy', 'sawmill', 'mechanics', 'decoration', 'other'];
 const STATUSES = ['active', 'soon', 'hidden'];
 const LANGS = ['fr', 'en', 'nl', 'es'];
 const MAX_COINS = 1_000_000_000, MAX_SMALL = 1_000_000, MAX_MAT_QTY = 10_000_000, MAX_MATS = 12, MAX_FOOT = 8;
@@ -256,6 +256,12 @@ const DEFAULT_CATALOG = [
     descriptions: N('Débite des planches et fabrique une carriole pour les récoltes longues.', 'Cuts planks and builds a cart for long gathering trips.',
       'Zaagt planken en bouwt een kar voor lange verzameltochten.', 'Corta tablones y construye una carreta para recolecciones largas.'),
     recipe: { coins: 2000, gems: 0, fragments: 0, materials: { bois: 4, pierre: 15 } } },
+  // #287 (GO du propriétaire du 31/12/2026) : engrenages, ressorts et axes (server/mechanics.js), 2×1. Ni lingot, ni planche, ni pièce mécanique : constructible avant d'avoir fondu quoi que ce soit.
+  { id: 'mecanique', kind: 'mechanics', w: 2, h: 1, maxCount: 1, status: 'active', sort: 79, icon: '⚙️', color: '#4f7391',
+    names: N('Atelier de mécanique', 'Mechanics workshop', 'Mechaniekwerkplaats', 'Taller de mecánica'),
+    descriptions: N('Fabrique des engrenages, des ressorts et des axes avec tes lingots.', 'Makes gears, springs and axles from your ingots.',
+      'Maakt tandwielen, veren en assen van je staven.', 'Fabrica engranajes, muelles y ejes con tus lingotes.'),
+    recipe: { coins: 3000, gems: 0, fragments: 0, materials: { gres: 15, bois: 4, minerai_or: 3 } } },
   // #183 (demande du propriétaire du 25/12/2026) : pierres d'affinité (server/lithomancy.js) — invisible hors des comptes en recette.
   { id: 'sanctuaire', kind: 'sanctuary', w: 2, h: 2, maxCount: 1, status: 'active', sort: 80, icon: '💠', color: '#3f6fa8',
     names: N('Sanctuaire de lithomancie', 'Lithomancy sanctuary', 'Heiligdom van lithomantie', 'Santuario de litomancia'),
@@ -1650,7 +1656,7 @@ function playerView(userId) {
     forge: _forgeView(a.scope, userId, s, have, st, now),
     yields: (() => { try { return require('./harvestYield').villageView(userId, a.scope); } catch (err) { console.error('[village] rendement', err.message); return null; } })(),   // #204 : null = fermé
     // #139 : pastille BÊTA / TEST de chaque atelier (null = aucune), identique pour tous les comptes
-    modes: Object.fromEntries(['alchemy', 'crops', 'smelting', 'chest_keys', 'lithomancy', 'leather', 'training', 'foundry_building', 'farm', 'compost', 'orchard', 'climates', 'sawmill'].map(k => [k, previews.playerMode(k, userId)])),
+    modes: Object.fromEntries(['alchemy', 'crops', 'smelting', 'chest_keys', 'lithomancy', 'leather', 'training', 'foundry_building', 'farm', 'compost', 'orchard', 'climates', 'sawmill', 'mechanics'].map(k => [k, previews.playerMode(k, userId)])),
     alchemy: (() => { try { return require('./alchemy').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #169
     crops: (() => { try { return require('./crops').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #171 : null hors recette
     orchard: (() => { try { return a.scope === 'real' ? require('./orchard').villageView(userId) : null; } catch (err) { console.error('[village] verger', err.message); return null; } })(),   // #241 : null = fermé
@@ -1659,6 +1665,7 @@ function playerView(userId) {
     climate: (() => { try { return a.scope === 'real' ? require('./climate').view(userId, now) : null; } catch (err) { console.error('[village] climat', err.message); return null; } })(),   // #283 : bienfaits du jour, null = fermé
     pharmacy: (() => { try { return a.scope === 'real' ? require('./pharmacy').villageView(userId) : null; } catch (err) { console.error('[village] pharmacie', err.message); return null; } })(),   // #279 : null = fermée
     sawmill: (() => { try { return a.scope === 'real' ? require('./sawmill').villageView(userId) : null; } catch (err) { console.error('[village] scierie', err.message); return null; } })(),   // #281 : null = fermée
+    mechanics: (() => { try { return a.scope === 'real' ? require('./mechanics').villageView(userId) : null; } catch (err) { console.error('[village] mécanique', err.message); return null; } })(),   // #287 : null = fermé
     smelting: (() => { try { return require('./smelting').villageView(userId, a.scope, s.buildings, now); } catch (_) { return null; } })(),   // #181 : null = fonte fermée
     chestKeys: (() => { try { return require('./chestKeys').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #182 : null = clés fermées
     lithomancy: (() => { try { return require('./lithomancy').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #183 : null = sanctuaire fermé

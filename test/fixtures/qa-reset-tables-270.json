@@ -75,6 +75,7 @@
  "mana_ledger",
  "material_buys",
  "material_sales",
+ "mechanics_crafts",
  "mine_chest_claims",
  "mine_chest_lots",
  "mining_depth_cursors",

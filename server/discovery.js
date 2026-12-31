@@ -75,6 +75,10 @@ const FEATURES = [
   { key: 'sawmill', since: '2026-12-31', minBlocks: 300, label: 'Village › Scierie',
     gate: uid => { try { return require('./sawmill').isPublic() && _villageReal(uid) && _building('scierie', uid); } catch (_) { return false; } },
     evidence: "SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'scierie' LIMIT 1" },
+  // #287 (31/12) : Atelier de mécanique (engrenage, ressort, axe)
+  { key: 'mechanics', since: '2026-12-31', minBlocks: 300, label: 'Village › Atelier de mécanique',
+    gate: uid => { try { return require('./mechanics').isPublic() && _villageReal(uid) && _building('mecanique', uid); } catch (_) { return false; } },
+    evidence: "SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'mecanique' LIMIT 1" },
   // #239 (30/12) : Composteur (engrais pour une culture)
   { key: 'compost', since: '2026-12-30', minBlocks: 300, label: 'Village › Composteur',
     gate: uid => { try { return require('./compost').isPublic() && _villageReal(uid) && _building('composteur', uid); } catch (_) { return false; } },

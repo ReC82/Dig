@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-31-atelier-mecanique",
+  "ticket": 287,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "⚙️",
+  "image": "/assets/village/v1/part-gear-256.webp",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "⚙️ Atelier de mécanique et nouveaux lingots",
+    "en": "⚙️ Mechanics workshop and new ingots",
+    "nl": "⚙️ Mechaniekwerkplaats en nieuwe staven",
+    "es": "⚙️ Taller de mecánica y nuevos lingotes"
+  },
+  "summaries": {
+    "fr": "Ta Fonderie fond maintenant l'or et l'argent, et le platine dès le niveau 2. Construis l'Atelier de mécanique dans ton village pour en faire des engrenages, des ressorts et des axes. Ces pièces se gardent dans ton inventaire : elles n'ont pas encore d'usage.",
+    "en": "Your Foundry now smelts gold and silver, and platinum from level 2. Build the Mechanics workshop in your village to turn them into gears, springs and axles. These parts are kept in your inventory: they have no use yet.",
+    "nl": "Je Gieterij smelt nu ook goud en zilver, en platina vanaf niveau 2. Bouw de Mechaniekwerkplaats in je dorp en maak er tandwielen, veren en assen van. Die onderdelen blijven in je inventaris: ze hebben nog geen gebruik.",
+    "es": "Tu Taller de fundición ahora funde oro y plata, y platino desde el nivel 2. Construye el Taller de mecánica en tu aldea para hacer engranajes, muelles y ejes. Estas piezas se guardan en tu inventario: todavía no tienen uso."
+  }
+}

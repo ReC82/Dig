@@ -541,6 +541,24 @@ PROMPTS['terrain-mist'] = {
     'Muted, slightly dark and desaturated palette that stays quiet behind a dark green forest: grey-green shadows (roughly #6f877f), sage mist mid-tones (roughly #93a89d), warm cream highlights only on the upper-left ' +
     'of the puffs (roughly #c9cdb8). Low contrast. No holes, no ground visible, no sky, no blue. ' + TERRAIN_COMMON };
 
+// #287 (GO du propriétaire du 31/12/2026 + politique #154) : lingots d'or, d'argent et de platine (même cadre que le fer), Atelier de mécanique 2×1 et ses trois pièces
+const ingotPrompt = what => 'Keep exactly the same ingot as the reference image: same shape, same size, same position, same camera, same stylized low-poly rendering, same soft daylight from the top-left. Change ONLY the metal: ' + what +
+  ' Clearly refined metal, not raw ore, not a coin. Fully transparent background, no shadow, no text, no letters, no border, no frame.';
+PROMPTS['ingot-gold'] = { kind: 'sprite', ref: 'ingot-iron', prompt: ingotPrompt('rich warm yellow GOLD with deep amber shadows and bright golden highlights.') };
+PROMPTS['ingot-silver'] = { kind: 'sprite', ref: 'ingot-iron', prompt: ingotPrompt('very bright polished SILVER, almost white, neutral with soft pale-grey shadows and mirror-like white highlights, clearly lighter and shinier than iron.') };
+PROMPTS['ingot-platinum'] = { kind: 'sprite', ref: 'ingot-iron', prompt: ingotPrompt('precious PLATINUM with a distinct pale icy teal-cyan tint, deep blue-green shadows and crisp white highlights, clearly different from grey iron and from white silver.') };
+PROMPTS['mechanics-1'] = {
+  kind: 'building', ref: 'sawmill-1',
+  prompt: 'Original game asset in the exact same style, high top-down frontal camera, light and rendering as the reference image, but a completely different building (do NOT copy the sawmill, no saw, no logs, no planks pile): a small, wide and LOW village ' +
+    'MECHANICS WORKSHOP, clearly wider than tall (about twice as wide as high). A sturdy workbench under a simple slanted slate-blue roof with copper trim carried by four timber posts; on top of the roof ridge one big brass gear wheel as a sign; on the ' +
+    'bench a small iron vice, two interlocking brass gears and a coiled steel spring; on the left a rack of straight polished metal rods, on the right an open wooden crate full of small cogs. Perfectly frontal, long side parallel to the bottom edge, no isometric ' +
+    'rotation, spanning about 92% of the image width. No furnace, no fire, no anvil, no wall in front, no person, no animal, no letters, no text. Whole building visible and centred with a small margin. Fully transparent background, no ground tile, no shadow on the ground, no border.' };
+const partPrompt = what => 'Original game icon, stylized low-poly hand-painted rendering for a cozy mobile village and mining game, soft daylight from the top-left: ' + what + ' One single object, bold readable silhouette at 32 pixels, high contrast, fills the frame ' +
+  'with a small margin, centred. No other object, no hand, no person, no text, no letters. Fully transparent background, no shadow, no border.';
+PROMPTS['part-gear'] = { kind: 'sprite', prompt: partPrompt('one chunky toothed GEAR WHEEL seen almost from the front, eight thick rounded teeth, brushed steel body with a warm golden ring and golden hub, a round hole in the middle.') };
+PROMPTS['part-spring'] = { kind: 'sprite', prompt: partPrompt('one thick helical COIL SPRING standing slightly tilted, five wide well separated turns of bright silvery steel wire, flat closed ends, strong light and dark contrast between front and back turns.') };
+PROMPTS['part-axle'] = { kind: 'sprite', prompt: partPrompt('one short sturdy MECHANICAL AXLE lying diagonally from bottom-left to top-right: a thick polished cylindrical dark steel shaft with two raised pale icy-teal metal collars near its ends and a small square key at one tip.') };
+
 function lotEntries(){ return oa.readLedger(LOT_LEDGER); }
 
 function latestSource(id) {

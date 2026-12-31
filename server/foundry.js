@@ -19,6 +19,7 @@ const Grid     = require('../public/js/villageGrid');
 const KEY = 'foundry';
 const SIZE = { w: 2, h: 2 }, KIND = 'foundry';
 const REQ_RE = /^[A-Za-z0-9_-]{8,64}$/;
+const ITEM_IDS = [smelting.INGOT.id, ...Object.keys(smelting.KIT)];   // l'essai ne montre que le fer (#287 : autres métaux dans la vraie Fonderie seulement)
 const MAX_REQS = 20;   // clés de requête gardées : un renvoi après coupure ne rejoue rien
 const { VillageError } = village;
 
@@ -121,9 +122,9 @@ function playerView(userId) {
   _must(userId);
   const uid = Number(userId), s = _load(uid), st = village.settings(), land = _land(uid, st), cfg = smelting.settings();
   return { mode: previews.playerMode(KEY, uid), now: _now(), size: SIZE, config: { parcelSize: st.parcelSize, gridParcels: st.gridParcels }, land, placed: _spot(st, land, s),
-    version: cfg.version, maxQty: cfg.maxQty, speed: cfg.speed, recipes: smelting.recipesView(cfg, 'sandbox'),
+    version: cfg.version, maxQty: cfg.maxQty, speed: cfg.speed, recipes: smelting.recipesView(cfg, 'sandbox').filter(r => r.id === smelting.INGOT.id),
     cap: CAP, out: s.out, job: s.job ? smelting.jobView(s.job, s.job, s.out, _steps(s.job.unitMs)) : null,
-    stock: Object.fromEntries(smelting.itemIds().map(id => [id, s.stock[id] ?? 0])) };
+    stock: Object.fromEntries(ITEM_IDS.map(id => [id, s.stock[id] ?? 0])) };
 }
 // ── Ouverture de l'essai (une fois) ──────────────────────────────────────────────
 

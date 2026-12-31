@@ -1057,3 +1057,17 @@ butin, les chances, les coûts, l'énergie, l'XP ni les maladies. Même calendri
 - **Nouvelle plante** : l'ajouter à une famille de `FAMILIES` (un test l'exige). **Écran resté ouvert à minuit** : le lancement est refusé (409 `climate_changed`), rien n'est
   débité et la nouvelle durée s'affiche.
 - **Mesure** : `node tools/balance/climate-283-sim.js`. Parcours : `test/e2e/climate-283.e2e.js`.
+
+## Fonderie multi-métaux et Atelier de mécanique (#287)
+
+- **Métaux** (`server/smelting.js`) : or et argent (4 minerais + 1 charbon, 15 min), platine (4 + 1, 20 min, Fonderie niveau 2). Fer inchangé (3 + 1, 15 min). Même file unitaire, même
+  stock de sortie borné ; plusieurs métaux prêts se récupèrent ensemble. Pas de cuivre (aucun minerai dans la mine) ; fer météorique non ouvert (trop rare). Aucun lingot ne se vend.
+- **Atelier** (`server/mechanics.js`, type `mecanique`, 2×1) : engrenage (1 lingot de fer + 1 d'or, 500 pièces, 10 min), ressort (1 fer + 1 argent, 500, 8 min), axe (1 fer + 1 platine,
+  1 000, 12 min). Une fabrication à la fois, 5 pièces par lot au plus. Règles et ingrédients figés au lancement.
+- **Usage des pièces : aucun aujourd'hui**, l'écran le dit. Aucune recette existante ne les demande. Exemple envisagé, non décidé : engrenage + ressort + axe → mécanisme de puisage.
+- **Régler** : panel → 🏡 Mon village → « Fonte » (coût, durée, niveau, ouverture par métal) et « Atelier de mécanique » ; prix de construction dans le catalogue du village.
+- **Arrêt** : fermer un métal dans « Fonte » ; drapeau `mechanics` sur OFF pour l'atelier. Lots, pièces et bâtiments restent conservés.
+- **Revenir au code d'avant** : d'abord fermer or, argent et platine, puis `mechanics` OFF, et attendre que les lots de ces métaux soient finis et récupérés. L'ancien code ne connaît
+  ni ces lingots ni ce bâtiment ; les lignes restent en base et réapparaissent au retour de cette version.
+- **Nouveau métal** : une ligne dans `ITEMS` et `DEFAULTS.recipes`, son image. **Nouvelle pièce** : une ligne dans `PARTS` et `DEFAULTS.parts`, son image, ses noms.
+- Parcours : `test/e2e/mechanics-287.e2e.js`.
