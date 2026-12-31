@@ -195,6 +195,7 @@ function init() {
   try { monuments.registerResourceSource('nature', _circulatingNatural); } catch (_) { /* déjà enregistrée */ }   // #170
   require('./resourceOrigins').register('expedition', 'expedition', producedItems);   // #226
   require('./tripHistory').init();   // #259
+  require('./climate').init();   // #279 : l'état malade est lu à chaque départ
 }
 
 /**
