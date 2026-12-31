@@ -37,7 +37,7 @@ const KEY = 'village';
 const INV_KEY = monuments.INV_KEY;
 const REQ_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const ID_RE = /^[a-z][a-z0-9_]{1,31}$/;
-const KINDS = ['house', 'storage', 'workshop', 'forge', 'incubator', 'farm', 'shelter', 'expedition', 'alchemy', 'well', 'crafting', 'sanctuary', 'leather', 'training', 'foundry', 'cistern', 'compost', 'decoration', 'other'];
+const KINDS = ['house', 'storage', 'workshop', 'forge', 'incubator', 'farm', 'shelter', 'expedition', 'alchemy', 'well', 'crafting', 'sanctuary', 'leather', 'training', 'foundry', 'cistern', 'compost', 'arcane', 'decoration', 'other'];
 const STATUSES = ['active', 'soon', 'hidden'];
 const LANGS = ['fr', 'en', 'nl', 'es'];
 const MAX_COINS = 1_000_000_000, MAX_SMALL = 1_000_000, MAX_MAT_QTY = 10_000_000, MAX_MATS = 12, MAX_FOOT = 8;
@@ -238,6 +238,12 @@ const DEFAULT_CATALOG = [
     descriptions: N('Change herbes, baies et paille en engrais : une culture pousse plus vite.', 'Turns herbs, berries and straw into fertiliser: one crop grows faster.',
       'Maakt meststof van kruiden, bessen en stro: één gewas groeit sneller.', 'Convierte hierbas, bayas y paja en abono: un cultivo crece más rápido.'),
     recipe: { coins: 2000, gems: 0, fragments: 0, materials: { bois: 6, pierre: 10, terre_meuble: 5 } } },
+  // #263 (GO du propriétaire du 29/12/2026) : magie du mineur (server/magic.js). Invisible tant que le compte n'a pas trouvé le fragment de grimoire.
+  { id: 'atelier_arcanes', kind: 'arcane', w: 2, h: 2, maxCount: 1, status: 'active', sort: 49, icon: '✨', color: '#5b4a9a',
+    names: N('Atelier des arcanes', 'Arcane workshop', 'Arcanewerkplaats', 'Taller arcano'),
+    descriptions: N('Apprends la magie du mineur et fabrique ton mana.', 'Learn miner\'s magic and make your mana.',
+      'Leer mijnwerkersmagie en maak je mana.', 'Aprende la magia del minero y fabrica tu maná.'),
+    recipe: { coins: 5000, gems: 0, fragments: 0, materials: { pierre: 20, charbon: 10 } } },
   // #183 (demande du propriétaire du 25/12/2026) : pierres d'affinité (server/lithomancy.js) — invisible hors des comptes en recette.
   { id: 'sanctuaire', kind: 'sanctuary', w: 2, h: 2, maxCount: 1, status: 'active', sort: 80, icon: '💠', color: '#3f6fa8',
     names: N('Sanctuaire de lithomancie', 'Lithomancy sanctuary', 'Heiligdom van lithomantie', 'Santuario de litomancia'),
@@ -1630,6 +1636,7 @@ function playerView(userId) {
     crops: (() => { try { return require('./crops').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #171 : null hors recette
     orchard: (() => { try { return a.scope === 'real' ? require('./orchard').villageView(userId) : null; } catch (err) { console.error('[village] verger', err.message); return null; } })(),   // #241 : null = fermé
     compost: (() => { try { return a.scope === 'real' ? require('./compost').villageView(userId) : null; } catch (err) { console.error('[village] composteur', err.message); return null; } })(),   // #239 : null = fermé
+    magic: (() => { try { return a.scope === 'real' ? require('./magic').villageView(userId) : null; } catch (err) { console.error('[village] magie', err.message); return null; } })(),   // #263 : null = fermé ou fragment pas trouvé
     smelting: (() => { try { return require('./smelting').villageView(userId, a.scope, s.buildings, now); } catch (_) { return null; } })(),   // #181 : null = fonte fermée
     chestKeys: (() => { try { return require('./chestKeys').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #182 : null = clés fermées
     lithomancy: (() => { try { return require('./lithomancy').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #183 : null = sanctuaire fermé

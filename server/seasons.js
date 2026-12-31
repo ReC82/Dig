@@ -589,7 +589,10 @@ function processAntiCheat(userId, seasonId, seasonStats, config, username, nowMs
   // (maintien de 3 s validé, hors extension VIP) autorise UN bloc manuel sans clic, une seule fois. Aucun clic fictif.
   let rageBlocks = 0;
   try { rageBlocks = require('./rage').rankCredit(userId, seasonId, nowMs); } catch (_) { rageBlocks = 0; }
-  const validBlocks    = Math.min(deltaBlocks, deltaClicks + carry + rageBlocks);
+  // Magie (#263) : un bloc touché par un sort n'est jamais classé ; 0 pour le jeu normal, qui ne le compte déjà pas
+  let magicBlocks = 0;
+  try { magicBlocks = require('./magic').rankDebit(userId, seasonId, { depth: _toCount(seasonStats.maxDepth), manualBlocks: newBlocks }, nowMs); } catch (_) { magicBlocks = 0; }
+  const validBlocks    = Math.max(0, Math.min(deltaBlocks, deltaClicks + carry + rageBlocks) - magicBlocks);
   // Bloc de Rage : prouvé par un maintien serveur, sans clic → jamais réduit par la cadence des clics
   const heldBlocks     = Math.min(rageBlocks, validBlocks);
   const windowSecs     = Math.min(deltaSecs, AC_MAX_WINDOW_SECS);
@@ -960,6 +963,11 @@ function validateDepth(userId, seasonId, seasonStats, config, username, nowMs = 
     const k = require('./chestKeys').depthCredit(userId, seasonId, claimedDepth, nowMs);
     bombs = { meters: bombs.meters + k.meters, minHp: bombs.minHp + k.minHp, exactHp: bombs.exactHp + k.exactHp };
   } catch (err) { console.error('[validateDepth] clés', err.message); }
+  // Magie du mineur (#263) : chaque sort réel crédite de même UNE fois les PV qu'il a retirés, et le mètre s'il a fini le bloc
+  try {
+    const m = require('./magic').depthCredit(userId, seasonId, claimedDepth, nowMs);
+    bombs = { meters: bombs.meters + m.meters, minHp: bombs.minHp + m.minHp, exactHp: bombs.exactHp + m.exactHp };
+  } catch (err) { console.error('[validateDepth] magie', err.message); }
   const ceiling  = Math.max(t.accepted_depth, 1) + hand.ok + auto.ok + bombs.meters + _mixedMeter(userId, seasonId, seasonStats, config);
   const target   = Math.min(claimedDepth, ceiling);
 

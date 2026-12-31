@@ -1351,6 +1351,22 @@ const SOON_DECISIONS = [
       },
     },
   },
+  {
+    // #263 (GO du propriétaire du 29/12) : prototype réel chez le propriétaire, essai gratuit déjà ouvert à tous ; ouverture réelle après sa recette.
+    id: 'issue263-soon-magie-du-mineur-2026-12-31', soonKey: 'magie-du-mineur',
+    item: {
+      category: SOON, icon: '✨', sortOrder: 31,
+      titles: { fr: 'La magie du mineur', en: 'Miner\'s magic', nl: 'Mijnwerkersmagie', es: 'La magia del minero' },
+      summaries: { fr: 'Fabrique du mana au village et trace un symbole pour frapper un bloc.', en: 'Make mana in the village and draw a symbol to strike a block.',
+        nl: 'Maak mana in het dorp en teken een symbool om een blok te raken.', es: 'Fabrica maná en la aldea y traza un símbolo para golpear un bloque.' },
+      bodies: {
+        fr: 'Un premier sort est en préparation : tu fabriqueras du mana avec les matériaux de la mine, puis tu traceras un symbole au doigt ou à la souris. Tu peux déjà l\'essayer gratuitement dans Paramètres → Bêta → Essais rapides.',
+        en: 'A first spell is in the works: you\'ll make mana from mine materials, then draw a symbol with your finger or mouse. You can already try it for free in Settings → Beta → Quick trials.',
+        nl: 'Er komt een eerste spreuk aan: je maakt mana met materialen uit de mijn en tekent dan een symbool met je vinger of muis. Je kunt ze nu al gratis uitproberen via Instellingen → Bèta → Snel uitproberen.',
+        es: 'Estamos preparando un primer hechizo: fabricarás maná con materiales de la mina y luego trazarás un símbolo con el dedo o el ratón. Ya puedes probarlo gratis en Ajustes → Beta → Pruebas rápidas.',
+      },
+    },
+  },
   // Annonce « Nouvelles missions quotidiennes » (#121, demande initiale) : NON créée. #68 est activé pour
   // tous à partir du 08/12/2026 00:00 (GO du propriétaire du 07/12) et a sa propre nouveauté du changelog :
   // la consigne est de ne pas annoncer comme future une fonctionnalité active.

@@ -904,6 +904,7 @@ function renderBlock() {
   _renderBombHud();
   if (typeof DigRage !== 'undefined') DigRage.onBlock(Blocks.current);   // #166 : bloc changé → maintien annulé
   if (typeof DigRunes !== 'undefined') _placeRuneQuick();
+  _renderMagicHud();   // #263
 
   // HP
   const ratio = Blocks.hpRatio();
@@ -3292,6 +3293,14 @@ async function _loadInventoryAccess() {
     if (_account) DigRage.load().catch(() => {});
     else DigRage.reset();
   }
+  // #263 : magie du mineur — bouton à côté du bloc, reprise d'un sort déjà payé
+  if (typeof DigMagic !== 'undefined') {
+    DigMagic.setDeps({ api: _apiFetch, controllerId: () => _tabId, block: () => Blocks.current, cast: _castSpell, onChange: _renderMagicHud,
+      rage: () => typeof DigRage !== 'undefined' && (DigRage.isActive() || DigRage.isStarting()), transforms: b => typeof DigRunes !== 'undefined' && DigRunes.willTransform(b),
+      workshop: () => { if (typeof DigVillage !== 'undefined') DigVillage.goTo('atelier_arcanes'); } });
+    if (_account) DigMagic.load().then(_magicResume).catch(() => {});
+    else DigMagic.reset();
+  }
   if (typeof DigTrips !== 'undefined') { if (_account) DigTrips.refresh(); else DigTrips.reset(); }   // #259
   _loadTradesAccess();
   _loadCardsAccess();   // #137 : fiches en cartes (décision serveur)
@@ -5021,7 +5030,7 @@ async function _apiFetch(method, url, body) {
 }
 
 /** Requêtes qui modifient la partie : refusées par le serveur à une page qui n'a pas la main (#35, #150). */
-const _PLAY_WRITE_RE = /^\/api\/(me\/(save|guest-transfer|missions\/(week\/)?claim|shop\/chest\/open|weekly-trophies\/collect|treasure\/(buy|claim)|chest\/claim|festive\/claim|discord\/collect|referral\/collect)|pvp\/collect|inventory\/sell|seals\/sell|shop\/materials\/buy|runes\/(buy|activate)|bombs\/(buy|use)|chest-keys\/use|rage\/(activate|hold|hold-cancel|break)|challenges\/(filons|galleries|survival|tower)\/start|village\/)/;
+const _PLAY_WRITE_RE = /^\/api\/(me\/(save|guest-transfer|missions\/(week\/)?claim|shop\/chest\/open|weekly-trophies\/collect|treasure\/(buy|claim)|chest\/claim|festive\/claim|discord\/collect|referral\/collect)|pvp\/collect|inventory\/sell|seals\/sell|shop\/materials\/buy|runes\/(buy|activate)|bombs\/(buy|use)|magic\/(found|cast)|chest-keys\/use|rage\/(activate|hold|hold-cancel|break)|challenges\/(filons|galleries|survival|tower)\/start|village\/)/;
 function _isPlayWrite(url) { return typeof url === 'string' && _PLAY_WRITE_RE.test(url); }
 
 /**
@@ -8834,6 +8843,61 @@ function _keyResume() {
 }
 document.getElementById('key-quick')?.addEventListener('click', _useKey);
 
+// ── Magie du mineur (#263) ──────────────────────────────────────────────────────
+/** Sort tracé : partie envoyée, décision du serveur, puis coup sur le bloc visé. Coups et Auto-Dig suspendus pendant l'aller-retour. */
+async function _castSpell(body) {
+  const cur = Blocks.current;
+  if (!_account) return { ok: false, status: 401, data: null };
+  if (!cur || blockAnimating || Save.disabled || !(cur.hp > 0)) return { ok: false, status: 409, data: { code: 'busy' } };
+  if (cur.seq !== body.seq || cur.depth !== body.depth) return { ok: false, status: 409, data: { code: 'block_mismatch' } };
+  blockAnimating = true;
+  let r = null, hit = null;
+  try {
+    Save.save();
+    await _syncToCloud();
+    if (Blocks.current !== cur) return { ok: false, status: 409, data: { code: 'block_mismatch' } };
+    r = await _apiFetch('POST', '/api/magic/cast', { ...body, controllerId: _tabId });
+    if (r.ok) hit = r.data.cast;
+    else if (r.status === 409 && r.data?.notController) { DigMagic.close(); _lockPlay(r.data.adminReset ? 'reset' : 'device'); }
+    else if (r.data?.code === 'already_cast') hit = r.data.magic?.pending ?? null;   // sort payé dont la réponse s'était perdue
+  } finally { blockAnimating = false; }
+  if (hit && _spellHit(hit)) return { ...r, ok: true };
+  return r;
+}
+/** Dégâts décidés par le serveur, une seule fois par bloc (`magic` = n° du sort, sauvegardé avec lui). */
+function _spellHit(c) {
+  const cur = Blocks.current;
+  if (!cur || cur.magic || blockAnimating || Save.disabled || !(cur.hp > 0) || cur.seq !== c.seq || cur.depth !== c.depth || Blocks.idOf(cur.type) !== c.blockId) return false;
+  cur.magic = c.id;
+  const destroyed = Blocks.hit(c.damage), rect = elBlock.getBoundingClientRect(), x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
+  spawnFloatText(t('notif.damage_float', { amount: NumFmt.damage(c.damage) }), 'dmg dmg-magic', x, y - 20);
+  DigMagic.strike(elBlock.offsetParent || elBlock.parentElement, elBlock);
+  _logMineEvent('✨', DigMagic.tr('hit', { d: DigMagic.num(c.damage), m: c.mana }), 'success', 'spell', `spell:${c.id}`);   // le chiffre s'affiche déjà sur le bloc
+  if (destroyed) handleBlockDestroyed(x, y);   // ni manuel ni Auto-Dig
+  else { elBlock.classList.remove('anim-hit'); void elBlock.offsetWidth; elBlock.classList.add('anim-hit'); }
+  renderBlock();
+  renderStats();
+  Save.save();
+  return true;
+}
+/** Sort débité mais pas encore porté (coupure, F5) : porté au chargement, sans second débit. */
+function _magicResume() { const p = DigMagic.pending(); if (p) _spellHit(p); }
+function _renderMagicHud() {
+  const b = document.getElementById('magic-quick');
+  if (!b || typeof DigMagic === 'undefined') return;
+  DigMagic.renderQuick(b);
+  _placeMagicQuick();
+}
+/** Icône ✨ à droite du bloc, au-dessus des runes ; à leur place si elles sont absentes. */
+function _placeMagicQuick() {
+  const b = document.getElementById('magic-quick'), rune = document.getElementById('rune-quick');
+  if (!b || b.hidden || !elBlock) return;
+  const w = b.offsetWidth || 48, h = b.offsetHeight || 48, box = b.offsetParent, mid = Math.round(elBlock.offsetTop + (elBlock.offsetHeight - h) / 2);
+  b.style.left = `${Math.max(6, Math.min((box ? box.clientWidth : window.innerWidth) - w - 6, elBlock.offsetLeft + elBlock.offsetWidth + 14))}px`;
+  b.style.top = `${rune && !rune.hidden ? mid - h - 16 : mid}px`;
+}
+document.getElementById('magic-quick')?.addEventListener('click', () => DigMagic.open());
+
 /** Explosion payée mais pas appliquée (coupure, F5 juste après la confirmation) : appliquée au chargement, sans débit. */
 function _bombResume() {
   if (typeof DigBombs === 'undefined') return;
@@ -9470,7 +9534,7 @@ async function _refreshPickaxeConfig() {
 // Recharge de pioche : rayon ⛏ Pioche seul (#134, onglets du 18/12)
 document.getElementById('btn-pick-refill').addEventListener('click', () => _openShopTab('pickaxe'));
 // Bombes (#146) : l'icône à côté du bloc suit le bloc quand la fenêtre change de taille (portrait ↔ paysage)
-window.addEventListener('resize', () => { if (typeof DigBombs !== 'undefined') _placeBombQuick(); if (typeof DigRunes !== 'undefined') _placeRuneQuick(); });
+window.addEventListener('resize', () => { if (typeof DigBombs !== 'undefined') _placeBombQuick(); if (typeof DigRunes !== 'undefined') _placeRuneQuick(); _placeMagicQuick(); });
 // Accès rapide aux runes (#144, GO UX du 18/12) : sélecteur compact ; Échap ou un toucher ailleurs le ferme
 document.getElementById('rune-quick')?.addEventListener('click', async () => {
   const p = DigRunes.onQuick();
@@ -9930,6 +9994,15 @@ function onBlockHit(cx, cy, ev) {
     }
   }
   renderCharges();
+
+  // Magie (#263) : bloc touché par un sort — pièces, matériau et mètre, rien de ce qui est réservé au minage à la main
+  if (destroyed && Blocks.current.magic) {
+    handleBlockDestroyed(cx, cy, { isSuspicious: suspicious });
+    renderBlock();
+    renderStats();
+    Save.save();
+    return;
+  }
 
   // Œufs fossilisés (#153) : matériau NATUREL du bloc achevé à la main — un bloc transmuté par une rune (#144) n'y entre jamais
   const handNatural = destroyed && !suspicious && !(Blocks.current.runeId || (Blocks.current.nature && Blocks.current.nature !== Blocks.current.type))

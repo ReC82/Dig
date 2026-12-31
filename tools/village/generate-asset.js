@@ -476,6 +476,25 @@ PROMPTS['ritual-on'] = {
     'background: no room, no wall, no ground shadow, no text, no letters, no border, no frame.',
 };
 
+// #263 : magie du mineur — atelier, mana et fragment de grimoire
+PROMPTS['arcane-1'] = {
+  kind: 'building', ref: 'cistern-1',
+  prompt: 'Original game asset in the exact same style, camera angle, light and rendering as the reference image, but a completely different building: a small cozy ' +
+    'miner\'s arcane workshop for a village-builder game. A squat round hut of rough grey stone with sturdy dark timber beams and a pointed roof of deep violet slate, a warm lit ' +
+    'round window, an open wooden lean-to on the side sheltering a stone basin filled with softly glowing violet-blue liquid, one glowing amethyst crystal set on top of the roof, and a ' +
+    'plain miner\'s pickaxe leaning against the wall. No spiral, no rune, no letters, no text, no person, no barrel. Whole building visible and centred with a small margin. ' +
+    'Fully transparent background, no ground tile, no shadow on the ground, no border.' };
+PROMPTS['mana'] = {
+  kind: 'sprite',
+  prompt: 'Original game icon, stylized low-poly hand-painted rendering for a cozy mobile mining game: one small stout round glass vial with a cork stopper and a thin bronze collar, ' +
+    'filled with luminous violet-blue liquid energy with a few tiny bright sparks inside. Bold readable silhouette at 24 pixels, high contrast, fills the frame with a small margin, centred. ' +
+    'No text, no letters, no label, no skull. Fully transparent background, no shadow, no border.' };
+PROMPTS['grimoire-fragment'] = {
+  kind: 'sprite',
+  prompt: 'Original game asset, stylized low-poly hand-painted rendering for a cozy mobile mining game: one torn piece of an ancient parchment page half stuck in a broken chunk of dark ' +
+    'grey rock, with a single simple zigzag lightning-shaped symbol made of exactly three straight strokes glowing violet-blue on the parchment. Warm brown parchment, burnt torn edges, small stone chips. ' +
+    'No other symbol, no text, no letters, no hand. Centred with a small margin. Fully transparent background, no ground shadow, no border.' };
+
 function lotEntries(){ return oa.readLedger(LOT_LEDGER); }
 
 function latestSource(id) {

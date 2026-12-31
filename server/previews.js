@@ -187,6 +187,23 @@ const FEATURES = {
     description: 'Paramètres → Bêta → Essais rapides : préparer une Potion de Force, puis casser le même bloc avant, pendant et après ses 30 s. Recette et bonus du vrai jeu, préparation ÷ 720. TEST : aucun débit, potion, bloc ni gain réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/force-potion-242.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
   },
+  // #263 (GO « prototype » du propriétaire du 29/12/2026) : comme `rage` à ses débuts, private/pilot = RÉEL pour les seuls comptes listés.
+  mining_magic: {
+    label: 'Magie du mineur (prototype réel)',
+    ticket: 263,
+    items: 'none',
+    ownEntry: true,
+    description: 'Atelier des arcanes, mana et sort Brèche tellurique. ⚠ En privé ou pilote, l\'effet est RÉEL pour les comptes listés (mana, pièces et matériaux dépensés, dégâts au bloc) ; blocs magiques jamais classés, sans œuf. Réglages : 🏡 Mon village → ✨ Magie. OFF : sort et atelier fermés, mana et lot conservés. Ouverture à tous seulement après la recette du propriétaire.',
+  },
+  magic_trial: {
+    label: 'Magie du mineur (essai rapide)',
+    ticket: 263,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Essai rapide (#263) : TEST gratuit seulement. La vraie magie a son propre drapeau, mining_magic.',
+    description: 'Paramètres → Bêta → Essais rapides : apprendre le sort, fabriquer du mana et tracer le Z sur deux blocs prêtés. Recette, dégâts et symbole du vrai jeu, attentes ÷ 720. TEST : aucun débit, bloc ni gain réels.',
+    testReady: 'test/magic-263.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
+  },
   // #169 : Atelier d'alchimie (GO du propriétaire du 25/12/2026). Comme `rage` : en private/pilot, RÉEL pour les comptes listés.
   // OFF = arrêt d'urgence : ni fabrication ni utilisation, bâtiments et stocks de catalyseurs conservés.
   alchemy: {

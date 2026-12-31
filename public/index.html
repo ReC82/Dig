@@ -74,6 +74,7 @@
   <link rel="stylesheet" href="css/adventures.css">
   <link rel="stylesheet" href="css/foundry-trial.css">
   <link rel="stylesheet" href="css/forge-yield.css">
+  <link rel="stylesheet" href="css/magic.css">
   <link rel="stylesheet" href="css/trial-hub.css">
   <link rel="stylesheet" href="css/seals.css">
   <link rel="stylesheet" href="css/bags.css">
@@ -225,6 +226,8 @@
              Boutique → Runes -->
         <button id="rune-quick" type="button" class="rune-quick" aria-controls="rune-pick" hidden></button>
         <div id="rune-pick" class="rune-pick" hidden></div>
+        <!-- #263 : magie du mineur (fragment à ramasser, puis réserve de mana) -->
+        <button id="magic-quick" type="button" class="rune-quick magic-quick" aria-haspopup="dialog" hidden></button>
         <!-- Pioche à charges (#71) : affichée seulement si le serveur l'active pour ce joueur -->
         <div id="pick-charges" class="pick-charges" hidden>
           <div class="pick-charges-row">
@@ -683,6 +686,8 @@
   <script src="js/rooms.js"></script>
   <script src="js/forgePower.js"></script>
   <script src="js/forceTrial.js"></script>
+  <script src="js/spellGesture.js"></script>
+  <script src="js/magic.js"></script>
   <script src="js/activityTrials.js"></script>
   <script src="js/trialHub.js"></script>
   <script src="js/monuments.js"></script>

@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-31-essai-magie-du-mineur",
+  "ticket": 263,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "✨",
+  "link": "settings",
+  "audience": "registered",
+  "image": "/assets/village/v1/mana-256.webp",
+  "titles": {
+    "fr": "✨ Essaie la magie du mineur",
+    "en": "✨ Try miner's magic",
+    "nl": "✨ Probeer mijnwerkersmagie",
+    "es": "✨ Prueba la magia del minero"
+  },
+  "summaries": {
+    "fr": "Fabrique du mana, puis trace un symbole au doigt ou à la souris pour lancer un sort sur un bloc d'essai. C'est un essai gratuit d'une minute dans Paramètres → Bêta → Essais rapides : ta partie ne change pas.",
+    "en": "Make mana, then draw a symbol with your finger or mouse to cast a spell on a borrowed block. It's a free one-minute trial in Settings → Beta → Quick trials: your game stays the same.",
+    "nl": "Maak mana en teken dan een symbool met je vinger of muis om een spreuk op een geleend blok los te laten. Het is een gratis proef van een minuut via Instellingen → Bèta → Snel uitproberen: je spel verandert niet.",
+    "es": "Fabrica maná y luego traza un símbolo con el dedo o el ratón para lanzar un hechizo sobre un bloque prestado. Es una prueba gratis de un minuto en Ajustes → Beta → Pruebas rápidas: tu partida no cambia."
+  }
+}

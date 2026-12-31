@@ -1,0 +1,47 @@
+/* Magie du mineur (#263) : bouton à côté du bloc, zone de tracé, éclair. */
+.magic-quick { border-color: rgba(103, 183, 255, 0.85); background: radial-gradient(circle at 35% 30%, rgba(86, 160, 255, 0.4), rgba(24, 24, 27, 0.92) 70%); }
+.magic-quick:hover, .magic-quick:focus-visible { border-color: #a5d4ff; background: radial-gradient(circle at 35% 30%, rgba(86, 160, 255, 0.6), rgba(24, 24, 27, 0.92) 70%); }
+.magic-quick img { width: 36px; height: 36px; object-fit: contain; pointer-events: none; }
+.magic-quick .rune-quick-n { background: #1d5fb8; white-space: nowrap; right: 50%; transform: translateX(50%); bottom: -12px; font-size: 0.7rem; }
+.magic-quick.is-shard { animation: mg-glow 2.4s ease-in-out infinite; }
+@keyframes mg-glow { 50% { box-shadow: 0 0 0 5px rgba(103, 183, 255, 0.28), 0 0 22px rgba(103, 183, 255, 0.85); } }
+.mg-shard { display: block; width: 132px; height: 132px; margin: 0 auto; object-fit: contain; }
+.mg-center { text-align: center; }
+.mg-mana { display: flex; align-items: center; gap: 8px; }
+.mg-mana img { width: 30px; height: 30px; object-fit: contain; }
+.mg-mana b { font-variant-numeric: tabular-nums; }
+.mg-bar { flex: 1; height: 10px; border-radius: 5px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+.mg-bar > span { display: block; height: 100%; border-radius: 5px; background: #56a0ff; }
+.mg-target .fyd-block { width: 84px; height: 84px; position: relative; }
+.mg-target .fyd-block .fyd-ico { width: 52px; height: 52px; font-size: 2.2rem; }
+.mg-target .fyd-hp > span { transition: width 0.45s ease-out; }
+.mg-hp { display: block; font-size: 0.86rem; color: #c9cddb; font-variant-numeric: tabular-nums; }
+.mg-dmg { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
+.mg-dmg b { font-size: 1.3rem; color: #8cc4ff; font-variant-numeric: tabular-nums; }
+.mg-facts small { color: #c9cddb; font-size: 0.8rem; }
+.mg-no { text-align: center; font-weight: 700; color: #ffd08a; }
+.mg-pad-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.mg-pad { position: relative; width: min(100%, 230px); aspect-ratio: 1; border: 2px solid rgba(103, 183, 255, 0.7); border-radius: 16px; background: radial-gradient(circle at 50% 45%, #1c2c4d, #10131f 75%);
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: crosshair; overflow: hidden; }
+.mg-pad svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.mg-pad.is-steps { cursor: default; }
+.mg-pad.is-off { opacity: 0.45; cursor: not-allowed; }
+.mg-model, .mg-trail { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.mg-model { stroke: rgba(140, 196, 255, 0.4); stroke-width: 34; stroke-dasharray: 2 62; transition: opacity 0.2s; }
+.mg-pad.is-drawing .mg-model { opacity: 0.35; }
+.mg-trail { stroke: #bfe0ff; stroke-width: 26; filter: drop-shadow(0 0 14px #56a0ff); }
+.mg-pad.is-bad { border-color: #ff8a80; animation: mg-shake 0.3s; }
+.mg-pad.is-good { border-color: #9be8a6; }
+@keyframes mg-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.mg-dot { position: absolute; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; border: 2px solid #8cc4ff; background: #16233f; color: #fff; font-size: 1.1rem; font-weight: 800; cursor: pointer; }
+.mg-dot.is-on { background: #56a0ff; color: #0b1020; }
+.mg-dot:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.mg-say { min-height: 1.3em; text-align: center; font-size: 0.9rem; }
+.mg-say.is-bad { color: #ffb4ab; font-weight: 700; }
+.fyd-box .mg-alt { min-height: 44px; padding: 6px 16px; font-size: 0.9rem; }
+.mg-help summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; color: #c9cddb; font-size: 0.9rem; }
+.mg-bolt { position: absolute; inset: -8%; width: 116%; height: 116%; pointer-events: none; z-index: 4; animation: mg-bolt 0.7s ease-out forwards; }
+.mg-bolt polyline { fill: none; stroke: #e6f3ff; stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 5px #56a0ff); stroke-dasharray: 280; animation: mg-draw 0.28s ease-in both; }
+@keyframes mg-draw { from { stroke-dashoffset: 280; } to { stroke-dashoffset: 0; } }
+@keyframes mg-bolt { 60% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .magic-quick.is-shard, .mg-pad.is-bad, .mg-bolt, .mg-bolt polyline { animation: none; } .mg-target .fyd-hp > span { transition: none; } }
