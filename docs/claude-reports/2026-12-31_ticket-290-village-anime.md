@@ -85,3 +85,14 @@ Aucune décision utilisateur nécessaire.
 ## Reste à faire
 
 Rien d'obligatoire. Possible plus tard, sur demande : léger mouvement des cultures.
+
+## Nettoyage
+
+**Nettoyage fin de ticket #290** : 4 élément(s) supprimé(s) (575.8 Mo) · libre 16.83 Go → 17.38 Go · conservés 1 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-290-w6i2wj (131.4 Mo)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-290/server/data/test-290.sqlite (10.4 Mo)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-290/server/data/test-trial-hub-269-700902.sqlite (956 Ko)
+- supprimé : worktree de release /home/ubuntu/dig-worktrees/release-db4ca12 (433.2 Mo)
+- conservé : /home/ubuntu/dig-worktrees/ticket-290 — worktree du ticket conservé (ajouter --remove-worktree une fois tout intégré)
+
+Le worktree du ticket est retiré après l'intégration de ce rapport.
