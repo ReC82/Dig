@@ -1,7 +1,7 @@
 # Ticket #244 — Provenance vérifiée d'un œuf trouvé en minant
 
 - Ticket : [#244](https://github.com/ReC82/Dig/issues/244) — [P2][Diglings/Journal] Indiquer la provenance vérifiée d'un œuf trouvé en minant
-- **Statut : EN LIGNE — BÊTA RÉELLE (tous)** — en attente de recette — déployé (SHA `ad6120c`)****
+- **Statut : EN LIGNE — BÊTA RÉELLE (tous)** — en attente de recette — déployé (SHA `ad6120c`)
 - Déjà livré : œufs cachés, fossiles et journal, mais sans dire d'où venait l'œuf → Cette session : source, profondeur et bloc certain affichés partout où l'œuf apparaît, et réponse sur l'œuf du 29/12.
 - Classement : **Après lancement**.
 
