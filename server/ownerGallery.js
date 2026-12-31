@@ -35,7 +35,7 @@ const SIZES = { mini: { px: 256, quality: 76 }, grande: { px: 768, quality: 84 }
 /** Au-delà, le plafond d'une édition est une simple sécurité technique (œuf de départ, Noël) : pas une « édition limitée ». */
 const LIMITED_CAP = 100_000;
 const RARITY_FR = { commun: 'Commun', 'peu-commun': 'Peu commun', rare: 'Rare', epique: 'Épique', legendaire: 'Légendaire' };
-const SOURCE_FR = { fossil: 'Fossile', event: 'Événement', referral: 'Parrainage', starter: 'Premier œuf', progress: 'Progression', hidden: 'Œuf caché', test: 'Recette', other: 'Autre', none: 'Sans édition' };
+const SOURCE_FR = { fossil: 'Fossile', event: 'Événement', referral: 'Parrainage', starter: 'Premier œuf', progress: 'Progression', hidden: 'Œuf caché', cave: 'Grotte', test: 'Recette', other: 'Autre', none: 'Sans édition' };
 
 // ── Accès ───────────────────────────────────────────────────────────────────────
 
@@ -141,8 +141,12 @@ function _sourceOf(e, pool) {
   if (e.channels.starter.quota > 0) return 'starter';
   if (e.channels.progress.quota > 0) return 'progress';
   if (e.channels.hidden.quota > 0) return 'hidden';
+  if (e.channels.cave.quota > 0) return 'cave';
   return 'other';
 }
+
+/** Date SQLite (UTC, sans fuseau) → ISO. */
+const _iso = t => { const d = new Date(`${String(t ?? '').replace(' ', 'T')}Z`); return Number.isNaN(d.getTime()) ? null : d.toISOString(); };
 
 function _diglings(index) {
   const st = creatures.settings();
@@ -168,13 +172,18 @@ function _diglings(index) {
       type: t ? { id: t.id, name: fr(t.names), icon: t.icon, color: t.color, sort: t.sort } : null,
       diet: d ? { id: d.id, name: fr(d.names), icon: d.icon } : null,
       rarity: sp.rarity,
+      // #262 : données de jeu de la fiche, lues à la source
+      stats: sp.stats ?? null, incubationHours: sp.incubation?.durationHours ?? null,
+      skills: ['active', 'passive'].flatMap(k => (sp.skills?.[k] ?? []).map(x => fr(x.names))).filter(Boolean),
+      variants: (sp.variants ?? []).filter(v => v.id !== 'normal').map(v => fr(v.names)).filter(Boolean),
+      minDepth: Math.min(...eds.filter(e => e.status === 'active' && e.minDepth > 0).map(e => e.minDepth), Infinity), addedAt: _iso(sp.publishedAt),
       state: inGame ? 'live' : published ? 'published' : image && egg ? 'illustrated' : 'draft',
       hidden: sp.status !== 'active',
       sources: eds.length ? [...new Set(eds.map(e => _sourceOf(e, pool)))] : ['none'],
-      editions: eds.map(e => ({ name: fr(e.names) || e.id, source: _sourceOf(e, pool), status: e.status,
+      editions: eds.map(e => ({ name: fr(e.names) || e.id, source: _sourceOf(e, pool), status: e.status, minDepth: e.minDepth,
         limited: e.cap > 0 && e.cap < LIMITED_CAP, cap: e.cap, remaining: e.remaining })),
     };
-  });
+  }).map(d => ({ ...d, minDepth: Number.isFinite(d.minDepth) ? d.minDepth : null }));
 }
 
 /** Une vignette par niveau ou stade. `reused` : aucun visuel propre, le jeu réutilise celui du niveau indiqué. */
@@ -222,7 +231,8 @@ function catalogue({ now = new Date() } = {}) {
   const diglings = _diglings(index);
   const buildings = _buildings(index, creatures.TEST_ACCOUNT.id);
   _index = index;
-  return { generatedAt: now.toISOString(), rarities: RARITY_FR, sources: SOURCE_FR, diglings, buildings };
+  const changedAt = [...creatures.species(), ...creatures.editions()].map(x => _iso(x.updatedAt)).filter(Boolean).sort().at(-1) ?? null;   // #262 : dernier changement du bestiaire
+  return { generatedAt: now.toISOString(), changedAt, rarities: RARITY_FR, sources: SOURCE_FR, diglings, buildings };
 }
 
 // ── Page et export ──────────────────────────────────────────────────────────────

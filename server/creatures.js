@@ -423,6 +423,8 @@ const OWNER_DECISIONS = [
     note: 'Demande du propriétaire du 28/12/2026 (#225) : œufs cachés, lot 3 — cinq espèces rares (Feu, Terre, Glace, Foudre, Air) ; mêmes chances et garanties, une fois par compte et par espèce, tirage fossile inchangé ; bêta réelle pour tous' },
   { id: 'issue225-hidden-eggs-lot4-2026-12-29', kind: 'hidden225', lot: 4,
     note: 'Demande du propriétaire du 28/12/2026 (#225) : œufs cachés, lot 4 — six espèces épiques (Nature, Eau, Terre, Glace, Foudre, Air) ; chance 0,1 % et garantie au 2 000e bloc comme prévu au lot 1, une fois par compte et par espèce, tirage fossile inchangé ; bêta réelle pour tous' },
+  { id: 'issue262-hidden-eggs-lot5-2026-12-31', kind: 'hidden225', lot: 5,
+    note: 'GO du propriétaire du 29/12/2026 (#262) : œufs cachés, de 24 à 30 — trois épiques permanents (Roche, Feu, Cristal), deux rares (Eau, Air) et un peu commun (Foudre) ; chances et garanties par rareté inchangées, une fois par compte et par espèce, tirage fossile inchangé ; bêta réelle pour tous' },
   { id: 'issue157-public-incubation-2026-12-24', kind: 'publicIncubation157',
     note: 'GO du propriétaire du 24/12/2026 (#157, commentaire 8035051389) : éclosion de recette validée, verrou levé — incubation publique des œufs pour tous les inscrits (paramètres normaux par espèce) ; exploration publique non ouverte' },
   { id: 'issue170-species-diets-2026-12-26', kind: 'diets170',

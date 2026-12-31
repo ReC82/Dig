@@ -17,7 +17,7 @@ const SHOTS = process.env.DIG_E2E_SHOTS || '/tmp', RUN = Date.now() % 1e6, out =
 const check = (n, ok, x = '') => out.push(`${ok ? 'OK  ' : 'FAIL'} ${n}${x ? ' — ' + x : ''}`);
 const H = require('../../server/hiddenEggs225'), CARDS = H.EDITIONS_225.length, UNCOMMON = H.SPECIES_225.filter(x => x.rarity === 'peu-commun').length;
 const pause = ms => new Promise(r => setTimeout(r, ms));
-const SECRET = /Kraggo|Thornik|Marsho|Delvo|Sootik|Hushlo|Opal|Flurro|Zinglo|Beryllo|Ruggo|Maplo|Plungo|Kindlo|Dustik|Berglo|Boltaro|Swirlo|Mossaro|Tidalo|Loambo|Tuskino|Joltelo|Nimbato/, REAL = ['inventory_stock', 'creature_eggs', 'creatures', 'creature_incubations', 'creature_explorations', 'creature_hidden_cursors'];
+const SECRET = new RegExp([...H.SPECIES_225.map(x => x.names.fr), 'Opal'].join('|')), REAL = ['inventory_stock', 'creature_eggs', 'creatures', 'creature_incubations', 'creature_explorations', 'creature_hidden_cursors'];
 
 (async () => {
   const db = new Database(DBF); db.pragma('busy_timeout = 5000');
@@ -65,12 +65,23 @@ const SECRET = /Kraggo|Thornik|Marsho|Delvo|Sootik|Hushlo|Opal|Flurro|Zinglo|Ber
     const seg = p.locator('.cr-seg-btn'); if (await seg.count() > 1) { await seg.nth(1).click(); await pause(400); }
     const vis = () => p.locator('.cr-btile:visible').count(), total = await vis();
     await shot('6-bestiaire'); await flat('bestiaire');
-    await p.locator('.cr-bfilter > summary').click(); await pause(200);
+    // #262 : recherche visible sans défiler ni déplier, carte des œufs repliée, critères combinés
+    const top = await p.evaluate(() => { const y = s => { const e = document.querySelector(s); return e ? Math.round(e.getBoundingClientRect().top + scrollY) : null; }, q = document.querySelector('.cr-bf-q').getBoundingClientRect(); return { q: y('.cr-bf-q'), nav: y('.cr-origins'), grid: y('.cr-bgrid'), seen: q.bottom <= innerHeight, h: q.height }; });
+    check(`${id} recherche au-dessus des provenances, visible tout de suite`, top.q < top.nav && top.nav < top.grid && top.seen && top.h >= 44, JSON.stringify(top));
+    const hid = p.locator('.cr-origin').nth(await p.evaluate(() => [...document.querySelectorAll('.cr-origin')].findIndex(b => /Cachés|Hidden|Verborgen|Ocultos/.test(b.textContent))));
+    await hid.click(); await pause(250); check(`${id} provenance cachée : ${CARDS} espèces`, await vis() === CARDS, String(await vis()));
+    const fold = await p.evaluate(() => { const k = document.querySelector('.cr-hidden-card'), d = k.querySelector('.cr-hd-fold'); return { open: d.open, h: Math.round(k.offsetHeight) }; }); check(`${id} carte repliée`, !fold.open && fold.h < 190, `hauteur ${fold.h}`); await shot('6b-caches');
+    await p.locator('.cr-hd-fold > summary').click(); check(`${id} carte dépliée : ${CARDS} œufs`, await p.locator('.cr-hd-fold .cr-fossil-chip:visible').count() === CARDS); await flat('carte dépliée'); await p.locator('.cr-hd-fold > summary').click();
+    const word = { fr: 'EPIQUE', en: 'epic', nl: 'episch', es: 'epica' }[lang]; await p.locator('.cr-bf-q').pressSequentially(word); check(`${id} « ${word} » + provenance : 9`, await vis() === 9, String(await vis())); await shot('6c-recherche');
+    await p.fill('.cr-bf-q', 'Varkesh'); check(`${id} nom secret : aucun indice`, await vis() === 0 && await p.locator('.cr-bf-reset').isVisible());
+    await p.locator('.cr-bf-x').click(); check(`${id} effacer : tout revient, champ actif`, await vis() === CARDS && await p.evaluate(() => document.activeElement.classList.contains('cr-bf-q')));
+    await p.fill('.cr-bf-q', 'zz'); await p.locator('.cr-bf-reset').click(); await pause(250); check(`${id} tout afficher : provenance aussi`, await vis() === total);
+    await p.locator('.cr-bf-more').click(); await pause(200);
     await p.locator('.cr-bf-row select').nth(1).selectOption('peu-commun'); check(`${id} filtre rareté : ${UNCOMMON} peu communs`, await vis() === UNCOMMON, `${await vis()} / ${total}`);
     await p.locator('.cr-bf-row select').nth(0).selectOption('air'); check(`${id} filtre type : 1`, await vis() === 1); await p.locator('.cr-bfilter').scrollIntoViewIfNeeded(); await shot('7-filtres'); await flat('filtres');
     const low = await p.evaluate(() => [...document.querySelectorAll('.cr-bfilter select, .cr-bfilter input, .cr-bfilter button')].filter(x => x.offsetHeight && x.offsetHeight < 44).length); check(`${id} filtres : cibles de 44 px`, !low);
     await p.fill('.cr-bf-q', 'zzz'); check(`${id} recherche : rien, champ toujours actif`, await vis() === 0 && await p.evaluate(() => document.activeElement.classList.contains('cr-bf-q')));
-    await p.locator('.cr-bfilter .cr-pg-link').click(); check(`${id} tout afficher`, await vis() === total && total >= 24, String(total));
+    await p.locator('.cr-bf-reset').click(); check(`${id} tout afficher`, await vis() === total && total >= 24, String(total));
     await ctx.close();
   };
   const admin = async (w, h) => {

@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-31-trente-oeufs-caches",
+  "ticket": 262,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🥚",
+  "image": "/assets/news/v1/oeuf-shimrel-256.webp",
+  "link": "creatures",
+  "audience": "registered",
+  "titles": {
+    "fr": "30 œufs cachés et un bestiaire plus facile à fouiller",
+    "en": "30 hidden eggs and an easier bestiary to search",
+    "nl": "30 verborgen eieren en een bestiarium dat makkelijker doorzoekt",
+    "es": "30 huevos ocultos y un bestiario más fácil de explorar"
+  },
+  "summaries": {
+    "fr": "Six nouveaux Diglings se cachent sous les blocs ordinaires cassés à la main : un peu commun, deux rares et trois épiques. Dans le bestiaire, la recherche est maintenant tout en haut et se combine avec le type, la rareté, le régime et la profondeur.",
+    "en": "Six new Diglings are hiding under ordinary blocks broken by hand: one uncommon, two rare and three epic. In the bestiary, search now sits right at the top and combines with type, rarity, diet and depth.",
+    "nl": "Er verstoppen zich zes nieuwe Diglings onder gewone blokken die je met de hand breekt: één ongewone, twee zeldzame en drie epische. In het bestiarium staat zoeken nu helemaal bovenaan en combineer je het met type, zeldzaamheid, dieet en diepte.",
+    "es": "Seis nuevos Diglings se esconden bajo los bloques normales rotos a mano: uno poco común, dos raros y tres épicos. En el bestiario, la búsqueda está ahora arriba del todo y se combina con el tipo, la rareza, la dieta y la profundidad."
+  }
+}

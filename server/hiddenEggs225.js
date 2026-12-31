@@ -444,14 +444,125 @@ const LOT4 = [
     variants: [VARIANT_NORMAL, { id: 'crepuscule', weight: 5, names: N('Crépuscule', 'Twilight', 'Schemering', 'Crepúsculo') }] }),
 ];
 
-const SPECIES_225 = [...LOT1, ...LOT2, ...LOT3, ...LOT4];
+/** Lot 5 (#262, GO du propriétaire du 29/12/2026) : épiques permanents Roche, Feu, Cristal, puis deux rares et un peu commun en SECONDE espèce de leur case. */
+const LOT5 = [
+  epic({ id: 'gorvund', name: 'Gorvund', typeId: 'roche', icon: '🦍', color: '#7c8088', diet: 'herbivore',
+    descriptions: N('Jeune gorille aux épaules de basalte. Il empile des cailloux pendant des heures, puis s\'assoit à côté pour admirer sa tour.',
+      'A young gorilla with basalt shoulders. It stacks pebbles for hours, then sits down beside its tower to admire it.',
+      'Een jonge gorilla met schouders van basalt. Hij stapelt urenlang stenen en gaat er dan naast zitten om zijn toren te bewonderen.',
+      'Un joven gorila con hombros de basalto. Apila piedras durante horas y luego se sienta al lado a admirar su torre.'),
+    briefs: {
+      creature: { subject: 'A small original basalt gorilla cub creature named Gorvund, leaning forward on its two large front fists',
+        details: `Sturdy young gorilla-like body with short dark slate-grey fur, broad shoulders and forearms covered with smooth hexagonal dark basalt columns, small patches of soft yellow-green lichen on the basalt, warm grey face with a gentle calm smile, mouth closed, small round ears, honey-coloured eyes, no weapons, no loose stones, nothing around it, fully empty transparent background; ${ORIGINAL}`,
+        palette: 'Palette: dark slate grey fur, blue-black basalt, warm grey face, yellow-green lichen, honey eyes.' },
+      egg: { subject: 'A small egg of the same basalt gorilla cub creature, standing upright',
+        details: `Single oval egg with a dark slate-grey shell, its lower half wrapped in smooth hexagonal blue-black basalt columns, small patches of soft yellow-green lichen, no loose stones, nothing around it, fully empty transparent background; ${EGG_ONLY}`,
+        palette: 'Palette: dark slate grey, blue-black basalt, yellow-green lichen.' },
+    },
+    stats: { hp: 130, atk: 13, def: 15, shield: 7, speed: 6 },
+    skills: { active: [{ id: 'poing_basalte', names: N('Poing de basalte', 'Basalt fist', 'Basaltvuist', 'Puño de basalto'), cost: 15, cooldownS: 20 }],
+      passive: [{ id: 'epaules_solides', names: N('Épaules solides', 'Solid shoulders', 'Stevige schouders', 'Hombros firmes') }] },
+    variants: [VARIANT_NORMAL, { id: 'lichen_dore', weight: 5, names: N('Lichen doré', 'Golden lichen', 'Gouden korstmos', 'Liquen dorado') }] }),
+
+  epic({ id: 'varkesh', name: 'Varkesh', typeId: 'feu', icon: '🦎', color: '#d1492b', diet: 'carnivore',
+    descriptions: N('Jeune varan aux écailles de lave refroidie. Il suit une piste sans se presser : la chaleur de ses pas sèche l\'herbe derrière lui.',
+      'A young monitor lizard with scales of cooled lava. It follows a trail without hurrying, and the heat of its steps dries the grass behind it.',
+      'Een jonge varaan met schubben van gestolde lava. Hij volgt rustig een spoor, en de warmte van zijn stappen droogt het gras achter hem.',
+      'Un joven varano con escamas de lava enfriada. Sigue un rastro sin prisa, y el calor de sus pasos seca la hierba tras él.'),
+    briefs: {
+      creature: { subject: 'A small original lava monitor lizard creature named Varkesh, standing on four strong bent legs with a long thick curved tail',
+        details: `Long low monitor-lizard-like body with large matte charcoal scales like cooled lava plates, softly glowing orange-red seams between the plates on its back and tail, smooth cream-orange throat and belly, long rounded snout, mouth closed, short blunt dark claws, two small swept-back obsidian crests above its focused golden eyes, no flames, no smoke, no blood, nothing around it, fully empty transparent background; ${ORIGINAL}`,
+        palette: 'Palette: matte charcoal scales, glowing orange-red seams, cream-orange belly, golden eyes.' },
+      egg: { subject: 'A small egg of the same lava monitor lizard creature, standing upright',
+        details: `Single oval egg with a shell of large matte charcoal scales like cooled lava plates, softly glowing orange-red seams between them, a smooth cream-orange band around its middle, no flames, no smoke, nothing around it, fully empty transparent background; ${EGG_ONLY}`,
+        palette: 'Palette: matte charcoal, glowing orange-red, cream orange.' },
+    },
+    stats: { hp: 114, atk: 19, def: 13, shield: 9, speed: 14 },
+    skills: { active: [{ id: 'queue_magma', names: N('Queue de magma', 'Magma tail', 'Magmastaart', 'Cola de magma'), cost: 15, cooldownS: 20 }],
+      passive: [{ id: 'traqueur_patient', names: N('Traqueur patient', 'Patient tracker', 'Geduldige speurder', 'Rastreador paciente') }] },
+    variants: [VARIANT_NORMAL, { id: 'obsidienne', weight: 5, names: N('Obsidienne', 'Obsidian', 'Obsidiaan', 'Obsidiana') }] }),
+
+  epic({ id: 'shimrel', name: 'Shimrel', typeId: 'cristal', icon: '🔮', color: '#b07be0', diet: 'carnivore', dietDetail: 'insectivore',
+    descriptions: N('Jeune caméléon dont la crête est un éventail de cristaux. Il ne se cache pas en changeant de couleur : il renvoie simplement celle des autres.',
+      'A young chameleon whose crest is a fan of crystals. It does not hide by changing colour, it simply reflects everyone else\'s.',
+      'Een jonge kameleon met een kam als een waaier van kristallen. Hij verstopt zich niet door van kleur te veranderen, hij weerkaatst gewoon die van anderen.',
+      'Un joven camaleón cuya cresta es un abanico de cristales. No se esconde cambiando de color: simplemente refleja el de los demás.'),
+    briefs: {
+      creature: { subject: 'A small original crystal chameleon creature named Shimrel, standing on four short gripping legs with its tail rolled in a neat spiral',
+        details: `Compact chameleon-like body with smooth lilac and violet skin, a tall fan-shaped crest of faceted translucent amethyst and rose crystals running from its head along its back, small faceted crystal studs on its cheeks, large round turret eyes with turquoise irises, mouth closed, tightly spiralled tail with alternating violet and turquoise bands, no branch, no floating shards, nothing around it, fully empty transparent background; ${ORIGINAL}`,
+        palette: 'Palette: lilac and violet skin, translucent amethyst and rose crystals, turquoise accents.' },
+      egg: { subject: 'A small egg of the same crystal chameleon creature, standing upright',
+        details: `Single oval egg with a smooth lilac shell, a fan of faceted translucent amethyst and rose crystals set into its upper half, one turquoise spiral pattern on its front, no floating shards, nothing around it, fully empty transparent background; ${EGG_ONLY}`,
+        palette: 'Palette: lilac, amethyst, rose, turquoise.' },
+    },
+    stats: { hp: 106, atk: 15, def: 14, shield: 20, speed: 13 },
+    skills: { active: [{ id: 'reflet_trompeur', names: N('Reflet trompeur', 'Deceptive gleam', 'Bedrieglijke glans', 'Reflejo engañoso'), cost: 15, cooldownS: 20 }],
+      passive: [{ id: 'eventail_cristal', names: N('Éventail de cristal', 'Crystal fan', 'Kristalwaaier', 'Abanico de cristal') }] },
+    variants: [VARIANT_NORMAL, { id: 'prisme_rose', weight: 5, names: N('Prisme rose', 'Rose prism', 'Roze prisma', 'Prisma rosa') }] }),
+
+  rare({ id: 'lagorn', name: 'Lagorn', typeId: 'eau', cell: 2, icon: '🐊', color: '#2f8f83', diet: 'carnivore',
+    descriptions: N('Jeune crocodile des lacs profonds. On croit voir une pierre moussue à la surface, jusqu\'à ce que la pierre cligne des yeux.',
+      'A young crocodile from the deep lakes. You think you see a mossy stone on the surface, until the stone blinks.',
+      'Een jonge krokodil uit de diepe meren. Je denkt een bemoste steen aan het oppervlak te zien, tot de steen met zijn ogen knippert.',
+      'Un joven cocodrilo de los lagos profundos. Crees ver una piedra musgosa en la superficie, hasta que la piedra parpadea.'),
+    briefs: {
+      creature: { subject: 'A small original lake crocodile hatchling creature named Lagorn, standing on four short sturdy legs',
+        details: `Chubby young crocodile-like body with smooth deep teal scales, two rows of rounded translucent aqua ridges shaped like small waves along its back and tail, pale sand-yellow belly, broad rounded snout with a friendly closed mouth, no visible teeth, webbed feet, raised bright yellow-green eyes, no weapons, no blood, no water splash, nothing around it, fully empty transparent background; ${ORIGINAL}`,
+        palette: 'Palette: deep teal scales, translucent aqua ridges, pale sand belly, yellow-green eyes.' },
+      egg: { subject: 'A small egg of the same lake crocodile hatchling creature, standing upright',
+        details: `Single oval egg with a smooth deep teal scaled shell, two curved rows of rounded translucent aqua wave-shaped ridges, a pale sand-yellow base, no water splash, nothing around it, fully empty transparent background; ${EGG_ONLY}`,
+        palette: 'Palette: deep teal, translucent aqua, pale sand.' },
+    },
+    stats: { hp: 124, atk: 17, def: 15, shield: 7, speed: 8 },
+    skills: { active: [{ id: 'remous_profond', names: N('Remous profond', 'Deep swirl', 'Diepe draaikolk', 'Remolino profundo'), cost: 14, cooldownS: 20 }],
+      passive: [{ id: 'fausse_pierre', names: N('Fausse pierre', 'False stone', 'Valse steen', 'Piedra falsa') }] },
+    variants: [VARIANT_NORMAL, { id: 'emeraude', weight: 5, names: N('Émeraude', 'Emerald', 'Smaragd', 'Esmeralda') }] }),
+
+  rare({ id: 'driftan', name: 'Driftan', typeId: 'air', cell: 2, icon: '🍃', color: '#c9b7dd', diet: 'carnivore', dietDetail: 'insectivore',
+    descriptions: N('Petit phalanger volant qui plane d\'une galerie à l\'autre. Il dort suspendu dans les courants d\'air et se réveille toujours ailleurs.',
+      'A little sugar glider that sails from one gallery to the next. It sleeps on the draughts and always wakes up somewhere else.',
+      'Een kleine suikereekhoorn die van de ene gang naar de andere zweeft. Hij slaapt op de tocht en wordt altijd ergens anders wakker.',
+      'Un pequeño petauro que planea de una galería a otra. Duerme en las corrientes de aire y siempre despierta en otro sitio.'),
+    briefs: {
+      creature: { subject: 'A small original sugar glider creature named Driftan, standing upright on its hind legs with both arms spread wide to show its gliding membranes',
+        details: `Slim small mammal body with soft pearl-grey fur, wide thin gliding membranes between its arms and legs patterned with pale lavender and sky-blue swirls like flowing wind, one dark plum stripe from its nose to its back, cream belly, long fluffy tail curling at the tip, large round dark eyes, rounded pink-grey ears, mouth closed, no leaves, no wind lines, nothing around it, fully empty transparent background; ${ORIGINAL}`,
+        palette: 'Palette: pearl grey fur, pale lavender and sky-blue membranes, plum stripe, cream belly.' },
+      egg: { subject: 'A small egg of the same sugar glider creature, standing upright',
+        details: `Single oval egg with a soft pearl-grey shell, pale lavender and sky-blue swirls like flowing wind across it, one dark plum vertical stripe, a small fluffy cream fur ring at its base, no leaves, no wind lines, nothing around it, fully empty transparent background; ${EGG_ONLY}`,
+        palette: 'Palette: pearl grey, pale lavender, sky blue, plum, cream.' },
+    },
+    stats: { hp: 98, atk: 15, def: 10, shield: 13, speed: 23 },
+    skills: { active: [{ id: 'plane_eclair', names: N('Plané rapide', 'Swift glide', 'Snelle zweefvlucht', 'Planeo veloz'), cost: 14, cooldownS: 20 }],
+      passive: [{ id: 'voile_souple', names: N('Voile souple', 'Supple sail', 'Soepel zeil', 'Vela flexible') }] },
+    variants: [VARIANT_NORMAL, { id: 'aurore', weight: 5, names: N('Aurore', 'Dawn', 'Dageraad', 'Aurora') }] }),
+
+  uncommon({ id: 'ampidu', name: 'Ampidu', typeId: 'foudre', cell: 2, icon: '🦆', color: '#e2a93b', diet: 'carnivore', dietDetail: 'piscivore',
+    descriptions: N('Ornithorynque au bec de cuivre. Les yeux fermés, il sent le plus petit frisson électrique et ne rate jamais un poisson.',
+      'A platypus with a copper bill. With its eyes closed it senses the tiniest electric shiver and never misses a fish.',
+      'Een vogelbekdier met een koperen snavel. Met gesloten ogen voelt het de kleinste elektrische trilling en mist het nooit een vis.',
+      'Un ornitorrinco con pico de cobre. Con los ojos cerrados siente el más mínimo temblor eléctrico y nunca se le escapa un pez.'),
+    briefs: {
+      creature: { subject: 'A small original electric platypus creature named Ampidu, standing on four short webbed feet',
+        details: `Plump low platypus-like body with dense chocolate-brown fur, a wide smooth polished copper-coloured bill, small golden-yellow zigzag marks along its flanks, a broad flat tail with a grid of golden-yellow lines, webbed copper-coloured feet, small cheerful dark eyes, no sparks, no lightning in the air, nothing around it, fully empty transparent background; ${ORIGINAL}`,
+        palette: 'Palette: chocolate brown fur, polished copper bill and feet, golden yellow zigzag marks.' },
+      egg: { subject: 'A small egg of the same electric platypus creature, standing upright',
+        details: `Single oval egg with a chocolate-brown shell, a wide polished copper band around its middle, small golden-yellow zigzag marks above and below it, no sparks, nothing around it, fully empty transparent background; ${EGG_ONLY}`,
+        palette: 'Palette: chocolate brown, polished copper, golden yellow.' },
+    },
+    stats: { hp: 108, atk: 12, def: 12, shield: 11, speed: 12 },
+    skills: { active: [{ id: 'bec_electrique', names: N('Bec électrique', 'Electric bill', 'Elektrische snavel', 'Pico eléctrico'), cost: 12, cooldownS: 18 }],
+      passive: [{ id: 'sixieme_sens', names: N('Sixième sens', 'Sixth sense', 'Zesde zintuig', 'Sexto sentido') }] },
+    variants: [VARIANT_NORMAL, { id: 'cuivree', weight: 5, names: N('Cuivrée', 'Coppery', 'Koperkleurig', 'Cobriza') }] }),
+];
+
+const SPECIES_225 = [...LOT1, ...LOT2, ...LOT3, ...LOT4, ...LOT5];
 
 const OPEN_CAP = 1_000_000;
 const RANK = { 'peu-commun': 2, rare: 3, epique: 4 };
 /** Identifiant STABLE et neutre (type + rang de rareté) : il part vers le navigateur avant l'éclosion, il ne doit pas nommer le Digling. */
-const editionId = (typeId, rarity) => `cache_${typeId}_${RANK[rarity]}`;
+const editionId = ({ typeId, rarity, cell = 1 }) => `cache_${typeId}_${RANK[rarity]}${cell > 1 ? `_${cell}` : ''}`;   // `cell` (#262) : 2e espèce de la même case type × rareté
 const CELL = id => SPECIES_225.find(s => s.id === id) ?? { typeId: 'cristal', rarity: 'rare' };   // seule espèce antérieure : Opalisse
-const edition = (speciesId, minDepth, names) => ({ id: editionId(CELL(speciesId).typeId, CELL(speciesId).rarity), speciesId, cap: OPEN_CAP, status: 'draft', minDepth, open: true, hidden: true, names, channels: { hidden: OPEN_CAP } });
+const edition = (speciesId, minDepth, names) => ({ id: editionId(CELL(speciesId)), speciesId, cap: OPEN_CAP, status: 'draft', minDepth, open: true, hidden: true, names, channels: { hidden: OPEN_CAP } });
 const HIDDEN_NAMES = N('Œufs cachés', 'Hidden eggs', 'Verborgen eieren', 'Huevos ocultos');
 /** Profondeur VALIDÉE de la saison à partir de laquelle chaque œuf peut apparaître (accès progressif). */
 const DEPTHS = {
@@ -459,6 +570,7 @@ const DEPTHS = {
   2: [['flurro', 150], ['zinglo', 200], ['beryllo', 250], ['ruggo', 250], ['maplo', 300], ['plungo', 300]],
   3: [['dustik', 250], ['kindlo', 300], ['swirlo', 300], ['berglo', 350], ['boltaro', 400]],
   4: [['mossaro', 350], ['loambo', 400], ['tidalo', 400], ['tuskino', 450], ['nimbato', 500], ['joltelo', 600]],
+  5: [['ampidu', 200], ['lagorn', 300], ['driftan', 350], ['shimrel', 400], ['gorvund', 450], ['varkesh', 550]],   // #262
 };
 const lotEditions = lot => DEPTHS[lot].map(([id, depth]) => edition(id, depth, HIDDEN_NAMES));
 const EDITIONS_225 = Object.keys(DEPTHS).flatMap(lotEditions);
