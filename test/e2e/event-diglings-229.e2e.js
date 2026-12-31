@@ -64,7 +64,7 @@ const check = (name, cond, extra = '') => results.push(`${cond ? 'OK  ' : 'FAIL'
   const jobs = {
     fiche: async () => {
       const s = await open('a', 390, 844, true), { page, uid } = s, nv = s.own('givrelutin', 'noel_2026'); await s.diglings();
-      const card = await s.txt('.cr-creature'); check('fiche : niveau 1, XP, historique, sacoche ou rien, deux sections', /Niveau 1/.test(card) && /0 \/ 20 XP/.test(card) && /Récoltes/.test(await s.txt(ORD)) && /Monde de Niviko/.test(await s.txt(WORLD)) && /0 \/ 2/.test(await s.txt(WORLD)) && !/ne gagne pas/.test(card), card);
+      const card = await s.txt('.cr-creature'); check('fiche : niveau 1, XP, historique, sacoche ou rien, deux sections', /Niveau 1/.test(card) && /0 \/ 20 XP/.test(card) && /Récolte de ressources/.test(await s.txt(ORD)) && /Monde de Niviko/.test(await s.txt(WORLD)) && /0 \/ 2/.test(await s.txt(WORLD)) && !/ne gagne pas/.test(card), card);
       check('ordinaire : 30 min ⚡10, +5 XP ; monde : 15 min ⚡30, +2 XP', /30 min · ⚡10/.test(await s.txt(ORD)) && /\+5 XP/.test(await s.txt(ORD)) && /15 min · ⚡30/.test(await s.txt(WORLD)) && /\+2 XP/.test(await s.txt(WORLD)), `${await s.txt(ORD)} / ${await s.txt(WORLD)}`);
       await fits(s, 'fiche 390', '.cr-creature'); await s.shot('fiche-390', '.cr-creature'); await s.shot('ordinaire-390', ORD); await s.shot('monde-390', WORLD);
       await page.locator(`${ORD} .crx-go`).first().evaluate(b => { b.click(); b.click(); }); await page.waitForSelector(`${ORD} .crx-live`); check('ordinaire : un seul départ, monde masqué pendant la sortie', runs(uid).length === 1 && /"mode":"normal"/.test(runs(uid)[0].params) && await page.locator(WORLD).count() === 0);
