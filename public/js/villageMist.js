@@ -1,11 +1,11 @@
 /**
  * villageMist.js — Brume autour de la forêt du village (#284) : le monde encore inexploré, à la place du fond noir.
  *
- * Décor seulement, immobile. La brume dépend du terrain (VillageGrid.surroundings) : elle recule quand le village grandit et ne couvre jamais une
+ * Décor seulement. Les nuages dérivent très lentement DANS un masque immobile (#290) : les limites ne bougent jamais. La brume dépend du terrain (VillageGrid.surroundings) : elle recule quand le village grandit et ne couvre jamais une
  * parcelle possédée, en travaux ou voisine, ni la première rangée de forêt. Même dessin pour tous et à chaque affichage (hachage des coordonnées).
  *
  *   - `mask(cells)` : opacité par morceaux de parcelle, calculée une fois par terrain ;
- *   - `draw(...)` : nuages (motif répétable) découpés par ce masque, dans un calque réduit, puis posés sur la carte.
+ *   - `draw(...)` : nuages (motif répétable) découpés par ce masque, dans un calque réduit. `target` : canevas posé sur la carte (animé) ; sans lui, dessin sur la carte.
  */
 const VillageMist = (() => {
   'use strict';
@@ -15,6 +15,7 @@ const VillageMist = (() => {
   const RES = 8;                        // précision du masque : points par parcelle
   const BASE = '#8a9f95';               // teinte moyenne, aussi sous les nuages
   const TILE = 512, SPAN = 8;           // motif de nuages : pixels, et parcelles couvertes
+  const DRIFT = 0.055, SWELL = 19;      // dérive (parcelles par seconde) et période du voile secondaire (secondes)
   const LAYER = 160000;                 // points au plus dans le calque de brume : même coût sur téléphone et sur PC
 
   const _hash = (x, y) => (typeof VillageAssets !== 'undefined' ? VillageAssets : require('./villageAssets')).hash2(x, y);
@@ -66,12 +67,13 @@ const VillageMist = (() => {
   /**
    * Pose la brume sur `ctx`. `m` : masque et son image (`m.img`) ; `P` : taille d'une parcelle dans le monde ; `cam` : { x, y, s } ;
    * `cw`, `ch` : taille de la carte à l'écran. Calque réduit : le flou de la brume ne le montre pas, et le coût reste faible.
+   * `t` : temps de l'animation (s) ; 0 = brume fixe de #284. `target` : le calque lui-même, agrandi par le navigateur (rien n'est posé sur `ctx`).
    */
-  function draw(ctx, m, P, cam, cw, ch) {
+  function draw(ctx, m, P, cam, cw, ch, t = 0, target = null) {
     const Q = Math.min(0.5, Math.sqrt(LAYER / (cw * ch))), W = Math.max(1, Math.ceil(cw * Q)), H = Math.max(1, Math.ceil(ch * Q));
-    if (!_layer) _layer = _canvas(W, H);
-    if (_layer.width !== W || _layer.height !== H) { _layer.width = W; _layer.height = H; }
-    const g = _layer.getContext('2d'), k = cam.s * Q, tx = (cw / 2 - cam.x * cam.s) * Q, ty = (ch / 2 - cam.y * cam.s) * Q;
+    const layer = target || _layer || (_layer = _canvas(W, H));
+    if (layer.width !== W || layer.height !== H) { layer.width = W; layer.height = H; if (target) { layer.style.width = `${W / Q}px`; layer.style.height = `${H / Q}px`; } }
+    const g = layer.getContext('2d'), k = cam.s * Q, tx = (cw / 2 - cam.x * cam.s) * Q, ty = (ch / 2 - cam.y * cam.s) * Q;
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H);
     const x = tx + m.x0 * P * k, y = ty + m.y0 * P * k, w = m.w * P * k, h = m.h * P * k;
     g.imageSmoothingEnabled = true; g.drawImage(m.img, x, y, w, h);
@@ -82,14 +84,20 @@ const VillageMist = (() => {
     if (x > -1) g.fillRect(0, 0, x + 1, H);
     if (x + w < W + 1) g.fillRect(x + w - 1, 0, W - x - w + 2, H);
     g.globalCompositeOperation = 'source-in';
-    const z = P * SPAN / TILE, tile = _pattern();
-    g.setTransform(k * z, 0, 0, k * z, tx, ty); g.fillStyle = (tile && g.createPattern(tile, 'repeat')) || BASE;
-    g.fillRect(-tx / (k * z), -ty / (k * z), W / (k * z), H / (k * z));
+    const z = P * SPAN / TILE, tile = _pattern(), pat = tile && g.createPattern(tile, 'repeat');
+    // motif répétable : décalage ramené à un tour complet, donc boucle sans saut
+    const sheet = (f, dx, dy) => { const q = k * z * f, ox = tx - dx * P * k, oy = ty - dy * P * k; g.setTransform(q, 0, 0, q, ox, oy); g.fillStyle = pat || BASE; g.fillRect(-ox / q, -oy / q, W / q, H / q); };
+    sheet(1, (t * DRIFT) % SPAN, (t * DRIFT * 0.25) % SPAN);
+    if (t && pat) {   // seconde nappe, plus large et à contre-sens, qui va et vient : les nuages changent doucement de forme
+      const f = 1.5, turn = SPAN * f;
+      g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 0.3 * (1 - Math.cos(t * Math.PI * 2 / SWELL)); sheet(f, turn - (t * DRIFT * 0.6) % turn, 0); g.globalAlpha = 1;
+    }
+    if (target) return;
     ctx.save(); ctx.setTransform(ctx.canvas.width / cw, 0, 0, ctx.canvas.height / ch, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'low';
-    ctx.drawImage(_layer, 0, 0, W / Q, H / Q); ctx.restore();
+    ctx.drawImage(layer, 0, 0, W / Q, H / Q); ctx.restore();
   }
 
-  return { ROWS, CLEAR, BASE, alphaAt, mask, image, draw };
+  return { ROWS, CLEAR, BASE, SPAN, DRIFT, SWELL, alphaAt, mask, image, draw };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = VillageMist;

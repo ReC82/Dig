@@ -1112,6 +1112,7 @@ function initDb() {
   cfgStmt.run('game_look', 'galerie');
   cfgStmt.run('game_look_veil', '26');       // #285 : voile sombre sur le décor, en %
   cfgStmt.run('game_look_lanterns', 'on');   // #285 : flammes animées
+  cfgStmt.run('village_fx', 'on');           // #290 : brume mobile et bâtiments au travail
   // Bonus en jeu des souvenirs d'événements (#81) : OFF par défaut, arrêt d'urgence dans ✨ Micro-bonus
   cfgStmt.run('souvenir_bonus_mode', 'off');
 

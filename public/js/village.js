@@ -721,7 +721,7 @@ const DigVillage = (() => {
     document.documentElement.classList.remove('vil-open');
     if (_ro) { try { _ro.disconnect(); } catch (_) {} _ro = null; }
     if (_raf) cancelAnimationFrame(_raf);
-    _raf = 0; _canvas = null; _ctx = null; _stage = null; _sheet = null;
+    _raf = 0; _lifeStop(); _lifeC = null; _canvas = null; _ctx = null; _stage = null; _sheet = null;
     if (_root) _root.textContent = '';
   }
 
@@ -990,6 +990,7 @@ const DigVillage = (() => {
     _canvas.setAttribute('role', 'application');
     _canvas.setAttribute('aria-label', tr('map_aria'));
     _stage.appendChild(_canvas);
+    _lifeMount();
     const ctrl = el('div', 'vil-ctrl');
     ctrl.appendChild(btn('+', 'vil-cbtn', () => _zoomAt(1.25), tr('zoom_in')));
     ctrl.appendChild(btn('−', 'vil-cbtn', () => _zoomAt(0.8), tr('zoom_out')));
@@ -1587,12 +1588,14 @@ const DigVillage = (() => {
     const color = st.state === 'ready' ? '#4cd964' : st.state === 'wait' ? '#ffb020' : '#ffd54a';
     if (sp >= 20) {
       const bw = w * 0.76, bh = Math.max(4, Math.min(8, sp * 0.07)) * px, bx = x + (w - bw) / 2, by = y + h - bh - Math.max(2, Math.min(6, sp * 0.04)) * px;
+      _badges.push([bx - 1.5 * px, by - 1.5 * px, bw + 3 * px, bh + 3 * px]);
       ctx.fillStyle = 'rgba(10,16,12,0.88)'; ctx.fillRect(bx - 1.5 * px, by - 1.5 * px, bw + 3 * px, bh + 3 * px);
       ctx.fillStyle = 'rgba(255,255,255,0.20)'; ctx.fillRect(bx, by, bw, bh);
       ctx.fillStyle = color; ctx.fillRect(bx, by, bw * Math.max(0, Math.min(1, st.progress)), bh);
     }
     if (st.state === 'run') return;
     const r = Math.max(5, Math.min(13, sp * 0.15)) * px, cx = left ? x + r * 1.25 : x + w - r * 1.25, cy = y + r * 1.25;
+    _badges.push([cx, cy, r * 1.12]);
     ctx.fillStyle = st.state === 'ready' ? '#1f8f3a' : 'rgba(14,22,16,0.92)'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = st.state === 'ready' ? '#ffffff' : color; ctx.lineWidth = r * 0.16; ctx.stroke();
     ctx.strokeStyle = st.state === 'ready' ? '#ffffff' : color; ctx.lineWidth = r * 0.28;
@@ -2142,6 +2145,7 @@ const DigVillage = (() => {
   function _mark(ctx, mark, x, y, side, color, lw) {
     if (side * cam.s < 28) return;
     const r = Math.min(side * 0.16, 15 / cam.s), cx = x - r * 1.25, cy = y + r * 1.25;
+    _badges.push([cx, cy, r * 1.12]);
     ctx.fillStyle = 'rgba(14,22,16,0.88)'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = color; ctx.lineWidth = 2 * lw; ctx.stroke();
     ctx.font = `${r * 1.15}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffffff';
@@ -3738,7 +3742,8 @@ const DigVillage = (() => {
       if (A && !woods.has(k)) for (const t of A.woodAt(px, py, s)) _sprite(ctx, t.kind, x + t.x * T, y + t.y * T, t.w * T);
       if (gate.has(k) && P * cam.s > 36) _padlock(ctx, x + P / 2, y + P / 2, Math.min(P * 0.13, 13 / cam.s));
     });
-    VillageMist.draw(ctx, land.mist, P, cam, _cw, _ch);   // #284 : sur la forêt lointaine, sous tout le reste
+    _badges = [];
+    if (!_lifeC || _mode !== 'view') VillageMist.draw(ctx, land.mist, P, cam, _cw, _ch, _lifeT);   // #284 : sur la forêt lointaine, sous tout le reste ; en vue simple, calque animé (#290)
     // 3. lisière du village : un seul sentier de terre autour des parcelles réunies, aucun cadre entre elles
     _edge(ctx, own, P, s);
     // 4. repères : coins des parcelles, panneau « à acheter », grille seulement en placement ou sur la parcelle touchée
@@ -3772,6 +3777,7 @@ const DigVillage = (() => {
         const fs = Math.min(T * 0.9, 18 / cam.s);
         ctx.font = `${fs}px sans-serif`; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
         ctx.fillText('🚧', (b.x + b.w) * T - 2 / cam.s, b.y * T + 2 / cam.s);
+        _badges.push([(b.x + b.w) * T - 2 / cam.s - fs * 1.3, b.y * T, fs * 1.3 + 2 / cam.s, fs * 1.2]);
       }
       const inc = _incOf(b);   // #191
       if (inc.state !== 'empty') _drawGauge(ctx, b.x * T, b.y * T, b.w * T, b.h * T, inc, !!b.work);
@@ -3796,6 +3802,7 @@ const DigVillage = (() => {
       if (b.kind === 'sanctuary' && _lithoReady()) _mark(ctx, '💠', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #183 : pierres prêtes
       ctx.globalAlpha = 1;
     }
+    _lifePaint();   // #290 : calques animés, à la même caméra que la carte
     if (_ghost) {
       const sp = _spot();
       const x = _ghost.x * T, y = _ghost.y * T, w = _ghost.w * T, h = _ghost.h * T;
@@ -3937,6 +3944,83 @@ const DigVillage = (() => {
     ctx.strokeStyle = '#e9dcb8'; ctx.lineWidth = r * 0.24; ctx.beginPath(); ctx.arc(x, y - r * 0.18, r * 0.42, Math.PI, 0); ctx.stroke();
     ctx.fillStyle = '#e9dcb8'; ctx.fillRect(x - r * 0.62, y - r * 0.16, r * 1.24, r * 0.9);
   }
+  /** Carré occupé par le visuel d'un bâtiment dans son emprise. #239 : objet large et bas (2×1), posé sur le bord sud de son emprise. */
+  function _artBox(asset, x, y, w, h) {
+    const m = Math.min(w, h) * 0.03, side = (asset.fit === 'wide' ? w : Math.min(w, h)) - 2 * m;
+    return { x: x + (w - side) / 2, y: asset.fit !== 'center' && asset.fit ? y + h - m - side : y + (h - side) / 2, side };
+  }
+  // ── Vie du village (#290) : brume mobile et bâtiments au travail, sur deux calques sans clic posés sur la carte ──
+  // Une seule horloge (VillageLife.FPS images/s), arrêtée quand rien ne bouge à l'écran, onglet caché, écran ou catalogue ouvert, placement en cours,
+  // mouvement réduit, batterie faible ou réglage `village_fx` coupé. La carte, elle, n'est jamais redessinée par l'animation.
+  const L = typeof VillageLife !== 'undefined' ? VillageLife : null;
+  let _lifeC = null, _lifeT = 0, _lifeAt = 0, _lifeTimer = 0, _lifeRaf = 0, _lifeSig = '', _lifeMist = false, _lifeOld = 0, _lifeList = [], _badges = [], _lifeMs = 0;
+  const _rootHas = c => document.documentElement.classList.contains(c);
+  const _lifeOff = () => _rootHas('village-still');                                           // panel : ni mouvement ni effet
+  const _lifeStill = () => _lifeOff() || _rootHas('low-power') || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function _lifeMount() {
+    _lifeStop(); _lifeC = null;
+    if (!L) return;
+    const layer = c => { const n = el('canvas', `vil-life ${c}`); n.setAttribute('aria-hidden', 'true'); _stage.appendChild(n); return n; };
+    _lifeC = { mist: layer('vil-life-mist'), fx: layer('vil-life-fx') };
+  }
+  function _lifeStop() { clearTimeout(_lifeTimer); if (_lifeRaf) cancelAnimationFrame(_lifeRaf); _lifeTimer = _lifeRaf = 0; }
+  /** Qui travaille à cet instant : comparé à chaque image, sans requête ; une fin redessine la carte (effet retiré, pastille « prêt » posée). */
+  const _lifeModes = () => (_data.buildings || []).map(b => L.active(_data, b, _srvNow(), b.kind === 'incubator' ? _incOf(b) : null));
+  /** Après chaque dessin de la carte : bâtiments à animer, calques remis à la caméra, horloge relancée si besoin. */
+  function _lifePaint() {
+    if (!_lifeC) return;
+    const on = _mode === 'view'; _lifeC.mist.hidden = _lifeC.fx.hidden = !on;
+    if (!on) { _lifeStop(); return; }
+    const P = _cfg().parcelSize * T, land = _land(), v0 = _screenToWorld(0, 0), v1 = _screenToWorld(_cw, _ch), modes = _lifeModes();
+    _lifeSig = modes.join();
+    _lifeMist = false;
+    for (let y = Math.floor(v0.y / P); y <= Math.floor(v1.y / P) && !_lifeMist; y++) for (let x = Math.floor(v0.x / P); x <= Math.floor(v1.x / P); x++) { const c = land.cells.get(`${x},${y}`); if (!c || c.d > 0) { _lifeMist = true; break; } }
+    const all = _data.buildings || [], taken = [...all, ..._cropRects()];
+    _lifeList = _lifeOff() ? [] : all.map((b, i) => {
+      const asset = modes[i] && _assetOf(b), fx = asset && L.fxOf(modes[i], asset.file);
+      if (!fx) return null;
+      const x = b.x * T, y = b.y * T, w = b.w * T, h = b.h * T, a = _artBox(asset, x, y, w, h), top = L.RISE * T;
+      if (a.side * cam.s < L.MIN_PX || x > v1.x || x + w < v0.x || y - top > v1.y || y + h < v0.y) return null;
+      let gap = a.y - y;                                   // vide au-dessus du visuel, dans sa propre emprise
+      if (!taken.some(o => o !== b && o.x < b.x + b.w && o.x + o.w > b.x && o.y < b.y && o.y + o.h > b.y - L.RISE)) gap += top;
+      return { fx, x: a.x, y: a.y, side: a.side, seed: b.id * 37 + 11, up: gap / a.side, clip: [x, a.y - gap, w, y + h - a.y + gap] };
+    }).filter(Boolean).slice(0, L.MAX);
+    _lifeFrame();
+    if (!_lifeTimer && !_lifeRaf) { _lifeAt = 0; _lifeNext(); }
+  }
+  function _lifeFrame(mist = true) {
+    const t0 = performance.now(), c = _lifeC;
+    const step = VillageMist.DRIFT * _cfg().parcelSize * T * cam.s * (_lifeT - _lifeOld);   // brume : redessinée seulement quand elle a bougé de 0,8 px à l'écran
+    if (_lifeMist && (mist || step >= 0.8) && (_lifeOld = _lifeT) >= 0) VillageMist.draw(null, _land().mist, _cfg().parcelSize * T, cam, _cw, _ch, _lifeT, c.mist);
+    if (c.mist.hidden === _lifeMist) c.mist.hidden = !_lifeMist;
+    c.fx.hidden = !_lifeList.length;
+    if (_lifeList.length) {
+      const w = Math.round(_cw * _dpr), h = Math.round(_ch * _dpr), g = c.fx.getContext('2d');
+      if (c.fx.width !== w || c.fx.height !== h) { c.fx.width = w; c.fx.height = h; }
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h);
+      g.setTransform(_dpr * cam.s, 0, 0, _dpr * cam.s, _dpr * (_cw / 2 - cam.x * cam.s), _dpr * (_ch / 2 - cam.y * cam.s));
+      L.draw(g, _lifeList, _badges, _lifeStill() ? 1.3 : _lifeT, cam.s);   // mouvement réduit : une pose fixe et lisible
+    }
+    _lifeMs = performance.now() - t0;
+  }
+  const _lifeBusy = () => !!_lifeC && _opened && !!_data && _screen == null && _mode === 'view' && !document.hidden && !(_sheet && _sheet.classList.contains('is-catalog'));
+  /** Prochaine image. Mouvement réduit : aucune animation, seulement une relecture de l'état par seconde tant qu'un bâtiment travaille. */
+  function _lifeNext() {
+    _lifeTimer = 0;
+    const still = _lifeStill(), work = /job|works/.test(_lifeSig);
+    if (!_lifeBusy() || !(work || (!still && _lifeMist))) return;
+    const moving = !still && (_lifeMist || _lifeList.length);
+    _lifeTimer = setTimeout(() => {
+      _lifeTimer = 0;
+      _lifeRaf = requestAnimationFrame(() => {
+        _lifeRaf = 0;
+        if (!_lifeBusy()) return;
+        if (_lifeModes().join() !== _lifeSig) { _draw(); return; }   // début ou fin d'activité : la carte entière est à jour
+        if (moving) { const n = performance.now(); if (_lifeAt) _lifeT += Math.min(0.25, (n - _lifeAt) / 1000); _lifeAt = n; _lifeFrame(false); }
+        _lifeNext();
+      });
+    }, moving ? 1000 / L.FPS - 8 : 1000);
+  }
   /** Bâtiment : image du catalogue de visuels si disponible (emprise inchangée, sans pictogramme), sinon dessin vectoriel. */
   function _drawBuilding(ctx, b, x, y, w, h, color, icon, selected, lw) {
     const asset = _assetOf(b);
@@ -3954,8 +4038,7 @@ const DigVillage = (() => {
     }
     ctx.fillStyle = 'rgba(0,0,0,0.22)';
     ctx.beginPath(); ctx.ellipse(x + w / 2, y + h - m * 2.2, w * 0.42, h * 0.07, 0, 0, Math.PI * 2); ctx.fill();
-    const side = (asset.fit === 'wide' ? w : Math.min(w, h)) - 2 * m;   // #239 : objet large et bas (2×1), posé sur le bord sud de son emprise
-    ctx.drawImage(im, x + (w - side) / 2, asset.fit !== 'center' && asset.fit ? y + h - m - side : y + (h - side) / 2, side, side);
+    const art = _artBox(asset, x, y, w, h); ctx.drawImage(im, art.x, art.y, art.side, art.side);
     if (selected) { ctx.strokeStyle = '#ffd54a'; ctx.lineWidth = 3 * lw; ctx.strokeRect(x + m, y + m, w - 2 * m, h - 2 * m); }
   }
   /** Bâtiment « low poly » : socle + toit à quatre pans (quatre triangles ombrés) + pictogramme. */
@@ -3997,7 +4080,7 @@ const DigVillage = (() => {
 
   function init(h) {
     hooks = { ...hooks, ...(h || {}) };
-    try { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && _opened && _incAll().length) _incSync(); }); } catch (_) {}   // #191 : reprise
+    try { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && _opened && _incAll().length) _incSync(); if (document.visibilityState === 'visible' && _opened) _draw(); }); matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => _draw()); } catch (_) {}   // #191 : reprise
     try { if (typeof I18n !== 'undefined' && I18n.onLangChange) I18n.onLangChange(() => { _setAllowed(_allowed); if (_opened) render(); }); } catch (_) {}
   }
 
@@ -4007,7 +4090,7 @@ const DigVillage = (() => {
   /** Butin récolté depuis la fiche de retour (#259) : stocks et bulles relus si le village est affiché. */
   async function reload() { if (_opened && !_busy && await _load()) render(); }
 
-  return { reload, init, onAccount, onAccess, open, openCatalog, openMonuments, goTo, goToOrchard, goToCrops, seedSheet, seedLog, goToBuilding, openDigling, close, isAllowed, backDepth, goUp, refreshWallet, _test: { TXT, tr, receive: _setData, secLeft: _secLeft, keysReady: _keysReady, catTab: _catTab, blockers: (d, id) => { const k = _data; _data = d; try { return _blockers(_cat(id)); } finally { _data = k; } }, listed: d => { const k = _data; _data = d; try { return { build: d.catalog.filter(_buildable).map(c => c.id), up: _upgradable().map(b => b.type) }; } finally { _data = k; } }, lock: (d, px, py) => { const k = _data; _data = d; try { return _parcelLock(px, py); } finally { _data = k; } }, cam: () => ({ ...cam }), land: () => _land(), mode: () => _mode, screen: () => _screen, openScreen: id => _openScreen(id), ghost: () => (_ghost ? { ..._ghost } : null), paintMs: () => _paintMs, incs: () => (_data ? _data.buildings.map(b => ({ id: b.id, type: b.type, ..._incOf(b) })).filter(s => s.state !== 'empty') : []), sel: () => (_sel ? { ..._sel } : null) } };
+  return { reload, init, onAccount, onAccess, open, openCatalog, openMonuments, goTo, goToOrchard, goToCrops, seedSheet, seedLog, goToBuilding, openDigling, close, isAllowed, backDepth, goUp, refreshWallet, _test: { TXT, tr, receive: _setData, secLeft: _secLeft, keysReady: _keysReady, catTab: _catTab, blockers: (d, id) => { const k = _data; _data = d; try { return _blockers(_cat(id)); } finally { _data = k; } }, listed: d => { const k = _data; _data = d; try { return { build: d.catalog.filter(_buildable).map(c => c.id), up: _upgradable().map(b => b.type) }; } finally { _data = k; } }, lock: (d, px, py) => { const k = _data; _data = d; try { return _parcelLock(px, py); } finally { _data = k; } }, cam: () => ({ ...cam }), land: () => _land(), mode: () => _mode, screen: () => _screen, openScreen: id => _openScreen(id), ghost: () => (_ghost ? { ..._ghost } : null), paintMs: () => _paintMs, life: () => ({ t: _lifeT, on: !!(_lifeTimer || _lifeRaf), mist: _lifeMist, ms: _lifeMs, badges: _badges.length, list: _lifeList.map(e => ({ kinds: Object.keys(e.fx).join(), up: e.up, clip: e.clip })), modes: _data ? _lifeModes() : [] }), incs: () => (_data ? _data.buildings.map(b => ({ id: b.id, type: b.type, ..._incOf(b) })).filter(s => s.state !== 'empty') : []), sel: () => (_sel ? { ..._sel } : null) } };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = DigVillage;
