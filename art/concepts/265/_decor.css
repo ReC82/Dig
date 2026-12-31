@@ -1,0 +1,11 @@
+/* Décor commun aux propositions B et C : les deux bords de l'image restent visibles quelle que soit la largeur (fondu au centre calme). */
+#app { position: relative; isolation: isolate; }
+#app::before, #app::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--decor) left top / auto 100% no-repeat; }
+#app::after { background-position: right top; -webkit-mask-image: linear-gradient(90deg, transparent 38%, #000 62%); mask-image: linear-gradient(90deg, transparent 38%, #000 62%); }
+#bottom-nav { backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* Cadre du bloc : calque à part, pour que les lueurs de rareté, de PV critiques, de rune et de bombe du jeu restent intactes. */
+#block::before { content: ''; position: absolute; inset: -9px; border-radius: 30px; border: 5px solid var(--frame); box-shadow: 0 0 0 2px var(--frame-edge), inset 0 0 0 1px var(--frame-edge); pointer-events: none; }
+#block { border-radius: 24px; }
+.hdr-btn::before { content: ''; position: absolute; inset: 3px; z-index: -1; border-radius: 12px; background: var(--hdr-plate); } .hdr-btn { isolation: isolate; }
+.rage-sub { align-self: center; border-radius: 8px; padding: 1px 2px; letter-spacing: -0.01em; white-space: nowrap; background: var(--note-bg); }
+.rune-quick.is-off, .bomb-quick.is-off { opacity: 0.8; background: var(--off-bg); }
