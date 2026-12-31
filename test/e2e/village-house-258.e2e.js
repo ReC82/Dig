@@ -65,8 +65,8 @@ const near = Array.from({ length: 49 }, (_, i) => [i % 7, Math.floor(i / 7)]).so
   const full = async (tag, w, h, lang, all) => {
     const A = await prepare(tag, 2, 13), s = await open(A.USER, w, h, lang), p = s.page;
     await s.village(); await s.coins(); await s.village();
-    await s.tapTile(2, 2); let t = await p.innerText('.vil-sheet');   // (0,0) : le coin, la parcelle la plus loin
-    check(`${tag} coin de la carte : maison niveau 10`, /\b10\b/.test(t), t.replace(/\n+/g, ' | ').slice(0, 160));
+    await s.tapTile(6, 2); let t = await p.innerText('.vil-sheet');   // (1,0) : distance 5, première rangée de forêt (#284 : plus loin, la brume ne se touche pas)
+    check(`${tag} forêt voisine : maison niveau 8`, /\b8\b/.test(t), t.replace(/\n+/g, ' | ').slice(0, 160));
     await s.tapTile(18, 6); await s.shot(`${tag}-1-plein`);   // (4,1) voisine, distance 3
     t = await p.innerText('.vil-sheet'); check(`${tag} parcelle voisine : maison niveau 3`, /\b3\b/.test(t), t.replace(/\n+/g, ' | ').slice(0, 160));
     await fits(s, `${tag} parcelle bloquée`, '.vil-sheet');

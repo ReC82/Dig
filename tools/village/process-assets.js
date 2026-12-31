@@ -226,6 +226,13 @@ async function main() {
     for (const id of ['furnace-off', 'furnace-on']) out[id] = await processCrop(id);
     console.log(JSON.stringify(out, null, 2)); return;
   }
+  // --mist : nappe de nuages répétable (#284), une seule taille
+  if (process.argv.includes('--mist')) {
+    const file = path.join(OUT, 'terrain-mist-512.webp');
+    await sharpRaw(rollBlend(rollBlend(await loadRgb(latest('terrain-mist')), 'x'), 'y')).resize(512, 512, { kernel: 'lanczos3' }).webp({ quality: 80, effort: 6, smartSubsample: true }).toFile(file);
+    const { data } = await sharp(file).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    console.log(JSON.stringify({ seamRatio: Number(seamRatio(data, 512).toFixed(3)), bytes: fs.statSync(file).size })); return;
+  }
   // --leather : maroquinerie (#213)
   if (process.argv.includes('--leather')) { console.log(JSON.stringify({ 'leather-1': await processBuilding('leather-1') }, null, 2)); return; }
   // --foundry : Fonderie (#203)

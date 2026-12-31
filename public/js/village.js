@@ -3367,11 +3367,14 @@ const DigVillage = (() => {
     if (r) { _sel = r.sel; Object.assign(cam, r.cam); _clampCam(); }
     render();
   }
+  /** Position du bâtiment tenu, gardée dans le paysage visible (cases). */
+  function _inLand(x, y) {
+    const w = _land().near;
+    return { x: Math.max(w.x0 / T, Math.min(w.x1 / T - _ghost.w, x)), y: Math.max(w.y0 / T, Math.min(w.y1 / T - _ghost.h, y)) };
+  }
   function _nudge(dx, dy) {
     if (!_ghost) return;
-    const W = G ? G.worldTiles(_cfg()) : 28;
-    _ghost.x = Math.max(0, Math.min(W - _ghost.w, _ghost.x + dx));
-    _ghost.y = Math.max(0, Math.min(W - _ghost.h, _ghost.y + dy));
+    Object.assign(_ghost, _inLand(_ghost.x + dx, _ghost.y + dy));
     _renderSheet(); _draw();
   }
   function _focusGhost() {
@@ -3444,14 +3447,25 @@ const DigVillage = (() => {
   }
 
   // ── Caméra ───────────────────────────────────────────────────────────────────
-  function _worldPx() { return (G ? G.worldTiles(_cfg()) : 28) * T; }
-  function _minScale() { const W = _worldPx(); return Math.max(0.05, Math.min(_cw / W, _ch / W) * 0.85); }
+  /**
+   * Paysage autour du terrain (#284) : parcelles à dessiner, rectangle visible (px) et brume. Recalculé seulement quand le terrain change ; les
+   * coordonnées restent celles du serveur, donc la caméra ne bouge pas quand la carte s'étend.
+   */
+  let _landMemo = null;
+  function _land() {
+    const ps = _data ? [..._data.parcels, ..._pws()] : [], cfg = _cfg(), P = cfg.parcelSize * T, key = `${P}|${ps.map(p => `${p.px},${p.py}`).join(' ')}`;
+    if (_landMemo && _landMemo.key === key) return _landMemo;
+    const cells = G.surroundings(ps, cfg.gridParcels, VillageMist.ROWS), all = [...cells.values()], box = n => { const b = G.bounds(all.filter(c => c.d <= n)); return { x0: b.x0 * P, y0: b.y0 * P, x1: b.x1 * P, y1: b.y1 * P }; };
+    const mist = VillageMist.mask(cells, G.bounds); mist.img = VillageMist.image(mist);
+    return (_landMemo = { key, cells, list: all.sort((a, b) => a.py - b.py || a.px - b.px), near: box(1), far: box(2), mist });
+  }
+  function _minScale() { const w = _land().far; return Math.max(0.02, Math.min(_cw / (w.x1 - w.x0), _ch / (w.y1 - w.y0)) * 0.85); }
   const MAX_SCALE = 4;
   function _clampCam() {
-    const W = _worldPx();
+    const w = _land().near;
     cam.s = Math.max(_minScale(), Math.min(MAX_SCALE, cam.s));
-    cam.x = Math.max(0, Math.min(W, cam.x));
-    cam.y = Math.max(0, Math.min(W, cam.y));
+    cam.x = Math.max(w.x0, Math.min(w.x1, cam.x));
+    cam.y = Math.max(w.y0, Math.min(w.y1, cam.y));
   }
   function _fitRect(x0, y0, x1, y1) {
     const sheetH = _sheet && !_sheet.classList.contains('is-dock') ? Math.min(_sheet.offsetHeight || 0, _ch * 0.5) : 0;
@@ -3469,7 +3483,7 @@ const DigVillage = (() => {
     const pad = s * 0.6;
     _fitRect(x0 - pad, y0 - pad, x1 + pad, y1 + pad);
   }
-  function _fitWorld() { const W = _worldPx(); _fitRect(0, 0, W, W); }
+  function _fitWorld() { const w = _land().far; _fitRect(w.x0, w.y0, w.x1, w.y1); }
   function _zoomAt(f, sx = _cw / 2, sy = _ch / 2) {
     const wx = (sx - _cw / 2) / cam.s + cam.x, wy = (sy - _ch / 2) / cam.s + cam.y;
     cam.s = Math.max(_minScale(), Math.min(MAX_SCALE, cam.s * f));
@@ -3539,8 +3553,7 @@ const DigVillage = (() => {
       if (g.type === 'pan') { cam.x -= (p.x - g.lx) / cam.s; cam.y -= (p.y - g.ly) / cam.s; _clampCam(); _draw(); }
       if (g.type === 'drag' && _ghost) {
         const t = _screenToTile(p.x, p.y);
-        const W = G ? G.worldTiles(_cfg()) : 28;
-        const nx = Math.max(0, Math.min(W - _ghost.w, t.x - g.offX)), ny = Math.max(0, Math.min(W - _ghost.h, t.y - g.offY));
+        const { x: nx, y: ny } = _inLand(t.x - g.offX, t.y - g.offY);
         if (nx !== _ghost.x || ny !== _ghost.y) { _ghost.x = nx; _ghost.y = ny; _renderSheet(); _draw(); }
       }
       g.lx = p.x; g.ly = p.y;
@@ -3588,9 +3601,7 @@ const DigVillage = (() => {
   function _tap(p) {
     if (_mode === 'place' || _mode === 'move') {
       const t = _screenToTile(p.x, p.y);
-      const W = G ? G.worldTiles(_cfg()) : 28;
-      _ghost.x = Math.max(0, Math.min(W - _ghost.w, t.x - Math.floor(_ghost.w / 2)));
-      _ghost.y = Math.max(0, Math.min(W - _ghost.h, t.y - Math.floor(_ghost.h / 2)));
+      Object.assign(_ghost, _inLand(t.x - Math.floor(_ghost.w / 2), t.y - Math.floor(_ghost.h / 2)));
       _renderSheet(); _draw();
       return;
     }
@@ -3599,9 +3610,8 @@ const DigVillage = (() => {
     _msg = null;
     if (b) { _openScreen(b.id); return; }
     const t = _screenToTile(p.x, p.y);
-    const s = _cfg().parcelSize, gp = _cfg().gridParcels;
-    const px = Math.floor(t.x / s), py = Math.floor(t.y / s);
-    if (t.x < 0 || t.y < 0 || px >= gp || py >= gp) { _sel = null; render(); return; }
+    const s = _cfg().parcelSize, px = Math.floor(t.x / s), py = Math.floor(t.y / s), c = _land().cells.get(`${px},${py}`);
+    if (!c || c.d > 1) { _sel = null; render(); return; }   // #284 : sous la brume, rien à toucher
     _sel = { kind: 'parcel', px, py };
     render();
   }
@@ -3621,9 +3631,9 @@ const DigVillage = (() => {
   function _paint() {
     const ctx = _ctx;
     if (!ctx || !_data) return;
-    const cfg = _cfg(), s = cfg.parcelSize, gp = cfg.gridParcels, P = s * T;
+    const cfg = _cfg(), s = cfg.parcelSize, P = s * T, land = _land();
     ctx.setTransform(_dpr, 0, 0, _dpr, 0, 0);
-    ctx.fillStyle = '#16221a';
+    ctx.fillStyle = VillageMist.BASE;
     ctx.fillRect(0, 0, _cw, _ch);
     ctx.setTransform(_dpr * cam.s, 0, 0, _dpr * cam.s, _dpr * (_cw / 2 - cam.x * cam.s), _dpr * (_ch / 2 - cam.y * cam.s));
     const v0 = _screenToWorld(0, 0), v1 = _screenToWorld(_cw, _ch);
@@ -3631,26 +3641,31 @@ const DigVillage = (() => {
     const buy = new Set((_data.buyable || []).map(p => `${p.px},${p.py}`)), site = new Set(_pws().map(p => `${p.px},${p.py}`));   // #199, #233 : parcelles en travaux
     const placing = _mode !== 'view', lvl = _data.nextParcel && _data.nextParcel.blocked && _data.nextParcel.blocked.reason === 'house_level';   // #258 : terrain possible épuisé à ce niveau de maison
     const lw = 1 / cam.s;
-    const x0 = Math.max(0, Math.floor(v0.x / P)), x1 = Math.min(gp - 1, Math.floor(v1.x / P));
-    const y0 = Math.max(0, Math.floor(v0.y / P)), y1 = Math.min(gp - 1, Math.floor(v1.y / P));
-    const each = fn => { for (let py = y0; py <= y1; py++) for (let px = x0; px <= x1; px++) fn(`${px},${py}`, px * P, py * P, px, py); };
+    const x0 = Math.floor(v0.x / P), x1 = Math.floor(v1.x / P), y0 = Math.floor(v0.y / P), y1 = Math.floor(v1.y / P);
+    const seen = land.list.filter(c => c.px >= x0 && c.px <= x1 && c.py >= y0 && c.py <= y1);   // parcelles à l'écran seulement
+    const each = fn => { for (const c of seen) fn(`${c.px},${c.py}`, c.px * P, c.py * P, c.px, c.py); };
     // 1. sol : même texture partout (#149) ; hors du village, prairie à peine assombrie (achetable) ou sous-bois (indisponible)
     const veil = { buy: new Path2D(), wild: new Path2D() };   // un seul tracé par état : aucun fil clair entre deux parcelles
     let textured = true;
-    each((k, x, y) => {
+    _woodsUntil = performance.now() + 5;
+    const woods = new Set();   // #284 : parcelles de forêt déjà dessinées d'un bloc (sol, sous-bois et arbres)
+    each((k, x, y, px, py) => {
+      const wild = !own.has(k) && !buy.has(k) && !site.has(k);
+      if (wild && _woodTile(ctx, k, x, y, px, py, P, s)) { woods.add(k); return; }
       textured = _terrain(ctx, x, y, P, s) && textured;
       if (!own.has(k)) veil[buy.has(k) || site.has(k) ? 'buy' : 'wild'].rect(x, y, P, P);
     });
-    if (!textured) { ctx.fillStyle = '#639b43'; ctx.fillRect(x0 * P, y0 * P, (x1 - x0 + 1) * P, (y1 - y0 + 1) * P); }   // images absentes : aplat
+    if (!textured) { ctx.fillStyle = '#639b43'; each((k, x, y) => woods.has(k) || ctx.fillRect(x, y, P + lw, P + lw)); }   // images absentes : aplat
     ctx.fillStyle = 'rgba(14,34,16,0.34)'; ctx.fill(veil.buy);
     ctx.fillStyle = 'rgba(8,22,12,0.66)'; ctx.fill(veil.wild);
     // 2. bois des parcelles indisponibles, avec un cadenas discret là où seule la maison bloque (règle du serveur)
     const gate = new Set((_data.lockedParcels || []).map(p => `${p.px},${p.py}`));
     each((k, x, y, px, py) => {
       if (own.has(k) || buy.has(k) || site.has(k)) return;
-      if (A) for (const t of A.woodAt(px, py, s)) _sprite(ctx, t.kind, x + t.x * T, y + t.y * T, t.w * T);
+      if (A && !woods.has(k)) for (const t of A.woodAt(px, py, s)) _sprite(ctx, t.kind, x + t.x * T, y + t.y * T, t.w * T);
       if (gate.has(k) && P * cam.s > 36) _padlock(ctx, x + P / 2, y + P / 2, Math.min(P * 0.13, 13 / cam.s));
     });
+    VillageMist.draw(ctx, land.mist, P, cam, _cw, _ch);   // #284 : sur la forêt lointaine, sous tout le reste
     // 3. lisière du village : un seul sentier de terre autour des parcelles réunies, aucun cadre entre elles
     _edge(ctx, own, P, s);
     // 4. repères : coins des parcelles, panneau « à acheter », grille seulement en placement ou sur la parcelle touchée
@@ -3752,6 +3767,39 @@ const DigVillage = (() => {
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       ctx.drawImage(imgs[A.terrainAt(c0x + i, c0y + j)], x + i * C, y + j * C, C + ov, C + ov);
     }
+    return true;
+  }
+  /**
+   * Parcelle de forêt gardée en image (#284) : le décor entoure tout le village, redessiner chaque arbre à chaque geste coûterait trop sur un téléphone.
+   * Une taille à la fois ; false (dessin direct) tant que les images manquent, ou de très près : il n'y a alors que quelques parcelles à l'écran.
+   */
+  let _woods = { size: 0, map: new Map(), prev: new Map() }, _woodsUntil = 0;
+  function _woodTile(ctx, k, x, y, px, py, P, s) {
+    const dev = P * cam.s * _dpr, size = [32, 64, 128, 256].find(z => z >= dev);
+    if (!A || !size) return false;
+    if (_woods.size !== size) _woods = { size, map: new Map(), prev: _woods.map.size ? _woods.map : _woods.prev };
+    let c = _woods.map.get(k);
+    if (!c && performance.now() > _woodsUntil) {   // budget de ce dessin épuisé : image du zoom précédent, la suite au prochain dessin
+      _draw(); c = _woods.prev.get(k);
+      if (!c) return false;
+    }
+    if (!c) {
+      c = document.createElement('canvas'); c.width = c.height = size;
+      const g = c.getContext('2d'), z = size / P, real = { s: cam.s, dpr: _dpr };
+      g.setTransform(z, 0, 0, z, -x * z, -y * z); g.imageSmoothingQuality = 'high';
+      let ok;
+      cam.s = z; _dpr = 1;   // choix des textures à la taille de cette image
+      try {
+        ok = _terrain(g, x, y, P, s);
+        g.fillStyle = 'rgba(8,22,12,0.66)'; g.fillRect(x, y, P, P);
+        for (const t of A.woodAt(px, py, s)) ok = _sprite(g, t.kind, x + t.x * T, y + t.y * T, t.w * T) && ok;
+      } finally { cam.s = real.s; _dpr = real.dpr; }
+      if (!ok) return false;
+      _woods.map.set(k, c); _woods.prev.delete(k);
+    }
+    const ov = 0.6 / (cam.s * _dpr);
+    const q = ctx.imageSmoothingQuality; ctx.imageSmoothingQuality = 'low';   // image déjà à la bonne taille : le filtre lent n'apporterait rien
+    ctx.drawImage(c, x, y, P + ov, P + ov); ctx.imageSmoothingQuality = q;
     return true;
   }
   // ── Terrain naturel (#173) : décor seulement, aucune règle ; les zones tactiles restent les parcelles de la grille ──
@@ -3885,7 +3933,7 @@ const DigVillage = (() => {
   /** Butin récolté depuis la fiche de retour (#259) : stocks et bulles relus si le village est affiché. */
   async function reload() { if (_opened && !_busy && await _load()) render(); }
 
-  return { reload, init, onAccount, onAccess, open, openCatalog, openMonuments, goTo, goToOrchard, goToCrops, seedSheet, seedLog, goToBuilding, openDigling, close, isAllowed, backDepth, goUp, refreshWallet, _test: { TXT, tr, receive: _setData, secLeft: _secLeft, keysReady: _keysReady, catTab: _catTab, blockers: (d, id) => { const k = _data; _data = d; try { return _blockers(_cat(id)); } finally { _data = k; } }, listed: d => { const k = _data; _data = d; try { return { build: d.catalog.filter(_buildable).map(c => c.id), up: _upgradable().map(b => b.type) }; } finally { _data = k; } }, lock: (d, px, py) => { const k = _data; _data = d; try { return _parcelLock(px, py); } finally { _data = k; } }, cam: () => ({ ...cam }), mode: () => _mode, screen: () => _screen, openScreen: id => _openScreen(id), ghost: () => (_ghost ? { ..._ghost } : null), paintMs: () => _paintMs, incs: () => (_data ? _data.buildings.map(b => ({ id: b.id, type: b.type, ..._incOf(b) })).filter(s => s.state !== 'empty') : []), sel: () => (_sel ? { ..._sel } : null) } };
+  return { reload, init, onAccount, onAccess, open, openCatalog, openMonuments, goTo, goToOrchard, goToCrops, seedSheet, seedLog, goToBuilding, openDigling, close, isAllowed, backDepth, goUp, refreshWallet, _test: { TXT, tr, receive: _setData, secLeft: _secLeft, keysReady: _keysReady, catTab: _catTab, blockers: (d, id) => { const k = _data; _data = d; try { return _blockers(_cat(id)); } finally { _data = k; } }, listed: d => { const k = _data; _data = d; try { return { build: d.catalog.filter(_buildable).map(c => c.id), up: _upgradable().map(b => b.type) }; } finally { _data = k; } }, lock: (d, px, py) => { const k = _data; _data = d; try { return _parcelLock(px, py); } finally { _data = k; } }, cam: () => ({ ...cam }), land: () => _land(), mode: () => _mode, screen: () => _screen, openScreen: id => _openScreen(id), ghost: () => (_ghost ? { ..._ghost } : null), paintMs: () => _paintMs, incs: () => (_data ? _data.buildings.map(b => ({ id: b.id, type: b.type, ..._incOf(b) })).filter(s => s.state !== 'empty') : []), sel: () => (_sel ? { ..._sel } : null) } };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = DigVillage;

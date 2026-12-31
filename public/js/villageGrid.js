@@ -4,9 +4,9 @@
  * Une seule définition des coordonnées et des règles de placement : le navigateur s'en sert pour l'aperçu
  * (vert/rouge), le serveur pour la décision. Aucune dépendance, aucune donnée de jeu.
  *
- * Monde : grille carrée de `gridParcels × gridParcels` parcelles de `parcelSize × parcelSize` cases.
- * Cases (x, y) de 0 à gridParcels*parcelSize − 1. La première parcelle (celle du terrain acheté) est la
- * parcelle centrale ; les extensions sont des parcelles adjacentes (haut/bas/gauche/droite) à une parcelle
+ * Monde : parcelles de `parcelSize × parcelSize` cases. `gridParcels` ne sert plus qu'à situer la première parcelle (celle du
+ * terrain acheté, (3, 3) pour 7) : la carte s'étend autour d'elle dans les quatre directions, coordonnées NÉGATIVES comprises (#284),
+ * jusqu'à REACH parcelles de distance. Aucune parcelle existante ne change donc de coordonnées. Les extensions sont des parcelles adjacentes (haut/bas/gauche/droite) à une parcelle
  * possédée. Un bâtiment occupe un rectangle w × h de cases entièrement possédées, sans chevauchement ; la
  * maison principale tient entièrement dans la première parcelle.
  */
@@ -14,7 +14,9 @@ const VillageGrid = (() => {
   'use strict';
 
   const firstParcel = gridParcels => { const c = Math.floor(gridParcels / 2); return { px: c, py: c }; };
-  const worldTiles = cfg => cfg.gridParcels * cfg.parcelSize;
+  /** Borne de sécurité (#284) : distance maximale à la première parcelle, par axe. Au-delà des 14 couronnes et des 225 parcelles réglables au panel. */
+  const REACH = 24;
+  const inWorld = (px, py, gridParcels) => { const o = firstParcel(gridParcels); return Math.abs(px - o.px) <= REACH && Math.abs(py - o.py) <= REACH; };
   const pkey = (px, py) => `${px},${py}`;
   const parcelOfTile = (x, y, size) => ({ px: Math.floor(x / size), py: Math.floor(y / size) });
   const isInt = v => Number.isSafeInteger(v);
@@ -22,13 +24,13 @@ const VillageGrid = (() => {
   /** Ensemble des parcelles possédées (clés « px,py »). */
   function ownedSet(parcels) { return new Set((parcels || []).map(p => pkey(p.px, p.py))); }
 
-  /** Parcelles achetables : adjacentes (4 voisins) à une parcelle possédée, dans la grille, non possédées. */
+  /** Parcelles achetables : adjacentes (4 voisins) à une parcelle possédée, dans les bornes de la carte, non possédées. */
   function adjacentParcels(parcels, gridParcels) {
     const own = ownedSet(parcels), out = [], seen = new Set();
     for (const p of parcels || []) {
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const px = p.px + dx, py = p.py + dy, k = pkey(px, py);
-        if (px < 0 || py < 0 || px >= gridParcels || py >= gridParcels || own.has(k) || seen.has(k)) continue;
+        if (!inWorld(px, py, gridParcels) || own.has(k) || seen.has(k)) continue;
         seen.add(k); out.push({ px, py });
       }
     }
@@ -64,6 +66,31 @@ const VillageGrid = (() => {
     return adjacentParcels(parcels, gridParcels).some(p => p.px === px && p.py === py);
   }
 
+  /**
+   * Paysage autour du village (#284) : terrain possédé ou en travaux et parcelles voisines (`d` = 0), puis `n` rangées de décor (`d` = 1…n, diagonales
+   * comprises). Le décor précède donc toujours la prochaine parcelle aménageable. Affichage seulement : aucune de ces parcelles n'est acquise.
+   */
+  function surroundings(parcels, gridParcels, n) {
+    const base = parcels && parcels.length ? parcels : [firstParcel(gridParcels)], cells = new Map();
+    let edge = [...base, ...adjacentParcels(base, gridParcels)].map(p => ({ px: p.px, py: p.py, d: 0 }));
+    for (const p of edge) cells.set(pkey(p.px, p.py), p);
+    for (let d = 1; d <= n; d++) {
+      const next = [];
+      for (const p of edge) for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) {
+        const c = { px: p.px + x, py: p.py + y, d }, k = pkey(c.px, c.py);
+        if (!cells.has(k)) { cells.set(k, c); next.push(c); }
+      }
+      edge = next;
+    }
+    return cells;
+  }
+  /** Rectangle englobant de parcelles, en parcelles ; x1 et y1 exclus. */
+  function bounds(cells) {
+    const b = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+    for (const p of cells) { b.x0 = Math.min(b.x0, p.px); b.y0 = Math.min(b.y0, p.py); b.x1 = Math.max(b.x1, p.px + 1); b.y1 = Math.max(b.y1, p.py + 1); }
+    return b;
+  }
+
   function overlaps(a, b) {
     return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
   }
@@ -77,8 +104,8 @@ const VillageGrid = (() => {
   function checkPlacement(cfg, state, cand) {
     const { x, y, w, h } = cand;
     if (![x, y, w, h].every(isInt) || w < 1 || h < 1) return { ok: false, reason: 'bad_coords', blocked: [] };
-    const W = worldTiles(cfg);
-    if (x < 0 || y < 0 || x + w > W || y + h > W) return { ok: false, reason: 'out_of_world', blocked: [] };
+    const a = parcelOfTile(x, y, cfg.parcelSize), z = parcelOfTile(x + w - 1, y + h - 1, cfg.parcelSize);
+    if (!inWorld(a.px, a.py, cfg.gridParcels) || !inWorld(z.px, z.py, cfg.gridParcels)) return { ok: false, reason: 'out_of_world', blocked: [] };
     const own = ownedSet(state.parcels);
     const blocked = [];
     for (let ty = y; ty < y + h; ty++) {
@@ -235,7 +262,7 @@ const VillageGrid = (() => {
     return { state, progress: Math.max(...all.filter(s => s.state === state).map(s => s.progress)), due: all.some(s => s.due), count: all.length, ready };
   }
 
-  return { incState, incGroup, wellState, parcelRect, parcelFree, checkBuild, cropState, fertilized, orchardYoung, orchardState, firstParcel, worldTiles, pkey, parcelOfTile, ownedSet, adjacentParcels, originOf, ringOf, splitByRing, isAdjacent, overlaps, checkPlacement, firstFreeSpot, scaleRecipe, compare };
+  return { incState, incGroup, wellState, parcelRect, parcelFree, checkBuild, cropState, fertilized, orchardYoung, orchardState, firstParcel, REACH, inWorld, surroundings, bounds, pkey, parcelOfTile, ownedSet, adjacentParcels, originOf, ringOf, splitByRing, isAdjacent, overlaps, checkPlacement, firstFreeSpot, scaleRecipe, compare };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = VillageGrid;

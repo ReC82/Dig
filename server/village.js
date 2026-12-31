@@ -1012,7 +1012,6 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
       next.parcelGrowth = Math.round(v * 100) / 100;
     }
     if (next.gridParcels % 2 === 0) throw new VillageError(400, 'gridParcels doit être impair (parcelle de départ au centre).', 'bad_setting');
-    if (next.maxParcels > next.gridParcels * next.gridParcels) throw new VillageError(400, 'maxParcels dépasse la grille.', 'bad_setting');
     if ((next.parcelSize !== before.parcelSize || next.gridParcels !== before.gridParcels) && _realVillages() > 0) {
       throw new VillageError(409, 'Taille des parcelles et de la grille verrouillées : des joueurs possèdent déjà un terrain.', 'geometry_locked');
     }

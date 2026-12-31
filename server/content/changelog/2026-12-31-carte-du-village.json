@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-31-carte-du-village",
+  "ticket": 284,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🌲",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "La forêt s'étend autour de ton village",
+    "en": "The forest grows around your village",
+    "nl": "Het bos groeit mee rond je dorp",
+    "es": "El bosque crece alrededor de tu aldea"
+  },
+  "summaries": {
+    "fr": "La carte de ton village s'agrandit maintenant toute seule, dans toutes les directions. La forêt t'entoure toujours, puis la brume cache les terres encore inexplorées et recule quand tu aménages des parcelles. Rien ne bouge dans ton village et les prix restent les mêmes.",
+    "en": "Your village map now grows by itself, in every direction. Forest always surrounds you, then mist hides the unexplored lands and draws back as you prepare plots. Nothing moves in your village and prices stay the same.",
+    "nl": "De kaart van je dorp groeit nu vanzelf, in alle richtingen. Er ligt altijd bos om je heen, daarna verbergt nevel het onontdekte land. Die trekt terug als je percelen aanlegt. In je dorp verschuift niets en de prijzen blijven gelijk.",
+    "es": "El mapa de tu aldea ahora crece solo, en todas las direcciones. El bosque siempre te rodea y, más allá, la bruma oculta las tierras sin explorar y se retira cuando preparas parcelas. Nada se mueve en tu aldea y los precios no cambian."
+  }
+}

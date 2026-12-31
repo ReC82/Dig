@@ -10,7 +10,6 @@
  * Aucun débit ici : village.js vérifie, paie et enregistre le chantier.
  */
 const crypto = require('crypto');
-const Grid = require('../public/js/villageGrid');
 
 const H = 3600;
 const row = (materials, durationSec, houseLevel = 1) => ({ materials, durationSec, houseLevel });
@@ -49,11 +48,10 @@ const COINS_258 = STEPS_258.flatMap(([n, , coins]) => Array(n).fill(coins));
  * `top` = plus haut niveau existant : un rang qui en demande davantage est ramené à ce niveau (même règle que le prix du rang).
  */
 function capacity(st, { level, maxRing = null, top = level }) {
-  let n = st.maxParcels, cells = 0;
+  let n = st.maxParcels;
   if (st.parcelRanks.length) for (n = 1; n <= st.parcelRanks.length && Math.min(st.parcelRanks[n - 1].houseLevel, Math.max(level, top)) <= level;) n++;
-  const o = Grid.firstParcel(st.gridParcels);
-  for (let y = 0; y < st.gridParcels; y++) for (let x = 0; x < st.gridParcels; x++) if (maxRing == null || Grid.ringOf(o, x, y) <= maxRing) cells++;
-  return Math.min(n, st.maxParcels, cells);
+  // Parcelles à `maxRing` pas ou moins de l'origine : losange complet, la carte s'étend de tous les côtés (#284)
+  return Math.min(n, st.maxParcels, maxRing == null ? Infinity : 2 * maxRing * (maxRing + 1) + 1);
 }
 
 /** Équivalent brut d'UNE unité, seulement quand elle ne peut pas être fabriquée (lingot : sa recette de fonte). */
