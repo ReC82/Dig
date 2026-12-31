@@ -123,6 +123,10 @@ function init() {
   if (!conn().prepare('PRAGMA table_info(pickaxe_charge_state)').all().some(c => c.name === 'refill_coins')) {
     conn().exec('ALTER TABLE pickaxe_charge_state ADD COLUMN refill_coins INTEGER');
   }
+  // Coups gratuits de la Potion de Dextérité (#275, cumul déclaré) : colonne AJOUTÉE
+  if (!conn().prepare('PRAGMA table_info(pickaxe_charge_state)').all().some(c => c.name === 'free_hits')) {
+    conn().exec('ALTER TABLE pickaxe_charge_state ADD COLUMN free_hits INTEGER NOT NULL DEFAULT 0');
+  }
   conn().prepare(`INSERT INTO pickaxe_charge_settings (key, value) VALUES ('config', ?) ON CONFLICT(key) DO NOTHING`)
     .run(JSON.stringify(DEFAULTS));
   applyOwnerDecisions();
@@ -384,6 +388,7 @@ function _anomaly(userId, kind, amount, details, nowMs) {
  *   tree_level    : niveau d'arbre au-delà du barème ;
  *   charge_save   : coups gratuits « pioche économe » (#81 v2) au-delà de la part RÉELLE des souvenirs
  *                   possédés par le joueur (somme sans plafond de collection, ≤ 100 %), +1 d'arrondi ;
+ *   free_hits     : coups gratuits d'une Potion de Dextérité (#275) au-delà du temps d'effet réel × cadence maximale ;
  *   refill_overpaid / refill_underpaid (#109) : pièces dépensées en recharges depuis la dernière observation
  *                   au-dessus du tarif à la profondeur sauvegardée (surfacturation : ne doit jamais arriver)
  *                   ou au-dessous du tarif à 1 m (recharge non payée). Observation seule, comme les autres écarts.
@@ -398,7 +403,7 @@ function observeSave(userId, data, { revision = 0, nowMs = Date.now() } = {}) {
   if (!p || typeof p !== 'object' || !Number.isFinite(p.charges)) return null;
   const capLevel = _int(p.capLevel), speedLevel = _int(p.speedLevel);
   const charges = Math.max(0, p.charges);
-  const fullHits = _int(p.fullHits), refilled = _int(p.refilled), saved = _int(p.saved);
+  const fullHits = _int(p.fullHits), refilled = _int(p.refilled), saved = _int(p.saved), freeHits = _int(p.freeHits);
   const refillCoins = Number.isSafeInteger(p.refillCoins) && p.refillCoins >= 0 ? p.refillCoins : null;
   const depth = Number.isFinite(data.depth) && data.depth >= 1 ? data.depth : 1;
   const cap = capacityAt(s, capLevel);
@@ -426,14 +431,22 @@ function observeSave(userId, data, { revision = 0, nowMs = Date.now() } = {}) {
       const gainMax = elapsedS / regen + bought + margin;
       const hits = fullHits - prev.full_hits;
       // Pioche économe : coups gratuits admis jusqu'au plafond des souvenirs (jamais au-delà)
+      // Potion de Dextérité (#275) : coups gratuits admis pendant ses vrais effets seulement ; le surplus compte comme des coups normaux
+      const freeDelta = freeHits > (prev.free_hits ?? 0) ? freeHits - (prev.free_hits ?? 0) : 0;
+      const potionMax = freeDelta > 0 ? require('./dexterityPotion').freeHitsMax(userId, prev.observed_ms, nowMs, _maxCps()) : 0;
+      const potion = Math.min(freeDelta, potionMax, hits);
+      if (freeDelta > potion) {
+        found.push('free_hits');
+        _anomaly(userId, 'free_hits', freeDelta - potion, { free: freeDelta, hits, max: potionMax, revision }, nowMs);
+      }
       const savedDelta = saved >= (prev.saved ?? 0) ? saved - (prev.saved ?? 0) : 0;
-      const saveMax = savedDelta > 0 ? Math.floor(hits * _savePctFor(userId) / 100) + 1 : 1;
+      const saveMax = savedDelta > 0 ? Math.floor((hits - potion) * _savePctFor(userId) / 100) + 1 : 1;
       const free = Math.min(savedDelta, saveMax);
       if (savedDelta > saveMax) {
         found.push('charge_save');
         _anomaly(userId, 'charge_save', savedDelta - saveMax, { saved: savedDelta, hits, max: saveMax, revision }, nowMs);
       }
-      const used = hits - free;
+      const used = hits - potion - free;
       const available = Math.max(prev.charges, Math.min(prev.charges + elapsedS / regen, cap)) + bought + margin;
       if (charges - prev.charges + used > gainMax) {
         found.push('fast_regen');
@@ -459,14 +472,36 @@ function observeSave(userId, data, { revision = 0, nowMs = Date.now() } = {}) {
         }
       }
     }
-    conn().prepare(`INSERT INTO pickaxe_charge_state (user_id, charges, full_hits, refilled, cap_level, speed_level, observed_ms, revision, saved, refill_coins, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+    conn().prepare(`INSERT INTO pickaxe_charge_state (user_id, charges, full_hits, refilled, cap_level, speed_level, observed_ms, revision, saved, refill_coins, free_hits, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
         ON CONFLICT(user_id) DO UPDATE SET charges = excluded.charges, full_hits = excluded.full_hits, refilled = excluded.refilled,
           cap_level = excluded.cap_level, speed_level = excluded.speed_level, observed_ms = excluded.observed_ms,
-          revision = excluded.revision, saved = excluded.saved, refill_coins = excluded.refill_coins, updated_at = excluded.updated_at`)
-      .run(userId, Math.min(charges, ceiling), fullHits, refilled, capLevel, speedLevel, nowMs, _int(revision), saved, refillCoins);
+          revision = excluded.revision, saved = excluded.saved, refill_coins = excluded.refill_coins, free_hits = excluded.free_hits, updated_at = excluded.updated_at`)
+      .run(userId, Math.min(charges, ceiling), fullHits, refilled, capLevel, speedLevel, nowMs, _int(revision), saved, refillCoins, freeHits);
     return { anomalies: found };
   });
+}
+
+/** Cadence maximale admise (max_effective_cps, défaut 10), comme la jauge de Rage. */
+function _maxCps() {
+  try { const v = parseFloat(db.getAdminConfig()?.max_effective_cps); if (v > 0) return v; } catch (_) { /* défaut */ }
+  return 10;
+}
+
+/**
+ * Réserve d'un joueur à l'instant `nowMs` : dernière sauvegarde observée + recharge naturelle (#275). `empty` : pioche émoussée.
+ * null = pioche à charges inactive pour lui ; jamais observée = réserve pleine.
+ */
+function reserveOf(userId, nowMs = Date.now()) {
+  const s = getSettings();
+  if (!isEnabledFor(userId, s)) return null;
+  const st = conn().prepare('SELECT * FROM pickaxe_charge_state WHERE user_id = ?').get(userId);
+  if (!st) return { charges: capacityAt(s, 0), empty: false };
+  const cap = capacityAt(s, st.cap_level), gained = Math.max(0, nowMs - st.observed_ms) / 1000 / regenSecondsAt(s, st.speed_level);
+  const charges = Math.max(st.charges, Math.min(cap, st.charges + gained));
+  let depleted = false;
+  try { depleted = JSON.parse(db.getUserSave(userId).data).pickaxe?.depleted === true; } catch (_) { depleted = false; }
+  return { charges, empty: charges < 1 || (depleted && charges < Math.max(1, Math.ceil(s.resumeThreshold * cap))) };
 }
 
 // ── Admin ────────────────────────────────────────────────────────────────────
@@ -501,5 +536,5 @@ function adminSummary() {
 
 module.exports = {
   PickaxeError, DEFAULTS, MODES, OWNER_DECISIONS, init, getSettings, validate, saveSettings, resolveTesters, isEnabledFor,
-  capacityAt, regenSecondsAt, refillCost, treeCost, publicConfig, observeSave, adminSummary,
+  capacityAt, regenSecondsAt, refillCost, treeCost, publicConfig, observeSave, reserveOf, adminSummary,
 };

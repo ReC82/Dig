@@ -1,6 +1,6 @@
 'use strict';
 /**
- * ragePotionCraft.js — fabrication des potions de Rage I / II / III et de la Potion de Force (#242) dans l'Atelier d'alchimie (#228, GO du propriétaire du 28/12/2026).
+ * ragePotionCraft.js — fabrication des potions de Rage I / II / III et des Potions de Force (#242) et de Dextérité (#275) dans l'Atelier d'alchimie (#228, GO du propriétaire du 28/12/2026).
  *
  *   - AUCUN second moteur : mêmes potions, durées, stock et règles que server/rage.js (classées, jamais d'œuf fossile). Ce module
  *     ne fait qu'ajouter une origine au stock ; le bâtiment est l'Atelier d'alchimie de server/alchemy.js, dont les catalyseurs ne changent pas.
@@ -21,12 +21,15 @@ const previews = require('./previews');
 const rage     = require('./rage');
 const village  = require('./village');
 const force    = require('./forcePotion');
+const dexterity = require('./dexterityPotion');
 const alchemy  = require('./alchemy');
 
 const conn = () => db.getDb();
 const { VillageError } = village;
-/** Potions préparées ici, dans l'ordre d'affichage ; `force` (#242) n'est proposée qu'aux comptes où son drapeau est ouvert. */
-const POTIONS = [...rage.POTIONS, force.POTION];
+/** Potions préparées ici, dans l'ordre d'affichage ; `force` (#242) et `dexterity` (#275) ne sont proposées qu'aux comptes où leur drapeau est ouvert. */
+const POTIONS = [...rage.POTIONS, force.POTION, dexterity.POTION];
+const GATED = { [force.POTION.id]: force, [dexterity.POTION.id]: dexterity };
+const offered = (id, userId) => !GATED[id] || GATED[id].open(userId);
 const BY_ID = new Map(POTIONS.map(p => [p.id, p]));
 const image = id => `/assets/rage/${id}-128.webp`;
 
@@ -38,11 +41,13 @@ const DEFAULTS = {
     rage_2: { enabled: true, minutes: 20, materials: { baies: 4, herbes: 6, viande: 2, croc: 1 } },
     rage_3: { enabled: true, minutes: 40, materials: { herbes: 8, viande: 4, corne: 1, ble: 3 } },
     force:  { enabled: true, minutes: 10, materials: { herbes: 4, viande: 2 } },
+    dexterity: { enabled: true, minutes: 10, materials: { herbes: 3, insectes: 2 } },
   },
   // #242 : dégâts ajoutés à chaque coup, durée, profondeur déjà atteinte une fois pour la préparer (tools/balance/force-potion-242-sim.js)
   force: { damage: 5, secs: 30, minDepth: 150 },
+  dexterity: { secs: 30 },   // #275 (tools/balance/dexterity-potion-275-sim.js)
 };
-const LIMITS = { maxQty: [1, 20], maxOwned: [1, 100], dailyMax: [1, 200], minutes: [1, 1440], material: [1, 1000], force: { damage: [0.5, 20], secs: [5, 300], minDepth: [0, 100_000] } };
+const LIMITS = { maxQty: [1, 20], maxOwned: [1, 100], dailyMax: [1, 200], minutes: [1, 1440], material: [1, 1000], force: { damage: [0.5, 20], secs: [5, 300], minDepth: [0, 100_000] }, dexterity: { secs: [5, 300] } };
 const FORCE_LABELS = { damage: 'Force : dégâts par coup', secs: 'Force : durée (s)', minDepth: 'Force : profondeur requise' };
 const GLOBALS = { maxQty: 'Potions par lot', maxOwned: 'Potions de chaque sorte au plus', dailyMax: 'Potions lancées par jour' };
 const _json = (s, d) => { try { return s ? JSON.parse(s) : d; } catch (_) { return d; } };
@@ -102,13 +107,13 @@ function settings() {
   const d = _json(r?.data, {}) || {}, out = {};
   for (const k of Object.keys(GLOBALS)) out[k] = d[k] ?? DEFAULTS[k];
   out.recipes = Object.fromEntries(POTIONS.map(({ id }) => [id, structuredClone({ ...DEFAULTS.recipes[id], ...(d.recipes?.[id] ?? {}) })]));
-  out.force = { ...DEFAULTS.force, ...(d.force ?? {}) };
+  for (const k of ['force', 'dexterity']) out[k] = { ...DEFAULTS[k], ...(d[k] ?? {}) };
   return { ...out, version: r?.version ?? 0, updatedAt: r?.updated_at ?? null, updatedBy: r?.updated_by ?? null };
 }
 
 function updateSettings(input = {}, { actor = 'admin' } = {}) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new VillageError(400, 'Réglages invalides.', 'bad_setting');
-  const before = settings(), next = { recipes: structuredClone(before.recipes), force: { ...before.force } };
+  const before = settings(), next = { recipes: structuredClone(before.recipes), force: { ...before.force }, dexterity: { ...before.dexterity } };
   const int = (v, [lo, hi], label) => {
     const n = Number(v);
     if (v === null || v === '' || typeof v === 'boolean' || !Number.isSafeInteger(n) || n < lo || n > hi) throw new VillageError(400, `${label} : entier entre ${lo} et ${hi}.`, 'bad_setting');
@@ -141,10 +146,14 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     if (!(n >= lo && n <= hi) || Math.abs(n * 100 - Math.round(n * 100)) > 1e-9) throw new VillageError(400, `${FORCE_LABELS.damage} : entre ${lo} et ${hi}, deux décimales au plus.`, 'bad_setting');
     next.force.damage = n;
   }
+  for (const [k, v] of Object.entries(input.dexterity ?? {})) {
+    if (k !== 'secs') throw new VillageError(400, `Réglage inconnu : ${String(k).slice(0, 40)}.`, 'bad_setting');
+    next.dexterity.secs = int(v, LIMITS.dexterity.secs, 'Dextérité : durée (s)');
+  }
   if (next.maxQty > next.maxOwned) throw new VillageError(400, 'Potions par lot : pas plus que le maximum possédé.', 'bad_setting');
   const changes = {};
   for (const k of Object.keys(GLOBALS)) if (next[k] !== before[k]) changes[k] = { from: before[k], to: next[k] };
-  if (JSON.stringify(next.force) !== JSON.stringify(before.force)) changes.force_effect = { from: before.force, to: next.force };
+  for (const k of ['force', 'dexterity']) if (JSON.stringify(next[k]) !== JSON.stringify(before[k])) changes[`${k}_effect`] = { from: before[k], to: next[k] };
   for (const { id } of POTIONS) if (JSON.stringify(next.recipes[id]) !== JSON.stringify(before.recipes[id])) changes[id] = { from: before.recipes[id], to: next.recipes[id] };
   if (Object.keys(changes).length) {
     db.runTransaction(() => {
@@ -176,7 +185,7 @@ function _op(userId, kind, body, opts, fn) {
 function start(userId, body = {}, opts = {}) {
   const p = BY_ID.get(String(body.item ?? '')), qty = body.qty ?? 1;
   return _op(userId, 'potion_start', body, opts, ({ scope, stockKey, req, now }, cur) => {
-    if (!p || (p.id === force.POTION.id && !force.open(userId))) throw new VillageError(400, 'Potion inconnue.', 'bad_item');
+    if (!p || !offered(p.id, userId)) throw new VillageError(400, 'Potion inconnue.', 'bad_item');
     const s = settings(), x = s.recipes[p.id];
     if (!Number.isSafeInteger(qty) || qty < 1 || qty > s.maxQty) throw new VillageError(400, `Quantité : entre 1 et ${s.maxQty}.`, 'bad_qty');
     if (cur) throw new VillageError(409, 'Une potion est déjà en préparation.', 'potion_busy');
@@ -219,8 +228,8 @@ function sourcesFor(userId, ids) {
 function villageView(userId, now = Date.now()) {
   if (!open(userId)) return null;
   const s = settings(), own = rage.stockOf(userId), j = active(userId), secs = rage.settings(), F = force.POTION.id;
-  const shown = POTIONS.filter(p => p.id !== F || force.open(userId) || j?.item === F);   // un lot lancé reste visible et récupérable après un OFF
-  const effect = p => (p.id === F ? { secs: s.force.secs, damage: s.force.damage, minDepth: s.force.minDepth, locked: rage.provenDepth(userId) < s.force.minDepth } : { tier: p.tier, secs: secs[`potion${p.tier}Secs`] });
+  const shown = POTIONS.filter(p => offered(p.id, userId) || j?.item === p.id);   // un lot lancé reste visible et récupérable après un OFF
+  const effect = p => (p.id === F ? { secs: s.force.secs, damage: s.force.damage, minDepth: s.force.minDepth, locked: rage.provenDepth(userId) < s.force.minDepth } : p.id === dexterity.POTION.id ? { secs: s.dexterity.secs } : { tier: p.tier, secs: secs[`potion${p.tier}Secs`] });
   return { version: s.version, maxQty: s.maxQty, maxOwned: s.maxOwned, dailyMax: s.dailyMax, today: launchedToday(userId, now),
     items: shown.map(p => ({ id: p.id, names: p.names, icon: p.icon, image: image(p.id), ...effect(p), owned: own[p.id] ?? 0, ...s.recipes[p.id] })),
     sources: sourcesFor(userId, shown.flatMap(p => Object.keys(s.recipes[p.id].materials))),
@@ -232,7 +241,7 @@ function villageView(userId, now = Date.now()) {
 function adminView() {
   const c = conn();
   return {
-    feature: { rage: previews.settings(rage.KEY).mode, potions: previews.settings(rage.POTIONS_KEY).mode, force: previews.settings(force.KEY).mode }, settings: settings(), defaults: DEFAULTS, limits: LIMITS,
+    feature: { rage: previews.settings(rage.KEY).mode, potions: previews.settings(rage.POTIONS_KEY).mode, force: previews.settings(force.KEY).mode, dexterity: previews.settings(dexterity.KEY).mode }, settings: settings(), defaults: DEFAULTS, limits: LIMITS,
     potions: POTIONS.map(p => ({ id: p.id, name: p.names.fr })),
     ingredients: forage.RESOURCES.filter(r => isIngredient(r.id)).map(r => ({ id: r.id, name: r.names.fr })),
     stats: c.prepare('SELECT item, SUM(qty) made, COUNT(DISTINCT user_id) players, SUM(collected_ms IS NULL) running FROM potion_crafts GROUP BY item').all(),

@@ -142,6 +142,7 @@ const GameState = {
     charges: null, at: 0, depleted: false,
     capLevel: 0, speedLevel: 0,
     fullHits: 0, refilled: 0, refillCoins: 0,
+    freeHits: 0,              // Potion de Dextérité (#275) : coups sans usure (cumul)
     saved: 0, saveCarry: 0,   // pioche économe des souvenirs (#81 v2) : coups gratuits (cumul) et report
   },
 
