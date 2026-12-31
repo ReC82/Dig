@@ -137,7 +137,8 @@ function offers(table, pool, { buy, runes, bombs, blocksPerRune }) {
     if (buy[id]) caps.push(buy[id].buyCents - 1);
     if (runes[id]?.enabled) caps.push(under(runes[id].priceCents, blocksPerRune * units));
     for (const b of bombs) if (b.enabled && b.compat.includes(id)) caps.push(under(b.priceCents, units));
-    const cents = Math.min(...caps);
+    let cents = Math.min(...caps);
+    if (Math.floor(cents / 100) * 100 > p.unitCents) cents = Math.floor(cents / 100) * 100;   // prix en pièces entières quand c'est possible
     if (cents > p.unitCents) out[id] = { unitCents: cents, wanted: true };
   }
   return out;

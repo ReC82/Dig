@@ -36,7 +36,7 @@ const check = (name, cond, extra = '') => { results.push(`${cond ? 'OK  ' : 'FAI
     await page.setViewportSize({ width: w, height: h }); await ready(); const t = await row().innerText();
     check(`${tag} : Pierre recherchée, prix de vente affiché`, /Recherché · Vendre 3\d\d/.test(t), t); check(`${tag} : Boutique sans débordement`, await fits('.matshop')); await page.screenshot({ path: `${SHOTS}/m288-shop-${tag}.png` });
     await row().locator('.matshop-sell').click(); await page.waitForSelector('.inv-sell-li .mon-form'); await pause(400); const f = await page.innerText('.inv-sell-li');
-    check(`${tag} : conseil de réserve`, /en demandent \d+\. Tu peux en vendre \d+/.test(f), f); check(`${tag} : vente sans débordement`, await fits('.inv-sell-li')); await page.screenshot({ path: `${SHOTS}/m288-sell-${tag}.png` });
+    check(`${tag} : conseil de réserve`, /en demandent \d+\. Tu peux en vendre \d+/.test(f), f); check(`${tag} : étiquette entière`, await page.evaluate(() => [...document.querySelectorAll('.inv-wanted')].length > 1 && [...document.querySelectorAll('.inv-wanted')].every(e => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().right <= e.closest('.inv-row').getBoundingClientRect().right))); check(`${tag} : vente sans débordement`, await fits('.inv-sell-li')); await page.screenshot({ path: `${SHOTS}/m288-sell-${tag}.png` });
   }
   await page.locator('.inv-spare').click(); const price = await page.evaluate(async () => (await (await fetch('/api/inventory/sale')).json()).prices.pierre);
   const q = Number(await page.inputValue('.inv-sell-qty')); await page.locator('.inv-sell-confirm').click(); await pause(1800);

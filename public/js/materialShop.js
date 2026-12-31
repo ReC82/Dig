@@ -174,7 +174,7 @@ const DigMatShop = (() => {
       const info = el('span', 'matshop-info');
       info.append(el('span', 'inv-name', _name(it.item)),
         el('span', 'matshop-meta', `${tr('price')} ${coinsTxt(it.buyCents)} · ${out ? tr('out') : `${tr('stock')} ${num(it.pool)}`} · ${tr('mine')} ${num(it.mine)}`));
-      if (it.wanted) info.append(el('span', 'matshop-wanted', `${tr('wanted')} · ${tr('sell')} ${coinsTxt(it.sellCents)}`));   // #288 : le stock commun ne vient que des joueurs
+      if (it.wanted) info.append(el('span', 'matshop-wanted', it.mine > 0 ? `${tr('wanted')} · ${tr('sell')} ${coinsTxt(it.sellCents)}` : tr('wanted')));   // #288 : le stock commun ne vient que des joueurs
       li.append(_ico(it.item), info);
       const open = !!(pending && pending.item === it.item);
       if (out && !open && it.wanted && it.mine > 0) {   // rupture, et ce joueur en possède : il peut réapprovisionner (rien n'est vendu sans confirmation)

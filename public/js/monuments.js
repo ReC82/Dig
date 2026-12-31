@@ -401,7 +401,7 @@ const DigMonuments = (() => {
         const li = el('li', `inv-row has-rar rar-${RANK[s.rarity] == null ? 'commun' : s.rarity}`);
         li.append(_ico(s.item, s.icon), el('span', 'inv-name', _matName(s.item)), el('span', 'inv-rar', s.rarity || !data.crafted || !data.crafted.includes(s) ? _rarLabel(s.rarity) : ''), el('span', 'inv-qty', _qtyTxt(s)), _origLine(s));
         const hb = data.harvest && data.harvest[s.item];   // #210 : bonus de récolte actif sur ce matériau
-        if (_wanted(s.item) && _sellStock(s.item) > 0) { const w = el('span', 'inv-wanted', tr('wanted')); w.title = tr('wanted_long'); li.querySelector('.inv-name').appendChild(w); }
+        if (_wanted(s.item) && _sellStock(s.item) > 0) { const w = el('span', 'inv-wanted', tr('wanted')); w.title = tr('wanted_long'); li.querySelector('.inv-from').prepend(w); }   // seconde ligne : jamais coupé
         if (hb > 0) li.querySelector('.inv-name').appendChild(el('span', 'inv-harvest', tr('per_block', { b: cents(hb) })));
         // Ressource hors mine (bois #158, givre #168) : jamais vendable → pas de bouton « Vendre » grisé trompeur
         if (sale && !s.source) {
