@@ -137,9 +137,10 @@ async function processTerrain(checksDir) {
   return report;
 }
 
-async function processBuilding(id, sizes = Assets.BUILDING_SIZES) {
+/** `mirror` (#263) : image retournée, pour que le symbole gravé ait le sens du Z à tracer. */
+async function processBuilding(id, sizes = Assets.BUILDING_SIZES, { mirror = false } = {}) {
   const src = latest(id);
-  const { data, info } = await sharp(src).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { data, info } = await sharp(src).flop(mirror).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   for (let k = 3; k < data.length; k += 4) if (data[k] <= 3) data[k] = 0;   // voile invisible laissé par le modèle (alpha ≤ 3/255)
   let x0 = info.width, y0 = info.height, x1 = -1, y1 = -1, transparent = 0;
   for (let y = 0; y < info.height; y++) for (let x = 0; x < info.width; x++) {
@@ -220,6 +221,8 @@ async function main() {
   if (process.argv.includes('--cistern')) { console.log(JSON.stringify({ 'cistern-1': await processBuilding('cistern-1') }, null, 2)); return; }
   // --compost : composteur et engrais (#239)
   if (process.argv.includes('--compost')) { console.log(JSON.stringify({ 'compost-1': await processBuilding('compost-1'), fertilizer: await processBuilding('fertilizer', [256]) }, null, 2)); return; }
+  // --arcane : atelier des arcanes, mana et fragment de grimoire (#263)
+  if (process.argv.includes('--arcane')) { console.log(JSON.stringify({ 'arcane-1': await processBuilding('arcane-1'), mana: await processBuilding('mana', [256]), 'grimoire-fragment': await processBuilding('grimoire-fragment', [256], { mirror: true }) }, null, 2)); return; }
   // --orchard : verger (#241), même cadre pour toutes les étapes
   if (process.argv.includes('--orchard')) { const o = {}; for (const f of Assets.ORCHARD_FILES) o[f] = await processCrop(f); console.log(JSON.stringify(o, null, 2)); return; }
   // --keys : atelier d'artisanat et clés de coffre (#182)

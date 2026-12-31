@@ -3267,6 +3267,8 @@ require('./monumentRoutes').register(app, { limit, requireAdmin, actorOf: req =>
 require('./materialSaleRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });
 require('./runeRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // runes (#144)
 require('./bombRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // bombes (#146)
+require('./magic').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // magie du mineur (#263)
+require('./magicTrial').register(app, { limit });
 require('./rageRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // mode Rage + potions (#166)
 require('./mineLots').register(app, { limit });   // derniers lots de matériaux (#274)
 mineLoot.register(app, { limit, playSession, notControllerBody });   // bombes et runes des coffres de la mine (#147)
@@ -4006,6 +4008,8 @@ require('./foundryBuilding').init();   // Vraie Fonderie (#203) : porte du bâti
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./foundryBuilding').applyOwnerDecisions();
 require('./orchard').init();   // Verger (#241) : tables en ajout seul ; ouvert à tous (GO du 29/12), une fois
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./orchard').applyOwnerDecisions();
+require('./magic').init();   // Magie du mineur (#263) : tables en ajout seul ; prototype réel pour le propriétaire, essai isolé pour tous
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./magic').applyOpening(); require('./magicTrial').applyOpening(); }
 require('./compost').init();   // Composteur et engrais (#239) : table en ajout seul ; ouvert à tous (GO du 29/12), une fois
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./compost').applyOwnerDecisions();
 require('./farm').init();   // Ferme (#227) : porte du bâtiment ; ouverte à tous (GO du 28/12), une fois

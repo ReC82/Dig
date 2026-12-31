@@ -577,12 +577,13 @@ function breakBlock(userId, { seq, depth, requestId } = {}, { mayWrite = () => t
     if (held < s.holdMs - HOLD_TOLERANCE_MS) throw new RageError(409, 'Maintien trop court.', 'hold_short', { heldMs: held, holdMs: s.holdMs });
     conn().prepare('DELETE FROM rage_holds WHERE user_id = ?').run(userId);   // une destruction par maintien
     // Portion classée fixée à l'activation : Rage naturelle commune, potion (réglage potionsRanked) ; jamais l'extension VIP
-    const ranked = nowMs <= sess.ranked_until_ms ? 1 : 0;
+    const spelled = require('./magic').touched(userId, cur.seed, cur.seq);   // #263 : bloc touché par la magie, ni classé ni œuf
+    const ranked = nowMs <= sess.ranked_until_ms && !spelled ? 1 : 0;
     const hp = _budgetHp(cur.seed, cur.seq, cur.depth);
     const season = db.getActiveSeason();
     const id = Number(conn().prepare(`INSERT INTO rage_breaks (user_id, session_id, source, ranked, block_id, seed, seq, depth, hp_left, min_hp, exact_hp,
         season_id, hold_ms, request_id, natural) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      .run(userId, sess.id, sess.source, ranked, cur.id, cur.seed, cur.seq, cur.depth, cur.hp, hp.min, hp.exact, season?.id ?? null, held, req, cur.natural ? 1 : 0).lastInsertRowid);
+      .run(userId, sess.id, sess.source, ranked, cur.id, cur.seed, cur.seq, cur.depth, cur.hp, hp.min, hp.exact, season?.id ?? null, held, req, cur.natural && !spelled ? 1 : 0).lastInsertRowid);
     db.logUserEvent(userId, 'rage_break', { breakId: id, sessionId: sess.id, source: sess.source, ranked: ranked === 1, blockId: cur.id, seq: cur.seq, depth: cur.depth, heldMs: held });
     return { duplicate: false, break: _breakRow(conn().prepare('SELECT * FROM rage_breaks WHERE id = ?').get(id)), active: _sessionView(sess, nowMs) };
   });

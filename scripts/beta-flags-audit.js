@@ -36,6 +36,8 @@ const EXCEPTIONS = {
   'preview:creatures': 'Incubation publique (#135/#157) : OUVERTE à tous les inscrits le 24/12 (GO du propriétaire après l\'éclosion de recette, '
     + 'décision issue157-public-incubation-2026-12-24) ; un OFF du panel (urgence) est respecté et jamais rejoué. Exploration, combats et '
     + 'reproduction publics restent fermés (#158, décisions séparées).',
+  'preview:mining_magic': 'Magie du mineur (#263) : prototype réel limité par écrit au propriétaire et aux testeurs autorisés (« jamais de publication globale sans revue de la recette ») ; '
+    + 'l\'essai gratuit magic_trial est ouvert à tous.',
   'creatures:drop': 'Drop réel des œufs (#135/#153) : ouvert le 19/12 (GO du propriétaire #153) ; un OFF du panel est respecté et jamais rejoué.',
 };
 
