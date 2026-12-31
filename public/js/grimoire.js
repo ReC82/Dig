@@ -88,7 +88,7 @@ const DigGrimoire = (() => {
   // ── Scène : page, morceaux, signes ──
   /** Positions des signes (% du cadre), autour du cercle vide de la page. */
   const SIGNS = [[50, 21], [77, 38], [67, 64], [33, 64], [23, 38]];
-  const SPREAD = [[-9, -5, -7], [10, -4, 6], [3, 3, -5], [-8, 6, 5], [9, 7, -6]];   // morceaux éparpillés avant l'assemblage
+  const SPREAD = [[-9, -3, -6], [10, -2, 5], [3, 1, -5], [-8, 3, 5], [9, 4, -5]];   // morceaux éparpillés avant l'assemblage
 
   function stage(p, cls = '') {
     const s = el('div', `gr-page ${cls}`); s.setAttribute('role', 'img'); s.setAttribute('aria-label', tr('page_alt', { n: p.found, max: p.total }));
@@ -142,7 +142,7 @@ const DigGrimoire = (() => {
       s.addEventListener('pointerdown', e => { down = true; try { if (e.target.hasPointerCapture && e.target.hasPointerCapture(e.pointerId)) e.target.releasePointerCapture(e.pointerId); } catch (_) { /* pas de capture */ } over(e); });
       s.addEventListener('pointermove', e => { if (down) over(e); });
       for (const k of ['pointerup', 'pointercancel', 'pointerleave']) s.addEventListener(k, () => { down = false; });
-      mark(); signs[0].focus({ preventScroll: true });
+      mark(); signs[0].focus({ preventScroll: true }); s.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' });   // petit écran : les cinq signes à la vue
     }
     w.append(s, f, lead, go, note); return w;
   }

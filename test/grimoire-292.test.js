@@ -58,6 +58,7 @@ test('ouverture : seulement quand l\'œuf peut apparaître, une fois ; un OFF du
   assert.match(G.applyOpening().error, /édition/); assert.strictEqual(previews.settings('grimoire').mode, 'off');
   const d = creatures.OWNER_DECISIONS.filter(x => x.kind === 'spirit292'); assert.strictEqual(creatures.applyOwnerDecisions(d)[0].done.edition, 'active'); assert.deepStrictEqual(creatures.applyOwnerDecisions(d), []);
   assert.strictEqual(G.applyOpening().done.grimoire, 'public'); assert.strictEqual(G.applyOpening(), null); assert.strictEqual(T.applyOpening().done.grimoire_trial, 'test');
+  const boot = fs.readFileSync(path.join(__dirname, '../server/index.js'), 'utf8'); assert.ok(boot.indexOf("require('./grimoire').applyOpening()") > boot.indexOf('creatures.applyOwnerDecisions('), 'ouverte dès le premier démarrage');
   previews.updateSettings('grimoire', { mode: 'off' }); assert.strictEqual(G.applyOpening(), null); assert.strictEqual(G.open(u), false); previews.updateSettings('grimoire', GO);
   err(() => previews.updateSettings('grimoire_trial', GO), 'public_locked');
 });
@@ -124,6 +125,22 @@ test('incantation : refusée avant la page, œuf unique et incubable, rejeu et n
   c().prepare("UPDATE creature_eggs SET status = 'hatched' WHERE owner_id = ?").run(u); c().prepare('DELETE FROM grimoire_rites WHERE user_id = ?').run(u); G.assemble(u, { page: 'voiles' }); cast(u); assert.strictEqual(eggs(u).length, 1, 'clé d\'émission : même trace perdue');
 });
 
+test('œuf incubé bien plus tard, sans incubateur au départ : vraie éclosion en Digling Esprit, utilisable partout', () => {
+  const u = user(); fill(u); G.assemble(u, { page: 'voiles' }); const uuid = cast(u).egg; clock += 40 * DAY;
+  creatures.applyOwnerDecisions(creatures.OWNER_DECISIONS.filter(d => d.kind === 'publicIncubation157'));
+  assert.throws(() => creatures.incubate(u, { eggUuid: uuid, requestId: rid() })); assert.strictEqual(eggs(u).length, 1, 'œuf gardé sans incubateur');
+  c().prepare("INSERT INTO village_plots (scope, user_id, rev) VALUES ('real', ?, 1)").run(u); [[3, 3], [4, 3]].forEach(([x, y], i) => c().prepare("INSERT INTO village_parcels (scope, user_id, px, py, ordinal) VALUES ('real', ?, ?, ?, ?)").run(u, x, y, i));
+  for (const [type, x] of [['maison', 12], ['incubateur', 16]]) c().prepare("INSERT INTO village_buildings (scope, user_id, type, x, y, w, h) VALUES ('real', ?, ?, ?, 12, 4, 4)").run(u, type, x);
+  creatures.incubate(u, { eggUuid: uuid, requestId: rid() }); assert.throws(() => creatures.hatch(u, { eggUuid: uuid, requestId: rid() }), e => e.code === 'not_ready');
+  monuments.adjustStock('real', u, 'charbon', 500, { kind: 'mined' }); const back = c().prepare('UPDATE creature_incubations SET started_ms = started_ms - ?, last_tick_ms = last_tick_ms - ?, last_care_ms = last_care_ms - ? WHERE egg_uuid = ?');
+  const inc = () => creatures.playerView(u).eggs.find(e => e.uuid === uuid).incubation; assert.strictEqual(inc().durationMs, 24 * 3_600_000);
+  for (let i = 0; i < 30 && !inc().ready; i++) { for (const f of ['care', 'fuel']) try { creatures[f](u, { eggUuid: uuid, qty: 3, requestId: rid() }); } catch (_) { /* pas encore besoin */ } const ms = 3 * 3_600_000; back.run(ms, ms, ms, uuid); }
+  const h = creatures.hatch(u, { eggUuid: uuid, requestId: rid() }).result.creature, v = creatures.playerView(u).creatures.find(x => x.uuid === h.uuid); assert.strictEqual(v.species.type?.id ?? v.species.typeId, 'esprit');
+  const st = S('diglingStats').effective({ birth: h.stats, level: 10, sp: { id: 'evanyth', typeId: 'esprit', stats: {} } }); for (const [k, n] of Object.entries(st)) assert.ok(Number.isFinite(typeof n === 'object' && n ? n.value ?? 0 : n), k);
+  explore.updateSettings({ normal: { enabled: true, durationMinutes: 30, staminaCost: 10, staminaRegenPerHour: 20 }, go: 'GO', note: 'test #292' }); explore.depart(u, { creatureUuid: h.uuid, zoneId: 'lisiere', requestId: rid() });
+  const row = c().prepare('SELECT started_ms, ends_ms FROM creature_explorations WHERE creature_uuid = ?').get(h.uuid); assert.ok(row.ends_ms > row.started_ms); assert.strictEqual(page(u).state, 'done');
+});
+
 test('édition fermée : refus sans rien consommer, puis incantation possible ; panne pendant l\'écriture : tout est annulé', () => {
   const u = user(); fill(u); G.assemble(u, { page: 'voiles' }); c().prepare("UPDATE creature_editions SET status = 'closed' WHERE id = ?").run(D.EDITION_ID);
   err(() => cast(u), 'closed'); assert.strictEqual(page(u).state, 'assembled'); c().prepare("UPDATE creature_editions SET status = 'active' WHERE id = ?").run(D.EDITION_ID);
@@ -181,5 +198,6 @@ test('écran : cinq langues complètes, sans mot de bêta ni nom d\'espèce ; im
   assert.deepStrictEqual(G.publicSource(D.EDITION_ID), { kind: 'ritual' }); assert.strictEqual(G.publicSource('autre'), null);
   const C = fs.readFileSync(path.join(PUB, 'js/creatures.js'), 'utf8'); for (const k of ['egg_rite', 'fr_ritual', 'src_ritual', 'disc_title_rite', 'disc_story_rite']) assert.strictEqual((C.match(new RegExp(`\\b${k}: '`, 'g')) || []).length, 5, k);
   const html = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8'); for (const s of ['js/grimoire.js', 'css/grimoire.css', 'id="coll-tab-grimoire"', 'id="grimoire-panel"']) assert.ok(html.includes(s), s);
+  assert.match(fs.readFileSync(path.join(PUB, 'js/notifLog.js'), 'utf8'), /^\s+grimoire:/m, 'type du journal');
   assert.ok(!/evanyth/i.test(html + fs.readFileSync(path.join(__dirname, '../server/content/changelog/2026-12-31-grimoire-des-voiles.json'), 'utf8')));
 });

@@ -1075,3 +1075,18 @@ butin, les chances, les coûts, l'énergie, l'XP ni les maladies. Même calendri
   ni ces lingots ni ce bâtiment ; les lignes restent en base et réapparaissent au retour de cette version.
 - **Nouveau métal** : une ligne dans `ITEMS` et `DEFAULTS.recipes`, son image. **Nouvelle pièce** : une ligne dans `PARTS` et `DEFAULTS.parts`, son image, ses noms.
 - Parcours : `test/e2e/mechanics-287.e2e.js`.
+
+## Grimoire des voiles et type Esprit (#292)
+
+- **Quête** (`server/grimoire.js`, onglet Collection → Grimoire) : cinq morceaux, un par activité. Minage à la main dès 40 m (1,5 % par bloc ordinaire, garanti au 120e), Épreuves (premières
+  réussites et Survie d'au moins une vague, 40 %, garanti à 3), Récoltes (20 %, 6), Découvertes (35 %, 3), cultures et fruits (20 %, 6). Morceau du minage trouvé : chaque série de 250 blocs
+  donne un morceau manquant. Au plus 2 morceaux par jour de Bruxelles ; les actions comptent encore et la garantie est servie ensuite.
+- **Œuf** : un par compte, écrit avec `grimoire_rites` dans la même transaction (clé d'émission `rite:<page>:<compte>`). La table des incantations survit à la remise à zéro du compte de recette.
+- **Durée mesurée** (`tools/balance/grimoire-292-sim.js`) : 3 jours au plus tôt, 7 pour un nouveau qui mine 150 blocs par jour, 14 pour 60 blocs par jour.
+- **Régler** : panel → 🧩 Épreuves → « Grimoire des voiles » (chances, garanties, plafond, voie de secours, profondeur ; garantie 0 = source fermée).
+- **Type Esprit** : dixième type, neutre (aucune affinité de combat, jamais malade du climat, sceaux universels, vitesse moyenne). La grille du bestiaire du panel compte donc 50 cases, sans
+  obligation de remplir celles d'Esprit. Les quotas des neuf autres types ne changent pas.
+- **Arrêt** : drapeau `grimoire` sur OFF (plus de morceau, d'onglet ni d'incantation ; morceaux, pages et œufs gardés). **Revenir au code d'avant** : d'abord ce drapeau et `grimoire_trial`
+  sur OFF ; les tables et l'espèce restent en base et réapparaissent au retour de cette version.
+- **Nouvelle page** : une ligne dans `PAGES`, son édition d'œuf, une image (`tools/creatures/generate-grimoire-page.js`, découpe sans appel payant) et ses noms. Une page se cherche après l'autre.
+- Essai rapide : `grimoire_trial`. Parcours : `test/e2e/grimoire-292.e2e.js`.
