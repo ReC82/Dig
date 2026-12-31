@@ -1,0 +1,24 @@
+{
+  "key": "2027-01-01-oeuf-premier-du-mois",
+  "ticket": 286,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🌅",
+  "image": "/assets/news/v1/oeuf-premier-du-mois-256.webp",
+  "availableAt": "2026-12-31T23:00:00Z",
+  "link": "daily",
+  "audience": "registered",
+  "titles": {
+    "fr": "Un œuf exclusif pour bien commencer l'année",
+    "en": "An exclusive egg to start the year",
+    "nl": "Een exclusief ei om het jaar goed te beginnen",
+    "es": "Un huevo exclusivo para empezar el año"
+  },
+  "summaries": {
+    "fr": "Termine toutes tes missions du jour le 1er janvier et reçois un œuf jamais vu, à couver quand tu veux. Tu le rates ? Il revient chaque premier du mois. Un seul œuf par compte.",
+    "en": "Complete all your daily missions on 1 January and get a brand-new egg, to hatch whenever you like. Missed it? It comes back on the first of every month. One egg per account.",
+    "nl": "Voltooi al je dagelijkse missies op 1 januari en krijg een gloednieuw ei, dat je uitbroedt wanneer je wilt. Gemist? Het komt terug op de eerste van elke maand. Eén ei per account.",
+    "es": "Completa todas tus misiones del día el 1 de enero y recibe un huevo nunca visto, para incubarlo cuando quieras. ¿Te lo pierdes? Vuelve cada primero de mes. Un solo huevo por cuenta."
+  }
+}

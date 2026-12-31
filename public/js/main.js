@@ -2073,7 +2073,7 @@ function _showEggDiscovery(modal, d) {
   if (alt) {
     alt.hidden = false;
     alt.textContent = seal ? d.go : d.group ? `🎒 ${tr('pg_view')}` : tr('disc_inv');
-    alt.onclick = () => { if (!_discArmed()) return; _closeDiscovery(); if (d.kind === 'orchard_seed') DigVillage.goToOrchard(); else if (seal) _openSeal(d); else _openEggInventory(); };
+    alt.onclick = () => { if (!_discArmed()) return; _closeDiscovery(); if (d.kind === 'orchard_seed') DigVillage.goToOrchard(); else if (seal) _openSeal(d); else _openEggInventory(d.card); };
   }
   modal.onclick = null;
   modal.onkeydown = e => {
@@ -2100,12 +2100,20 @@ function _openSeal(d) {
 
 /** « Voir mon œuf » : Collection → 🎒 Inventaire → 🥚 Objets spéciaux. */
 let _invTabNext = null;
-function _openEggInventory() {
+/** Amène une carte à l'écran dès que la liste est chargée (3 s au plus). */
+function _showWhenReady(selector, tries = 15) {
+  const e = document.querySelector(selector);
+  if (e && e.getClientRects().length) return e.scrollIntoView({ block: 'center' });
+  if (tries > 0) setTimeout(() => _showWhenReady(selector, tries - 1), 200);
+}
+
+function _openEggInventory(card) {
   try {
     if (!_invAccess.inventory) return;
     _invTabNext = 'egg';
     switchView('collection');
     _setCollectionTab('inventory', { focus: true });
+    if (typeof card === 'string') _showWhenReady(card);
   } catch (_) { /* navigation indisponible : la fenêtre est déjà fermée, rien n'est perdu */ }
 }
 
@@ -3937,22 +3945,25 @@ async function _collectTrophyFragments() {
 // Le serveur décide de l'apparition (sauvegarde) et paie le fragment (claim) ; ce code ne fait qu'afficher.
 let _festiveClaiming = null;
 
+/** Fin de la période : le bloc festif affiché redevient un bloc ordinaire. */
+function _dropFestiveBlock() { if (Blocks.current && Blocks.current.festiveId) { delete Blocks.current.festiveId; renderBlock(); } }
+
 async function _loadFestiveConfig() {
   try {
-    const { ok, data } = await _apiFetch('GET', '/api/festive/config');
+    const sentAt = Date.now(), { ok, data } = await _apiFetch('GET', '/api/festive/config');
     if (!ok) return;
     const wasOn = DigFestive.festiveOn();
-    DigFestive.applyConfig(data);
-    if (wasOn && !DigFestive.festiveOn() && Blocks.current && Blocks.current.festiveId) { delete Blocks.current.festiveId; renderBlock(); }
+    DigFestive.applyConfig(data, sentAt);
+    if (wasOn && !DigFestive.festiveOn()) _dropFestiveBlock();
   } catch (_) { /* hors ligne : rien ne change */ }
 }
 
 async function _loadFestive() {
   if (!_account) return;
-  let res;
+  let res; const sentAt = Date.now();
   try { res = await _apiFetch('GET', '/api/me/festive'); } catch (_) { return; }
   if (!res || !res.ok || !res.data) return;
-  DigFestive.applyPlayer(res.data);
+  DigFestive.applyPlayer(res.data, sentAt);
   // Reprise (F5, autre appareil) : le bloc courant est-il le bloc festif en attente ?
   if (Blocks.current && !Blocks.current.festiveId && DigFestive.link(Blocks.current)) renderBlock();
 }
@@ -4818,6 +4829,7 @@ function renderDailyMissions() {
 
   // 🎁 Bonus du jour : juste sous le compteur x/N, sur une ligne (recette du propriétaire du 19/12)
   _renderDayBonusTile(list, nClaimed, total);
+  _renderFirstDayTile(list);
 
   const done = [];
   items.forEach(m => {
@@ -4925,6 +4937,50 @@ function _renderDayBonusTile(list, nClaimed, total) {
   list.appendChild(tile);
 }
 
+/**
+ * Œuf des missions du premier du mois (#286) : présent seulement ce jour-là (vue du serveur). Missions terminées n/m et temps restant, puis « obtenu »
+ * avec l'accès à l'œuf. Le Digling n'est jamais nommé.
+ */
+function _renderFirstDayTile(list) {
+  const f = DailyMissions.isLive() && DailyMissions._live.firstDay;
+  if (!f || typeof DigCreatures === 'undefined') return;
+  const left = f.endsAt - _firstDayNow(f);
+  if (left <= 0) return;
+  const items = DailyMissions.items(), done = items.filter(m => m.claimed || DailyMissions.getProgress(m.idx) >= m.target).length;
+  const tile = document.createElement('section');
+  tile.className = `first-day${f.received ? ' is-got' : ''}`;
+  tile.innerHTML = `<span class="first-day-egg" aria-hidden="true">${f.image ? `<img src="${escapeHtml(f.image)}" alt="" draggable="false">` : '🥚'}</span>
+    <div class="first-day-body"><strong>${escapeHtml(DigCreatures.tr(f.received ? 'fd_got' : 'fd_goal'))}</strong>
+      ${f.received ? '' : `<span class="first-day-sub"><b>${done}/${items.length}</b> · ${escapeHtml(DigCreatures.tr('fd_left', { t: _fmtDuration(left) }))}</span>`}</div>
+    ${f.received ? `<button type="button" class="first-day-go">${escapeHtml(DigCreatures.tr('fd_see'))}</button>` : ''}`;
+  tile.querySelector('.first-day-go')?.addEventListener('click', () => _openEggInventory('.cr-egg-card.is-first-day'));
+  list.appendChild(tile);
+}
+const _firstDayNow = f => Date.now() + (f.skew || 0);
+
+/** Œuf donné par le serveur à la dernière mission du jour (#286) : journal, fenêtre de découverte, encart à jour. */
+function _onFirstDayEgg(egg) {
+  if (!egg || typeof DigCreatures === 'undefined') return;
+  _logMineEvent('🥚', DigCreatures.tr('found_toast_first'), 'success', 'egg', `creature-find:${egg.uuid}`);   // la fenêtre de découverte suffit à l'écran
+  if (DailyMissions.isLive() && DailyMissions._live.firstDay) DailyMissions._live.firstDay.received = true;
+  _creatureDiscoveries();
+  setNavBadge('collection');
+  if (isViewActive('daily')) _renderMissionsOnly();
+}
+
+let _missionDayTimers = [];
+/** Changement de jour des missions sur une page restée ouverte ; juste avant minuit, les derniers blocs d'un premier du mois sont envoyés. */
+function _scheduleMissionDay(data, sentAt) {
+  _missionDayTimers.forEach(clearTimeout); _missionDayTimers = [];
+  const f = data && data.firstDay, at = Number(data && data.nextDayAt);
+  if (!Number.isFinite(at)) return;
+  if (f) f.skew = f.nowMs - sentAt;
+  const left = at - Date.now() - ((f && f.skew) || 0);
+  if (!(left > 0 && left < 26 * 3_600_000)) return;
+  if (f && !f.received && left > 4_000) _missionDayTimers.push(setTimeout(() => { Save.save(); _syncToCloud(); }, left - 4_000));
+  _missionDayTimers.push(setTimeout(() => _loadLiveMissions(true), left + 1_000 + Math.random() * 3_000));
+}
+
 const _fmtPct = v => Number(v).toLocaleString(I18n.getCurrent(), { maximumFractionDigits: 1 });
 
 /**
@@ -4969,10 +5025,11 @@ async function _loadLiveMissions(force = false) {
   _liveMissionsBusy = true;
   _liveMissionsAt = Date.now();
   try {
-    const { ok, data } = await _apiFetch('GET', '/api/me/missions');
+    const sentAt = Date.now(), { ok, data } = await _apiFetch('GET', '/api/me/missions');
     if (!ok) return;
     const was = DailyMissions.isLive();
     const marked = DailyMissions.setLive(data);
+    _scheduleMissionDay(data, sentAt);   // #286
     const hadBoost = _dayBoostMult() > 1;
     if (typeof GameState.setDayBoost === 'function') GameState.setDayBoost(data && data.boost);   // 🎁 bonus du jour (#68) : le serveur fait foi
     if (hadBoost !== _dayBoostMult() > 1) { try { renderStats(); renderBlock(); } catch (_) { /* jeu pas encore affiché */ } }
@@ -5018,6 +5075,7 @@ async function _claimLiveMission(idx, btn) {
     GameState.gems += data.reward.gems;
   }
   if (data.revision) _setCloudMeta(data.revision);
+  if (data.firstDayEgg) _onFirstDayEgg(data.firstDayEgg);   // #286
   m.claimed = true;
   m.reward = data.reward;
   DailyMissions.markServerClaimed(m);   // mission du navigateur de même identifiant : payée (#83)
@@ -5376,6 +5434,7 @@ async function _pushSave(retry) {
       _creatureDiscoveries();
       setNavBadge('collection');
     }
+    if (res.data.firstDayEgg) _onFirstDayEgg(res.data.firstDayEgg);   // #286
     // Œufs de progression (#206) : palier de profondeur atteint → une annonce, une fenêtre (même pour plusieurs paliers)
     if (Array.isArray(res.data.progressEggs) && res.data.progressEggs.length && typeof DigCreatures !== 'undefined') {
       const pe = res.data.progressEggs;
@@ -10351,6 +10410,7 @@ function init() {
   // Catalogue de blocs publié (#37) : s'applique aux prochains blocs, le bloc courant est conservé.
   Blocks.fetchCatalog(() => { if (Blocks.current && isViewActive('dig')) renderBlock(); });
   // Décembre festif (#103) : neige (aussi pour les parties invitées), configuration relue toutes les 30 min
+  DigFestive.onEnd = _dropFestiveBlock;   // #286
   DigFestive.bind();
   _loadFestiveConfig();
   setInterval(_loadFestiveConfig, 30 * 60_000);

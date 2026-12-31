@@ -72,6 +72,7 @@ function view(egg) {
   if (src === 'progress') return { ...out, kind: 'progress', depth: p.step ?? null };
   if (src === 'wild_cave') return { ...out, kind: 'cave', level: p.level ?? null };
   if (src === 'holiday') return { ...out, kind: 'holiday' };
+  if (src === 'first_day') return { ...out, kind: 'first_day' };   // #286
   if (src === 'referral') return { ...out, kind: 'referral' };
   return { ...out, kind: egg?.test || String(src ?? '').startsWith('admin') ? 'test' : 'unknown' };
 }

@@ -57,6 +57,7 @@ const RARITIES = ['commun', 'peu-commun', 'rare', 'epique', 'legendaire'];
 const STAT_KEYS = ['hp', 'atk', 'def', 'shield', 'speed'];
 const BESTIARY_MODES = ['auto', 'shown', 'hidden'];
 const { facingOf } = require('./creatureFacing');   // #186 : côté vers lequel regarde l'illustration
+const FIRSTDAY = require('./firstDaySpecies286');   // #286 : œuf des missions du premier du mois
 const forage = require('./creatureForage');   // #170 : catalogue des régimes (données pures)
 const DIETS = Object.keys(forage.DIETS);   // #177 / #170 : métadonnée descriptive, aucun nourrissage
 
@@ -126,6 +127,8 @@ const DEFAULT_SETTINGS = {
   // UTC ; défaut = 25/12/2026 00:00 → 01/01/2027 00:00 Europe/Brussels, UTC+1 en hiver). `enabled` = interrupteur d'urgence du
   // panel : OFF n'attribue plus rien et ne retire JAMAIS un œuf déjà donné. Activé une fois par la décision #168.
   holiday: { enabled: false, editionId: 'noel_2026', key: 'holiday2026', startsAt: '2026-12-24T23:00:00.000Z', endsAt: '2026-12-31T23:00:00.000Z' },
+  // #286 — œuf des missions du premier du mois (firstDayEgg.js) : premier jour, récurrence le 1er de chaque mois, mois exclus (YYYY-MM)
+  firstDay: { enabled: false, firstDate: '2027-01-01', recurring: true, skipMonths: [] },
   // #185 — Diglings animés : 'test' = démonstration visuelle ouverte à tous (GO du 27/12/2026) et Diglings de recette, aucun autre Digling animé ;
   // 'public' = tous les Diglings illustrés (décision qualité du propriétaire, à venir) ; 'off' = images fixes, démonstration retirée
   anim: { mode: 'test' },
@@ -349,6 +352,8 @@ const DEFAULT_SPECIES = [
   ...COMMON224.COMMON_SPECIES_224,
   // #225 — espèces peu communes, rares et épiques des « Œufs cachés », par lots : brouillon jusqu'à la décision du lot
   ...HIDDEN.SPECIES_225,
+  // #286 — espèce des missions du premier du mois : brouillon jusqu'à la décision #286
+  ...FIRSTDAY.SPECIES_286,
 ];
 
 /**
@@ -388,6 +393,7 @@ const DEFAULT_EDITIONS = [
   ...PROGRESS.PROGRESS_EDITIONS_206,
   ...COMMON224.COMMON_EDITIONS_224,
   ...HIDDEN.EDITIONS_225,   // #225 : œufs cachés
+  ...FIRSTDAY.EDITIONS_286,   // #286 : missions du premier du mois
 ];
 
 const OWNER_DECISIONS = [
@@ -425,6 +431,8 @@ const OWNER_DECISIONS = [
     note: 'Demande du propriétaire du 28/12/2026 (#225) : œufs cachés, lot 4 — six espèces épiques (Nature, Eau, Terre, Glace, Foudre, Air) ; chance 0,1 % et garantie au 2 000e bloc comme prévu au lot 1, une fois par compte et par espèce, tirage fossile inchangé ; bêta réelle pour tous' },
   { id: 'issue262-hidden-eggs-lot5-2026-12-31', kind: 'hidden225', lot: 5,
     note: 'GO du propriétaire du 29/12/2026 (#262) : œufs cachés, de 24 à 30 — trois épiques permanents (Roche, Feu, Cristal), deux rares (Eau, Air) et un peu commun (Foudre) ; chances et garanties par rareté inchangées, une fois par compte et par espèce, tirage fossile inchangé ; bêta réelle pour tous' },
+  { id: 'issue286-first-day-egg-2026-12-31', kind: 'firstDay286',
+    note: 'GO du propriétaire du 31/12/2026 (#286) : œuf exclusif pour qui termine toutes ses missions du jour le 01/01/2027 (Bruxelles), puis le 1er de chaque mois dès février, une seule fois par compte ; aucun quota' },
   { id: 'issue157-public-incubation-2026-12-24', kind: 'publicIncubation157',
     note: 'GO du propriétaire du 24/12/2026 (#157, commentaire 8035051389) : éclosion de recette validée, verrou levé — incubation publique des œufs pour tous les inscrits (paramètres normaux par espèce) ; exploration publique non ouverte' },
   { id: 'issue170-species-diets-2026-12-26', kind: 'diets170',
@@ -524,6 +532,7 @@ const TEST_EDITION = 'recette';
 // ── Schéma (ajout seul, idempotent) ─────────────────────────────────────────────
 
 function init() {
+  require('./firstDayEgg').init();   // #286
   conn().exec(`
     CREATE TABLE IF NOT EXISTS creature_settings (
       id         INTEGER PRIMARY KEY CHECK (id = 1),
@@ -902,6 +911,11 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
       catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
       continue;
     }
+    if (d.kind === 'firstDay286') {
+      try { const r = applyFirstDay286(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
+      catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
+      continue;
+    }
     if (d.kind === 'hidden225') {
       try { const r = applyHidden225(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
       catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
@@ -1166,6 +1180,28 @@ function applyHidden225(d) {
     _audit('owner_decision', { id: d.id, note: d.note, done }, actor);
     c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
       .run(d.id, 'creatures_hidden225', JSON.stringify({ hidden: before }), JSON.stringify(done), 'applied');
+    return { id: d.id, done };
+  });
+}
+
+/** #286 — ouvre l'œuf du premier du mois, UNE fois : fiche publiée (deux visuels versionnés exigés), édition active, réglage activé sauf s'il a déjà été touché au panel. */
+function applyFirstDay286(d) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return null; }
+  return db.runTransaction(() => {
+    if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+    const actor = `décision ${d.id}`, before = settings().firstDay, ed = FIRSTDAY.EDITIONS_286[0], done = {};
+    const vis = _fossilVisuals(ed.speciesId);
+    if (vis) _importFoundingVisuals({ id: d.id, speciesId: ed.speciesId, visuals: vis });
+    if (_species(ed.speciesId).catalogStatus !== 'published') publishSpecies(ed.speciesId, { go: 'GO', note: d.note }, { actor });
+    if (_edition(ed.id).status === 'draft') saveEdition(ed.id, { status: 'active', go: 'GO', note: d.note }, { actor });
+    done.edition = _edition(ed.id).status;
+    const touched = c.prepare("SELECT 1 FROM creature_audit WHERE action = 'settings' AND details LIKE '%\"firstDay.%' LIMIT 1").get();
+    if (!touched && !before.enabled) updateSettings({ firstDay: { enabled: true }, note: d.note }, { actor });
+    done.firstDay = settings().firstDay;
+    _audit('owner_decision', { id: d.id, note: d.note, done }, actor);
+    c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+      .run(d.id, 'creatures_firstDay286', JSON.stringify({ firstDay: before }), JSON.stringify(done), 'applied');
     return { id: d.id, done };
   });
 }
@@ -1618,6 +1654,7 @@ function _readSettings() {
     compat: { ...DEFAULT_SETTINGS.compat, ...(d.compat && typeof d.compat === 'object' ? d.compat : {}) },
     naming: _naming(d.naming),
     holiday: { ...DEFAULT_SETTINGS.holiday, ...(d.holiday && typeof d.holiday === 'object' ? d.holiday : {}) },
+    firstDay: { ...DEFAULT_SETTINGS.firstDay, ...(d.firstDay && typeof d.firstDay === 'object' ? d.firstDay : {}) },
     anim: { mode: diglingAnim.MODES.includes(d.anim?.mode) ? d.anim.mode : DEFAULT_SETTINGS.anim.mode },
     progress: { enabled: d.progress?.enabled === true },
     hidden: HIDDEN.normalize(d.hidden),
@@ -1633,7 +1670,7 @@ function _readSettings() {
 function updateSettings(input = {}, { actor = 'admin' } = {}) {
   const before = settings();
   const next = { drop: { ...before.drop }, incubation: { ...before.incubation }, building: { ...before.building }, test: { ...before.test }, referral: { ...before.referral },
-    starter: { ...before.starter }, compat: { ...before.compat }, naming: _naming(before.naming), holiday: { ...before.holiday }, anim: { ...before.anim }, progress: { ...before.progress }, hidden: HIDDEN.normalize(before.hidden), resonance: { ...before.resonance } };
+    starter: { ...before.starter }, compat: { ...before.compat }, naming: _naming(before.naming), holiday: { ...before.holiday }, firstDay: { ...before.firstDay }, anim: { ...before.anim }, progress: { ...before.progress }, hidden: HIDDEN.normalize(before.hidden), resonance: { ...before.resonance } };
   const num = (obj, k, src, min, max, { int = true } = {}) => {
     if (src?.[k] === undefined) return;
     const v = Number(src[k]);
@@ -1797,6 +1834,22 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
       if (!(e.channels.event?.quota > 0)) throw new CreatureError(409, 'Cadeau de Noël : quota « event » nul dans cette édition.', 'no_quota');
     }
   }
+  const fd = grp(input.firstDay, 'Premier du mois');   // #286
+  if (fd) {
+    const day = v => /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v) && new Date(`${v}T12:00:00Z`).toISOString().slice(0, 10) === v;
+    if (fd.firstDate !== undefined) {
+      if (!day(String(fd.firstDate))) throw new CreatureError(400, 'Premier du mois : première date au format AAAA-MM-JJ.', 'bad_setting');
+      next.firstDay.firstDate = String(fd.firstDate);
+    }
+    if (fd.skipMonths !== undefined) {
+      const list = Array.isArray(fd.skipMonths) ? fd.skipMonths.map(String) : null;
+      if (!list || list.length > 60 || list.some(m => !/^\d{4}-(0[1-9]|1[0-2])$/.test(m))) throw new CreatureError(400, 'Premier du mois : mois exclus au format AAAA-MM.', 'bad_setting');
+      next.firstDay.skipMonths = [...new Set(list)].sort();
+    }
+    if (fd.recurring !== undefined) next.firstDay.recurring = fd.recurring === true;
+    if (fd.enabled !== undefined) next.firstDay.enabled = fd.enabled === true;
+    if (next.firstDay.enabled && !before.firstDay.enabled && _edition(FIRSTDAY.EDITION_ID)?.status !== 'active') throw new CreatureError(409, 'Premier du mois : l\'édition doit être « active ».', 'edition_not_active');
+  }
   if (input.naming !== undefined) {   // #163 : nom collectif des créatures (Digling / Diglings), 4 langues
     const nm = input.naming;
     if (!nm || typeof nm !== 'object') throw new CreatureError(400, 'Nom collectif : réglages invalides.', 'bad_setting');
@@ -1833,7 +1886,7 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     next.drop.epoch = (Number(before.drop.epoch) || 0) + 1;   // nouvelle activation : curseurs repartent de zéro (aucun rétro-drop)
   }
   const changes = {};
-  for (const g of ['drop', 'incubation', 'building', 'test', 'referral', 'starter', 'compat', 'naming', 'holiday', 'anim', 'progress', 'hidden', 'resonance']) for (const k of Object.keys(next[g])) {
+  for (const g of ['drop', 'incubation', 'building', 'test', 'referral', 'starter', 'compat', 'naming', 'holiday', 'firstDay', 'anim', 'progress', 'hidden', 'resonance']) for (const k of Object.keys(next[g])) {
     if (JSON.stringify(next[g][k]) !== JSON.stringify(before[g][k])) changes[`${g}.${k}`] = { from: before[g][k], to: next[g][k] };
   }
   if (Object.keys(changes).length) {
@@ -2929,7 +2982,7 @@ function coverage() {
   const rows = species().filter(sp => sp.status === 'active').map(sp => {
     const src = _publicSources(sp.id, st), kinds = [...new Set(src.map(x => x.kind))];
     const open = src.filter(x => !(x.kind === 'mining' && x.remaining <= 0) && !(x.kind === 'holiday' && !x.live));
-    const special = kinds.length > 0 && kinds.every(k => ['holiday', 'referral'].includes(k));
+    const special = kinds.length > 0 && kinds.every(k => ['holiday', 'referral', 'first_day'].includes(k));
     const state = sp.catalogStatus !== 'published' ? 'draft' : !src.length ? 'published' : !open.length ? (special ? 'event_past' : 'sold_out') : special ? 'event' : 'live';
     return { id: sp.id, name: sp.names?.fr ?? sp.id, typeId: sp.typeId ?? null, rarity: sp.rarity, diet: forage.dietKey(sp), kinds, state,
       minDepth: Math.min(...eds.filter(e => e.speciesId === sp.id && e.status === 'active').map(e => e.minDepth), Infinity) };
@@ -2943,7 +2996,7 @@ function originOf(e) {
   if (!e) return 'other';
   if (PROGRESS_IDS.includes(e.id)) return 'progress';
   if (e.channels.hidden.quota > 0) return 'hidden';   // #225
-  if (e.category === 'event') return 'event';
+  if (e.category === 'event' || e.id === FIRSTDAY.EDITION_ID) return 'event';   // #286 : œuf d'événement, incubateur ordinaire
   if (e.channels.cave.quota > 0) return 'cave';   // #184
   return e.channels.mining.quota > 0 ? 'fossil' : 'other';
 }
@@ -3561,6 +3614,8 @@ function _publicSources(spId, st = settings()) {
     // #184 : nid d'une grotte (niveau seulement : le nom de la grotte dirait celui de l'espèce)
     const cave = e.channels.cave.quota > 0 && CAVES_184.CAVES.find(x => x.editionId === e.id);
     if (cave && previews.settings('wild_caves').mode === 'public') out.push({ kind: 'cave', level: cave.level, editionNames: e.names });
+    const first = e.id === FIRSTDAY.EDITION_ID && require('./firstDayEgg').publicSource();   // #286 : rien avant le premier jour
+    if (first) out.push({ ...first, editionNames: e.names });
     // #168 — source DATÉE : affichée pendant la fenêtre (live) et après (période passée), jamais une probabilité
     if (st.holiday.editionId === e.id && e.channels.event.quota > 0 && (st.holiday.enabled || e.channels.event.issued > 0)) {
       const now = Date.now();
@@ -3723,6 +3778,7 @@ function _playerView(userId, { nowMs = Date.now() } = {}) {
     eggs: eggs.map(e => ({ uuid: e.uuid, serial: e.serial, synthetic: e.synthetic, real: e.scope === 'real', status: e.status, foundAt: e.foundAt, channel: e.channel, edition: ed(e.editionId),
       species: e.status === 'stored' || e.status === 'incubating' ? { id: null, icon: '🥚', hidden: true } : spView(e.speciesId, e.scope, e.test),
       eggImage: spView(e.speciesId, e.scope, e.test).eggImage ?? null, seen: e.scope !== 'real' || !!e.seenAt,
+      firstDay: e.provenance?.source === 'first_day',   // #286
       holiday: e.channel === 'event' && e.provenance?.source === 'holiday',   // #168 : œuf de Noël (fenêtre festive, libellé dédié)
       test: !!e.test, canIncubate: (va.incubation && e.scope === scope) || (e.test && e.scope === 'real'), incubation: incs.get(e.uuid) ?? null,
       from: foundView(e),   // #244
@@ -4009,7 +4065,7 @@ function adminView() {
     ...conn().prepare('SELECT COUNT(*) players, COALESCE(SUM(blocks), 0) blocks FROM creature_hidden_cursors WHERE epoch = ?').get(hs.epoch) };
   return { feature: pv.mode, progressStats, hiddenStats, coverage: coverage(), privateIds: pv.privateIds, pilotIds: pv.pilotIds, settings: settings(), editions: editions(), species: species(),
     types: types(), incubatorKinds: _incubatorKinds(), starterStats, resonanceStats: _resonanceStats(), bestiaryModes: BESTIARY_MODES,
-    ownerTest: ownerTestView(), referralEggs, exploration, holiday: holidayStats(),
+    ownerTest: ownerTestView(), referralEggs, exploration, holiday: holidayStats(), firstDay: require('./firstDayEgg').stats(),
     channels: CHANNELS, rarities: RARITIES, audiences: AUDIENCES, dropMaterials: dropMaterials(), stats: stats(), recent, audit, studio, visuals,
     dropPool: dropPool(), dropPoolOpen: _poolOpen().map(e => ({ id: e.id, typeId: e.typeId, issued: e.channels.mining.issued, quota: e.channels.mining.quota })), diets: DIETS,
     materials: [...monuments.materials().values()].map(m => ({ id: m.id, name: m.names?.fr ?? m.id })) };
@@ -4033,7 +4089,7 @@ module.exports = {
   // #168 — incubateur événementiel + 2 h (recette du 25/12)
   EVENT_INC_168, applyEventIncubator168, eggClass, incubatorTypeFor,
   // #168 — cadeau de Noël 2026
-  HOLIDAY_168, GIVRELUTIN_TALENTS, applyHoliday168, NIVIKO_168, applyNiviko168, processHoliday, reconcileHoliday, holidayInWindow, holidayView, holidayStats,
+  applyFirstDay286, HOLIDAY_168, GIVRELUTIN_TALENTS, applyHoliday168, NIVIKO_168, applyNiviko168, processHoliday, reconcileHoliday, holidayInWindow, holidayView, holidayStats,
   _resetHolidayCache: () => _holidayDone.clear(),
   // #177 — collection fossile multi-types (pool à jet unique)
   FOSSIL_177, applyFossil177, publishCaves184, dropPool, DIETS,

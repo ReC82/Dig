@@ -17,6 +17,9 @@ const DigFestive = {
   counts: null,        // { today, period, found }
   _layer: null,
   _lowBattery: false,
+  _endAt: null,        // fin de la période, à l'horloge de cet appareil (#286)
+  _endTimer: null,
+  onEnd: null,         // prévenu une fois à la fin (main.js : retire un bloc festif affiché)
 
   // ── Préférence du joueur (par appareil) ──
   snowAllowed() {
@@ -85,7 +88,7 @@ const DigFestive = {
     if (typeof document === 'undefined') return;
     const root = document.documentElement;   // lanternes du décor (#285) : mêmes pauses que la neige
     const hidden = () => root?.classList?.toggle('tab-hidden', !!document.hidden);
-    document.addEventListener('visibilitychange', () => { this._syncPause(); hidden(); }); hidden();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) this.checkEnd(); this._syncPause(); hidden(); }); hidden();
     try {
       const mq = matchMedia('(prefers-reduced-motion: reduce)');
       const on = () => this.renderSnow();
@@ -99,17 +102,46 @@ const DigFestive = {
     } catch (_) { /* API absente */ }
   },
 
-  applyConfig(cfg) {
+  /**
+   * Fin de la période (#286) : neige et blocs festifs s'arrêtent à l'instant annoncé par le serveur, même sur une page restée ouverte et sans réseau.
+   * L'écart d'horloge est corrigé ; un minuteur gelé (onglet caché, veille) est rattrapé au retour (bind).
+   */
+  _scheduleEnd(sentAt) {
+    clearTimeout(this._endTimer); this._endTimer = null; this._endAt = null;
+    const end = Date.parse(this.config.endsAt || ''), now = Number(this.config.nowMs);
+    if (!Number.isFinite(end) || !Number.isFinite(now) || !(this.snowSeason() || this.festiveOn())) return;
+    this._endAt = sentAt + (end - now);   // depuis l'envoi de la demande : une réponse lente ne retarde jamais la fin
+    this._armEnd();
+  },
+  _armEnd() {
+    clearTimeout(this._endTimer);
+    const left = this._endAt - Date.now();
+    this._endTimer = setTimeout(() => this.checkEnd(), Math.min(Math.max(0, left), 3_600_000));
+    if (this._endTimer && typeof this._endTimer.unref === 'function') this._endTimer.unref();
+  },
+  checkEnd() {
+    if (this._endAt == null) return false;
+    if (Date.now() < this._endAt) { this._armEnd(); return false; }
+    clearTimeout(this._endTimer); this._endTimer = null; this._endAt = null;
+    this.config = { ...this.config, snow: { ...this.config.snow, on: false }, festive: { ...this.config.festive, on: false } };
+    this.pending = null;
+    this.renderSnow();
+    if (typeof this.onEnd === 'function') this.onEnd();
+    return true;
+  },
+
+  applyConfig(cfg, sentAt = Date.now()) {
     if (!cfg || typeof cfg !== 'object') return;
     this.config = cfg;
+    this._scheduleEnd(sentAt);
     if (!this.festiveOn()) this.pending = null;
     this.renderSnow();
   },
 
   /** État du joueur (GET /api/me/festive) : configuration, bloc en attente, compteurs. */
-  applyPlayer(data) {
+  applyPlayer(data, sentAt = Date.now()) {
     if (!data || typeof data !== 'object') return;
-    this.applyConfig(data);
+    this.applyConfig(data, sentAt);
     this.pending = data.pending && typeof data.pending.id === 'string' ? { id: data.pending.id, typeId: data.pending.typeId } : null;
     this.counts = { today: data.today ?? 0, period: data.period ?? 0, found: data.found ?? 0 };
   },

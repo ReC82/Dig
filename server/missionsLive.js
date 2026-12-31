@@ -654,6 +654,17 @@ function claim(userId, { slot, day = null, mayWrite = () => true, nowMs = Date.n
   });
 }
 
+/**
+ * Missions d'une journée et leur achèvement selon le SERVEUR seul (#286) : objectif atteint par les compteurs cumulés, ou réclamation payée par le serveur.
+ * Lecture seule ; null si aucune mission n'a été attribuée ce jour-là. Une réclamation du seul navigateur ne prouve rien.
+ */
+function dayStatus(userId, day) {
+  const row = _dayRow(userId, day);
+  if (!row) return null;
+  const claims = _claims(userId, day);
+  return row.missions.map(m => ({ slot: m.slot, id: m.id, done: claims.has(m.slot) || (m.target > 0 && _progress(row, m) >= m.target) }));
+}
+
 /** Instant (ms) du prochain minuit Europe/Brussels. */
 function _nextDayMs(nowMs) {
   const d = today(nowMs);
@@ -792,5 +803,5 @@ function applyOwnerDecisions(list = OWNER_DECISIONS, { nowMs = Date.now() } = {}
 }
 
 module.exports = { MissionError, MODES, TZ, OWNER_DECISIONS, applyOwnerDecisions, nextDay, onForAll, init, getSettings, getMode, isLiveFor, setSettings, adminSettings, listAudit,
-  today, ensureDay, observeSave, playerView, upgradeRoom, claim, sourceFor, inspectPlayer, paidByServer, browserClaimed, mergeInto, guardSave, activeBoost,
+  today, dayStatus, dayEnd: _nextDayMs, ensureDay, observeSave, playerView, upgradeRoom, claim, sourceFor, inspectPlayer, paidByServer, browserClaimed, mergeInto, guardSave, activeBoost,
   effectiveDepth, bump, readCounters: _readCounters, readSave: _saveData, profileOf: _profile };

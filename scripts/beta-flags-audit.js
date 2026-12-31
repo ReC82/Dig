@@ -172,6 +172,9 @@ function inventory(conn, { features = require(path.join(ROOT, 'server', 'preview
     // #168 — œuf de Noël : tous les inscrits actifs pendant la fenêtre (aucune liste de comptes)
     const ho = _json(conn.prepare('SELECT data FROM creature_settings WHERE id = 1').get()?.data, {}).holiday ?? {};
     rows.push(_row('creatures:holiday', 'Œuf de Noël Niviko (#168)', ho.enabled ? 'public' : 'off', [], `cadeau ${ho.enabled ? 'ON' : 'OFF'}, ${ho.startsAt || '?'} → ${ho.endsAt || '?'}, tous les inscrits`));
+    // #286 — œuf des missions du premier du mois : tous les inscrits qui terminent leurs missions ce jour-là (aucune liste de comptes)
+    const fd = _json(conn.prepare('SELECT data FROM creature_settings WHERE id = 1').get()?.data, {}).firstDay ?? {};
+    rows.push(_row('creatures:firstDay', 'Œuf des missions du premier du mois (#286)', fd.enabled ? 'public' : 'off', [], `depuis ${fd.firstDate || '?'}, ${fd.recurring === false ? 'une seule journée' : 'chaque 1er du mois'}, tous les inscrits`));
   }
   // #168 — expéditions hivernales : tout Niviko éclos (aucune liste de comptes) ; recette #158 non listée (bac à sable)
   if (_hasTable(conn, 'creature_explore_settings')) {

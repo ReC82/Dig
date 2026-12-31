@@ -86,6 +86,8 @@ const DigCreatures = (() => {
       e_nothing_to_claim: 'Butin déjà récupéré.', e_explore_closed: 'L\'exploration n\'est pas encore ouverte.', e_explore_soon: 'Les explorations arrivent bientôt.',
       // #163 — premier œuf, bestiaire, types, numéro public
       egg_cave: 'Œuf cavernicole', disc_title_cave: 'La colonie te confie un œuf', disc_story_cave: 'Tu as franchi chaque étape de la grotte. Au fond du nid, un œuf luit doucement : aucune mine n\'en cache de pareil.', e_in_cave: 'Ton {DIGLING} est au combat.',
+      // #286 — œuf des missions du premier du mois
+      fd_goal: 'Termine toutes tes missions du jour pour obtenir cet œuf', fd_got: 'Œuf du premier du mois obtenu !', fd_left: 'encore {t}', fd_see: 'Voir mon œuf', egg_first: 'Œuf du premier du mois', fr_first_day: 'Missions du premier du mois', found_toast_first: 'Toutes tes missions sont terminées : tu reçois un œuf !', disc_title_first: 'Œuf du premier du mois !', disc_story_first: 'Tu as terminé toutes tes missions du jour. Garde-le aussi longtemps que tu veux, puis fais-le éclore dans un incubateur.', src_first_day: '🌅 Termine toutes tes missions du jour un premier du mois · 1 par compte · prochaine occasion : {d}', src_first_day_now: '🌅 Aujourd\'hui : termine toutes tes missions du jour · 1 par compte', src_first_day_off: '🌅 Missions du premier du mois · 1 par compte',
       egg_starter: 'Œuf moussu', serial_open: 'n° {n}', ch_starter: 'Premier œuf',
       starter_line: '🌱 Premier œuf : {b} / {g} blocs cassés à la main. Il arrive au plus tard au {g}e (l\'Auto-Dig ne compte pas).',
       found_toast_starter: 'Tu as trouvé ton premier œuf ! 🥚', disc_title_starter: 'Ton premier œuf !',
@@ -194,6 +196,8 @@ const DigCreatures = (() => {
       e_tired: 'Your {DIGLING} is too tired: let it rest.', e_already_away: 'Your {DIGLING} is already exploring.', e_not_back: 'Not back yet.',
       e_nothing_to_claim: 'Loot already collected.', e_explore_closed: 'Exploration is not open yet.', e_explore_soon: 'Explorations are coming soon.',
       egg_cave: 'Cave egg', disc_title_cave: 'The colony entrusts you with an egg', disc_story_cave: 'You made it through every stage of the cave. Deep in the nest, an egg glows softly: no mine hides one like it.', e_in_cave: 'Your {DIGLING} is in a fight.',
+      // #286 — œuf des missions du premier du mois
+      fd_goal: 'Complete all your daily missions to get this egg', fd_got: 'First of the month egg received!', fd_left: '{t} left', fd_see: 'See my egg', egg_first: 'First of the month egg', fr_first_day: 'First of the month missions', found_toast_first: 'All your missions are done: you get an egg!', disc_title_first: 'First of the month egg!', disc_story_first: 'You completed all your daily missions. Keep it as long as you like, then hatch it in an incubator.', src_first_day: '🌅 Complete all your daily missions on the first of a month · 1 per account · next chance: {d}', src_first_day_now: '🌅 Today: complete all your daily missions · 1 per account', src_first_day_off: '🌅 First of the month missions · 1 per account',
       egg_starter: 'Mossy egg', serial_open: 'No. {n}', ch_starter: 'First egg',
       starter_line: '🌱 First egg: {b} / {g} blocks broken by hand. It arrives by block {g} at the latest (Auto-Dig does not count).',
       found_toast_starter: 'You found your first egg! 🥚', disc_title_starter: 'Your first egg!',
@@ -300,6 +304,8 @@ const DigCreatures = (() => {
       e_tired: 'Je {DIGLING} is te moe: laat hem rusten.', e_already_away: 'Je {DIGLING} is al op verkenning.', e_not_back: 'Nog niet terug.',
       e_nothing_to_claim: 'Buit al opgehaald.', e_explore_closed: 'Verkennen is nog niet open.', e_explore_soon: 'Verkenningen komen binnenkort.',
       egg_cave: 'Grottenei', disc_title_cave: 'De kolonie vertrouwt je een ei toe', disc_story_cave: 'Je hebt elke etappe van de grot doorstaan. Diep in het nest gloeit zacht een ei: geen enkele mijn verbergt er zo een.', e_in_cave: 'Je {DIGLING} is in gevecht.',
+      // #286 — œuf des missions du premier du mois
+      fd_goal: 'Voltooi al je dagelijkse missies en krijg dit ei', fd_got: 'Ei van de eerste van de maand gekregen!', fd_left: 'nog {t}', fd_see: 'Mijn ei bekijken', egg_first: 'Ei van de eerste van de maand', fr_first_day: 'Missies van de eerste van de maand', found_toast_first: 'Al je missies zijn klaar: je krijgt een ei!', disc_title_first: 'Ei van de eerste van de maand!', disc_story_first: 'Je hebt al je dagelijkse missies voltooid. Bewaar het zo lang je wilt en broed het dan uit in een broedmachine.', src_first_day: '🌅 Voltooi al je dagelijkse missies op de eerste van een maand · 1 per account · volgende kans: {d}', src_first_day_now: '🌅 Vandaag: voltooi al je dagelijkse missies · 1 per account', src_first_day_off: '🌅 Missies van de eerste van de maand · 1 per account',
       egg_starter: 'Bemost ei', serial_open: 'nr. {n}', ch_starter: 'Eerste ei',
       starter_line: '🌱 Eerste ei: {b} / {g} blokken met de hand gebroken. Het komt uiterlijk bij blok {g} (Auto-Dig telt niet).',
       found_toast_starter: 'Je hebt je eerste ei gevonden! 🥚', disc_title_starter: 'Je eerste ei!',
@@ -406,6 +412,8 @@ const DigCreatures = (() => {
       e_tired: 'Tu {DIGLING} está demasiado cansado: déjalo descansar.', e_already_away: 'Tu {DIGLING} ya está explorando.', e_not_back: 'Aún no ha vuelto.',
       e_nothing_to_claim: 'Botín ya recogido.', e_explore_closed: 'La exploración aún no está abierta.', e_explore_soon: 'Las exploraciones llegan pronto.',
       egg_cave: 'Huevo cavernícola', disc_title_cave: 'La colonia te confía un huevo', disc_story_cave: 'Has superado cada etapa de la cueva. Al fondo del nido, un huevo brilla suavemente: ninguna mina esconde uno igual.', e_in_cave: 'Tu {DIGLING} está en combate.',
+      // #286 — œuf des missions du premier du mois
+      fd_goal: 'Completa todas tus misiones del día para conseguir este huevo', fd_got: '¡Huevo del primero de mes conseguido!', fd_left: 'quedan {t}', fd_see: 'Ver mi huevo', egg_first: 'Huevo del primero de mes', fr_first_day: 'Misiones del primero de mes', found_toast_first: 'Has completado todas tus misiones: ¡recibes un huevo!', disc_title_first: '¡Huevo del primero de mes!', disc_story_first: 'Has completado todas tus misiones del día. Guárdalo todo el tiempo que quieras y luego hazlo eclosionar en una incubadora.', src_first_day: '🌅 Completa todas tus misiones del día un primero de mes · 1 por cuenta · próxima ocasión: {d}', src_first_day_now: '🌅 Hoy: completa todas tus misiones del día · 1 por cuenta', src_first_day_off: '🌅 Misiones del primero de mes · 1 por cuenta',
       egg_starter: 'Huevo musgoso', serial_open: 'n.º {n}', ch_starter: 'Primer huevo',
       starter_line: '🌱 Primer huevo: {b} / {g} bloques rotos a mano. Llega como muy tarde en el bloque {g} (el Auto-Dig no cuenta).',
       found_toast_starter: '¡Has encontrado tu primer huevo! 🥚', disc_title_starter: '¡Tu primer huevo!',
@@ -442,6 +450,8 @@ const DigCreatures = (() => {
   };
   // #220 — italien (langue en aperçu) : « Mes Diglings » et bestiaire ; le reste du module garde l'anglais
   const IT = {
+    // #286 — œuf des missions du premier du mois
+    fd_goal: 'Completa tutte le missioni del giorno per ottenere questo uovo', fd_got: 'Uovo del primo del mese ottenuto!', fd_left: 'ancora {t}', fd_see: 'Vedi il mio uovo', egg_first: 'Uovo del primo del mese', fr_first_day: 'Missioni del primo del mese', found_toast_first: 'Hai completato tutte le missioni: ricevi un uovo!', disc_title_first: 'Uovo del primo del mese!', disc_story_first: 'Hai completato tutte le missioni del giorno. Conservalo quanto vuoi, poi fallo schiudere in un\'incubatrice.', src_first_day: '🌅 Completa tutte le missioni del giorno il primo di un mese · 1 per account · prossima occasione: {d}', src_first_day_now: '🌅 Oggi: completa tutte le missioni del giorno · 1 per account', src_first_day_off: '🌅 Missioni del primo del mese · 1 per account',
     // #244 — provenance d'un œuf
     fr_hidden: 'Uovo nascosto', fr_fossil: 'Uovo fossile', fr_starter: 'Primo uovo, trovato scavando a mano', fr_progress: '{d} m raggiunti', fr_cave: 'Nido di una grotta selvaggia, livello {n}', fr_holiday: 'Regalo di Natale', fr_referral: 'Regalo per gli inviti', fr_test: 'Uovo di prova', fr_unknown: 'Provenienza non registrata', fr_about: 'intorno a {d} m', fr_several: 'blocco esatto sconosciuto', fr_unrecorded: 'blocco non registrato', fr_rage: 'distrutto dalla tua Furia', fr_help_btn: 'Da dove vengono le uova?',
     fr_help_h: 'Uova nascoste: sotto un blocco comune rotto a mano. {odds}', fr_help_f: 'Uova fossili, in numero limitato: {m}, a mano{rage} da {d} m, 1 possibilità su {k}.', fr_help_r: 'La rarità dell\'uovo non dipende da quella del blocco: un blocco comune può nascondere un uovo epico. Il nome del blocco appare solo quando il gioco ne è certo.', found: 'Trovato il {d}', found_toast_hidden: 'Hai trovato un uovo nascosto! 🥚', found_toast: 'Incredibile! Hai trovato un uovo fossile (n. {n})! 🥚', fp_rage: ' o distrutto dalla tua Furia naturale',
@@ -485,7 +495,7 @@ const DigCreatures = (() => {
   /** #168 — jour de Bruxelles d'un instant ; `excl` : fin exclue (01/01 00:00) → dernier jour inclus (31/12). */
   const _hd = (iso, excl) => { const t = Date.parse(iso); if (!Number.isFinite(t)) return ''; try { return new Date(excl ? t - 1 : t).toLocaleDateString(_lang(), { day: 'numeric', month: 'long', timeZone: 'Europe/Brussels' }); } catch (_) { return ''; } };
   /** Nom d'un œuf selon sa source : premier œuf, œuf de Noël (#168), sinon œuf fossilisé. */
-  const _eggName = e => tr(e && e.holiday ? 'egg_xmas' : e && e.channel === 'starter' ? 'egg_starter' : e && e.channel === 'progress' ? 'egg_progress' : e && e.channel === 'cave' ? 'egg_cave' : e && e.channel === 'hidden' ? 'fr_hidden' : 'egg');   // #244 : un œuf caché n'est pas un fossile
+  const _eggName = e => tr(e && e.firstDay ? 'egg_first' : e && e.holiday ? 'egg_xmas' : e && e.channel === 'starter' ? 'egg_starter' : e && e.channel === 'progress' ? 'egg_progress' : e && e.channel === 'cave' ? 'egg_cave' : e && e.channel === 'hidden' ? 'fr_hidden' : 'egg');   // #244 : un œuf caché n'est pas un fossile
   const when = iso => { const d = _date(iso); return d ? d.toLocaleString(_lang(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''; };
   /** Durée courte localisée : « 4 j 3 h », « 3 h 12 min », « 12 min ». `exact` (#169) : minutes gardées au-delà d'un jour. */
   function dur(ms, exact = false) {
@@ -671,6 +681,7 @@ const DigCreatures = (() => {
     head.appendChild(t);
     card.appendChild(head);
     const from = _isMined(e.from) ? _fromMined(e.from).join(' · ') : fromLine(e.from); if (from) card.appendChild(el('p', 'cr-line cr-from', `📍 ${from}`));   // #244
+    if (e.firstDay) card.classList.add('is-first-day');   // #286
     if (e.holiday) { card.classList.add('is-xmas'); if (data.holiday) card.appendChild(el('p', 'cr-line cr-xmas-gift', tr('xmas_gift', { a: _hd(data.holiday.startsAt), b: _hd(data.holiday.endsAt, true) }))); }
     const inc = e.incubation;
     if (!inc) {
@@ -1708,6 +1719,7 @@ const DigCreatures = (() => {
     if (x.kind === 'progress') return tr('src_progress', { d: num(x.depth) });   // #206
     if (x.kind === 'hidden') return tr('src_hidden', { d: num(x.minDepth) });   // #225
     if (x.kind === 'cave') return tr('src_cave', { n: num(x.level) });   // #184
+    if (x.kind === 'first_day') return tr(x.live ? 'src_first_day_now' : x.next ? 'src_first_day' : 'src_first_day_off', { d: x.next ? day(`${x.next}T12:00:00Z`) : '' });   // #286
     if (x.kind === 'holiday') return tr(x.live ? 'src_holiday' : 'src_holiday_past', { a: _hd(x.startsAt), b: _hd(x.endsAt, true) });   // #168
     return '';
   }
@@ -2366,9 +2378,9 @@ const DigCreatures = (() => {
   /** Fiche de la fenêtre de découverte (main.js → _openItemSheet) : l'espèce reste secrète jusqu'à l'éclosion. */
   function discoverySheet(e) {
     // #157 : cadeau de parrainage et œuf expérimental ont leur propre texte (pas « détaché de la roche »)
-    const ch = e.channel === 'cave' ? 'cave' : e.test ? 'test' : e.holiday ? 'xmas' : e.channel === 'referral' ? 'ref' : e.channel === 'starter' ? 'starter' : e.channel === 'progress' ? 'progress' : e.channel === 'hidden' ? 'hidden' : null;
+    const ch = e.channel === 'cave' ? 'cave' : e.test ? 'test' : e.firstDay ? 'first' : e.holiday ? 'xmas' : e.channel === 'referral' ? 'ref' : e.channel === 'starter' ? 'starter' : e.channel === 'progress' ? 'progress' : e.channel === 'hidden' ? 'hidden' : null;
     if (ch === 'progress') return _progressSheet([e]);
-    return { festive: !!e.holiday, kicker: e.holiday ? tr('disc_kicker_xmas') : null, found: true, image: e.eggImage || null, icon: '🥚', title: tr(ch ? `disc_title_${ch}` : 'disc_title'), rarity: null,
+    return { card: ch === 'first' ? '.cr-egg-card.is-first-day' : null, festive: !!e.holiday, kicker: e.holiday ? tr('disc_kicker_xmas') : null, found: true, image: e.eggImage || null, icon: '🥚', title: tr(ch ? `disc_title_${ch}` : 'disc_title'), rarity: null,
       context: [e.test ? tr('i_test') : ch === 'hidden' && e.edition.type ? `${e.edition.type.icon || ''} ${loc(e.edition.type.names)} · ${_rar(e.edition.rarity)}` : `${loc(e.edition && e.edition.names)} · ${_serial(e.serial, e.edition)}`, ...(_isMined(e.from) ? _fromMined(e.from) : [])].join(' · '),   // #244 : bloc et profondeur
       foundText: tr('found', { d: day(e.foundAt) }),
       // #177 : œuf d'une édition fossile d'un autre type que l'ambre de Lithor → récit générique avec le TYPE (jamais l'espèce)

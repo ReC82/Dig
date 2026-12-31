@@ -145,6 +145,7 @@ const KEEP = {
   season_standings: 'figé', season_snapshots: 'figé', reward_point_awards: 'figé', reward_point_ledger: 'figé', reward_point_wallets: 'figé',
   contest_winners: 'remise', contest_exclusions: 'remise', shop_orders: 'remise', fragment_pack_orders: 'paiement', x_reward_claims: 'anti-abus',
   x_link_history: 'anti-abus', discord_link_attempts: 'anti-abus', discord_link_history: 'anti-abus', discord_link_rewards: 'anti-abus', vip_grants: 'droit',
+  first_day_egg_grants: 'anti-doublon',   // #286 : un seul œuf du premier du mois, même après une remise à zéro
   // Données communes à plusieurs joueurs
   material_pool_ledger: 'stock commun', news_items: 'annonces', referral_codes: 'parrainage', referral_blocks: 'parrainage', referrals: 'parrainage',
   referral_egg_qualifications: 'parrainage', vip_referral_rewards: 'parrainage', companies: 'groupe', brotherhoods: 'groupe', beta_invites: 'accès',

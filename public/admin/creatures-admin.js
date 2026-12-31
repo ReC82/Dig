@@ -140,6 +140,7 @@ function renderCreaturesAdmin(d) {
   _creEl('cre-anim-mode').value = d.settings.anim.mode; _creEl('cre-anim-go').value = ''; _creEl('cre-anim-note').value = '';   // #185
   _creExplore(d);
   _creHoliday(d);
+  _creFirstDay(d);
   if (typeof admZoneClean === 'function') admZoneClean(_creEl('cre-card'));
 }
 
@@ -259,7 +260,7 @@ function creaturesAdminHiddenSave() {
 }
 /** #225 — les 45 cases : espèces, régime, source et disponibilité réelle (lecture seule). */
 const _CRE_COV = { live: '✅ obtenable', event: '🎁 événement ou parrainage', event_past: '⏳ événement terminé', sold_out: '⛔ épuisé', published: '⚪ sans source ouverte', draft: '✏️ en préparation' };
-const _CRE_SRC = { mining: 'fossile', hidden: 'œuf caché', progress: 'palier', cave: 'grotte', starter: 'premier œuf', referral: 'parrainage', holiday: 'événement' };
+const _CRE_SRC = { mining: 'fossile', hidden: 'œuf caché', progress: 'palier', cave: 'grotte', starter: 'premier œuf', referral: 'parrainage', holiday: 'événement', first_day: 'premier du mois' };
 function _creCoverage() {
   const c = _cre?.coverage; if (!c) return;
   const sel = _creEl('cre-cov-diet'), f = _creEl('cre-cov-filter').value, diets = [...new Set(c.cells.flatMap(x => x.species.map(s => s.diet)).filter(Boolean))].sort();
@@ -339,6 +340,19 @@ function _creHoliday(d) {
     _creEl('cre-gv-on').checked = !!g.enabled;
     _creEl('cre-gv-dur').value = g.durationMinutes; _creEl('cre-gv-cost').value = g.staminaCost; _creEl('cre-gv-max').value = g.dailyMax;
   }
+}
+/** #286 — œuf des missions du premier du mois : état, calendrier, mois exclus. */
+function _creFirstDay(d) {
+  if (!_creEl('cre-first-day') || !d.firstDay) return;
+  const f = d.firstDay, s = f.settings;
+  _creEl('cre-fd-state').textContent = `${s.enabled ? 'ACTIF' : 'OFF'}${f.live ? ' · journée ouverte aujourd\'hui' : ''} · prochaines dates (Bruxelles, de 00:00 à minuit) : ${f.upcoming.join(', ') || 'aucune'}`
+    + ` · œufs donnés : ${f.byDay.map(x => `${x.day} : ${x.n}`).join(', ') || '0'}.`;
+  _creEl('cre-fd-on').checked = !!s.enabled; _creEl('cre-fd-rec').checked = !!s.recurring;
+  _creEl('cre-fd-date').value = s.firstDate; _creEl('cre-fd-skip').value = s.skipMonths.join(', ');
+}
+function creaturesAdminFirstDaySave() {
+  return _creSend('PUT', '/api/admin/creatures/settings', { firstDay: { enabled: _creEl('cre-fd-on').checked, recurring: _creEl('cre-fd-rec').checked, firstDate: _creEl('cre-fd-date').value,
+    skipMonths: _creEl('cre-fd-skip').value.split(/[\s,;]+/).filter(Boolean) } }, 'Œuf du premier du mois enregistré (les œufs déjà donnés restent acquis).');
 }
 function creaturesAdminHolidaySave() {
   return _creSend('PUT', '/api/admin/creatures/settings', { holiday: { enabled: _creEl('cre-hol-on').checked, startsAt: _creEl('cre-hol-start').value.trim(), endsAt: _creEl('cre-hol-end').value.trim() } },
@@ -616,6 +630,7 @@ if (_creEl('cre-card')) {
   _creEl('cre-x-reset').addEventListener('click', creaturesAdminExploreReset);
   _creEl('cre-trips-check').addEventListener('click', creaturesAdminTripsCheck);   // #259
   _creEl('cre-fo-save').addEventListener('click', creaturesAdminForageSave);
+  _creEl('cre-fd-save')?.addEventListener('click', creaturesAdminFirstDaySave);   // #286
   _creEl('cre-hol-save')?.addEventListener('click', creaturesAdminHolidaySave);   // #168
   _creEl('cre-gv-save')?.addEventListener('click', creaturesAdminGivreSave);
   _creEl('cre-ref-scan').addEventListener('click', () => _creSend('POST', '/api/admin/creatures/referral-scan', {}, 'Parrainages réexaminés.'));
