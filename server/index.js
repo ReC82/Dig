@@ -249,6 +249,7 @@ app.use(qaAccount.guard);   // #270 : le compte de recette n'agit pas sur les au
 
 // ── Cache busting ─────────────────────────────────────────────────────────────
 
+const gameLook = require('./gameLook');   // #282
 const _publicDir = path.join(__dirname, '..', 'public');
 const _htmlCache = new Map(); // Fichiers HTML pré-traités, mis en cache pour la durée du process
 
@@ -311,7 +312,7 @@ app.use((req, res, next) => {
   res.setHeader('Content-Type',  'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'no-cache, must-revalidate');
   res.setHeader('X-App-Version', APP_VERSION);
-  res.send(html);
+  res.send(reqPath === '/index.html' ? gameLook.apply(html, gameLook.lookOf(getAdminConfig())) : html);   // #282
 });
 
 /**
@@ -2340,6 +2341,7 @@ app.put('/api/admin/config', requireAdmin, (req, res) => {
       ?? validateManualBlockRule(key, value)
       ?? require('./miningRules').validateConfigValue(key, value)
       ?? require('./advancedCosts').validateConfigValue(key, value)
+      ?? gameLook.validateConfigValue(key, value)
       ?? validateEconomyValue(key, value);
     if (checked.error) return res.status(400).json({ error: checked.error });
     const previous = getAdminConfig()[key];

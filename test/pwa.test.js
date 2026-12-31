@@ -56,7 +56,7 @@ test('page d\'accueil : viewport-fit=cover, zoom autorisé, manifest, theme-colo
   assert.match(viewport, /viewport-fit=cover/);
   assert.doesNotMatch(viewport, /user-scalable=no|maximum-scale/);
   assert.match(html, /<link rel="manifest" href="\/manifest\.webmanifest">/);
-  assert.match(html, /<meta name="theme-color" content="#0f0f1a">/);
+  assert.match(html, /<meta name="theme-color" content="#2a180d">/);
   assert.match(html, /apple-touch-icon" href="assets\/pwa\/apple-touch-icon\.png\?v=/);
 });
 

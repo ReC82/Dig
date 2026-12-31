@@ -1106,6 +1106,8 @@ function initDb() {
   cfgStmt.run('chest_cost_antique', '80000');
   // Minage profond (#266) : retour à l'ancienne règle à partir d'une saison (server/miningRules.js)
   cfgStmt.run('mining_curve_until', 'jamais');
+  // Habillage du jeu (#282) : « classique » = retour immédiat à l'ancien thème (server/gameLook.js)
+  cfgStmt.run('game_look', 'galerie');
   // Bonus en jeu des souvenirs d'événements (#81) : OFF par défaut, arrêt d'urgence dans ✨ Micro-bonus
   cfgStmt.run('souvenir_bonus_mode', 'off');
 
