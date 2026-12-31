@@ -408,7 +408,7 @@ const DigVillage = (() => {
     return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
   }
   /** Ressource fabriquée (lingot #181/#182, pierre d'affinité #183) : hors catalogue des blocs, décrit par le serveur. */
-  const _refined = id => _data?.resources?.[id] || _data?.alchemy?.resources?.[id] || _data?.compost?.resources?.[id] || _data?.pharmacy?.resources?.[id] || _data?.pharmacy?.remedies.find(r => r.id === id) || _data?.chestKeys?.refined?.[id] || _data?.lithomancy?.items.find(i => i.id === id) || null;
+  const _refined = id => _data?.resources?.[id] || _data?.alchemy?.resources?.[id] || _data?.compost?.resources?.[id] || _data?.pharmacy?.resources?.[id] || _data?.pharmacy?.remedies.find(r => r.id === id) || _data?.sawmill?.resources[id] || _data?.sawmill?.items.find(i => i.id === id) || _data?.chestKeys?.refined?.[id] || _data?.lithomancy?.items.find(i => i.id === id) || null;
   function _matName(id) {
     try { const t = typeof Blocks !== 'undefined' ? Blocks.byId(id) : null; if (t) return Blocks.displayName(t); } catch (_) {}
     const r = _refined(id);
@@ -1111,7 +1111,8 @@ const DigVillage = (() => {
   // ── Catalogue de construction (#200) : une page par-dessus la carte (caméra conservée), un onglet par catégorie non vide ──
   const CAT_TABS = ['village', 'eggs', 'craft', 'crops', 'deco'];
   /** Catégorie par type de bâtiment (les cultures se plantent sur une parcelle libre). Reste → Village. */
-  const CAT_OF = { incubator: 'eggs', forge: 'craft', foundry: 'craft', alchemy: 'craft', crafting: 'craft', leather: 'craft', training: 'eggs', sanctuary: 'craft', well: 'crops', farm: 'crops', cistern: 'crops', compost: 'crops', arcane: 'craft', pharmacy: 'eggs', decoration: 'deco' };
+  const CAT_OF = { incubator: 'eggs', forge: 'craft', foundry: 'craft', alchemy: 'craft', crafting: 'craft', leather: 'craft', training: 'eggs', sanctuary: 'craft', well: 'crops', farm: 'crops', cistern: 'crops', compost: 'crops', arcane: 'craft', sawmill: 'craft', pharmacy: 'eggs', decoration: 'deco' };
+  const _freeText = c => (c.kind === 'sawmill' ? DigCart.tr('sm_gift') : tr('fo_free'));   // bâtiment offert à qui avait l'ancien atelier
   const _catTab = c => CAT_OF[c.kind] || 'village';
   /** Ce qui empêche de construire `c` : soon | max, sinon la place ET les ressources, chacune dite séparément. La place est calculée par le serveur. */
   function _blockers(c) {
@@ -1162,7 +1163,7 @@ const DigVillage = (() => {
   const _builtText = c => (c.maxCount > 0 ? tr('built_n', { n: c.built, m: c.maxCount }) : tr('built_u', { n: c.built }));
   function _catItem(c) {
     const why = _blockers(c), st = why.length ? why.map(w => [w, _whyText(w)]) : [['ok', `✓ ${tr('bp_can')}`]];
-    if (c.free) st.unshift(['ok', tr('fo_free')]);   // #203
+    if (c.free) st.unshift(['ok', _freeText(c)]);   // #203
     else if (c.status === 'active' && _noCost(c.recipe)) st.push(['ok', tr('bp_free')]);   // #238
     if (c.status === 'active' && (c.built || c.maxCount !== 1)) st.push(['n', _builtText(c)]);
     if (NO_USE.includes(c.kind)) st.push(['later', tr('bp_later')]);
@@ -1182,7 +1183,7 @@ const DigVillage = (() => {
       if (_growAt()) tip.appendChild(btn(tr('no_room_go'), 'vil-btn vil-btn-small vil-cat-grow', _goGrow));
       box.appendChild(tip);
     }
-    if (c.free || _noCost(c.recipe)) box.appendChild(el('p', 'vil-fo-free', tr(c.free ? 'fo_free' : 'bp_free')));   // #203, #238
+    if (c.free || _noCost(c.recipe)) box.appendChild(el('p', 'vil-fo-free', c.free ? _freeText(c) : tr('bp_free')));   // #203, #238
     else { const { box: cost } = _upCost(c.recipe, c.test); cost.classList.add('vil-cat-cost'); box.appendChild(cost); }
     const foot = el('div', 'vil-cat-foot'), st = el('p', 'vil-cat-why'); st.id = `vil-why-${c.id}`;
     for (const w of why) st.appendChild(el('span', `is-${w}`, _whyText(w)));
@@ -1304,9 +1305,10 @@ const DigVillage = (() => {
     return crafted.filter(c => (own[c.item] || 0) < (recipe.materials[c.item] || 0)).map(c => {
       const ingot = c.item === 'lingot_fer';
       const b = btn(`${c.built ? (ingot ? '🔥' : '🪵') : '🔨'} ${tr(c.built ? 'pw_make' : 'pw_build')}`, 'vil-btn vil-to-craft', () => {
-        if (!ingot) { _kyItem = c.item; _kyQty = 1; }
+        if (!ingot) { if (c.type === 'scierie') _swItem = c.item; else _kyItem = c.item; _kyQty = _swQty = 1; }
         if (ingot && c.built) _goSmelt(); else goTo(c.type);
       }, tr(ingot ? (c.built ? 'ky_smelt' : c.type === 'fonderie' ? 'fo_build' : 'pw_forge') : c.built ? 'pw_plank' : 'pw_craft'));
+      if (c.type === 'scierie' && !c.built) b.setAttribute('aria-label', DigCart.tr('sm_build'));   // #281
       const li = rows.find(r => r.dataset.mat === c.item);
       if (li) { li.classList.add('has-buy'); li.appendChild(b); }
       return b;
@@ -2644,6 +2646,10 @@ const DigVillage = (() => {
     if (!ck) { box.appendChild(el('p', 'vil-soon-note', tr('ky_off'))); return; }
     const job = ck.job, ready = _keysReady(), fresh = _kyNew; _kyNew = null;
     if (job) _kyItem = job.item;
+    if (ck.moved) {   // #281 : les planches sont parties, le chemin est donné ici
+      const p = el('div', 'vil-moved'), b = btn(ck.moved.built ? DigCart.tr('to_shop') : DigCart.tr('sm_build'), 'vil-btn vil-btn-wide vil-to-saw', () => { _swItem = 'planche_bois'; goTo(ck.moved.type); });
+      b.disabled = _busy || !!_confirm; p.append(el('p', 'vil-muted', DigCart.tr('sm_moved')), b); box.appendChild(p);
+    }
     const all = [...ck.items, ...(ck.planks || [])], it = all.find(i => i.id === _kyItem) || all[0], plank = !it.blockId, name = loc(it.names), lock = _busy || !!_confirm;
     const row = el('div', `vil-keys${all.length > 3 ? ' has-4' : ''}`); row.setAttribute('role', 'group'); row.setAttribute('aria-label', tr('ky_pick'));
     for (const k of all) {
@@ -2713,6 +2719,46 @@ const DigVillage = (() => {
     const house = plank && !ok && (_data.buildings || []).find(b => b.kind === 'house');
     if (house) { const f = btn(tr('pw_wood'), 'vil-btn vil-btn-wide vil-to-wood', () => { _openScreen(house.id); _crOpen('list'); }); f.disabled = lock; box.appendChild(f); }
   }
+  // ── Scierie (#281) : planches et carriole, une fabrication à la fois ; tout vient du serveur ──
+  const _sawReady = () => { const j = _data && _data.sawmill && _data.sawmill.job; return !!j && j.endsAt <= _srvNow(); };
+  let _swItem = null, _swQty = 1, _swNew = null;   // produit choisi, quantité ; produit tout juste récupéré (animation, une fois)
+  _screens.sawmill = box => {
+    const S = _data.sawmill, T = DigCart.tr;
+    if (!S) { box.appendChild(el('p', 'vil-soon-note', T('sm_off'))); return; }
+    const job = S.job, ready = _sawReady(), fresh = _swNew, lock = _busy || !!_confirm; _swNew = null; if (job) _swItem = job.item;
+    const it = S.items.find(i => i.id === _swItem) || S.items[0], name = loc(it.names), row = el('div', 'vil-saw'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', tr('ky_pick'));
+    for (const k of S.items) {
+      const on = k === it, b = btn('', `vil-key${on ? ' is-on' : ''}${fresh === k.id ? ' is-new' : ''}`, () => { _swItem = k.id; _swQty = 1; _msg = null; render(); }, `${loc(k.names)} — ${tr('ky_owned', { n: num(k.owned) })}`), im = el('img');
+      b.setAttribute('aria-pressed', String(on)); b.disabled = lock || !!job; b.dataset.saw = k.id; im.src = k.image; im.alt = ''; im.decoding = 'async'; b.append(im, el('b', 'vil-key-n', num(k.owned))); row.appendChild(b);
+    }
+    const info = el('div', 'vil-smelt-info'), l = it.long; info.append(el('b', null, name), el('span', 'vil-muted', it.plank ? tr('pl_use') : T('sm_cart'))); box.append(row, info);
+    if (l) box.appendChild(el('p', 'vil-smelt-gives', `${T('long')} : ⏱\u00a0${_crDur(l.durationMinutes * 60).replace(/ /g, '\u00a0')} · ⚡${num(l.staminaCost)} · ${T('times', { n: num(l.rounds) })}`));
+    if (ready) {
+      const p = el('p', 'vil-smelt-gives vil-smelt-ready', it.plank ? tr('pl_ready') : T('sm_ready_c')), go = btn(tr('ky_collect', { n: num(job.qty) }), 'vil-btn vil-btn-primary vil-btn-wide vil-saw-act', () => {
+        _msg = null; _pending = { path: '/api/village/sawmill/collect', body: { craftId: job.id, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true, ok: () => '', done: d => { _swNew = d.result.item; } }; _send();
+      });
+      p.setAttribute('role', 'status'); go.disabled = _busy; box.append(p, go);
+    } else if (job) box.appendChild(_countdown(job, t => `×${num(job.qty)} · ${tr('ky_works', { t })}`));
+    else if (!it.enabled) box.appendChild(el('p', 'vil-muted', T('paused')));
+    else {
+      const n = _swQty = Math.max(1, Math.min(it.maxQty, _swQty)), cost = _timesRecipe({ coins: it.coins, gems: 0, fragments: 0, materials: it.materials }, n), time = _crDur(it.minutes * 60 * n), { box: rb, ok } = _recipeBox(cost); rb.classList.add('vil-recipe-compact');
+      const go = btn(it.plank ? tr('pl_go', { n: num(n) }) : T('sm_go'), `vil-btn vil-btn-primary vil-saw-act${it.maxQty > 1 ? ' vil-alch-go' : ' vil-btn-wide'}`, () => {
+        _msg = null; _pending = { path: '/api/village/sawmill/start', body: { item: it.id, qty: n, version: S.version, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true, ok: () => '', done: () => { _swQty = 1; } };
+        _confirm = { text: tr('ky_confirm', { n: num(n), item: name, cost: _costText(cost), t: time }), run: () => _send() }; render();
+      });
+      go.disabled = !ok || lock; box.append(rb, el('p', 'vil-smelt-gives', `→ ${num(n)} × ${name} · ⏱\u00a0${time.replace(/ /g, '\u00a0')}`));
+      if (it.maxQty > 1) {
+        const step = (txt, to, aria, off) => { const b = btn(txt, 'vil-btn vil-alch-step', () => { _swQty = to; _msg = null; render(); }, aria); b.disabled = off || lock; return b; }, r = el('div', 'vil-row vil-alch-row');
+        r.append(step('−', n - 1, tr('sm_minus'), n <= 1), step('+', n + 1, tr('sm_plus'), n >= it.maxQty), go); box.appendChild(r);
+      } else box.appendChild(go);
+      const less = id => (_data.have.materials[id] || 0) < (cost.materials[id] || 0), way = (txt, cls, fn) => { const b = btn(txt, `vil-btn vil-btn-wide ${cls}`, fn); b.disabled = lock; box.appendChild(b); };
+      if (less('planche_bois')) way(tr('pw_plank'), 'vil-to-plank', () => { _swItem = 'planche_bois'; _swQty = Math.min(S.items[0].maxQty, Math.max(1, cost.materials.planche_bois - (_data.have.materials.planche_bois || 0))); _msg = null; render(); });
+      if (less('lingot_fer') && _data.smelting) way(tr('ky_smelt'), 'vil-to-smelt', _goSmelt);
+      if (less('bois')) _toDiglings(box, 'pw_wood', lock);
+    }
+    if (!it.plank && it.owned && !job) _toDiglings(box, 'sw_long', lock, T('sm_send'));
+    const h = el('details', 'vil-alch-help'); h.append(el('summary', null, `ⓘ ${tr('al_help')}`), el('p', 'vil-muted', T('sm_help')), ...(l ? ['once', 'h3', 'h4'].map(k => el('p', 'vil-muted', T(k))) : [])); box.appendChild(h);
+  };
   // ── Maroquinerie (#213) : une pièce à la fois, tout vient du serveur ; la sacoche se met sur la fiche d'un Digling ──
   const _satchelReady = () => { const j = _data && _data.leather && _data.leather.job; return !!j && j.endsAt <= _srvNow(); };
   const _bonusText = bonus => Object.entries(bonus || {}).filter(([, q]) => q > 0).map(([id, q]) => `+${num(q)}\u00a0${_matName(id).toLowerCase()}`).join(' · ');
@@ -3198,7 +3244,7 @@ const DigVillage = (() => {
     if (_crSub) _crReset();
     // ① Visuel + niveau actuel + description
     // Incubateur (#157) : sa chambre illustrée est l'écran principal → visuel réduit, règles dans son ⓘ (pas de description)
-    const hero = el('div', b.kind === 'incubator' || (b.kind === 'crafting' && _data.chestKeys) || (b.kind === 'leather' && _data.leather) || (b.kind === 'training' && _data.training) || (b.kind === 'compost' && _data.compost) || (b.kind === 'pharmacy' && _data.pharmacy) || (b.kind === 'arcane' && _data.magic) || (['well', 'farm'].includes(b.kind) && _cr()) || ['forge', 'foundry', 'cistern'].includes(b.kind) ? 'vil-hero vil-hero-compact' : 'vil-hero');
+    const hero = el('div', b.kind === 'incubator' || (b.kind === 'crafting' && _data.chestKeys) || (b.kind === 'leather' && _data.leather) || (b.kind === 'training' && _data.training) || (b.kind === 'compost' && _data.compost) || (b.kind === 'sawmill' && _data.sawmill) || (b.kind === 'pharmacy' && _data.pharmacy) || (b.kind === 'arcane' && _data.magic) || (['well', 'farm'].includes(b.kind) && _cr()) || ['forge', 'foundry', 'cistern'].includes(b.kind) ? 'vil-hero vil-hero-compact' : 'vil-hero');
     const art = _heroArt(b, c);
     if (b.kind === 'house' && b.maxLevel > 1) { const lv = art.querySelector('.vil-hero-lv'); if (lv) lv.remove(); }   // #193 : niveau écrit une seule fois, dessous
     hero.appendChild(art);
@@ -3211,7 +3257,7 @@ const DigVillage = (() => {
     if (!(b.kind === 'forge' && !_onTrial()) && !(b.kind === 'sanctuary' && _data.lithomancy) && !(b.kind === 'foundry' && _data.smelting) && !(b.kind === 'alchemy' && _data.alchemy && _data.alchemy.potions)) scr.appendChild(hero);   // #181/#202/#228 : ces ateliers montrent d'abord leurs produits
     const m = _confirm && _confirm.modal ? null : _msgEl(); if (m) scr.appendChild(m);
     if (_confirm && !_confirm.modal) scr.appendChild(_confirmBox());
-    _modeBadge(scr, { sanctuary: 'lithomancy', alchemy: 'alchemy', crafting: 'chest_keys', leather: 'leather', training: 'training', well: 'crops', farm: 'farm', compost: 'compost', pharmacy: 'climates', foundry: 'smelting', forge: _onSmelt() ? 'smelting' : null }[b.kind]);
+    _modeBadge(scr, { sanctuary: 'lithomancy', alchemy: 'alchemy', crafting: 'chest_keys', leather: 'leather', training: 'training', well: 'crops', farm: 'farm', compost: 'compost', sawmill: 'sawmill', pharmacy: 'climates', foundry: 'smelting', forge: _onSmelt() ? 'smelting' : null }[b.kind]);
     // ② Contenu métier du type (maison, forge… : chacun le sien)
     const body = el('div', 'vil-scr-body');
     const fn = _screens[b.kind];
@@ -3389,6 +3435,7 @@ const DigVillage = (() => {
     else if (code === 'max_parcels') _msg = { text: tr('parcel_max'), kind: 'err' };
     else if (['already_placed', 'house_level', 'parcel_busy', 'parcel_works_full', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required', 'forge_tier', 'recipe_changed', 'recipe_off', 'alchemy_required',
       'arcane_required', 'magic_known', 'mana_busy', 'mana_full', 'mana_empty', 'mana_wait', 'orchard_gone', 'orchard_here', 'orchard_wait', 'orchard_changed', 'orchard_fed', 'orchard_grown', 'crop_gone', 'crop_soon', 'crop_dry', 'no_fertilizer', 'compost_changed', 'compost_busy', 'compost_empty', 'compost_wait', 'compost_full', 'compost_required', 'field_gone', 'crop_here', 'crop_changed', 'crop_paused', 'crop_full', 'crop_ripe', 'not_ripe', 'no_seed', 'no_water', 'parcel_built', 'well_gone', 'well_busy', 'well_paused', 'well_empty', 'well_wait', 'smelt_busy', 'smelt_empty', 'smelt_wait', 'key_locked', 'key_busy', 'key_empty', 'key_wait', 'key_full', 'craft_required', 'train_required', 'train_site', 'train_busy', 'train_max', 'train_away', 'train_empty', 'train_wait', 'train_ready', 'incant_busy', 'incant_empty', 'incant_wait', 'stone_locked', 'sanctuary_required', 'trial_empty', 'trial_wait', 'potion_busy', 'potion_empty', 'potion_wait', 'potion_full', 'potion_daily', 'potion_depth'].includes(code)) _msg = { text: tr(`e_${code}`), kind: 'err' };
+    else if (/^(sawmill_|plank_moved$)/.test(code)) _msg = { text: DigCart.err(code) || d.error, kind: 'err' };   // #281
     else if (/^(pharmacy_|train_sick$)/.test(code)) _msg = { text: DigClimate.err(code) || d.error, kind: 'err' };   // #279
     else if (SPOT_TXT[code]) _msg = { text: tr(SPOT_TXT[code]), kind: 'err' };
     else _msg = { text: tr('e_generic', { msg: d.error || r.status }), kind: 'err' };
@@ -3649,6 +3696,7 @@ const DigVillage = (() => {
       else if (b.kind === 'forge' && _trialReady()) _mark(ctx, '🧪', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #180 : niveau de recette prêt
       else if (smelter && _data.smelting && typeof DigDiscover !== 'undefined' && DigDiscover.pending().includes('smelting')) _mark(ctx, '🔥', (b.x + b.w) * T, b.y * T, b.w * T, '#ff5252', lw);   // #164 : fonte jamais ouverte
       if (b.kind === 'crafting' && _keysReady()) _mark(ctx, (_data.chestKeys.planks || []).some(i => i.id === _data.chestKeys.job.item) ? '🪵' : '🗝️', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #182 : clés prêtes
+      if (b.kind === 'sawmill' && _sawReady()) _mark(ctx, _data.sawmill.job.item === 'planche_bois' ? '🪵' : '🛒', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #281
       if (b.kind === 'leather' && _satchelReady()) _mark(ctx, '👜', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #213 : sacoche terminée
       if (b.kind === 'alchemy' && _potionReady()) _mark(ctx, '🧪', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #228 : potion prête
       else if (b.kind === 'alchemy' && _data.alchemy && _data.alchemy.potions && typeof DigDiscover !== 'undefined' && DigDiscover.pending().includes('rage_potions')) _mark(ctx, '🧪', (b.x + b.w) * T, b.y * T, b.w * T, '#ff5252', lw);   // #164 : jamais consulté

@@ -598,7 +598,7 @@ const ADM_NAV = [
     subs: [
       { id: 'settings', label: 'Terrain & réglages',  keywords: 'parcelle grille extensions recette terrain chantiers pilotes appui long' },
       { id: 'catalog',  label: 'Bâtiments',           keywords: 'catalogue bâtiment ajouter statut soon active hidden incubateur forge' },
-      { id: 'levels',   label: 'Niveaux & forge',     keywords: 'niveaux travaux maison forge branches durée mode pilote fonte fourneau lingot fer charbon recette clé coffre atelier artisanat sanctuaire lithomancie incantation pierre affinité' },
+      { id: 'levels',   label: 'Niveaux & forge',     keywords: 'niveaux travaux maison forge branches durée mode pilote fonte fourneau lingot fer charbon recette clé coffre atelier artisanat scierie planche carriole récolte longue sanctuaire lithomancie incantation pierre affinité' },
       { id: 'crops',    label: '🌱 Cultures',          keywords: 'culture graine blé roncier lampiole plantation parcelle récolte eau arrosage seau puits pousse recette' },
       { id: 'alchemy',  label: '⚗️ Alchimie',          keywords: 'atelier alchimie catalyseur éclosion recette gemmes charbon minutes accélérateur incubation potion rage croc corne' },
       { id: 'logs',     label: 'Journaux',            keywords: 'dernières actions journal réglages matériaux identifiants' },
@@ -676,6 +676,7 @@ function loadVillageAdmin() {
   if (typeof smeltingAdminLoad === 'function') smeltingAdminLoad();
   if (typeof chestKeysAdminLoad === 'function') chestKeysAdminLoad();
   if (typeof leatherAdminLoad === 'function') leatherAdminLoad();
+  if (typeof sawmillAdminLoad === 'function') sawmillAdminLoad();   // #281
   if (typeof trainingAdminLoad === 'function') trainingAdminLoad();
   if (typeof diglingStatsAdminLoad === 'function') diglingStatsAdminLoad();   // #254
   if (typeof lithomancyAdminLoad === 'function') lithomancyAdminLoad();

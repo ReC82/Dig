@@ -4,7 +4,7 @@
  *
  *   - Une ligne par extension (1 = première après le terrain de départ) : matériaux, durée d'aménagement, niveau de maison. AUCUNE croissance
  *     implicite : un rang sans ligne n'est pas ouvert. Pièces et fragments : `parcelCoins`, `parcelFragments` (réglages, village.js).
- *   - RESSOURCES FABRIQUÉES : lingots (fonte de la Forge #181) et planches (Atelier d'artisanat). Elles ne sont exigées que si le joueur peut
+ *   - RESSOURCES FABRIQUÉES : lingots (fonte de la Forge #181) et planches (Scierie #281, ou Atelier d'artisanat si elle est fermée). Elles ne sont exigées que si le joueur peut
  *     vraiment les fabriquer. Aucun bâtiment ne se démolit : un terrain plein sans Forge serait sinon bloqué pour toujours. Fabrication
  *     fermée, ou plus de place pour le bâtiment même en déplaçant tout → équivalent en matériaux bruts (`SUBSTITUTES`).
  * Aucun débit ici : village.js vérifie, paie et enregistre le chantier.
