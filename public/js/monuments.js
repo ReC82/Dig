@@ -46,7 +46,7 @@ const DigMonuments = (() => {
       contributors: 'Contributeurs ({n})', you: 'toi', my_share: 'Ta part : {u} matériaux ({s} %), rang {r}.',
       share: '{s} %', reward: 'Récompense', history: 'Mes derniers dons', gal_you: '🏅 Tu as contribué', gal_count: '{n} contributeurs',
       err: 'Le don a échoué.', e_insufficient_stock: 'Stock insuffisant.', e_over_need: 'C\'est plus que ce qu\'il manque.',
-      e_item_complete: 'Ce matériau est déjà complet.', e_completed: 'Monument déjà achevé.', e_closed: 'Monument fermé.', e_upcoming: 'Pas encore ouvert.',
+      e_item_complete: 'Ce matériau est déjà complet.', e_completed: 'Monument déjà achevé.', e_retired: 'Ce chantier a été retiré.', e_closed: 'Monument fermé.', e_upcoming: 'Pas encore ouvert.',
       back: '← Monuments', back_gal: '← Galerie', stage: 'Stade {p} %', next_stage: 'Prochaine étape à {p} %', stage_done: 'Monument achevé : merci à tous !',
       left_days: '⏳ {n} j', left_hours: '⏳ {n} h', ends_on: 'Fin le {d}', starts_on: 'Dès le {d}', ended_short: 'Terminé', done_short: '✨ Achevé',
       open_detail: 'Ouvrir {m}', mats: 'Matériaux', line_done: 'Complet ✓', stock_short: '🎒 {n}', stock_title: 'Ton stock : {n}',
@@ -87,7 +87,7 @@ const DigMonuments = (() => {
       contributors: 'Contributors ({n})', you: 'you', my_share: 'Your share: {u} materials ({s}%), rank {r}.',
       share: '{s}%', reward: 'Reward', history: 'My latest donations', gal_you: '🏅 You contributed', gal_count: '{n} contributors',
       err: 'The donation failed.', e_insufficient_stock: 'Not enough stock.', e_over_need: 'That\'s more than what\'s missing.',
-      e_item_complete: 'This material is already complete.', e_completed: 'Monument already completed.', e_closed: 'Monument closed.', e_upcoming: 'Not open yet.',
+      e_item_complete: 'This material is already complete.', e_completed: 'Monument already completed.', e_retired: 'This project has been removed.', e_closed: 'Monument closed.', e_upcoming: 'Not open yet.',
       back: '← Monuments', back_gal: '← Gallery', stage: 'Stage {p} %', next_stage: 'Next stage at {p} %', stage_done: 'Monument finished: thank you all!',
       left_days: '⏳ {n} d', left_hours: '⏳ {n} h', ends_on: 'Ends {d}', starts_on: 'From {d}', ended_short: 'Ended', done_short: '✨ Finished',
       open_detail: 'Open {m}', mats: 'Materials', line_done: 'Complete ✓', stock_short: '🎒 {n}', stock_title: 'Your stock: {n}',
@@ -128,7 +128,7 @@ const DigMonuments = (() => {
       contributors: 'Bijdragers ({n})', you: 'jij', my_share: 'Jouw deel: {u} materialen ({s}%), plaats {r}.',
       share: '{s}%', reward: 'Beloning', history: 'Mijn laatste giften', gal_you: '🏅 Jij hebt bijgedragen', gal_count: '{n} bijdragers',
       err: 'De gift is mislukt.', e_insufficient_stock: 'Onvoldoende voorraad.', e_over_need: 'Dat is meer dan wat ontbreekt.',
-      e_item_complete: 'Dit materiaal is al compleet.', e_completed: 'Monument al voltooid.', e_closed: 'Monument gesloten.', e_upcoming: 'Nog niet open.',
+      e_item_complete: 'Dit materiaal is al compleet.', e_completed: 'Monument al voltooid.', e_retired: 'Dit bouwproject is weggehaald.', e_closed: 'Monument gesloten.', e_upcoming: 'Nog niet open.',
       back: '← Monumenten', back_gal: '← Galerij', stage: 'Fase {p} %', next_stage: 'Volgende fase bij {p} %', stage_done: 'Monument voltooid: bedankt allemaal!',
       left_days: '⏳ {n} d', left_hours: '⏳ {n} u', ends_on: 'Eindigt {d}', starts_on: 'Vanaf {d}', ended_short: 'Afgelopen', done_short: '✨ Voltooid',
       open_detail: '{m} openen', mats: 'Materialen', line_done: 'Compleet ✓', stock_short: '🎒 {n}', stock_title: 'Jouw voorraad: {n}',
@@ -169,7 +169,7 @@ const DigMonuments = (() => {
       contributors: 'Contribuyentes ({n})', you: 'tú', my_share: 'Tu parte: {u} materiales ({s} %), puesto {r}.',
       share: '{s} %', reward: 'Recompensa', history: 'Mis últimas donaciones', gal_you: '🏅 Has contribuido', gal_count: '{n} contribuyentes',
       err: 'La donación ha fallado.', e_insufficient_stock: 'Reserva insuficiente.', e_over_need: 'Es más de lo que falta.',
-      e_item_complete: 'Este material ya está completo.', e_completed: 'Monumento ya completado.', e_closed: 'Monumento cerrado.', e_upcoming: 'Aún no está abierto.',
+      e_item_complete: 'Este material ya está completo.', e_completed: 'Monumento ya completado.', e_retired: 'Esta obra se ha retirado.', e_closed: 'Monumento cerrado.', e_upcoming: 'Aún no está abierto.',
       back: '← Monumentos', back_gal: '← Galería', stage: 'Fase {p} %', next_stage: 'Próxima fase al {p} %', stage_done: 'Monumento terminado: ¡gracias a todos!',
       left_days: '⏳ {n} d', left_hours: '⏳ {n} h', ends_on: 'Termina el {d}', starts_on: 'Desde el {d}', ended_short: 'Terminado', done_short: '✨ Terminado',
       open_detail: 'Abrir {m}', mats: 'Materiales', line_done: 'Completo ✓', stock_short: '🎒 {n}', stock_title: 'Tu stock: {n}',
@@ -618,7 +618,8 @@ const DigMonuments = (() => {
     const code = r.data && r.data.code;
     pending.msg = !r.status ? tr('e_net') : (TXT.fr[`e_${code}`] ? tr(`e_${code}`) : tr('err'));
     if (r.status) pending.requestId = null;   // refus définitif : la prochaine tentative est un nouveau don
-    if (r.status === 409) await load(); else _draw();
+    if (code === 'retired') pending = null;   // #261 : retiré pendant que la page était ouverte → la galerie le dit (_draw)
+    if (r.status === 409 || code === 'retired') await load(); else _draw();
   }
 
   let _flashMsg = null;
@@ -878,6 +879,8 @@ const DigMonuments = (() => {
     if (vil && !tabs.length) { host.appendChild(el('p', 'mon-note muted', tr('mon_empty'))); return; }
     if (!tabs.some(([k]) => k === tab)) tab = tabs[0][0];
     if (tabs.length > 1 && !(vil && detail != null)) host.appendChild(_tabs());
+    // #261 : fiche ouverte (ou ancien lien) d'un chantier retiré → retour aux chantiers, avec une phrase
+    if (detail != null && tab !== 'inv' && tab !== 'egg' && data.monumentsEnabled && !data.monuments.some(m => m.id === detail)) { detail = null; pending = null; _flashMsg = tr('e_retired'); setTimeout(() => { if (_flashMsg === tr('e_retired')) _flashMsg = null; }, 4000); }
     if (_flashMsg) { const f = el('p', 'mon-msg', _flashMsg); f.setAttribute('role', 'status'); host.appendChild(f); }
     if (tab === 'egg') host.appendChild(_cr().paneSpecial());
     else if (tab === 'inv') host.appendChild(_inventory());

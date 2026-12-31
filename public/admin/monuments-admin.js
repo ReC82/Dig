@@ -117,6 +117,7 @@ function _monCard(m) {
     c.append(v, x, asStage);
     card.appendChild(c);
   }
+  if (m.refunds?.gifts) card.appendChild(monEl('p', { style: 'font-size:0.8rem;margin:4px 0' }, `↩️ ${m.refunds.gifts} don(s) rendu(s) aux joueurs (${m.refunds.units} matériaux) : ils restent au journal mais ne comptent plus dans la progression.`));
   const row = monEl('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px' });
   const edit = monEl('button', { class: 'btn btn-sm', type: 'button' }, '✎ Modifier');
   edit.addEventListener('click', e => _monForm(m, e.currentTarget));

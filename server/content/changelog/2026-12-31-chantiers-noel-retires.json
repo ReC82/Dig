@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-31-chantiers-noel-retires",
+  "ticket": 261,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🗿",
+  "link": "monuments",
+  "audience": "registered",
+  "titles": {
+    "fr": "Les chantiers de Noël sont retirés",
+    "en": "The Christmas projects have been removed",
+    "nl": "De kerstbouwprojecten zijn weggehaald",
+    "es": "Se retiran las obras de Navidad"
+  },
+  "summaries": {
+    "fr": "Les trois Pères Noël à construire quittent les monuments. Si tu avais donné des matériaux, ils sont revenus dans ton inventaire. La Statue du premier mineur continue, avec une participation par jour.",
+    "en": "The three Santas to build have left the monuments. If you gave materials, they are back in your inventory. The Statue of the first miner goes on, with one contribution a day.",
+    "nl": "De drie Kerstmannen zijn weg bij de monumenten. Had je materialen gegeven, dan zitten ze weer in je inventaris. Het Standbeeld van de eerste mijnwerker gaat door, met één bijdrage per dag.",
+    "es": "Los tres Papás Noel por construir dejan los monumentos. Si habías dado materiales, han vuelto a tu inventario. La Estatua del primer minero continúa, con una participación al día."
+  }
+}
