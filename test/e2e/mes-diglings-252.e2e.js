@@ -65,15 +65,15 @@ async function _account(part, n, runs = {}, village = true) {
       const acc = await account('a', 3, { 0: ['expedition', 50], 1: ['adventure', 50], 2: ['expedition', -1] }), { p, ctx, list, ready, shot, fits } = await device(acc, 320, 640);
       const states = q => q.locator('.dgg .dgc-state').evaluateAll(l => l.map(x => `${x.dataset.k}:${x.innerText.replace(/\s+/g, ' ')}`).join(' | '));
       await list(); await p.waitForSelector('.dgc'); await pause(400);
-      const s = await states(p); check('liste : expédition et aventure distinctes, lieu connu / nouveau lieu', /away:🧺 ?En expédition.*Lisière/.test(s) && /adv:🧭 ?En aventure.*Nouveau lieu/.test(s) && /back:🎒 ?Butin prêt/.test(s), s);
+      const s = await states(p); check('liste : expédition et aventure distinctes, lieu connu / nouveau lieu', /away:🧺 ?En récolte.*Lisière/.test(s) && /adv:🧭 ?En découverte.*Nouveau lieu/.test(s) && /back:🎒 ?Butin prêt/.test(s), s);
       check('le lieu de l\'aventure n\'est nulle part dans la page', !(await p.content()).includes(PLACES[0].names.fr)); await shot('trois-320'); await fits('liste 320');
       await p.reload(); await ready(); await list(); await p.waitForSelector('.dgc'); check('F5 : mêmes états', /away:/.test(await states(p)) && /adv:/.test(await states(p)));
       const second = await device(acc, 390, 844); await second.list(); await second.p.waitForSelector('.dgc'); check('second appareil : mêmes états', /away:/.test(await states(second.p)) && /adv:/.test(await states(second.p))); await second.ctx.close();
       await p.locator('.dgc:has(.is-adv)').click(); await p.waitForSelector('.dgs'); await pause(300);
-      check('fiche aventure : nature dite, sans lieu', /En aventure/.test(await p.innerText('.dgs-card')) && /Nouveau lieu/.test(await p.innerText('.dgs-card'))); await shot('fiche-aventure-320'); await fits('fiche 320');
-      await p.click('.cr-bback'); await p.locator('.dgc:has(.is-away)').click(); await p.waitForSelector('.dgs'); check('fiche expédition : nature et lieu', /En expédition/.test(await p.innerText('.dgs-card')) && /Lisière/.test(await p.innerText('.dgs-card')));
+      check('fiche aventure : nature dite, sans lieu', /En découverte/.test(await p.innerText('.dgs-card')) && /Nouveau lieu/.test(await p.innerText('.dgs-card'))); await shot('fiche-aventure-320'); await fits('fiche 320');
+      await p.click('.cr-bback'); await p.locator('.dgc:has(.is-away)').click(); await p.waitForSelector('.dgs'); check('fiche expédition : nature et lieu', /En récolte/.test(await p.innerText('.dgs-card')) && /Lisière/.test(await p.innerText('.dgs-card')));
       await p.click('.cr-bback'); await p.locator('.dgg-to').first().click(); await p.click('[data-k="tab-runs"]'); await p.waitForSelector('.dst-runs'); await pause(300);
-      const t = await p.locator('.dst-runs small').allInnerTexts(); check('fenêtre Exploration : mêmes mots', t.some(x => /En expédition/.test(x)) && t.some(x => /En aventure/.test(x)) && t.some(x => /Butin prêt/.test(x)), t.join(' | ')); await shot('aventures-320');
+      const t = await p.locator('.dst-runs small').allInnerTexts(); check('fenêtre Exploration : mêmes mots', t.some(x => /En récolte/.test(x)) && t.some(x => /En découverte/.test(x)) && t.some(x => /Butin prêt/.test(x)), t.join(' | ')); await shot('aventures-320');
       await p.click('.wc-close'); await pause(300); await p.locator('.dgc-claim').click(); await p.waitForSelector('#trips-recap .trp-one'); await pause(300); await shot('recupere-320');
       const got = await p.innerText('#trips-recap'); await p.click('#trips-recap [data-k="main"]'); await p.waitForSelector('#trips-recap', { state: 'detached' }); await pause(300); check('récupéré depuis la carte, fiche de retour (#259)', /Mousselin/.test(got) && await p.locator('.dgc-claim').count() === 0, got);
       await ctx.close();
@@ -82,7 +82,7 @@ async function _account(part, n, runs = {}, village = true) {
     async b() {
       const b = await device(await account('b', 2, { 0: ['adventure', -1], 1: ['expedition', -1] }), 390, 844); await b.list(); await b.p.waitForSelector('.dgc'); await pause(300);
       const k = await b.p.locator('.dgg .dgc-state').evaluateAll(l => l.map(x => `${x.dataset.k}:${x.innerText.replace(/\s+/g, ' ')}`).join(' | '));
-      check('retours : lieu découvert ≠ butin prêt', /found:🗺️ ?Lieu découvert/.test(k) && /back:🎒 ?Butin prêt/.test(k), k); check('« Tout récupérer » absent pour un seul butin', await b.p.locator('.dgg-all').count() === 0); await b.shot('retours-390');
+      check('retours : lieu découvert ≠ butin prêt', /found:🗺️ ?Découverte prête/.test(k) && /back:🎒 ?Butin prêt/.test(k), k); check('« Tout récupérer » absent pour un seul butin', await b.p.locator('.dgg-all').count() === 0); await b.shot('retours-390');
       await b.p.locator('.dgc-cell:has(.is-found) .dgc-claim').click(); await b.p.waitForSelector('.xpl-found'); check('la découverte s\'affiche', (await b.p.innerText('.xpl-found')).includes(PLACES[0].names.fr)); await b.ctx.close();
     },
     // ② 50 Diglings : filtres, recherche, tri, retour à la même place, tout récupérer, hors ligne
@@ -90,7 +90,7 @@ async function _account(part, n, runs = {}, village = true) {
       const runs = { 0: ['expedition', 50], 1: ['adventure', 50], 14: ['adventure', -1] }; for (const i of [10, 11, 12, 13]) runs[i] = ['expedition', -1];
       const { p, ctx, list, shot, fits, seen } = await device(await account('c', 50, runs), 390, 844), cards = () => p.locator('.dgc').count();
       await list(); await p.waitForSelector('.dgc'); await pause(500); note(`cartes entières visibles à 390 × 844, sans défiler : ${await seen()}`); await shot('cinquante-390'); check('premier lot de 24', await cards() === 24, await cards());
-      await p.click('.dgg-chip.is-adv'); check('filtre « En aventure » : un seul', await cards() === 1); await p.click('.dgg-chip.is-adv'); check('filtre retiré d\'un second appui', await cards() >= 24);
+      await p.click('.dgg-chip.is-adv'); check('filtre « En découverte » : un seul', await cards() === 1); await p.click('.dgg-chip.is-adv'); check('filtre retiré d\'un second appui', await cards() >= 24);
       await p.click('.dgg-more'); await shot('filtres-390'); await fits('filtres 390'); await p.fill('.dgg-q', 'mousselin'); const m = await cards(); check('recherche par nom sur toute la collection', m > 0 && m < 24 && (await p.locator('.dgc strong').allTextContents()).every(x => x === 'Mousselin'), m);
       await p.fill('.dgg-q', 'zzzz'); check('aucun résultat : dit clairement', await p.locator('.dgg-none').count() === 1); await shot('aucun-390'); await p.click('.dgg-count .dgg-link'); check('filtres effacés', await p.inputValue('.dgg-q') === '' && await cards() >= 24);
       await p.selectOption('.dgg-sort', 'level'); check('tri par niveau', (await p.locator('.dgc-sub b').first().textContent()) === 'Niv. 4');

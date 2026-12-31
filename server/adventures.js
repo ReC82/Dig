@@ -124,12 +124,12 @@ const _pub = p => ({ id: p.id, icon: p.icon, names: p.names, descriptions: p.des
 function depart(userId, body = {}, { rand = n => crypto.randomInt(0, n) } = {}) {
   _must(userId);
   return explore.creatureOp(userId, 'adventure', body, ({ row, nowMs }) => {
-    if (row.test) throw new ExploreError(409, 'Un Digling d\'essai ne part pas à l\'aventure.', 'test_creature');
+    if (row.test) throw new ExploreError(409, 'Un Digling d\'essai ne part pas en découverte.', 'test_creature');
     const m = explore.modeOf(row);
     if (!m.mode) throw new ExploreError(409, 'Les explorations sont en pause.', 'explore_closed');
     explore.assertFree(row.uuid, nowMs);
     const s = settings(), st = _state(userId, s);
-    if (st.blocked) throw new ExploreError(409, st.blocked === 'all_discovered' ? 'Tous les lieux sont découverts.' : 'Tes aventures en cours visent déjà les derniers lieux.', st.blocked);
+    if (st.blocked) throw new ExploreError(409, st.blocked === 'all_discovered' ? 'Tous les lieux sont découverts.' : 'Tes découvertes en cours visent déjà les derniers lieux.', st.blocked);
     const place = st.free[rand(st.free.length)], durationMs = _adventureMs(s, st.found.size), ends = nowMs + durationMs, uuid = crypto.randomUUID();
     explore.spendForTrip(row, s.adventureCost, nowMs, ends);
     const params = { mode: 'adventure', durationMinutes: durationMs / MIN, staminaCost: s.adventureCost, version: s.version };

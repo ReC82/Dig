@@ -329,7 +329,7 @@ test('plusieurs appareils : chacun une fois ; retirer l\'un ne touche pas l\'aut
   at(T0); const a = on(['return']), b2 = browser('updates.push.services.mozilla.com'); push.subscribe(a.uid, { subscription: b2.sub, lang: 'nl' }, ctx('autre'));
   push.subscribe(a.uid, { subscription: b2.sub, lang: 'nl' }, ctx('autre')); assert.strictEqual(push.view(a.uid).devices.length, 2, 'réactiver ne duplique pas');
   expedition(a.uid, T0 + H); await tick(T0 + MIN); const m = await tick(T0 + H + MIN);
-  assert.strictEqual(m.length, 2); assert.match(m.find(x => x.endpoint === b2.sub.endpoint).payload.t, /terug van expeditie/);
+  assert.strictEqual(m.length, 2); assert.match(m.find(x => x.endpoint === b2.sub.endpoint).payload.t, /terug van het verzamelen/);
   sent = []; await push.sendTest(a.uid, { endpoint: b2.sub.endpoint }); assert.deepStrictEqual(sent.map(x => x.endpoint), [b2.sub.endpoint]);
   await assert.rejects(push.sendTest(user(), { endpoint: b2.sub.endpoint }), e => e.status === 404);
   push.unsubscribe(a.uid, { id: push.view(a.uid, { endpoint: b2.sub.endpoint }).devices.find(d => d.current).id });
@@ -381,6 +381,6 @@ test('textes : 5 langues complètes, courts, nom collectif réglable', () => {
     assert.deepStrictEqual(Object.keys(X.TXT[l]), Object.keys(X.TXT.fr), l);
     for (const set of [...kinds.map(k => [k]), ...kinds.map(k => [k, k]), kinds]) { const r = X.render({ id: 1, kind: 'activity' }, set, l); assert.ok(r.t && r.b && r.t.length < 70 && !/undefined|\{|\[object/.test(r.t + r.b), `${l} ${JSON.stringify(r)}`); assert.match(r.u, /^\/\?go=[a-z]+(-\d+)?$/); }
   }
-  assert.strictEqual(X.render({ id: 1, kind: 'activity' }, [{ kind: 'expedition' }], 'en', { singular: { fr: 'Bidule', en: 'Thingy' }, plural: {} }).t, 'A Thingy is back from its expedition');
+  assert.strictEqual(X.render({ id: 1, kind: 'activity' }, [{ kind: 'expedition' }], 'en', { singular: { fr: 'Bidule', en: 'Thingy' }, plural: {} }).t, 'A Thingy is back from gathering');
   assert.strictEqual(X.lang('de'), 'fr'); assert.strictEqual(X.lang('nl-BE'), 'nl');
 });

@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-31-recolte-decouverte",
+  "ticket": 277,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🧺",
+  "link": "creatures",
+  "audience": "registered",
+  "titles": {
+    "fr": "Récolte ou Découverte : des noms plus clairs",
+    "en": "Gathering or Discovery: clearer names",
+    "nl": "Verzamelen of Ontdekking: duidelijkere namen",
+    "es": "Recolección o Descubrimiento: nombres más claros"
+  },
+  "summaries": {
+    "fr": "Dans Exploration, tes Diglings partent maintenant en Récolte pour rapporter les ressources d'un lieu connu, ou en Découverte pour trouver un nouveau lieu. Seuls les noms changent : durées, énergie et butins restent les mêmes.",
+    "en": "In Exploration, your Diglings now go Gathering to bring back resources from a known place, or on a Discovery trip to find a new one. Only the names change: durations, energy and loot stay the same.",
+    "nl": "In Verkenning gaan je Diglings nu Verzamelen om grondstoffen van een bekende plek mee te brengen, of op Ontdekking om een nieuwe plek te vinden. Alleen de namen veranderen: duur, energie en buit blijven gelijk.",
+    "es": "En Exploración, tus Diglings salen ahora de Recolección para traer recursos de un lugar conocido, o de Descubrimiento para encontrar uno nuevo. Solo cambian los nombres: duración, energía y botín siguen igual."
+  }
+}

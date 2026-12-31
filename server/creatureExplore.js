@@ -673,7 +673,7 @@ function depart(userId, body = {}, { rand = _rand } = {}) {
     const s = settings();
     // #229 : le LIEU choisi décide — un lieu de son monde exclusif (quota du jour), sinon une sortie ordinaire comme tout Digling
     const w = _worldOf(row, s), special = w?.zones.find(z => z.id === String(body.zoneId ?? '')) ?? null;
-    if (special && !w.params.enabled) throw new ExploreError(409, 'Ces expéditions spéciales sont en pause.', 'givre_off');
+    if (special && !w.params.enabled) throw new ExploreError(409, 'Ces sorties spéciales sont en pause.', 'givre_off');
     const m = special ? { mode: w.id, params: w.params } : _mode(row, s);
     if (!m.mode) throw new ExploreError(409, m.reason === 'explore_closed' ? 'L\'exploration de recette n\'est pas encore ouverte.' : 'Les explorations arrivent bientôt.', m.reason);
     const zone = special ?? _zone(String(body.zoneId ?? ''), s, m.mode, userId);
@@ -681,9 +681,9 @@ function depart(userId, body = {}, { rand = _rand } = {}) {
     assertFree(row.uuid, nowMs);
     const p = m.params, regen = _regenOf(row, s);
     if (special) {   // #168 : une seule expédition spéciale en cours par compte, et quota journalier (Bruxelles), dans la transaction
-      if (conn().prepare("SELECT 1 FROM creature_explorations WHERE user_id = ? AND status = 'away' AND test = 0 AND json_extract(params, '$.mode') = ?").get(userId, w.id)) throw new ExploreError(409, 'Une expédition spéciale est déjà en cours.', 'already_away');
+      if (conn().prepare("SELECT 1 FROM creature_explorations WHERE user_id = ? AND status = 'away' AND test = 0 AND json_extract(params, '$.mode') = ?").get(userId, w.id)) throw new ExploreError(409, 'Une sortie spéciale est déjà en cours.', 'already_away');
       const d = worldUsedToday(userId, w.id, nowMs);
-      if (d.used >= p.dailyMax) throw new ExploreError(409, 'Plus d\'expédition spéciale aujourd\'hui : reviens demain.', 'daily_limit', { used: d.used, max: p.dailyMax, resetInMs: d.resetMs - nowMs });
+      if (d.used >= p.dailyMax) throw new ExploreError(409, 'Plus de sortie spéciale aujourd\'hui : reviens demain.', 'daily_limit', { used: d.used, max: p.dailyMax, resetInMs: d.resetMs - nowMs });
     }
     const speed = _speedOf(row, m.mode), sources = yieldSources(row, m.mode, s), load = require('./leather').loadOf(sources), durationMs = tripMs(row, p, m.mode, load);
     const endsMs = nowMs + durationMs;

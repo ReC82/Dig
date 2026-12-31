@@ -52,7 +52,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
   // Stock vide : chance d'expédition et lieux
   await village(); await page.click('.vil-crops-open'); await pause(250); await page.click('.vil-sheet .vil-btn-wide:has-text("Planter")'); await pause(300);
   let t = await sheet();
-  check('stock vide : tous les Diglings, chance et lieux', /Envoie un Digling en expédition/.test(t) && /6,25 % de chance par sortie, jusqu'à \+2,25/.test(t) && /Lisière/.test(t), t.slice(0, 200)); await sizes('vide');
+  check('stock vide : tous les Diglings, chance et lieux', /Envoie un Digling récolter des ressources/.test(t) && /6,25 % de chance par sortie, jusqu'à \+2,25/.test(t) && /Lisière/.test(t), t.slice(0, 200)); await sizes('vide');
   // Avec graines : chance avant de planter, puis récoltes
   put('graine_ble', 2); put('seau_eau', 2); await village(); await page.click('.vil-crops-open'); await pause(250); await page.click('.vil-sheet .vil-btn-wide:has-text("Planter")'); await pause(300);
   check('choix : chance affichée', /🌱\s60\s%/.test(await sheet())); await sizes('choix');

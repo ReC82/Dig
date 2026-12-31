@@ -267,7 +267,7 @@ function _missionsView(userId, row, { onlyReady = false } = {}) {
   const missions = row.missions.map(m => {
     const d = defs.get(m.id) ?? {}, c = claims.get(m.slot);
     return { slot: m.slot, id: m.id, type: m.type, target: m.target, progress: c ? m.target : _done(row, m), claimed: !!c,
-      reward: describe(c?.reward ?? m.reward), icon: d.icon ?? '🎯', image: d.image ?? null, names: d.names ?? {}, descs: d.descs ?? {} };
+      reward: describe(c?.reward ?? m.reward), icon: d.icon ?? '🎯', image: d.image ?? null, names: d.names ?? {}, descs: weekly.currentDescs(d.descs) };
   });
   return { seasonId: row.season_id, missions: onlyReady ? missions.filter(m => !m.claimed && m.progress >= m.target) : missions,
     completion: { reward: describe(row.completion), earned: claims.has(FINAL), claimed: missions.filter(m => m.claimed).length, total: missions.length } };

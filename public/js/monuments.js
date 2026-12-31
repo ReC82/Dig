@@ -179,21 +179,21 @@ const DigMonuments = (() => {
   };
   /** Provenances de l'inventaire (#226). Cinq langues : ces libellés sont aussi traduits en italien. */
   const OTXT = {
-    fr: { aria: 'Filtrer par provenance', all: 'Tout', mining: 'Minage', crafting: 'Fabrication', expedition: 'Expéditions', crops: 'Cultures', well: 'Puits', other: 'Autre',
+    fr: { aria: 'Filtrer par provenance', all: 'Tout', mining: 'Minage', crafting: 'Fabrication', expedition: 'Récolte des Diglings', crops: 'Cultures', well: 'Puits', other: 'Autre',
       types: '{k} types', type: '1 type', worn: 'en usage : {n}', shared: 'Quantités totales : certains objets ont plusieurs provenances.',
-      e_mining: 'Rien de miné en stock pour l\'instant.', e_crafting: 'Rien de fabriqué en stock pour l\'instant.', e_expedition: 'Rien en stock qui vienne d\'une expédition.', e_crops: 'Aucune récolte en stock pour l\'instant.' },
-    en: { aria: 'Filter by source', all: 'All', mining: 'Mining', crafting: 'Crafting', expedition: 'Expeditions', crops: 'Crops', well: 'Well', other: 'Other',
+      e_mining: 'Rien de miné en stock pour l\'instant.', e_crafting: 'Rien de fabriqué en stock pour l\'instant.', e_expedition: 'Rien en stock qui vienne d\'une récolte des Diglings.', e_crops: 'Aucune récolte en stock pour l\'instant.' },
+    en: { aria: 'Filter by source', all: 'All', mining: 'Mining', crafting: 'Crafting', expedition: 'Digling gathering', crops: 'Crops', well: 'Well', other: 'Other',
       types: '{k} types', type: '1 type', worn: 'in use: {n}', shared: 'Total quantities: some items have several sources.',
-      e_mining: 'Nothing mined in stock yet.', e_crafting: 'Nothing crafted in stock yet.', e_expedition: 'Nothing from expeditions in stock yet.', e_crops: 'No harvest in stock yet.' },
-    nl: { aria: 'Filteren op herkomst', all: 'Alles', mining: 'Mijn', crafting: 'Ambacht', expedition: 'Expedities', crops: 'Gewassen', well: 'Put', other: 'Overig',
+      e_mining: 'Nothing mined in stock yet.', e_crafting: 'Nothing crafted in stock yet.', e_expedition: 'Nothing gathered by your Diglings in stock yet.', e_crops: 'No harvest in stock yet.' },
+    nl: { aria: 'Filteren op herkomst', all: 'Alles', mining: 'Mijn', crafting: 'Ambacht', expedition: 'Verzameld door Diglings', crops: 'Gewassen', well: 'Put', other: 'Overig',
       types: '{k} soorten', type: '1 soort', worn: 'in gebruik: {n}', shared: 'Totale aantallen: sommige voorwerpen hebben meerdere herkomsten.',
-      e_mining: 'Nog niets uit de mijn op voorraad.', e_crafting: 'Nog niets zelfgemaakts op voorraad.', e_expedition: 'Nog niets van een expeditie op voorraad.', e_crops: 'Nog geen oogst op voorraad.' },
-    es: { aria: 'Filtrar por procedencia', all: 'Todo', mining: 'Minería', crafting: 'Fabricación', expedition: 'Expediciones', crops: 'Cultivos', well: 'Pozo', other: 'Otro',
+      e_mining: 'Nog niets uit de mijn op voorraad.', e_crafting: 'Nog niets zelfgemaakts op voorraad.', e_expedition: 'Nog niets op voorraad dat je Diglings verzameld hebben.', e_crops: 'Nog geen oogst op voorraad.' },
+    es: { aria: 'Filtrar por procedencia', all: 'Todo', mining: 'Minería', crafting: 'Fabricación', expedition: 'Recolección de Diglings', crops: 'Cultivos', well: 'Pozo', other: 'Otro',
       types: '{k} tipos', type: '1 tipo', worn: 'en uso: {n}', shared: 'Cantidades totales: algunos objetos tienen varias procedencias.',
-      e_mining: 'Aún no tienes nada extraído de la mina.', e_crafting: 'Aún no tienes nada fabricado.', e_expedition: 'Aún no tienes nada de expediciones.', e_crops: 'Aún no tienes ninguna cosecha.' },
-    it: { aria: 'Filtra per provenienza', all: 'Tutto', mining: 'Miniera', crafting: 'Fabbricazione', expedition: 'Spedizioni', crops: 'Colture', well: 'Pozzo', other: 'Altro',
+      e_mining: 'Aún no tienes nada extraído de la mina.', e_crafting: 'Aún no tienes nada fabricado.', e_expedition: 'Aún no tienes nada recolectado por tus Diglings.', e_crops: 'Aún no tienes ninguna cosecha.' },
+    it: { aria: 'Filtra per provenienza', all: 'Tutto', mining: 'Miniera', crafting: 'Fabbricazione', expedition: 'Raccolta dei Diglings', crops: 'Colture', well: 'Pozzo', other: 'Altro',
       types: '{k} tipi', type: '1 tipo', worn: 'in uso: {n}', shared: 'Quantità totali: alcuni oggetti hanno più provenienze.',
-      e_mining: 'Ancora niente di estratto in magazzino.', e_crafting: 'Ancora niente di fabbricato in magazzino.', e_expedition: 'Ancora niente dalle spedizioni in magazzino.', e_crops: 'Ancora nessun raccolto in magazzino.' },
+      e_mining: 'Ancora niente di estratto in magazzino.', e_crafting: 'Ancora niente di fabbricato in magazzino.', e_expedition: 'Ancora niente di raccolto dai Diglings in magazzino.', e_crops: 'Ancora nessun raccolto in magazzino.' },
   };
   const otr = (k, vars = {}) => (OTXT[_lang()] || OTXT.en)[k].replace(/\{(\w+)\}/g, (_, x) => (vars[x] ?? ''));
   const FILTERS = ['all', 'mining', 'crafting', 'expedition', 'crops'];

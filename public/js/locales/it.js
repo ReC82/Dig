@@ -1480,7 +1480,7 @@ I18n.registerLocale("it", {
   "cat_craft": "Anche lingotti e chiavi",
   "cat_egg": "Uovo pronto a schiudersi",
   "cat_incubation": "Incubazione ferma (calore o carezza)",
-  "cat_return": "Spedizione rientrata, coltura matura",
+  "cat_return": "Digling di ritorno, coltura matura",
   "cat_weekly": "Novità della settimana",
   "cat_works": "Lavori terminati",
   "close": "Chiudi",

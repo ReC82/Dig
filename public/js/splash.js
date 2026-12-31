@@ -34,7 +34,7 @@ const DigSplash = (() => {
     ['On rallume les lanternes de la galerie.', 'Relighting the tunnel lanterns.', 'We steken de lantaarns in de gang weer aan.', 'Volviendo a encender los faroles de la galería.'],
     ['Chut… un œuf vient de bouger.', 'Shh… an egg just moved.', 'Sst… er bewoog net een ei.', 'Chis… un huevo acaba de moverse.'],
     ['L\'écho de la grotte répète la question.', 'The cave echo is repeating the question.', 'De echo in de grot herhaalt de vraag.', 'El eco de la cueva está repitiendo la pregunta.'],
-    ['Une expédition est partie sans ses sandwichs.', 'An expedition left without its sandwiches.', 'Een expeditie is zonder boterhammen vertrokken.', 'Una expedición ha salido sin los bocadillos.'],
+    ['Un Digling est parti récolter sans ses sandwichs.', 'A Digling went gathering without its sandwiches.', 'Een Digling is gaan verzamelen zonder boterhammen.', 'Un Digling salió a recolectar sin los bocadillos.'],
     ['On négocie le passage avec un très gros rocher.', 'Negotiating with a very large boulder.', 'We onderhandelen met een heel grote rots.', 'Negociando el paso con una roca enorme.'],
     ['Le puits jure qu\'il a entendu quelqu\'un chanter.', 'The well swears it heard someone singing.', 'De put zweert dat hij iemand hoorde zingen.', 'El pozo jura que ha oído cantar a alguien.'],
     ['Une énigme attend. Elle fait semblant de dormir.', 'A riddle is waiting. It\'s pretending to be asleep.', 'Er wacht een raadsel. Het doet alsof het slaapt.', 'Un enigma espera. Se hace el dormido.'],

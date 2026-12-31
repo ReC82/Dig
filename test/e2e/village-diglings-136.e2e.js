@@ -144,7 +144,7 @@ const admin = (method, url, body) => fetch(BASE + url, { method, headers: { 'Con
   await page.waitForSelector('.vil-diglings .crm-row');
   await pause(1300);
   st = await page.evaluate(() => [...document.querySelectorAll('.crm-state')].map(e => e.textContent));
-  check('retour fiche → liste : « En expédition · 29/30 min »', st.some(t => /En expédition · (29|30) min/.test(t)), JSON.stringify(st));
+  check('retour fiche → liste : « En récolte · 29/30 min »', st.some(t => /En récolte · (29|30) min/.test(t)), JSON.stringify(st));
   await page.click('.vil-top .vil-scr-back');
   await page.waitForSelector('.vil-bscreen .vil-hero');
   await pause(400);

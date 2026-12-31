@@ -55,16 +55,16 @@ const check = (name, cond, extra = '') => results.push(`${cond ? 'OK  ' : 'FAIL'
   const trial = async (s, shots) => {
     const T = '#trial-world-modal', t = Date.now(), press = async (re, last) => { const b = s.page.locator(`${T} .wc-go:visible`, { hasText: re }).first(); await b.waitFor({ timeout: 35000 }); await b.click(); if (!last) await pause(350); };
     await s.page.waitForSelector(`${T} .fyd-pic`); await pause(300); await fits(s, `essai départ ${shots}`, '.fyd-box'); await s.shot(`essai-${shots}`); const first = await s.txt(T);
-    await press(/Partir en expédition/); await press(/Récupérer/); check('essai : +5 XP et niveau 2', /\+5 XP/.test(await s.txt(T)) && /Niveau 2 atteint/.test(await s.txt(T)), await s.txt(T)); await fits(s, `essai retour ${shots}`, '.fyd-box'); await s.shot(`essai-retour-${shots}`);
+    await press(/Partir récolter/); await press(/Récupérer/); check('essai : +5 XP et niveau 2', /\+5 XP/.test(await s.txt(T)) && /Niveau 2 atteint/.test(await s.txt(T)), await s.txt(T)); await fits(s, `essai retour ${shots}`, '.fyd-box'); await s.shot(`essai-retour-${shots}`);
     for (const p of [/Grotte du givre/, /Clairière/]) { await press(p); await press(/Récupérer/); }
     check('essai : 2/2, départ spécial retiré, ordinaire ouvert', /2 \/ 2/.test(await s.txt(T)) && /reviens demain/.test(await s.txt(T)) && await s.page.locator(`${T} .wc-go:visible`).count() === 1); await s.shot(`essai-limite-${shots}`);
-    await press(/Partir en expédition/); await press(/Récupérer/, true); await pause(500); check('essai terminé en moins de 60 s', /repart quand même/.test(await s.txt(T)) && Date.now() - t < 60000, `${Date.now() - t}`); await fits(s, `essai fin ${shots}`, '.fyd-box'); await s.shot(`essai-fin-${shots}`);
+    await press(/Partir récolter/); await press(/Récupérer/, true); await pause(500); check('essai terminé en moins de 60 s', /repart quand même/.test(await s.txt(T)) && Date.now() - t < 60000, `${Date.now() - t}`); await fits(s, `essai fin ${shots}`, '.fyd-box'); await s.shot(`essai-fin-${shots}`);
     results.push(`     durée de l'essai : ${Math.round((Date.now() - t) / 1000)} s`); return first;
   };
   const jobs = {
     fiche: async () => {
       const s = await open('a', 390, 844, true), { page, uid } = s, nv = s.own('givrelutin', 'noel_2026'); await s.diglings();
-      const card = await s.txt('.cr-creature'); check('fiche : niveau 1, XP, historique, sacoche ou rien, deux sections', /Niveau 1/.test(card) && /0 \/ 20 XP/.test(card) && /Expéditions/.test(await s.txt(ORD)) && /Monde de Niviko/.test(await s.txt(WORLD)) && /0 \/ 2/.test(await s.txt(WORLD)) && !/ne gagne pas/.test(card), card);
+      const card = await s.txt('.cr-creature'); check('fiche : niveau 1, XP, historique, sacoche ou rien, deux sections', /Niveau 1/.test(card) && /0 \/ 20 XP/.test(card) && /Récoltes/.test(await s.txt(ORD)) && /Monde de Niviko/.test(await s.txt(WORLD)) && /0 \/ 2/.test(await s.txt(WORLD)) && !/ne gagne pas/.test(card), card);
       check('ordinaire : 30 min ⚡10, +5 XP ; monde : 15 min ⚡30, +2 XP', /30 min · ⚡10/.test(await s.txt(ORD)) && /\+5 XP/.test(await s.txt(ORD)) && /15 min · ⚡30/.test(await s.txt(WORLD)) && /\+2 XP/.test(await s.txt(WORLD)), `${await s.txt(ORD)} / ${await s.txt(WORLD)}`);
       await fits(s, 'fiche 390', '.cr-creature'); await s.shot('fiche-390', '.cr-creature'); await s.shot('ordinaire-390', ORD); await s.shot('monde-390', WORLD);
       await page.locator(`${ORD} .crx-go`).first().evaluate(b => { b.click(); b.click(); }); await page.waitForSelector(`${ORD} .crx-live`); check('ordinaire : un seul départ, monde masqué pendant la sortie', runs(uid).length === 1 && /"mode":"normal"/.test(runs(uid)[0].params) && await page.locator(WORLD).count() === 0);

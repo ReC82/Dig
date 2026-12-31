@@ -9025,11 +9025,11 @@
    "at": "2026-12-27T21:59:45.043Z"
   },
   "push.cat_return": {
-   "text": "Spedizione rientrata, coltura matura",
-   "src": "4d896b984e02",
+   "text": "Digling di ritorno, coltura matura",
+   "src": "52eb14494416",
    "origin": "ai",
-   "by": "claude-opus-5-6 (session #209)",
-   "at": "2026-12-27T21:59:45.043Z"
+   "by": "claude-opus-5-6 (session #277)",
+   "at": "2026-12-31T07:22:45.899Z"
   },
   "push.cat_weekly": {
    "text": "Novità della settimana",
