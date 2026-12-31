@@ -638,6 +638,13 @@ const DigVillage = (() => {
     openCatalog(type);
     if (typeof switchView === 'function') switchView('village');
   }
+  let _wantCrops = false;
+  /** #267 : vue d'ensemble des cultures et du verger, le village étant ouvert ou non. */
+  function goToCrops() {
+    if (!_allowed) return;
+    if (_opened && _data) { if (_screen != null) _closeScreen(false); _sel = { kind: 'crops' }; _msg = null; render(); return; }
+    _wantCrops = true; if (typeof switchView === 'function') switchView('village');
+  }
   let _wantOrchard = false;
   /** #241 : depuis la découverte d'une graine → parcelle libre et préparation du verger, sinon l'état du village. */
   function goToOrchard() { _wantOrchard = true; if (_opened && _data) { _orGo(); return; } if (typeof switchView === 'function') switchView('village'); }
@@ -707,6 +714,7 @@ const DigVillage = (() => {
     const target = built || (_wantBuilding != null && _data && (_data.buildings || []).find(x => x.id === _wantBuilding)); _wantBuilding = null;
     if (target) _openScreen(target.id);
     if (_wantOrchard) _orGo();   // #241
+    if (_wantCrops) { _wantCrops = false; if (_cr()) { _sel = { kind: 'crops' }; render(); } }   // #267
   }
   function close() {
     _monLeave(); _pgLeave(false); _opened = false; _screen = null; _stopTick(); if (_cropTimer) { clearInterval(_cropTimer); _cropTimer = 0; } if (_pwTimer) { clearInterval(_pwTimer); _pwTimer = 0; } _pwFx = null; _incStop(); _cropGain = null; _cropFx = null;
@@ -3787,7 +3795,7 @@ const DigVillage = (() => {
   /** Butin récolté depuis la fiche de retour (#259) : stocks et bulles relus si le village est affiché. */
   async function reload() { if (_opened && !_busy && await _load()) render(); }
 
-  return { reload, init, onAccount, onAccess, open, openCatalog, openMonuments, goTo, goToOrchard, seedSheet, seedLog, goToBuilding, openDigling, close, isAllowed, backDepth, goUp, refreshWallet, _test: { TXT, tr, receive: _setData, secLeft: _secLeft, keysReady: _keysReady, catTab: _catTab, blockers: (d, id) => { const k = _data; _data = d; try { return _blockers(_cat(id)); } finally { _data = k; } }, listed: d => { const k = _data; _data = d; try { return { build: d.catalog.filter(_buildable).map(c => c.id), up: _upgradable().map(b => b.type) }; } finally { _data = k; } }, lock: (d, px, py) => { const k = _data; _data = d; try { return _parcelLock(px, py); } finally { _data = k; } }, cam: () => ({ ...cam }), mode: () => _mode, screen: () => _screen, openScreen: id => _openScreen(id), ghost: () => (_ghost ? { ..._ghost } : null), paintMs: () => _paintMs, incs: () => (_data ? _data.buildings.map(b => ({ id: b.id, type: b.type, ..._incOf(b) })).filter(s => s.state !== 'empty') : []), sel: () => (_sel ? { ..._sel } : null) } };
+  return { reload, init, onAccount, onAccess, open, openCatalog, openMonuments, goTo, goToOrchard, goToCrops, seedSheet, seedLog, goToBuilding, openDigling, close, isAllowed, backDepth, goUp, refreshWallet, _test: { TXT, tr, receive: _setData, secLeft: _secLeft, keysReady: _keysReady, catTab: _catTab, blockers: (d, id) => { const k = _data; _data = d; try { return _blockers(_cat(id)); } finally { _data = k; } }, listed: d => { const k = _data; _data = d; try { return { build: d.catalog.filter(_buildable).map(c => c.id), up: _upgradable().map(b => b.type) }; } finally { _data = k; } }, lock: (d, px, py) => { const k = _data; _data = d; try { return _parcelLock(px, py); } finally { _data = k; } }, cam: () => ({ ...cam }), mode: () => _mode, screen: () => _screen, openScreen: id => _openScreen(id), ghost: () => (_ghost ? { ..._ghost } : null), paintMs: () => _paintMs, incs: () => (_data ? _data.buildings.map(b => ({ id: b.id, type: b.type, ..._incOf(b) })).filter(s => s.state !== 'empty') : []), sel: () => (_sel ? { ..._sel } : null) } };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = DigVillage;

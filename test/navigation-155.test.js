@@ -64,10 +64,10 @@ test('coffres : rayon 📦 Coffres de la Boutique, mêmes achats, accessible aux
   assert.match(body('openShopChest'), /\/api\/me\/shop\/chest\/open/);
 });
 
-test('objectifs personnels retirés (#217) : Quotidien = Jour et Semaine, plus aucun écran ni nouvel objectif', () => {
+test('objectifs personnels retirés (#217) : Quotidien = Jour, Semaine et Épreuves (#267), plus aucun écran ni nouvel objectif', () => {
   const d = body('renderDaily');
   assert.ok(d.indexOf('daily-missions-list') > 0 && d.indexOf('weekly-missions-list') > d.indexOf('daily-missions-list'));
-  assert.match(body('_dailyTabs'), /\['day', 'week'\]/);
+  assert.match(body('_dailyTabs'), /\['day', 'week', 'challenges'\]/);
   assert.ok(!/\bQuests\b|quests-list|goals/.test(main), 'plus aucun appel dans le jeu');
 });
 

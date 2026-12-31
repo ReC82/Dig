@@ -54,6 +54,7 @@ const DigDiscover = (() => {
     galleries: { path: ['dig:challenges', 'ch:galleries'], leaves: ['ch:galleries'] },   // #251
     tower: { path: ['dig:challenges', 'ch:tower'], leaves: ['ch:tower'] },   // #246
     weekly_missions: { path: ['nav:daily', 'daily:week'], leaves: ['daily:week'] },   // #217
+    daily_challenges: { path: ['nav:daily', 'daily:challenges'], leaves: ['daily:challenges'] },   // #267
     phone_notifs: { path: ['hdr:profile', 'prof:settings', 'set:push'], leaves: ['set:push'] },   // #209
   };
   const DESC_ID = 'disc-new-desc';
