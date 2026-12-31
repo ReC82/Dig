@@ -5556,11 +5556,24 @@ button.collection-week-season { font: inherit; font-size: 0.66rem; background: n
 .rage-pbtn .rage-potion-ico { width: 28px; height: 28px; line-height: 28px; }
 .rage-sub { margin: 0; font-size: 0.7rem; color: #b6b9c6; text-align: center; }
 .rage-help { margin: 0; font-size: 0.82rem; line-height: 1.4; text-align: left; }
-.rage-pick { display: flex; flex-direction: column; gap: 8px; }
+.rage-pick { display: flex; flex-direction: column; gap: 8px; scroll-margin-bottom: 84px; }
 .rage-prow { display: flex; align-items: center; gap: 6px; }
 .rage-pname { flex: 1 1 auto; font-size: 0.82rem; }
 .rage-drink { font-size: 0.8rem; font-weight: 700; padding: 4px 14px; min-height: 44px; border-radius: 999px; border: 1px solid #ff8a3d; background: #7c2d12; color: #fff; cursor: pointer; }
 .rage-drink:disabled { opacity: 0.5; cursor: default; }
+/* Potion de Force (#242) : une ligne sous la jauge, seulement pendant l'effet */
+.rage-force { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 28px; margin-bottom: 8px; padding: 0 8px; border-radius: 999px; overflow: hidden; border: 1px solid #4ade80; background: #0f2417; }
+.rage-force-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: linear-gradient(180deg, #15803d, #166534); transition: width 0.25s linear; }
+.rage-force .rage-potion-ico { position: relative; flex: none; }
+.rage-force-txt { position: relative; font-size: 0.78rem; font-weight: 700; color: #fff; text-shadow: 0 0 3px #000; font-variant-numeric: tabular-nums; }
+.rage-force.is-blunt { border-color: #9ca3af; }
+.rage-force.is-blunt .rage-force-fill { background: #374151; }
+.rage-force.is-new { animation: force-pour 0.45s ease-out; }
+@keyframes force-pour { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
+.rage-drink.is-force { border-color: #4ade80; background: #14532d; }
+.float-text.dmg.dmg-force { color: #86efac; font-size: 1.15rem; }
+#block.force-on { outline: 2px solid rgba(74, 222, 128, 0.75); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .rage-force.is-new { animation: none; } .rage-force-fill { transition: none; } }
 .rage-crack { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3; opacity: 0;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23ffb347' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M50 50 L38 30 L41 14 L33 2'/%3E%3Cpath d='M50 50 L70 40 L84 44 L98 34'/%3E%3Cpath d='M50 50 L58 70 L52 84 L60 98'/%3E%3Cpath d='M50 50 L30 58 L16 54 L2 64'/%3E%3Cpath d='M41 14 L52 8'/%3E%3Cpath d='M70 40 L74 26'/%3E%3Cpath d='M30 58 L24 74'/%3E%3C/g%3E%3C/svg%3E");
   background-size: 100% 100%; filter: drop-shadow(0 0 3px #ff6a00) drop-shadow(0 0 6px rgba(255,90,0,0.7));

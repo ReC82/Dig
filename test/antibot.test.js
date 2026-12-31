@@ -165,8 +165,8 @@ test('budget : dégâts max par clic et par seconde = valeurs max du client', ()
   const main = fs.readFileSync(path.join(ROOT, 'public/js/main.js'), 'utf8');
   // Pioche à charges (#71) : le coup manuel passe par PickaxeCharges.hit(GameState.damage), qui renvoie ces dégâts ou 1
   assert.deepStrictEqual([...main.matchAll(/Blocks\.hit\(([^)]*)\)/g)].map(m => m[1]).sort(), ['dmg', 'strike.damage']);
-  // #81 : coup plein = GameState.damage + bonus de souvenirs, plafonné par GameState.eventBonusCaps.damage
-  assert.match(main, /const full = MicroBonus\.clickDamage\(GameState\.damage, GameState\.eventBonuses, \{ block: Blocks\.natureOf\(Blocks\.current\), cap: GameState\.eventBonusCaps\.damage \}\);\s+(?:\/\/[^\n]*\n\s+)?const savePct = MicroBonus\.chargeSavePct\([^\n]+\n\s+const strike = PickaxeCharges\.hit\(full, Date\.now\(\), savePct\);/);
+  // #81 : coup plein = GameState.damage + bonus de souvenirs, plafonné par GameState.eventBonusCaps.damage ; #242 : + Potion de Force active (forcePotion.extraDamage au serveur)
+  assert.match(main, /const usual = MicroBonus\.clickDamage\(GameState\.damage, GameState\.eventBonuses, \{ block: Blocks\.natureOf\(Blocks\.current\), cap: GameState\.eventBonusCaps\.damage \}\);\s+const force = _forceBonus\(\), full = GameState\.normAmount\(usual \+ force\);\s+(?:\/\/[^\n]*\n\s+)?const savePct = MicroBonus\.chargeSavePct\([^\n]+\n\s+const strike = PickaxeCharges\.hit\(full, Date\.now\(\), savePct\);/);
   // Les bonus n'entrent dans le jeu QUE par GameState.setEventBonuses, qui borne aux bornes techniques SAFETY_BOUNDS
   for (const f of fs.readdirSync(path.join(ROOT, 'public/js')).filter(x => x.endsWith('.js'))) {
     const src = fs.readFileSync(path.join(ROOT, 'public/js', f), 'utf8');

@@ -743,11 +743,9 @@ function renderStats() {
   // Pioche émoussée (#71) : 1 dégât par coup tant que la réserve n'est pas revenue au seuil
   // Dégâts réels du prochain coup sur CE bloc, bonus des souvenirs compris (05/12), au plus 2 décimales ; ✨ si un souvenir y contribue
   {
-    const full = Blocks.current && GameState.eventBonuses.length
-      ? MicroBonus.clickDamage(GameState.damage, GameState.eventBonuses, { block: Blocks.natureOf(Blocks.current), cap: GameState.eventBonusCaps.damage })
-      : GameState.damage;
+    const full = _manualDamage(), usual = GameState.normAmount(full - _forceBonus());
     elDamage.textContent = PickaxeCharges.isActive() && GameState.pickaxe.depleted ? '1 🪫'
-      : `${NumFmt.damage(full)}${full > GameState.damage ? '✨' : ''}`;
+      : `${NumFmt.damage(full)}${full > usual ? '💪' : full > GameState.damage ? '✨' : ''}`;
   }
 
   // Pioche : indicateur visuel du skin actif
@@ -3282,6 +3280,7 @@ async function _loadInventoryAccess() {
   // #166 : mode Rage — jauge sous le bloc, potions, maintien de 3 s pendant la Rage
   if (typeof DigRage !== 'undefined') {
     DigRage.setDeps({ api: _apiFetch, controllerId: () => _tabId, block: () => Blocks.current, onBreak: _rageDestroy,
+      damage: _manualDamage, blunt: () => !PickaxeCharges.isFull(), onForce: on => { elBlock.classList.toggle('force-on', on); renderStats(); renderBlock(); },   // #242
       canPlay: () => !Save.disabled && !blockAnimating && !discoveryOpen(),
       prepare: async () => { Save.save(); await _syncToCloud(); },
       notify: (icon, msg, type, ev) => showAchievement(icon, msg, type || 'warning', { cat: 'mine', ev: ev || 'rage' }) });
@@ -9796,6 +9795,16 @@ function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSusp
   }
 }
 
+/** Potion de Force active (#242) : dégâts fixes en plus, sinon 0. */
+function _forceBonus() { return typeof DigRage !== 'undefined' ? DigRage.forceBonus() : 0; }
+/** Dégâts du prochain coup manuel à pleine charge sur ce bloc, tous bonus compris. */
+function _manualDamage() {
+  const base = Blocks.current && GameState.eventBonuses.length
+    ? MicroBonus.clickDamage(GameState.damage, GameState.eventBonuses, { block: Blocks.natureOf(Blocks.current), cap: GameState.eventBonusCaps.damage })
+    : GameState.damage;
+  return GameState.normAmount(base + _forceBonus());
+}
+
 let _saveFloatMs = 0;
 function onBlockHit(cx, cy, ev) {
   if (blockAnimating || Save.disabled) return;   // page sans la main (#18, #35) : aucun coup
@@ -9839,9 +9848,11 @@ function onBlockHit(cx, cy, ev) {
   const suspicious = _isSuspiciousCPS();
   if (suspicious) GameState.seasonStats.suspiciousScore++;
 
+  // Potion de Force (#242) : bonus fixe ajouté au total, seulement pour un coup manuel à pleine charge
   // Pioche à charges (#71) : 1 charge par coup à pleine puissance ; émoussée = 1 dégât, sans bonus.
   // Bonus des souvenirs d'événements possédés (#81, 04/12) : un par type, sans plafond de cumul (décision du 05/12)
-  const full = MicroBonus.clickDamage(GameState.damage, GameState.eventBonuses, { block: Blocks.natureOf(Blocks.current), cap: GameState.eventBonusCaps.damage });
+  const usual = MicroBonus.clickDamage(GameState.damage, GameState.eventBonuses, { block: Blocks.natureOf(Blocks.current), cap: GameState.eventBonusCaps.damage });
+  const force = _forceBonus(), full = GameState.normAmount(usual + force);
   // Pioche économe (#81 v2, 05/12) : une part des coups à pleine puissance ne consomme pas de charge
   const savePct = MicroBonus.chargeSavePct(GameState.eventBonuses, { block: Blocks.natureOf(Blocks.current), cap: GameState.eventBonusCaps.chargeSavePct });
   const strike = PickaxeCharges.hit(full, Date.now(), savePct);
@@ -9858,7 +9869,7 @@ function onBlockHit(cx, cy, ev) {
   // Son de pioche (#97) : un seul par coup validé, aligné sur l'animation ; rien si le joueur ne l'a pas activé
   DigAudio.hit(Blocks.current.type, { blunt: !strike.full, destroyed });
 
-  spawnFloatText(t('notif.damage_float', { amount: NumFmt.damage(strike.damage) }), strike.full ? 'dmg' : 'dmg dmg-blunt', cx, cy);
+  spawnFloatText(t('notif.damage_float', { amount: NumFmt.damage(strike.damage) }), strike.full ? (force ? 'dmg dmg-force' : 'dmg') : 'dmg dmg-blunt', cx, cy);
   if (strike.saved) {   // coup gratuit de la pioche économe : signalé au plus une fois par seconde
     const now = performance.now();
     if (now - _saveFloatMs > 1000) { _saveFloatMs = now; spawnFloatText(t('notif.charge_saved_float'), 'coin-souvenir charge-saved', cx - 20, cy + 26); }

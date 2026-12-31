@@ -1,6 +1,6 @@
 'use strict';
 /**
- * ragePotionCraft.js — fabrication des potions de Rage I / II / III dans l'Atelier d'alchimie (#228, GO du propriétaire du 28/12/2026).
+ * ragePotionCraft.js — fabrication des potions de Rage I / II / III et de la Potion de Force (#242) dans l'Atelier d'alchimie (#228, GO du propriétaire du 28/12/2026).
  *
  *   - AUCUN second moteur : mêmes potions, durées, stock et règles que server/rage.js (classées, jamais d'œuf fossile). Ce module
  *     ne fait qu'ajouter une origine au stock ; le bâtiment est l'Atelier d'alchimie de server/alchemy.js, dont les catalyseurs ne changent pas.
@@ -20,11 +20,14 @@ const origins  = require('./resourceOrigins');
 const previews = require('./previews');
 const rage     = require('./rage');
 const village  = require('./village');
+const force    = require('./forcePotion');
 const alchemy  = require('./alchemy');
 
 const conn = () => db.getDb();
 const { VillageError } = village;
-const BY_ID = new Map(rage.POTIONS.map(p => [p.id, p]));
+/** Potions préparées ici, dans l'ordre d'affichage ; `force` (#242) n'est proposée qu'aux comptes où son drapeau est ouvert. */
+const POTIONS = [...rage.POTIONS, force.POTION];
+const BY_ID = new Map(POTIONS.map(p => [p.id, p]));
 const image = id => `/assets/rage/${id}-128.webp`;
 
 /** Barème de départ (tools/balance/rage-potions-228-sim.js), réglable au panel. */
@@ -34,9 +37,13 @@ const DEFAULTS = {
     rage_1: { enabled: true, minutes: 10, materials: { baies: 6, herbes: 6 } },
     rage_2: { enabled: true, minutes: 20, materials: { baies: 4, herbes: 6, viande: 2, croc: 1 } },
     rage_3: { enabled: true, minutes: 40, materials: { herbes: 8, viande: 4, corne: 1, ble: 3 } },
+    force:  { enabled: true, minutes: 10, materials: { herbes: 4, viande: 2 } },
   },
+  // #242 : dégâts ajoutés à chaque coup, durée, profondeur déjà atteinte une fois pour la préparer (tools/balance/force-potion-242-sim.js)
+  force: { damage: 5, secs: 30, minDepth: 150 },
 };
-const LIMITS = { maxQty: [1, 20], maxOwned: [1, 100], dailyMax: [1, 200], minutes: [1, 1440], material: [1, 1000] };
+const LIMITS = { maxQty: [1, 20], maxOwned: [1, 100], dailyMax: [1, 200], minutes: [1, 1440], material: [1, 1000], force: { damage: [0.5, 20], secs: [5, 300], minDepth: [0, 100_000] } };
+const FORCE_LABELS = { damage: 'Force : dégâts par coup', secs: 'Force : durée (s)', minDepth: 'Force : profondeur requise' };
 const GLOBALS = { maxQty: 'Potions par lot', maxOwned: 'Potions de chaque sorte au plus', dailyMax: 'Potions lancées par jour' };
 const _json = (s, d) => { try { return s ? JSON.parse(s) : d; } catch (_) { return d; } };
 /** Ingrédient admis : ressource naturelle qui n'est pas une graine. */
@@ -74,10 +81,10 @@ function init() {
     CREATE TRIGGER IF NOT EXISTS trg_potion_crafts_no_delete BEFORE DELETE ON potion_crafts
       BEGIN SELECT RAISE(ABORT, 'Lots de potions conservés (#228)'); END;
   `);
-  origins.register('rage_potions', 'crafting', () => rage.POTIONS.map(p => p.id));   // #226 : potions visibles dans l'inventaire (lecture seule)
+  origins.register('rage_potions', 'crafting', () => POTIONS.map(p => p.id));   // #226 : potions visibles dans l'inventaire (lecture seule)
   origins.registerOwned('rage_potions', uid => {
     const own = rage.potionAccess(uid) ? rage.stockOf(uid) : {};
-    return rage.POTIONS.filter(p => own[p.id]).map(p => ({ item: p.id, qty: own[p.id], names: p.names, image: image(p.id), icon: p.icon, rarity: null }));
+    return POTIONS.filter(p => own[p.id]).map(p => ({ item: p.id, qty: own[p.id], names: p.names, image: image(p.id), icon: p.icon, rarity: null }));
   });
 }
 
@@ -94,13 +101,14 @@ function settings() {
   try { r = conn().prepare('SELECT * FROM potion_craft_settings WHERE id = 1').get(); } catch (_) { r = null; }
   const d = _json(r?.data, {}) || {}, out = {};
   for (const k of Object.keys(GLOBALS)) out[k] = d[k] ?? DEFAULTS[k];
-  out.recipes = Object.fromEntries(rage.POTIONS.map(({ id }) => [id, structuredClone({ ...DEFAULTS.recipes[id], ...(d.recipes?.[id] ?? {}) })]));
+  out.recipes = Object.fromEntries(POTIONS.map(({ id }) => [id, structuredClone({ ...DEFAULTS.recipes[id], ...(d.recipes?.[id] ?? {}) })]));
+  out.force = { ...DEFAULTS.force, ...(d.force ?? {}) };
   return { ...out, version: r?.version ?? 0, updatedAt: r?.updated_at ?? null, updatedBy: r?.updated_by ?? null };
 }
 
 function updateSettings(input = {}, { actor = 'admin' } = {}) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new VillageError(400, 'Réglages invalides.', 'bad_setting');
-  const before = settings(), next = { recipes: structuredClone(before.recipes) };
+  const before = settings(), next = { recipes: structuredClone(before.recipes), force: { ...before.force } };
   const int = (v, [lo, hi], label) => {
     const n = Number(v);
     if (v === null || v === '' || typeof v === 'boolean' || !Number.isSafeInteger(n) || n < lo || n > hi) throw new VillageError(400, `${label} : entier entre ${lo} et ${hi}.`, 'bad_setting');
@@ -126,10 +134,18 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
       cur.materials = village.checkRecipe({ materials: mats }, label).materials;
     }
   }
+  for (const [k, v] of Object.entries(input.force ?? {})) {
+    if (!FORCE_LABELS[k]) throw new VillageError(400, `Réglage inconnu : ${String(k).slice(0, 40)}.`, 'bad_setting');
+    if (k !== 'damage') { next.force[k] = int(v, LIMITS.force[k], FORCE_LABELS[k]); continue; }
+    const n = typeof v === 'boolean' || v === '' || v === null ? NaN : Number(v), [lo, hi] = LIMITS.force.damage;
+    if (!(n >= lo && n <= hi) || Math.abs(n * 100 - Math.round(n * 100)) > 1e-9) throw new VillageError(400, `${FORCE_LABELS.damage} : entre ${lo} et ${hi}, deux décimales au plus.`, 'bad_setting');
+    next.force.damage = n;
+  }
   if (next.maxQty > next.maxOwned) throw new VillageError(400, 'Potions par lot : pas plus que le maximum possédé.', 'bad_setting');
   const changes = {};
   for (const k of Object.keys(GLOBALS)) if (next[k] !== before[k]) changes[k] = { from: before[k], to: next[k] };
-  for (const { id } of rage.POTIONS) if (JSON.stringify(next.recipes[id]) !== JSON.stringify(before.recipes[id])) changes[id] = { from: before.recipes[id], to: next.recipes[id] };
+  if (JSON.stringify(next.force) !== JSON.stringify(before.force)) changes.force_effect = { from: before.force, to: next.force };
+  for (const { id } of POTIONS) if (JSON.stringify(next.recipes[id]) !== JSON.stringify(before.recipes[id])) changes[id] = { from: before.recipes[id], to: next.recipes[id] };
   if (Object.keys(changes).length) {
     db.runTransaction(() => {
       conn().prepare(`INSERT INTO potion_craft_settings (id, data, version, updated_by) VALUES (1, ?, 1, ?)
@@ -160,12 +176,13 @@ function _op(userId, kind, body, opts, fn) {
 function start(userId, body = {}, opts = {}) {
   const p = BY_ID.get(String(body.item ?? '')), qty = body.qty ?? 1;
   return _op(userId, 'potion_start', body, opts, ({ scope, stockKey, req, now }, cur) => {
-    if (!p) throw new VillageError(400, 'Potion inconnue.', 'bad_item');
+    if (!p || (p.id === force.POTION.id && !force.open(userId))) throw new VillageError(400, 'Potion inconnue.', 'bad_item');
     const s = settings(), x = s.recipes[p.id];
     if (!Number.isSafeInteger(qty) || qty < 1 || qty > s.maxQty) throw new VillageError(400, `Quantité : entre 1 et ${s.maxQty}.`, 'bad_qty');
     if (cur) throw new VillageError(409, 'Une potion est déjà en préparation.', 'potion_busy');
     if (body.version !== undefined && body.version !== s.version) throw new VillageError(409, 'La recette vient de changer : vérifie le nouveau coût.', 'recipe_changed');
     if (!x.enabled) throw new VillageError(409, 'Cette recette est en pause.', 'recipe_off');
+    if (p.id === force.POTION.id && rage.provenDepth(userId) < s.force.minDepth) throw new VillageError(409, `Descends d'abord une fois à ${s.force.minDepth} m.`, 'potion_depth');
     if ((rage.stockOf(userId)[p.id] ?? 0) + qty > s.maxOwned) throw new VillageError(409, `Au plus ${s.maxOwned} potions de cette sorte.`, 'potion_full');
     if (launchedToday(userId, now) + qty > s.dailyMax) throw new VillageError(409, `Au plus ${s.dailyMax} potions par jour.`, 'potion_daily');
     const materials = Object.fromEntries(Object.entries(x.materials).map(([k, q]) => [k, q * qty])), cost = { coins: 0, gems: 0, fragments: 0, materials };
@@ -201,10 +218,12 @@ function sourcesFor(userId, ids) {
 /** Bloc `alchemy.potions` de la vue du village ; null = fermé pour ce compte. */
 function villageView(userId, now = Date.now()) {
   if (!open(userId)) return null;
-  const s = settings(), own = rage.stockOf(userId), j = active(userId), secs = rage.settings();
+  const s = settings(), own = rage.stockOf(userId), j = active(userId), secs = rage.settings(), F = force.POTION.id;
+  const shown = POTIONS.filter(p => p.id !== F || force.open(userId) || j?.item === F);   // un lot lancé reste visible et récupérable après un OFF
+  const effect = p => (p.id === F ? { secs: s.force.secs, damage: s.force.damage, minDepth: s.force.minDepth, locked: rage.provenDepth(userId) < s.force.minDepth } : { tier: p.tier, secs: secs[`potion${p.tier}Secs`] });
   return { version: s.version, maxQty: s.maxQty, maxOwned: s.maxOwned, dailyMax: s.dailyMax, today: launchedToday(userId, now),
-    items: rage.POTIONS.map(p => ({ id: p.id, tier: p.tier, names: p.names, icon: p.icon, image: image(p.id), secs: secs[`potion${p.tier}Secs`], owned: own[p.id] ?? 0, ...s.recipes[p.id] })),
-    sources: sourcesFor(userId, rage.POTIONS.flatMap(p => Object.keys(s.recipes[p.id].materials))),
+    items: shown.map(p => ({ id: p.id, names: p.names, icon: p.icon, image: image(p.id), ...effect(p), owned: own[p.id] ?? 0, ...s.recipes[p.id] })),
+    sources: sourcesFor(userId, shown.flatMap(p => Object.keys(s.recipes[p.id].materials))),
     job: j ? { id: j.id, item: j.item, qty: j.qty, startedAt: j.started_ms, endsAt: j.ready_ms } : null };
 }
 
@@ -213,8 +232,8 @@ function villageView(userId, now = Date.now()) {
 function adminView() {
   const c = conn();
   return {
-    feature: { rage: previews.settings(rage.KEY).mode, potions: previews.settings(rage.POTIONS_KEY).mode }, settings: settings(), defaults: DEFAULTS, limits: LIMITS,
-    potions: rage.POTIONS.map(p => ({ id: p.id, name: p.names.fr })),
+    feature: { rage: previews.settings(rage.KEY).mode, potions: previews.settings(rage.POTIONS_KEY).mode, force: previews.settings(force.KEY).mode }, settings: settings(), defaults: DEFAULTS, limits: LIMITS,
+    potions: POTIONS.map(p => ({ id: p.id, name: p.names.fr })),
     ingredients: forage.RESOURCES.filter(r => isIngredient(r.id)).map(r => ({ id: r.id, name: r.names.fr })),
     stats: c.prepare('SELECT item, SUM(qty) made, COUNT(DISTINCT user_id) players, SUM(collected_ms IS NULL) running FROM potion_crafts GROUP BY item').all(),
     recent: c.prepare('SELECT * FROM potion_crafts ORDER BY id DESC LIMIT 30').all().map(r => ({ id: r.id, username: db.getUserById(r.user_id)?.username ?? `#${r.user_id}`, item: r.item, qty: r.qty,
@@ -222,4 +241,4 @@ function adminView() {
   };
 }
 
-module.exports = { DEFAULTS, LIMITS, init, open, isPublic, isIngredient, settings, updateSettings, start, collect, launchedToday, sourcesFor, villageView, adminView };
+module.exports = { POTIONS, DEFAULTS, LIMITS, init, open, isPublic, isIngredient, settings, updateSettings, start, collect, launchedToday, sourcesFor, villageView, adminView };

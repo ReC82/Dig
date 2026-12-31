@@ -169,6 +169,24 @@ const FEATURES = {
     description: 'Potions Rage I/II/III fabriquées à l\'Atelier d\'alchimie (#228, recettes 🏡 Mon village → ⚗️ Alchimie) et données aux paliers de 100/250/500 m (rétroactifs, une fois) : même Rage sans vider la jauge, blocs classés, jamais d\'œuf fossile. Exige aussi le mode Rage. TEST : mine d\'essai gratuite pour tous (potions, blocs et durée de test ; aucun débit ni gain), potions réelles fermées et conservées. OFF : potions masquées et inutilisables, stocks conservés. Privé/pilote : RÉEL pour les comptes listés seulement.',
     testReady: 'test/rage-potions-test-166.test.js : base entière comparée avant / après un essai complet, compte standard et lody',
   },
+  // #242 : Potion de Force (GO du 29/12/2026), RÉELLE ; suit aussi les drapeaux des potions de Rage (même atelier, même panneau).
+  force_potion: {
+    label: 'Potion de Force',
+    ticket: 242,
+    items: 'none',
+    ownEntry: true,
+    description: 'Potion préparée à l\'Atelier d\'alchimie : dégâts fixes en plus à chaque coup manuel à pleine charge pendant 30 s. Ni Auto-Dig, ni bombe, ni pioche émoussée, jamais pendant une Rage. Réglages : 🏡 Mon village → ⚗️ Alchimie. Exige aussi la Rage et ses potions. OFF : ni préparation ni utilisation, potions et lot en cours conservés.',
+  },
+  // #242/#219 : préparer, boire et comparer, isolé. `publicLocked` : le réel est `force_potion`.
+  force_trial: {
+    label: 'Potion de Force (essai rapide)',
+    ticket: 242,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Essai rapide (#242) : TEST gratuit seulement. La vraie potion a son propre drapeau, force_potion.',
+    description: 'Paramètres → Bêta → Essais rapides : préparer une Potion de Force, puis casser le même bloc avant, pendant et après ses 30 s. Recette et bonus du vrai jeu, préparation ÷ 720. TEST : aucun débit, potion, bloc ni gain réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    testReady: 'test/force-potion-242.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
+  },
   // #169 : Atelier d'alchimie (GO du propriétaire du 25/12/2026). Comme `rage` : en private/pilot, RÉEL pour les comptes listés.
   // OFF = arrêt d'urgence : ni fabrication ni utilisation, bâtiments et stocks de catalyseurs conservés.
   alchemy: {

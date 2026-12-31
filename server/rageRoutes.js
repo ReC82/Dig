@@ -8,6 +8,7 @@
  *   POST /api/rage/hold          { seq, depth, controllerId } début du maintien (horodatage serveur)
  *   POST /api/rage/hold-cancel   {} maintien relâché
  *   POST /api/rage/break         { seq, depth, requestId, controllerId } fin du maintien → destruction enregistrée
+ *   POST /api/rage/force         { requestId, controllerId } boire une Potion de Force (#242)
  *   POST /api/rage/seen          {} notifications de paliers vues
  * Essai gratuit des potions (#139, mode `test` de `rage_potions` ; mine d'essai isolée, ragePotionTest.js) :
  *   GET  /api/rage/test ; POST /api/rage/test/{drink,refill,hold,hold-cancel,break,mine}
@@ -19,6 +20,7 @@
 const rage     = require('./rage');
 const previews = require('./previews');
 const trial    = require('./ragePotionTest');
+const force    = require('./forcePotion');
 
 function register(app, { limit, requireAdmin, actorOf, playSession, notControllerBody }) {
   const fail = (res, err, label) => {
@@ -47,6 +49,7 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
     try { res.json(rage.playerView(req.session.userId)); } catch (err) { fail(res, err, 'GET /api/rage'); }
   });
   player('/api/rage/activate', rage.activate, 'POST /api/rage/activate');
+  player('/api/rage/force', force.drink, 'POST /api/rage/force');   // #242
   player('/api/rage/hold', rage.holdStart, 'POST /api/rage/hold');
   player('/api/rage/hold-cancel', uid => rage.holdCancel(uid), 'POST /api/rage/hold-cancel');
   player('/api/rage/break', rage.breakBlock, 'POST /api/rage/break');
