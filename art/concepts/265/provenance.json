@@ -1,0 +1,66 @@
+{
+ "ticket": 265,
+ "authorization": "ticket #265 + politique #154",
+ "calls": [
+  {
+   "at": "2026-12-31T05:37:39.892Z",
+   "source": "concept-265",
+   "target": "concept-265:grotte",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1536",
+    "quality": "high"
+   },
+   "ok": true,
+   "file": "grotte-1.webp",
+   "cost_usd": 0.056,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 20979,
+   "usage": {
+    "input_tokens": 226,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 226
+    },
+    "output_tokens": 1372,
+    "output_tokens_details": {
+     "image_tokens": 1372,
+     "text_tokens": 0
+    },
+    "total_tokens": 1598
+   },
+   "prompt": "Vertical background for a mobile mining adventure game, hand-painted stylised fantasy, chunky faceted rock shapes, soft edges, no outlines on the far background. The whole central column (middle 60 percent of the width, from 15 to 85 percent of the height) must stay calm, smooth, low contrast and empty: game panels are drawn on top of it. All detail sits on the far left and right edges and in the top tenth. No characters, no creatures, no text, no letters, no logo, no user interface, no frame, no ore block in the middle. Adventurous and welcoming, not childish, not horror. Scene: a large open cavern lit by daylight falling from an opening at the top. Pale sandstone and soft teal rock walls, hanging ferns and moss at the top edges, clusters of turquoise and pale gold crystals at the lower edges, a hint of still turquoise water at the bottom, gentle light haze in the centre. Clearly bright and airy: light sand, soft teal, muted green, gold; mid to light values overall, not white."
+  },
+  {
+   "at": "2026-12-31T05:37:38.879Z",
+   "source": "concept-265",
+   "target": "concept-265:camp",
+   "model": "gpt-image-2.5-flare",
+   "endpoint": "images/generations",
+   "params": {
+    "size": "1024x1536",
+    "quality": "high"
+   },
+   "ok": true,
+   "file": "camp-1.webp",
+   "cost_usd": 0.056,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 23177,
+   "usage": {
+    "input_tokens": 225,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 225
+    },
+    "output_tokens": 1372,
+    "output_tokens_details": {
+     "image_tokens": 1372,
+     "text_tokens": 0
+    },
+    "total_tokens": 1597
+   },
+   "prompt": "Vertical background for a mobile mining adventure game, hand-painted stylised fantasy, chunky faceted rock shapes, soft edges, no outlines on the far background. The whole central column (middle 60 percent of the width, from 15 to 85 percent of the height) must stay calm, smooth, low contrast and empty: game panels are drawn on top of it. All detail sits on the far left and right edges and in the top tenth. No characters, no creatures, no text, no letters, no logo, no user interface, no frame, no ore block in the middle. Adventurous and welcoming, not childish, not horror. Scene: a cosy miners gallery underground. Thick old timber supports on both sides and one beam across the top, a brass oil lantern hanging from the beam at the upper left and another at the right edge, warm amber light pooling on brown sandstone walls in the centre, a few small turquoise crystals low on the edges, a coil of rope. Deep warm browns, amber and gold with small turquoise accents; medium-dark overall, never black."
+  }
+ ]
+}

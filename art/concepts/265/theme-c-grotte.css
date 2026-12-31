@@ -1,0 +1,19 @@
+/* Proposition C « Grotte lumineuse » (étude #265, non servie) — claire : caverne ouverte au jour, panneaux de grès clair à texte brun, accents turquoise. */
+:root { --frame: #f7e7bf; --frame-edge: #a98a56; --hdr-plate: rgba(255, 247, 228, 0.82); --note-bg: rgba(255, 247, 228, 0.92); --off-bg: #e6d8b8; --decor: url('/concept-265/grotte.webp'); --bg: #b9cbbf; --surface: #fbf1da; --surface2: #f3e4c3; --border: #cdb387; --text: #3a2614; --muted: #6d5338; --gold: #7d4f00; --purple: #6b2fa3; }
+html, body { background: #8fb3ac; }
+.stat { background: linear-gradient(180deg, #fff8e8, #f3e3c1); border: 1px solid #c3a675; box-shadow: 0 2px 5px rgba(60, 50, 20, 0.22); }
+#stat-damage { color: #a8281c; } #stat-relics { color: #00616a; } #stat-gems { color: #6b2fa3; }
+.hdr-btn { color: #3a2614; }
+#block-header { background: rgba(255, 247, 228, 0.86); border-radius: 12px; padding: 0 12px; height: 46px; margin-bottom: 4px; }
+#block { box-shadow: 0 12px 22px rgba(40, 50, 40, 0.38), 0 0 50px rgba(255, 246, 205, 0.75); }
+#hp-bar-wrap, .rage-gauge, .pick-charges-bar { background: #3b2a1c; border: 2px solid #fff3d2; box-shadow: 0 0 0 1px #a98a56; }
+.mine-btn, #btn-minelog, #btn-pvp, .ch-entry, .egg-goal, .pick-charges-btn, .rage-pbtn { background: linear-gradient(180deg, #fff8e8, #f0dfba); border: 1px solid #b89a66; box-shadow: 0 2px 5px rgba(60, 50, 20, 0.25); color: #4a321b; }
+.egg-goal-bar { background: #cdb387; }
+.mine-sum { background: rgba(255, 247, 228, 0.92); border-radius: 14px; padding: 0 0 0 4px; box-shadow: 0 2px 5px rgba(60, 50, 20, 0.22); }
+#block-reward .blk-k { color: #6d5338; } #btn-block-bonus .mine-btn-i { fill: #6d5338; }
+#bottom-nav { background: linear-gradient(180deg, #fff6e0, #ecd9b2); border-top: 2px solid #b89a66; box-shadow: 0 -3px 10px rgba(60, 50, 20, 0.25); }
+.nav-btn { color: #5e452b; } #bottom-nav.has-village .nav-btn-village:not(.active) .nav-label { color: #3f5a24; }
+.nav-btn.active { color: #00616a; } .nav-btn.active::before { background: #0a8f98; height: 4px; }
+.nav-badge { border-color: #f6e8c8; }
+.rarity-commun { background: #dccdb0; color: #4a3a26; } .rarity-legendaire { background: #ffe39a; color: #6b4300; } .rarity-rare { background: #cfe2ff; color: #17427f; }
+.rage-sub { color: #4a321b; } .pick-charges-btn { border-color: #0a6fa8; color: #0a5a8a; background: #f4ead0; }
