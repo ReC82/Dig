@@ -217,6 +217,7 @@ const DigTrips = (() => {
     if (t.kind === 'adventure') got.append(el('span', 'trp-mini', `🧭 ${tr('found')}`)); else for (const l of t.loot) { const g = el('span', 'trp-mini'); g.append(iicon(l.item, v), el('b', null, `×${num(l.qty)}`)); g.setAttribute('role', 'img'); g.setAttribute('aria-label', `${iname(l.item, v)} ×${num(l.qty)}`); got.appendChild(g); }
     s.append(one ? pic({ image: t.place.thumb, icon: t.place.icon }, 'trp-pic is-place') : face(t.creature, v, 'trp-pic'), tx, got);
     if (typeof DigCreatures !== 'undefined') fact(tr('dur'), typeof DigStats !== 'undefined' ? DigStats.exact(t.durationMs) : DigCreatures.dur(t.durationMs));
+    if (t.weather && typeof DigClimate !== 'undefined') fact(DigClimate.say('title'), `${loc(t.weather.names)} · ${DigClimate.shift(t.weather.pct)}`);   // #283
     if (t.level) fact(tr('lvl'), num(t.level)); if (t.cart) fact(tr('cart'), loc((v.bags[t.cart] || {}).names)); if (t.bags) fact(tr('bags'), t.bags.map(b => loc((v.bags[b] || {}).names)).join(', '));
     inside.append(...details(t, v, false), facts); d.append(s, inside); return d;
   }

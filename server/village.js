@@ -1656,6 +1656,7 @@ function playerView(userId) {
     orchard: (() => { try { return a.scope === 'real' ? require('./orchard').villageView(userId) : null; } catch (err) { console.error('[village] verger', err.message); return null; } })(),   // #241 : null = fermé
     compost: (() => { try { return a.scope === 'real' ? require('./compost').villageView(userId) : null; } catch (err) { console.error('[village] composteur', err.message); return null; } })(),   // #239 : null = fermé
     magic: (() => { try { return a.scope === 'real' ? require('./magic').villageView(userId) : null; } catch (err) { console.error('[village] magie', err.message); return null; } })(),   // #263 : null = fermé ou fragment pas trouvé
+    climate: (() => { try { return a.scope === 'real' ? require('./climate').view(userId, now) : null; } catch (err) { console.error('[village] climat', err.message); return null; } })(),   // #283 : bienfaits du jour, null = fermé
     pharmacy: (() => { try { return a.scope === 'real' ? require('./pharmacy').villageView(userId) : null; } catch (err) { console.error('[village] pharmacie', err.message); return null; } })(),   // #279 : null = fermée
     sawmill: (() => { try { return a.scope === 'real' ? require('./sawmill').villageView(userId) : null; } catch (err) { console.error('[village] scierie', err.message); return null; } })(),   // #281 : null = fermée
     smelting: (() => { try { return require('./smelting').villageView(userId, a.scope, s.buildings, now); } catch (_) { return null; } })(),   // #181 : null = fonte fermée

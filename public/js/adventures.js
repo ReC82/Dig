@@ -287,8 +287,9 @@ const DigAdventures = (() => {
   function _recap() { if (typeof DigTrips === 'undefined') return; const mine = report; DigTrips.show().then(ok => { if (ok && root && report === mine) { report = null; draw(); } }).catch(() => {}); }
   async function send() {
     const { kind, placeId, sel } = pick, ids = [...sel], long = isLong(placeId && place(placeId));
-    if (kind === 'adv') { const r = await go('depart', ids[0], { creatureUuid: ids[0] }); if (!r) return; report = { sent: [ids[0]], refused: [] }; nav.pop(); }
-    else { const r = await go('send', `${placeId}:${ids.join()}${long ? ':long' : ''}`, { creatureUuids: ids, zoneId: placeId, ...(long ? { long } : {}) }); if (!r) return; report = { sent: r.result.sent.map(x => x.creatureUuid), refused: r.result.refused }; nav.pop(); }
+    const sky = data.climate ? { climate: data.climate.key } : {};   // #283 : climat des durées affichées
+    if (kind === 'adv') { const r = await go('depart', ids[0], { creatureUuid: ids[0], ...sky }); if (!r) return; report = { sent: [ids[0]], refused: [] }; nav.pop(); }
+    else { const r = await go('send', `${placeId}:${ids.join()}${long ? ':long' : ''}`, { creatureUuids: ids, zoneId: placeId, ...sky, ...(long ? { long } : {}) }); if (!r) return; report = { sent: r.result.sent.map(x => x.creatureUuid), refused: r.result.refused }; nav.pop(); }
     pick = null; with_ = null; draw(true);
   }
   async function read(p) { const r = await act('seen', { placeId: p.id }); if (r) { tab = 'exp'; nav = [{ k: 'place', id: p.id }]; draw(true); } }
@@ -435,7 +436,7 @@ const DigAdventures = (() => {
     if (no) body.appendChild(el('p', 'wc-note is-warn', no));
     else if (!data.diglings.length) body.appendChild(el('p', 'wc-card xpl-none', tr('none')));
     else {
-      body.append(...kindRow(p));
+      body.append(...(p.world ? [] : DigClimate.effects(data.climate, 'harvest')), ...kindRow(p));   // #283
       const mine = w && canGo(w, p) && (!long || hasCart(w) || DigCart.free(data.carts) > 0), b = btn('btn btn-primary wc-go dst-choose', mine ? tr('send_one', { d: nameOf(w) }) : tr('choose'), () => openPick('exp', p.id, mine ? w.id : null), 'main');
       b.appendChild(el('small', null, tr('free_n', { n: num(n) }))); if (!none) body.appendChild(b);
     }
@@ -490,7 +491,7 @@ const DigAdventures = (() => {
     if (long) for (const id of [...pick.sel].reverse()) if (spare() < 0 && !hasCart(dig(id))) pick.sel.delete(id);
     const wood = d => Object.values(d.bonus || {}).reduce((a, q) => a + q, 0), chance = d => { const l = item && found(lootOf(d, p), item, rounds); return l ? l.hi : 0; };
     if (p) { const l = el('p', 'dst-to', null); const im = hide(el('span', 'dst-to-pic')); im.style.backgroundImage = `url("${p.thumb}")`; l.append(im, el('b', null, loc(p.names))); if (item) l.appendChild(el('span', null, `🔍 ${item === SEEDS ? tr('g_seed') : iname(item)}`)); body.append(l, ...kindRow(p)); if (long && !DigCart.owned(data.carts)) return; if (long) body.appendChild(el('p', 'dst-hint', DigCart.tr('left', { n: num(DigCart.free(data.carts)) }))); }
-    else body.appendChild(el('p', 'wc-note', tr('adv_t')));
+    else body.append(el('p', 'wc-note', tr('adv_t')), ...DigClimate.effects(data.climate, 'discovery'));
     const tools = el('div', 'dst-tools'), panel = el('div', 'dgg-panel'), list = el('div', 'dst-list'), foot = el('div', 'dst-foot-bar');
     if (pool.length > 6) {
       const more = btn('dgg-more', '🔍', () => { pick.open = !pick.open; panel.hidden = !pick.open; more.setAttribute('aria-expanded', String(pick.open)); if (pick.open) q.focus({ preventScroll: true }); }, 'filters'), q = el('input', 'dgg-q');
@@ -519,7 +520,9 @@ const DigAdventures = (() => {
       const f = free(), own = long ? f.filter(hasCart).length : f.length, n = Math.min(MAX_SEND, own + (long ? Math.min(f.length - own, DigCart.free(data.carts)) : 0)); all.textContent = pick.sel.size ? tr('clear') : tr('all_free', { n: num(n) }); all.disabled = !pick.sel.size && !n;
       footer();
     }
-    const msOf = d => (p.world ? rulesOf(p).ms : long && d.long ? d.long.durationMs : d.tripMs);
+    const msOf = d => (!p ? d.advMs : p.world ? rulesOf(p).ms : long && d.long ? d.long.durationMs : d.tripMs);
+    /** #283 — effet du climat (%) sur la durée de CE départ, et durée sans lui. */
+    const fxOf = d => (!p ? d.advPct : p.world ? 0 : (long && d.long ? d.long.weatherPct : d.weatherPct)) || 0, plainOf = d => (!p ? data.rules.adventureMs : p.world ? 0 : long && d.long ? d.long.plainMs : d.plainMs);
     function row(d) {
       const on = pick.sel.has(d.id), no = stateOf(d, p) || (!on && !hasCart(d) && spare() <= 0 ? { i: '🛒', t: DigCart.tr('no_cart'), cart: true } : null), b = btn(`dst-dig${on ? ' is-on' : ''}${no ? ' is-off' : ''}`, null, () => {
         if (on) pick.sel.delete(d.id); else { if (!many) pick.sel.clear(); if (pick.sel.size < MAX_SEND) pick.sel.add(d.id); }
@@ -534,6 +537,7 @@ const DigAdventures = (() => {
         if (!p.world && d.gear && data.bags) { const g = hide(el('span', 'dst-bags')); for (const b of d.gear.bags) g.appendChild(DigBags.pic(DigBags.find(data.bags, b.item), 'bg-mini')); g.appendChild(el('small', null, tr('load', { n: num(d.gear.load) }))); t.appendChild(g); }   // #256
         if (item) t.appendChild(el('small', l ? 'dst-chance' : 'dst-no', l ? (l.g === 'sure' ? tr('g_sure') : pct(l.lo, l.hi, l.g === 'seed' ? 2 : 1)) : '0\u00a0%'));
       }
+      if (!no && fxOf(d)) { if (!p) t.appendChild(el('small', 'dst-yes', exact(msOf(d)))); t.appendChild(DigClimate.day(fxOf(d))); }
       if (!no && !(p && p.world) && d.health && d.health.pct > 0) t.appendChild(el('small', 'clm-risk', `🤒 ${DigClimate.say('pick', { p: DigClimate.pct(d.health.pct) })}`));   // #279
       b.append(pic(d, 'dst-dig-pic'), t, hide(el('span', 'dst-check', on ? '✓' : ''))); return b;
     }
@@ -543,7 +547,8 @@ const DigAdventures = (() => {
       const n = sel.length;
       if (p) foot.appendChild(expected(sel, p, rounds));
       if (!(p && p.world)) { const w = DigClimate.pickNote(sel.map(d => d.health), data.climate); if (w) foot.appendChild(w); }   // #279 : risque réel, avant l'envoi
-      const ms = p ? sel.map(msOf) : [data.rules.adventureMs], lo = Math.min(...ms), hi = Math.max(...ms), v = { n: num(n), t: lo === hi ? exact(lo) : `${exact(lo)} – ${exact(hi)}`, c: p ? (long ? longRules().cost : rulesOf(p).cost) : data.rules.adventureCost };
+      const wx = n === 1 ? DigClimate.time(data.climate, msOf(sel[0]), plainOf(sel[0])) : DigClimate.many(data.climate, sel.map(fxOf)); if (wx) foot.appendChild(wx);
+      const ms = sel.map(msOf), lo = Math.min(...ms), hi = Math.max(...ms), v = { n: num(n), t: lo === hi ? exact(lo) : `${exact(lo)} – ${exact(hi)}`, c: p ? (long ? longRules().cost : rulesOf(p).cost) : data.rules.adventureCost };
       const b = btn('btn btn-primary wc-go', tr(n > 1 ? 'confirm_n' : 'confirm', v), send, 'send'); b.disabled = busy; foot.appendChild(b);
     }
     paint();

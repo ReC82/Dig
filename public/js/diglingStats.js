@@ -53,7 +53,7 @@ const DigStats = (() => {
   function block(c) {
     const out = [], g = c.growth, r = c.exploration && c.exploration.rules;
     if (g) { const h = el('p', 'dgs-prof'); h.appendChild(el('b', null, tr(g.profile))); if (g.next) h.appendChild(el('small', null, tr('next', { l: num(c.level + 1) }))); out.push(h); }
-    out.push(grid(c)); const t = r && r.durationMs && tripLine(c, r.durationMs, r.durationMinutes * 60_000); if (t) out.push(t);
+    out.push(grid(c)); const t = r && r.durationMs && tripLine(c, r.plainMs || r.durationMs, r.durationMinutes * 60_000); if (t) out.push(t);
     out.push(help(c)); return out;
   }
   return { block, grid, tripLine, exact, tr, num, _txt: TXT };

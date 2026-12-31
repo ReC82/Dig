@@ -1017,6 +1017,11 @@ const DigVillage = (() => {
     over.textContent = '';
     if (_data.sandbox) over.appendChild(el('p', 'vil-sandbox', tr('sandbox')));
     if (_mode === 'view') {
+      const v = _data.stage === 'developing' && _data.climate;
+      if (v && typeof DigClimate !== 'undefined') {   // #283 : climat du jour, à un tap de la carte
+        const b = btn('', 'vil-sky', () => { _sel = _sel && _sel.kind === 'climate' ? null : { kind: 'climate' }; _msg = null; render(); }, `${DigClimate.say('title')} : ${loc(v.today.names)}`), im = el('img');
+        im.src = v.today.image; im.alt = ''; im.onerror = () => im.replaceWith(v.today.icon); b.appendChild(im); over.appendChild(b);
+      }
       over.appendChild(el('p', 'vil-summary', tr('summary', { p: _data.house && _data.house.lands ? `${_data.parcels.length}/${_data.house.lands.max}` : _data.parcels.length, b: _data.buildings.length })));
       for (const b of _data.buildings) {   // #191 : même information que les jauges du canevas, pour les lecteurs d'écran
         const st = _incOf(b); if (st.state === 'empty') continue;
@@ -1046,6 +1051,7 @@ const DigVillage = (() => {
     if (_sel && _sel.kind === 'building') { _sheetBuilding(); return; }
     if (_sel && _sel.kind === 'parcel') { _sheetParcel(); return; }
     if (_sel && _sel.kind === 'crops') { _sheetCrops(); return; }
+    if (_sel && _sel.kind === 'climate') { _sheetClimate(); return; }   // #283
     if (_data.stage === 'house_required') {
       _sheet.classList.add('is-start');
       if (!m) _sheet.appendChild(el('p', 'vil-p', tr('house_banner')));   // « Terrain acheté ! Construis maintenant ta maison » dit déjà la même chose
@@ -1681,8 +1687,10 @@ const DigVillage = (() => {
       for (const x of own) {
         const li = el('li', 'vil-cat-item'), info = el('div', 'vil-cat-info'), name = loc(x.names);
         info.append(el('strong', null, `${name} ×${num(x.seeds)}`), el('span', 'vil-cost', `${tr(`or_${x.kind}`)} · ${_orMeta(x)}`), el('span', 'vil-muted vil-crop-use', _orUses(x)));
+        if (x.family) info.children[1].before(el('span', 'vil-muted vil-crop-fam', `${x.family.icon} ${loc(x.family.names)}`));
+        const wx = _sky(x.growMs, x.plainGrowMs); if (wx) info.appendChild(wx);   // #283
         const b = btn(tr(x.enabled ? 'cr_plant' : 'cr_paused'), 'vil-btn vil-btn-small vil-btn-primary vil-or-plant', () => {
-          _orSend('plant', { orchardId: o.id, plant: x.id, version: O.version }, tr('or_planted', { item: name }), null, px, py);
+          _orSend('plant', { orchardId: o.id, plant: x.id, version: O.version, ..._skyKey() }, tr('or_planted', { item: name }), null, px, py);
           _confirm = { text: tr('or_plant_ask', { item: name }), run: () => _send() }; render();
         }, `${tr('cr_plant')} — ${name}`);
         b.disabled = !x.enabled || _busy; li.append(_orImg(x.seed), info, b); list.appendChild(li);
@@ -1704,6 +1712,7 @@ const DigVillage = (() => {
       _orSend('remove', { orchardId: o.id }, tr('or_removed')); _confirm = { text: p ? tr('or_remove_ask', { item: loc(p.names) }) : tr('or_remove_ask0'), run: () => _send() }; render();
     });
     if (row.children.length) _sheet.appendChild(row);
+    if (st.state === 'ripe') { const wx = _sky(o.nextFruitMs, o.plainFruitMs, 'fx_next'); if (wx) _sheet.appendChild(wx); }   // #283
     if (p) {
       const notes = [!st.adult && tr('cr_water_n', { a: o.waterGiven, b: o.waterNeeded }), !st.adult && o.boostPct && tr('or_fert', { p: num(o.boostPct) }), o.cycles > 0 && tr('or_cycles', { n: num(o.cycles) }), _orUses(p)].filter(Boolean);
       _sheet.appendChild(el('p', 'vil-muted', notes.join(' · ')));
@@ -1789,13 +1798,15 @@ const DigVillage = (() => {
       li.appendChild(_crImg(p.seed));
       const info = el('div', 'vil-cat-info');
       info.appendChild(el('strong', null, `${name} ×${num(n)}`));
+      if (p.family) info.appendChild(el('span', 'vil-muted vil-crop-fam', `${p.family.icon} ${loc(p.family.names)}`));   // #283
       info.appendChild(el('span', 'vil-cost', tr('cr_meta', { t: _crDur(p.durationMs / 1000), w: num(p.water), a: num(p.min), b: num(p.max), p: num(p.chancePct) })));
+      const wx = _sky(p.durationMs, p.plainMs); if (wx) info.appendChild(wx);
       if (C.speed > 1) info.appendChild(el('span', 'vil-muted', tr('cr_real', { s: num(C.speed), t: _crDur(p.minutes * 60) })));
       if ((p.uses || []).length) info.appendChild(el('span', 'vil-muted vil-crop-use', tr('cr_use', { l: p.uses.map(u => tr(`cr_use_${u}`)).join(', ') })));   // #240
       if (n < 1 && p.sources.length) info.appendChild(el('span', 'vil-muted vil-crop-src', `🧭 ${p.sources.map(loc).join(' · ')}`));   // où trouver cette graine (#170)
       li.appendChild(info);
       const b = btn(!p.enabled ? tr('cr_paused') : n < 1 ? tr('cr_noseed') : tr('cr_plant'), 'vil-btn vil-btn-small', () => {
-        _crSend('plant', { px, py, plant: p.id, version: C.version }, tr('cr_ok_plant', { item: loc(p.names) }), null, px, py);
+        _crSend('plant', { px, py, plant: p.id, version: C.version, ..._skyKey() }, tr('cr_ok_plant', { item: loc(p.names) }), null, px, py);
         _confirm = { text: tr('cr_confirm', { item: name, p: num(p.chancePct) }), run: () => _send() }; render();
       }, `${tr('cr_plant')} — ${name}`);
       b.disabled = !p.enabled || n < 1 || _busy;
@@ -1818,12 +1829,21 @@ const DigVillage = (() => {
     }
     _sheet.appendChild(_crHelp());
   }
+  /** #283 — durée du climat du jour face à la durée normale (null : aucun effet), et climat des durées affichées, joint au lancement. */
+  const _sky = (ms, plain, key) => (typeof DigClimate === 'undefined' || !ms ? null : DigClimate.time(_data.climate, ms, plain, key));
+  const _skyKey = () => (_data.climate ? { climate: _data.climate.key } : {});
+  /** Climat du jour, ouvert depuis la carte. */
+  function _sheetClimate() {
+    if (!_data.climate || typeof DigClimate === 'undefined') { _sel = null; _renderSheet(); return; }
+    const bar = DigClimate.bar(_data.climate); bar.open = true; _sheet.append(_sheetHead(DigClimate.say('title')), bar);
+  }
   /** Vue d'ensemble : stock, cultures en cours (même sous un bâtiment), champs vides, parcelles libres. */
   function _sheetCrops() {
     const C = _cr();
     if (!C) { _sel = null; _renderSheet(); return; }
     _sheet.appendChild(_sheetHead(tr('cr_title')));
     _modeBadge(_sheet, 'crops');
+    const bar = typeof DigClimate !== 'undefined' && DigClimate.bar(_data.climate); if (bar) _sheet.appendChild(bar);   // #283
     if (C.test) _sheet.appendChild(el('p', 'vil-muted vil-crop-test', tr('cr_sandbox')));
     if (typeof DigDiscover !== 'undefined') DigDiscover.visit('vil:crops');   // #164 : écran consulté
     const chips = el('div', 'vil-crop-chips');
@@ -2071,11 +2091,12 @@ const DigVillage = (() => {
       const up = st.state === 'ready';
       const go = btn(up ? _wellN('wl_raise', bk.qty) : `${_wellN('wl_lower', W.qty)} · ${W.qty > 1 ? `⏱ ${_crDur(W.durationMs / 1000)}` : tr('wl_meta', { t: _crDur(W.durationMs / 1000), n: num(W.qty) })}`, 'vil-btn vil-btn-primary vil-btn-wide vil-well-act', () => {
         _msg = null;
-        _pending = { path: `/api/village/well/${up ? 'raise' : 'lower'}`, body: { buildingId: b.id, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true,
+        _pending = { path: `/api/village/well/${up ? 'raise' : 'lower'}`, body: { buildingId: b.id, ...(up ? {} : _skyKey()), requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true,
           ok: () => '', done: d => { _wellFx = { kind: up ? 'raise' : 'lower', qty: d.result.qty }; } };
         _send();
       });
       go.disabled = _busy || (!up && !W.enabled);
+      const wx = up ? null : _sky(W.durationMs, W.plainMs); if (wx) box.appendChild(wx);   // #283
       box.appendChild(go);
     }
     if (!W.enabled) box.appendChild(el('p', 'vil-muted', tr('wl_paused')));
@@ -3439,7 +3460,7 @@ const DigVillage = (() => {
     else if (['already_placed', 'house_level', 'parcel_busy', 'parcel_works_full', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required', 'forge_tier', 'recipe_changed', 'recipe_off', 'alchemy_required',
       'arcane_required', 'magic_known', 'mana_busy', 'mana_full', 'mana_empty', 'mana_wait', 'orchard_gone', 'orchard_here', 'orchard_wait', 'orchard_changed', 'orchard_fed', 'orchard_grown', 'crop_gone', 'crop_soon', 'crop_dry', 'no_fertilizer', 'compost_changed', 'compost_busy', 'compost_empty', 'compost_wait', 'compost_full', 'compost_required', 'field_gone', 'crop_here', 'crop_changed', 'crop_paused', 'crop_full', 'crop_ripe', 'not_ripe', 'no_seed', 'no_water', 'parcel_built', 'well_gone', 'well_busy', 'well_paused', 'well_empty', 'well_wait', 'smelt_busy', 'smelt_empty', 'smelt_wait', 'key_locked', 'key_busy', 'key_empty', 'key_wait', 'key_full', 'craft_required', 'train_required', 'train_site', 'train_busy', 'train_max', 'train_away', 'train_empty', 'train_wait', 'train_ready', 'incant_busy', 'incant_empty', 'incant_wait', 'stone_locked', 'sanctuary_required', 'trial_empty', 'trial_wait', 'potion_busy', 'potion_empty', 'potion_wait', 'potion_full', 'potion_daily', 'potion_depth'].includes(code)) _msg = { text: tr(`e_${code}`), kind: 'err' };
     else if (/^(sawmill_|plank_moved$)/.test(code)) _msg = { text: DigCart.err(code) || d.error, kind: 'err' };   // #281
-    else if (/^(pharmacy_|train_sick$)/.test(code)) _msg = { text: DigClimate.err(code) || d.error, kind: 'err' };   // #279
+    else if (/^(pharmacy_|train_sick$|climate_changed$)/.test(code)) _msg = { text: DigClimate.err(code) || d.error, kind: 'err' };   // #279
     else if (SPOT_TXT[code]) _msg = { text: tr(SPOT_TXT[code]), kind: 'err' };
     else _msg = { text: tr('e_generic', { msg: d.error || r.status }), kind: 'err' };
     if (r.status === 404 && code === 'preview_off') { _setAllowed(false); return; }

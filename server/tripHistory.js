@@ -79,7 +79,7 @@ function _views(list) {
     const level = p.level ?? p.yield?.find?.(y => y.level)?.level ?? null, bags = (p.yield ?? []).filter(y => y.gear !== undefined).map(y => y.id);
     return { uuid: e.uuid, creature: e.creature_uuid, kind: adventure ? 'adventure' : w ? 'special' : p.cart ? 'long' : 'harvest', ...(p.cart ? { cart: p.cart.item } : {}), at: e.claimed_ms, startedAt: e.started_ms, durationMs: e.ends_ms - e.started_ms,
       place: { id: e.zone_id, names: z?.names ?? { fr: e.zone_id }, icon: z?.icon ?? null, thumb: z?.thumb ?? null, image: z?.image ?? null }, ...(w ? { world: w.names } : {}),
-      ...(level ? { level } : {}), ...(bags.length ? { bags } : {}), ...(p.load ? { load: p.load } : {}),
+      ...(level ? { level } : {}), ...(bags.length ? { bags } : {}), ...(p.load ? { load: p.load } : {}), ...(p.weather ? { weather: { pct: p.weather.pct, names: require('./climate').byId(p.weather.id)?.names ?? {} } } : {}),   // #283
       ...(b ? { detail: b.detail, loot: b.lines.map(l => (own.has(l.item) ? { ...l, only: true } : l)), idle: b.idle } : {}),
       ...(g ? { xp: g.xp, ...(g.t > g.f ? { levelUp: g.t } : {}) } : {}), ...(ills.has(e.id) ? { sick: ills.get(e.id) } : {}) };
   });

@@ -54,7 +54,7 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [820, 1180, 'tab'], [1280, 
   const explore = async () => { await page.evaluate(() => DigAdventures.open()); await page.waitForSelector('.dst-tabs'); await pause(400); }, X = () => page.innerText('#adventures-modal');
 
   // Exploration : climat, protection, puis vrai risque avant l'envoi
-  await boot(); await explore(); check('Exploration : climat et type fragile', (await X()).includes(clm.today.names.fr) && /Type fragile/.test(await X()), await X());
+  await boot(); await explore(); check('Exploration : climat et type fragile', (await X()).includes(clm.today.names.fr) && /Type fragile/.test(await page.locator('#adventures-modal .clm-now').getAttribute('aria-label')), await X());
   await page.locator('#adventures-modal .clm-now').click(); await pause(300); check('détail : protection, guérison, demain', /3 prochaines sorties/.test(await X()) && /2 h/.test(await X()) && (await X()).includes(clm.tomorrow.names.fr) && /Change dans/.test(await X()), await X()); await shots('climat-ouvert', '#adventures-modal'); await page.locator('#adventures-modal .clm-now').click();
   await page.evaluate(() => DigAdventures.close()); const t0 = Date.now();
   for (let i = 0; i < 3; i++) db.prepare("INSERT INTO creature_explorations (uuid, user_id, creature_uuid, test, zone_id, started_ms, ends_ms, stamina_cost, loot, params, status, claimed_ms) SELECT ?, ?, ?, 0, 'lisiere', ?, ?, 10, '{}', '{\"mode\":\"normal\"}', 'claimed', ?").run(crypto.randomUUID(), uid, B, t0 - 9e6, t0 - 7e6, t0 - 7e6);
