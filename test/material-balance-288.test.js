@@ -83,6 +83,7 @@ test('prime de rareté : sous le seuil seulement, jamais au-dessus de l\'achat n
   assert.ok(Object.values(o).filter(x => x.wanted).length >= 5);
   for (const [id, x] of Object.entries(o)) {
     const units = B.unitsOf(B.DEEP_YIELDS, id, 5000); if (!x.wanted) { assert.strictEqual(x.unitCents, t[id].unitCents); continue; }
+    assert.ok(x.unitCents <= sale.settings().dailyCapCents, `${id} : une unité reste vendable`);
     assert.ok(x.unitCents > t[id].unitCents && x.unitCents < buy[id].buyCents, id); if (rt[id]?.enabled) assert.ok(x.unitCents * per * units < rt[id].priceCents, `rune ${id}`);
     for (const b of bombs.catalog()) if (b.compat.includes(id)) assert.ok(x.unitCents * units < b.priceCents, `bombe ${b.item} ${id}`);
   }

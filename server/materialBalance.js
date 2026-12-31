@@ -128,12 +128,13 @@ const demand = (cfg = db.getAdminConfig()) => ({ pct: _int(cfg[DEMAND_PCT] ?? 0,
  * Une prime ne crée jamais de boucle rentable : le prix reste sous le prix d'achat, sous le prix d'une rune divisé par tout ce qu'elle fait récolter
  * (blocs × meilleur rendement), et sous celui de la bombe compatible la moins chère. Plafond quotidien de ventes inchangé (#134).
  */
-function offers(table, pool, { buy, runes, bombs, blocksPerRune }) {
+function offers(table, pool, { buy, runes, bombs, blocksPerRune, dailyCap = null }) {
   const d = demand(), out = {};
   for (const [id, p] of Object.entries(table)) {
     out[id] = { unitCents: p.unitCents, wanted: false };
     if (!d.pct || !p.enabled || (pool[id] ?? 0) >= d.stock) continue;
     const units = unitsOf(DEEP_YIELDS, id, Infinity), under = (cents, n) => Math.ceil(cents / n) - 1, caps = [Math.round(p.unitCents * (1 + d.pct / 100))];
+    if (dailyCap != null) caps.push(dailyCap);   // au-delà, une seule unité dépasserait le plafond du jour : invendable
     if (buy[id]) caps.push(buy[id].buyCents - 1);
     if (runes[id]?.enabled) caps.push(under(runes[id].priceCents, blocksPerRune * units));
     for (const b of bombs) if (b.enabled && b.compat.includes(id)) caps.push(under(b.priceCents, units));

@@ -282,7 +282,7 @@ function offerTable(scope, table = priceTable()) {
   const shop = require('./materialShop'), balance = require('./materialBalance');
   if (scope !== 'real' || !balance.demand().pct || previews.settings(shop.KEY).mode !== 'public') return Object.fromEntries(Object.entries(table).map(([id, p]) => [id, { unitCents: p.unitCents, wanted: false }]));
   const runes = require('./runes'), bombs = require('./bombs');
-  return balance.offers(table, shop.poolOf(scope), { buy: shop.buyTable(), runes: runes.priceTable(), bombs: bombs.catalog(), blocksPerRune: runes.settings().blocksPerRune });
+  return balance.offers(table, shop.poolOf(scope), { buy: shop.buyTable(), runes: runes.priceTable(), bombs: bombs.catalog(), blocksPerRune: runes.settings().blocksPerRune, dailyCap: settings().dailyCapCents });
 }
 
 /** Matériaux à garder : le prochain niveau de chaque bâtiment et la prochaine extension (#288). null = village fermé ou illisible. */
