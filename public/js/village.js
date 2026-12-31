@@ -1112,7 +1112,7 @@ const DigVillage = (() => {
   const CAT_TABS = ['village', 'eggs', 'craft', 'crops', 'deco'];
   /** Catégorie par type de bâtiment (les cultures se plantent sur une parcelle libre). Reste → Village. */
   const CAT_OF = { incubator: 'eggs', forge: 'craft', foundry: 'craft', alchemy: 'craft', crafting: 'craft', leather: 'craft', training: 'eggs', sanctuary: 'craft', well: 'crops', farm: 'crops', cistern: 'crops', compost: 'crops', arcane: 'craft', sawmill: 'craft', pharmacy: 'eggs', decoration: 'deco' };
-  const _freeText = c => (c.kind === 'sawmill' ? DigCart.tr('sm_gift') : tr('fo_free'));   // bâtiment offert à qui avait l'ancien atelier
+  const _freeText = c => (c.kind === 'sawmill' ? DigCart.tr('saw_gift') : tr('fo_free'));   // bâtiment offert à qui avait l'ancien atelier
   const _catTab = c => CAT_OF[c.kind] || 'village';
   /** Ce qui empêche de construire `c` : soon | max, sinon la place ET les ressources, chacune dite séparément. La place est calculée par le serveur. */
   function _blockers(c) {
@@ -1308,7 +1308,7 @@ const DigVillage = (() => {
         if (!ingot) { if (c.type === 'scierie') _swItem = c.item; else _kyItem = c.item; _kyQty = _swQty = 1; }
         if (ingot && c.built) _goSmelt(); else goTo(c.type);
       }, tr(ingot ? (c.built ? 'ky_smelt' : c.type === 'fonderie' ? 'fo_build' : 'pw_forge') : c.built ? 'pw_plank' : 'pw_craft'));
-      if (c.type === 'scierie' && !c.built) b.setAttribute('aria-label', DigCart.tr('sm_build'));   // #281
+      if (c.type === 'scierie' && !c.built) b.setAttribute('aria-label', DigCart.tr('saw_build'));   // #281
       const li = rows.find(r => r.dataset.mat === c.item);
       if (li) { li.classList.add('has-buy'); li.appendChild(b); }
       return b;
@@ -2647,8 +2647,8 @@ const DigVillage = (() => {
     const job = ck.job, ready = _keysReady(), fresh = _kyNew; _kyNew = null;
     if (job) _kyItem = job.item;
     if (ck.moved) {   // #281 : les planches sont parties, le chemin est donné ici
-      const p = el('div', 'vil-moved'), b = btn(ck.moved.built ? DigCart.tr('to_shop') : DigCart.tr('sm_build'), 'vil-btn vil-btn-wide vil-to-saw', () => { _swItem = 'planche_bois'; goTo(ck.moved.type); });
-      b.disabled = _busy || !!_confirm; p.append(el('p', 'vil-muted', DigCart.tr('sm_moved')), b); box.appendChild(p);
+      const p = el('div', 'vil-moved'), b = btn(ck.moved.built ? DigCart.tr('to_shop') : DigCart.tr('saw_build'), 'vil-btn vil-btn-wide vil-to-saw', () => { _swItem = 'planche_bois'; goTo(ck.moved.type); });
+      b.disabled = _busy || !!_confirm; p.append(el('p', 'vil-muted', DigCart.tr('saw_moved')), b); box.appendChild(p);
     }
     const all = [...ck.items, ...(ck.planks || [])], it = all.find(i => i.id === _kyItem) || all[0], plank = !it.blockId, name = loc(it.names), lock = _busy || !!_confirm;
     const row = el('div', `vil-keys${all.length > 3 ? ' has-4' : ''}`); row.setAttribute('role', 'group'); row.setAttribute('aria-label', tr('ky_pick'));
@@ -2724,17 +2724,17 @@ const DigVillage = (() => {
   let _swItem = null, _swQty = 1, _swNew = null;   // produit choisi, quantité ; produit tout juste récupéré (animation, une fois)
   _screens.sawmill = box => {
     const S = _data.sawmill, T = DigCart.tr;
-    if (!S) { box.appendChild(el('p', 'vil-soon-note', T('sm_off'))); return; }
+    if (!S) { box.appendChild(el('p', 'vil-soon-note', T('saw_off'))); return; }
     const job = S.job, ready = _sawReady(), fresh = _swNew, lock = _busy || !!_confirm; _swNew = null; if (job) _swItem = job.item;
     const it = S.items.find(i => i.id === _swItem) || S.items[0], name = loc(it.names), row = el('div', 'vil-saw'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', tr('ky_pick'));
     for (const k of S.items) {
       const on = k === it, b = btn('', `vil-key${on ? ' is-on' : ''}${fresh === k.id ? ' is-new' : ''}`, () => { _swItem = k.id; _swQty = 1; _msg = null; render(); }, `${loc(k.names)} — ${tr('ky_owned', { n: num(k.owned) })}`), im = el('img');
       b.setAttribute('aria-pressed', String(on)); b.disabled = lock || !!job; b.dataset.saw = k.id; im.src = k.image; im.alt = ''; im.decoding = 'async'; b.append(im, el('b', 'vil-key-n', num(k.owned))); row.appendChild(b);
     }
-    const info = el('div', 'vil-smelt-info'), l = it.long; info.append(el('b', null, name), el('span', 'vil-muted', it.plank ? tr('pl_use') : T('sm_cart'))); box.append(row, info);
+    const info = el('div', 'vil-smelt-info'), l = it.long; info.append(el('b', null, name), el('span', 'vil-muted', it.plank ? tr('pl_use') : T('saw_cart'))); box.append(row, info);
     if (l) box.appendChild(el('p', 'vil-saw-long', `${T('long')} : ⏱\u00a0${_crDur(l.durationMinutes * 60).replace(/ /g, '\u00a0')} · ⚡${num(l.staminaCost)} · ${T('times', { n: num(l.rounds) }).replace(/ /g, '\u00a0')}`));
     if (ready) {
-      const p = el('p', 'vil-smelt-gives vil-smelt-ready', it.plank ? tr('pl_ready') : T('sm_ready_c')), go = btn(tr('ky_collect', { n: num(job.qty) }), 'vil-btn vil-btn-primary vil-btn-wide vil-saw-act', () => {
+      const p = el('p', 'vil-smelt-gives vil-smelt-ready', it.plank ? tr('pl_ready') : T('saw_ready_c')), go = btn(tr('ky_collect', { n: num(job.qty) }), 'vil-btn vil-btn-primary vil-btn-wide vil-saw-act', () => {
         _msg = null; _pending = { path: '/api/village/sawmill/collect', body: { craftId: job.id, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true, ok: () => '', done: d => { _swNew = d.result.item; } }; _send();
       });
       p.setAttribute('role', 'status'); go.disabled = _busy; box.append(p, go);
@@ -2742,7 +2742,7 @@ const DigVillage = (() => {
     else if (!it.enabled) box.appendChild(el('p', 'vil-muted', T('paused')));
     else {
       const n = _swQty = Math.max(1, Math.min(it.maxQty, _swQty)), cost = _timesRecipe({ coins: it.coins, gems: 0, fragments: 0, materials: it.materials }, n), time = _crDur(it.minutes * 60 * n), { box: rb, ok } = _recipeBox(cost); rb.classList.add('vil-recipe-compact');
-      const go = btn(it.plank ? tr('pl_go', { n: num(n) }) : `${T('sm_go')} · ⏱\u00a0${time.replace(/ /g, '\u00a0')}`, `vil-btn vil-btn-primary vil-saw-act${it.maxQty > 1 ? ' vil-alch-go' : ' vil-btn-wide'}`, () => {
+      const go = btn(it.plank ? tr('pl_go', { n: num(n) }) : `${T('saw_go')} · ⏱\u00a0${time.replace(/ /g, '\u00a0')}`, `vil-btn vil-btn-primary vil-saw-act${it.maxQty > 1 ? ' vil-alch-go' : ' vil-btn-wide'}`, () => {
         _msg = null; _pending = { path: '/api/village/sawmill/start', body: { item: it.id, qty: n, version: S.version, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true, ok: () => '', done: () => { _swQty = 1; } };
         _confirm = { text: tr('ky_confirm', { n: num(n), item: name, cost: _costText(cost), t: time }), run: () => _send() }; render();
       });
@@ -2756,8 +2756,8 @@ const DigVillage = (() => {
       if (less('lingot_fer') && _data.smelting) way(tr('ky_smelt'), 'vil-to-smelt', _goSmelt);
       if (less('bois')) _toDiglings(box, 'pw_wood', lock);
     }
-    if (!it.plank && it.owned && !job) _toDiglings(box, 'sw_long', lock, T('sm_send'));
-    const h = el('details', 'vil-alch-help'); h.append(el('summary', null, `ⓘ ${tr('al_help')}`), el('p', 'vil-muted', T('sm_help')), ...(l ? ['once', 'h3', 'h4'].map(k => el('p', 'vil-muted', T(k))) : [])); box.appendChild(h);
+    if (!it.plank && it.owned && !job) _toDiglings(box, 'sw_long', lock, T('saw_send'));
+    const h = el('details', 'vil-alch-help'); h.append(el('summary', null, `ⓘ ${tr('al_help')}`), el('p', 'vil-muted', T('saw_help')), ...(l ? ['once', 'h3', 'h4'].map(k => el('p', 'vil-muted', T(k))) : [])); box.appendChild(h);
   };
   // ── Maroquinerie (#213) : une pièce à la fois, tout vient du serveur ; la sacoche se met sur la fiche d'un Digling ──
   const _satchelReady = () => { const j = _data && _data.leather && _data.leather.job; return !!j && j.endsAt <= _srvNow(); };
