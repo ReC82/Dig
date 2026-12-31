@@ -238,6 +238,8 @@ async function main() {
   if (process.argv.includes('--cistern')) { console.log(JSON.stringify({ 'cistern-1': await processBuilding('cistern-1') }, null, 2)); return; }
   // --compost : composteur et engrais (#239)
   if (process.argv.includes('--compost')) { console.log(JSON.stringify({ 'compost-1': await processBuilding('compost-1'), fertilizer: await processBuilding('fertilizer', [256]) }, null, 2)); return; }
+  // --sawmill : Scierie et carriole de récolte (#281)
+  if (process.argv.includes('--sawmill')) { console.log(JSON.stringify({ 'sawmill-1': await processBuilding('sawmill-1'), 'harvest-cart': await processBuilding('harvest-cart', [256, 128]) }, null, 2)); return; }
   // --pharmacy : Pharmacie, remèdes et climats du jour (#279)
   if (process.argv.includes('--pharmacy')) {
     const o = { 'pharmacy-1': await processBuilding('pharmacy-1'), climates: await processClimates() };

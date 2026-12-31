@@ -116,7 +116,7 @@ const _adventureMs = (s, foundCount) => (s.adventureMinutes + s.extraMinutesPerP
  * calculée ici : `finds` et `tables` viennent des tables du tirage.
  */
 const _facts = (c, sp, uuid, view, x) => { const t = explore.tripFacts(uuid, x); return { level: c.level ?? 1, rarity: c.rarity ?? sp.rarity ?? 'commun', type: sp.typeId ?? null, no: c.publicId ?? `#${c.serial}`, species: sp.names,
-  tripMs: t.ms, bonus: t.bonus, ...(t.gear ? { gear: t.gear } : {}), xp: t.xp, ...(view?.world ? { world: view.world.id, worldInMs: view.current ? 0 : view.world.staminaReadyInMs, worldXp: view.world.xp } : {}) }; };
+  tripMs: t.ms, bonus: t.bonus, ...(t.gear ? { gear: t.gear } : {}), xp: t.xp, ...(t.long ? { long: { ...t.long, readyInMs: view?.current ? 0 : view?.long?.readyInMs ?? 0 } } : {}), ...(view?.world ? { world: view.world.id, worldInMs: view.current ? 0 : view.world.staminaReadyInMs, worldXp: view.world.xp } : {}) }; };
 const _pub = p => ({ id: p.id, icon: p.icon, names: p.names, descriptions: p.descriptions, image: p.image, thumb: p.thumb });
 
 // ── Actions du joueur ────────────────────────────────────────────────────────────
@@ -177,11 +177,12 @@ function _playerView(userId) {
     return { id: uuid, ..._facts(c, sp, uuid, view, x), names: c.nickname ? { fr: c.nickname } : sp.names, image: sp.image, icon: sp.icon, facing: sp.facing ?? 'left', variant: c.variant ?? 'normal', resonance: c.resonance ?? 'normal', diet, dietNames: sp.diet?.names ?? null,
       ordinary: view?.mode === 'normal', stamina: rest.stamina, staminaMax: rest.staminaMax, adventureInMs: rest.state === 'tired' ? rest.readyInMs : 0,
       expeditionInMs: view?.mode === 'normal' && !view.current ? view.staminaReadyInMs : 0, campMs: camp, inCave: explore.inCave(uuid), health: climate.health(uuid, now),
-      run: view?.current ? { uuid: view.current.uuid, kind: view.current.kind ?? 'expedition', placeId: view.current.zoneId, ...(view.current.zoneId && !st.known.some(p => p.id === view.current.zoneId) ? { place: _pub(explore.zoneById(view.current.zoneId) ?? UNKNOWN) } : {}), durationMs: view.current.durationMs, leftMs: view.current.leftMs } : null };
+      run: view?.current ? { uuid: view.current.uuid, kind: view.current.kind ?? 'expedition', ...(view.current.cart ? { long: true } : {}), placeId: view.current.zoneId, ...(view.current.zoneId && !st.known.some(p => p.id === view.current.zoneId) ? { place: _pub(explore.zoneById(view.current.zoneId) ?? UNKNOWN) } : {}), durationMs: view.current.durationMs, leftMs: view.current.leftMs } : null };
   });
   return { mode: previews.playerMode(KEY, userId), nowMs: now, unknown: UNKNOWN,
     rules: { adventureMs: _adventureMs(s, st.found.size), adventureCost: s.adventureCost, expeditionMs: x.normal.durationMinutes * MIN, expeditionCost: x.normal.staminaCost, regenPerHour: x.normal.staminaRegenPerHour },
     climate: climate.view(userId, now), known: st.known.length, total: st.total, blocked: st.blocked, seedSeries: explore.seedSeries(userId, x), finds, diglings, worlds: Object.values(worlds), diets: require('./creatureForage').dietList(), types: _types(diglings), bags: (() => { try { const v = require('./leather').creaturesView(userId); return v && { items: v.items.filter(i => i.owned > 0) }; } catch (_) { return null; } })(),   // #256
+    carts: (() => { try { return require('./sawmill').creaturesView(userId); } catch (_) { return null; } })(),   // #281 : carrioles et règles des récoltes longues, null = rien
     places: st.known.map(p => { const f = st.found.get(p.id); return { ..._pub(p), table: explore.placeTable(p, x), closed: s.closed.includes(p.id), discoveredMs: f?.discovered_ms ?? null, isNew: !!f && f.seen_ms == null }; }) };
 }
 const _types = list => { const own = new Set(list.map(d => d.type)); return require('./creatures').types().filter(t => own.has(t.id)).map(t => ({ id: t.id, icon: t.icon, names: t.names })); };

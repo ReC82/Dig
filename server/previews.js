@@ -472,6 +472,23 @@ const FEATURES = {
     description: 'Paramètres → Bêta → Essais rapides : préparer, planter, arroser et récolter deux fois le même arbre en une minute. TEST : aucune parcelle, graine, eau ni fruit réels.',
     testReady: 'test/activity-trials-219.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
   },
+  sawmill: {
+    label: 'Scierie, planches et carriole de récolte',
+    ticket: 281,
+    beta: true,
+    items: 'none',
+    ownEntry: true,
+    description: 'Mon village → Scierie : les planches s\'y fabriquent (même recette, un seul réglage), avec une carriole durable. Un Digling équipé peut partir en récolte longue. Recettes, durée, énergie et rendement : 🏡 Mon village → Niveaux & forge. OFF : plus de construction, de fabrication ni de départ long ; planches de nouveau à l\'Atelier d\'artisanat ; bâtiments, carrioles, lots et sorties en cours conservés.',
+  },
+  cart_trial: {
+    label: 'Scierie et récolte longue (essai rapide)',
+    ticket: 281,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Essai rapide (#281) : TEST gratuit seulement. La vraie Scierie a son propre drapeau, sawmill.',
+    description: 'Paramètres → Bêta → Essais rapides : fabriquer une carriole, l\'atteler à un Digling prêté, puis comparer une récolte longue à une récolte normale. Recettes et tirages du vrai jeu, durées ÷ 720. TEST : aucun débit, gain, énergie ni XP réels.',
+    testReady: 'test/sawmill-281.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
+  },
   climates: {
     label: 'Climats du jour, maladies des Diglings et Pharmacie',
     ticket: 279,

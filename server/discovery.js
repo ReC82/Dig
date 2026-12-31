@@ -71,6 +71,10 @@ const FEATURES = [
   { key: 'pharmacy', since: '2026-12-31', minBlocks: 300, label: 'Village › Pharmacie',
     gate: uid => { try { return require('./climate').isPublic() && _villageReal(uid) && _building('pharmacie', uid); } catch (_) { return false; } },
     evidence: "SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'pharmacie' LIMIT 1" },
+  // #281 (31/12) : Scierie (planches et carriole de récolte)
+  { key: 'sawmill', since: '2026-12-31', minBlocks: 300, label: 'Village › Scierie',
+    gate: uid => { try { return require('./sawmill').isPublic() && _villageReal(uid) && _building('scierie', uid); } catch (_) { return false; } },
+    evidence: "SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'scierie' LIMIT 1" },
   // #239 (30/12) : Composteur (engrais pour une culture)
   { key: 'compost', since: '2026-12-30', minBlocks: 300, label: 'Village › Composteur',
     gate: uid => { try { return require('./compost').isPublic() && _villageReal(uid) && _building('composteur', uid); } catch (_) { return false; } },

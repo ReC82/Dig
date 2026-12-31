@@ -3739,9 +3739,11 @@ function _playerView(userId, { nowMs = Date.now() } = {}) {
       ..._growth(c, spView(c.speciesId, c.scope, c.test).typeId),   // #254 : statistiques du niveau, prochains gains, vitesse d'expédition
       noXp: (() => { try { return require('./training').neverGains(c.uuid); } catch (_) { return false; } })(),   // #222 : dit « ne gagne pas d'XP »
       health: c.scope === 'real' ? _climate(k => k.health(c.uuid, nowMs)) : null,   // #279 : résistance, risque du jour, maladie ; null = climats fermés
+      cart: c.scope === 'real' ? _cart(l => l.slotOf(c.uuid)) : null,   // #281
       gear: _gear(l => l.slotOf(c.uuid)) })),   // #213 : null = pas d'emplacement (recette, bac à sable)
     camp: crs.length ? (() => { try { return require('./training').publicPrograms(); } catch (_) { return null; } })() : null,   // #252 : séances ouvertes (durée, prix, XP), affichées sur la fiche
     climate: scope === 'real' && crs.length ? _climate(k => k.view(userId, nowMs)) : null,   // #279
+    carts: crs.length ? _cart(l => l.creaturesView(userId)) : null,   // #281 : carrioles et récolte longue ; null = Scierie fermée et rien de possédé
     gear: crs.length ? _gear(l => l.creaturesView(userId)) : null,   // #213 : sacoches du joueur ; null = maroquinerie fermée et rien de possédé
     seedNews: scope === 'real' ? (() => { try { return require('./orchard').discoveries(userId); } catch (_) { return []; } })() : [],   // #241 : graines de verger dont la fenêtre n'a pas été fermée (démarrage, autre appareil)
     seals: scope === 'real' ? (() => { try { return require('./seals').playerView(userId); } catch (_) { return null; } })() : null,   // #232 : sceaux et compétences apprises ; null = fermés
@@ -3791,6 +3793,7 @@ function _exploreState(c, userId, nowMs) {
   try { return require('./creatureExplore').creatureState(c, userId, { nowMs }); } catch (_) { return null; }
 }
 function _climate(fn) { try { return fn(require('./climate')); } catch (err) { console.error('[creatures] climat', err.message); return null; } }
+function _cart(fn) { try { return fn(require('./sawmill')); } catch (_) { return null; } }
 function _gear(fn) { try { return fn(require('./leather')); } catch (_) { return null; } }
 function _exploreItems(o) { try { return require('./creatureExplore').itemInfo(o); } catch (_) { return null; } }
 
