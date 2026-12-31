@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1755/1755 textes. Absents → français. */
+/* Italian (preview) : 1756/1756 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -489,6 +489,7 @@ I18n.registerLocale("it", {
   "series_origins": "Collezione delle origini",
   "tab_creatures": "🦎 {DIGLINGS}",
   "tab_events": "🎉 Eventi",
+  "tab_grimoire": "📖 Grimorio",
   "tab_inventory": "🎒 Inventario",
   "tab_relics": "✨ Reliquie",
   "tab_trades": "🔄 Scambi",

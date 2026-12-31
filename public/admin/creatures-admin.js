@@ -260,7 +260,7 @@ function creaturesAdminHiddenSave() {
 }
 /** #225 — les 45 cases : espèces, régime, source et disponibilité réelle (lecture seule). */
 const _CRE_COV = { live: '✅ obtenable', event: '🎁 événement ou parrainage', event_past: '⏳ événement terminé', sold_out: '⛔ épuisé', published: '⚪ sans source ouverte', draft: '✏️ en préparation' };
-const _CRE_SRC = { mining: 'fossile', hidden: 'œuf caché', progress: 'palier', cave: 'grotte', starter: 'premier œuf', referral: 'parrainage', holiday: 'événement', first_day: 'premier du mois' };
+const _CRE_SRC = { mining: 'fossile', hidden: 'œuf caché', progress: 'palier', cave: 'grotte', starter: 'premier œuf', referral: 'parrainage', holiday: 'événement', first_day: 'premier du mois', ritual: 'incantation' };
 function _creCoverage() {
   const c = _cre?.coverage; if (!c) return;
   const sel = _creEl('cre-cov-diet'), f = _creEl('cre-cov-filter').value, diets = [...new Set(c.cells.flatMap(x => x.species.map(s => s.diet)).filter(Boolean))].sort();

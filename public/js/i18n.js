@@ -920,6 +920,7 @@ const I18n = (() => {
         tab_creatures: '🦎 {DIGLINGS}',
         tab_inventory: '🎒 Inventaire',
         tab_trades: '🔄 Échanges',
+        tab_grimoire: '📖 Grimoire',
         close: 'Fermer',
       },
       rarity: {
@@ -2730,6 +2731,7 @@ const I18n = (() => {
         tab_creatures: '🦎 {DIGLINGS}',
         tab_inventory: '🎒 Inventory',
         tab_trades: '🔄 Trades',
+        tab_grimoire: '📖 Grimoire',
         close: 'Close',
       },
       rarity: {
@@ -4539,6 +4541,7 @@ const I18n = (() => {
         tab_creatures: '🦎 {DIGLINGS}',
         tab_inventory: '🎒 Inventaris',
         tab_trades: '🔄 Ruilen',
+        tab_grimoire: '📖 Grimoire',
         close: 'Sluiten',
       },
       rarity: {
@@ -6348,6 +6351,7 @@ const I18n = (() => {
         tab_creatures: '🦎 {DIGLINGS}',
         tab_inventory: '🎒 Inventario',
         tab_trades: '🔄 Intercambios',
+        tab_grimoire: '📖 Grimorio',
         close: 'Cerrar',
       },
       rarity: {

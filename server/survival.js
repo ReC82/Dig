@@ -197,6 +197,7 @@ function _save(userId, { row, p }, run) {
   conn().prepare('UPDATE survival_runs SET waves = ? WHERE id = ?').run(run.cleared, row.id);
   const result = { waves: run.cleared, end: run.end, record: Math.max(before, run.cleared), isRecord: run.cleared > before, tiers: reached, gain, items: Object.entries(items).map(([item, qty]) => ({ item, qty })), seals: _firsts(userId, now) };
   conn().prepare('UPDATE survival_runs SET state = ?, status = ?, ended_ms = ?, result = ? WHERE id = ?').run(JSON.stringify(run), run.end, now, JSON.stringify(result), row.id);
+  if (run.cleared >= 1) require('./grimoire').act(userId, 'challenge', now);   // #292 : morceau de page
   try { db.logUserEvent(userId, 'survival_end', { run: row.uuid, creature: row.creature_uuid, waves: run.cleared, end: run.end, tiers: reached, xp: gain?.xp ?? 0 }); } catch (_) { /* journal facultatif */ }
   return result;
 }

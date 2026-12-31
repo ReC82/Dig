@@ -1785,6 +1785,13 @@ function _queueDiscoveries(list) {
       _discQueue.push(d);
       continue;
     }
+    if (d.kind === 'page') {   // #292 : morceau du Grimoire, même fenêtre et même acquittement
+      const key = `page:${d.page}:${d.piece}`;
+      if (_discSeen.has(key)) continue;
+      _discSeen.add(key);
+      _discQueue.push(d);
+      continue;
+    }
     if (d.kind === 'orchard_seed') {   // #241 : première graine d'une espèce de verger, même fenêtre et même acquittement
       const key = `orchard:${d.seed}`;
       if (_discSeen.has(key)) continue;
@@ -1926,7 +1933,7 @@ function _showNextDiscovery() {
   _discCur = d;
   const $ = id => document.getElementById(id);
   if (d.kind === 'egg') { _discArm(modal); _showEggDiscovery(modal, d); return; }
-  if (d.kind === 'seal' || d.kind === 'orchard_seed') { _discArm(modal); _showEggDiscovery(modal, d); return; }   // #232 : même fenêtre volontaire
+  if (d.kind === 'seal' || d.kind === 'orchard_seed' || d.kind === 'page') { _discArm(modal); _showEggDiscovery(modal, d); return; }   // #232 : même fenêtre volontaire
   _discArmedAt = 0;   // souvenirs et collection (#56/#120) : comportement inchangé
   const art0 = $('discovery-art'); if (art0 && art0.classList) art0.classList.remove('disc-egg', 'disc-egg-group');
   const alt0 = $('btn-discovery-alt'); if (alt0) alt0.hidden = true;
@@ -2033,8 +2040,8 @@ function _showEggDiscovery(modal, d) {
   const C = typeof DigCreatures !== 'undefined' ? DigCreatures : null;
   const tr = (k, v) => (C ? C.tr(k, v) : k);
   // #168 : œuf de Noël → habillage festif (halo or/rouge, flocons légers) ; l'espèce reste secrète
-  const seal = d.kind === 'seal' || d.kind === 'orchard_seed';   // #232, #241 : textes et boutons fournis par la découverte
-  $('discovery-inner').className = seal ? `disc-rarity-${d.rarity}` : d.festive ? 'disc-rarity-egg disc-xmas' : 'disc-rarity-egg';
+  const seal = d.kind === 'seal' || d.kind === 'orchard_seed' || d.kind === 'page';   // #232, #241, #292 : textes et boutons fournis par la découverte
+  $('discovery-inner').className = seal && d.rarity ? `disc-rarity-${d.rarity}` : d.festive ? 'disc-rarity-egg disc-xmas' : 'disc-rarity-egg';
   $('discovery-preview').hidden = true;
   $('discovery-kicker').textContent = d.kicker || `🎉 ${tr('disc_congrats')}`;
   const art = $('discovery-art');
@@ -2056,7 +2063,7 @@ function _showEggDiscovery(modal, d) {
     art.appendChild(img);
   } else art.textContent = '🥚';
   $('discovery-rarity').replaceChildren();
-  if (seal) {
+  if (seal && d.rarity) {
     const b = document.createElement('span'); b.className = `rarity-badge rarity-${d.rarity}`; b.textContent = t('rarity.' + d.rarity.replace('-', '_'));
     $('discovery-rarity').appendChild(b);
   }
@@ -2073,7 +2080,7 @@ function _showEggDiscovery(modal, d) {
   if (alt) {
     alt.hidden = false;
     alt.textContent = seal ? d.go : d.group ? `🎒 ${tr('pg_view')}` : tr('disc_inv');
-    alt.onclick = () => { if (!_discArmed()) return; _closeDiscovery(); if (d.kind === 'orchard_seed') DigVillage.goToOrchard(); else if (seal) _openSeal(d); else _openEggInventory(d.card); };
+    alt.onclick = () => { if (!_discArmed()) return; _closeDiscovery(); if (d.kind === 'orchard_seed') DigVillage.goToOrchard(); else if (d.kind === 'page') _openGrimoire(); else if (seal) _openSeal(d); else _openEggInventory(d.card); };
   }
   modal.onclick = null;
   modal.onkeydown = e => {
@@ -2127,6 +2134,7 @@ function _closeDiscovery() {
   // Œuf (#163) : vu seulement après une fermeture volontaire ; échec réseau → représenté au prochain chargement
   if (d.kind === 'seal') _apiFetch('POST', '/api/seals/seen', { sealIds: [d.sealId] }).catch(() => {});   // #232
   else if (d.kind === 'orchard_seed') _apiFetch('POST', '/api/orchard/seen', { seeds: [d.seed] }).catch(() => {});   // #241
+  else if (d.kind === 'page') _apiFetch('POST', '/api/grimoire/seen', { page: d.page, piece: d.piece }).catch(() => {});   // #292
   else if (d.kind === 'egg') _apiFetch('POST', '/api/creatures/seen', { eggUuids: d.uuids || [d.uuid] }).catch(() => {});
   else if (!d.preview && d.kind !== 'collection') _apiFetch('POST', '/api/me/event-discoveries/ack', { ids: [d.discoveryId] }).catch(() => {});   // échec : représentée au prochain chargement
   if (_discQueue.length) { setTimeout(_showNextDiscovery, 200); return; }
@@ -3195,11 +3203,11 @@ function showBadgeSheet(b, opener, pins = null) {
 
 // ── Onglets de Collection (#114) ─────────────────────────────────────────────
 
-const COLLECTION_TABS_ALL = ['week', 'events', 'creatures', 'inventory', 'trades'];
+const COLLECTION_TABS_ALL = ['week', 'events', 'creatures', 'inventory', 'trades', 'grimoire'];
 let _invAccess = { inventory: false, monuments: false, creatures: false };   // inventaire / monuments ouverts à ce compte (#132, décision serveur)
 let _tradesAccess = { allowed: false, public: false, unread: 0 };   // échanges de souvenirs ouverts à ce compte (#93, décision serveur)
 /** Onglets affichés : « 🦎 Diglings » (#192), « 🎒 Inventaire » (#132) et « 🔄 Échanges » (#93) seulement si le serveur les ouvre à ce compte. */
-const _collTabs = () => COLLECTION_TABS_ALL.filter(k => (k !== 'creatures' || _invAccess.creatures) && (k !== 'inventory' || _invAccess.inventory) && (k !== 'trades' || _tradesAccess.allowed));
+const _collTabs = () => COLLECTION_TABS_ALL.filter(k => (k !== 'creatures' || _invAccess.creatures) && (k !== 'inventory' || _invAccess.inventory) && (k !== 'trades' || _tradesAccess.allowed) && (k !== 'grimoire' || (typeof DigGrimoire !== 'undefined' && DigGrimoire.isOpen())));
 
 /** Touches de largeur égale, sur une ligne, selon le nombre d'onglets ouverts à ce compte. */
 function _layoutCollTabs() {
@@ -3315,6 +3323,7 @@ async function _loadInventoryAccess() {
   }
   if (typeof DigTrips !== 'undefined') { if (_account) DigTrips.refresh(); else DigTrips.reset(); }   // #259
   _loadTradesAccess();
+  _loadGrimoire();
   _loadCardsAccess();   // #137 : fiches en cartes (décision serveur)
 }
 
@@ -3341,8 +3350,32 @@ async function _loadTradesAccess() {
     }
   }
 }
+/** Grimoire (#292) : onglet selon le serveur ; morceaux dont la fenêtre n'a pas été fermée (autre appareil, F5, retour de Récolte). */
+async function _loadGrimoire() {
+  if (typeof DigGrimoire === 'undefined') return;
+  const btn = document.getElementById('coll-tab-grimoire');
+  let r = null;
+  if (_account) { DigGrimoire.setDeps({ onEgg: _creatureDiscoveries }); r = await DigGrimoire.load(_apiFetch); } else DigGrimoire.reset();
+  if (btn) btn.hidden = !DigGrimoire.isOpen();
+  _layoutCollTabs();
+  if (!DigGrimoire.isOpen() && _collTab === 'grimoire') _setCollectionTab('week');
+  if (r && r.news.length) _onGrimoireNews(r.news);
+}
+/** Morceau trouvé (#292) : une ligne au journal, puis la fenêtre volontaire ; le serveur le renvoie jusqu'à sa fermeture. */
+function _onGrimoireNews(news) {
+  if (typeof DigGrimoire === 'undefined') return;
+  const fresh = news.filter(n => !_discSeen.has(`page:${n.page}:${n.piece}`));
+  if (!fresh.length) return;
+  for (const n of fresh) _logMineEvent('📖', DigGrimoire.logText(n), 'success', 'grimoire', `grimoire:${n.page}:${n.piece}`);
+  setNavBadge('collection');
+  _queueDiscoveries(fresh.map(DigGrimoire.sheet));
+}
+function _openGrimoire() {
+  switchView('collection');
+  _setCollectionTab('grimoire', { focus: true });
+}
 if (typeof DigTrades !== 'undefined') DigTrades.setOnChange(() => { _loadSouvenirBonuses(); });
-if (typeof setInterval === 'function') setInterval(() => { if (!document.hidden && _account) _loadTradesAccess(); }, 120_000);
+if (typeof setInterval === 'function') setInterval(() => { if (!document.hidden && _account) { _loadTradesAccess(); _loadGrimoire(); } }, 120_000);
 
 /**
  * Affiche UNE vue de Collection (Semaine | Événements | Diglings…) : onglet sélectionné (aria-selected, focus
@@ -3375,6 +3408,7 @@ function _setCollectionTab(tab, { eventId = null, focus = false, creature = null
   if (tab !== 'creatures' && typeof DigCreatures !== 'undefined') DigCreatures.unmountTab();
   if (tab !== 'inventory' && typeof DigMonuments !== 'undefined') { const el = document.getElementById('inventory-panel'); if (el && el.childNodes.length) { DigMonuments.detach(); el.innerHTML = ''; } }
   if (tab !== 'trades' && typeof DigTrades !== 'undefined') { const el = document.getElementById('trades-panel'); if (el && el.childNodes.length) { DigTrades.detach(); el.innerHTML = ''; } }
+  if (tab !== 'grimoire' && typeof DigGrimoire !== 'undefined') DigGrimoire.unmount();
   if (tab === 'creatures') {   // #192 : mêmes cartes, expéditions et bestiaire qu'avant, sans passer par l'inventaire
     const el = document.getElementById('creatures-panel');
     if (el && typeof DigCreatures !== 'undefined') DigCreatures.mountTab(el, { uuid: creature, apiFn: _apiFetch,
@@ -3395,6 +3429,11 @@ function _setCollectionTab(tab, { eventId = null, focus = false, creature = null
       const past = !!(_eventsData && (_eventsData.souvenirs || []).some(e => e.id === pre.eventId));   // mois passé : sa grille rouverte
       _setCollectionTab('events', { eventId: past ? pre.eventId : null, focus: true });
     } : null });
+  }
+  else if (tab === 'grimoire') {   // #292
+    const el = document.getElementById('grimoire-panel');
+    if (el) DigGrimoire.mount(el, _apiFetch);
+    if (typeof DigDiscover !== 'undefined') DigDiscover.visit('coll:grimoire');   // #164
   }
   else if (tab === 'week') renderCollection();
   else if (tab === 'events') {
@@ -5453,6 +5492,7 @@ async function _pushSave(retry) {
     // Graines du verger (#241) : une ligne au journal par trouvaille ; fenêtre pour une espèce jamais vue (renvoyée par le serveur jusqu'à sa fermeture)
     if (Array.isArray(res.data.seedFinds) && typeof DigVillage !== 'undefined') for (const f of res.data.seedFinds) { showAchievement('🌱', DigVillage.seedLog(f), 'success', { cat: 'mine', ev: 'orchard_seed' }); setNavBadge('collection'); }
     if (Array.isArray(res.data.seedNews) && typeof DigVillage !== 'undefined') _queueDiscoveries(res.data.seedNews.map(DigVillage.seedSheet));
+    if (Array.isArray(res.data.grimoireNews)) _onGrimoireNews(res.data.grimoireNews);   // #292
     if (res.data.doorFind && typeof DigRooms !== 'undefined') DigRooms.onFind(res.data.doorFind);   // #249 : repère discret, aucune fenêtre
     // Décembre festif (#103) : bloc festif tiré par le serveur → il sera le prochain bloc
     if (res.data.festiveSpawn && DigFestive.onSpawn(res.data.festiveSpawn)) showAchievement('🎄', t('festive.spawn_log'), 'success', { cat: 'mine', ev: 'festive_block' });
@@ -5641,6 +5681,7 @@ function _whatsNewGo(link, opts = {}) {
     return;
   }
   if (link === 'creatures') { _openCreatureSheet(null); return; }   // #192 : onglet Diglings de Collection
+  if (link === 'grimoire') { _openGrimoire(); return; }   // #292 : onglet fermé à ce compte → Semaine
   if (link === 'trades') {
     switchView('collection');
     if (_tradesAccess.allowed) _setCollectionTab('trades', { focus: true });

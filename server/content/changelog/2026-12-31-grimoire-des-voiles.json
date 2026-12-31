@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-31-grimoire-des-voiles",
+  "ticket": 292,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "📖",
+  "image": "/assets/news/v1/grimoire-256.webp",
+  "link": "grimoire",
+  "audience": "registered",
+  "titles": {
+    "fr": "Un vieux grimoire a perdu une page",
+    "en": "An old grimoire has lost a page",
+    "nl": "Een oud grimoire mist een bladzijde",
+    "es": "Un viejo grimorio ha perdido una página"
+  },
+  "summaries": {
+    "fr": "Retrouve les cinq morceaux de la page en minant, dans les Épreuves, avec tes Diglings et dans tes cultures. Recompose-la, prononce l'incantation, et vois ce qui apparaît. C'est gratuit, sans limite de temps, et il y a une surprise par compte.",
+    "en": "Find the five pieces of the page by mining, in the Challenges, with your Diglings and in your crops. Put it back together, speak the incantation, and see what appears. It is free, with no time limit, and there is one surprise per account.",
+    "nl": "Vind de vijf stukken van de bladzijde door te graven, in de Uitdagingen, met je Diglings en in je gewassen. Voeg haar samen, spreek de spreuk uit en kijk wat er verschijnt. Het is gratis, zonder tijdslimiet, met één verrassing per account.",
+    "es": "Encuentra los cinco trozos de la página minando, en los Desafíos, con tus Diglings y en tus cultivos. Recompónla, pronuncia el conjuro y mira qué aparece. Es gratis, sin límite de tiempo, y hay una sorpresa por cuenta."
+  }
+}

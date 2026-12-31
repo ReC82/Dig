@@ -78,7 +78,7 @@ fonctionnalité déjà active dans Bientôt.
 ## Points « nouveau » et liens directs (#164, GO du propriétaire du 24/12/2026)
 
 - `link` accepte aussi les sous-écrans de Collection : `inventory`, `monuments`, `eggs` (Objets spéciaux), `creatures`
-  (Diglings / bestiaire), `trades` (Échanges). Le bouton « Voir … » du récapitulatif et du fil y mène directement.
+  (Diglings / bestiaire), `trades` (Échanges), `grimoire` (Grimoire). Le bouton « Voir … » du récapitulatif et du fil y mène directement.
 - Le récapitulatif « Quoi de neuf ? » met **à la une** la première nouveauté `major`/`critical` qui a une `image` (grande
   vignette + bouton direct) : une nouveauté importante d'un thème illustré gagne à déclarer son `image`.
 - Une **nouvelle zone du jeu** (écran, onglet, bâtiment) réellement ouverte à tous reçoit aussi son point rouge « jamais

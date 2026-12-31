@@ -173,6 +173,44 @@ document.getElementById('brm-save')?.addEventListener('click', async () => {
   renderRoomsAdmin(r.data);
 });
 
+// ── Grimoire des voiles (#292) ──
+const _griZone = typeof admZone === 'function' ? admZone(document.getElementById('gri-card')) : null;
+const _GRI_FIELDS = { dailyMax: 'Morceaux par jour au plus', altBlocks: 'Voie de secours : blocs par morceau', mineDepth: 'Minage : profondeur minimale (m)' };
+const _GRI_SRC = { mine: 'Minage à la main (blocs)', challenge: 'Épreuves (premières réussites, Survie)', trip: 'Récoltes récupérées', discovery: 'Découvertes récupérées', harvest: 'Cultures et fruits récoltés' };
+const _GRI_VIA = { luck: 'chance', sure: 'garantie', alt: 'voie de secours' };
+
+async function grimoireAdminLoad() {
+  const r = await api('GET', '/api/admin/grimoire');
+  if (!r.ok) { adMessage('gri-msg', r.data?.error || 'Erreur de chargement.', false); return; }
+  renderGrimoireAdmin(r.data, !(_griZone && admZoneDirty(_griZone)));
+}
+function renderGrimoireAdmin(d, form = true) {
+  const $ = id => document.getElementById(id), make = (tag, text) => { const e = document.createElement(tag); if (text != null) e.textContent = text; return e; };
+  const input = (v, [lo, hi], step, label) => { const i = make('input'); i.type = 'number'; i.min = String(lo); i.max = String(hi); i.step = step; i.value = String(v); i.style.width = '6em'; if (label) i.setAttribute('aria-label', label); return i; };
+  $('gri-status').textContent = `Drapeau « grimoire » : ${String(d.feature).toUpperCase()} — ${d.pages.map(p => `${p.name} : ${p.seekers} joueur(s) en recherche, ${p.steps.map(x => `${x.players} à ${x.found}/5`).join(', ') || 'aucun morceau'} ; ${p.assembled} page(s) assemblée(s), ${p.done} incantation(s)`).join(' ; ')}`;
+  if (form) {
+    $('gri-fields').textContent = '';
+    for (const [k, t] of Object.entries(_GRI_FIELDS)) { const l = make('label', `${t} `), i = input(d.settings[k], d.limits[k], '1'); i.dataset.k = k; l.appendChild(i); $('gri-fields').appendChild(l); }
+    $('gri-sources').textContent = '';
+    for (const k of d.sourceIds) {
+      const tr = make('tr'); tr.dataset.source = k; mbCell(tr, _GRI_SRC[k] || k);
+      for (const [f, step] of [['pct', '0.1'], ['max', '1']]) { const td = make('td'), i = input(d.settings.sources[k][f], d.limits[f], step, `${_GRI_SRC[k]}, ${f === 'pct' ? 'chance' : 'garantie'}`); i.dataset.f = f; td.appendChild(i); tr.appendChild(td); }
+      mbCell(tr, d.found.filter(x => x.source === k).map(x => `${x.n} (${_GRI_VIA[x.via]}, ${x.tries} en moyenne)`).join(' ; ') || '0'); $('gri-sources').appendChild(tr);
+    }
+    if (_griZone) admZoneClean(_griZone);
+  }
+  $('gri-recent').textContent = '';
+  for (const x of d.recent) { const tr = make('tr'); for (const v of [new Date(x.foundAt).toLocaleString('fr-BE'), x.username ?? '?', x.piece, _GRI_SRC[x.source] || x.source, _GRI_VIA[x.via], x.tries, x.depth ? `${x.depth} m` : '']) mbCell(tr, String(v)); $('gri-recent').appendChild(tr); }
+}
+document.getElementById('gri-save')?.addEventListener('click', async () => {
+  const body = { sources: Object.fromEntries([...document.querySelectorAll('#gri-sources [data-source]')].map(tr => [tr.dataset.source, Object.fromEntries([...tr.querySelectorAll('[data-f]')].map(i => [i.dataset.f, Number(i.value)]))])) };
+  for (const i of document.querySelectorAll('#gri-fields [data-k]')) body[i.dataset.k] = Number(i.value);
+  const r = await api('PUT', '/api/admin/grimoire', body);
+  if (!r.ok) { adMessage('gri-msg', r.data?.error || 'Erreur.', false); return; }
+  adMessage('gri-msg', r.data.changed ? 'Réglages enregistrés.' : 'Aucun changement.', true);
+  renderGrimoireAdmin(r.data);
+});
+
 // ── Parties du jour (#260) ──
 const _plaZone = typeof admZone === 'function' ? admZone(document.getElementById('pla-card')) : null;
 const _PLA_FIELDS = { free: 'parties gratuites', base: 'prix de base', mult: 'multiplicateur', max: 'maximum par jour' };

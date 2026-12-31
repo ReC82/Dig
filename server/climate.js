@@ -5,6 +5,7 @@
  *   - CLIMAT : une condition mondiale par jour civil de Bruxelles, sans rapport avec la saison de classement. Neuf climats, un par type de Digling. Le calendrier
  *     se CALCULE (cycles de neuf jours mélangés, jamais deux jours de suite le même) : rien à tenir à jour, même réponse partout. Le panel peut imposer un jour À VENIR.
  *   - BIENFAITS (#283) : durées raccourcies du jour, dans server/climateEffects.js ; réglages enregistrés ici.
+ *     Esprit (#292), dixième type, reste neutre : jamais fragile, sans jour à lui ; seuls les bienfaits « tous les types » le concernent.
  *   - MALADIE, seul autre effet : un Digling du type fragile risque de rentrer malade d'une récolte ordinaire ou d'une découverte. Ni PV de bloc, ni pièces, ni culture, ni œuf, ni
  *     combat, ni monde exclusif. Butin, XP, graine et énergie de la sortie ne changent jamais.
  *   - RISQUE = `basePct` × (1 − résistance / 100). Climat, chance et durée sont FIGÉS au départ (`params.climate`) ; UN tirage au retour, dans la transaction de
@@ -234,7 +235,7 @@ function illnessesOf(ids, nowMs = Date.now()) {
 
 // ── Vues ─────────────────────────────────────────────────────────────────────────
 
-const TYPES_IT = { glace: 'Ghiaccio', feu: 'Fuoco', nature: 'Natura', eau: 'Acqua', terre: 'Terra', roche: 'Roccia', air: 'Aria', foudre: 'Fulmine', cristal: 'Cristallo' };   // le catalogue des types n'a que 4 langues
+const TYPES_IT = { glace: 'Ghiaccio', feu: 'Fuoco', nature: 'Natura', eau: 'Acqua', terre: 'Terra', roche: 'Roccia', air: 'Aria', foudre: 'Fulmine', cristal: 'Cristallo', esprit: 'Spirito' };   // le catalogue des types n'a que 4 langues
 const _type = id => { const t = require('./creatures').types().find(x => x.id === id); return { id, icon: t?.icon ?? null, names: { it: TYPES_IT[id], ...(t?.names ?? { fr: id }) } }; };
 const _pub = (c, s) => ({ id: c.id, icon: c.icon, image: c.image, names: c.names, why: c.why, type: _type(s.affinity[c.id]), effects: effects.listOf(c.id, s, _type) });
 /** Climat du jour et de demain pour ce joueur ; null = fermé. */

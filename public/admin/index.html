@@ -2728,6 +2728,17 @@
       <p id="brm-msg" class="hidden"></p>
       <details class="mb-fold"><summary>Dernières portes</summary><div style="overflow-x:auto"><table><thead><tr><th>Découverte</th><th>Joueur</th><th>Salle</th><th>Origine</th><th>Profondeur</th><th>Bloc n°</th><th>Attente (blocs)</th><th>Coups</th></tr></thead><tbody id="brm-recent"></tbody></table></div></details>
     </div>
+    <!-- #292 : Grimoire des voiles — sources, chances, garanties, mesures -->
+    <div class="overview-card" id="gri-card">
+      <h4 style="margin-top:0">Grimoire des voiles (page déchirée, incantation)</h4>
+      <p id="gri-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Cinq morceaux, un par activité. Chaque action réelle a sa chance ; le morceau est garanti au nombre indiqué. Garantie à 0 : source fermée, le morceau reste trouvable en minant. Une fois le morceau de la mine trouvé, chaque série de blocs ordinaires finis à la main donne un morceau manquant. Au plafond du jour (Bruxelles), les actions comptent encore. Un seul œuf par compte, pour toujours. Un réglage vaut pour les actions suivantes ; morceaux et compteurs sont conservés. L'ouverture se règle dans 🧪 Accès aux fonctions (grimoire).</p></div></details>
+      <div id="gri-fields" style="display:flex;flex-wrap:wrap;gap:10px 16px"></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Source</th><th>Chance (%)</th><th>Garantie (actions)</th><th>Morceaux trouvés</th></tr></thead><tbody id="gri-sources"></tbody></table></div>
+      <button type="button" class="btn btn-primary" id="gri-save">Enregistrer</button>
+      <p id="gri-msg" class="hidden"></p>
+      <details class="mb-fold"><summary>Derniers morceaux</summary><div style="overflow-x:auto"><table><thead><tr><th>Trouvé</th><th>Joueur</th><th>Morceau</th><th>Source</th><th>Origine</th><th>Actions</th><th>Profondeur</th></tr></thead><tbody id="gri-recent"></tbody></table></div></details>
+    </div>
     <!-- #246 : Tour des mineurs — barème, mesures -->
     <div class="overview-card" id="tow-card">
       <h4 style="margin-top:0">Tour des mineurs (défis solo)</h4>

@@ -49,6 +49,7 @@ const DigDiscover = (() => {
     survival: { path: ['nav:collection', 'coll:creatures', 'cre:survival'], leaves: ['cre:survival'] },   // #245
     adventures: { path: ['nav:collection', 'coll:creatures', 'cre:adventures'], leaves: ['cre:adventures'] },   // #188
     seals: { path: ['nav:collection', 'coll:creatures', 'cre:seals'], leaves: ['cre:seals'] },   // #232
+    grimoire:  { path: ['nav:collection', 'coll:grimoire'], leaves: ['coll:grimoire'] },   // #292
     trades:    { path: ['nav:collection', 'coll:trades'], leaves: ['coll:trades'] },
     companies: { path: ['hdr:season', 'season:duo'], leaves: ['season:duo'] },
     palmares:  { path: ['hdr:season', 'season:palmares'], leaves: ['season:palmares'] },   // #250
