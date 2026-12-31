@@ -173,7 +173,10 @@ test('cosmétique seulement : à tirages égaux, une légendaire a exactement le
   const pick = x => ({ stats: x.stats, skills: x.skills, level: x.level, xp: x.xp, stamina: x.stamina, staminaMax: x.staminaMax, rarity: x.rarity, variant: x.variant });
   assert.deepStrictEqual(pick(mk(0)), pick(mk(999_999)));
   const users = fs.readdirSync(path.join(ROOT, 'server')).filter(f => f.endsWith('.js') && /\bresonance\b/i.test(read(`server/${f}`)));
-  assert.deepStrictEqual(users.sort(), ['adventures.js', 'creatures.js', 'resonance.js'], 'aucun moteur (combat, expédition, XP, économie) ne lit la Résonance');
+  assert.deepStrictEqual(users.sort(), ['adventures.js', 'creatures.js', 'resonance.js', 'tripHistory.js'], 'aucun moteur (combat, expédition, XP, économie) ne lit la Résonance');
+  // #259 : l'historique la transmet seulement pour dessiner le portrait (même vue que nom, image, variante), jamais dans un calcul
+  const seen = read('server/tripHistory.js').split('\n').filter(l => /\bresonance\b/i.test(l));
+  assert.ok(seen.length === 2 && /^\s*if \(who\.size\) for \(const c of conn\(\)\.prepare\(`SELECT uuid, species_id sp, nickname, variant, resonance FROM creatures/.test(seen[0]) && /diglings\[c\.uuid\] = \{.*resonance: c\.resonance \?\? 'normal' \};$/.test(seen[1]), seen.join('\n'));
 });
 
 test('panel : somme exacte de 100 %, quatre niveaux ensemble, changement journalisé, statistiques', () => {
