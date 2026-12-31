@@ -329,6 +329,15 @@ const FEATURES = {
     testReady: 'test/survival-245.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
   },
   // #246 : Tour des mineurs, BÊTA réelle pour tous (GO du propriétaire du 29/12/2026). Comme `leather` : en privé/pilote, RÉEL pour les comptes listés.
+  // #250 : Palmarès par activité, BÊTA réelle pour tous (GO du propriétaire du 29/12/2026). Honorifique : aucune récompense.
+  palmares: {
+    label: 'Palmarès par activité',
+    ticket: 250,
+    beta: true,
+    items: 'none',
+    ownEntry: true,
+    description: 'Trophée du haut → Palmarès : records par activité (matériaux, profondeur, Diglings, épreuves, récoltes, collections), à côté du classement officiel. Aucune récompense, aucun effet sur la saison, les ligues ou les points. OFF : vue absente ; le comptage des matériaux continue. Mesures : 🏆 Classement → Palmarès par activité.',
+  },
   tower: {
     label: 'Tour des mineurs (défis de frappes en solo)',
     ticket: 246,

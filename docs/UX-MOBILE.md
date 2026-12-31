@@ -106,6 +106,7 @@ navigation globale et écran Amélios), pas dans un ticket dédié ni au fil des
 | Endroit | État | Ticket |
 |---------|------|--------|
 | Choix du Digling (Aventures, Grottes) | ✅ corrigé : retour à la ligne | #211 |
+| Trophée : Saison officielle / Palmarès, neuf mesures (320 / 390 / PC, 0 / 1 / 70 joueurs) | ✅ conforme U1–U17 | #250 |
 | Premier terrain ; catalogue « Essais rapides » (320 / 390 / tablette / PC) | ✅ conforme U1–U17 | #269 |
 | Fiche d'un Digling : statistiques et gains du niveau ; ordre du tour en combat ; essai des statistiques (320 / 390 / PC) | ✅ conforme U1–U17 | #254 |
 | Exploration : lieux, fiche de lieu, choix des Diglings, sorties en cours (320 / 390 / PC, 200 Diglings) | ✅ conforme U1–U17 | #253 |

@@ -149,6 +149,10 @@ const FEATURES = [
   { key: 'tower', since: '2026-12-29', minBlocks: 15, label: 'Mine › Épreuves › Tour des mineurs',
     gate: uid => { try { return require('./tower').isPublic() && require('./tower').open(uid); } catch (_) { return false; } },
     evidence: 'SELECT 1 FROM tower_attempts WHERE user_id = ? LIMIT 1' },
+  // #250 (31/12) : palmarès par activité, à côté de la saison officielle
+  { key: 'palmares', since: '2026-12-31', minBlocks: 50, label: 'Trophée › Palmarès',
+    gate: () => { try { return require('./palmares').isPublic(); } catch (_) { return false; } },
+    evidence: 'SELECT 1 FROM palmares_prefs WHERE user_id = ? LIMIT 1' },
   { key: 'trades', since: '2026-12-17', minBlocks: 100, label: 'Collection › Échanges',
     gate: uid => { try { return require('./souvenirInventory').tradeAccess(uid).public === true; } catch (_) { return false; } },
     evidence: 'SELECT 1 FROM souvenir_trades WHERE from_user = ? OR to_user = ? LIMIT 1' },

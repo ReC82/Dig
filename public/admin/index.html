@@ -130,6 +130,16 @@
       <thead><tr><th>Rang</th><th>Joueur</th><th>Blocs manuels validés (critère du rang)</th><th>Prof. retenue (info)</th><th>Prof. déclarée</th><th>Ligue</th><th></th></tr></thead>
       <tbody></tbody>
     </table>
+    <!-- #250 : palmarès par activité — état des sources, interrupteurs, contrôle, journal -->
+    <div class="overview-card" id="pal-card" style="margin-top:16px">
+      <h3 class="overview-card-title">🥇 Palmarès par activité</h3>
+      <p id="pal-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Records honorifiques, à côté du classement officiel ci-dessus : aucune récompense, aucun effet sur les rangs, ligues ou points. Décocher une mesure la retire de l'écran des joueurs ; le comptage continue et rien n'est effacé. Aucun résultat ne se modifie ici.</p></div></details>
+      <div style="overflow-x:auto"><table><thead><tr><th>Affichée</th><th>Mesure</th><th>Périodes</th><th>Départ des données</th><th>Joueurs</th><th>Source</th></tr></thead><tbody id="pal-rows"></tbody></table></div>
+      <div class="form-actions"><button type="button" class="btn btn-primary" id="pal-save">Enregistrer</button> <button type="button" class="btn btn-outline" id="pal-verify">Vérifier le calcul</button></div>
+      <p id="pal-msg" class="hidden"></p>
+      <details class="mb-fold"><summary>Journal</summary><div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Auteur</th><th>Action</th><th>Détail</th></tr></thead><tbody id="pal-log"></tbody></table></div></details>
+    </div>
   </section>
 
   <!-- Tab Config -->
@@ -5385,6 +5395,7 @@
 <script src="wild-cave-admin.js"></script>
 <script src="seals-admin.js"></script>
 <script src="challenges-admin.js"></script>
+<script src="palmares-admin.js"></script>
 <script src="adventures-admin.js"></script>
 <script src="souvenir-trades-admin.js"></script>
 </body>

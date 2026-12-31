@@ -1387,6 +1387,7 @@ function buildCurrentSeasonResponse(userId = null) {
       gemsCap:              parseInt(config.gems_cap          ?? '100',  10),
       cpsLimit:             parseInt(config.max_effective_cps ?? config.cps_limit ?? '8', 10),
       manualBlockRule:      manualBlockRule(config),   // #118 : règle des blocs mixtes (main + Auto-Dig)
+      palmares:             _palmaresOpen(userId),     // #250 : vue Palmarès à côté de la saison officielle
       leagueMode:           leagueMode(config),        // #152 : 'single' = ligue unique, promotions suspendues
       hitRate:              antibot.getHitLimits(config).rate,
       hitBurst:             antibot.getHitLimits(config).burst,
@@ -1421,6 +1422,9 @@ function buildLeaderboard(seasonId, page = 1) {
 }
 
 /** Pseudo distinctif des pionniers de l'Early Access (#119) : `pioneer: true`, aucun score ni rang modifié. */
+/** Palmarès par activité (#250) ouvert à ce visiteur ? Affichage seulement. */
+function _palmaresOpen(userId) { try { return require('./palmares').open(userId); } catch (_) { return false; } }
+
 function _markPioneers(list) {
   try { return require('./earlyAccess').markRows(list); } catch (_) { return list; }
 }

@@ -635,7 +635,7 @@ const ADM_NAV = [
   { id: 'season-overview', group: 'competition', order: 10, icon: '📊', label: 'Saison en cours',          keywords: 'ligues & saisons pilotage thèmes date de fin zone critique anti-autoclicker journal', load: () => { loadSeasonOverview(); loadAntiCheatLogs(); } },
   { id: 'seasons',         group: 'competition', order: 20, icon: '🗓', label: 'Historique des saisons',   keywords: 'saisons liste' },
   { id: 'leagues',         group: 'competition', order: 30, icon: '🏅', label: 'Ligues',                   keywords: 'divisions' },
-  { id: 'leaderboard',     group: 'competition', order: 40, icon: '🏆', label: 'Classement',               keywords: 'top scores',                                    load: () => loadLeaderboard() },
+  { id: 'leaderboard',     group: 'competition', order: 40, icon: '🏆', label: 'Classement',               keywords: 'top scores palmarès records activité',                                    load: () => { loadLeaderboard(); if (typeof palmaresAdminLoad === 'function') palmaresAdminLoad(); } },
   { id: 'points',          group: 'competition', order: 50, icon: '⭐', label: 'Points de récompense',     keywords: 'mérite portefeuille',                           load: () => loadPoints() },
   { id: 'shop',            group: 'competition', order: 60, icon: '🛍', label: 'Boutique de cadeaux',      keywords: 'lots échange commandes',                        load: () => loadShop() },
   { id: 'contest',         group: 'competition', order: 70, icon: '🎁', label: 'Concours',                 keywords: 'gagnants lots hebdomadaire',                    load: () => loadContest() },

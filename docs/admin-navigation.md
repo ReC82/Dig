@@ -112,7 +112,7 @@ Regroupement par **domaines** (#162, recette du 24/12) : une seule catégorie ou
   - 📊 Saison en cours (`#season-overview`)
   - 🗓 Historique des saisons (`#seasons`, rubrique par défaut)
   - 🏅 Ligues (`#leagues`)
-  - 🏆 Classement (`#leaderboard`)
+  - 🏆 Classement (`#leaderboard`) — carte « 🥇 Palmarès par activité » (#250) : mesures affichées, départ et source des données, contrôle du calcul, journal
   - ⭐ Points de récompense (`#points`)
   - 🛍 Boutique de cadeaux (`#shop`)
   - 🎁 Concours (`#contest`)
