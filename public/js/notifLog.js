@@ -44,6 +44,7 @@
     souvenir:   'souvenir d\'événement mensuel',
     trophy:     'trophée de collection complète',
     badge:      'badge débloqué',
+    spell:      'sort lancé, mana dépensé (#263)',
     festive:    'fragment d\'un bloc festif',
     chest_rare: 'coffre au contenu rare (fragments, objet, bombe ou rune)',
     milestone:  'récompense unique de palier',

@@ -4298,6 +4298,16 @@
       <p id="cmp-msg" class="hidden"></p>
       <details class="mb-fold"><summary>Derniers lots</summary><div style="overflow-x:auto"><table><thead><tr><th>Lancé (UTC)</th><th>Joueur</th><th>Recette</th><th>Coût</th><th>Engrais</th><th>Prêt (UTC)</th><th>Récupéré (UTC)</th></tr></thead><tbody id="cmp-recent"></tbody></table></div></details>
     </div>
+    <div class="overview-card" id="mgc-card" data-sub="alchemy">
+      <!-- #263 : magie du mineur -->
+      <h4 style="margin-top:10px">✨ Magie du mineur</h4>
+      <p id="mgc-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Prototype réel limité aux comptes du drapeau « mining_magic » (🧪 Avant-premières). Coût et durée figés au lancement d'un lot. Dégâts = frappes × dégâts de base de la pioche, plafonnés en % des PV du bloc. Un bloc touché par un sort n'est jamais classé et ne donne ni œuf, ni graine, ni sceau. OFF : sort et atelier fermés, mana et lot conservés.</p></div></details>
+      <div class="form-row" id="mgc-fields" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end"></div>
+      <button type="button" class="btn btn-primary" id="mgc-save">Enregistrer la magie</button>
+      <p id="mgc-msg" class="hidden"></p>
+      <details class="mb-fold"><summary>Derniers sorts</summary><div style="overflow-x:auto"><table><thead><tr><th>Lancé (UTC)</th><th>Joueur</th><th>Bloc</th><th>Profondeur</th><th>Geste</th><th>Dégâts</th><th>PV avant → après</th><th>Mana</th></tr></thead><tbody id="mgc-recent"></tbody></table></div></details>
+    </div>
     <div class="overview-card" id="orc-card" data-sub="crops">
       <!-- #241 : verger -->
       <h4 style="margin-top:10px">🌳 Verger</h4>
@@ -5388,6 +5398,7 @@
 <script src="alchemy-admin.js"></script>
 <script src="crops-admin.js"></script>
 <script src="compost-admin.js"></script>
+<script src="magic-admin.js"></script>
 <script src="orchard-admin.js"></script>
 <script src="yield-admin.js"></script>
 <script src="smelting-admin.js"></script>

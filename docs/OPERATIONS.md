@@ -988,3 +988,13 @@ porte ni de liste, tout est conservé, les Épreuves restent accessibles ; à co
 - **Ajouter une espèce** : une ligne dans `PLANTS`, ses deux `RESOURCES`, `DEFAULTS.plants`, `VillageAssets.ORCHARD` et ses images (`process-assets.js --orchard`),
   `od_of_<id>` dans `village.js`, et au moins un usage de son fruit.
 - **Retrait par le joueur** : la ligne reste (`ended_ms`), le terrain redevient libre.
+
+## Magie du mineur (#263, prototype)
+
+- Deux drapeaux distincts : `mining_magic` = partie **réelle**, mode `private`, compte du propriétaire seulement (texte du ticket : jamais d'ouverture globale
+  sans revue de la recette) ; `magic_trial` = essai gratuit isolé, ouvert à tous (Paramètres → Bêta → Essais rapides).
+- Ouvrir à un testeur : panel → 🧪 Avant-premières → `mining_magic` → comptes autorisés. Arrêt immédiat : mode OFF (sort et atelier fermés, mana, lot en cours et
+  bâtiment conservés). Mettre OFF **avant** tout retour arrière du code ; les tables (`magic_players`, `mana_ledger`, `mana_batches`, `spell_casts`) restent.
+- Barème : panel → 🏡 Mon village → ⚗️ Alchimie → « ✨ Magie du mineur ». Mesure : `node tools/balance/magic-263-sim.js [--curve 1]`.
+- Un bloc touché par un sort (`block.magic` = n° du sort) n'est jamais un bloc manuel : `Blocks.handBreakCountsManual`, `rage.breakBlock`, `magic.rankDebit`.
+- Symbole : `public/js/spellGesture.js`, même fichier dans le navigateur et sur le serveur. Nouveau sort = nouveau modèle ici et nouvelle clé `spell`.

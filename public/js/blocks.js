@@ -380,7 +380,7 @@ const Blocks = {
    * Le bloc reste compté une seule fois (manuel OU auto), jamais les deux.
    */
   autoBreakCountsManual(block, rule) {
-    return rule === 'any_hit' && !!block && block.handHit === true;
+    return rule === 'any_hit' && !!block && block.handHit === true && !block.magic;
   },
 
   /**
@@ -389,6 +389,7 @@ const Blocks = {
    * CE bloc ; un bloc frappé uniquement par des coups non valides ne compte jamais.
    */
   handBreakCountsManual(block, suspicious, rule) {
+    if (block && block.magic) return false;   // #263 : un bloc touché par un sort n'est jamais un bloc manuel
     return !suspicious || this.autoBreakCountsManual(block, rule);
   },
 
@@ -405,6 +406,7 @@ const Blocks = {
     const c = this.current;
     if (!c) return null;
     const snap = { name: c.type.name, hp: c.hp, maxHp: c.maxHp, reward: c.reward, depth: c.depth, seq: c.seq };
+    if (c.magic) snap.magic = c.magic;   // #263 : n° du sort reçu par ce bloc
     if (c.handHit) snap.handHit = true;   // #118 : contribution manuelle conservée après F5 / reprise
     if (c.nature && c.nature !== c.type) { snap.nature = c.nature.name; snap.runeId = c.runeId; }   // #144 : bloc transformé
     return snap;
@@ -429,6 +431,7 @@ const Blocks = {
     const hp = Math.max(0, this._cents(saved.hp)) / 100;
     if (!(hp > 0)) { this.spawn(depth); return false; }
     this.current = { type, hp, maxHp: saved.maxHp, reward: saved.reward, depth, seq: saved.seq, handHit: saved.handHit === true };
+    if (Number.isSafeInteger(saved.magic) && saved.magic > 0) this.current.magic = saved.magic;   // #263
     // Bloc transformé par une rune (#144) : nature d'origine reprise (sinon, ancienne sauvegarde : bloc ordinaire)
     const nature = saved.nature && Number.isSafeInteger(saved.runeId) && saved.runeId > 0 && this.TYPES.find(t => t.name === saved.nature);
     if (nature && nature !== type) { this.current.nature = nature; this.current.runeId = saved.runeId; }
