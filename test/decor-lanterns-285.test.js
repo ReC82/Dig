@@ -38,9 +38,13 @@ test('lanternes : sous l\'interface, sans clic, masquées sans la feuille, opaci
   assert.match(css, /animation: lantern-glow [\d.]+s steps\(\d\) infinite/); assert.match(css, /animation: lantern-flame [\d.]+s steps\(\d\) infinite/);   // peu de mises à jour par seconde
   for (const f of frames) {
     for (const [, p] of f.matchAll(/[{;] *([a-z-]+):/g)) assert.ok(['opacity', 'transform'].includes(p), p);
-    // Pas de clignotement : jamais éteinte, variation bornée entre deux étapes
+    // Jamais éteinte, variation bornée entre deux étapes, mais assez ample pour se voir (essai du propriétaire du 31/12/2026)
     const o = [...f.matchAll(/opacity: ([\d.]+)/g)].map(m => +m[1]); o.push(o[0]);
-    assert.ok(Math.min(...o) >= 0.6); o.slice(1).forEach((x, i) => assert.ok(Math.abs(x - o[i]) <= 0.41));
+    assert.ok(Math.min(...o) >= 0.3 && Math.max(...o) - Math.min(...o) >= 0.5); o.slice(1).forEach((x, i) => assert.ok(Math.abs(x - o[i]) <= 0.61));
+    // Aucun flash : sommets de lumière par seconde, très en dessous du seuil de 3 par seconde (WCAG 2.3.1)
+    const name = f.match(/lantern-\w+/)[0], sel = name === 'lantern-glow' ? '#lanterns .ln-r' : '#lanterns .ln-r::before';
+    const peaks = o.slice(0, -1).filter((x, i) => x > o[(i || o.length - 1) - 1] && x > o[i + 1]).length;
+    for (const d of [css.match(new RegExp(`${name} ([\\d.]+)s`))[1], rule(sel).match(/animation-duration: ([\d.]+)s/)[1]]) assert.ok(peaks / d < 1, `${name} : ${peaks} sommets en ${d} s`);
   }
 });
 
