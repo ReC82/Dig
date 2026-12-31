@@ -44,4 +44,22 @@
 .mg-bolt polyline { fill: none; stroke: #e6f3ff; stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 5px #56a0ff); stroke-dasharray: 280; animation: mg-draw 0.28s ease-in both; }
 @keyframes mg-draw { from { stroke-dashoffset: 280; } to { stroke-dashoffset: 0; } }
 @keyframes mg-bolt { 60% { opacity: 1; } 100% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .magic-quick.is-shard, .mg-pad.is-bad, .mg-bolt, .mg-bolt polyline { animation: none; } .mg-target .fyd-hp > span { transition: none; } }
+/* #291 : symbole tracé sur le bloc. Le doigt y mine déjà sans faire défiler la page ; `none` donne la même chose au stylet */
+#block.magic-draw { touch-action: none; -webkit-touch-callout: none; }
+.mg-draw { position: absolute; z-index: 4; pointer-events: none; overflow: visible; }
+.mg-draw polyline { fill: none; stroke: #bfe0ff; stroke-width: 22; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 10px #56a0ff); }
+.mg-draw.is-dim polyline { stroke: rgba(214, 220, 235, 0.55); filter: none; }
+.mg-draw.is-good polyline { stroke: #fff; stroke-width: 28; }
+.mg-draw.is-hint polyline { stroke-width: 24; stroke-dasharray: 2 50; animation: mg-hint 1.5s steps(6) infinite; }
+@keyframes mg-hint { from { stroke-dashoffset: 52; } to { stroke-dashoffset: 0; } }
+.mg-toast { position: absolute; left: 50%; transform: translate(-50%, -100%); z-index: 5; pointer-events: none; width: max-content; max-width: min(300px, calc(100% - 16px)); box-sizing: border-box; padding: 7px 14px; border-radius: 14px; border: 1px solid rgba(103, 183, 255, 0.8);
+  background: rgba(13, 20, 38, 0.95); color: #e6f3ff; font-size: 0.86rem; font-weight: 700; line-height: 1.25; text-align: center; text-wrap: balance; }
+.mg-toast[hidden] { display: none; }
+.mg-toast.is-hint { transform: translate(-50%, 6px); }   /* sous le bloc : le modèle du Z reste entier */
+.mg-toast.is-bad { border-color: rgba(255, 176, 120, 0.75); color: #ffdcb8; }
+.mg-tip { text-align: center; font-size: 0.88rem; font-weight: 700; color: #bfe0ff; }
+.mg-pad.is-block { background: radial-gradient(circle at 50% 45%, #4a5168, #20242f 80%); }
+.mg-pad.is-block .mg-face { position: absolute; inset: 14%; width: auto; height: auto; display: grid; place-items: center; font-size: 5rem; pointer-events: none; }
+.mg-pad.is-block .fyd-hp { position: absolute; left: 8%; right: 8%; bottom: 10px; width: auto; }
+.mg-pad.is-block .fyd-hp > span { transition: width 0.45s ease-out; }
+@media (prefers-reduced-motion: reduce) { .magic-quick.is-shard, .mg-pad.is-bad, .mg-bolt, .mg-bolt polyline, .mg-draw.is-hint polyline { animation: none; } .mg-target .fyd-hp > span, .mg-pad.is-block .fyd-hp > span { transition: none; } }

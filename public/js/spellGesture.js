@@ -67,6 +67,10 @@ const SpellGesture = (() => {
     return one >= FIRST[0] && one <= FIRST[1] && spread <= MAX_SPREAD && cross(d[0], d[1]) > 0 && cross(d[1], d[2]) < 0
       && inner(d[0], d[1], 0, 1) <= MAX_CORNER && inner(d[1], d[2], 1, 2) <= MAX_CORNER;
   }
+  /** Symboles connus : un nouveau sort ajoute ici son symbole, distinct des autres. */
+  const GLYPHS = [{ id: 'z', model: MODEL, check }];
+  /** Tracé → symbole reconnu, ou null. */
+  const identify = points => (GLYPHS.find(g => g.check(points).ok) || { id: null }).id;
   /** Même décision pour les deux façons de lancer : { points } ou { steps }. */
   function accept(gesture) {
     if (!gesture || typeof gesture !== 'object') return { ok: false, reason: 'invalid' };
@@ -77,6 +81,6 @@ const SpellGesture = (() => {
   const damage = ({ hitDamage, hits, capPct, maxHp, hp }) => Math.max(0.01, Math.round(Math.min(hitDamage * hits, maxHp * capPct / 100, hp) * 100) / 100);
   /** Points d'écran (repère 0–1000) allégés pour l'envoi. */
   const pack = pts => (pts.length <= MAX_POINTS ? pts : resample(pts, MAX_POINTS)).map(q => q.map(v => Math.max(0, Math.min(SIDE, Math.round(v)))));
-  return { SIDE, MODEL, STEPS, MAX_POINTS, check, accept, pack, damage };
+  return { SIDE, MODEL, STEPS, MAX_POINTS, GLYPHS, identify, check, accept, pack, damage };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = SpellGesture;

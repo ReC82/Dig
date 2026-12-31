@@ -1040,3 +1040,6 @@ porte ni de liste, tout est conservé, les Épreuves restent accessibles ; à co
 - Barème : panel → 🏡 Mon village → ⚗️ Alchimie → « ✨ Magie du mineur ». Mesure : `node tools/balance/magic-263-sim.js [--curve 1]`.
 - Un bloc touché par un sort (`block.magic` = n° du sort) n'est jamais un bloc manuel : `Blocks.handBreakCountsManual`, `rage.breakBlock`, `magic.rankDebit`.
 - Symbole : `public/js/spellGesture.js`, même fichier dans le navigateur et sur le serveur. Nouveau sort = nouveau modèle ici et nouvelle clé `spell`.
+- Tracé direct sur le bloc (#291) : `public/js/blockDraw.js` écoute le bloc sans annuler ni retarder aucun coup ; `DigMagic.wireBlock` applique la règle du sort et passe par
+  la même route `/api/magic/cast`. Au doigt, le premier contact reste un coup de pioche ; à la souris, le clic qui clôt un symbole n'en est pas un. Seuils (taille, débord, durée) en tête de
+  fichier ; mesure : `node tools/magic/gesture-bench-291.js`. Nouveau symbole = une ligne dans `SpellGesture.GLYPHS` et son cas dans `done` (`magic.js`). Même arrêt : `mining_magic` OFF.

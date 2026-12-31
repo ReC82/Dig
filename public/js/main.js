@@ -3306,8 +3306,10 @@ async function _loadInventoryAccess() {
   // #263 : magie du mineur — bouton à côté du bloc, reprise d'un sort déjà payé
   if (typeof DigMagic !== 'undefined') {
     DigMagic.setDeps({ api: _apiFetch, controllerId: () => _tabId, block: () => Blocks.current, cast: _castSpell, onChange: _renderMagicHud,
+      canPlay: () => !Save.disabled && !blockAnimating && !discoveryOpen() && !(typeof AntibotGate !== 'undefined' && AntibotGate.blocksManual()), resume: _magicResume,   // #291 : tracé sur le bloc
       rage: () => typeof DigRage !== 'undefined' && (DigRage.isActive() || DigRage.isStarting()), transforms: b => typeof DigRunes !== 'undefined' && DigRunes.willTransform(b),
       workshop: () => { if (typeof DigVillage !== 'undefined') DigVillage.goTo('atelier_arcanes'); } });
+    DigMagic.wireBlock(elBlock);
     if (_account) DigMagic.load().then(_magicResume).catch(() => {});
     else DigMagic.reset();
   }
@@ -8931,6 +8933,13 @@ function _keyResume() {
 document.getElementById('key-quick')?.addEventListener('click', _useKey);
 
 // ── Magie du mineur (#263) ──────────────────────────────────────────────────────
+const SPELL_WAIT_MS = 6000;
+/** Attend `p` au plus SPELL_WAIT_MS ; ensuite échoue, et `late` reçoit la réponse si elle finit par arriver. */
+function _within(p, late) {
+  let over = false, timer = 0;
+  if (late) p.then(r => { if (over) late(r); }).catch(() => {});
+  return Promise.race([p, new Promise((_, no) => { timer = setTimeout(() => { over = true; no(new Error('délai dépassé')); }, SPELL_WAIT_MS); })]).finally(() => clearTimeout(timer));
+}
 /** Sort tracé : partie envoyée, décision du serveur, puis coup sur le bloc visé. Coups et Auto-Dig suspendus pendant l'aller-retour. */
 async function _castSpell(body) {
   const cur = Blocks.current;
@@ -8941,9 +8950,11 @@ async function _castSpell(body) {
   let r = null, hit = null;
   try {
     Save.save();
-    await _syncToCloud();
+    await _within(_syncToCloud());
     if (Blocks.current !== cur) return { ok: false, status: 409, data: { code: 'block_mismatch' } };
-    r = await _apiFetch('POST', '/api/magic/cast', { ...body, controllerId: _tabId });
+    const post = () => _apiFetch('POST', '/api/magic/cast', { ...body, controllerId: _tabId });
+    // Réseau coupé : un second envoi de la même clé. Réponse trop lente : le minage reprend, le sort payé est porté à son arrivée (#291)
+    r = await _within(post().catch(() => new Promise(res => setTimeout(res, 400)).then(post)), late => { if (late.ok && _spellHit(late.data.cast)) DigMagic.take(late.data.magic); });
     if (r.ok) hit = r.data.cast;
     else if (r.status === 409 && r.data?.notController) { DigMagic.close(); _lockPlay(r.data.adminReset ? 'reset' : 'device'); }
     else if (r.data?.code === 'already_cast') hit = r.data.magic?.pending ?? null;   // sort payé dont la réponse s'était perdue
@@ -8974,6 +8985,8 @@ function _renderMagicHud() {
   if (!b || typeof DigMagic === 'undefined') return;
   DigMagic.renderQuick(b);
   _placeMagicQuick();
+  elBlock.classList.toggle('magic-draw', !b.hidden);
+  DigMagic.hintOnce();
 }
 /** Icône ✨ à droite du bloc, au-dessus des runes ; à leur place si elles sont absentes. */
 function _placeMagicQuick() {
@@ -10150,6 +10163,7 @@ function coordsFrom(e) {
 
 elBlock.addEventListener('click', (e) => {
   if (typeof DigRage !== 'undefined' && DigRage.swallowClick()) return;   // #166 : fin d'un maintien Rage à la souris
+  if (typeof DigMagic !== 'undefined' && DigMagic.swallowClick()) return;   // #291 : fin d'un symbole tracé à la souris
   const { x, y } = coordsFrom(e);
   onBlockHit(x, y, e);
 });
