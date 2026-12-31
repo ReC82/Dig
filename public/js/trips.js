@@ -71,7 +71,7 @@ const DigTrips = (() => {
   function modal(id, onClose) {
     const root = el('div', 'wc-modal trp-modal'), box = el('div', 'wc-box trp-box'), opener = document.activeElement; root.id = id; root.tabIndex = -1;
     root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-labelledby', `${id}-t`); root.dataset.backDepth = '1'; root.appendChild(box);
-    const close = () => { if (!root.isConnected) return; root.remove(); if (typeof DigBack !== 'undefined' && DigBack.sync) DigBack.sync(); if (opener && opener !== document.body && document.contains(opener)) opener.focus({ preventScroll: true }); onClose(); };
+    const close = () => { if (!root.isConnected) return; root.remove(); if (typeof DigBack !== 'undefined' && DigBack.sync) DigBack.sync(); const under = opener && opener !== document.body && document.contains(opener) ? opener : [...document.querySelectorAll('.wc-modal')].pop(); if (under) { if (under !== opener && !under.hasAttribute('tabindex')) under.tabIndex = -1; under.focus({ preventScroll: true }); } onClose(); };   // bouton redessiné entre-temps : la fenêtre du dessous reprend Échap et Tab
     root.addEventListener('keydown', e => {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
       if (e.key !== 'Tab') return;

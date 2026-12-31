@@ -26,7 +26,7 @@ const P = { mode: 'normal', durationMinutes: 30, staminaCost: 10, rewards: [{ it
       fits: async (n, box) => { const r = await p.evaluate(b => { const x = document.querySelector(b); if (!x) return ['absent']; return [...(document.documentElement.scrollWidth > innerWidth || x.scrollWidth > x.clientWidth + 1 ? ['page déborde'] : []), ...[...x.querySelectorAll('*')].filter(e => e.offsetHeight && e.scrollWidth > e.clientWidth + 1 && !/SELECT|OPTION/.test(e.tagName) && !e.matches('.wc-head') && getComputedStyle(e).display !== 'inline').map(e => e.className), ...[...x.querySelectorAll('button, summary, select')].filter(e => e.offsetHeight && e.offsetHeight < 44).map(e => `petit ${e.className}`), ...[...x.querySelectorAll('img')].filter(i => i.complete && !i.naturalWidth).map(i => i.src)]; }, box); check(`${w} ${lang} ${n} : tient, touches ≥ 44 px`, !r.length, r); } };
   };
   const auth = (p, u, route) => p.evaluate(([u, r]) => fetch(r, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: u, email: `${u}@example.invalid`, password: 'secret123' }) }).then(r => r.status), [u, route]);
-  const account = async (d, tag) => { const user = `e259${tag}${RUN}`; await d.p.goto(BASE); const st = await auth(d.p, user, '/api/register'); if (st >= 400) throw new Error(`inscription ${tag} : ${st}`); return { user, uid: db.prepare('SELECT id FROM users WHERE username = ?').get(user).id }; };
+  const account = async (d, tag) => { const user = `e259${tag}${RUN}`; await d.p.goto(BASE); let st = await auth(d.p, user, '/api/register'); if (st === 500) { await pause(800); st = await auth(d.p, user, '/api/register'); /* base de test verrouillée par la seconde connexion de ce parcours */ } if (st >= 400) throw new Error(`inscription ${tag} : ${st}`); return { user, uid: db.prepare('SELECT id FROM users WHERE username = ?').get(user).id }; };
   let serial = 50_000 + RUN % 10_000;
   const digling = (uid, species) => { const uuid = crypto.randomUUID(), egg = crypto.randomUUID(), n = ++serial;
     db.prepare("INSERT INTO creature_eggs (uuid, scope, synthetic, edition_id, species_id, serial, channel, owner_id, original_owner_id, status, creature_uuid, test) VALUES (?, 'real', 0, 'parrains', ?, ?, 'admin', ?, ?, 'hatched', ?, 0)").run(egg, species, n, uid, uid, uuid);
@@ -85,6 +85,12 @@ const P = { mode: 'normal', durationMinutes: 30, staminaCost: 10, rewards: [{ it
     check(`${lang} : aucun texte français resté`, lang === 'fr' || !/Retour d'exp|trouvé|Historique|sorties/.test(await p.locator(H).innerText()));
   };
   const jobs = await Promise.allSettled([full(), groups(), small(320, 640, 'nl'), small(1280, 900, 'en'), small(320, 640, 'es').then(() => small(390, 844, 'it'))]);
+  if (process.env.DIG_E2E_ADMIN) {
+    const p = await browser.newPage({ viewport: { width: 1280, height: 900 } }); p.setDefaultTimeout(15000); p.on('pageerror', e => errors.push(`admin ${e.message}`));
+    await p.goto(`${BASE}/admin/#creatures`); await p.fill('#secret-input', process.env.DIG_E2E_ADMIN); await p.click('#secret-btn'); await p.waitForSelector('#cre-trips-check', { state: 'attached' }); await p.waitForTimeout(500);
+    await p.evaluate(() => { document.getElementById('cre-trips-check').closest('details').open = true; }); await p.click('#cre-trips-check'); await p.waitForFunction(() => /sur \d+ retour/.test(document.getElementById('cre-trips-sum').textContent));
+    const t = await p.innerText('#cre-trips-sum'); check('panel : « Vérifier » ne trouve aucun écart', /Aucun écart/.test(t) && await p.locator('#cre-trips-table').isHidden(), t); await p.close();
+  }
   jobs.forEach(j => { if (j.status === 'rejected') check('parcours interrompu', false, String(j.reason.stack || j.reason).slice(0, 700)); });
   check('aucune erreur JavaScript ni fichier manquant', !errors.length, errors); console.log(out.join('\n')); const f = out.filter(x => x.startsWith('FAIL')).length; console.log(f ? `${f} ÉCHEC(S)` : `TOUT EST VERT (${out.length})`); await browser.close(); process.exit(f ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

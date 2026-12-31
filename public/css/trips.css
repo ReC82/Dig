@@ -1,7 +1,7 @@
 /* trips.css — Fiche de retour et historique des sorties (#259). Fenêtre et boutons communs : wild-cave.css. */
 #trips-chip { position: fixed; z-index: 90; left: 50%; bottom: calc(72px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #ffd894; background: linear-gradient(180deg, #f0b04a, #c8781c); color: #241402; font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); animation: trp-in 0.35s ease-out; }
 /* Petit écran : bande libre entre le dernier bouton et le menu ; la zone à toucher descend un peu sur le menu */
-@media (max-height: 700px) { #trips-chip { bottom: calc(62px + env(safe-area-inset-bottom)); min-height: 27px; padding: 0 12px; font-size: 0.82rem; } #trips-chip::after { content: ''; position: absolute; inset: -1px -4px -16px; } }
+@media (max-height: 700px) { #trips-chip { bottom: calc(62px + env(safe-area-inset-bottom)); min-height: 24px; padding: 0 12px; font-size: 0.82rem; line-height: 1; } #trips-chip::after { content: ''; position: absolute; inset: -1px -4px -16px; } }
 #trips-chip[hidden] { display: none; }
 #trips-chip:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @keyframes trp-in { from { opacity: 0; transform: translate(-50%, 10px); } }

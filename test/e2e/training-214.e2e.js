@@ -107,13 +107,13 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
   const act = async (sel, twice) => { await page.evaluate(([s, tw]) => { const b = [...document.querySelectorAll('.cr-creature')].find(e => e.querySelector('strong').textContent === 'Mousselin').querySelector(s); b.click(); if (tw) b.click(); }, [sel, twice]); await pause(1000); };
   const back = () => { db.exec('DROP TRIGGER IF EXISTS trg_creature_expl_frozen'); db.prepare("UPDATE creature_explorations SET started_ms = started_ms - 1860000, ends_ms = ends_ms - 1860000 WHERE user_id = ? AND status = 'away'").run(uid); };
   await act('.crx-go', true); back(); await card(); await act('.crx-claim', true);
-  check('retour : +5 XP une fois, niveau 4 annoncé', xp(moss) === '4/90' && /\+5 XP.*Niveau 4 atteint/.test(await page.evaluate(() => document.querySelector('.crx-gain').textContent)), [xp(moss), await page.evaluate(() => document.querySelector('.crx-gain')?.textContent)]);
-  await shots('niveau', '.crx-gain');
+  check('retour : +5 XP une fois, niveau 4 annoncé', xp(moss) === '4/90' && /\+5 XP.*[Nn]iveau 4/.test(await page.evaluate(() => document.querySelector('#trips-recap .trp-xp')?.textContent)), [xp(moss), await page.evaluate(() => document.querySelector('#trips-recap .trp-xp')?.textContent)]);
+  await shots('niveau', '#trips-recap .trp-xp'); await page.click('#trips-recap [data-k="main"]'); await page.waitForSelector('#trips-recap', { state: 'detached' });
   await card(); cs = await cards(); check('prévision : niveau 4 · +1 bois · +5 XP', by('Mousselin').line === 'Niveau 4 · +1 bois · +5 XP au retour', cs);
   db.prepare('UPDATE creatures SET stamina = 100, stamina_ms = NULL WHERE uuid = ?').run(moss);
   await act('.crx-go'); const e = db.prepare("SELECT loot, params FROM creature_explorations WHERE user_id = ? AND status = 'away'").get(uid), w = own('bois');
   check('départ : bonus figé', JSON.parse(e.params).yield[0]?.flat.bois === 1 && JSON.parse(e.loot).bois >= 3, e); await shots('trajet', '.crx-live', null, SIZES.slice(0, 2));
-  back(); await card(); await act('.crx-claim', true); check('bois crédité une fois, bonus compris', own('bois') - w === JSON.parse(e.loot).bois, [own('bois') - w, e.loot]);
+  back(); await card(); await act('.crx-claim', true); await page.click('#trips-recap [data-k="main"]'); await page.waitForSelector('#trips-recap', { state: 'detached' }); check('bois crédité une fois, bonus compris', own('bois') - w === JSON.parse(e.loot).bois, [own('bois') - w, e.loot]);
 
   // ── Arrêt, langues ──
   await camp(); await page.locator('.vil-tn-pic[aria-label^=Lithor]').click(); await pause(150); await page.locator('.vil-tn-act').click(); await pause(150); await page.locator('.vil-confirm .vil-btn-primary').click(); await pause(700);

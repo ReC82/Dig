@@ -74,8 +74,8 @@ async function _account(part, n, runs = {}, village = true) {
       await p.click('.cr-bback'); await p.locator('.dgc:has(.is-away)').click(); await p.waitForSelector('.dgs'); check('fiche expédition : nature et lieu', /En expédition/.test(await p.innerText('.dgs-card')) && /Lisière/.test(await p.innerText('.dgs-card')));
       await p.click('.cr-bback'); await p.locator('.dgg-to').first().click(); await p.click('[data-k="tab-runs"]'); await p.waitForSelector('.dst-runs'); await pause(300);
       const t = await p.locator('.dst-runs small').allInnerTexts(); check('fenêtre Exploration : mêmes mots', t.some(x => /En expédition/.test(x)) && t.some(x => /En aventure/.test(x)) && t.some(x => /Butin prêt/.test(x)), t.join(' | ')); await shot('aventures-320');
-      await p.click('.wc-close'); await pause(300); await p.locator('.dgc-claim').click(); await p.waitForSelector('.dgg-report'); await pause(300); await shot('recupere-320');
-      check('récupéré depuis la carte', /Mousselin/.test(await p.innerText('.dgg-report')) && await p.locator('.dgc-claim').count() === 0);
+      await p.click('.wc-close'); await pause(300); await p.locator('.dgc-claim').click(); await p.waitForSelector('#trips-recap .trp-one'); await pause(300); await shot('recupere-320');
+      const got = await p.innerText('#trips-recap'); await p.click('#trips-recap [data-k="main"]'); await p.waitForSelector('#trips-recap', { state: 'detached' }); await pause(300); check('récupéré depuis la carte, fiche de retour (#259)', /Mousselin/.test(got) && await p.locator('.dgc-claim').count() === 0, got);
       await ctx.close();
     },
     // Retours : « Lieu découvert » ≠ « Butin prêt », puis la découverte s'ouvre
@@ -98,8 +98,9 @@ async function _account(part, n, runs = {}, village = true) {
       const at = await p.evaluate(() => { const c = [...document.querySelectorAll('.dgc')].at(-1); c.scrollIntoView({ block: 'center' }); return c.dataset.uuid; }); await pause(300); const y = () => p.evaluate(u => Math.round(document.querySelector(`.dgc[data-uuid="${u}"]`).getBoundingClientRect().top), at), y0 = await y();
       await p.click(`.dgc[data-uuid="${at}"]`); await p.waitForSelector('.dgs'); await p.goBack(); await p.waitForSelector('.dgc'); await pause(300);
       check('retour du téléphone : même filtre, même place, même carte', await p.innerText('.dgg-count') === kept && Math.abs(await y() - y0) < 4 && await p.evaluate(() => document.activeElement.dataset.uuid) === at, `${y0} → ${await y()}`);
-      await p.click('.dgg-count .dgg-link'); check('« Tout récupérer » : 4 expéditions', /4/.test(await p.innerText('.dgg-all'))); await p.click('.dgg-all'); await p.waitForSelector('.dgg-report'); await pause(300); await shot('tout-recupere-390');
-      check('tous les butins reçus, l\'aventure reste à découvrir', /4 retours/.test(await p.innerText('.dgg-report')) && await p.locator('.dgg-chip.is-loot').count() === 0 && await p.locator('.dgg-chip.is-found').count() === 1);
+      await p.click('.dgg-count .dgg-link'); check('« Tout récupérer » : 4 expéditions', /4/.test(await p.innerText('.dgg-all'))); await p.click('.dgg-all'); await p.waitForSelector('#trips-recap .trp-one'); await pause(300); await shot('tout-recupere-390');
+      const all = [await p.locator('#trips-recap .trp-one').count(), await p.innerText('#trips-recap h2')]; await p.click('#trips-recap [data-k="main"]'); await p.waitForSelector('#trips-recap', { state: 'detached' }); await pause(300);
+      check('tous les butins reçus, l\'aventure reste à découvrir', all[0] === 4 && /^4 .* sont rentrés/.test(all[1]) && await p.locator('.dgg-chip.is-loot').count() === 0 && await p.locator('.dgg-chip.is-found').count() === 1);
       await ctx.setOffline(true); await p.click('#coll-tab-week'); await p.click('#coll-tab-creatures'); await p.waitForSelector('.dgg-stale'); check('hors ligne : dernier état affiché et annoncé', await cards() >= 24); await shot('hors-ligne-390');
       await ctx.setOffline(false); await p.click('.dgg-stale .dgg-link'); await pause(1200); check('réseau revenu : avis retiré', await p.locator('.dgg-stale').count() === 0); await ctx.close();
     },
