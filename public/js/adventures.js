@@ -8,13 +8,14 @@ const DigAdventures = (() => {
   'use strict';
   const TXT = {
     fr: {
+      sel_all: 'Tout sélectionner ({n})', sel_f: 'Sélectionner les filtrés ({n})', sel_not: 'Désélectionner les filtrés ({n})', cnt: 'Sélection : {s} · Disponibles : {m} sur {t}', cnt_f: 'Sélection : {s} · Filtrés : {m} sur {t}', filter: 'Filtrer', f_del: 'Retirer le filtre {f}', f_res: 'Peut rapporter', f_cart: 'Déjà attelée', out: 'Dans l\'envoi mais hors du filtre : {n}', out_del: 'Retirer', dropped: 'Retirés de la sélection, indisponibles pour ce départ : {n}', sending: 'Envoi : {k} sur {n}…', not_sent_n: 'Restés sur place : {n}. {r}', // #289
       bag_no: 'rien pour elle ici', bags_n: '{n} sacoche(s) portée(s)', load: 'charge +{n} %',
-      adv: 'Découvrir un lieu', adv_t: 'Découvre un lieu inconnu, garanti.', all_discovered: 'Tous les lieux sont découverts.', all_free: 'Tous les disponibles ({n})', all_res: 'Toutes les ressources',
+      adv: 'Découvrir un lieu', adv_t: 'Découvre un lieu inconnu, garanti.', all_discovered: 'Tous les lieux sont découverts.', all_res: 'Toutes les ressources',
       all_reserved: 'Tes découvertes en cours visent déjà les derniers lieux.', any: 'Tous', any_seed: 'Toutes les graines', back_nav: 'Retour', busy_one: 'Une sortie est déjà en cours dans ces lieux.', by_base: 'Ordre habituel',
       by_bonus: 'Bonus de bois', by_chance: 'Chance', by_level: 'Niveau', by_name: 'Nom', by_new: 'Découverts récemment', by_stamina: 'Énergie', camp: 'Au camp · {t}', choose: 'Choisir un {DIGLING}', claim: 'Récupérer le butin',
       claim_all: 'Tout récupérer ({n})', claim_s: 'Récupérer', clear: 'Tout désélectionner', close: 'Fermer', closed: 'Fermé pour le moment', confirm: 'Envoyer · {t} · ⚡{c}', confirm_n: 'Envoyer les {n} · {t} · ⚡{c} chacun',
       count: 'Lieux découverts', daily: '{u}/{m} aujourd\'hui', daily_done: 'Plus de sortie ici aujourd\'hui. Retour possible dans {t}.', diet: 'Régime', discover: 'Révéler le lieu', e_home: 'Sur le retour : {p}',
-      e_out: 'En route : {p}', e_there: 'Récolte : {p}', everyone: 'Tous les {DIGLINGS}', exclusive: 'Lieux exclusifs · {w}', fav_add: 'Ajouter aux favoris', fav_del: 'Retirer des favoris', filters: 'Rechercher, trier, filtrer',
+      e_out: 'En route : {p}', e_there: 'Récolte : {p}', everyone: 'Tous les {DIGLINGS}', exclusive: 'Lieux exclusifs · {w}', fav_add: 'Ajouter aux favoris', fav_del: 'Retirer des favoris',
       found: 'Nouveau lieu découvert !', found_go: 'Voir ses butins', free_n: '{n} disponibles', g_build: 'Construction', g_hunt: 'Chasse et pêche', g_plant: 'Cueillette', g_seed: 'Graines', g_sure: 'Toujours', go: '{t} · ⚡{c}',
       got: 'Ajouté à ton inventaire :', got_n: '{n} retours récupérés',
       h1: 'Récolte ({e}, ⚡{x}) : rapporte les ressources du lieu choisi. Découverte ({a}, ⚡{c}) : révèle un lieu inconnu, sans butin ni XP. Le lieu décide de ce qu\'on trouve ; le régime compte seulement pour ce qui se mange ou se chasse. Les chances affichées sont celles d\'en rapporter au moins un. L\'énergie revient au repos.',
@@ -29,13 +30,14 @@ const DigAdventures = (() => {
       wait: 'Repos : {t}', who_adv: 'Qui part en découverte ?', who_exp: 'Qui part récolter ?'
     },
     en: {
+      sel_all: 'Select all ({n})', sel_f: 'Select filtered ({n})', sel_not: 'Deselect filtered ({n})', cnt: 'Selected: {s} · Available: {m} of {t}', cnt_f: 'Selected: {s} · Filtered: {m} of {t}', filter: 'Filter', f_del: 'Remove the {f} filter', f_res: 'Can bring back', f_cart: 'Already hitched', out: 'Being sent but outside the filter: {n}', out_del: 'Remove', dropped: 'Removed from the selection, unavailable for this trip: {n}', sending: 'Sending: {k} of {n}…', not_sent_n: 'Stayed behind: {n}. {r}', // #289
       bag_no: 'nothing for it here', bags_n: '{n} satchel(s) worn', load: 'load +{n}%',
-      adv: 'Discover a place', adv_t: 'Discover an unknown place, guaranteed.', all_discovered: 'Every place has been discovered.', all_free: 'All available ({n})', all_res: 'All resources',
+      adv: 'Discover a place', adv_t: 'Discover an unknown place, guaranteed.', all_discovered: 'Every place has been discovered.', all_res: 'All resources',
       all_reserved: 'Your current discovery trips are already heading for the last places.', any: 'All', any_seed: 'All seeds', back_nav: 'Back', busy_one: 'A trip to these places is already under way.', by_base: 'Usual order',
       by_bonus: 'Wood bonus', by_chance: 'Chance', by_level: 'Level', by_name: 'Name', by_new: 'Recently discovered', by_stamina: 'Energy', camp: 'At camp · {t}', choose: 'Choose a {DIGLING}', claim: 'Collect the loot',
       claim_all: 'Collect all ({n})', claim_s: 'Collect', clear: 'Clear selection', close: 'Close', closed: 'Closed for now', confirm: 'Send · {t} · ⚡{c}', confirm_n: 'Send all {n} · {t} · ⚡{c} each', count: 'Places discovered',
       daily: '{u}/{m} today', daily_done: 'No more trips here today. Possible again in {t}.', diet: 'Diet', discover: 'Reveal the place', e_home: 'Coming back: {p}', e_out: 'On the way: {p}', e_there: 'Gathering: {p}',
-      everyone: 'All {DIGLINGS}', exclusive: 'Exclusive places · {w}', fav_add: 'Add to favourites', fav_del: 'Remove from favourites', filters: 'Search, sort, filter', found: 'New place discovered!', found_go: 'See its loot',
+      everyone: 'All {DIGLINGS}', exclusive: 'Exclusive places · {w}', fav_add: 'Add to favourites', fav_del: 'Remove from favourites', found: 'New place discovered!', found_go: 'See its loot',
       free_n: '{n} available', g_build: 'Building', g_hunt: 'Hunting and fishing', g_plant: 'Foraging', g_seed: 'Seeds', g_sure: 'Always', go: '{t} · ⚡{c}', got: 'Added to your inventory:', got_n: '{n} returns collected',
       h1: 'Gathering ({e}, ⚡{x}): brings back resources from the place you choose. Discovery ({a}, ⚡{c}): reveals an unknown place, no loot or XP. The place decides what can be found; diet only matters for what is eaten or hunted. The chances shown are for bringing back at least one. Energy returns at rest.',
       help: 'Rules', here: 'In this place', k_adv: 'Discovery', k_exp: 'Gathering', k_new: 'New place', left: 'Back in {t}', level: 'Lv. {n}', loading: 'Loading…', loot_h: 'What you can find', maybe: 'Possible loot',
@@ -49,13 +51,14 @@ const DigAdventures = (() => {
       who_adv: 'Who is going discovering?', who_exp: 'Who is going gathering?'
     },
     nl: {
+      sel_all: 'Alles selecteren ({n})', sel_f: 'Gefilterde selecteren ({n})', sel_not: 'Gefilterde deselecteren ({n})', cnt: 'Geselecteerd: {s} · Beschikbaar: {m} van {t}', cnt_f: 'Geselecteerd: {s} · Gefilterd: {m} van {t}', filter: 'Filteren', f_del: 'Filter {f} verwijderen', f_res: 'Kan meebrengen', f_cart: 'Al ingespannen', out: 'Gaat mee maar valt buiten de filter: {n}', out_del: 'Weghalen', dropped: 'Uit de selectie gehaald, niet beschikbaar voor dit vertrek: {n}', sending: 'Versturen: {k} van {n}…', not_sent_n: 'Achtergebleven: {n}. {r}', // #289
       bag_no: 'hier niets voor', bags_n: '{n} tas(sen) gedragen', load: 'last +{n}%',
-      adv: 'Een plek ontdekken', adv_t: 'Ontdek gegarandeerd een onbekende plek.', all_discovered: 'Alle plekken zijn ontdekt.', all_free: 'Alle beschikbare ({n})', all_res: 'Alle grondstoffen',
+      adv: 'Een plek ontdekken', adv_t: 'Ontdek gegarandeerd een onbekende plek.', all_discovered: 'Alle plekken zijn ontdekt.', all_res: 'Alle grondstoffen',
       all_reserved: 'Je lopende ontdekkingstochten gaan al naar de laatste plekken.', any: 'Alle', any_seed: 'Alle zaden', back_nav: 'Terug', busy_one: 'Er is al een tocht naar deze plekken bezig.', by_base: 'Gewone volgorde',
       by_bonus: 'Houtbonus', by_chance: 'Kans', by_level: 'Niveau', by_name: 'Naam', by_new: 'Onlangs ontdekt', by_stamina: 'Energie', camp: 'In het kamp · {t}', choose: 'Kies een {DIGLING}', claim: 'Buit ophalen',
       claim_all: 'Alles ophalen ({n})', claim_s: 'Ophalen', clear: 'Selectie wissen', close: 'Sluiten', closed: 'Voorlopig gesloten', confirm: 'Sturen · {t} · ⚡{c}', confirm_n: 'Alle {n} sturen · {t} · ⚡{c} elk',
       count: 'Ontdekte plekken', daily: '{u}/{m} vandaag', daily_done: 'Vandaag geen tochten meer. Weer mogelijk over {t}.', diet: 'Dieet', discover: 'Plek onthullen', e_home: 'Op de terugweg: {p}', e_out: 'Onderweg: {p}',
-      e_there: 'Verzamelt: {p}', everyone: 'Alle {DIGLINGS}', exclusive: 'Exclusieve plekken · {w}', fav_add: 'Toevoegen aan favorieten', fav_del: 'Uit favorieten halen', filters: 'Zoeken, sorteren, filteren',
+      e_there: 'Verzamelt: {p}', everyone: 'Alle {DIGLINGS}', exclusive: 'Exclusieve plekken · {w}', fav_add: 'Toevoegen aan favorieten', fav_del: 'Uit favorieten halen',
       found: 'Nieuwe plek ontdekt!', found_go: 'Bekijk de buit', free_n: '{n} beschikbaar', g_build: 'Bouw', g_hunt: 'Jacht en visvangst', g_plant: 'Planten', g_seed: 'Zaden', g_sure: 'Altijd', go: '{t} · ⚡{c}',
       got: 'Toegevoegd aan je inventaris:', got_n: '{n} terugkeren opgehaald',
       h1: 'Verzamelen ({e}, ⚡{x}): brengt grondstoffen mee van de gekozen plek. Ontdekking ({a}, ⚡{c}): onthult een onbekende plek, zonder buit of XP. De plek bepaalt wat je vindt; het dieet telt alleen voor wat gegeten of gejaagd wordt. De getoonde kansen gelden voor minstens één stuk. Energie komt terug tijdens rust.',
@@ -70,14 +73,15 @@ const DigAdventures = (() => {
       who_adv: 'Wie gaat op ontdekking?', who_exp: 'Wie gaat verzamelen?'
     },
     es: {
+      sel_all: 'Seleccionar todo ({n})', sel_f: 'Seleccionar los filtrados ({n})', sel_not: 'Quitar los filtrados ({n})', cnt: 'Selección: {s} · Disponibles: {m} de {t}', cnt_f: 'Selección: {s} · Filtrados: {m} de {t}', filter: 'Filtrar', f_del: 'Quitar el filtro {f}', f_res: 'Puede traer', f_cart: 'Ya enganchada', out: 'En el envío pero fuera del filtro: {n}', out_del: 'Quitar', dropped: 'Fuera de la selección, no disponibles para esta salida: {n}', sending: 'Enviando: {k} de {n}…', not_sent_n: 'Se quedaron: {n}. {r}', // #289
       bag_no: 'nada para él aquí', bags_n: '{n} zurrón(es) puesto(s)', load: 'carga +{n} %',
-      adv: 'Descubrir un lugar', adv_t: 'Descubre un lugar desconocido, garantizado.', all_discovered: 'Todos los lugares están descubiertos.', all_free: 'Todos los disponibles ({n})', all_res: 'Todos los recursos',
+      adv: 'Descubrir un lugar', adv_t: 'Descubre un lugar desconocido, garantizado.', all_discovered: 'Todos los lugares están descubiertos.', all_res: 'Todos los recursos',
       all_reserved: 'Tus descubrimientos en curso ya van a los últimos lugares.', any: 'Todos', any_seed: 'Todas las semillas', back_nav: 'Volver', busy_one: 'Ya hay una salida en curso en estos lugares.', by_base: 'Orden habitual',
       by_bonus: 'Bono de madera', by_chance: 'Probabilidad', by_level: 'Nivel', by_name: 'Nombre', by_new: 'Descubiertos hace poco', by_stamina: 'Energía', camp: 'En el campo · {t}', choose: 'Elegir un {DIGLING}',
       claim: 'Recoger el botín', claim_all: 'Recoger todo ({n})', claim_s: 'Recoger', clear: 'Quitar selección', close: 'Cerrar', closed: 'Cerrado por ahora', confirm: 'Enviar · {t} · ⚡{c}',
       confirm_n: 'Enviar a los {n} · {t} · ⚡{c} cada uno', count: 'Lugares descubiertos', daily: '{u}/{m} hoy', daily_done: 'No quedan salidas aquí hoy. De nuevo en {t}.', diet: 'Dieta', discover: 'Revelar el lugar',
       e_home: 'De regreso: {p}', e_out: 'En camino: {p}', e_there: 'Recolecta: {p}', everyone: 'Todos los {DIGLINGS}', exclusive: 'Lugares exclusivos · {w}', fav_add: 'Añadir a favoritos', fav_del: 'Quitar de favoritos',
-      filters: 'Buscar, ordenar, filtrar', found: '¡Nuevo lugar descubierto!', found_go: 'Ver su botín', free_n: '{n} disponibles', g_build: 'Construcción', g_hunt: 'Caza y pesca', g_plant: 'Plantas', g_seed: 'Semillas',
+      found: '¡Nuevo lugar descubierto!', found_go: 'Ver su botín', free_n: '{n} disponibles', g_build: 'Construcción', g_hunt: 'Caza y pesca', g_plant: 'Plantas', g_seed: 'Semillas',
       g_sure: 'Siempre', go: '{t} · ⚡{c}', got: 'Añadido a tu inventario:', got_n: '{n} regresos recogidos',
       h1: 'Recolección ({e}, ⚡{x}): trae recursos del lugar elegido. Descubrimiento ({a}, ⚡{c}): revela un lugar desconocido, sin botín ni XP. El lugar decide qué se encuentra; la dieta solo cuenta para lo que se come o se caza. Las probabilidades mostradas son de traer al menos uno. La energía vuelve con el descanso.',
       help: 'Reglas', here: 'En este lugar', k_adv: 'Descubrimiento', k_exp: 'Recolección', k_new: 'Lugar nuevo', left: 'Vuelve en {t}', level: 'Niv. {n}', loading: 'Cargando…', loot_h: 'Qué se encuentra', maybe: 'Botín posible',
@@ -91,14 +95,15 @@ const DigAdventures = (() => {
       w_there: 'Explora los alrededores', wait: 'Descanso: {t}', who_adv: '¿Quién va a descubrir?', who_exp: '¿Quién va a recolectar?'
     },
     it: {
+      sel_all: 'Seleziona tutto ({n})', sel_f: 'Seleziona i filtrati ({n})', sel_not: 'Deseleziona i filtrati ({n})', cnt: 'Selezione: {s} · Disponibili: {m} su {t}', cnt_f: 'Selezione: {s} · Filtrati: {m} su {t}', filter: 'Filtra', f_del: 'Togli il filtro {f}', f_res: 'Può riportare', f_cart: 'Già attaccato', out: 'Nell\'invio ma fuori dal filtro: {n}', out_del: 'Togli', dropped: 'Tolti dalla selezione, non disponibili per questa uscita: {n}', sending: 'Invio: {k} su {n}…', not_sent_n: 'Rimasti qui: {n}. {r}', // #289
       bag_no: 'qui nulla per lei', bags_n: '{n} borsa/e indossata/e', load: 'carico +{n}%',
-      adv: 'Scopri un luogo', adv_t: 'Scopri un luogo sconosciuto, garantito.', all_discovered: 'Tutti i luoghi sono scoperti.', all_free: 'Tutti i disponibili ({n})', all_res: 'Tutte le risorse',
+      adv: 'Scopri un luogo', adv_t: 'Scopri un luogo sconosciuto, garantito.', all_discovered: 'Tutti i luoghi sono scoperti.', all_res: 'Tutte le risorse',
       all_reserved: 'Le tue scoperte in corso puntano già agli ultimi luoghi.', any: 'Tutti', any_seed: 'Tutti i semi', back_nav: 'Indietro', busy_one: 'C\'è già un\'uscita in corso in questi luoghi.', by_base: 'Ordine abituale',
       by_bonus: 'Bonus legno', by_chance: 'Probabilità', by_level: 'Livello', by_name: 'Nome', by_new: 'Scoperti di recente', by_stamina: 'Energia', camp: 'Al campo · {t}', choose: 'Scegli un {DIGLING}',
       claim: 'Ritira il bottino', claim_all: 'Ritira tutto ({n})', claim_s: 'Ritira', clear: 'Deseleziona tutto', close: 'Chiudi', closed: 'Chiuso per il momento', confirm: 'Manda · {t} · ⚡{c}',
       confirm_n: 'Manda tutti e {n} · {t} · ⚡{c} ciascuno', count: 'Luoghi scoperti', daily: '{u}/{m} oggi', daily_done: 'Niente più uscite qui oggi. Di nuovo tra {t}.', diet: 'Dieta', discover: 'Rivela il luogo',
       e_home: 'Sulla via del ritorno: {p}', e_out: 'In viaggio: {p}', e_there: 'Raccolta: {p}', everyone: 'Tutti i {DIGLINGS}', exclusive: 'Luoghi esclusivi · {w}', fav_add: 'Aggiungi ai preferiti', fav_del: 'Togli dai preferiti',
-      filters: 'Cerca, ordina, filtra', found: 'Nuovo luogo scoperto!', found_go: 'Vedi il bottino', free_n: '{n} disponibili', g_build: 'Costruzione', g_hunt: 'Caccia e pesca', g_plant: 'Piante', g_seed: 'Semi', g_sure: 'Sempre',
+      found: 'Nuovo luogo scoperto!', found_go: 'Vedi il bottino', free_n: '{n} disponibili', g_build: 'Costruzione', g_hunt: 'Caccia e pesca', g_plant: 'Piante', g_seed: 'Semi', g_sure: 'Sempre',
       go: '{t} · ⚡{c}', got: 'Aggiunto al tuo inventario:', got_n: '{n} ritorni ritirati',
       h1: 'Raccolta ({e}, ⚡{x}): porta risorse dal luogo scelto. Scoperta ({a}, ⚡{c}): rivela un luogo sconosciuto, senza bottino né XP. Il luogo decide che cosa si trova; la dieta conta solo per ciò che si mangia o si caccia. Le probabilità mostrate sono di portarne almeno uno. L\'energia torna con il riposo.',
       help: 'Regole', here: 'In questo luogo', k_adv: 'Scoperta', k_exp: 'Raccolta', k_new: 'Luogo nuovo', left: 'Torna tra {t}', level: 'Liv. {n}', loading: 'Caricamento…', loot_h: 'Che cosa si trova', maybe: 'Bottino possibile',
@@ -113,7 +118,7 @@ const DigAdventures = (() => {
     },
   };
   const ERRORS = ['all_discovered', 'all_reserved'];
-  const LOT = 24, MAX_SEND = 60, SEEDS = 'seeds';
+  const LOT = 24, BATCH = 60 /* départs par requête, limite du serveur : au-delà, plusieurs requêtes à la suite */, SEEDS = 'seeds';
 
   const lang = () => { try { return I18n.getCurrent(); } catch (_) { return 'fr'; } };
   function tr(k, v = {}) {
@@ -136,6 +141,7 @@ const DigAdventures = (() => {
   let root = null, body = null, opener = null, onClose = null, data = null, seenAt = 0, busy = false, msg = null, report = null, key = null, touched = false, clock = null;
   /** Où l'on est : onglet, puis pile d'écrans ({ k: 'place' | 'pick' | 'run', … }) ; un niveau de Retour chacun. `with_` : Digling choisi à l'ouverture (fiche). */
   let tab = 'exp', nav = [], with_ = null, want = '', sort = 'base', pick = null;
+  let refusal = null;   // #289 : départs refusés de la dernière réponse
   let far = false, aim = null;   // #281 : récolte longue choisie ; lieu demandé à l'ouverture (fiche)
   /** Vue du serveur : les durées sont décomptées depuis cet instant, sans lire l'heure du téléphone. */
   function take(d) { data = d; seenAt = performance.now(); }
@@ -250,7 +256,7 @@ const DigAdventures = (() => {
   // ── Actions : tout est décidé par le serveur ──
   /** Une action à la fois. Renvoie la réponse, ou null après avoir préparé le message d'erreur. */
   async function act(kind, payload) {
-    if (busy || !root) return null;
+    refusal = null; if (busy || !root) return null;
     busy = true; msg = null; report = null; touched = true;
     body.querySelectorAll('button:not(.wc-close)').forEach(b => { b.disabled = true; });
     let r = null;
@@ -259,6 +265,7 @@ const DigAdventures = (() => {
     if (r && r.data && r.data.adventures) take(r.data.adventures);
     if (r && r.ok) { if (['depart', 'send'].includes(kind) && typeof DigTrips !== 'undefined') DigTrips.refresh(); return r.data; }
     msg = !r || !r.data ? tr('net') : why(r.data);
+    refusal = (r && r.data && r.data.refused) || null;
     if (r) key = null;   // refusé : la prochaine demande est nouvelle ; sans réponse, la même clé évite un double départ
     draw();
     return null;
@@ -289,7 +296,18 @@ const DigAdventures = (() => {
     const { kind, placeId, sel } = pick, ids = [...sel], long = isLong(placeId && place(placeId));
     const sky = data.climate ? { climate: data.climate.key } : {};   // #283 : climat des durées affichées
     if (kind === 'adv') { const r = await go('depart', ids[0], { creatureUuid: ids[0], ...sky }); if (!r) return; report = { sent: [ids[0]], refused: [] }; nav.pop(); }
-    else { const r = await go('send', `${placeId}:${ids.join()}${long ? ':long' : ''}`, { creatureUuids: ids, zoneId: placeId, ...sky, ...(long ? { long } : {}) }); if (!r) return; report = { sent: r.result.sent.map(x => x.creatureUuid), refused: r.result.refused }; nav.pop(); }
+    else {   // #289 : par lots ; chaque lot garde sa clé, un lot resté sans réponse est donc redemandé à l'identique
+      const sent = [], refused = [];
+      for (let i = 0; i < ids.length; i += BATCH) {
+        const lot = ids.slice(i, i + BATCH), b = ids.length > BATCH && body && body.querySelector('[data-k="send"]'); if (b) b.textContent = tr('sending', { k: num(i), n: num(ids.length) });
+        const r = await go('send', `${placeId}:${lot.join()}${long ? ':long' : ''}`, { creatureUuids: lot, zoneId: placeId, ...sky, ...(long ? { long } : {}) });
+        if (r) { sent.push(...r.result.sent.map(x => x.creatureUuid)); refused.push(...r.result.refused); for (const x of lot) sel.delete(x); }
+        else if (refusal && !refusal.some(x => x.code === 'climate_changed')) refused.push(...refusal);
+        else { if (sent.length && root) { report = { sent, refused }; draw(); } return; }   // réseau, climat changé : le reste de la sélection attend un nouvel accord
+      }
+      if (!sent.length || !root) return;
+      msg = null; report = { sent, refused }; nav.pop();
+    }
     pick = null; with_ = null; draw(true);
   }
   async function read(p) { const r = await act('seen', { placeId: p.id }); if (r) { tab = 'exp'; nav = [{ k: 'place', id: p.id }]; draw(true); } }
@@ -332,7 +350,9 @@ const DigAdventures = (() => {
     if (report.sent) {
       const n = report.sent.length, d = n === 1 && dig(report.sent[0]);
       g.appendChild(el('p', 'dst-sent', `✓ ${d ? tr('sent_1', { d: nameOf(d) }) : tr('sent_n', { n: num(n) })}`));
-      for (const r of report.refused) { const q = dig(r.creatureUuid); g.appendChild(el('p', 'wc-note', tr('not_sent', { d: q ? nameOf(q) : '?', r: why(r) }))); }
+      const by = new Map(); for (const r of report.refused) { const w = why(r); by.set(w, (by.get(w) || 0) + 1); }
+      if (report.refused.length > 3) for (const [r, k] of by) g.appendChild(el('p', 'wc-note', tr('not_sent_n', { n: num(k), r })));
+      else for (const r of report.refused) { const q = dig(r.creatureUuid); g.appendChild(el('p', 'wc-note', tr('not_sent', { d: q ? nameOf(q) : '?', r: why(r) }))); }
     } else { if (report.who) g.appendChild(el('strong', null, report.who)); g.append(el('p', 'wc-note', tr('got')), ...DigCreatures.tripReport(report)); }
     body.appendChild(g);
   }
@@ -477,56 +497,97 @@ const DigAdventures = (() => {
     const camp = d.campMs - since(), rest = restIn(d, p) - since();
     return camp > 0 ? { i: '🎯', t: tr('camp', { t: dur(camp) }) } : d.inCave ? { i: '⚔️', t: tr('s_cave') } : sickOf(d) > 0 ? { i: '🤒', t: `${DigClimate.say('sick')} · ${dur(sickOf(d))}` } : rest > 0 ? { i: '💤', t: tr('rest', { t: dur(rest) }) } : null;
   }
+  /**
+   * #289 — groupe d'un geste. `rows` : Diglings affichés qui peuvent partir, dans l'ordre ; `sel` : ids déjà choisis (même hors du filtre) ; `free` : carrioles
+   * rangées (Infinity en récolte normale). Rend { on : affichés déjà choisis, add : ceux qu'on peut ajouter, left : carrioles encore libres }.
+   */
+  function plan(rows, sel, own, free = Infinity) {
+    let left = free; if (free !== Infinity) for (const id of sel) if (!own(id)) left--;
+    const on = [], add = []; let n = left;
+    for (const { id } of rows) { if (sel.has(id)) on.push(id); else if (own(id)) add.push(id); else if (n > 0) { add.push(id); n--; } }
+    return { on, add, left };
+  }
+  /** Régime seul (« carnivore/insectivore ») : la clé du serveur porte aussi le bonus de graine du niveau (« herbivore/+0.25 »). */
+  const dietOf = d => String(d.diet || '').replace(/\+.*$/, '').replace(/\/$/, '');
   function openPick(kind, placeId, uuid) {
-    pick = { kind, placeId, sel: new Set(uuid ? [uuid] : []), q: '', type: '', diet: '', sort: want && placeId ? 'chance' : 'stamina', open: false, shown: LOT };
+    pick = { kind, placeId, sel: new Set(uuid ? [uuid] : []), q: '', type: '', diet: '', res: '', cart: '', dropped: 0, sort: want && placeId ? 'chance' : 'stamina', open: false, shown: LOT };
     nav.push({ k: 'pick', kind, id: placeId }); msg = null; report = null; draw(true);
   }
   function drawPick() {
+    drawReport();   // #289 : une partie du groupe est déjà partie, le reste attend
     const { kind, placeId } = pick, p = placeId ? place(placeId) : null, many = kind === 'exp' && !p.world, item = p && want && found(p.table, want) ? want : '';
     const pool = data.diglings.filter(d => (p && p.world ? d.world === p.world.id : p ? d.ordinary : true));
-    for (const id of [...pick.sel]) { const d = pool.find(x => x.id === id); if (!d || stateOf(d, p)) pick.sel.delete(id); }
-    const long = isLong(p), rounds = long ? longRules().rounds : 1;
-    /** Carrioles rangées encore libres pour cette sélection (#281) : chaque Digling sans carriole en prend une. */
-    const spare = () => (long ? DigCart.free(data.carts) - [...pick.sel].filter(id => !hasCart(dig(id))).length : Infinity);
-    if (long) for (const id of [...pick.sel].reverse()) if (spare() < 0 && !hasCart(dig(id))) pick.sel.delete(id);
+    const by = new Map(pool.map(d => [d.id, d])), long = isLong(p), rounds = long ? longRules().rounds : 1, can = d => (p ? canGo(d, p) : !stateOf(d, null)), was = pick.sel.size;
+    for (const id of [...pick.sel]) if (!by.has(id) || !can(by.get(id))) pick.sel.delete(id);
+    /** Carrioles rangées (#281) : chaque Digling choisi sans carriole en prend une. */
+    const carts_ = long ? DigCart.free(data.carts) : Infinity;
+    if (long) { let over = [...pick.sel].filter(id => !hasCart(by.get(id))).length - carts_; for (const id of [...pick.sel].reverse()) if (over > 0 && !hasCart(by.get(id))) { pick.sel.delete(id); over--; } }
+    if (was > pick.sel.size) pick.dropped = was - pick.sel.size;
     const wood = d => Object.values(d.bonus || {}).reduce((a, q) => a + q, 0), chance = d => { const l = item && found(lootOf(d, p), item, rounds); return l ? l.hi : 0; };
     if (p) { const l = el('p', 'dst-to', null); const im = hide(el('span', 'dst-to-pic')); im.style.backgroundImage = `url("${p.thumb}")`; l.append(im, el('b', null, loc(p.names))); if (item) l.appendChild(el('span', null, `🔍 ${item === SEEDS ? tr('g_seed') : iname(item)}`)); body.append(l, ...kindRow(p)); if (long && !DigCart.owned(data.carts)) return; if (long) body.appendChild(el('p', 'dst-hint', DigCart.tr('left', { n: num(DigCart.free(data.carts)) }))); }
     else body.append(el('p', 'wc-note', tr('adv_t')), ...DigClimate.effects(data.climate, 'discovery'));
-    const tools = el('div', 'dst-tools'), panel = el('div', 'dgg-panel'), list = el('div', 'dst-list'), foot = el('div', 'dst-foot-bar');
-    if (pool.length > 6) {
-      const more = btn('dgg-more', '🔍', () => { pick.open = !pick.open; panel.hidden = !pick.open; more.setAttribute('aria-expanded', String(pick.open)); if (pick.open) q.focus({ preventScroll: true }); }, 'filters'), q = el('input', 'dgg-q');
-      more.setAttribute('aria-label', tr('filters')); more.setAttribute('aria-expanded', String(pick.open)); panel.hidden = !pick.open;
+    const tools = el('div', 'dst-tools'), panel = el('div', 'dgg-panel'), state = el('div', 'dst-state'), list = el('div', 'dst-list'), foot = el('div', 'dst-foot-bar');
+    // #289 — filtres combinables : seulement ce qui départage vraiment les Diglings de ce départ ; le régime et le butin sont ceux du serveur
+    const brings = new Map(), itemsOf = d => { const k = p && !p.world ? d.diet : ''; if (!brings.has(k)) brings.set(k, new Set(p ? lines(lootOf(d, p)).map(x => x.item) : [])); return brings.get(k); };
+    const typesIn = new Set(pool.map(d => d.type)), dietsIn = new Set(pool.map(dietOf)), some = [...new Set(pool.flatMap(d => [...itemsOf(d)]))].filter(x => pool.some(d => !itemsOf(d).has(x)));
+    const FILTERS = [
+      { k: 'type', label: tr('type'), opts: data.types.filter(t => typesIn.has(t.id)).map(t => [t.id, `${t.icon || ''} ${loc(t.names)}`.trim()]), ok: (d, v) => d.type === v },
+      { k: 'diet', label: tr('diet'), opts: data.diets.filter(x => dietsIn.has(x.key)).map(x => [x.key, `${x.icon || ''} ${loc(x.names)}`.trim()]), ok: (d, v) => dietOf(d) === v },
+      { k: 'res', label: tr('f_res'), opts: some.map(x => [x, iname(x)]).sort((x, y) => x[1].localeCompare(y[1])), ok: (d, v) => itemsOf(d).has(v) },
+      { k: 'cart', label: long ? DigCart.tr('slot') : '', opts: long && pool.some(hasCart) && !pool.every(hasCart) ? [['on', `🛒 ${tr('f_cart')}`]] : [], ok: d => hasCart(d) }
+    ].filter(f => f.opts.length > 1 || f.k === 'cart' && f.opts.length || (pick[f.k] = ''));
+    const hit = (d, skip = '') => { const q = norm(pick.q); return (!q || norm(nameOf(d)).includes(q) || norm(loc(d.species)).includes(q) || norm(d.no).includes(q)) && FILTERS.every(f => f.k === skip || !pick[f.k] || f.ok(d, pick[f.k])); };
+    const active = () => [...(norm(pick.q) ? ['q'] : []), ...FILTERS.filter(f => pick[f.k]).map(f => f.k)];
+    const sels = {}, q = el('input', 'dgg-q'), again = () => { pick.shown = LOT; paint(); };
+    const more = btn('dgg-more dst-filter', '', () => { pick.open = !pick.open; paint(); if (pick.open) q.focus({ preventScroll: true }); }, 'filters');
+    if (pool.length > 1) {
       q.type = 'search'; q.value = pick.q; q.placeholder = tr('name'); q.maxLength = 40; q.autocomplete = 'off'; q.setAttribute('aria-label', tr('name')); q.dataset.k = 'q'; q.addEventListener('input', () => { pick.q = q.value; again(); });
-      const f = (label, value, opts, fn, k) => { const l = el('label', 'dgg-f', label); l.appendChild(select('', label, value, opts, v => { fn(v); again(); }, k)); return l; }, dietsIn = new Set(pool.map(x => loc(x.dietNames)).filter(Boolean));
-      panel.append(q, f(tr('sort'), pick.sort, [...(item ? ['chance'] : []), 'stamina', 'level', ...(p && !p.world ? ['bonus'] : []), 'name'].map(k => [k, tr(`by_${k}`)]), v => { pick.sort = v; }, 'psort'),
-        f(tr('type'), pick.type, [['', tr('any')], ...data.types.map(t => [t.id, `${t.icon || ''} ${loc(t.names)}`.trim()])], v => { pick.type = v; }, 'ptype'), f(tr('diet'), pick.diet, [['', tr('any')], ...[...dietsIn].sort().map(x => [x, x])], v => { pick.diet = v; }, 'pdiet'));
+      const f = (label, value, opts, fn, k) => { const l = el('label', 'dgg-f', label), s = select('', label, value, opts, v => { fn(v); again(); }, k); l.appendChild(s); panel.appendChild(l); return s; };
+      panel.id = 'dst-panel'; more.setAttribute('aria-controls', panel.id); panel.append(q);
+      for (const x of FILTERS) sels[x.k] = f(x.label, pick[x.k], [['', tr('any')], ...x.opts], v => { pick[x.k] = v; }, `p${x.k}`);
+      f(tr('sort'), pick.sort, [...(item ? ['chance'] : []), 'stamina', 'level', ...(p && !p.world ? ['bonus'] : []), 'name'].map(k => [k, tr(`by_${k}`)]), v => { pick.sort = v; }, 'psort');
       tools.appendChild(more);
     }
-    else panel.hidden = true;
-    const all = btn('btn btn-secondary dst-all', '', () => { if (pick.sel.size) pick.sel.clear(); else for (const d of free()) if (pick.sel.size < MAX_SEND && (hasCart(d) || spare() > 0)) pick.sel.add(d.id); paint(); }, 'all'); if (many) tools.appendChild(all);
+    /** Un geste ajoute (ou retire) le groupe affiché, jamais ce que le filtre cache. */
+    const all = btn('btn btn-secondary dst-all', '', () => { const g = group(); if (g.add.length) for (const id of g.add) pick.sel.add(id); else for (const id of g.on) pick.sel.delete(id); pick.dropped = 0; paint(); }, 'all'); if (many) tools.appendChild(all);
     if (tools.childElementCount) body.append(tools, panel);
-    body.append(list, foot);
+    body.append(state, list, foot);
     const cmp = { chance: (a, b) => chance(b) - chance(a), stamina: (a, b) => b.stamina - a.stamina, level: (a, b) => b.level - a.level, bonus: (a, b) => wood(b) - wood(a), name: () => 0 };
-    const shown = () => { const q = norm(pick.q); return pool.filter(d => (!q || norm(nameOf(d)).includes(q) || norm(loc(d.species)).includes(q) || norm(d.no).includes(q)) && (!pick.type || d.type === pick.type) && (!pick.diet || loc(d.dietNames) === pick.diet))
-      .map(d => [d, !!stateOf(d, p)]).sort((a, b) => a[1] - b[1] || cmp[pick.sort](a[0], b[0]) || nameOf(a[0]).localeCompare(nameOf(b[0])) || a[0].no.localeCompare(b[0].no, 'en', { numeric: true })).map(x => x[0]); };
-    const free = () => shown().filter(d => (p ? canGo(d, p) : !stateOf(d, null)));
-    const again = () => { pick.shown = LOT; paint(); };
+    const shown = () => pool.filter(d => hit(d)).map(d => [d, !!stateOf(d, p)]).sort((a, b) => a[1] - b[1] || cmp[pick.sort](a[0], b[0]) || nameOf(a[0]).localeCompare(nameOf(b[0])) || a[0].no.localeCompare(b[0].no, 'en', { numeric: true })).map(x => x[0]);
+    const group = (rows = shown()) => plan(rows.filter(can), pick.sel, id => hasCart(by.get(id)), carts_);
+    let left = Infinity;   // carrioles rangées encore libres pour cette sélection
     function paint() {
-      const rows = shown(), k = document.activeElement && list.contains(document.activeElement) ? document.activeElement.dataset.k : null; list.replaceChildren();
+      const rows = shown(), k = document.activeElement && list.contains(document.activeElement) ? document.activeElement.dataset.k : null, g = group(rows), on = active(); left = g.left; list.replaceChildren();
       if (!rows.length) list.appendChild(el('p', 'wc-note', tr('nobody')));
       for (const d of rows.slice(0, pick.shown)) list.appendChild(row(d));
       if (rows.length > pick.shown) list.appendChild(btn('btn dst-more', tr('more', { n: num(rows.length - pick.shown) }), () => { pick.shown += LOT; paint(); }));
       if (k) { const b = [...list.children].find(x => x.dataset.k === k); if (b) b.focus({ preventScroll: true }); }
-      const f = free(), own = long ? f.filter(hasCart).length : f.length, n = Math.min(MAX_SEND, own + (long ? Math.min(f.length - own, DigCart.free(data.carts)) : 0)); all.textContent = pick.sel.size ? tr('clear') : tr('all_free', { n: num(n) }); all.disabled = !pick.sel.size && !n;
-      footer();
+      const n = num(g.on.length + g.add.length), off = !g.add.length && g.on.length; all.disabled = !g.on.length && !g.add.length;
+      all.textContent = on.length ? tr(off ? 'sel_not' : 'sel_f', { n }) : off ? tr('clear') : tr('sel_all', { n });
+      panel.hidden = !pick.open; more.textContent = `${tr('filter')}${on.length ? ` · ${num(on.length)}` : ''} ${pick.open ? '▴' : '▾'}`; more.classList.toggle('is-on', !!on.length); more.setAttribute('aria-expanded', String(pick.open));
+      for (const f of FILTERS) if (sels[f.k]) { const free = pool.filter(d => hit(d, f.k) && can(d)); f.opts.forEach(([v, t], i) => { sels[f.k].options[i + 1].textContent = `${t} (${num(free.filter(d => f.ok(d, v)).length)})`; }); }
+      bar(rows, g, on, off); footer(pick.sel.size - g.on.length);
+    }
+    /** Compteurs, filtres actifs (un tap les retire) et « Tout désélectionner », toujours à portée. */
+    function bar(rows, g, on, off) {
+      const at_ = state.contains(document.activeElement); state.replaceChildren(); if (pool.length < 2) return;
+      const l = el('p', 'dst-count-line', null); l.appendChild(el('span', null, tr(on.length ? 'cnt_f' : 'cnt', { s: num(pick.sel.size), m: num(g.on.length + g.add.length), t: num(rows.length) }))); l.firstChild.setAttribute('role', 'status');
+      if (many && pick.sel.size && !(off && !on.length)) l.appendChild(btn('dgg-link', tr('clear'), () => { pick.sel.clear(); pick.dropped = 0; paint(); }, 'clear'));
+      state.appendChild(l);
+      if (on.length) {
+        const c = el('div', 'dst-on'); for (const k of on) { const f = FILTERS.find(x => x.k === k), t = f ? f.opts.find(x => x[0] === pick[k])[1] : `« ${pick.q.trim()} »`, b = btn('dst-on-b', `${t} ✕`, () => { pick[k] = ''; if (f) sels[k].value = ''; else q.value = ''; again(); }, `on-${k}`); b.setAttribute('aria-label', tr('f_del', { f: t })); c.appendChild(b); }
+        state.appendChild(c);
+      }
+      if (pick.dropped) { const w = el('p', 'dst-hint is-warn', tr('dropped', { n: num(pick.dropped) })); w.setAttribute('role', 'status'); state.appendChild(w); }
+      if (at_) (all.isConnected && !all.disabled ? all : more).focus({ preventScroll: true });
     }
     const msOf = d => (!p ? d.advMs : p.world ? rulesOf(p).ms : long && d.long ? d.long.durationMs : d.tripMs);
     /** #283 — effet du climat (%) sur la durée de CE départ, et durée sans lui. */
     const fxOf = d => (!p ? d.advPct : p.world ? 0 : (long && d.long ? d.long.weatherPct : d.weatherPct)) || 0, plainOf = d => (!p ? data.rules.adventureMs : p.world ? 0 : long && d.long ? d.long.plainMs : d.plainMs);
     function row(d) {
-      const on = pick.sel.has(d.id), no = stateOf(d, p) || (!on && !hasCart(d) && spare() <= 0 ? { i: '🛒', t: DigCart.tr('no_cart'), cart: true } : null), b = btn(`dst-dig${on ? ' is-on' : ''}${no ? ' is-off' : ''}`, null, () => {
-        if (on) pick.sel.delete(d.id); else { if (!many) pick.sel.clear(); if (pick.sel.size < MAX_SEND) pick.sel.add(d.id); }
-        paint();
+      const on = pick.sel.has(d.id), no = stateOf(d, p) || (!on && !hasCart(d) && left <= 0 ? { i: '🛒', t: DigCart.tr('no_cart'), cart: true } : null), b = btn(`dst-dig${on ? ' is-on' : ''}${no ? ' is-off' : ''}`, null, () => {
+        if (on) pick.sel.delete(d.id); else { if (!many) pick.sel.clear(); pick.sel.add(d.id); }
+        pick.dropped = 0; paint();
       }, `dig-${d.id}`), t = el('span', 'dst-dig-txt'), type = data.types.find(x => x.id === d.type), info = [tr('level', { n: num(d.level) }), type && type.icon, loc(d.dietNames), `⚡${num(d.stamina)}`].filter(Boolean).join(' · ');
       b.disabled = !!no; b.setAttribute('aria-pressed', String(on));
       t.append(el('b', null, nameOf(d)), el('small', null, `${d.no} · ${info}`));
@@ -542,9 +603,10 @@ const DigAdventures = (() => {
       b.append(pic(d, 'dst-dig-pic'), t, hide(el('span', 'dst-check', on ? '✓' : ''))); return b;
     }
     /** Ce que la sélection peut rapporter, puis la confirmation : rien ne part sans ce bouton. */
-    function footer() {
+    function footer(out = 0) {
       foot.replaceChildren(); const sel = [...pick.sel].map(dig).filter(Boolean); foot.hidden = !sel.length; if (!sel.length) return;
       const n = sel.length;
+      if (out > 0) { const w = el('p', 'dst-out', null); w.append(el('span', null, tr('out', { n: num(out) })), btn('dgg-link', tr('out_del'), () => { for (const id of [...pick.sel]) if (!hit(by.get(id))) pick.sel.delete(id); paint(); }, 'out')); foot.appendChild(w); }   // #289
       if (p) foot.appendChild(expected(sel, p, rounds));
       if (!(p && p.world)) { const w = DigClimate.pickNote(sel.map(d => d.health), data.climate); if (w) foot.appendChild(w); }   // #279 : risque réel, avant l'envoi
       const wx = n === 1 ? DigClimate.time(data.climate, msOf(sel[0]), plainOf(sel[0])) : DigClimate.many(data.climate, sel.map(fxOf)); if (wx) foot.appendChild(wx);
@@ -555,10 +617,11 @@ const DigAdventures = (() => {
   }
   /** Butin possible d'une sélection : garanties additionnées (bonus compris), chance réunie d'en rapporter au moins un. */
   function expected(sel, p, rounds = 1) {
-    const box = el('details', 'dst-exp'), sum = new Map(), n = sel.length; box.open = pick.exp !== false; box.addEventListener('toggle', () => { if (pick) pick.exp = box.open; });
+    const box = el('details', 'dst-exp'), sum = new Map(), n = sel.length; box.open = pick.exp ?? innerHeight >= 760;   // #289 : replié sur petit écran, le butin garanti reste dans le titre
+    box.addEventListener('toggle', () => { if (pick) pick.exp = box.open; });
     for (const d of sel) for (const x of lines(lootOf(d, p), rounds)) { const s = sum.get(x.item) || { g: x.g, item: x.item, min: 0, max: 0, miss: 1 }, plus = p.world ? 0 : ((d.bonus || {})[x.item] || 0) * rounds; if (x.g === 'sure') { s.min += x.min + plus; s.max += x.max + plus; } else if (rounds > 1) { s.min = s.max ? Math.min(s.min, x.min) : x.min; s.max += x.max; } s.miss *= 1 - x.lo / 100; sum.set(x.item, s); }
     const ul = el('ul', 'dst-chips'); for (const s of [...sum.values()].sort((a, b) => GROUPS.indexOf(a.g) - GROUPS.indexOf(b.g))) { const li = el('li', `is-${s.g}`); li.append(iicon(s.item), el('span', null, `${iname(s.item)} `), el('b', null, s.g === 'sure' ? qty(s.min, s.max) : `${rounds > 1 && s.g !== 'seed' ? `${qty(s.min, s.max)} · ` : ''}${pct(100 * (1 - s.miss), undefined, s.g === 'seed' ? 2 : 1)}`)); ul.appendChild(li); }
-    box.append(el('summary', null, n > 1 ? tr('maybe_n', { n: num(n) }) : tr('maybe')), ul);
+    const title = el('summary', null, n > 1 ? tr('maybe_n', { n: num(n) }) : tr('maybe')), brief = el('span', 'dst-brief'); for (const s of sum.values()) if (s.g === 'sure') brief.append(iicon(s.item), el('b', null, qty(s.min, s.max))); title.appendChild(hide(brief)); box.append(title, ul);
     const f = n === 1 && (lootOf(sel[0], p) || {}).forage, xp = sel.reduce((a, d) => a + (p.world ? d.worldXp || 0 : (rounds > 1 && d.long ? d.long.xp : d.xp) || 0), 0);
     if (f && f.seedBonus && f.seeds.length) box.appendChild(el('p', 'dst-hint', tr('seed_why', { b: num(f.seedChancePct - f.seedBonus, 2), l: num(f.seedBonus, 2) })));
     if (xp) box.appendChild(el('p', 'dst-hint', `+${num(xp)} XP`));
@@ -648,6 +711,6 @@ const DigAdventures = (() => {
   }
   /** Raccourci de la fiche d'un Digling. */
   function shortcut(s, uuid, done) { return s ? btn('btn btn-secondary xpl-short', `🧭 ${tr('adv')}`, () => open(done, uuid, { tab: 'adv' })) : null; }
-  return { open, close, tile, shortcut, _txt: TXT };
+  return { open, close, tile, shortcut, plan, dietOf, _txt: TXT };
 })();
 if (typeof module !== 'undefined') module.exports = DigAdventures;
