@@ -61,7 +61,8 @@ test('géométrie partagée : parcelle centrale, adjacences, collisions, maison 
   assert.deepStrictEqual(Grid.adjacentParcels(st.parcels, 7).map(p => Grid.pkey(p.px, p.py)), ['3,2', '2,3', '4,3', '3,4']);
   assert.ok(Grid.checkPlacement(cfg, st, { x: 12, y: 12, w: 4, h: 4, kind: 'house' }).ok);
   assert.strictEqual(Grid.checkPlacement(cfg, st, { x: 13, y: 12, w: 4, h: 4, kind: 'house' }).reason, 'not_owned');
-  assert.strictEqual(Grid.checkPlacement(cfg, st, { x: -1, y: 12, w: 1, h: 1 }).reason, 'out_of_world');
+  assert.strictEqual(Grid.checkPlacement(cfg, st, { x: -1, y: 12, w: 1, h: 1 }).reason, 'not_owned', 'la carte continue au nord et à l\'ouest (#284)');
+  assert.strictEqual(Grid.checkPlacement(cfg, st, { x: (3 + Grid.REACH + 1) * 4 - 1, y: 12, w: 2, h: 1 }).reason, 'out_of_world', 'borne de sécurité');
   assert.strictEqual(Grid.checkPlacement(cfg, st, { x: 12.5, y: 12, w: 1, h: 1 }).reason, 'bad_coords');
   const st2 = { parcels: [...st.parcels, { px: 4, py: 3, ordinal: 1 }], buildings: [{ id: 1, x: 12, y: 12, w: 2, h: 2 }] };
   assert.strictEqual(Grid.checkPlacement(cfg, st2, { x: 14, y: 12, w: 4, h: 4, kind: 'house' }).reason, 'house_first_parcel');

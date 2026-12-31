@@ -90,7 +90,7 @@ test('isolation : parcours complet, base entière identique (lody, compte standa
 test('terrain : copie du vrai village, règles réelles, 2×2 ; sans village, terrain prêté', () => {
   const v = view(lody); assert.deepStrictEqual([v.size, v.land.lent, v.land.loan, v.land.parcels.length, v.land.buildings.map(b => b.type)], [{ w: 2, h: 2 }, null, undefined, 3, ['maison', 'forge']]);
   err(() => go('place', lody, { x: 13, y: 13 }), 'collision'); err(() => go('place', lody, { x: 18, y: 14 }), 'collision'); err(() => go('place', lody, { x: 15, y: 17 }), 'not_owned');
-  err(() => go('place', lody, { x: -1, y: 0 }), 'out_of_world'); err(() => go('place', lody, {}), 'bad_coords'); err(() => foundry.place(lody, { x: 12, y: 16 }), 'bad_request_id');
+  err(() => go('place', lody, { x: -1, y: 0 }), 'not_owned'); err(() => go('place', lody, {}), 'bad_coords'); err(() => foundry.place(lody, { x: 12, y: 16 }), 'bad_request_id');
   assert.strictEqual(view(lody).placed, null);
   go('place', lody, { x: 12, y: 16 }); go('place', lody, { x: 13, y: 17 }); assert.deepStrictEqual(view(lody).placed, { x: 13, y: 17 }, 'déplacée, jamais deux');
   const n = view(novice); assert.deepStrictEqual([n.land.loan, n.land.parcels.length, n.land.buildings.map(b => b.kind), !!n.land.suggest], [true, 3, ['house', 'forge'], true]);

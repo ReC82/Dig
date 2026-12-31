@@ -533,6 +533,14 @@ PROMPTS['harvest-cart'] = {
     'greens on top. Bold readable silhouette at 32 pixels, high contrast, fills the frame with a small margin, centred. No animal, no person, no text, no letters. Fully transparent background, no ' +
     'shadow, no border.' };
 
+// #284 (GO du propriétaire du 31/12/2026 + politique #154) : nappe de nuages autour de la forêt, texture répétable (public/js/villageMist.js)
+PROMPTS['terrain-mist'] = {
+  kind: 'terrain',
+  prompt: 'Seamless tileable texture: a calm unbroken SEA OF CLOUDS covering an unexplored land, seen from directly above in a cozy mobile village-builder game. Many soft, rounded, overlapping cumulus puffs ' +
+    'packed side by side, of varied sizes, clearly FLUFFY CLOUDS and not water, not waves, not smoke, not snow, not rocks. Stylized hand-painted, softly faceted painterly rendering, very soft edges. ' +
+    'Muted, slightly dark and desaturated palette that stays quiet behind a dark green forest: grey-green shadows (roughly #6f877f), sage mist mid-tones (roughly #93a89d), warm cream highlights only on the upper-left ' +
+    'of the puffs (roughly #c9cdb8). Low contrast. No holes, no ground visible, no sky, no blue. ' + TERRAIN_COMMON };
+
 function lotEntries(){ return oa.readLedger(LOT_LEDGER); }
 
 function latestSource(id) {
