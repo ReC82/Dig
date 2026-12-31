@@ -980,6 +980,10 @@ porte ni de liste, tout est conservé, les Épreuves restent accessibles ; à co
   « Lanternes animées » (`game_look_lanterns`, `off` = lueur fixe). Effet au prochain chargement. Le voile ne touche que le dessin. Les lueurs suivent
   la hauteur de `#app` comme l'image : un nouveau dessin impose de recalculer `.ln-l` / `.ln-r` (`test/decor-lanterns-285.test.js` compare au
   centre des flammes). Contrôle : `test/e2e/decor-lanterns-285.e2e.js`.
+- **Village animé (#290)** : panel → Config → 🎨 Affichage → « Village animé » (`village_fx`, `off` = village immobile, sans effet), séparé des lanternes.
+  La brume dérive dans un masque fixe (`public/js/villageMist.js`) ; un bâtiment au travail le montre (`public/js/villageLife.js`) d'après la seule vue
+  serveur : jamais d'effet pour « prêt », « en pause » ou « inactif ». Nouvel atelier : une ligne dans `_job` (état) et une dans `FX` (points relevés sur
+  l'image 768 px) ; nouvelle image d'un bâtiment = nouvelle ligne `FX`, sinon aucun effet. Contrôle : `test/e2e/village-life-290.e2e.js`.
 - **Contrôle visuel** : `test/e2e/gallery-look-282.e2e.js` (avant / après, 5 largeurs, 5 langues, contraste, fluidité).
 
 ## Minage profond : courbe de saison (ticket #266)

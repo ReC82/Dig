@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-31-village-anime",
+  "ticket": 290,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🏡",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "🏡 Ton village prend vie",
+    "en": "🏡 Your village comes to life",
+    "nl": "🏡 Je dorp komt tot leven",
+    "es": "🏡 Tu aldea cobra vida"
+  },
+  "summaries": {
+    "fr": "La brume dérive doucement autour de la forêt. Un bâtiment au travail se voit d'un coup d'œil : fumée de la Fonderie, lueur de l'Alchimie, copeaux de la Scierie… L'effet s'arrête dès que le travail est fini. Tout reste immobile si ton appareil demande moins d'animations.",
+    "en": "Mist now drifts gently around the forest. You can see at a glance which buildings are working: smoke from the Foundry, a glow at the Alchemy workshop, wood chips at the Sawmill… The effect stops when the job is ready. Everything stays still if your device asks for less motion.",
+    "nl": "De mist drijft nu zachtjes rond het bos. Je ziet meteen welke gebouwen aan het werk zijn: rook uit de Gieterij, een gloed bij de Alchemie, houtsnippers bij de Zagerij… Het effect stopt zodra het klaar is. Alles blijft stil als je toestel om minder animaties vraagt.",
+    "es": "La bruma se desliza suavemente alrededor del bosque. Ves de un vistazo qué edificios trabajan: humo en la Fundición, un resplandor en la Alquimia, virutas en el Aserradero… El efecto se detiene cuando está listo. Todo queda inmóvil si tu dispositivo pide menos animaciones."
+  }
+}
