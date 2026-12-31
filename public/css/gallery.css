@@ -7,7 +7,8 @@
 :root {
   --bg: #21150d; --surface: #35251a; --surface2: #443124; --border: rgba(255, 214, 160, 0.17);
   --text: #fbf1e2; --muted: #cbb398; --text-dim: #cbb398; --gold: #ffd257; --purple: #dcb8ff;
-  --wood-hi: #6b4526; --wood-lo: #4a2d17; --wood-edge: #2b1709; --wood-shine: rgba(255, 220, 160, 0.3); --panel: #2a1d13;
+  --wood-hi: #6b4526; --wood-lo: #4a2d17; --wood-edge: #2b1709; --wood-shine: rgba(255, 220, 160, 0.3); --panel: #2a1d13; --decor-veil: 0.26;
+  --lift: 0 0 0 1px rgba(255, 214, 160, 0.22), 0 3px 9px rgba(10, 4, 0, 0.7);   /* détache un bouton du décor (#285) */
 }
 html, body { background: #1a0f08; }
 #app { background: var(--bg); }
@@ -17,7 +18,7 @@ html, body { background: #1a0f08; }
 
 /* ── 2. En-tête, compteurs, barre du bas ────── */
 .hdr-btn { position: relative; isolation: isolate; }
-.hdr-btn::before { content: ''; position: absolute; inset: 3px; z-index: -1; border-radius: 12px; background: rgba(38, 20, 8, 0.66); }
+.hdr-btn::before { content: ''; position: absolute; inset: 3px; z-index: -1; border-radius: 12px; background: rgba(30, 15, 6, 0.8); box-shadow: 0 0 0 1px rgba(255, 214, 160, 0.16); }
 #stats {
   gap: 0; margin: 8px 12px 0; padding: 0; overflow: hidden; border-radius: 12px; border: 2px solid var(--wood-edge);
   background: repeating-linear-gradient(178deg, transparent 0 9px, rgba(40, 18, 4, 0.16) 9px 11px), linear-gradient(180deg, var(--wood-hi), #50311a);
@@ -45,12 +46,28 @@ html, body { background: #1a0f08; }
 
 /* ── 3. Écran Dig ───────────────────────────── */
 /* Décor : les deux bords de l'image restent visibles à toute largeur ; le fondu du bord droit est DANS l'image (un masque CSS ferait perdre des
-   images par seconde pendant les coups). Calque fixe, sans clic ni animation. */
+   images par seconde pendant les coups). Calque fixe, sans clic ni animation. Voile sombre (#285) : décor seul, jamais l'interface ;
+   panel → « Assombrissement du décor » (--decor-veil posé sur <html> par server/gameLook.js). */
 [data-screen="dig"] #app { position: relative; isolation: isolate; background: #3a2110; }
 [data-screen="dig"] #app::before {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: url('/assets/decor/v1/galerie-droite.webp') right top / auto 100% no-repeat, url('/assets/decor/v1/galerie.webp') left top / auto 100% no-repeat;
+  background: linear-gradient(rgba(14, 7, 2, var(--decor-veil)), rgba(14, 7, 2, var(--decor-veil))), url('/assets/decor/v1/galerie-droite.webp') right top / auto 100% no-repeat, url('/assets/decor/v1/galerie.webp') left top / auto 100% no-repeat;
 }
+/* Lanternes (#285) : une lueur par lanterne peinte, sous toute l'interface. Le dessin a pour échelle la HAUTEUR de #app : le carré fait 26 % de cette
+   hauteur et se décale en % de lui-même, donc la lueur reste sur la flamme à toute taille. Opacité et échelle seulement, par petits
+   paliers invisibles (steps) : une dizaine de mises à jour par seconde au lieu de 60, pour les coups et la batterie. */
+[data-screen="dig"] #lanterns { display: block; position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+#lanterns i { position: absolute; height: 26%; aspect-ratio: 1; opacity: 0.8; background: radial-gradient(closest-side, rgba(255, 158, 44, 0.3), rgba(255, 136, 28, 0.2) 38%, rgba(255, 120, 20, 0.07) 70%, rgba(255, 110, 10, 0)); animation: lantern-glow 7.3s steps(7) infinite; }
+#lanterns i::before { content: ''; position: absolute; left: 41%; top: 39%; width: 18%; height: 27%; opacity: 0.75; background: radial-gradient(closest-side, rgba(255, 238, 160, 0.85), rgba(255, 196, 70, 0.45) 45%, rgba(255, 160, 40, 0)); transform-origin: 50% 80%; animation: lantern-flame 4.7s steps(6) infinite; }
+#lanterns .ln-l { left: 0; top: 0.7%; transform: translateX(-4.4%); }
+#lanterns .ln-r { right: 0; top: 21.4%; transform: translateX(33.6%); animation-duration: 8.9s; animation-delay: -3.1s; }
+#lanterns .ln-r::before { animation-duration: 5.9s; animation-delay: -2.3s; }
+@keyframes lantern-glow { 0%, 100% { opacity: 0.74; } 13% { opacity: 0.94; } 24% { opacity: 0.8; } 41% { opacity: 1; } 55% { opacity: 0.7; } 63% { opacity: 0.84; } 78% { opacity: 0.62; } 90% { opacity: 0.88; } }
+@keyframes lantern-flame { 0%, 100% { opacity: 0.7; transform: scale(1, 1); } 17% { opacity: 0.95; transform: scale(0.97, 1.1); } 31% { opacity: 0.66; transform: scale(1.04, 0.95); } 52% { opacity: 1; transform: scale(0.98, 1.13); } 68% { opacity: 0.6; transform: scale(1.03, 0.92); } 84% { opacity: 0.86; transform: scale(1, 1.05); } }
+/* Lueur fixe : mouvement réduit, batterie faible (festive.js), réglage du panel. Onglet caché : en pause. */
+.lanterns-still #lanterns i, .lanterns-still #lanterns i::before, .low-power #lanterns i, .low-power #lanterns i::before { animation: none; }
+.tab-hidden #lanterns i, .tab-hidden #lanterns i::before { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { #lanterns i, #lanterns i::before { animation: none; } }
 #block-header { background: rgba(38, 20, 8, 0.76); border-radius: 12px; padding: 0 12px; height: 50px; gap: 2px; margin-bottom: 3px; }
 
 /* Cadre du bloc : calque à part, les lueurs de rareté, de PV critiques, de rune, de bombe et de Rage du jeu restent intactes. */
@@ -67,19 +84,21 @@ html, body { background: #1a0f08; }
 
 #hp-bar-wrap, .rage-gauge, .pick-charges-bar { background: #21120a; border: 2px solid #8a5c30; }
 .mine-btn, #btn-minelog, #btn-pvp, .ch-entry, .egg-goal, .rm-spot {
-  background: linear-gradient(180deg, #6a4526, #4b2e18); border: 2px solid var(--wood-edge); box-shadow: inset 0 1px 0 var(--wood-shine); color: #fff0d6;
+  background: linear-gradient(180deg, #6a4526, #4b2e18); border: 2px solid var(--wood-edge); box-shadow: inset 0 1px 0 var(--wood-shine), var(--lift); color: #fff0d6;
 }
 .mine-btn:hover, .mine-btn:focus-visible, #btn-minelog:hover, #btn-minelog:focus-visible, #btn-pvp:hover, #btn-pvp:focus-visible,
 .ch-entry:hover, .ch-entry:focus-visible, .egg-goal:hover, .egg-goal:focus-visible { border-color: var(--gold); }
+.bomb-quick, .rune-quick, .rage-pbtn, .pick-charges-btn, .bonus-btn { box-shadow: var(--lift); }
 #btn-block-bonus .mine-btn-i { fill: #f0d9b5; }
 .rm-spot.is-new { border-color: var(--gold); }
 .rm-spot-go, .rm-spot-x { color: #fff0d6; }
-.mine-sum { background: rgba(42, 22, 9, 0.8); border-radius: 14px; }
+.mine-sum { background: rgba(34, 17, 7, 0.88); border-radius: 14px; }
 #block-reward .blk-k { color: #e8d0ac; }
-.rage-pbtn, .pick-charges-btn { background: rgba(43, 24, 11, 0.88); }
+.rage-pbtn, .pick-charges-btn { background: #2b180b; }
+.pick-charges.is-blunt .pick-charges-btn { background: #3f2d0d; }
 .bonus-btn { background: #1f3a1c; }
 .bonus-btn-n, .rage-pbtn .rage-pn { box-shadow: 0 0 0 2px var(--wood-edge); }
-.rune-quick.is-off, .bomb-quick.is-off { opacity: 0.8; background: #33200f; }
+.rune-quick.is-off, .bomb-quick.is-off { opacity: 1; background: #2a190c; }
 .rune-hud { background: #3a2266; }
 .rage-sub:not(:empty), .pick-charges-sub:not(:empty), .festive-hint:not(:empty) { align-self: center; border-radius: 8px; padding: 2px 8px; background: rgba(38, 20, 8, 0.86); }
 .rage-sub { color: #f0dcbc; }

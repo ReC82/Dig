@@ -976,6 +976,10 @@ porte ni de liste, tout est conservé, les Épreuves restent accessibles ; à co
   décor (`public/assets/decor/v1/`, deux fichiers ; fondu du bord droit : `art/concepts/265/fondu-droit.js`) n'apparaît que si `html[data-screen="dig"]` (posé par `switchView`).
 - **Nouvel écran** : utiliser les variables (`--bg`, `--surface`, `--text`, `--muted`…), jamais un fond bleuté écrit en dur. Nouveau dessin du
   décor : nouveau nom de fichier (cache d'un an).
+- **Voile et lanternes (#285)** : panel → Config → 🎨 Affichage → « Assombrissement du décor (%) » (`game_look_veil`, 0 à 40, défaut 26) et
+  « Lanternes animées » (`game_look_lanterns`, `off` = lueur fixe). Effet au prochain chargement. Le voile ne touche que le dessin. Les lueurs suivent
+  la hauteur de `#app` comme l'image : un nouveau dessin impose de recalculer `.ln-l` / `.ln-r` (`test/decor-lanterns-285.test.js` compare au
+  centre des flammes). Contrôle : `test/e2e/decor-lanterns-285.e2e.js`.
 - **Contrôle visuel** : `test/e2e/gallery-look-282.e2e.js` (avant / après, 5 largeurs, 5 langues, contraste, fluidité).
 
 ## Minage profond : courbe de saison (ticket #266)

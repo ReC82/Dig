@@ -312,7 +312,7 @@ app.use((req, res, next) => {
   res.setHeader('Content-Type',  'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'no-cache, must-revalidate');
   res.setHeader('X-App-Version', APP_VERSION);
-  res.send(reqPath === '/index.html' ? gameLook.apply(html, gameLook.lookOf(getAdminConfig())) : html);   // #282
+  res.send(reqPath === '/index.html' ? gameLook.page(html, getAdminConfig()) : html);   // #282, #285
 });
 
 /**

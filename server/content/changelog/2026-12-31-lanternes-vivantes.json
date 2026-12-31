@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-31-lanternes-vivantes",
+  "ticket": 285,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🏮",
+  "link": "dig",
+  "audience": "all",
+  "titles": {
+    "fr": "🏮 Les lanternes de ta mine s'animent",
+    "en": "🏮 The lanterns in your mine come alive",
+    "nl": "🏮 De lantaarns in je mijn komen tot leven",
+    "es": "🏮 Los faroles de tu mina cobran vida"
+  },
+  "summaries": {
+    "fr": "Sur l'écran Dig, la lueur des lanternes vacille doucement. Le décor est un peu plus sombre : tes boutons et tes objets se voient mieux. La lueur reste fixe si ton appareil demande moins d'animations.",
+    "en": "On the Dig screen, the lantern light now flickers gently. The background is a little darker, so your buttons and items stand out better. The light stays still if your device asks for less motion.",
+    "nl": "Op het Dig-scherm flakkert het licht van de lantaarns nu zachtjes. De achtergrond is iets donkerder, zodat je knoppen en voorwerpen beter opvallen. Het licht blijft stil als je toestel om minder animaties vraagt.",
+    "es": "En la pantalla Dig, la luz de los faroles parpadea ahora con suavidad. El fondo es un poco más oscuro y tus botones y objetos se ven mejor. La luz se queda fija si tu dispositivo pide menos animaciones."
+  }
+}
