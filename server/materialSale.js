@@ -277,6 +277,23 @@ function priceTable() {
   return out;
 }
 
+/** Prix payés au joueur dans cette portée, prime de rareté comprise (#288) : item → { unitCents, wanted }. Le bac à sable reste au barème. */
+function offerTable(scope, table = priceTable()) {
+  const shop = require('./materialShop'), balance = require('./materialBalance');
+  if (scope !== 'real' || !balance.demand().pct || previews.settings(shop.KEY).mode !== 'public') return Object.fromEntries(Object.entries(table).map(([id, p]) => [id, { unitCents: p.unitCents, wanted: false }]));
+  const runes = require('./runes'), bombs = require('./bombs');
+  return balance.offers(table, shop.poolOf(scope), { buy: shop.buyTable(), runes: runes.priceTable(), bombs: bombs.catalog(), blocksPerRune: runes.settings().blocksPerRune, dailyCap: settings().dailyCapCents });
+}
+
+/** Matériaux à garder : le prochain niveau de chaque bâtiment et la prochaine extension (#288). null = village fermé ou illisible. */
+function plannedNeeds(userId) {
+  try {
+    const v = require('./village').playerView(userId), out = {};
+    for (const r of [...v.buildings.map(b => (b.work ? null : b.next?.recipe)), v.nextParcel?.recipe]) for (const [id, q] of Object.entries(r?.materials ?? {})) out[id] = (out[id] ?? 0) + q;
+    return out;
+  } catch (_) { return null; }
+}
+
 // ── Accès ────────────────────────────────────────────────────────────────────────
 
 /**
@@ -325,14 +342,14 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
   const a = _must(userId);
   const s = settings();
   const table = priceTable();
-  const prices = {};
-  for (const [id, p] of Object.entries(table)) if (p.enabled) prices[id] = p.unitCents;
+  const prices = {}, offer = offerTable(a.scope, table), wanted = [];
+  for (const [id, p] of Object.entries(table)) if (p.enabled) { prices[id] = offer[id].unitCents; if (offer[id].wanted) wanted.push(id); }
   const stock = monuments.stockOf(a.scope, userId, a.stockKey);
   const sold = _soldCentsToday(a.scope, userId, nowMs);
   const capOn = s.dailyCapCents != null;
   const recent = conn().prepare('SELECT id, item, qty, unit_cents, total_cents, created_at FROM material_sales WHERE scope = ? AND user_id = ? ORDER BY id DESC LIMIT 10')
     .all(a.scope, userId).map(r => ({ id: r.id, item: r.item, qty: r.qty, unitCents: r.unit_cents, totalCents: r.total_cents, at: r.created_at }));
-  return { scope: a.scope, sandbox: a.scope === 'sandbox', prices, stock,
+  return { scope: a.scope, sandbox: a.scope === 'sandbox', prices, stock, wanted, planned: a.scope === 'real' ? plannedNeeds(userId) : null,
     dailyCapCents: s.dailyCapCents, capLeftCents: capOn ? Math.max(0, s.dailyCapCents - sold) : null,
     capUsedCents: capOn ? sold : null, capResetAt: capOn ? new Date(capDay(nowMs).resetMs).toISOString() : null, recent };
 }
@@ -366,10 +383,11 @@ function sell(userId, { item, qty, unitCents, requestId } = {}, { mayWrite = () 
     const p = priceTable()[it];
     if (!p) throw new SaleError(400, 'Ce matériau ne se vend pas.', 'not_sellable');
     if (!p.enabled) throw new SaleError(409, 'La vente de ce matériau est suspendue.', 'item_disabled');
-    if (p.unitCents !== seen) throw new SaleError(409, 'Le prix a changé : vérifie le nouveau prix avant de confirmer.', 'price_changed', { unitCents: p.unitCents });
+    const unit = offerTable(scope)[it].unitCents;
+    if (unit !== seen) throw new SaleError(409, 'Le prix a changé : vérifie le nouveau prix avant de confirmer.', 'price_changed', { unitCents: unit });
     const have = monuments.stockOf(scope, userId, stockKey)[it] ?? 0;
     if (n > have) throw new SaleError(409, 'Stock insuffisant.', 'insufficient_stock', { stock: have });
-    const total = p.unitCents * n;
+    const total = unit * n;
     if (!Number.isSafeInteger(total)) throw new SaleError(400, 'Quantité invalide.', 'bad_qty');
     const cap = settings().dailyCapCents;
     if (cap != null) {
@@ -393,11 +411,11 @@ function sell(userId, { item, qty, unitCents, requestId } = {}, { mayWrite = () 
       revision = db.upsertUserSave(userId, JSON.stringify(data)).version;
     }
     const id = conn().prepare(`INSERT INTO material_sales (scope, user_id, item, qty, unit_cents, total_cents, stock_after, coins_after_cents, revision, request_id)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(scope, userId, it, n, p.unitCents, total, left, coinsCents, revision, req).lastInsertRowid;
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(scope, userId, it, n, unit, total, left, coinsCents, revision, req).lastInsertRowid;
     // Boutique communautaire (#134, 17/12) : la vente alimente le stock commun de sa portée, dans cette transaction
     require('./materialShop').creditFromSale(scope, Number(id), it, n, userId);
-    if (scope === 'real') db.logUserEvent(userId, 'material_sale', { item: it, qty: n, unitCents: p.unitCents, totalCents: total, saleId: Number(id) });
-    return { duplicate: false, sandbox: scope === 'sandbox', sale: { id: Number(id), item: it, qty: n, unitCents: p.unitCents, totalCents: total },
+    if (scope === 'real') db.logUserEvent(userId, 'material_sale', { item: it, qty: n, unitCents: unit, totalCents: total, saleId: Number(id) });
+    return { duplicate: false, sandbox: scope === 'sandbox', sale: { id: Number(id), item: it, qty: n, unitCents: unit, totalCents: total },
       totalCents: total, stockLeft: left, ...(scope === 'real' ? { coinsCents, revision } : {}) };
   });
 }
@@ -474,6 +492,6 @@ function adminView({ nowMs = Date.now() } = {}) {
 }
 
 module.exports = {
-  KEY, DEFAULT_PCT, SaleError, OWNER_DECISIONS, PRICE_DECISIONS, ANCHORED_2026_12_19, init, applyOwnerDecisions, applyPriceDecisions, capDay, settings, defaultCents, priceTable, access, playerView, sell,
+  KEY, DEFAULT_PCT, SaleError, OWNER_DECISIONS, PRICE_DECISIONS, ANCHORED_2026_12_19, init, applyOwnerDecisions, applyPriceDecisions, capDay, settings, defaultCents, priceTable, offerTable, plannedNeeds, access, playerView, sell,
   updateSettings, telemetry, adminView,
 };

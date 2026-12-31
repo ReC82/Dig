@@ -31,7 +31,8 @@ const hpProposed = (pool, hpBase, depth, reduction = 0, c = PROPOSED) => Math.ce
 
 /** Matériaux de base concernés par le rendement : jamais les rares, gemmes, coffres ni blocs d'événement. */
 const YIELD_IDS = Object.freeze(['pierre', 'gres', 'granite', 'charbon', 'minerai_fer']);
-const yieldOf = (id, depth, c = PROPOSED) => (YIELD_IDS.includes(id) ? c.yields.reduce((q, [from, n]) => (depth >= from ? n : q), 1) : 1);
+/** `yields` : barème par matériau d'une saison (#288, server/materialBalance.js) ; sans lui, celui de la courbe. */
+const yieldOf = (id, depth, c = PROPOSED, yields = null) => (YIELD_IDS.includes(id) ? ((yields && yields[id]) || c.yields).reduce((q, [from, n]) => (depth >= from ? n : q), 1) : 1);
 
 /** Courbe d'une version ; null = formule historique (0, absente ou inconnue). */
 const CURRENT = 1;

@@ -481,7 +481,7 @@ const HudSheets = (() => {
       block: { name: Blocks.displayName ? Blocks.displayName(shown) : shown.name, rarityKey: shown.rarityKey || null, depth: cur.depth,
         hp, maxHp, isChest: !!type.isChest, isGem: !!type.isGem, festive, reward: cur.reward,
         // #204 : récolte à la main de ce matériau, en centièmes (bloc ordinaire seulement ; 0 = rien à montrer)
-        base: typeof MiningCurve !== 'undefined' && MiningCurve.of(GameState.seasonStats?.curve) && shown === type && !festive ? MiningCurve.yieldOf(Blocks.idOf(type), cur.depth) : 1,   // #266 : 2 matériaux de base dès 250 m
+        base: typeof MiningCurve !== 'undefined' && MiningCurve.of(GameState.seasonStats?.curve) && shown === type && !festive ? MiningCurve.yieldOf(Blocks.idOf(type), cur.depth, MiningCurve.PROPOSED, GameState.materialYields) : 1,   // #266 et #288 : plusieurs matériaux de base par bloc dès 250 m
         harvest: type.isChest || festive || cur.runeId || shown !== type ? 0 : Number((GameState.harvestCents || {})[Blocks.idOf ? Blocks.idOf(type) : '']) || 0 },
       damage: { steps: dmgSteps, base: p.base, levelDamage: p.levelDamage, full: p.full, total: dmgTotal, blunt,
         gain: GameState.normAmount(dmgTotal - p.levelDamage), capped: p.capped, raw: p.raw, applied: p.applied, charges: p.charges, saveSrc },

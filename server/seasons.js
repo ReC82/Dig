@@ -1405,6 +1405,7 @@ function buildCurrentSeasonResponse(userId = null) {
       extSignatures:        userId ? extensionSignatures.forUser(userId, config) : [],
       antiAutoclickEnabled: (config.anti_autoclick_enabled ?? 'true') === 'true',
       miningCurve:          miningRules.versionOf(season, config),   // #266 : courbe des PV de cette saison
+      materialYields:       miningRules.yieldsOf(season, config),    // #288 : matériaux par bloc selon la profondeur, null = règle de #266
       economy:              getEconomy(config),
       // #95 : grande fenêtre « Sauvegardez votre progression » des invités (seuil et espacement en blocs)
       guestReminder:        guestTransfer.reminderSettings(config),

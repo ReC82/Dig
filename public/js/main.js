@@ -5993,6 +5993,7 @@ async function _pollSeason() {
       GameState.seasonStats.seasonId = data.season.id;
     }
     GameState.seasonStats.curve = curve;   // le bloc déjà commencé garde ses PV
+    GameState.materialYields = data.config?.materialYields ?? null;   // #288 : matériaux par bloc, affichage seulement (le serveur les crédite)
     if (isViewActive('season')) renderSeasonView(data);
     else _updateSeasonNavDot(data.next);
   } catch (err) { console.warn('[saison] synchronisation impossible', err); }

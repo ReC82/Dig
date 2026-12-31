@@ -1,0 +1,24 @@
+{
+  "key": "2027-01-11-materiaux-en-profondeur",
+  "ticket": 288,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "⛏",
+  "availableAt": "2027-01-11T00:05:00Z",
+  "link": "dig",
+  "audience": "registered",
+  "replacesSoon": "materiaux-en-profondeur",
+  "titles": {
+    "fr": "⛏ Plus de matériaux en creusant profond",
+    "en": "⛏ More materials when you dig deep",
+    "nl": "⛏ Meer materialen als je diep graaft",
+    "es": "⛏ Más materiales al cavar hondo"
+  },
+  "summaries": {
+    "fr": "Avec la nouvelle saison, chaque bloc de granite ou de fer te donne 3 matériaux dès 500 m, puis 4 dès 750 m. Pierre, grès et charbon en donnent 3 dès 750 m. La solidité des blocs, les pièces et le classement ne changent pas.",
+    "en": "With the new season, each granite or iron block gives you 3 materials from 500 m, then 4 from 750 m. Stone, sandstone and coal give 3 from 750 m. Block toughness, coins and the ranking stay the same.",
+    "nl": "Met het nieuwe seizoen geeft elk blok graniet of ijzer je 3 materialen vanaf 500 m, en 4 vanaf 750 m. Steen, zandsteen en steenkool geven er 3 vanaf 750 m. De hardheid van blokken, munten en het klassement blijven gelijk.",
+    "es": "Con la nueva temporada, cada bloque de granito o hierro te da 3 materiales desde los 500 m, y 4 desde los 750 m. Piedra, arenisca y carbón dan 3 desde los 750 m. La resistencia de los bloques, las monedas y la clasificación no cambian."
+  }
+}

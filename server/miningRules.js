@@ -25,6 +25,9 @@ const active = () => versionOf(db.getActiveSeason());
 /** Paramètres de la courbe en cours (null = historique), pour les simulations du panel. */
 const curve = () => C.of(active());
 
+/** Rendement profond propre à une saison (#288) ; null = celui de la courbe. */
+const yieldsOf = (season, cfg = db.getAdminConfig()) => require('./materialBalance').yieldsOf(season, cfg, versionOf(season, cfg));
+
 /** Réglages du panel : AAAA-MM-JJ ou « jamais » ; jamais d'effet sur la saison en cours. null = clé non concernée. */
 function validateConfigValue(key, raw) {
   if (key !== FROM && key !== UNTIL) return null;
@@ -45,7 +48,7 @@ function init() {
 }
 
 /**
- * Deuxième unité des matériaux de base cassés dès 250 m : `blocks` = blocs validés par le serveur depuis la dernière sauvegarde, { id: n } → { id: n }.
+ * Unités en plus des matériaux de base cassés dès 250 m : `blocks` = blocs validés par le serveur depuis la dernière sauvegarde, { id: n } → { id: n }.
  * La profondeur est celle que le serveur a retenue, jamais une déclaration du navigateur (les anciennes pages en profitent donc aussi). Un bloc = un
  * mètre : sur une saison, jamais plus de blocs profonds que de mètres descendus après 250 m. À appeler à chaque sauvegarde, dans sa transaction.
  */
@@ -56,10 +59,14 @@ function deepExtra(userId, blocks) {
   const c = db.getDb(), row = c.prepare('SELECT * FROM mining_depth_cursors WHERE user_id = ?').get(userId), 
     cur = row && row.season_id === season.id && depth >= row.depth ? row : { depth: 0, used: 0 };   // profondeur en baisse : partie remise à zéro
   let left = Math.max(0, depth - DEEP_FROM - cur.used), used = 0;
-  const out = {};
+  const out = {}, yields = yieldsOf(season), from = Math.max(cur.depth, DEEP_FROM);
   for (const id of Object.keys(blocks).filter(k => BASE_IDS.has(k)).sort()) {
     const n = Math.min(blocks[id], left);
-    if (n > 0) { out[id] = n * (C.yieldOf(id, DEEP_FROM) - 1); left -= n; used += n; }
+    if (!(n > 0)) continue;
+    // Blocs répartis également sur les mètres descendus depuis la dernière sauvegarde (#288 : le rendement dépend de la profondeur de chaque bloc)
+    let extra = 0;
+    for (let i = 0; i < n; i++) extra += C.yieldOf(id, from + Math.floor((i + 0.5) / n * Math.max(0, depth - from)), C.PROPOSED, yields) - 1;
+    out[id] = extra; left -= n; used += n;
   }
   if (used || cur !== row || row.depth !== depth) {
     c.prepare(`INSERT INTO mining_depth_cursors (user_id, season_id, depth, used) VALUES (?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET
@@ -68,4 +75,4 @@ function deepExtra(userId, blocks) {
   return out;
 }
 
-module.exports = { FROM, UNTIL, NEVER, DEEP_FROM, versionOf, active, curve, validateConfigValue, init, deepExtra };
+module.exports = { FROM, UNTIL, NEVER, DEEP_FROM, versionOf, yieldsOf, active, curve, validateConfigValue, init, deepExtra };

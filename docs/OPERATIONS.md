@@ -1004,6 +1004,20 @@ porte ni de liste, tout est conservé, les Épreuves restent accessibles ; à co
 - **Simulateur** : `node tools/balance/coin-sinks-276-sim.js`. Plafond à respecter : un prix unique doit rester sous les pièces libres d'une semaine d'un
   joueur occasionnel, car les pièces repartent à zéro à chaque saison.
 
+## Matériaux : coûts, rendement profond et prime de rareté (ticket #288)
+
+`server/materialBalance.js`, cinq réglages dans Config → Saisons et ligues :
+
+- **Coûts** (`material_costs_from`, 31/12/2026) : extensions, maison 3 à 10, Puits et Ferme (construction et niveau 2) demandent moins d'argile, de lingots, de
+  granite et de pierre. Pièces, fragments et durées inchangés. Retour arrière immédiat : `jamais`. Une ligne réglée dans Mon village n'est jamais écrasée.
+- **Rendement profond** (`material_yield_from`, saison du 11/01/2027) : granite et fer ×3 dès 500 m puis ×4 dès 750 m ; pierre, grès et charbon ×3 dès 750 m. Annuler
+  avant : `jamais`, puis archiver l'annonce `2027-01-11-materiaux-en-profondeur`. Après : `material_yield_until` = date du lundi suivant, sans redéploiement.
+- **Prime de rareté** (`material_demand_pct` = 80, `material_demand_stock` = 50) : vente mieux payée quand le stock commun d'un matériau est sous 50 unités. Toujours
+  sous le prix d'achat et sous ce que rapporterait une rune ou une bombe ; plafond de 50 000 pièces de ventes par jour inchangé. `0` = aucune prime.
+- **Revenir au code d'avant #288** ne rend pas les anciens coûts : mettre d'abord `jamais`.
+- **Mesurer** (lecture seule, sans nom) : `node tools/balance/materials-288-watch.js --db /home/ubuntu/Dig/server/data/dig.sqlite`. **Prévoir** :
+  `node tools/balance/materials-288-sim.js`.
+
 ## Verger du village (#241)
 
 `server/orchard.js` : une plante permanente par parcelle (`village_orchards`), graines trouvées seulement en minant (`orchard_finds`, curseur `orchard_cursors`).

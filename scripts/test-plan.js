@@ -45,7 +45,7 @@ const CRITICAL = [
   /^test\/helpers\//, /^test\/fixtures\//, /^test\/\.timings\.json$/, /^deploy\//,
   /^server\/(index|db|security|validation|rateLimits|adminSession|accountRoutes|socialAuth|playSession|testDbGuard|version)\.js$/,
   /^server\/(antibot|antibotResponses|autoclickDetector|extensionSignatures|blockHp|standings|seasons|seasonEnd|seasonArchive|contest|rewardPoints|testRuns|playerAdmin|guestTransfer|adminResetLink)\.js$/,
-  /^server\/(wallet|economy|economyRules|gemLedger|gemShop|shop|chestShop|chestLoot|rewardTables|materialSale|materialSaleRoutes|materialShop|fragmentPack|vip|vipRoutes|ads|referral|referralEgg|souvenirInventory|souvenirBonus|souvenirEffects|dailyLogin|missionsLive|weeklyTrophies|creatures|creatureRoutes|creatureExplore|pickaxeCharges|earlyAccess|previews|previewRoutes|aiSpendCap)\.js$/,
+  /^server\/(wallet|economy|economyRules|gemLedger|gemShop|shop|chestShop|chestLoot|rewardTables|materialBalance|materialSale|materialSaleRoutes|materialShop|fragmentPack|vip|vipRoutes|ads|referral|referralEgg|souvenirInventory|souvenirBonus|souvenirEffects|dailyLogin|missionsLive|weeklyTrophies|creatures|creatureRoutes|creatureExplore|pickaxeCharges|earlyAccess|previews|previewRoutes|aiSpendCap)\.js$/,
   /^server\/data\//, /^server\/seed-test\.js$/, /^server\/test-season\.js$/,
 ];
 

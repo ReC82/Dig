@@ -1334,6 +1334,22 @@ const SOON_DECISIONS = [
     },
   },
   {
+    // #288 (GO du propriétaire du 31/12) : appliqué à la saison `material_yield_from` (server/materialBalance.js) ; la nouveauté du changelog l'archive ce jour-là.
+    id: 'issue288-soon-materiaux-profonds-2026-12-31', soonKey: 'materiaux-en-profondeur',
+    item: {
+      category: SOON, icon: '🧱', sortOrder: 29,
+      titles: { fr: 'Plus de matériaux en creusant profond', en: 'More materials when you dig deep', nl: 'Meer materialen als je diep graaft', es: 'Más materiales al cavar hondo' },
+      summaries: { fr: 'Granite, fer, pierre, grès et charbon plus généreux en profondeur.', en: 'More granite, iron, stone, sandstone and coal deep down.',
+        nl: 'Meer graniet, ijzer, steen, zandsteen en steenkool in de diepte.', es: 'Más granito, hierro, piedra, arenisca y carbón en lo profundo.' },
+      bodies: {
+        fr: 'Au début d\'une prochaine saison, les blocs profonds te donneront davantage de matériaux pour construire ton village. La solidité des blocs et le classement ne changeront pas.',
+        en: 'At the start of an upcoming season, deep blocks will give you more materials to build your village. Block toughness and the ranking won\'t change.',
+        nl: 'Aan het begin van een volgend seizoen geven diepe blokken je meer materialen om je dorp te bouwen. De hardheid van de blokken en het klassement veranderen niet.',
+        es: 'Al comienzo de una próxima temporada, los bloques profundos te darán más materiales para construir tu aldea. La resistencia de los bloques y la clasificación no cambiarán.',
+      },
+    },
+  },
+  {
     // #276 (GO du propriétaire du 30/12) : appliqué à la date `village_costs_from` (server/advancedCosts.js) ; la nouveauté du changelog l'archive ce jour-là.
     id: 'issue276-soon-niveaux-avances-2026-12-30', soonKey: 'niveaux-avances-pieces',
     item: {

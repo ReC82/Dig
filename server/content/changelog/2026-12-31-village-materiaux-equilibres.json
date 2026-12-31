@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-31-village-materiaux-equilibres",
+  "ticket": 288,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🏡",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "🏡 Agrandir ton village demande moins de fer et d'argile",
+    "en": "🏡 Growing your village takes less iron and clay",
+    "nl": "🏡 Je dorp uitbreiden kost minder ijzer en klei",
+    "es": "🏡 Ampliar tu aldea pide menos hierro y arcilla"
+  },
+  "summaries": {
+    "fr": "La première parcelle ne demande plus d'argile. Les suivantes et la maison (niveaux 3 à 10) demandent moins de lingots, souvent moins de granite ou de pierre, et parfois un peu de grès, d'or, de quartz, d'obsidienne ou d'argent. Les prix en pièces ne changent pas.",
+    "en": "The first plot no longer needs clay. Later plots and the house (levels 3 to 10) need fewer ingots, often less granite or stone, and sometimes a little sandstone, gold, quartz, obsidian or silver. Coin prices stay the same.",
+    "nl": "Het eerste perceel vraagt geen klei meer. Volgende percelen en het huis (niveaus 3 tot 10) vragen minder staven, vaak minder graniet of steen, en soms wat zandsteen, goud, kwarts, obsidiaan of zilver. De prijzen in munten blijven gelijk.",
+    "es": "La primera parcela ya no pide arcilla. Las siguientes y la casa (niveles 3 a 10) piden menos lingotes, a menudo menos granito o piedra, y a veces un poco de arenisca, oro, cuarzo, obsidiana o plata. Los precios en monedas no cambian."
+  }
+}
