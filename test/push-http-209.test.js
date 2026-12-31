@@ -61,7 +61,7 @@ test('serveur réel : opt-in, envoi, déconnexion, changement de compte, origine
   // cycle réel : départ observé puis échéance serveur, jeu fermé
   expedition('push_a', 5000);
   assert.ok(await until(() => box().length === 2), log); const m = box()[1];
-  assert.strictEqual(m.endpoint, d.endpoint); assert.match(m.payload.t, /back from its expedition/); assert.strictEqual(m.payload.u, '/?go=creatures');
+  assert.strictEqual(m.endpoint, d.endpoint); assert.match(m.payload.t, /back from gathering/); assert.strictEqual(m.payload.u, '/?go=creatures');
   await pause(4500); assert.strictEqual(box().length, 2, 'jamais deux fois');
   // déconnexion : retiré ; l'autre compte sur le même navigateur n'hérite de rien
   assert.strictEqual((await a('POST', '/api/logout', {})).status, 200);

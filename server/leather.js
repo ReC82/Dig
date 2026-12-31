@@ -289,7 +289,7 @@ function equip(userId, body = {}) {
   if (!off && !it) throw new ExploreError(400, 'Équipement inconnu.', 'bad_item');
   if (body.slot !== undefined && body.slot !== 1 && body.slot !== 2) throw new ExploreError(400, 'Emplacement inconnu.', 'bad_slot');
   return explore.creatureOp(userId, 'gear', body, ({ row, nowMs, req }) => {
-    if (explore.isAway(row.uuid, nowMs)) throw new ExploreError(409, 'Attends son retour d\'expédition.', 'gear_away');
+    if (explore.isAway(row.uuid, nowMs)) throw new ExploreError(409, 'Attends son retour.', 'gear_away');
     const worn = _worn(row.uuid), at = body.slot ? SLOTS[body.slot - 1] : off ? worn[0]?.slot : SLOTS.find(k => !worn.some(g => g.slot === k));
     const cur = worn.find(g => g.slot === at) ?? null;
     if (off) {

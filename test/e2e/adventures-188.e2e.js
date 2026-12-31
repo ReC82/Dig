@@ -81,7 +81,7 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']], MIN = 6
     check('en route vers l\'inconnu', /En route vers l'inconnu[^]*Retour dans/.test(await text())); check('aucun indice sur le lieu', !new RegExp(runs()[0].zone_id).test(await page.evaluate(() => document.documentElement.outerHTML)));
     await shots('en-route');
     await diglings(); check('F5 : retour annoncé sur l\'entrée', /Retour dans/.test(await page.locator('[data-disc-node="cre:adventures"]').getAttribute('aria-label')));
-    check('fiche : aventure suivie, sans destination', await page.evaluate(() => /En aventure[^]*Nouveau lieu/.test(document.querySelector(".cr-pane").innerText)) && !new RegExp(runs()[0].zone_id).test(await page.evaluate(() => document.documentElement.outerHTML)));
+    check('fiche : aventure suivie, sans destination', await page.evaluate(() => /En découverte[^]*Nouveau lieu/.test(document.querySelector(".cr-pane").innerText)) && !new RegExp(runs()[0].zone_id).test(await page.evaluate(() => document.documentElement.outerHTML)));
     await open(); await detail(); shift(100 * MIN); await wake(); check('sur le retour', /chemin du retour/.test(await text()));
     shift(20 * MIN - 1500); await wake(); await page.waitForSelector('.xpl-run .wc-go'); await shots('rentre', '.xpl-run .wc-go'); await page.locator('.xpl-run .wc-go').dblclick().catch(() => {});
     await page.waitForSelector('.xpl-found'); await pause(1700); check('lieu découvert illustré', /Nouveau lieu découvert/.test(await text())); await shots('decouverte', '.xpl-found .wc-go');

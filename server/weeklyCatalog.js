@@ -66,7 +66,7 @@ const PROPOSAL = {
       N('Miner {t} minerais', 'Mine {t} ores', '{t} ertsen mijnen', 'Extraer {t} minerales'),
       [[1, 15, mat('charbon', 6)], [100, 25, mat('charbon', 10)], [250, 30, mat('charbon', 12)]]),
     m('expeditions', '🧭', N('Sur les chemins', 'On the trail', 'Op pad', 'En camino'),
-      N('Terminer {t} expédition{s}', 'Complete {t} expedition{s}', '{t} expedities voltooien', 'Completar {t} expediciones'),
+      N('Terminer {t} récolte{s} de ressources', 'Complete {t} gathering trip{s}', '{t} verzameltochten voltooien', 'Completar {t} recolecciones de recursos'),
       [[1, 4, { kind: 'gems', qty: 1 }], [250, 6, { kind: 'gems', qty: 1 }]], { image: '/assets/creatures/zones/v1/lisiere-320.webp' }),
     m('harvests', '🌾', N('Main verte', 'Green thumb', 'Groene vingers', 'Buena mano'),
       N('Récolter {t} culture{s}', 'Harvest {t} crop{s}', '{t} gewassen oogsten', 'Cosechar {t} cultivos'),
@@ -218,4 +218,11 @@ function simulate(weekly, { weeks = 4, ratio = 1 } = {}) {
   }) };
 }
 
-module.exports = { TYPES, REWARD_KINDS, WEEK_CAPS, LIMITS, PROPOSAL, PROFILES, ACTIVE_DAY_BLOCKS, origin, normalize, allowedItems, reachable, plan, simulate };
+/** #277 — textes des catalogues déjà publiés (versions figées) écrits avec l'ancien nom de l'activité : affichés avec le nouveau. Un texte réécrit au panel est gardé. */
+const OLD_DESCS = { fr: 'Terminer {t} expédition{s}', en: 'Complete {t} expedition{s}', nl: '{t} expedities voltooien', es: 'Completar {t} expediciones' };
+function currentDescs(descs = {}) {
+  const now = PROPOSAL.missions.find(m => m.id === 'expeditions').descs;
+  return Object.fromEntries(Object.entries(descs).map(([l, t]) => [l, OLD_DESCS[l] === t ? now[l] : t]));
+}
+
+module.exports = { currentDescs, TYPES, REWARD_KINDS, WEEK_CAPS, LIMITS, PROPOSAL, PROFILES, ACTIVE_DAY_BLOCKS, origin, normalize, allowedItems, reachable, plan, simulate };

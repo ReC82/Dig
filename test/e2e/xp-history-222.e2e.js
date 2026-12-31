@@ -58,7 +58,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
   await page.locator(`${pan(moss)} .cr-xh-more`).click(); await page.waitForFunction(s => document.querySelectorAll(`${s} .cr-xh-row`).length === 10, pan(moss));
   check('Voir plus : 10 lignes, puis plus de bouton', await page.locator(`${pan(moss)} .cr-xh-more`).count() === 0);
   await page.locator(`${pan(moss)} select`).selectOption('expedition'); await page.waitForFunction(s => document.querySelectorAll(`${s} .cr-xh-row`).length === 7, pan(moss));
-  check('filtre Expédition : 7 lignes', (await rows(page, moss)).every(x => /Expédition\nLisière/.test(x) && /\+5 XP/.test(x)));
+  check('filtre Récolte : 7 lignes', (await rows(page, moss)).every(x => /Récolte\nLisière/.test(x) && /\+5 XP/.test(x)));
   await page.locator(`${pan(moss)} select`).selectOption(''); await page.waitForFunction(s => document.querySelectorAll(`${s} .cr-xh-row`).length === 8, pan(moss));
   for (const [w, h, tag] of [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']]) {
     await page.setViewportSize({ width: w, height: h }); await pause(250); await btn(page, moss).evaluate(e => e.closest('.cr-card').scrollIntoView({ block: 'start' }));
@@ -74,8 +74,8 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
   check('niveau maximum : dit, gain plafonné signalé, historique partiel daté', /ne gagne plus d'XP/.test(mx) && /\+5 XP/.test(mx) && /limité par le niveau maximum/.test(mx) && /disponible à partir du/.test(mx), mx);
   await btn(page, lith).evaluate(e => e.closest('.cr-card').scrollIntoView({ block: 'start' })); await page.screenshot({ path: `${SHOTS}/xp222-max.png` });
   await open(page); await btn(page, moss).click(); await page.waitForSelector(`${pan(moss)} .cr-xh-row`); await btn(page, moss).click(); check('replié au second toucher', !await page.locator(pan(moss)).isVisible());
-  trip(moss, 'lisiere', 0); await btn(page, moss).click(); await page.waitForFunction(s => /Expédition/.test(document.querySelector(`${s} .cr-xh-row`)?.innerText), pan(moss));
-  check('réouverture : nouveau gain en haut', /Expédition/.test((await rows(page, moss))[0]));
+  trip(moss, 'lisiere', 0); await btn(page, moss).click(); await page.waitForFunction(s => /Récolte/.test(document.querySelector(`${s} .cr-xh-row`)?.innerText), pan(moss));
+  check('réouverture : nouveau gain en haut', /Récolte/.test((await rows(page, moss))[0]));
   // Second appareil, puis un autre joueur
   const p2 = await device(); check('second appareil : connexion', await post(p2, '/api/login', { username: me.n, password: 'secret123' }) === 200);
   const read = p => p.evaluate(u => fetch(`/api/creatures/${u}/xp`).then(async r => [r.status, (await r.json()).items?.map(x => x.id)]), moss);

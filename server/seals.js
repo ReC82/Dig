@@ -344,7 +344,7 @@ function _mine(userId, uuid) {
   if (!c) throw new SealError(404, 'Créature introuvable.', 'not_found');
   return { uuid: c.uuid, level: c.level, typeId: creatures.speciesView(c.species_id, false)?.typeId ?? null, learned: _learned(c.uuid) };
 }
-const BUSY = { fight: 'Ton Digling est au combat.', away: 'Ton Digling est en expédition.', camp: 'Ton Digling s\'entraîne au camp.' };
+const BUSY = { fight: 'Ton Digling est au combat.', away: 'Ton Digling est en exploration.', camp: 'Ton Digling s\'entraîne au camp.' };
 const _free = uuid => { const b = _busy(uuid); if (b) throw new SealError(409, BUSY[b], `busy_${b}`); };
 
 function learn(userId, body = {}) {

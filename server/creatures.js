@@ -176,11 +176,11 @@ const LITHOR_TALENTS = {
  */
 const GIVRELUTIN_TALENTS = {
   exploration: { id: 'expedition_hivernale', active: true, scope: 'givre',
-    names: N('Expédition hivernale', 'Winter expedition', 'Winterexpeditie', 'Expedición invernal'),
-    descriptions: N('Seul Niviko sait trouver la Glace antique et les Éclats d\'étoile de Noël : envoie-le en courte expédition, 2 fois par jour.',
-      'Only Niviko can find Ancient ice and Christmas star shards: send it on a short expedition, twice a day.',
-      'Alleen Niviko vindt Oeroud ijs en Kerstster-scherven: stuur hem op een korte expeditie, 2 keer per dag.',
-      'Solo Niviko sabe encontrar Hielo antiguo y Esquirlas de estrella de Navidad: envíalo de expedición corta, 2 veces al día.') },
+    names: N('Récolte hivernale', 'Winter gathering', 'Winterse verzameltocht', 'Recolección invernal'),
+    descriptions: N('Seul Niviko sait trouver la Glace antique et les Éclats d\'étoile de Noël : envoie-le en courte récolte, 2 fois par jour.',
+      'Only Niviko can find Ancient ice and Christmas star shards: send it on a short gathering trip, twice a day.',
+      'Alleen Niviko vindt Oeroud ijs en Kerstster-scherven: stuur hem op een korte verzameltocht, 2 keer per dag.',
+      'Solo Niviko sabe encontrar Hielo antiguo y Esquirlas de estrella de Navidad: envíalo a una recolección corta, 2 veces al día.') },
 };
 
 /**
@@ -433,6 +433,8 @@ const OWNER_DECISIONS = [
     note: 'GO du propriétaire du 27/12/2026 (#216) : 24 h d\'incubation au plus (48 h au plus pour un œuf d\'événement défini), œufs en cours raccourcis sans perte ; incubateur ordinaire à plusieurs emplacements' },
   { id: 'issue215-resonances-2026-12-28', kind: 'resonance215',
     note: 'GO du propriétaire du 27/12/2026 (#215) : Résonances cosmétiques à l\'éclosion des œufs trouvés en minant et des œufs de grottes (95 / 4 / 0,9 / 0,1 %), aucune rétroattribution, aucun bonus' },
+  { id: 'issue277-gathering-text-2026-12-31', kind: 'gatheringText277',
+    note: 'GO du propriétaire du 30/12/2026 (#277) : « expédition » devient « récolte » dans la fiche de Niviko (textes seuls, sauf s\'ils ont été réécrits au panel) ; aucune règle modifiée' },
   { id: 'issue230-retire-owner-test-creature-2026-12-29', kind: 'retireTest230',
     note: 'GO du propriétaire du 28/12/2026 (#230) : retirer de son espace l\'individu d\'essai Opalisse (archivé, jamais supprimé) ; espèce, vrais Diglings, stocks, journaux et essais publics inchangés' },
 ];
@@ -862,6 +864,11 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
     }
     if (d.kind === 'resonance215') {
       try { const r = applyResonance215(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
+      catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
+      continue;
+    }
+    if (d.kind === 'gatheringText277') {
+      try { const r = applyGatheringText277(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
       catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
       continue;
     }
@@ -1424,6 +1431,23 @@ const NIVIKO_168 = {
   texts: [['Seul le Givrelutin sait', 'Seul Niviko sait'], ['Only Frostkin can', 'Only Niviko can'],
     ['Alleen Givrelutin vindt', 'Alleen Niviko vindt'], ['Solo Escarchín sabe', 'Solo Niviko sabe']],
 };
+/** #277 — anciens textes du talent de Niviko → nouveaux, dans la fiche et son instantané publié. Un texte réécrit au panel ne correspond plus : il est gardé. */
+const GATHERING_277 = [['"Expédition hivernale"', '"Récolte hivernale"'], ['"Winter expedition"', '"Winter gathering"'], ['"Winterexpeditie"', '"Winterse verzameltocht"'], ['"Expedición invernal"', '"Recolección invernal"'],
+  ['envoie-le en courte expédition, 2 fois par jour.', 'envoie-le en courte récolte, 2 fois par jour.'], ['send it on a short expedition, twice a day.', 'send it on a short gathering trip, twice a day.'],
+  ['stuur hem op een korte expeditie, 2 keer per dag.', 'stuur hem op een korte verzameltocht, 2 keer per dag.'], ['envíalo de expedición corta, 2 veces al día.', 'envíalo a una recolección corta, 2 veces al día.']];
+function applyGatheringText277(d) {
+  const c = conn();
+  return db.runTransaction(() => {
+    if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+    const actor = `décision ${d.id}`, row = c.prepare("SELECT def, published FROM creature_species WHERE id = 'givrelutin'").get();
+    const swap = t => (typeof t === 'string' ? GATHERING_277.reduce((s, [a, b]) => s.split(a).join(b), t) : t);
+    const def = row && swap(row.def), pub = row && swap(row.published), done = { fiche: row && def !== row.def ? 'renommée' : 'inchangée', publiee: row && pub !== row.published ? 'renommée' : 'inchangée' };
+    if (row && (def !== row.def || pub !== row.published)) c.prepare("UPDATE creature_species SET def = ?, published = ?, updated_at = datetime('now'), updated_by = ? WHERE id = 'givrelutin'").run(def, pub, actor);
+    _audit('owner_decision', { id: d.id, note: d.note, done }, actor);
+    c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)').run(d.id, 'creatures_gathering_text', null, JSON.stringify(done), 'applied');
+    return { id: d.id, done };
+  });
+}
 function _renameNiviko(names, cfg) {
   if (!names || typeof names !== 'object') return { names, changed: false };
   const out = { ...names }; let changed = false;
