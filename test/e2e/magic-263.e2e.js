@@ -127,7 +127,9 @@ const check = (name, cond, extra = '') => results.push(`${cond ? 'OK  ' : 'FAIL'
     },
   };
   const only = (process.env.DIG_E2E_ONLY || '').split(',').filter(Boolean), { admin, ...players } = Object.fromEntries(Object.entries(jobs).filter(([k]) => !only.length || only.includes(k)));
-  for (const set of [players, admin ? { admin } : {}]) await Promise.all(Object.entries(set).map(([n, f]) => f().catch(e => check(`parcours ${n}`, false, e.message.split('\n').slice(0, 4).join(' ').slice(0, 400)))));
+  // Trois parcours à la fois (#291) : au-delà, la machine partagée ralentit et les attentes expirent
+  const queue = [...Object.entries(players), ...(admin ? [['admin', admin]] : [])], worker = async () => { for (let x; (x = queue.shift());) await x[1]().catch(e => check(`parcours ${x[0]}`, false, e.message.split('\n').slice(0, 4).join(' ').slice(0, 400))); };
+  await Promise.all([worker(), worker(), worker()]);
   await browser.close(); ignore(/^409 .*magic/); check('aucune erreur de page', !errors.length, errors.join(' ; '));
   console.log(results.join('\n')); process.exitCode = results.some(r => r.startsWith('FAIL')) ? 1 : 0;
 })();

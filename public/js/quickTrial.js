@@ -135,6 +135,6 @@ const DigQuickTrial = (() => {
     const ui = { get data() { return data; }, get body() { return body; }, left, act, cost, progress, name: nameOf, pick, el, btn, icon: iconOf, num, dur, tr, redraw: () => render() };
     return { open, close, redraw: render, reload: load, isOpen: () => !!root };
   }
-  return { create, translator, el, btn, _test: { TXT } };
+  return { create, translator, el, btn, reqId, _test: { TXT } };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = DigQuickTrial;
