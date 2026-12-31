@@ -1473,6 +1473,8 @@ const CONFIG_GROUPS = [
   } },
   { id: 'look', title: '🎨 Affichage', fields: {
     game_look:                  { label: 'Habillage du jeu', hint: 'galerie = galerie des mineurs (bois, lanternes, décor peint sur l\'écran Dig). classique = retour immédiat à l\'ancien thème sombre. Couleurs et décor seulement : aucune donnée de joueur ne change. Chaque joueur le voit à son prochain chargement du jeu (#282).', type: 'enum', options: ['galerie', 'classique'] },
+    game_look_veil:             { label: 'Assombrissement du décor (%)', hint: 'Voile sombre posé sur le dessin de la galerie seulement, jamais sur les boutons, les barres ni le bloc (#285). 0 = dessin d\'origine, 40 = maximum. Défaut 26. Visible au prochain chargement du jeu.', type: 'number', min: 0, max: 40, step: 1 },
+    game_look_lanterns:         { label: 'Lanternes animées', hint: 'on = la lueur des lanternes vacille doucement. off = lueur fixe. Toujours fixe pour un joueur qui a demandé moins d\'animations sur son appareil, ou si sa batterie est faible (#285).', type: 'enum', options: ['on', 'off'] },
   } },
   { id: 'install', title: '📲 Installation sur l\'écran d\'accueil (smartphone)', fields: {
     install_prompt_blocks:      { label: 'Invitation « Installer Dig » après N blocs', hint: 'Smartphone seulement, jamais si Dig est déjà installé (#96). Un invité la voit après sa fenêtre « Sauvegardez votre progression », à une visite suivante ; un joueur connecté dès le seuil. 0 = jamais. Défaut 30.', type: 'number', min: 0, max: 100000, step: 1 },

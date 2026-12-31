@@ -45,14 +45,15 @@ test('réglage absent ou inconnu : galerie ; les autres clés ne sont pas concer
   assert.match(read('public/admin/admin.js'), /game_look: .*options: \['galerie', 'classique'\]/);
 });
 
-test('décor : fichier présent et léger, écran Dig seulement, jamais cliquable ; aucune animation ajoutée', () => {
+test('décor : fichier présent et léger, écran Dig seulement, jamais cliquable ; seules les lanternes (#285) bougent', () => {
   const css = read('public/css/gallery.css').replace(/\/\*[\s\S]*?\*\//g, '');
   const files = [...css.matchAll(/url\('([^']+)'\)/g)].map(m => m[1]);
   assert.deepStrictEqual(files, ['/assets/decor/v1/galerie-droite.webp', '/assets/decor/v1/galerie.webp']);
   assert.ok(files.reduce((n, f) => n + fs.statSync(path.join(ROOT, 'public', f)).size, 0) < 100_000);
   assert.match(css, /\[data-screen="dig"\] #app::before \{[^}]*pointer-events: none/);
   assert.match(css, /#block::before \{[^}]*pointer-events: none/);
-  assert.doesNotMatch(css, /@keyframes|animation:|display: none|!important|mask/);
+  assert.doesNotMatch(css, /display: none|!important|mask|filter: (?!none)/);
+  assert.deepStrictEqual([...css.matchAll(/@keyframes (\S+)/g)].map(m => m[1]), ['lantern-glow', 'lantern-flame']);
   assert.match(read('public/js/main.js'), /dataset\.screen = viewId/); assert.match(read('public/index.html'), /<html lang="fr" data-screen="dig">/);
 });
 

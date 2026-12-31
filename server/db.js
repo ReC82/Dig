@@ -1108,6 +1108,8 @@ function initDb() {
   cfgStmt.run('mining_curve_until', 'jamais');
   // Habillage du jeu (#282) : « classique » = retour immédiat à l'ancien thème (server/gameLook.js)
   cfgStmt.run('game_look', 'galerie');
+  cfgStmt.run('game_look_veil', '26');       // #285 : voile sombre sur le décor, en %
+  cfgStmt.run('game_look_lanterns', 'on');   // #285 : flammes animées
   // Bonus en jeu des souvenirs d'événements (#81) : OFF par défaut, arrêt d'urgence dans ✨ Micro-bonus
   cfgStmt.run('souvenir_bonus_mode', 'off');
 

@@ -83,7 +83,9 @@ const DigFestive = {
   /** Écoute : onglet caché (pause), batterie faible (retrait), préférence système. */
   bind() {
     if (typeof document === 'undefined') return;
-    document.addEventListener('visibilitychange', () => this._syncPause());
+    const root = document.documentElement;   // lanternes du décor (#285) : mêmes pauses que la neige
+    const hidden = () => root?.classList?.toggle('tab-hidden', !!document.hidden);
+    document.addEventListener('visibilitychange', () => { this._syncPause(); hidden(); }); hidden();
     try {
       const mq = matchMedia('(prefers-reduced-motion: reduce)');
       const on = () => this.renderSnow();
@@ -91,7 +93,7 @@ const DigFestive = {
     } catch (_) { /* navigateur ancien */ }
     try {
       if (navigator.getBattery) navigator.getBattery().then(b => {
-        const upd = () => { this._lowBattery = !b.charging && b.level <= 0.2; this.renderSnow(); };
+        const upd = () => { this._lowBattery = !b.charging && b.level <= 0.2; root?.classList?.toggle('low-power', this._lowBattery); this.renderSnow(); };
         b.addEventListener('levelchange', upd); b.addEventListener('chargingchange', upd); upd();
       }).catch(() => {});
     } catch (_) { /* API absente */ }
