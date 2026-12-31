@@ -34,6 +34,7 @@ const diglingAnim = require('./diglingAnim');   // #185
 const resonance = require('./resonance');        // #215
 const previews = require('./previews');
 const monuments = require('./monuments');
+const blockProof = require('./blockProof');   // #244 : bloc source d'un œuf, seulement s'il est prouvé
 
 const conn = () => db.getDb();
 const KEY = 'creatures';
@@ -682,6 +683,7 @@ function init() {
   addCol('creature_cursors', 'last_depth', 'INTEGER');                     // profondeur validée de la saison au dernier passage
   addCol('creature_cursors', 'season_id', 'INTEGER');
   addCol('creature_cursors', 'epoch', 'INTEGER');                          // activation du drop à laquelle le curseur appartient
+  addCol('creature_cursors', 'last_types', 'TEXT');                        // #244 : relevé par type au dernier passage (étiquette du bloc source, jamais un tirage)
   addCol('creature_eggs', 'seen_at', 'TEXT');                              // fenêtre de découverte vue par le joueur
   // #153 (19/12) : matériau ciblé — curseurs par matériau (coups finaux manuels du client, blocs validés du serveur)
   addCol('creature_cursors', 'mat_id', 'TEXT');
@@ -754,6 +756,7 @@ function init() {
       updated_at  TEXT NOT NULL DEFAULT (datetime('now'))
     );
   `);
+  if (!conn().prepare('PRAGMA table_info(creature_hidden_cursors)').all().some(c => c.name === 'last_types')) conn().exec('ALTER TABLE creature_hidden_cursors ADD COLUMN last_types TEXT');   // #244
   conn().prepare('INSERT OR IGNORE INTO creature_public_counter (id, last) VALUES (1, 0)').run();
   const insT = conn().prepare("INSERT OR IGNORE INTO creature_types (id, icon, color, sort, names, updated_by) VALUES (?, ?, ?, ?, ?, 'types initiaux #163')");
   for (const t of DEFAULT_TYPES) insT.run(t.id, t.icon, t.color, t.sort, JSON.stringify(t.names));
@@ -2563,10 +2566,11 @@ function processSave(userId, { seasonStats = null, nowMs = Date.now(), rand = Ma
     // Rage naturelle (#177) : curseur propre ; premier passage (ou ancienne ligne sans curseur) = point de départ, aucun rétro-drop
     const rage = fresh || cur.last_rage_id == null ? { rows: [], barred: 0, last: _maxRageId(userId) }
       : _rageEligible(userId, { since: cur.last_rage_id, seasonId: season, mats, minDepth, depthNow: depth });
-    conn().prepare(`INSERT INTO creature_cursors (user_id, last_manual, last_hand, last_depth, season_id, epoch, mat_id, last_mat_hand, last_mat_valid, last_rage_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    const snap = blockProof.snapshot(userId, seasonStats);                   // #244 : étiquette du bloc source
+    conn().prepare(`INSERT INTO creature_cursors (user_id, last_manual, last_hand, last_depth, season_id, epoch, mat_id, last_mat_hand, last_mat_valid, last_rage_id, last_types) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(user_id) DO UPDATE SET last_manual = excluded.last_manual, last_hand = excluded.last_hand, last_depth = excluded.last_depth,
         season_id = excluded.season_id, epoch = excluded.epoch, mat_id = excluded.mat_id, last_mat_hand = excluded.last_mat_hand,
-        last_mat_valid = excluded.last_mat_valid, last_rage_id = excluded.last_rage_id, updated_at = datetime('now')`).run(userId, manual, hand, depth, season, s.epoch, mat, matHand, matValid, rage.last);
+        last_mat_valid = excluded.last_mat_valid, last_rage_id = excluded.last_rage_id, last_types = excluded.last_types, updated_at = datetime('now')`).run(userId, manual, hand, depth, season, s.epoch, mat, matHand, matValid, rage.last, snap && JSON.stringify(snap));
     if (fresh) return null;                                                // premier passage de cette activation / matériau changé : aucun rétro-drop
     const sameSeason = cur.season_id === season;
     const manualDelta = manual - cur.last_manual;
@@ -2594,6 +2598,9 @@ function processSave(userId, { seasonStats = null, nowMs = Date.now(), rand = Ma
     const blockDepth = Math.max(minDepth, depth - 1);   // bloc le plus profond de l'envoi (palier par édition)
     const p = s.chancePerMillion / 1_000_000;
     const found = [];
+    // #244 : bloc source d'un œuf trouvé à la main ; une Rage non éligible (matériau inconnu) dans la fenêtre empêche de conclure
+    const handProof = () => blockProof.prove({ prev: rage.barred ? null : cur.last_types, now: snap, keep: id => !mats || mats.includes(id), sameSeason, depthBefore, depthNow: depth, reportedDepth: seasonStats?.maxDepth,
+      spent: rage.rows.reduce((a, r) => ({ ...a, [r.blockId]: (a[r.blockId] ?? 0) + 1 }), {}) });
     for (let i = 0; i < total; i++) {
       const avail = _poolAvailable(userId, s, blockDepth);
       if (!avail.length) break;                                           // plus aucune édition accessible : aucun jet
@@ -2602,9 +2609,9 @@ function processSave(userId, { seasonStats = null, nowMs = Date.now(), rand = Ma
       const viaRage = i >= n;
       const egg = mintEgg({ scope: 'real', userId, editionId: e.id, channel: 'mining',
         provenance: { source: viaRage ? 'rage' : 'mining', manualBlocks: manual, eligibleBlocks: total, depth, minDepth: e.minDepth, seasonId: season,
-          typeId: e.typeId, pool: avail.map(x => x.id), ...(viaRage ? { rageBlock: rage.rows[i - n] } : {}),
+          typeId: e.typeId, pool: avail.map(x => x.id), ...(viaRage ? { rageBlock: rage.rows[i - n] } : {}), ...(viaRage ? blockProof.fromRow(rage.rows[i - n]) : handProof()),
           ...(mats ? { materialId: mats.length === 1 ? mats[0] : mat, materials: mats } : {}), at: new Date(nowMs).toISOString() } });
-      if (egg) found.push({ uuid: egg.uuid, editionId: egg.editionId, serial: egg.serial, cap: e.cap, typeId: e.typeId });
+      if (egg) found.push({ uuid: egg.uuid, editionId: egg.editionId, serial: egg.serial, cap: e.cap, typeId: e.typeId, from: foundView(egg) });
     }
     return found.length ? { ...found[0], count: found.length } : null;
   });
@@ -2684,7 +2691,7 @@ function processStarter(userId, { seasonStats = null, nowMs = Date.now(), rand =
     const egg = mintEgg({ scope: 'real', userId, editionId: e0.id, channel: 'starter', mintKey: _starterKey(userId),
       provenance: { source: 'starter', blocks: to, guarantee: s.guaranteeBlocks, manualBlocks: manual, seasonId: season, at: new Date(nowMs).toISOString() } });
     if (!egg || egg.duplicate) return null;                                  // stock du canal épuisé (réessayé plus tard) ou déjà émis
-    return { uuid: egg.uuid, editionId: egg.editionId, serial: egg.serial, cap: null, starter: true };
+    return { uuid: egg.uuid, editionId: egg.editionId, serial: egg.serial, cap: null, starter: true, from: foundView(egg) };
   });
 }
 
@@ -2807,6 +2814,20 @@ function ordinaryProgress(userId, seasonStats, cur, minDepth) {
   return { ...now, blocks, pending: false };
 }
 
+/** #244 — bloc ordinaire source d'une trouvaille (œuf caché, graine #241) : `cur` porte `last_types`, `p` vient d'ordinaryProgress, `snap` de blockProof. */
+function ordinaryProof(seasonStats, cur, p, snap) {
+  const drop = settings().drop, fossil = new Set(dropMaterials({ materialId: drop.materialId || 'diamant', materialRarity: drop.materialRarity || 'legendaire' }));
+  const same = !!cur && cur.season_id === p.season;
+  return blockProof.prove({ prev: cur?.last_types ?? null, now: snap, keep: id => !fossil.has(id), sameSeason: same, depthBefore: same ? cur.last_depth : 0, depthNow: p.depth, reportedDepth: seasonStats?.maxDepth });
+}
+/** #244 — provenance publique d'un œuf : source, bloc et profondeur prouvés, type et rareté déjà montrés avant l'éclosion ; jamais l'espèce. */
+function foundView(egg) {
+  const v = blockProof.view(egg);
+  if (!['hidden', 'fossil', 'progress'].includes(v.kind)) return v;
+  const sp = _species(egg.speciesId), t = types().find(x => x.id === sp?.typeId);
+  return { ...v, ...(v.kind === 'fossil' ? {} : { rarity: sp?.rarity ?? null }), type: t ? { icon: t.icon, names: t.names } : null };
+}
+
 /**
  * Après une sauvegarde acceptée : tirage des œufs cachés sur les NOUVEAUX blocs ordinaires finis à la main. Bornes (la plus petite gagne) :
  * blocs manuels VALIDÉS par le serveur moins les blocs fossiles déclarés (un bloc ne sert jamais aux deux tirages), blocs naturels ordinaires finis à
@@ -2827,10 +2848,12 @@ function processHidden(userId, { seasonStats = null, nowMs = Date.now(), rand = 
     const minDepth = Math.min(...todo.map(e => e.minDepth)), p = ordinaryProgress(userId, seasonStats, cur, minDepth), { depth, season } = p;
     const fresh = !cur || cur.epoch !== s.epoch;
     const pity = fresh && !cur ? {} : _json(cur.pity, {});
-    const write = (py, blocks) => conn().prepare(`INSERT INTO creature_hidden_cursors (user_id, epoch, last_manual, last_ordinary, last_fossil, last_depth, season_id, pity, blocks) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    const snap = p.pending && !fresh ? null : blockProof.snapshot(userId, seasonStats);   // #244 : étiquette du bloc source
+    const write = (py, blocks) => conn().prepare(`INSERT INTO creature_hidden_cursors (user_id, epoch, last_manual, last_ordinary, last_fossil, last_depth, season_id, pity, blocks, last_types) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(user_id) DO UPDATE SET epoch = excluded.epoch, last_manual = excluded.last_manual, last_ordinary = excluded.last_ordinary, last_fossil = excluded.last_fossil,
-        last_depth = excluded.last_depth, season_id = excluded.season_id, pity = excluded.pity, blocks = creature_hidden_cursors.blocks + excluded.blocks, updated_at = datetime('now')`)
-      .run(userId, s.epoch, p.manual, p.ordinary, p.fossil, depth, season, JSON.stringify(py), blocks);
+        last_depth = excluded.last_depth, season_id = excluded.season_id, pity = excluded.pity, blocks = creature_hidden_cursors.blocks + excluded.blocks,
+        last_types = excluded.last_types, updated_at = datetime('now')`)
+      .run(userId, s.epoch, p.manual, p.ordinary, p.fossil, depth, season, JSON.stringify(py), blocks, snap && JSON.stringify(snap));
     if (fresh) { write(pity, 0); return null; }
     if (p.pending) return null;                                              // bloc manuel pas encore validé : reporté
     const n = p.blocks;
@@ -2841,8 +2864,8 @@ function processHidden(userId, { seasonStats = null, nowMs = Date.now(), rand = 
     write(r.pity, r.at ?? n);
     if (!r.edition) return null;
     const egg = mintEgg({ scope: 'real', userId, editionId: r.edition.id, channel: 'hidden', mintKey: _hiddenKey(r.edition.id, userId),
-      provenance: { source: 'hidden', rarity: r.tier, depth, minDepth: r.edition.minDepth, blocks: n, pool: pools[r.tier].map(e => e.id), seasonId: season, at: new Date(nowMs).toISOString() } });
-    return egg && !egg.duplicate ? { uuid: egg.uuid, editionId: egg.editionId, serial: egg.serial, cap: null, hidden: true, rarity: r.tier, typeId: r.edition.typeId } : null;
+      provenance: { source: 'hidden', rarity: r.tier, depth, minDepth: r.edition.minDepth, blocks: n, pool: pools[r.tier].map(e => e.id), seasonId: season, ...ordinaryProof(seasonStats, cur, p, snap), at: new Date(nowMs).toISOString() } });
+    return egg && !egg.duplicate ? { uuid: egg.uuid, editionId: egg.editionId, serial: egg.serial, cap: null, hidden: true, rarity: r.tier, typeId: r.edition.typeId, from: foundView(egg) } : null;
   });
 }
 
@@ -3663,10 +3686,11 @@ function _playerView(userId, { nowMs = Date.now() } = {}) {
       eggImage: spView(e.speciesId, e.scope, e.test).eggImage ?? null, seen: e.scope !== 'real' || !!e.seenAt,
       holiday: e.channel === 'event' && e.provenance?.source === 'holiday',   // #168 : œuf de Noël (fenêtre festive, libellé dédié)
       test: !!e.test, canIncubate: (va.incubation && e.scope === scope) || (e.test && e.scope === 'real'), incubation: incs.get(e.uuid) ?? null,
+      from: foundView(e),   // #244
       eggClass: eggClass(e), fits: e.status === 'stored' ? _fitIds(e) : [],   // #168 : œuf d'événement → incubateur événementiel
       // #157 — règles NORMALES de CET œuf (espèce ; recette = réglages de test), pour l'aide ⓘ et la durée affichée
       rules: _rulesView(_params(e.scope, s, e)) })),
-    creatures: crs.map(c => ({ ...c, edition: ed(c.editionId), species: animated(spView(c.speciesId, c.scope, c.test), c.test),
+    creatures: crs.map(c => ({ ...c, from: c.eggUuid ? foundView(_egg(c.eggUuid)) : null, edition: ed(c.editionId), species: animated(spView(c.speciesId, c.scope, c.test), c.test),
       skills: { active: c.skills.active.map(id => ({ id, ...(skillNames[`${c.speciesId}:${id}`] ?? { names: { fr: id } }) })),
         passive: c.skills.passive.map(id => ({ id, ...(skillNames[`${c.speciesId}:${id}`] ?? { names: { fr: id } }) })) },
       variantNames: variantNames[`${c.speciesId}:${c.variant}`] ?? { fr: c.variant },
@@ -3979,7 +4003,7 @@ module.exports = {
   applyProgress206, processProgress, progressGoal, progressView, depthRecord, originOf,
   // #225 — œufs cachés et couverture du bestiaire
   applyHidden225, processHidden, hiddenView, coverage,
-  ordinaryOpen, ordinaryProgress, antibotHold: _antibotHold,   // #232 : même preuve de blocs pour les sceaux
+  ordinaryOpen, ordinaryProgress, ordinaryProof, foundView, antibotHold: _antibotHold,   // #232 : même preuve de blocs pour les sceaux
   // #178 — galerie du propriétaire (lecture seule)
   publicSources: _publicSources,
 };

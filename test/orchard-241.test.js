@@ -37,7 +37,7 @@ function miner(depth = 0) {
   const u = player(), st = { u, manual: 0, depth, hand: { terre: 0 } };
   st.sync = () => c().prepare(`INSERT INTO season_rankings (season_id, user_id, max_depth, manual_blocks, effective_manual_blocks) VALUES (?, ?, ?, ?, ?)
     ON CONFLICT(season_id, user_id) DO UPDATE SET max_depth = excluded.max_depth, manual_blocks = excluded.manual_blocks, effective_manual_blocks = excluded.effective_manual_blocks`).run(seasonId(), u, st.depth, st.manual, st.manual);
-  st.save = (rand = NEVER) => { st.sync(); return orchard.onSave(u, { seasonStats: { handFinalByType: st.hand }, rand, nowMs: clock }); };
+  st.save = (rand = NEVER) => { st.sync(); return orchard.onSave(u, { seasonStats: { handFinalByType: st.hand, maxDepth: st.depth }, rand, nowMs: clock }); };
   st.mine = (k, { rand, type = 'terre', manual = k, hand = k, deep = k } = {}) => { st.manual += manual; st.hand[type] = (st.hand[type] || 0) + hand; st.depth += deep; return st.save(rand); };
   return st;
 }
@@ -86,7 +86,7 @@ test('graines : dès 50 m, blocs ordinaires finis à la main seulement ; ni rét
   m.depth = 60; m.save(); assert.deepStrictEqual(m.mine(5, { manual: 0, hand: 0, rand: () => 0 }), [], 'Auto-Dig : profondeur sans bloc manuel'); assert.deepStrictEqual(m.mine(5, { hand: 0, rand: () => 0 }), [], 'fini par une bombe, une rune ou la Rage');
   const legend = (creatures.settings().drop.materials || ['diamant'])[0]; const before = cursor(m.u); assert.deepStrictEqual(m.mine(1, { type: legend, rand: () => 0 }), [], `${legend} exclu`); assert.strictEqual(cursor(m.u), before);
   seals.onSave(m.u, { seasonStats: { handFinalByType: m.hand }, rand: NEVER }); const other = JSON.stringify(c().prepare('SELECT * FROM seal_cursors WHERE user_id = ?').all(m.u));
-  const f = m.mine(1, { rand: () => 0 }); assert.deepStrictEqual(f.map(x => [x.seed, x.exact, x.first]), [['graine_nebelis', true, true]]); assert.strictEqual(f[0].depth, m.depth); assert.strictEqual(own(m.u, 'graine_nebelis'), 1);
+  const f = m.mine(1, { rand: () => 0 }); assert.deepStrictEqual(f.map(x => [x.seed, x.exact, x.first]), [['graine_nebelis', true, true]]); assert.strictEqual(f[0].depth, m.depth - 1, "bloc détruit : un mètre au-dessus du bloc en cours (#244)"); assert.strictEqual(own(m.u, 'graine_nebelis'), 1);
   assert.deepStrictEqual(m.save(() => 0), [], 'même sauvegarde renvoyée : rien de plus'); assert.strictEqual(own(m.u, 'graine_nebelis'), 1); assert.strictEqual(JSON.stringify(c().prepare('SELECT * FROM seal_cursors WHERE user_id = ?').all(m.u)), other);
   const two = m.mine(3, { rand: () => 0 }); assert.strictEqual(two.length, 3); assert.ok(two.every(x => !x.first && !x.exact), 'doublons admis, profondeur approchée'); assert.strictEqual(own(m.u, 'graine_nebelis'), 4);
 });

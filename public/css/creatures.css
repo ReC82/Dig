@@ -246,6 +246,7 @@
 .cr-fold > summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; font-weight: 600; list-style: none; }
 .cr-fold > summary::-webkit-details-marker { display: none; }
 .cr-fold > p { margin: 2px 0 4px; line-height: 1.45; }
+.cr-from-help > p { white-space: pre-line; }   /* #244 : une ligne par source d'œuf */
 .cr-st-help > summary { min-height: 28px; color: #b8e6a0; }
 /* Bestiaire : compteur, note de recette, tuiles plus lisibles, fiche et retour */
 .cr-bwrap { display: flex; flex-direction: column; gap: 8px; }

@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-31-provenance-des-oeufs",
+  "ticket": 244,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🥚",
+  "link": "collection",
+  "audience": "registered",
+  "titles": {
+    "fr": "🥚 Découvre d'où vient chacun de tes œufs",
+    "en": "🥚 See where each of your eggs comes from",
+    "nl": "🥚 Zie waar elk van je eieren vandaan komt",
+    "es": "🥚 Descubre de dónde viene cada huevo"
+  },
+  "summaries": {
+    "fr": "Le journal et la fiche d'un œuf indiquent maintenant sa provenance : œuf caché, fossile, palier ou grotte, avec la profondeur. Le bloc qui le cachait s'affiche aussi quand il est certain. Tu retrouves l'information sur ton Digling, dans Aperçu.",
+    "en": "The log and an egg's sheet now show where it came from: hidden egg, fossil, depth step or cave, with the depth. The block that hid it is shown too when it is certain. You can still find this on your Digling, under Overview.",
+    "nl": "Het logboek en de fiche van een ei tonen nu waar het vandaan komt: verborgen ei, fossiel, dieptestap of grot, met de diepte. Het blok waarin het zat, zie je ook als dat zeker is. Je vindt het later terug bij je Digling, onder Overzicht.",
+    "es": "El diario y la ficha de un huevo indican ahora su origen: huevo oculto, fósil, etapa de profundidad o cueva, con la profundidad. También muestran el bloque que lo ocultaba cuando es seguro. Lo encuentras después en tu Digling, en Resumen."
+  }
+}
