@@ -48,6 +48,7 @@ const DigDiscover = (() => {
     seals: { path: ['nav:collection', 'coll:creatures', 'cre:seals'], leaves: ['cre:seals'] },   // #232
     trades:    { path: ['nav:collection', 'coll:trades'], leaves: ['coll:trades'] },
     companies: { path: ['hdr:season', 'season:duo'], leaves: ['season:duo'] },
+    palmares:  { path: ['hdr:season', 'season:palmares'], leaves: ['season:palmares'] },   // #250
     duels:     { path: ['dig:pvp'], leaves: ['dig:pvp'] },
     challenges: { path: ['dig:challenges'], leaves: ['dig:challenges'] },   // #159
     galleries: { path: ['dig:challenges', 'ch:galleries'], leaves: ['ch:galleries'] },   // #251

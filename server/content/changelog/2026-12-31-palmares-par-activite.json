@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-31-palmares-par-activite",
+  "ticket": 250,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🥇",
+  "link": "season",
+  "audience": "registered",
+  "titles": {
+    "fr": "🥇 Palmarès : des records par activité",
+    "en": "🥇 Records: a leaderboard for each activity",
+    "nl": "🥇 Records: een klassement per activiteit",
+    "es": "🥇 Récords: una clasificación por actividad"
+  },
+  "summaries": {
+    "fr": "Touche le trophée en haut, puis Palmarès : compare tes blocs par matériau, ta profondeur, tes Diglings, tes épreuves et tes récoltes. C'est pour le plaisir : rien à gagner, et la saison officielle ne change pas. Les blocs par matériau se comptent dès cette mise à jour.",
+    "en": "Tap the trophy at the top, then Records: compare your blocks by material, your depth, your Diglings, your challenges and your harvests. Just for fun: nothing to win, and the official season does not change. Blocks by material count from this update on.",
+    "nl": "Tik bovenaan op de trofee en dan op Records: vergelijk je blokken per materiaal, diepte, Diglings, proeven en oogsten. Voor de lol: niets te winnen en het officiële seizoen verandert niet. Blokken per materiaal tellen vanaf deze update.",
+    "es": "Toca el trofeo de arriba y luego Récords: compara tus bloques por material, profundidad, Diglings, pruebas y cosechas. Por diversión: no se gana nada y la temporada oficial no cambia. Los bloques por material cuentan desde esta actualización."
+  }
+}

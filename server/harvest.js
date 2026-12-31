@@ -106,6 +106,8 @@ function processSave(userId, seasonStats) {
       const n = Math.min(budget, Math.min(s.claim[id], valid(id) - (s.v0[id] ?? 0)) - (s.done[id] ?? 0));
       if (n <= 0) continue;
       s.done[id] = (s.done[id] ?? 0) + n; s.used += n; budget -= n;
+      // Palmarès des matériaux (#250) : mêmes blocs, même transaction ; une erreur du palmarès n'empêche jamais la récolte
+      try { db.runTransaction(() => require('./palmares').creditOre(userId, season.id, id, n)); } catch (err) { console.error('[palmarès] matériaux', err.message); }
       const drunk = Math.min(n, s.potion[id] ?? 0);
       if (drunk > 0) s.potion[id] -= drunk;
       if (!bonus[id]) continue;

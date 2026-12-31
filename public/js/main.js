@@ -550,7 +550,7 @@ function switchView(viewId, opts = {}) {
   }
   if (viewId === 'season') {
     // #117 : Classement par défaut ; `seasonTab` ('rewards' | 'history') ouvre cet onglet
-    if (opts.seasonTab) { _seasTab = SEASON_TABS.includes(opts.seasonTab) ? opts.seasonTab : 'ranking'; _seasSub = null; }
+    if (opts.seasonTab) { _seasView = 'official'; _seasTab = SEASON_TABS.includes(opts.seasonTab) ? opts.seasonTab : 'ranking'; _seasSub = null; }
     _openSeasonView();
   }
   if (viewId === 'settings') {
@@ -681,6 +681,7 @@ function _backLayers() {
   // Paramètres ouverts depuis Profil → Compte : l'onglet Compte garde son niveau sous les Paramètres (#194)
   if (view === 'settings' && _settingsFrom && _settingsFrom !== 'overview') out.splice(-1, 0, { id: 'profile', back: _profileUp });
   if (view === 'season') add((_seasTab !== 'ranking') + !!_seasSub, 'season', _seasonUp);
+  if (view === 'season' && _seasView !== 'official') add(1, 'season-view', _seasonUp);   // #250
   if (view === 'upgrades' && _upgTab === 'relics') add(1, 'relics', () => _setUpgradesTab('upgrades'));   // #187
   if (view === 'profile') add((_profTab !== 'overview') + !!_profSub, 'profile', _profileUp);
   if (view === 'collection' && _collTab === 'events' && _eventsMonth) add(1, 'month', _closeEventMonth);
@@ -5898,6 +5899,7 @@ const SEASON_TABS = ['ranking', 'rewards', 'history'];
 // Pictogrammes d'interface remplaçables depuis l'atelier (#67) : emoji d'origine sans image appliquée
 const SEASON_TAB_ICONS = { ranking: 'saison', rewards: 'points_recompense', history: 'saison_resultat' };
 let _seasTab = 'ranking';
+let _seasView = 'official';     // 'official' : classement de la saison (par défaut) ; 'palmares' : records par activité (#250, palmares.js)
 let _seasSub = null;            // 'rules' : sous-vue « Comprendre les saisons »
 let _seasData = null;           // dernière réponse de GET /api/seasons/current
 let _seasLb = null;             // { seasonId, rows, page, totalPages, total, state }
@@ -5959,7 +5961,23 @@ function renderSeasonView(apiData, lbData) {
     ? `<button type="button" class="season-chip" data-season-collection>${escapeHtml(season.collection.icon || '📖')} ${t('season.see_collection')} ›</button>` : '';
 
   const scrollTop = el.scrollTop;
-  el.innerHTML = `
+  // #250 : choix « Saison officielle | Palmarès » ; un seul des deux est dans la page
+  const canPal = apiData.config?.palmares === true && typeof DigPalmares !== 'undefined';
+  if (!canPal) _seasView = 'official';
+  const viewSwitch = canPal ? DigPalmares.switchHtml(_seasView) : '';
+  if (!el.dataset.bound) {
+    el.dataset.bound = '1';
+    el.addEventListener('click', _onSeasonClick);
+    el.addEventListener('keydown', _onSeasonKey);
+    el.addEventListener('toggle', _onSeasonToggle, true);   // années des archives : état gardé au re-rendu
+  }
+  if (_seasView === 'palmares') {
+    if (document.getElementById('season-palmares')) { DigPalmares.refresh(); return; }   // déjà affichés : rien à redessiner
+    el.innerHTML = `${viewSwitch}<div class="pal" id="season-palmares"></div>`;
+    DigPalmares.mount(document.getElementById('season-palmares'), _apiFetch);
+    return;
+  }
+  el.innerHTML = `${viewSwitch}
     <div class="view-title-bar season-title-bar"><span class="season-title" title="${escapeHtml(season.name)}">${icon}${title}</span>${DigHelp.tipHtml('season')}</div>
     <div class="season-meta">
       <button type="button" class="season-chip season-ends" data-season-ends aria-expanded="${_seasEndsOpen}" aria-controls="season-ends-at"><span aria-hidden="true">⏳</span> ${_seasonEndsIn(diffMs)}</button>
@@ -5970,12 +5988,7 @@ function renderSeasonView(apiData, lbData) {
     ${_seasonTabsHtml()}
     <div class="season-panel" id="season-panel" role="tabpanel" aria-labelledby="season-tab-${_seasTab}">${_seasonPanelHtml()}</div>`;
   el.scrollTop = scrollTop;
-  if (!el.dataset.bound) {
-    el.dataset.bound = '1';
-    el.addEventListener('click', _onSeasonClick);
-    el.addEventListener('keydown', _onSeasonKey);
-    el.addEventListener('toggle', _onSeasonToggle, true);   // années des archives : état gardé au re-rendu
-  }
+  if (canPal && typeof DigDiscover !== 'undefined') DigDiscover.render();
   _markSeasonAnnouncementSeen(apiData.next);
   // #155 : Compagnies accessibles depuis Saison (bouton 👥 de la ligne du haut, visible sur les trois onglets)
   if (typeof DigCompanies !== 'undefined') DigCompanies.mountEntry(document.getElementById('season-co-slot'));
@@ -6295,6 +6308,16 @@ function _setSeasonTab(tab, { focus = false } = {}) {
   _renderSeasonPanel();
 }
 
+/** Saison officielle ou Palmarès (#250). */
+function _setSeasonView(view, { focus = false } = {}) {
+  _seasView = view === 'palmares' ? 'palmares' : 'official';
+  _seasTab = 'ranking'; _seasSub = null;
+  if (_seasData) renderSeasonView(_seasData);
+  const el = document.getElementById('view-season');
+  if (el) el.scrollTop = 0;
+  if (focus) el?.querySelector(`[data-season-view="${_seasView}"]`)?.focus({ preventScroll: true });
+}
+
 function _openSeasonRules() {
   _seasSub = 'rules';
   _renderSeasonPanel();
@@ -6312,12 +6335,13 @@ function _seasonUp() {
     return true;
   }
   if (_seasTab !== 'ranking') { _setSeasonTab('ranking', { focus: true }); return true; }
+  if (_seasView !== 'official') { _setSeasonView('official', { focus: true }); return true; }   // #250
   return false;
 }
 
 /** On quitte l'onglet Saison : Classement au prochain affichage. */
 function _leaveSeason() {
-  _seasTab = 'ranking'; _seasSub = null; _seasNextOpen = false; _seasUncOpen = false; _seasEndsOpen = false; _seasLbLimit = SEASON_LB_FIRST;
+  _seasView = 'official'; _seasTab = 'ranking'; _seasSub = null; _seasNextOpen = false; _seasUncOpen = false; _seasEndsOpen = false; _seasLbLimit = SEASON_LB_FIRST;
 }
 
 function _onSeasonToggle(e) {
@@ -6326,6 +6350,8 @@ function _onSeasonToggle(e) {
 }
 
 function _onSeasonClick(e) {
+  const view = e.target.closest('[data-season-view]');   // #250
+  if (view) { if (view.dataset.seasonView !== _seasView) _setSeasonView(view.dataset.seasonView, { focus: true }); return; }
   const tab = e.target.closest('[data-season-tab]');
   if (tab) { if (tab.dataset.seasonTab !== _seasTab || _seasSub) _setSeasonTab(tab.dataset.seasonTab); return; }
   const go = e.target.closest('[data-season-tab-go]');
@@ -7076,6 +7102,7 @@ async function _refreshSeasonView() {
   try {
     const cur = await _apiFetch('GET', '/api/seasons/current');
     if (!cur.ok || !cur.data.season) return;
+    if (_seasView === 'palmares') { _seasData = cur.data; DigPalmares.refresh(); return; }   // #250
     // Historique et règles : rien à rafraîchir (contenu figé), le panneau ouvert n'est pas redessiné
     if (_seasTab === 'history' || _seasSub) { _seasData = cur.data; return; }
     const lb = await _apiFetch('GET', `/api/seasons/${cur.data.season.id}/leaderboard`);
