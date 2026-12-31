@@ -2348,12 +2348,14 @@ app.put('/api/admin/config', requireAdmin, (req, res) => {
       ?? validateManualBlockRule(key, value)
       ?? require('./miningRules').validateConfigValue(key, value)
       ?? require('./advancedCosts').validateConfigValue(key, value)
+      ?? require('./materialBalance').validateConfigValue(key, value)
       ?? gameLook.validateConfigValue(key, value)
       ?? validateEconomyValue(key, value);
     if (checked.error) return res.status(400).json({ error: checked.error });
     const previous = getAdminConfig()[key];
     setAdminConfig(key, checked.value);
     if (key === require('./advancedCosts').FROM) require('./advancedCosts').sync();   // #276 : effet immédiat, sans attendre la minute suivante
+    if (key === require('./materialBalance').COSTS) require('./materialBalance').sync();   // #288
     // Audit (#25) : ancienne et nouvelle valeur, seulement si la valeur change
     if (previous !== checked.value) {
       antibot.logSecurityEvent('admin_config', {
@@ -3970,7 +3972,7 @@ require('./chestLoot').init();      // consommables rares des coffres (#147) : j
 // seulement si les tables publiées sont toujours la v2 d'origine (un choix fait depuis le panel n'est jamais écrasé)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') rewardTables.applyOwnerDecisions();
 // Barème « ancré » + plafond quotidien de revente (#134, GO du 19/12) : APRÈS runes et bombes, dont il vérifie les prix
-if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') materialSale.applyPriceDecisions();
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { materialSale.applyPriceDecisions(); require('./materialBalance').applyDemandDecision(); }   // #288 : prime de rareté
 // Barème accessible matériaux + runes + bombes (#134, GO du 26/12) : APRÈS toutes les décisions de prix précédentes
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./accessiblePrices134').applyDecision();
 // GO du propriétaire du 17/12/2026 (#137) : cartes de collection pour tous les inscrits, UNE fois, sans écraser le panel
@@ -4061,7 +4063,7 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0
 // Niveaux avancés (#276) : coûts en pièces de la saison du 04/01/2027, passage vérifié au démarrage puis chaque minute ; pas en test (bases neuves).
 // Après l'exploration : le bois doit déjà être une ressource connue
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') {
-  const syncCosts = () => { try { require('./advancedCosts').sync(); } catch (err) { console.error('[advancedCosts]', err.message); } };
+  const syncCosts = () => { try { require('./advancedCosts').sync(); } catch (err) { console.error('[advancedCosts]', err.message); } try { require('./materialBalance').sync(); } catch (err) { console.error('[materialBalance]', err.message); } };
   syncCosts();
   setInterval(syncCosts, 60_000).unref();
 }

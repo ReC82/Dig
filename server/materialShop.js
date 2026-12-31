@@ -216,10 +216,10 @@ function _must(userId) {
 /** Vue joueur : stock commun, prix d'achat (et de vente pour comparaison), mon stock, mes derniers achats. */
 function playerView(userId, { nowMs = Date.now() } = {}) {
   const a = _must(userId);
-  const table = buyTable();
+  const table = buyTable(), offer = sale.offerTable(a.scope);
   const pool = poolOf(a.scope);
   const mine = monuments.stockOf(a.scope, userId, a.stockKey);
-  const items = Object.values(table).filter(p => p.enabled).map(p => ({ item: p.item, buyCents: p.buyCents, sellCents: p.sellCents,
+  const items = Object.values(table).filter(p => p.enabled).map(p => ({ item: p.item, buyCents: p.buyCents, sellCents: offer[p.item].unitCents, wanted: offer[p.item].wanted,
     pool: pool[p.item] ?? 0, mine: mine[p.item] ?? 0, rarity: p.rarity }));
   const recent = conn().prepare('SELECT id, item, qty, unit_cents, total_cents, created_at FROM material_buys WHERE scope = ? AND user_id = ? ORDER BY id DESC LIMIT 10')
     .all(a.scope, userId).map(r => ({ id: r.id, item: r.item, qty: r.qty, unitCents: r.unit_cents, totalCents: r.total_cents, at: r.created_at }));

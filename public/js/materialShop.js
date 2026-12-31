@@ -11,6 +11,7 @@ const DigMatShop = (() => {
   'use strict';
   const TXT = {
     fr: {
+      wanted: 'Recherché', sell: 'Vendre', sell_title: 'Vendre {m}',
       title: 'Matériaux', intro: 'Le stock commun vient uniquement des matériaux vendus par les joueurs. Achète ce qui te manque pour construire.',
       test: 'Achat de TEST : stock commun et inventaire de test, aucune pièce débitée.', stock: 'Stock commun', price: 'Prix', mine: 'Toi',
       out: 'Rupture', out_long: 'Rupture de stock : aucun exemplaire disponible pour l\'instant. Reviens plus tard, d\'autres joueurs en vendront peut-être.',
@@ -24,6 +25,7 @@ const DigMatShop = (() => {
       need: 'Il te manque {n} {m}.', sell_hint: 'Revente : {c} pièce(s) l\'unité (Collection → 🎒 Inventaire).', search: 'Chercher un matériau',
     },
     en: {
+      wanted: 'Wanted', sell: 'Sell', sell_title: 'Sell {m}',
       title: 'Materials', intro: 'The shared stock only comes from materials sold by players. Buy what you\'re missing to build.',
       test: 'TEST purchase: test shared stock and inventory, no coins taken.', stock: 'Shared stock', price: 'Price', mine: 'You',
       out: 'Sold out', out_long: 'Sold out: none available right now. Come back later, other players may sell some.',
@@ -37,6 +39,7 @@ const DigMatShop = (() => {
       need: 'You\'re missing {n} {m}.', sell_hint: 'Resale: {c} coin(s) each (Collection → 🎒 Inventory).', search: 'Search a material',
     },
     nl: {
+      wanted: 'Gezocht', sell: 'Verkopen', sell_title: '{m} verkopen',
       title: 'Materialen', intro: 'De gedeelde voorraad komt alleen van materialen die spelers verkopen. Koop wat je mist om te bouwen.',
       test: 'TEST-aankoop: gedeelde testvoorraad en testinventaris, er worden geen munten afgeschreven.', stock: 'Gedeelde voorraad', price: 'Prijs', mine: 'Jij',
       out: 'Uitverkocht', out_long: 'Uitverkocht: nu niets beschikbaar. Kom later terug, andere spelers verkopen misschien.',
@@ -50,6 +53,7 @@ const DigMatShop = (() => {
       need: 'Je mist {n} {m}.', sell_hint: 'Verkoop: {c} munt(en) per stuk (Collectie → 🎒 Inventaris).', search: 'Zoek een materiaal',
     },
     es: {
+      wanted: 'Buscado', sell: 'Vender', sell_title: 'Vender {m}',
       title: 'Materiales', intro: 'La reserva común solo viene de materiales vendidos por los jugadores. Compra lo que te falta para construir.',
       test: 'Compra de PRUEBA: reserva común e inventario de prueba, no se cobra ninguna moneda.', stock: 'Reserva común', price: 'Precio', mine: 'Tú',
       out: 'Agotado', out_long: 'Agotado: no hay ninguno disponible ahora. Vuelve más tarde, quizá otros jugadores vendan.',
@@ -170,8 +174,16 @@ const DigMatShop = (() => {
       const info = el('span', 'matshop-info');
       info.append(el('span', 'inv-name', _name(it.item)),
         el('span', 'matshop-meta', `${tr('price')} ${coinsTxt(it.buyCents)} · ${out ? tr('out') : `${tr('stock')} ${num(it.pool)}`} · ${tr('mine')} ${num(it.mine)}`));
+      if (it.wanted) info.append(el('span', 'matshop-wanted', `${tr('wanted')} · ${tr('sell')} ${coinsTxt(it.sellCents)}`));   // #288 : le stock commun ne vient que des joueurs
       li.append(_ico(it.item), info);
       const open = !!(pending && pending.item === it.item);
+      if (out && !open && it.wanted && it.mine > 0) {   // rupture, et ce joueur en possède : il peut réapprovisionner (rien n'est vendu sans confirmation)
+        const v = el('button', 'inv-sell matshop-buy matshop-sell', tr('sell')); v.type = 'button';
+        v.setAttribute('aria-label', tr('sell_title', { m: _name(it.item) }));
+        v.addEventListener('click', () => { if (typeof DigMonuments === 'undefined' || typeof _whatsNewGo !== 'function') return; DigMonuments.openSale(it.item); _whatsNewGo('inventory'); });
+        li.appendChild(v); ul.appendChild(li);
+        continue;
+      }
       const b = el('button', 'inv-sell matshop-buy', out ? tr('out') : tr('buy')); b.type = 'button';
       b.disabled = out && !open;
       b.setAttribute('aria-expanded', String(open));

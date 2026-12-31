@@ -452,6 +452,7 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 .matshop-info { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
 .matshop-meta { font-size: 0.78rem; color: var(--text-dim, #9aa0b4); }
 .matshop-row.is-out .matshop-meta { color: #e58c8c; }
+.matshop-wanted { font-size: 0.78rem; font-weight: 700; color: #bbf7d0; }
 .matshop-buy { min-height: 40px; min-width: 76px; }
 .matshop-flash { margin: 6px 0; }
 .matshop-shortcut { min-height: 36px; padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(245, 197, 24, 0.55); background: rgba(245, 197, 24, 0.12);

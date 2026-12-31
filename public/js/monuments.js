@@ -21,6 +21,7 @@ const DigMonuments = (() => {
       p_rules_bonus: 'Le bonus s\'ajoute seulement quand tu casses toi-même un bloc à la pioche. Les centièmes s\'accumulent dans ton inventaire jusqu\'à former un matériau entier.', p_contrib: '{k} part(s)',
       e_daily_done: 'Tu as déjà participé aujourd\'hui : reviens demain.', e_stale_rank: 'Ta participation a changé : vérifie la recette.', p_net: 'Réseau indisponible : réessaie, ton lot ne sera pas compté deux fois.',
       my_empty: 'Participe à un chantier : une fois terminé, tu reçois ton monument ici.', my_place: 'Placer', my_see: 'Voir', my_on: 'Posé · bonus actif', my_off: 'À placer · bonus en pause', my_bonus: '{b} {m} par bloc cassé à la main', my_noroom: 'Construis d\'abord ta maison pour le placer.', per_block: '{b} / bloc',
+      wanted_long: 'Recherché : il en reste peu dans le stock commun, la vente paie plus.', wanted: 'Recherché', sell_spare: 'Tes prochains chantiers en demandent {n}. Tu peux en vendre {s} sans te freiner.', sell_keep: 'Tes prochains chantiers en demandent {n} : garde ton stock.', spare: 'Surplus',
       sell: 'Vendre', sell_title: 'Vendre {m}', unit_price: 'Prix unitaire', sell_total: 'Total', sell_after: 'Après la vente : il te restera {s}.',
       sell_confirm: 'Confirmer la vente', sell_ok: 'Vendu : {q} × {m} pour {c} pièces.', sell_ok_test: 'Vente de TEST : {q} × {m} (aurait rapporté {c} pièces, rien n\'est crédité).',
       sell_intro: 'Tu peux vendre au jeu les matériaux dont tu n\'as pas besoin, contre des pièces. Rien n\'est vendu sans ta confirmation. Pense aux monuments avant de vendre !',
@@ -62,6 +63,7 @@ const DigMonuments = (() => {
       p_rules_bonus: 'The bonus is added only when you break a block yourself with the pickaxe. Hundredths add up in your inventory until they make a whole material.', p_contrib: '{k} share(s)',
       e_daily_done: 'You already contributed today: come back tomorrow.', e_stale_rank: 'Your contribution changed: check the recipe.', p_net: 'Network unavailable: try again, your batch will not be counted twice.',
       my_empty: 'Contribute to a site: once it is finished, you receive your monument here.', my_place: 'Place', my_see: 'View', my_on: 'Placed · bonus active', my_off: 'To place · bonus paused', my_bonus: '{b} {m} per block broken by hand', my_noroom: 'Build your house first to place it.', per_block: '{b} / block',
+      wanted_long: 'Wanted: few left in the shared stock, selling pays more.', wanted: 'Wanted', sell_spare: 'Your next works need {n}. You can sell {s} without slowing down.', sell_keep: 'Your next works need {n}: keep your stock.', spare: 'Surplus',
       sell: 'Sell', sell_title: 'Sell {m}', unit_price: 'Unit price', sell_total: 'Total', sell_after: 'After the sale you\'ll have {s} left.',
       sell_confirm: 'Confirm sale', sell_ok: 'Sold: {q} × {m} for {c} coins.', sell_ok_test: 'TEST sale: {q} × {m} (would have earned {c} coins, nothing is credited).',
       sell_intro: 'You can sell materials you don\'t need to the game for coins. Nothing is sold without your confirmation. Think of the monuments before selling!',
@@ -103,6 +105,7 @@ const DigMonuments = (() => {
       p_rules_bonus: 'De bonus komt er alleen bij als je zelf een blok breekt met je houweel. Honderdsten tellen op in je inventaris tot ze een heel materiaal vormen.', p_contrib: '{k} deel/delen',
       e_daily_done: 'Je hebt vandaag al bijgedragen: kom morgen terug.', e_stale_rank: 'Je bijdrage is veranderd: controleer het recept.', p_net: 'Geen netwerk: probeer opnieuw, je pakket wordt niet dubbel geteld.',
       my_empty: 'Draag bij aan een bouwplaats: als die klaar is, krijg je hier je monument.', my_place: 'Plaatsen', my_see: 'Bekijken', my_on: 'Geplaatst · bonus actief', my_off: 'Te plaatsen · bonus gepauzeerd', my_bonus: '{b} {m} per blok dat je met de hand breekt', my_noroom: 'Bouw eerst je huis om het te plaatsen.', per_block: '{b} / blok',
+      wanted_long: 'Gezocht: weinig over in de gedeelde voorraad, verkopen levert meer op.', wanted: 'Gezocht', sell_spare: 'Je volgende werken vragen er {n}. Je kunt er {s} verkopen zonder te vertragen.', sell_keep: 'Je volgende werken vragen er {n}: bewaar je voorraad.', spare: 'Overschot',
       sell: 'Verkopen', sell_title: '{m} verkopen', unit_price: 'Prijs per stuk', sell_total: 'Totaal', sell_after: 'Na de verkoop heb je nog {s}.',
       sell_confirm: 'Verkoop bevestigen', sell_ok: 'Verkocht: {q} × {m} voor {c} munten.', sell_ok_test: 'TEST-verkoop: {q} × {m} (zou {c} munten opbrengen, er wordt niets bijgeschreven).',
       sell_intro: 'Je kunt materialen die je niet nodig hebt aan het spel verkopen voor munten. Niets wordt verkocht zonder jouw bevestiging. Denk aan de monumenten voor je verkoopt!',
@@ -144,6 +147,7 @@ const DigMonuments = (() => {
       p_rules_bonus: 'El bono se añade solo cuando rompes tú mismo un bloque con el pico. Las centésimas se acumulan en tu inventario hasta formar un material entero.', p_contrib: '{k} parte(s)',
       e_daily_done: 'Ya has participado hoy: vuelve mañana.', e_stale_rank: 'Tu participación ha cambiado: revisa la receta.', p_net: 'Sin red: inténtalo de nuevo, tu lote no se contará dos veces.',
       my_empty: 'Participa en una obra: cuando termine, recibirás aquí tu monumento.', my_place: 'Colocar', my_see: 'Ver', my_on: 'Colocado · bono activo', my_off: 'Por colocar · bono en pausa', my_bonus: '{b} {m} por bloque roto a mano', my_noroom: 'Construye primero tu casa para colocarlo.', per_block: '{b} / bloque',
+      wanted_long: 'Buscado: quedan pocos en la reserva común, vender paga más.', wanted: 'Buscado', sell_spare: 'Tus próximas obras piden {n}. Puedes vender {s} sin frenarte.', sell_keep: 'Tus próximas obras piden {n}: guarda tu reserva.', spare: 'Excedente',
       sell: 'Vender', sell_title: 'Vender {m}', unit_price: 'Precio por unidad', sell_total: 'Total', sell_after: 'Tras la venta te quedarán {s}.',
       sell_confirm: 'Confirmar la venta', sell_ok: 'Vendido: {q} × {m} por {c} monedas.', sell_ok_test: 'Venta de PRUEBA: {q} × {m} (habría dado {c} monedas, no se acredita nada).',
       sell_intro: 'Puedes vender al juego los materiales que no necesitas a cambio de monedas. Nada se vende sin tu confirmación. ¡Piensa en los monumentos antes de vender!',
@@ -229,6 +233,8 @@ const DigMonuments = (() => {
   let sale = null, sellPending = null, seller = null;
   const coinsTxt = c => { try { if (typeof NumFmt !== 'undefined') return NumFmt.coinsExact(c, _lang()); } catch (_) {} return (Math.trunc(c) / 100).toFixed(2); };
   const _sellStock = id => (sale && sale.stock && sale.stock[id]) || 0;
+  const _wanted = id => !!(sale && Array.isArray(sale.wanted) && sale.wanted.includes(id));   // #288 : stock commun bas, vente mieux payée
+  let saleNext = null;   // matériau dont la vente s'ouvre au prochain chargement (bouton « Vendre » de la Boutique)
   const _price = id => (sale && sale.prices && Number.isSafeInteger(sale.prices[id]) ? sale.prices[id] : null);
 
   /** #168 : ressource non minière de l'inventaire (nom et visuel fournis par le serveur, ex. ressources de Niviko). */
@@ -395,6 +401,7 @@ const DigMonuments = (() => {
         const li = el('li', `inv-row has-rar rar-${RANK[s.rarity] == null ? 'commun' : s.rarity}`);
         li.append(_ico(s.item, s.icon), el('span', 'inv-name', _matName(s.item)), el('span', 'inv-rar', s.rarity || !data.crafted || !data.crafted.includes(s) ? _rarLabel(s.rarity) : ''), el('span', 'inv-qty', _qtyTxt(s)), _origLine(s));
         const hb = data.harvest && data.harvest[s.item];   // #210 : bonus de récolte actif sur ce matériau
+        if (_wanted(s.item) && _sellStock(s.item) > 0) { const w = el('span', 'inv-wanted', tr('wanted')); w.title = tr('wanted_long'); li.querySelector('.inv-name').appendChild(w); }
         if (hb > 0) li.querySelector('.inv-name').appendChild(el('span', 'inv-harvest', tr('per_block', { b: cents(hb) })));
         // Ressource hors mine (bois #158, givre #168) : jamais vendable → pas de bouton « Vendre » grisé trompeur
         if (sale && !s.source) {
@@ -449,6 +456,10 @@ const DigMonuments = (() => {
     const f = el('div', 'mon-form');
     f.setAttribute('role', 'group'); f.setAttribute('aria-label', tr('sell_title', { m: _matName(item) }));
     f.appendChild(el('p', 'mon-note', `${tr('unit_price')} : ${coinsTxt(price ?? 0)} ${tr('coins')} · ${tr('available')} : ${num(have)}`));
+    if (_wanted(item)) f.appendChild(el('p', 'mon-note inv-wanted-note', tr('wanted_long')));
+    // #288 : ce que le prochain niveau de chaque bâtiment et la prochaine extension demanderont ; une information, jamais un blocage
+    const plan = sale.planned ? Number(sale.planned[item]) || 0 : 0, spare = Math.max(0, have - plan);
+    if (plan > 0) f.appendChild(el('p', 'mon-note inv-planned', tr(spare > 0 ? 'sell_spare' : 'sell_keep', { n: num(plan), s: num(spare) })));
     if (sale.sandbox) f.appendChild(el('p', 'mon-note muted', tr('sell_test')));
     if (price == null || have <= 0) { f.appendChild(el('p', 'mon-note muted', tr('e_insufficient_stock'))); return f; }
     // Plafond du jour : on ne propose jamais plus que ce qu'il permet (le serveur refuse de toute façon au-delà)
@@ -476,6 +487,11 @@ const DigMonuments = (() => {
       if (q > max) continue;
       const b = el('button', 'mon-chip', String(q)); b.type = 'button';
       b.addEventListener('click', () => { input.value = String(q); sync(); });
+      quick.appendChild(b);
+    }
+    if (plan > 0 && spare > 0 && spare < max) {
+      const b = el('button', 'mon-chip inv-spare', `${tr('spare')} (${num(spare)})`); b.type = 'button';
+      b.addEventListener('click', () => { input.value = String(spare); sync(); });
       quick.appendChild(b);
     }
     const allB = el('button', 'mon-chip', `${tr('all')} (${num(max)})`); allB.type = 'button';
@@ -915,6 +931,8 @@ const DigMonuments = (() => {
     if (sellPending && (!sale || _price(sellPending.item) == null)) sellPending = null;
     if (!r.ok) { data = null; if (host) { host.textContent = ''; host.appendChild(el('p', 'mon-note', tr('load_err'))); } return null; }
     data = r.data;
+    if (saleNext && sale && _sellStock(saleNext) > 0 && tab === 'inv') { sellPending = { item: saleNext, qty: 1 }; origin = 'all'; query = ''; saleNext = null; _draw(); try { host.querySelector('.inv-sell-li').scrollIntoView({ block: 'center' }); } catch (_) {} return data; }
+    saleNext = null;
     _draw();
     return data;
   }
@@ -990,6 +1008,6 @@ const DigMonuments = (() => {
     return box;
   }
 
-  return { render, load, refresh, access, detach, depth, up, inVillage: () => !!vil, setSeller, tr, offlineReport, _txt: TXT, _sorted: rows => _sorted(rows), _setSort: k => { sort = k; }, _origins: { txt: OTXT, FILTERS, icons: O_ICONS, match: _match, set: k => { origin = k; } } };
+  return { render, load, refresh, access, detach, depth, up, inVillage: () => !!vil, setSeller, openSale: id => { saleNext = id; }, tr, offlineReport, _txt: TXT, _sorted: rows => _sorted(rows), _setSort: k => { sort = k; }, _origins: { txt: OTXT, FILTERS, icons: O_ICONS, match: _match, set: k => { origin = k; } } };
 })();
 if (typeof module !== 'undefined') module.exports = DigMonuments;

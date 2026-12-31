@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-31-materiaux-recherches",
+  "ticket": 288,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🧱",
+  "link": "dig",
+  "audience": "registered",
+  "titles": {
+    "fr": "🧱 Vends mieux les matériaux recherchés",
+    "en": "🧱 Sell wanted materials for more",
+    "nl": "🧱 Verkoop gezochte materialen voor meer",
+    "es": "🧱 Vende mejor los materiales buscados"
+  },
+  "summaries": {
+    "fr": "Quand un matériau manque dans la Boutique, il est marqué « Recherché » et sa vente te rapporte plus de pièces. Au moment de vendre, le jeu t'indique combien garder pour tes prochains chantiers. Rien n'est vendu sans ta confirmation.",
+    "en": "When the Shop runs low on a material, it is marked “Wanted” and selling it earns you more coins. When you sell, the game tells you how many to keep for your next works. Nothing is sold without your confirmation.",
+    "nl": "Als een materiaal bijna op is in de Winkel, staat er ‘Gezocht’ bij en levert verkopen je meer munten op. Bij het verkopen zie je hoeveel je beter bewaart voor je volgende werken. Niets wordt verkocht zonder jouw bevestiging.",
+    "es": "Cuando falta un material en la Tienda, aparece como «Buscado» y venderlo te da más monedas. Al vender, el juego te indica cuántos guardar para las obras que vienen. Nada se vende sin tu confirmación."
+  }
+}

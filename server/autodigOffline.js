@@ -115,7 +115,7 @@ function secsPerBlock(pool, depth, dps, curve = null) {
  * Estimation pure (tests, outil d'étude) : blocs cassés et matériaux tirés pour `secs` secondes d'Auto-Dig.
  * @returns {{ blocks, items: { id: n }, total, secsPerBlock }}
  */
-function estimate({ secs, dps, depth, isMaterial, types, rand = Math.random, curve = null }) {
+function estimate({ secs, dps, depth, isMaterial, types, rand = Math.random, curve = null, yields = null }) {
   const pool = poolAt(depth, types);
   if (!(dps > 0) || !pool.length || !(secs > 0)) return { blocks: 0, items: {}, total: 0, secsPerBlock: null };
   const spb = secsPerBlock(pool, depth, dps, curve);
@@ -127,7 +127,7 @@ function estimate({ secs, dps, depth, isMaterial, types, rand = Math.random, cur
     let r = rand() * wsum, pick = pool[pool.length - 1];
     for (const e of pool) { r -= e.w; if (r <= 0) { pick = e; break; } }
     if (!isMaterial(pick.id)) continue;   // coffre ou bloc festif : aucun matériau (et rien d'autre)
-    const n = curve ? Curve.yieldOf(pick.id, depth, curve) : 1;
+    const n = curve ? Curve.yieldOf(pick.id, depth, curve, yields) : 1;
     items[pick.id] = (items[pick.id] ?? 0) + n;
     total += n;
   }
@@ -165,7 +165,7 @@ function onClaim(userId, controllerId, { prev = null, nowMs = Date.now(), rand =
       const t = db.getDepthTracking(userId);
       const depth = season && t && t.season_id === season.id ? t.accepted_depth : 0;
       if (!(depth >= 1)) return null;
-      const est = estimate({ secs: Math.floor(capped / 1000), dps, depth, isMaterial: id => monuments.materials().has(id), rand, curve: Curve.of(require('./miningRules').versionOf(season)) });
+      const est = estimate({ secs: Math.floor(capped / 1000), dps, depth, isMaterial: id => monuments.materials().has(id), rand, curve: Curve.of(require('./miningRules').versionOf(season)), yields: require('./miningRules').yieldsOf(season) });
       for (const [id, n] of Object.entries(est.items)) monuments.adjustStock(scope, userId, id, n, { kind: 'autodig_offline', ref: `${userId}:${nowMs}:${id}` });
       conn().prepare(`INSERT INTO autodig_offline_credits (user_id, scope, from_ms, until_ms, secs, dps, depth, blocks, items)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(userId, scope, from, nowMs, Math.floor(capped / 1000), dps, depth, est.blocks, JSON.stringify(est.items));

@@ -1106,6 +1106,8 @@ function initDb() {
   cfgStmt.run('chest_cost_antique', '80000');
   // Minage profond (#266) : retour à l'ancienne règle à partir d'une saison (server/miningRules.js)
   cfgStmt.run('mining_curve_until', 'jamais');
+  // Matériaux en plus en profondeur (#288) : retour arrière à partir d'une saison (server/materialBalance.js)
+  cfgStmt.run('material_yield_until', 'jamais');
   // Habillage du jeu (#282) : « classique » = retour immédiat à l'ancien thème (server/gameLook.js)
   cfgStmt.run('game_look', 'galerie');
   cfgStmt.run('game_look_veil', '26');       // #285 : voile sombre sur le décor, en %
@@ -1158,6 +1160,10 @@ function initDb() {
     // #276, GO du propriétaire du 30/12/2026 (corps du ticket) : niveaux 3 à 5 de six bâtiments plus chers en pièces et plus légers en matériaux, le
     // même jour que #266. Retour arrière à tout moment : Config → village_costs_from = jamais (server/advancedCosts.js).
     { id: 'issue276-advanced-costs-2027-01-04', key: 'village_costs_from', expected: null, value: '2027-01-04' },
+    // #288, GO du propriétaire du 31/12/2026 (corps du ticket) : extensions, maison, Puits et Ferme moins gourmands en argile, fer, granite et pierre, dès la
+    // mise en service (aucun effet compétitif) ; rendement des blocs profonds à partir de la saison du 11/01/2027. Retour arrière : « jamais » (server/materialBalance.js).
+    { id: 'issue288-material-costs-2026-12-31', key: 'material_costs_from', expected: null, value: '2026-12-31' },
+    { id: 'issue288-deep-yields-2027-01-11', key: 'material_yield_from', expected: null, value: '2027-01-11' },
   ];
   for (const d of decisions) {
     _db.transaction(() => {
