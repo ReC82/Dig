@@ -1,11 +1,11 @@
 /**
  * Parcours Chromium réel #292 — Grimoire des voiles : morceau trouvé en minant (vraie sauvegarde), fenêtre, onglet, page complète, assemblage, incantation (doigt,
  * souris, clavier), œuf dans l'inventaire, éclosion en Digling Esprit, essai rapide. 320 (tactile), 390 (tactile), PC (clavier), en parallèle.
- *   PW=<playwright-core> BASE=http://127.0.0.1:3101 DB=<base de test> OUT=<dossier> node test/e2e/grimoire-292.e2e.js
+ *   PW=<playwright-core> BASE=http://127.0.0.1:3101 DB=<base de test> OUT=<dossier> [ADMIN=<secret de test>] node test/e2e/grimoire-292.e2e.js
  */
 'use strict';
 const fs = require('fs'), path = require('path');
-const { BASE, DB, OUT, PW } = process.env, { chromium } = require(PW || 'playwright-core');
+const { BASE, DB, OUT, PW, ADMIN } = process.env, { chromium } = require(PW || 'playwright-core');
 const Database = require(path.join(__dirname, '..', '..', 'node_modules', 'better-sqlite3'));
 if (!/^http:\/\/127\.0\.0\.1:3[1-9]\d\d$/.test(BASE || '') || !DB || /\/home\/ubuntu\/Dig\//.test(DB)) throw new Error('Serveur et base de test uniquement.');
 const root = `${process.env.HOME}/.cache/ms-playwright`;
@@ -46,6 +46,7 @@ let bad = 0; const check = (n, ok, x = '') => { if (!ok) bad++; console.log(`${o
     await p.waitForSelector('.gr-formula'); await p.waitForTimeout(400); await fits('page assemblée'); await shot('7-page'); check(`${id} bouton d'incantation visible`, await seen('.gr-main') === true, await seen('.gr-main')); check(`${id} aucun œuf avant l'incantation`, db.prepare("SELECT COUNT(*) n FROM creature_eggs WHERE owner_id = ? AND edition_id = 'grimoire_voiles'").get(uid).n === 0);
     // Incantation
     await p.locator('.gr-main').click(); await p.waitForSelector('.gr-sign'); await p.waitForTimeout(700); check(`${id} cinq signes à la vue`, await p.evaluate(() => [...document.querySelectorAll('.gr-sign')].every(b => { const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return e && e.closest('.gr-sign') === b; }))); await fits('signes'); await shot('8-signes');
+    await p.evaluate(() => _loadGrimoire()); check(`${id} relecture périodique : signes gardés`, await p.locator('.gr-sign').count() === 5);
     const at = await p.evaluate(() => [...document.querySelectorAll('.gr-sign')].map(b => { const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }));
     if (w === 390) { const cdp = await ctx.newCDPSession(p), t = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] }); await t('touchStart', ...at[0]); for (let i = 1; i < 5; i++) for (let k = 1; k <= 4; k++) { await t('touchMove', at[i - 1][0] + (at[i][0] - at[i - 1][0]) * k / 4, at[i - 1][1] + (at[i][1] - at[i - 1][1]) * k / 4); await p.waitForTimeout(12); } await t('touchEnd'); }
     else if (w === 320) { await p.locator('.gr-sign').nth(3).tap(); for (let i = 0; i < 5; i++) await p.locator('.gr-sign').nth(i).tap(); }
@@ -60,6 +61,13 @@ let bad = 0; const check = (n, ok, x = '') => { if (!ok) bad++; console.log(`${o
     check(`${id} l'essai ne donne rien`, db.prepare("SELECT COUNT(*) n FROM creature_eggs WHERE owner_id = ? AND edition_id = 'grimoire_voiles'").get(uid).n === 1);
     await close(); check(`${id} aucune erreur de page`, !errors.length, errors); await ctx.close();
   };
-  await Promise.all([[320, 640, 'nl'], [390, 844, 'fr'], [1280, 900, 'es']].map(a => one(a).catch(e => check(`${a[0]} parcours`, false, e.message))));
+  const admin = async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } }), p = await ctx.newPage(), errors = []; p.on('pageerror', e => errors.push(e.message)); p.setDefaultTimeout(10_000);
+    await p.goto(`${BASE}/admin/`); await p.fill('#secret-input', ADMIN); await p.click('#secret-btn'); await p.waitForSelector('#admin-app:not(.hidden)'); await p.goto(`${BASE}/admin/#challenges`); await p.waitForSelector('#gri-sources tr', { state: 'attached' }); await p.waitForTimeout(600);
+    check('admin : cinq sources', await p.locator('#gri-sources tr').count() === 5); await p.locator('#gri-card').scrollIntoViewIfNeeded(); await p.locator('#gri-card').screenshot({ path: `${OUT}/292-admin.png` });
+    const put = async v => { await p.fill('#gri-sources [data-source="trip"] [data-f="pct"]', v); const [r] = await Promise.all([p.waitForResponse(x => x.url().endsWith('/api/admin/grimoire') && x.request().method() === 'PUT'), p.click('#gri-save')]); return r.status(); };
+    check('admin : refus hors bornes, réglage puis retour', await put('150') === 400 && await put('25.5') === 200 && await put('20') === 200); check('admin : aucune erreur de page', !errors.length, errors); await ctx.close();
+  };
+  await Promise.all([[320, 640, 'nl'], [390, 844, 'fr'], [1280, 900, 'es']].map(a => one(a).catch(e => check(`${a[0]} parcours`, false, e.message))).concat(ADMIN ? admin().catch(e => check('admin', false, e.message)) : []));
   await browser.close(); console.log(bad ? `${bad} échec(s)` : 'Tout est bon'); process.exit(bad ? 1 : 0);
 })();

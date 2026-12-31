@@ -163,7 +163,8 @@ const DigGrimoire = (() => {
     try { r = await api('GET', '/api/grimoire'); } catch (_) { r = null; }
     if (mine !== gen || busy) return data && { view: data, news: [] };
     if (!r || !r.ok) { if (r && r.status === 404) data = null; else msg = tr('net'); if (host) draw(); return null; }
-    data = r.data.view; msg = ''; if (host) draw();
+    const same = !msg && data && host && host.querySelector('.gr-card') && JSON.stringify(data) === JSON.stringify(r.data.view);   // relecture périodique : ni assemblage ni incantation interrompus
+    data = r.data.view; msg = ''; if (host && !same) draw();
     return r.data;
   }
   const reset = () => { gen++; data = null; msg = ''; busy = false; };
