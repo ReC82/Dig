@@ -290,7 +290,7 @@ const Save = {
       charges: num(p.charges), at: num(p.at) ?? 0, depleted: p.depleted === true,
       capLevel: int(p.capLevel), speedLevel: int(p.speedLevel),
       fullHits: int(p.fullHits), refilled: int(p.refilled), refillCoins: int(p.refillCoins),
-      saved: int(p.saved), saveCarry: (num(p.saveCarry) ?? 0) < 1 ? (num(p.saveCarry) ?? 0) : 0,   // pioche économe (#81 v2)
+      freeHits: int(p.freeHits), saved: int(p.saved), saveCarry: (num(p.saveCarry) ?? 0) < 1 ? (num(p.saveCarry) ?? 0) : 0,   // pioche économe (#81 v2)
     };
   },
 

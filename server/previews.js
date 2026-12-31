@@ -187,6 +187,24 @@ const FEATURES = {
     description: 'Paramètres → Bêta → Essais rapides : préparer une Potion de Force, puis casser le même bloc avant, pendant et après ses 30 s. Recette et bonus du vrai jeu, préparation ÷ 720. TEST : aucun débit, potion, bloc ni gain réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
     testReady: 'test/force-potion-242.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
   },
+  // #275 : Potion de Dextérité (GO du 30/12/2026), RÉELLE ; suit aussi les drapeaux des potions de Rage.
+  dexterity_potion: {
+    label: 'Potion de Dextérité',
+    ticket: 275,
+    items: 'none',
+    ownEntry: true,
+    description: 'Potion préparée à l\'Atelier d\'alchimie : pendant 30 s, les coups manuels n\'usent plus la réserve de pioche. Dégâts normaux, aucune recharge, jamais avec une Rage ou une autre potion, refusée réserve vide. Réglages : 🏡 Mon village → ⚗️ Alchimie. Exige aussi la Rage et ses potions. OFF : ni préparation ni utilisation, potions et lot en cours conservés.',
+  },
+  // #275/#219 : préparer, boire et comparer la réserve, isolé. `publicLocked` : le réel est `dexterity_potion`.
+  dexterity_trial: {
+    label: 'Potion de Dextérité (essai rapide)',
+    ticket: 275,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Essai rapide (#275) : TEST gratuit seulement. La vraie potion a son propre drapeau, dexterity_potion.',
+    description: 'Paramètres → Bêta → Essais rapides : préparer une Potion de Dextérité, puis comparer la réserve de pioche avant, pendant et après ses 30 s. Recette et durée du vrai jeu, préparation ÷ 720. TEST : aucun débit, potion, bloc ni gain réels. Réinitialiser le bac à sable : l\'essai du compte est effacé.',
+    testReady: 'test/dexterity-potion-275.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
+  },
   // #263 (GO « prototype » du propriétaire du 29/12/2026) : comme `rage` à ses débuts, private/pilot = RÉEL pour les seuls comptes listés.
   mining_magic: {
     label: 'Magie du mineur (prototype réel)',

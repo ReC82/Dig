@@ -3286,7 +3286,7 @@ async function _loadInventoryAccess() {
   // #166 : mode Rage — jauge sous le bloc, potions, maintien de 3 s pendant la Rage
   if (typeof DigRage !== 'undefined') {
     DigRage.setDeps({ api: _apiFetch, controllerId: () => _tabId, block: () => Blocks.current, onBreak: _rageDestroy,
-      damage: _manualDamage, blunt: () => !PickaxeCharges.isFull(), onForce: on => { elBlock.classList.toggle('force-on', on); renderStats(); renderBlock(); },   // #242
+      damage: _manualDamage, blunt: () => !PickaxeCharges.isFull(), onEffect: kind => { elBlock.classList.toggle('force-on', kind === 'force'); elBlock.classList.toggle('dex-on', kind === 'dexterity'); renderStats(); renderCharges(); renderBlock(); },   // #242, #275
       canPlay: () => !Save.disabled && !blockAnimating && !discoveryOpen(),
       prepare: async () => { Save.save(); await _syncToCloud(); },
       notify: (icon, msg, type, ev) => showAchievement(icon, msg, type || 'warning', { cat: 'mine', ev: ev || 'rage' }) });
@@ -9506,6 +9506,7 @@ function renderCharges() {
   const blunt = p.depleted;
   box.hidden = false;
   box.classList.toggle('is-blunt', blunt);
+  box.classList.toggle('is-free', !blunt && _freeHits());   // Potion de Dextérité (#275)
   // Panne (#145) : la jauge montre la remontée vers le seuil de reprise (et non 0–10 % de la réserve,
   // immobile à l'œil), le texte la réserve réelle, la prochaine charge et le temps exact restant.
   const bs = blunt ? PickaxeCharges.bluntStatus() : null;
@@ -9930,6 +9931,8 @@ function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSusp
 }
 
 /** Potion de Force active (#242) : dégâts fixes en plus, sinon 0. */
+/** Potion de Dextérité (#275) : les coups manuels n'usent pas la réserve. */
+function _freeHits() { return typeof DigRage !== 'undefined' && DigRage.dexOn(); }
 function _forceBonus() { return typeof DigRage !== 'undefined' ? DigRage.forceBonus() : 0; }
 /** Dégâts du prochain coup manuel à pleine charge sur ce bloc, tous bonus compris. */
 function _manualDamage() {
@@ -9989,7 +9992,7 @@ function onBlockHit(cx, cy, ev) {
   const force = _forceBonus(), full = GameState.normAmount(usual + force);
   // Pioche économe (#81 v2, 05/12) : une part des coups à pleine puissance ne consomme pas de charge
   const savePct = MicroBonus.chargeSavePct(GameState.eventBonuses, { block: Blocks.natureOf(Blocks.current), cap: GameState.eventBonusCaps.chargeSavePct });
-  const strike = PickaxeCharges.hit(full, Date.now(), savePct);
+  const strike = PickaxeCharges.hit(full, Date.now(), savePct, _freeHits());
   const destroyed = Blocks.hit(strike.damage);
   // Contribution manuelle au bloc (#118) : coup non suspect, même émoussé ; sert à la règle des blocs mixtes
   if (!suspicious) Blocks.current.handHit = true;
@@ -10003,7 +10006,7 @@ function onBlockHit(cx, cy, ev) {
   // Son de pioche (#97) : un seul par coup validé, aligné sur l'animation ; rien si le joueur ne l'a pas activé
   DigAudio.hit(Blocks.current.type, { blunt: !strike.full, destroyed });
 
-  spawnFloatText(t('notif.damage_float', { amount: NumFmt.damage(strike.damage) }), strike.full ? (force ? 'dmg dmg-force' : 'dmg') : 'dmg dmg-blunt', cx, cy);
+  spawnFloatText(t('notif.damage_float', { amount: NumFmt.damage(strike.damage) }), strike.full ? (force ? 'dmg dmg-force' : strike.free ? 'dmg dmg-dex' : 'dmg') : 'dmg dmg-blunt', cx, cy);
   if (strike.saved) {   // coup gratuit de la pioche économe : signalé au plus une fois par seconde
     const now = performance.now();
     if (now - _saveFloatMs > 1000) { _saveFloatMs = now; spawnFloatText(t('notif.charge_saved_float'), 'coin-souvenir charge-saved', cx - 20, cy + 26); }

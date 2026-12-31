@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-31T06:36:58.863Z",
+  "material": "dexterity",
+  "candidate": "dexterity-20261231-063629-a",
+  "ok": true,
+  "model": "gpt-image-2.5-sunburst",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "prompt": "A slender glass potion flask of dexterity with a silver feather stopper, premium stylized 3D low-poly game resource icon. Tall slim teardrop-shaped glass flask with a long narrow neck, almost full of a glowing sapphire-blue liquid with a soft inner light and one luminous swirl ribbon, a thin polished silver ring around the neck holding a small silver feather charm, an elegant pointed silver stopper; a light and precise dexterity potion for a miner, clearly different in shape and colour from the round orange rage potions and from the squat green strength potion, no flames, no embers, no fist. Palette: faceted glass with cool highlights, glowing sapphire and cyan blue liquid, polished silver ring, feather and stopper. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+    "size": "1024x1024",
+    "quality": "high",
+    "n": 1,
+    "background": "transparent",
+    "output_format": "png",
+    "reference": "pierre.png"
+  },
+  "prompt_sha256": "fe6e59728f2fbd0f89fa3e049933e94c202b0ee0c2d1bee720583755394822af",
+  "usage": {
+    "input_tokens": 1351,
+    "input_tokens_details": {
+      "image_tokens": 1024,
+      "text_tokens": 327
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+      "image_tokens": 1756,
+      "text_tokens": 0
+    },
+    "total_tokens": 3107
+  },
+  "cost_usd": 0.0821,
+  "cost_basis": "usage API × tarifs configurés (estimation)",
+  "duration_ms": 29064,
+  "raw_sha256": "5cb7129841a74643e02b5a6fa61b5f87c2239088b591d97a428094934ce1c2ec",
+  "prompt": "A slender glass potion flask of dexterity with a silver feather stopper, premium stylized 3D low-poly game resource icon. Tall slim teardrop-shaped glass flask with a long narrow neck, almost full of a glowing sapphire-blue liquid with a soft inner light and one luminous swirl ribbon, a thin polished silver ring around the neck holding a small silver feather charm, an elegant pointed silver stopper; a light and precise dexterity potion for a miner, clearly different in shape and colour from the round orange rage potions and from the squat green strength potion, no flames, no embers, no fist. Palette: faceted glass with cool highlights, glowing sapphire and cyan blue liquid, polished silver ring, feather and stopper. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+  "prompt_source": "prompt-master.md",
+  "prompt_master_version": "v1.0",
+  "revised_prompt": null,
+  "reference": "art/icons/v1/reference/pierre.png",
+  "processing": {
+    "source": {
+      "file": "dexterity-brut.png",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "stats": {
+        "transparentRatio": 0.8018760681152344,
+        "partialRatio": 0.19812393188476562,
+        "cornersTransparent": true,
+        "bbox": {
+          "left": 308,
+          "top": 27,
+          "right": 711,
+          "bottom": 982,
+          "width": 404,
+          "height": 956
+        }
+      },
+      "ok": true,
+      "problems": []
+    },
+    "margins": {
+      "left": 0.33984375,
+      "top": 0.1201171875,
+      "right": 0.3388671875,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+    },
+    "legibility": {
+      "objectMeanRgb": [
+        85,
+        139,
+        202
+      ],
+      "highlightRatio": 0.479,
+      "contrast": {
+        "bloc pierre (#4b5563)": 2.14,
+        "bloc pierre (#374151)": 2.91,
+        "page (#111827)": 5.01
+      }
+    },
+    "verify": {
+      "png": {
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 456255,
+        "sha256": "72e3ef6adb49a3ce2aa8760513206e0aad7a74d5fbb6a44f785e76ab266fe12e"
+      },
+      "webp256": {
+        "width": 256,
+        "height": 256,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 9240,
+        "sha256": "d99c4073192895159b151f2459915fc4a04e424d457936ce259f11d0d1e80d0a"
+      },
+      "webp128": {
+        "width": 128,
+        "height": 128,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 3888,
+        "sha256": "8bab90d07868a95e4fda6861aec149ef7b1e8b1436a64efc2f320b7579341044"
+      }
+    }
+  },
+  "processing_error": null,
+  "tool": "tools/icons/generate.js",
+  "library": "v1"
+}

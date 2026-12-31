@@ -79,6 +79,7 @@ const HudSheets = (() => {
         resumeAt: PickaxeCharges.resumeAt(),   // seuil de reprise après une panne (#145)
         fullMs: PickaxeCharges.msUntilFull(nowMs),
         savePct: save,
+        free: typeof DigRage !== 'undefined' && DigRage.dexOn(),   // Potion de Dextérité (#275)
       };
     }
     return {
@@ -323,6 +324,7 @@ const HudSheets = (() => {
       if (c.depleted) lines.push(row(esc(t('hud.p_resume_at')), `${int(c.now)} / ${int(c.resumeAt)}`));
       if (c.depleted && c.resumeMs > 0) lines.push(row(esc(t('hud.p_resume')), esc(dur(c.resumeMs))));
       else if (c.fullMs > 0) lines.push(row(esc(t('hud.p_full_in')), esc(dur(c.fullMs))));
+      if (c.free) lines.push(row(`🪶 ${esc(DigRage.tr('d_name'))}`, esc(DigRage.tr('d_short'))));
       if (c.savePct > 0) lines.push(row(esc(t('hud.p_save')), `${num(c.savePct)} %`, '', ['save', esc(t('hud.p_save_help'))]));
       const bar = `<div class="hud-bar${c.depleted ? ' low' : ''}" role="progressbar" aria-label="${esc(t('hud.p_charges'))}" aria-valuemin="0" aria-valuemax="${c.max}" aria-valuenow="${c.now}"><span style="width:${pct.toFixed(1)}%"></span></div>`;
       ch = card(`🔋 ${esc(t('hud.p_charges_title'))}`, bar + `<ul class="hud-rows">${lines.join('')}</ul>`, 'charges');

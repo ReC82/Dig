@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-31-potion-de-dexterite",
+  "ticket": 275,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🪶",
+  "link": "village",
+  "audience": "registered",
+  "image": "/assets/rage/dexterity-256.webp",
+  "titles": {
+    "fr": "🪶 Nouvelle Potion de Dextérité",
+    "en": "🪶 New Dexterity Potion",
+    "nl": "🪶 Nieuwe Behendigheidsdrank",
+    "es": "🪶 Nueva Poción de Destreza"
+  },
+  "summaries": {
+    "fr": "Fabrique-la dans ton Atelier d'alchimie avec des herbes et des insectes rapportés par tes Diglings. Bois-la sur l'écran Dig : pendant 30 secondes, tes coups n'usent plus la réserve de ta pioche. Elle ne recharge pas une pioche vide.",
+    "en": "Brew it in your Alchemy workshop with herbs and insects brought back by your Diglings. Drink it on the Dig screen: for 30 seconds, your hits no longer use your pickaxe reserve. It does not recharge an empty pickaxe.",
+    "nl": "Brouw ze in je Alchemiewerkplaats met kruiden en insecten die je Diglings meebrengen. Drink ze op het Dig-scherm: 30 seconden lang kosten je slagen geen houweelreserve. Een leeg houweel laadt ze niet op.",
+    "es": "Prepárala en tu Taller de alquimia con hierbas e insectos que traen tus Diglings. Bébela en la pantalla Dig: durante 30 segundos, tus golpes no gastan la reserva de tu pico. No recarga un pico vacío."
+  }
+}

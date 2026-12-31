@@ -56,8 +56,8 @@ const POTIONS = [
   { id: 'rage_3', tier: 3, icon: '🧪', names: { fr: 'Potion de Rage III', en: 'Rage Potion III', nl: 'Woededrank III', es: 'Poción de Furia III' } },
 ];
 const POTION_BY_ID = new Map(POTIONS.map(p => [p.id, p]));
-/** Potions rangées dans le même stock : celles de Rage et la Potion de Force (#242, forcePotion.js), qui ne lance jamais de Rage. */
-const STOCKED = new Set([...POTION_BY_ID.keys(), 'force']);
+/** Potions rangées dans le même stock : celles de Rage, la Potion de Force (#242) et la Potion de Dextérité (#275), qui ne lancent jamais de Rage. */
+const STOCKED = new Set([...POTION_BY_ID.keys(), 'force', 'dexterity']);
 
 /** Barème de recette (proposé dans le ticket, non validé définitivement) : tout est réglable dans le panel. */
 const DEFAULTS = {
@@ -425,6 +425,7 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
     // Vraies potions déjà gagnées, gardées pendant l'essai : affichées pour information, jamais utilisables ici
     keptPotions: potionsTest ? Object.values(stockOf(userId)).reduce((n, q) => n + q, 0) : 0,
     force: require('./forcePotion').view(userId, nowMs),   // #242
+    dexterity: require('./dexterityPotion').view(userId, nowMs),   // #275
     potions: potionsOpen ? POTIONS.map(p => ({ item: p.id, tier: p.tier, icon: p.icon, names: p.names, secs: potionSecs(s, p.tier), owned: stock[p.id] ?? 0,
       milestone: milestoneOf(s, p.tier) })) : [],
     milestones: ms.map(m => ({ tier: m.tier, threshold: m.threshold, item: m.item, at: m.created_at, seen: m.seen === 1 })),
@@ -470,6 +471,7 @@ function activate(userId, { source, item, requestId } = {}, { mayWrite = () => t
     if (activeSession(userId, nowMs)) throw new RageError(409, 'Une Rage est déjà active : rien n\'a été consommé.', 'already_active');
     // #242 : jamais de Rage pendant une Potion de Force ; jauge et potion gardées
     if (require('./forcePotion').active(userId, nowMs)) throw new RageError(409, 'Ta Potion de Force agit encore : rien n\'a été consommé.', 'force_active');
+    if (require('./dexterityPotion').active(userId, nowMs)) throw new RageError(409, 'Ta Potion de Dextérité agit encore : rien n\'a été consommé.', 'dex_active');   // #275
     _holdGuards(userId, nowMs);
     const s = settings();
     let secs, rankedSecs, vip = 0;

@@ -26,6 +26,11 @@
       "subject": "A stocky glass potion flask of strength with a steel stopper",
       "details": "Squat wide-shouldered hexagonal glass flask, almost full of a glowing emerald-green liquid with a soft inner light, a thick riveted steel band around the middle bearing a small raised clenched-fist relief, a heavy brushed-steel stopper; a sturdy strength potion for a miner, clearly different in shape and colour from the round orange rage potions, no flames, no embers.",
       "palette": "Palette: faceted glass with cool highlights, glowing emerald and lime green liquid, brushed steel band and stopper with warm brass rivets."
+    },
+    "dexterity": {
+      "subject": "A slender glass potion flask of dexterity with a silver feather stopper",
+      "details": "Tall slim teardrop-shaped glass flask with a long narrow neck, almost full of a glowing sapphire-blue liquid with a soft inner light and one luminous swirl ribbon, a thin polished silver ring around the neck holding a small silver feather charm, an elegant pointed silver stopper; a light and precise dexterity potion for a miner, clearly different in shape and colour from the round orange rage potions and from the squat green strength potion, no flames, no embers, no fist.",
+      "palette": "Palette: faceted glass with cool highlights, glowing sapphire and cyan blue liquid, polished silver ring, feather and stopper."
     }
   }
 }

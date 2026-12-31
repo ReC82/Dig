@@ -129,7 +129,7 @@ test('client : ajout fixe après le calcul normal, coup émoussé et Auto-Dig ex
 
 test('aucun effet sur les œufs, le classement ni les récompenses : aucun de ces moteurs ne lit la Force', () => {
   const users = fs.readdirSync(path.join(ROOT, 'server')).filter(f => f.endsWith('.js') && /forcePotion'\)|potion_effects/.test(read(`server/${f}`))).sort();
-  assert.deepStrictEqual(users, ['forcePotion.js', 'forceTrial.js', 'index.js', 'rage.js', 'ragePotionCraft.js', 'rageRoutes.js', 'seasons.js']);
+  assert.deepStrictEqual(users, ['dexterityPotion.js', 'forcePotion.js', 'forceTrial.js', 'index.js', 'rage.js', 'ragePotionCraft.js', 'rageRoutes.js', 'seasons.js']);
   assert.strictEqual(read('server/seasons.js').split('forcePotion').length - 1, 1, 'budget de dégâts seulement');
 });
 
@@ -138,7 +138,7 @@ test('panel : bornes, décimales, historique, recette jamais payante', () => {
   err(() => potions.updateSettings({ recipes: { force: { materials: { pierre: 2 } } } }), 'bad_material');
   const v = potions.settings().version; assert.deepStrictEqual(potions.updateSettings({ force: { damage: 3.5, secs: 20, minDepth: 0 } }).changes.force_effect.to, { damage: 3.5, secs: 20, minDepth: 0 }); assert.strictEqual(potions.settings().version, v + 1);
   const u = player({ depth: 0 }); assert.deepStrictEqual([item(u).locked, item(u).damage, item(u).secs], [false, 3.5, 20]); potions.updateSettings({ force: potions.DEFAULTS.force });
-  assert.deepStrictEqual(potions.adminView().potions.map(p => p.id), ['rage_1', 'rage_2', 'rage_3', 'force']);
+  assert.deepStrictEqual(potions.adminView().potions.map(p => p.id), ['rage_1', 'rage_2', 'rage_3', 'force', 'dexterity']);
 });
 
 test('essai rapide : isolé pour tous, avant / pendant / après, vraie durée, refus sans perte', () => {

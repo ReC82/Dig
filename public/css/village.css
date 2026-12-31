@@ -438,6 +438,9 @@ button.vil-tab { min-height: 44px; border: 1px solid transparent; color: inherit
 .vil-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0; }
 .vil-keys.is-one { grid-template-columns: minmax(0, 150px); justify-content: center; }   /* #213 : maroquinerie */
 .vil-keys.has-4 { grid-template-columns: repeat(4, 1fr); gap: 6px; }   /* #199 : planches */
+.vil-keys.has-5 { grid-template-columns: repeat(5, 1fr); gap: 5px; }   /* #275 : cinq potions sur une ligne */
+.vil-keys.has-5 .vil-key { padding: 3px; min-height: 84px; }
+.vil-keys.has-5 .vil-key-n { right: 3px; bottom: 3px; min-width: 20px; padding: 1px 5px; font-size: 0.8rem; }
 .vil-key { position: relative; min-height: 96px; padding: 6px; border-radius: 12px; border: 2px solid rgba(255, 255, 255, 0.18); background: rgba(14, 18, 24, 0.55); cursor: pointer; }
 .vil-key img { width: 100%; height: clamp(76px, 13vh, 112px); object-fit: contain; }
 .vil-key.is-on { border-color: #ffd54a; background: radial-gradient(circle at 50% 45%, rgba(255, 213, 74, 0.28), rgba(14, 18, 24, 0.6)); }

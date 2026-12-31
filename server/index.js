@@ -3298,6 +3298,7 @@ require('./skillTrial').register(app, { limit });   // #255 : compétences par e
 require('./adventureRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
 require('./foundryRoutes').register(app, { limit });   // essai gratuit de la Fonderie (#203)
 require('./forceTrial').register(app, { limit });   // essai rapide de la Potion de Force (#242)
+require('./dexterityTrial').register(app, { limit });   // essai rapide de la Potion de Dextérité (#275)
 require('./forgePower').register(app, { limit });   // essai rapide du +1 dégât de la Forge (#180)
 require('./activityTrials').register(app, { limit });   // essais rapides : sacoche, camp, cultures (#219)
 require('./trialHub').register(app, { limit });   // liste des essais ouverts, Paramètres → Bêta (#269)
@@ -3970,7 +3971,7 @@ require('./lithomancy').init();  // Sanctuaire de lithomancie (#183) : tables en
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./lithomancy').applyOwnerDecisions(); require('./lithomancy').applyOpening(); }
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { village.applyParcelWorks(); village.applyHouseLevels(); }   // #199, #258 : extensions par rang et niveaux de maison, une fois, après fonte et artisanat
 require('./forcePotion').init();   // Potion de Force (#242) : effets en ajout seul ; ouverte à tous (GO du 29/12), une fois
-if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./forcePotion').applyOpening(); require('./forceTrial').applyOpening(); }
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./forcePotion').applyOpening(); require('./forceTrial').applyOpening(); require('./dexterityPotion').applyOpening(); require('./dexterityTrial').applyOpening(); }   // Dextérité (#275) : mêmes tables
 require('./ragePotionCraft').init();   // Potions de Rage fabriquées à l'Atelier d'alchimie (#228) : tables en ajout seul, recettes réglables
 require('./leather').init();     // Maroquinerie et sacoches des Diglings (#213) : tables en ajout seul ; ouverte à tous (GO du 27/12), une fois
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./leather').applyOwnerDecisions();
