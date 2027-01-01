@@ -4063,7 +4063,7 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0
 // #168 : DIG_HOLIDAY_GIFT=0 (posé par scripts/run-tests.js) — pas de cadeau de Noël dans les serveurs de test des autres suites
 // (l'horloge réelle peut tomber dans la fenêtre) ; la production n'a pas cette variable.
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') creatures.applyOwnerDecisions(process.env.DIG_HOLIDAY_GIFT === '0' ? creatures.OWNER_DECISIONS.filter(d => d.kind !== 'holiday168') : undefined);
-if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./grimoire').applyOpening(); require('./grimoireTrial').applyOpening(); }   // #292 : une fois, APRÈS l'activation de l'édition de l'œuf (GO du 31/12)
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./grimoire').applyOpening(); require('./grimoire').applyOpening(require('./grimoire').VOICE_OPENING); require('./grimoireTrial').applyOpening(); }   // #292 : une fois, APRÈS l'activation de l'édition de l'œuf (GO du 31/12)
 // #286 : journées du premier du mois terminées selon le serveur mais pas encore servies (panne, mise en ligne tardive) ; idempotent
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') {
   try { const r = require('./firstDayEgg').reconcile(); if (r.granted) console.log(`[first-day-egg] rattrapage : ${JSON.stringify(r)}`); }

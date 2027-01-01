@@ -18,6 +18,7 @@ let bad = 0; const check = (n, ok, x = '') => { if (!ok) bad++; console.log(`${o
     const id = `${w}-${lang}`, user = `g292_${w}${lang}${RUN}`, touch = w < 800, errors = [];
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch, serviceWorkers: 'block', timezoneId: 'Europe/Brussels', reducedMotion: w === 320 ? 'reduce' : 'no-preference' });
     await ctx.addInitScript(l => {
+      delete window.SpeechRecognition; delete window.webkitSpeechRecognition;   // parcours des signes seuls ; la voix (#293) a le sien
       localStorage.setItem('dig_lang', l); localStorage.setItem('dig_tutorial', JSON.stringify({ v: 1, state: 'skipped', step: 0 }));
       addEventListener('DOMContentLoaded', () => { const e = document.createElement('style'); e.textContent = '#pvp-intro,#news-modal,#soon-modal,#whatsnew-modal,#whatsnew-recap{display:none!important}'; document.head.appendChild(e); });
     }, lang);

@@ -22,7 +22,7 @@ const trial = Quick.create({
 });
 function view(userId) {
   const s = trial.read(userId);
-  return { trial: true, mode: trial.mode(userId), now: trial.now(), job: null, page: { id: PAGE.id, names: PAGE.names, state: s.state, signs: PAGE.signs, formula: s.state === 'complete' ? null : PAGE.formula, found: PAGE.pieces.length, total: PAGE.pieces.length,
+  return { trial: true, mode: trial.mode(userId), now: trial.now(), job: null, page: { id: PAGE.id, names: PAGE.names, state: s.state, signs: PAGE.signs, formula: s.state === 'complete' ? null : PAGE.formula, spoken: s.state === 'assembled' ? grimoire.spoken(userId, PAGE) : null, found: PAGE.pieces.length, total: PAGE.pieces.length,
     pieces: PAGE.pieces.map(p => ({ id: p.id, source: p.source, found: true })), egg: null } };
 }
 const OPENING = { id: 'issue292-grimoire-free-test-2026-12-31', note: 'GO écrit du propriétaire du 31/12/2026 (#292) : essai accéléré isolé et facultatif du Grimoire des voiles, TEST gratuit pour tous les inscrits' };

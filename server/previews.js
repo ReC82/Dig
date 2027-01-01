@@ -416,6 +416,15 @@ const FEATURES = {
     ownEntry: true,
     description: 'Collection → Grimoire : cinq morceaux d\'une page à trouver en minant à la main, dans les Épreuves, au retour d\'une Récolte ou d\'une Découverte et en récoltant une culture, avec garantie et voie de secours par le minage ; puis une incantation gratuite qui fait apparaître un œuf Esprit, un seul par compte. OFF : plus de morceau, d\'incantation ni d\'onglet ; morceaux, compteurs et œufs conservés. Barème : 🧩 Épreuves. Privé/pilote : RÉEL pour les comptes listés.',
   },
+  // #293 : incantation récitée au micro. Simple geste de plus : aucune donnée, ressource ni chance ; les signes tracés restent toujours possibles.
+  grimoire_voice: {
+    label: 'Grimoire : incantation récitée à voix haute (micro)',
+    ticket: 293,
+    beta: true,
+    items: 'none',
+    ownEntry: true,
+    description: 'Collection → Grimoire, page assemblée : bouton « Réciter à voix haute » en plus des signes à tracer, dans la vraie quête et dans l\'essai rapide. La reconnaissance est celle du navigateur : sur l\'appareil quand c\'est possible, sinon par le service du navigateur après accord du joueur. DIG! ne reçoit ni son ni texte. OFF : seulement les signes, même œuf, rien de perdu.',
+  },
   grimoire_trial: {
     label: 'Grimoire des voiles (essai rapide)',
     ticket: 292,

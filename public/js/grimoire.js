@@ -6,6 +6,7 @@
 const DigGrimoire = (() => {
   'use strict';
   const Q = typeof DigQuickTrial !== 'undefined' ? DigQuickTrial : require('./quickTrial');
+  const V = typeof DigVoice !== 'undefined' ? DigVoice : require('./voiceRite');
   const { el, btn } = Q, IMG = '/assets/grimoire/';
   const TXT = {
     fr: { trial: 'Grimoire des voiles', piece_n: 'Morceau {n}', count: '{n} / {max} morceaux', secret: '???',
@@ -20,7 +21,11 @@ const DigGrimoire = (() => {
       casting: 'Le voile se lève…', done: 'Incantation accomplie', done_at: 'Le voile s\'est levé le {d}.', keep: 'La page reste dans ton Grimoire.', appears: 'Un œuf est apparu !',
       trial_end: 'Dans ta partie, un œuf mystérieux apparaît ici.', trial_real: 'Pour de vrai : Collection → Grimoire.',
       d_kick: 'Une découverte étrange', d_first: 'Un morceau de page très ancien', d_next: 'Un autre morceau de la page', d_last: 'Le dernier morceau !', d_story1: 'L\'encre brille encore un peu. Cette page vient d\'un vieux grimoire, et il en manque des morceaux.', d_story: 'Il s\'ajuste parfaitement aux autres. L\'encre brille un peu plus.', d_story5: 'La page est complète. Assemble-la pour lire ce qu\'elle cache.',
-      d_note: '{n} / {max} morceaux. Conservé pour toujours.', d_ok: 'Continuer', d_go: '📖 Ouvrir le Grimoire', log: 'Morceau de page trouvé : {n} / {max}', closed: 'Le voile ne s\'ouvre pas pour le moment. Rien n\'est perdu : réessaie plus tard.', net: 'Pas de réseau : réessaie.', loading: 'Chargement…', retry: 'Réessayer', page_alt: 'Page du grimoire, {n} morceaux sur {max}' },
+      d_note: '{n} / {max} morceaux. Conservé pour toujours.', d_ok: 'Continuer', d_go: '📖 Ouvrir le Grimoire', log: 'Morceau de page trouvé : {n} / {max}', closed: 'Le voile ne s\'ouvre pas pour le moment. Rien n\'est perdu : réessaie plus tard.', net: 'Pas de réseau : réessaie.', loading: 'Chargement…', retry: 'Réessayer', page_alt: 'Page du grimoire, {n} morceaux sur {max}',
+      v_go: '🎙️ Réciter à voix haute', v_trace: '✍️ Tracer les signes', v_ready: 'La page est entière. Récite la formule ou trace les signes.', v_check: 'Un instant…', v_listen: 'Je t\'écoute : lis la formule.', v_stop: 'Arrêter', v_again: '🎙️ Réessayer', v_heard: '« {t} »',
+      v_private: 'Ta voix reste sur ton appareil. Rien n\'est enregistré.', v_away: 'Écoute de 12 secondes au plus. DIG! ne reçoit ni ta voix ni tes mots.', v_remote: 'Ici, c\'est le service vocal de {s} qui reconnaît ta voix : elle peut lui être envoyée pendant l\'écoute. DIG! ne reçoit et ne garde rien.', v_browser: 'ton navigateur',
+      v_agree: '🎙️ J\'accepte, réciter', v_pack: 'Pour écouter sur ton appareil, ton navigateur doit d\'abord télécharger la langue (plusieurs dizaines de Mo, une seule fois). Ta voix ne quittera pas l\'appareil.', v_get: 'Télécharger la langue', v_getting: 'Téléchargement de la langue…', v_got: 'C\'est prêt. Récite la formule quand tu veux.', v_nopack: 'La langue n\'a pas pu être téléchargée. ',
+      v_wrong: 'Le voile a frémi, mais la formule n\'était pas complète. Réessaie d\'une traite.', v_silent: 'Je n\'ai rien entendu. Réessaie un peu plus fort.', v_denied: 'Le micro n\'est pas autorisé. Tu peux l\'autoriser dans les réglages du navigateur, ou tracer les signes.', v_nomic: 'Aucun micro trouvé. Trace les signes : c\'est pareil.', v_net: 'Le service vocal ne répond pas. Réessaie, ou trace les signes.', v_unable: 'La voix ne marche pas sur cet appareil. Trace les signes : c\'est pareil.', v_left: 'Écoute arrêtée.', v_none: 'La voix n\'est pas disponible dans ce navigateur : les signes ont le même effet.' },
     en: { trial: 'Grimoire of Veils', piece_n: 'Piece {n}', count: '{n} / {max} pieces', secret: '???',
       s_mine: 'In the mine', s_challenge: 'In the Challenges', s_trip: 'Back from a Gathering', s_discovery: 'Back from a Discovery', s_harvest: 'In your crops',
       h_mine: 'Mine by hand, at {d} m or deeper.', h_challenge: 'Beat a new level, or one Survival wave.', h_trip: 'Collect the loot of a {DIGLING}.', h_discovery: 'Collect what a {DIGLING} discovered.', h_harvest: 'Harvest a crop or a fruit.',
@@ -33,7 +38,11 @@ const DigGrimoire = (() => {
       casting: 'The veil is lifting…', done: 'Incantation complete', done_at: 'The veil lifted on {d}.', keep: 'The page stays in your Grimoire.', appears: 'An egg has appeared!',
       trial_end: 'In your game, a mysterious egg appears here.', trial_real: 'For real: Collection → Grimoire.',
       d_kick: 'A strange discovery', d_first: 'A piece of a very old page', d_next: 'Another piece of the page', d_last: 'The last piece!', d_story1: 'The ink still glows a little. This page comes from an old grimoire, and some pieces are missing.', d_story: 'It fits the others perfectly. The ink glows a little brighter.', d_story5: 'The page is complete. Assemble it to read what it hides.',
-      d_note: '{n} / {max} pieces. Kept forever.', d_ok: 'Continue', d_go: '📖 Open the Grimoire', log: 'Page piece found: {n} / {max}', closed: 'The veil will not open right now. Nothing is lost: try again later.', net: 'No connection: try again.', loading: 'Loading…', retry: 'Try again', page_alt: 'Grimoire page, {n} of {max} pieces' },
+      d_note: '{n} / {max} pieces. Kept forever.', d_ok: 'Continue', d_go: '📖 Open the Grimoire', log: 'Page piece found: {n} / {max}', closed: 'The veil will not open right now. Nothing is lost: try again later.', net: 'No connection: try again.', loading: 'Loading…', retry: 'Try again', page_alt: 'Grimoire page, {n} of {max} pieces',
+      v_go: '🎙️ Say it out loud', v_trace: '✍️ Trace the signs', v_ready: 'The page is whole. Say the words or trace the signs.', v_check: 'One moment…', v_listen: 'I\'m listening: read the words.', v_stop: 'Stop', v_again: '🎙️ Try again', v_heard: '“{t}”',
+      v_private: 'Your voice stays on your device. Nothing is recorded.', v_away: 'Listens for 12 seconds at most. DIG! receives neither your voice nor your words.', v_remote: 'Here, the voice service of {s} recognises your voice: it may be sent there while listening. DIG! receives and keeps nothing.', v_browser: 'your browser',
+      v_agree: '🎙️ I agree, say it', v_pack: 'To listen on your device, your browser must first download the language (tens of MB, only once). Your voice will not leave the device.', v_get: 'Download the language', v_getting: 'Downloading the language…', v_got: 'Ready. Say the words whenever you like.', v_nopack: 'The language could not be downloaded. ',
+      v_wrong: 'The veil trembled, but the words were not complete. Try again in one go.', v_silent: 'I heard nothing. Try again a little louder.', v_denied: 'The microphone is not allowed. You can allow it in your browser settings, or trace the signs.', v_nomic: 'No microphone found. Trace the signs: it works the same.', v_net: 'The voice service is not answering. Try again, or trace the signs.', v_unable: 'Voice does not work on this device. Trace the signs: it works the same.', v_left: 'Listening stopped.', v_none: 'Voice is not available in this browser: the signs have the same effect.' },
     nl: { trial: 'Grimoire van de Sluiers', piece_n: 'Stuk {n}', count: '{n} / {max} stukken', secret: '???',
       s_mine: 'In de mijn', s_challenge: 'In de Uitdagingen', s_trip: 'Terug van een Oogst', s_discovery: 'Terug van een Ontdekking', s_harvest: 'In je gewassen',
       h_mine: 'Graaf met de hand, op {d} m of dieper.', h_challenge: 'Haal een nieuw niveau, of één golf in Overleven.', h_trip: 'Haal de buit van een {DIGLING} op.', h_discovery: 'Haal de vondst van een {DIGLING} op.', h_harvest: 'Oogst een gewas of een vrucht.',
@@ -46,7 +55,11 @@ const DigGrimoire = (() => {
       casting: 'De sluier gaat open…', done: 'Spreuk voltooid', done_at: 'De sluier ging open op {d}.', keep: 'De bladzijde blijft in je Grimoire.', appears: 'Er is een ei verschenen!',
       trial_end: 'In je spel verschijnt hier een mysterieus ei.', trial_real: 'In het echt: Collectie → Grimoire.',
       d_kick: 'Een vreemde ontdekking', d_first: 'Een stuk van een heel oude bladzijde', d_next: 'Nog een stuk van de bladzijde', d_last: 'Het laatste stuk!', d_story1: 'De inkt gloeit nog een beetje. Deze bladzijde komt uit een oud grimoire, en er ontbreken stukken.', d_story: 'Het past precies bij de andere. De inkt gloeit iets sterker.', d_story5: 'De bladzijde is compleet. Voeg haar samen om te lezen wat ze verbergt.',
-      d_note: '{n} / {max} stukken. Voor altijd bewaard.', d_ok: 'Verder', d_go: '📖 Grimoire openen', log: 'Stuk bladzijde gevonden: {n} / {max}', closed: 'De sluier gaat nu niet open. Er is niets verloren: probeer het later opnieuw.', net: 'Geen verbinding: probeer opnieuw.', loading: 'Laden…', retry: 'Opnieuw proberen', page_alt: 'Bladzijde van het grimoire, {n} van {max} stukken' },
+      d_note: '{n} / {max} stukken. Voor altijd bewaard.', d_ok: 'Verder', d_go: '📖 Grimoire openen', log: 'Stuk bladzijde gevonden: {n} / {max}', closed: 'De sluier gaat nu niet open. Er is niets verloren: probeer het later opnieuw.', net: 'Geen verbinding: probeer opnieuw.', loading: 'Laden…', retry: 'Opnieuw proberen', page_alt: 'Bladzijde van het grimoire, {n} van {max} stukken',
+      v_go: '🎙️ Hardop uitspreken', v_trace: '✍️ De tekens volgen', v_ready: 'De bladzijde is heel. Spreek de spreuk uit of volg de tekens.', v_check: 'Een ogenblik…', v_listen: 'Ik luister: lees de spreuk voor.', v_stop: 'Stoppen', v_again: '🎙️ Opnieuw proberen', v_heard: '“{t}”',
+      v_private: 'Je stem blijft op je toestel. Er wordt niets opgenomen.', v_away: 'Luistert hooguit 12 seconden. DIG! krijgt je stem en je woorden niet.', v_remote: 'Hier herkent de spraakdienst van {s} je stem: die kan tijdens het luisteren daarheen gestuurd worden. DIG! ontvangt en bewaart niets.', v_browser: 'je browser',
+      v_agree: '🎙️ Akkoord, uitspreken', v_pack: 'Om op je toestel te luisteren moet je browser eerst de taal downloaden (tientallen MB, één keer). Je stem verlaat het toestel niet.', v_get: 'Taal downloaden', v_getting: 'Taal wordt gedownload…', v_got: 'Klaar. Spreek de spreuk uit wanneer je wilt.', v_nopack: 'De taal kon niet worden gedownload. ',
+      v_wrong: 'De sluier trilde, maar de spreuk was niet volledig. Probeer het in één keer.', v_silent: 'Ik hoorde niets. Probeer het wat luider.', v_denied: 'De microfoon is niet toegestaan. Sta hem toe in de instellingen van je browser, of volg de tekens.', v_nomic: 'Geen microfoon gevonden. Volg de tekens: dat werkt net zo goed.', v_net: 'De spraakdienst antwoordt niet. Probeer opnieuw, of volg de tekens.', v_unable: 'Spraak werkt niet op dit toestel. Volg de tekens: dat werkt net zo goed.', v_left: 'Luisteren gestopt.', v_none: 'Spraak is niet beschikbaar in deze browser: de tekens hebben hetzelfde effect.' },
     es: { trial: 'Grimorio de los Velos', piece_n: 'Trozo {n}', count: '{n} / {max} trozos', secret: '???',
       s_mine: 'En la mina', s_challenge: 'En los Desafíos', s_trip: 'Al volver de una Recolección', s_discovery: 'Al volver de un Descubrimiento', s_harvest: 'En tus cultivos',
       h_mine: 'Mina a mano, a {d} m o más abajo.', h_challenge: 'Supera un nivel nuevo, o una oleada de Supervivencia.', h_trip: 'Recoge el botín de un {DIGLING}.', h_discovery: 'Recoge el hallazgo de un {DIGLING}.', h_harvest: 'Cosecha un cultivo o una fruta.',
@@ -59,7 +72,11 @@ const DigGrimoire = (() => {
       casting: 'El velo se levanta…', done: 'Conjuro cumplido', done_at: 'El velo se levantó el {d}.', keep: 'La página se queda en tu Grimorio.', appears: '¡Ha aparecido un huevo!',
       trial_end: 'En tu partida, aquí aparece un huevo misterioso.', trial_real: 'De verdad: Colección → Grimorio.',
       d_kick: 'Un hallazgo extraño', d_first: 'Un trozo de una página muy antigua', d_next: 'Otro trozo de la página', d_last: '¡El último trozo!', d_story1: 'La tinta aún brilla un poco. Esta página viene de un viejo grimorio y le faltan trozos.', d_story: 'Encaja a la perfección con los demás. La tinta brilla un poco más.', d_story5: 'La página está completa. Únela para leer lo que esconde.',
-      d_note: '{n} / {max} trozos. Guardado para siempre.', d_ok: 'Continuar', d_go: '📖 Abrir el Grimorio', log: 'Trozo de página encontrado: {n} / {max}', closed: 'El velo no se abre por ahora. No se ha perdido nada: inténtalo más tarde.', net: 'Sin conexión: inténtalo de nuevo.', loading: 'Cargando…', retry: 'Reintentar', page_alt: 'Página del grimorio, {n} de {max} trozos' },
+      d_note: '{n} / {max} trozos. Guardado para siempre.', d_ok: 'Continuar', d_go: '📖 Abrir el Grimorio', log: 'Trozo de página encontrado: {n} / {max}', closed: 'El velo no se abre por ahora. No se ha perdido nada: inténtalo más tarde.', net: 'Sin conexión: inténtalo de nuevo.', loading: 'Cargando…', retry: 'Reintentar', page_alt: 'Página del grimorio, {n} de {max} trozos',
+      v_go: '🎙️ Recitar en voz alta', v_trace: '✍️ Trazar los signos', v_ready: 'La página está entera. Recita el conjuro o traza los signos.', v_check: 'Un momento…', v_listen: 'Te escucho: lee el conjuro.', v_stop: 'Parar', v_again: '🎙️ Reintentar', v_heard: '«{t}»',
+      v_private: 'Tu voz se queda en tu dispositivo. No se graba nada.', v_away: 'Escucha 12 segundos como mucho. DIG! no recibe ni tu voz ni tus palabras.', v_remote: 'Aquí, el servicio de voz de {s} reconoce tu voz: puede enviarse allí durante la escucha. DIG! no recibe ni guarda nada.', v_browser: 'tu navegador',
+      v_agree: '🎙️ Acepto, recitar', v_pack: 'Para escuchar en tu dispositivo, tu navegador debe descargar antes el idioma (decenas de MB, una sola vez). Tu voz no saldrá del dispositivo.', v_get: 'Descargar el idioma', v_getting: 'Descargando el idioma…', v_got: 'Listo. Recita el conjuro cuando quieras.', v_nopack: 'No se ha podido descargar el idioma. ',
+      v_wrong: 'El velo ha temblado, pero el conjuro no estaba completo. Inténtalo de un tirón.', v_silent: 'No he oído nada. Inténtalo un poco más fuerte.', v_denied: 'El micrófono no está permitido. Puedes permitirlo en los ajustes del navegador, o trazar los signos.', v_nomic: 'No se ha encontrado ningún micrófono. Traza los signos: funciona igual.', v_net: 'El servicio de voz no responde. Inténtalo de nuevo, o traza los signos.', v_unable: 'La voz no funciona en este dispositivo. Traza los signos: funciona igual.', v_left: 'Escucha detenida.', v_none: 'La voz no está disponible en este navegador: los signos tienen el mismo efecto.' },
     it: { trial: 'Grimorio dei Veli', piece_n: 'Pezzo {n}', count: '{n} / {max} pezzi', secret: '???',
       s_mine: 'Nella miniera', s_challenge: 'Nelle Sfide', s_trip: 'Al ritorno da una Raccolta', s_discovery: 'Al ritorno da una Scoperta', s_harvest: 'Nelle tue colture',
       h_mine: 'Scava a mano, a {d} m o più in basso.', h_challenge: 'Supera un nuovo livello, o un\'ondata di Sopravvivenza.', h_trip: 'Ritira il bottino di un {DIGLING}.', h_discovery: 'Ritira la scoperta di un {DIGLING}.', h_harvest: 'Raccogli una coltura o un frutto.',
@@ -72,7 +89,11 @@ const DigGrimoire = (() => {
       casting: 'Il velo si alza…', done: 'Incantesimo compiuto', done_at: 'Il velo si è alzato il {d}.', keep: 'La pagina resta nel tuo Grimorio.', appears: 'È apparso un uovo!',
       trial_end: 'Nella tua partita, qui appare un uovo misterioso.', trial_real: 'Per davvero: Collezione → Grimorio.',
       d_kick: 'Una strana scoperta', d_first: 'Un pezzo di una pagina antichissima', d_next: 'Un altro pezzo della pagina', d_last: 'L\'ultimo pezzo!', d_story1: 'L\'inchiostro brilla ancora un po\'. Questa pagina viene da un vecchio grimorio e ne mancano dei pezzi.', d_story: 'Combacia perfettamente con gli altri. L\'inchiostro brilla un po\' di più.', d_story5: 'La pagina è completa. Ricomponila per leggere cosa nasconde.',
-      d_note: '{n} / {max} pezzi. Conservato per sempre.', d_ok: 'Continua', d_go: '📖 Apri il Grimorio', log: 'Pezzo di pagina trovato: {n} / {max}', closed: 'Il velo non si apre per ora. Non hai perso nulla: riprova più tardi.', net: 'Nessuna connessione: riprova.', loading: 'Caricamento…', retry: 'Riprova', page_alt: 'Pagina del grimorio, {n} pezzi su {max}' },
+      d_note: '{n} / {max} pezzi. Conservato per sempre.', d_ok: 'Continua', d_go: '📖 Apri il Grimorio', log: 'Pezzo di pagina trovato: {n} / {max}', closed: 'Il velo non si apre per ora. Non hai perso nulla: riprova più tardi.', net: 'Nessuna connessione: riprova.', loading: 'Caricamento…', retry: 'Riprova', page_alt: 'Pagina del grimorio, {n} pezzi su {max}',
+      v_go: '🎙️ Recitare ad alta voce', v_trace: '✍️ Tracciare i segni', v_ready: 'La pagina è intera. Recita la formula o traccia i segni.', v_check: 'Un momento…', v_listen: 'Ti ascolto: leggi la formula.', v_stop: 'Ferma', v_again: '🎙️ Riprova', v_heard: '«{t}»',
+      v_private: 'La tua voce resta sul tuo dispositivo. Nulla viene registrato.', v_away: 'Ascolta per 12 secondi al massimo. DIG! non riceve né la tua voce né le tue parole.', v_remote: 'Qui è il servizio vocale di {s} a riconoscere la tua voce: può essergli inviata durante l\'ascolto. DIG! non riceve e non conserva nulla.', v_browser: 'questo browser',
+      v_agree: '🎙️ Accetto, recitare', v_pack: 'Per ascoltare sul tuo dispositivo, il browser deve prima scaricare la lingua (decine di MB, una sola volta). La tua voce non lascerà il dispositivo.', v_get: 'Scarica la lingua', v_getting: 'Download della lingua…', v_got: 'Pronto. Recita la formula quando vuoi.', v_nopack: 'Non è stato possibile scaricare la lingua. ',
+      v_wrong: 'Il velo ha tremato, ma la formula non era completa. Riprova tutta d\'un fiato.', v_silent: 'Non ho sentito nulla. Riprova un po\' più forte.', v_denied: 'Il microfono non è autorizzato. Puoi autorizzarlo nelle impostazioni del browser, o tracciare i segni.', v_nomic: 'Nessun microfono trovato. Traccia i segni: funziona allo stesso modo.', v_net: 'Il servizio vocale non risponde. Riprova, o traccia i segni.', v_unable: 'La voce non funziona su questo dispositivo. Traccia i segni: funziona allo stesso modo.', v_left: 'Ascolto interrotto.', v_none: 'La voce non è disponibile in questo browser: i segni hanno lo stesso effetto.' },
   };
   const raw = Q.translator(TXT);
   const lang = () => { try { return I18n.getCurrent(); } catch (_) { return 'fr'; } };
@@ -118,13 +139,15 @@ const DigGrimoire = (() => {
     w.append(s, hint, all); return w;
   }
   const HITS = [[22, 17], [79, 22], [50, 47], [22, 82], [78, 82]];
-  /** Incantation : bouton volontaire, puis cinq signes à relier au doigt, à la souris ou au clavier. `cast(steps)` part une fois. */
+  /** Incantation : bouton volontaire, puis cinq signes à relier au doigt, à la souris ou au clavier ; ou la formule récitée (#293), si le serveur l'ouvre (`p.spoken`)
+   *  et si le navigateur sait écouter. Même suite dans les deux cas : `cast(steps)` part une fois, sans dire comment. */
   function rite(p, cast) {
+    const order = Array.from({ length: p.signs }, (_, k) => k + 1), voice = p.spoken && V.supported();
     const w = el('div', 'gr-scene'), s = el('div', 'gr-page is-whole is-ready'), lead = el('p', 'gr-lead', tr('ready')), note = el('p', 'gr-note', tr('free')), f = el('p', 'gr-formula', `« ${p.formula} »`);
     f.lang = 'x-dig'; s.appendChild(pic(p.id, 'page', 'gr-whole'));
-    const go = btn('btn btn-primary wc-go gr-main', tr('speak'), start, 'main');
+    const go = btn('btn btn-primary wc-go gr-main', tr('speak'), start, 'main'), part = voice ? recite(p, { s, lead, note, go, start, cast: () => cast(order) }) : null;
     function start() {
-      go.remove(); lead.textContent = tr('trace'); note.textContent = tr('trace_how'); s.classList.add('is-tracing');
+      if (part) part.end(); w.classList.remove('is-voice'); go.remove(); lead.textContent = tr('trace'); note.textContent = tr('trace_how'); s.classList.add('is-tracing');
       const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), line = document.createElementNS(NS, 'polyline'), pts = []; let next = 0, sent = false, down = false;
       svg.setAttribute('viewBox', '0 0 100 150'); svg.setAttribute('class', 'gr-trace'); svg.setAttribute('aria-hidden', 'true'); svg.appendChild(line); s.appendChild(svg);
       const signs = SIGNS.slice(0, p.signs).map(([x, y], i) => {
@@ -136,7 +159,7 @@ const DigGrimoire = (() => {
         next++; pts.push(`${SIGNS[i][0]},${SIGNS[i][1] * 1.5}`); line.setAttribute('points', pts.join(' ')); mark();
         if (next < p.signs) { if (!down) signs[next].focus({ preventScroll: true }); return; }
         sent = true; pts.push(pts[0]); line.setAttribute('points', pts.join(' ')); s.classList.add('is-cast'); lead.textContent = tr('casting'); note.textContent = '';
-        cast(Array.from({ length: p.signs }, (_, k) => k + 1));
+        cast(order);
       }
       const over = e => { const b = document.elementFromPoint(e.clientX, e.clientY), i = signs.indexOf(b && b.closest('.gr-sign')); if (i >= 0) light(i); };
       s.addEventListener('pointerdown', e => { down = true; try { if (e.target.hasPointerCapture && e.target.hasPointerCapture(e.pointerId)) e.target.releasePointerCapture(e.pointerId); } catch (_) { /* pas de capture */ } over(e); });
@@ -144,8 +167,48 @@ const DigGrimoire = (() => {
       for (const k of ['pointerup', 'pointercancel', 'pointerleave']) s.addEventListener(k, () => { down = false; });
       mark(); signs[0].focus({ preventScroll: true }); s.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' });   // petit écran : les cinq signes à la vue
     }
-    w.append(s, f, lead, go, note); return w;
+    if (!p.spoken) { w.append(s, f, lead, go, note); return w; }
+    const top = el('div', 'gr-duo'), side = el('div', 'gr-duo-t'); w.classList.add('is-voice'); side.append(f, part ? part.say : el('p', 'gr-say', `«\u00a0${loc(p.spoken)}\u00a0»`)); top.append(s, side);   // téléphone : formule, texte et boutons à la vue
+    if (part) w.append(top, lead, part.heard, part.acts, note); else { note.textContent = tr('v_none'); w.append(top, lead, go, note); }
+    return w;
   }
+  /** Formule récitée (#293) : le bouton du micro change de rôle selon l'étape, celui des signes reste toujours là. Le micro n'est demandé qu'après ce bouton. */
+  function recite(p, { s, lead, note, go, start, cast }) {
+    const code = p.spoken[lang()] ? lang() : 'en', formula = p.spoken[code], say = el('p', 'gr-say'), heard = el('p', 'gr-heard'), acts = el('div', 'gr-acts'), trace = btn('btn btn-secondary wc-go', tr('v_trace'), start, 'trace'), bar = el('span', 'gr-time');
+    const words = formula.split(/\s+/).map(t => el('span', null, t)); let how = null, agreed = false, stop = null, step = null, turn = 0;
+    say.lang = code; say.append('«\u00a0'); words.forEach((x, i) => say.append(...(i ? [' ', x] : [x]))); say.append('\u00a0»'); heard.hidden = true; heard.lang = code; bar.setAttribute('aria-hidden', 'true'); bar.style.animationDuration = `${V.LISTEN_MS}ms`;
+    lead.setAttribute('role', 'status'); const mic = btn('btn btn-primary wc-go gr-main', null, () => step(), 'main'); acts.append(mic, trace);
+    const light = n => { words.forEach((x, i) => x.classList.toggle('is-lit', i < n)); s.style.setProperty('--aura', String(n / words.length)); };
+    /** Une étape : texte, libellé et rôle du bouton (null = attente), petite note. */
+    const show = (text, label, fn, small = '') => { lead.textContent = text; note.textContent = small; step = fn; mic.disabled = !fn; mic.textContent = label; if (acts.isConnected) acts.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); };
+    const quiet = () => { turn++; if (stop) stop(); stop = null; s.classList.remove('is-listening'); bar.remove(); heard.hidden = true; heard.textContent = ''; light(0); hush(false); };
+    const ask = (before = '') => show(before + tr('v_remote', { s: V.service() || tr('v_browser') }), tr('v_agree'), () => { agreed = true; hear(); });
+    async function begin() {
+      if (!how) { const t = ++turn; show(tr('v_check'), tr('v_go'), null); const r = await V.probe(code); if (t !== turn) return; how = r; }
+      if (how === 'local') hear();
+      else if (how === 'pack') show(tr('v_pack'), tr('v_get'), fetchPack);
+      else if (how === 'remote') { if (agreed) hear(); else ask(); } else show(tr('v_unable'), tr('v_again'), begin);
+    }
+    async function fetchPack() {
+      const t = ++turn; show(tr('v_getting'), tr('v_get'), null); const ok = await V.install(code); if (t !== turn) return;
+      how = ok ? 'local' : 'remote'; if (ok) show(tr('v_got'), tr('v_go'), hear, tr('v_private')); else ask(tr('v_nopack')); mic.focus({ preventScroll: true });
+    }
+    function hear() {
+      const local = how === 'local'; quiet(); hush(true); show(tr('v_check'), tr('v_stop'), () => ended('left'), tr(local ? 'v_private' : 'v_away'));
+      stop = V.listen({ lang: code, formula, local, alive: () => s.isConnected && s.getClientRects().length > 0,
+        onStart() { s.classList.add('is-listening'); lead.textContent = tr('v_listen'); acts.before(bar); },
+        onText(t, n) { heard.hidden = !t.trim(); heard.textContent = tr('v_heard', { t: t.trim().slice(-90) }); light(n); }, onEnd: ended });
+    }
+    function ended(why) {
+      const local = how === 'local'; quiet();
+      if (why === 'ok') { light(words.length); acts.remove(); note.textContent = ''; lead.textContent = tr('casting'); s.classList.add('is-cast'); s.closest('.gr-scene').classList.remove('is-voice'); s.scrollIntoView({ block: 'center', behavior: 'auto' }); cast(); return; }
+      if (local && why === 'unable') { how = 'remote'; ask(); return; }   // langue retirée ou refusée sur l'appareil : jamais de passage silencieux au service distant
+      show(tr(`v_${why}`), tr('v_again'), begin, tr('free'));
+    }
+    show(tr('v_ready'), tr('v_go'), begin, tr('free'));
+    return { say, heard, acts, end() { quiet(); acts.remove(); lead.removeAttribute('role'); } };
+  }
+  const hush = on => { try { DigAudio.hush(on); } catch (_) { /* sans son */ } };
   /** Lumière puis œuf, dans la page affichée ; sans mouvement, l'état final arrive tout de suite. */
   async function lift(host, egg) {
     const s = host.querySelector('.gr-page'); if (!s) return;
