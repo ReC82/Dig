@@ -90,3 +90,12 @@ Aucune décision utilisateur nécessaire.
 - **Reste** : ajuster la tolérance si ton téléphone comprend mal la formule.
 
 Sources : [MDN SpeechRecognition](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition), [MDN available()](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition/available_static), [données de compatibilité MDN](https://github.com/mdn/browser-compat-data/blob/main/api/SpeechRecognition.json), [WebKit 225298](https://bugs.webkit.org/show_bug.cgi?id=225298), [Safari iOS 14.5](https://firt.dev/ios-14.5/).
+
+## 10. Nettoyage
+
+**Nettoyage fin de ticket #293** : 3 élément(s) supprimé(s) (453.1 Mo) · libre 17.43 Go → 17.87 Go · conservés 0 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-293-SB27kR (17.4 Mo)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-293/server/data/test-trial-hub-269-978815.sqlite (968 Ko)
+- supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-293 (434.8 Mo)
+
+Le worktree de release et le serveur de test ont aussi été retirés.
