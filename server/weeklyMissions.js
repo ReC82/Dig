@@ -84,7 +84,7 @@ const ACTIVITY = {
     'SELECT COUNT(*) n FROM leather_crafts WHERE user_id = ? AND collected_ms IS NOT NULL',
     'SELECT COUNT(*) n FROM potion_crafts WHERE user_id = ? AND collected_ms IS NOT NULL',
     'SELECT COUNT(*) n FROM compost_batches WHERE user_id = ? AND collected_ms IS NOT NULL',
-    'SELECT COUNT(*) n FROM sawmill_crafts WHERE user_id = ? AND collected_ms IS NOT NULL',
+    'SELECT COUNT(*) n FROM sawmill_crafts WHERE user_id = ? AND collected_ms IS NOT NULL AND boosts = 0',   // #295 : un lot accéléré en pièces n'avance pas la quête
     'SELECT COUNT(*) n FROM mechanics_crafts WHERE user_id = ? AND collected_ms IS NOT NULL',
     'SELECT COUNT(*) n FROM pharmacy_batches WHERE user_id = ? AND collected_ms IS NOT NULL',
     "SELECT COUNT(*) n FROM alchemy_ledger WHERE user_id = ? AND scope = 'real' AND kind = 'craft'"],

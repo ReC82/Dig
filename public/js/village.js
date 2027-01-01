@@ -741,7 +741,7 @@ const DigVillage = (() => {
         bar.appendChild(btn(tr('fg_back'), 'vil-btn vil-scr-back', goUp, tr('fg_back')));
         bar.appendChild(el('h2', 'vil-title vil-title-scr', tr('fg_smelt')));
       } else {
-        if (_scrRet || ['training', 'foundry', 'farm', 'mechanics'].includes(sb.kind)) bar.classList.add('is-build');   // nom long : deux lignes plutôt que coupé
+        if (_scrRet || ['training', 'foundry', 'farm', 'mechanics', 'sawmill', 'altar'].includes(sb.kind)) bar.classList.add('is-build');   // nom long : deux lignes plutôt que coupé
         if (_scrRet) bar.appendChild(btn('←', 'vil-back vil-scr-back', () => _closeScreen(), `← ${tr('bp_up')}`));   // #212 : flèche seule, le nom du bâtiment garde la place
         else bar.appendChild(btn(tr('scr_back'), 'vil-btn vil-scr-back', () => _closeScreen(), tr('scr_back')));
         bar.appendChild(el('h2', 'vil-title vil-title-scr', c ? loc(c.names) : sb.type));
@@ -767,7 +767,7 @@ const DigVillage = (() => {
     }
     const res = el('div', 'vil-res');
     const w = _have();
-    for (const k of sb && ['training', 'foundry', 'farm', 'mechanics'].includes(sb.kind) ? ['coins'] : ['coins', 'gems', 'fragments']) {   // camp : pièces seulement, titre lisible
+    for (const k of sb && ['training', 'foundry', 'farm', 'mechanics', 'sawmill', 'altar'].includes(sb.kind) ? ['coins'] : ['coins', 'gems', 'fragments']) {   // camp : pièces seulement, titre lisible
       const c = el('span', 'vil-chip'); c.appendChild(_resIco(k, 'vil-chip-i'));
       c.appendChild(document.createTextNode(` ${k === 'coins' ? (bar.classList.contains('is-build') || (sb && sb.kind === 'forge') ? _short(w[k]) : num(Math.floor(w[k]))) : num(w[k])}`));
       c.title = tr(`r_${k}`);
@@ -907,6 +907,7 @@ const DigVillage = (() => {
     const { box, ok } = _upCost(c.recipe, c.test, c.stock);
     sheet.appendChild(box);
     if (c.note) sheet.appendChild(el('p', 'vil-muted', c.note));
+    if (c.info) sheet.appendChild(el('p', 'vil-muted', c.info));   // #295 : précision sans bloquer la confirmation
     const times = el('p', 'vil-modal-times');
     for (const t of c.times) times.appendChild(el('span', null, `⏱ ${t}`));
     sheet.appendChild(times);
@@ -1118,14 +1119,14 @@ const DigVillage = (() => {
   // ── Catalogue de construction (#200) : une page par-dessus la carte (caméra conservée), un onglet par catégorie non vide ──
   const CAT_TABS = ['village', 'eggs', 'craft', 'crops', 'deco'];
   /** Catégorie par type de bâtiment (les cultures se plantent sur une parcelle libre). Reste → Village. */
-  const CAT_OF = { incubator: 'eggs', forge: 'craft', foundry: 'craft', alchemy: 'craft', crafting: 'craft', leather: 'craft', training: 'eggs', sanctuary: 'craft', well: 'crops', farm: 'crops', cistern: 'crops', compost: 'crops', arcane: 'craft', sawmill: 'craft', mechanics: 'craft', pharmacy: 'eggs', decoration: 'deco' };
+  const CAT_OF = { incubator: 'eggs', forge: 'craft', foundry: 'craft', alchemy: 'craft', crafting: 'craft', leather: 'craft', training: 'eggs', sanctuary: 'craft', well: 'crops', farm: 'crops', cistern: 'crops', compost: 'crops', arcane: 'craft', sawmill: 'craft', mechanics: 'craft', altar: 'craft', pharmacy: 'eggs', decoration: 'deco' };
   const _freeText = c => (c.kind === 'sawmill' ? DigCart.tr('saw_gift') : tr('fo_free'));   // bâtiment offert à qui avait l'ancien atelier
   const _catTab = c => CAT_OF[c.kind] || 'village';
   /** Ce qui empêche de construire `c` : soon | max, sinon la place ET les ressources, chacune dite séparément. La place est calculée par le serveur. */
   function _blockers(c) {
     if (c.maxCount > 0 && c.built >= c.maxCount) return ['max'];
     if (c.status !== 'active' || c.kind === 'house') return ['soon'];
-    return [...(c.room === false ? ['room'] : []), ...(_check(c.recipe, c.test).ok ? [] : ['res'])];
+    return [...(c.need ? ['need'] : []), ...(c.room === false ? ['room'] : []), ...(_check(c.recipe, c.test).ok ? [] : ['res'])];
   }
   /** #212 : dans « Construire », seulement ce dont un exemplaire de plus est possible — manquer de place ou de ressources ne cache jamais rien. */
   const _buildable = c => { const w = _blockers(c)[0]; return w === 'soon' ? c.kind !== 'house' && !c.built : w !== 'max'; };
@@ -1166,10 +1167,11 @@ const DigVillage = (() => {
     info.append(n, st); b.append(art, info, chev); li.appendChild(b);
     return li;
   }
-  const _whyText = w => (w === 'room' ? `📐 ${tr('no_room')}` : w === 'res' ? `✕ ${tr('lack_res')}` : tr('soon'));
+  const _needText = c => DigAltar.tr('need', { b: loc((_cat(c.need) || {}).names) || c.need });   // #295 : atelier à construire avant
+  const _whyText = (w, c) => (w === 'need' ? `🔒 ${_needText(c)}` : w === 'room' ? `📐 ${tr('no_room')}` : w === 'res' ? `✕ ${tr('lack_res')}` : tr('soon'));
   const _builtText = c => (c.maxCount > 0 ? tr('built_n', { n: c.built, m: c.maxCount }) : tr('built_u', { n: c.built }));
   function _catItem(c) {
-    const why = _blockers(c), st = why.length ? why.map(w => [w, _whyText(w)]) : [['ok', `✓ ${tr('bp_can')}`]];
+    const why = _blockers(c), st = why.length ? why.map(w => [w, _whyText(w, c)]) : [['ok', `✓ ${tr('bp_can')}`]];
     if (c.free) st.unshift(['ok', _freeText(c)]);   // #203
     else if (c.status === 'active' && _noCost(c.recipe)) st.push(['ok', tr('bp_free')]);   // #238
     if (c.status === 'active' && (c.built || c.maxCount !== 1)) st.push(['n', _builtText(c)]);
@@ -1193,7 +1195,7 @@ const DigVillage = (() => {
     if (c.free || _noCost(c.recipe)) box.appendChild(el('p', 'vil-fo-free', c.free ? _freeText(c) : tr('bp_free')));   // #203, #238
     else { const { box: cost } = _upCost(c.recipe, c.test); cost.classList.add('vil-cat-cost'); box.appendChild(cost); }
     const foot = el('div', 'vil-cat-foot'), st = el('p', 'vil-cat-why'); st.id = `vil-why-${c.id}`;
-    for (const w of why) st.appendChild(el('span', `is-${w}`, _whyText(w)));
+    for (const w of why) st.appendChild(el('span', `is-${w}`, _whyText(w, c)));
     if (!why.length) st.appendChild(el('span', 'is-time', c.buildSec > 0 ? `⏱ ${_dur(c.buildSec).replace(/ 00 s$/, '')}` : tr('instant')));
     const go = btn(tr('build'), 'vil-btn vil-btn-primary vil-cat-go', () => _startPlace(c));
     go.disabled = why.length > 0; go.setAttribute('aria-describedby', st.id);
@@ -2778,7 +2780,7 @@ const DigVillage = (() => {
         _msg = null; _pending = { path: '/api/village/sawmill/collect', body: { craftId: job.id, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true, ok: () => '', done: d => { _swNew = d.result.item; } }; _send();
       });
       p.setAttribute('role', 'status'); go.disabled = _busy; box.append(p, go);
-    } else if (job) box.appendChild(_countdown(job, t => `×${num(job.qty)} · ${tr('ky_works', { t })}`));
+    } else if (job) { box.appendChild(_countdown(job, t => `×${num(job.qty)} · ${tr('ky_works', { t })}`)); _altarBox(box, 'sawmill', job, lock); }   // #295
     else if (!it.enabled) box.appendChild(el('p', 'vil-muted', T('paused')));
     else {
       const n = _swQty = Math.max(1, Math.min(it.maxQty, _swQty)), cost = _timesRecipe({ coins: it.coins, gems: 0, fragments: 0, materials: it.materials }, n), time = _crDur(it.minutes * 60 * n), { box: rb, ok } = _recipeBox(cost); rb.classList.add('vil-recipe-compact');
@@ -2798,6 +2800,52 @@ const DigVillage = (() => {
     }
     if (!it.plank && it.owned && !job) _toDiglings(box, 'sw_long', lock, T('saw_send'));
     const h = el('details', 'vil-alch-help'); h.append(el('summary', null, `ⓘ ${tr('al_help')}`), el('p', 'vil-muted', T('saw_help')), ...(l ? ['once', 'h3', 'h4'].map(k => el('p', 'vil-muted', T(k))) : [])); box.appendChild(h);
+  };
+  // ── Autels des artisans (#295) : raccourcir en pièces le lot en cours d'un atelier ; prix recalculé chaque seconde, décidé par le serveur ──
+  let _alFx = null;   // { trade, savedMs } : accélération tout juste faite (retour visuel, une fois)
+  const _altarOf = trade => ((_data && _data.altars && _data.altars.items) || []).find(a => a.trade === trade) || null;
+  const _jobOf = trade => (trade === 'sawmill' && _data.sawmill ? _data.sawmill.job : null);
+  /** Temps gagné, toujours juste : « 24 min 30 s ». */
+  const _savedText = ms => _dur(Math.ceil(ms / 1000));
+  function _altarBox(box, trade, job, lock) {
+    const a = _altarOf(trade), T = DigAltar.tr; if (!a || !a.open) return;
+    if (!a.items[job.item]) { box.appendChild(el('p', 'vil-muted', T('not'))); return; }
+    const sec = el('section', `vil-altar${_alFx && _alFx.trade === trade ? ' is-boosted' : ''}`), row = el('div', 'vil-altar-row'), im = el('img', 'vil-altar-ico'), head = el('h4', 'vil-altar-h'), made = []; _alFx = null;
+    im.src = A.buildingUrl(A.buildingAsset({ type: a.id, level: 1 }).file, 256); im.alt = ''; im.decoding = 'async'; head.append(im, el('span', null, T('title'))); sec.append(head, row);
+    for (const mode of DigAltar.MODES) {
+      const b = btn('', `vil-btn vil-altar-go${mode === 'finish' ? ' vil-btn-primary' : ''}`, () => {
+        const q = DigAltar.quote(a, job.endsAt - _srvNow(), mode); if (!q) return;
+        _msg = null; _pending = { path: '/api/village/altar/boost', body: { altar: a.id, craftId: job.id, endsAt: job.endsAt, version: _data.altars.version, mode, max: q.price, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true,
+          ok: d => T('done', { t: _savedText(d.result.savedMs) }), done: () => { _alFx = { trade }; } };
+        _confirm = { modal: true, back: `.vil-altar-go[data-mode="${mode}"]`, icon: '⏩', title: T(`ask_${mode}`), gain: T('gain', { t: _savedText(q.savedMs) }), recipe: { coins: q.price, gems: 0, fragments: 0, materials: {} }, info: T('most'), times: [], run: () => _send() }; render();
+      }), name = el('b', null, T(mode)), price = el('span', 'vil-altar-price'), save = el('span', 'vil-altar-save');
+      b.dataset.mode = mode; b.append(name, price, save); row.appendChild(b); made.push({ mode, b, price, save });
+    }
+    const upd = () => {
+      const left = job.endsAt - _srvNow();
+      for (const m of made) {
+        const q = DigAltar.quote(a, left, m.mode), poor = !!q && (_data.have.coins || 0) < q.price;
+        m.b.hidden = !q; if (!q) continue;
+        m.b.disabled = lock || poor; m.price.textContent = `🪙 ${num(q.price)}`; m.save.textContent = poor ? T('lack') : T('saves', { t: _savedText(q.savedMs) });
+      }
+      if (left <= 0) sec.hidden = true;
+      return left > 0;
+    };
+    if (upd()) { _tickers.push(upd); _startTick(); }
+    box.appendChild(sec);
+  }
+  _screens.altar = (box, b) => {
+    const a = ((_data.altars && _data.altars.items) || []).find(x => x.id === b.type), T = DigAltar.tr;
+    if (!a || !a.open) { box.appendChild(el('p', 'vil-soon-note', T('off'))); return; }
+    const job = _jobOf(a.trade), lock = _busy || !!_confirm, run = job && job.endsAt > _srvNow(), item = id => loc((_refined(id) || {}).names) || _matName(id);
+    box.appendChild(el('p', 'vil-altar-rule', `🪙 ${T('rule', { a: num(a.flat), b: num(a.perMinute) })}`));
+    if (run) { box.append(el('b', 'vil-altar-job', `${num(job.qty)} × ${item(job.item)}`), _countdown(job, t => tr('ky_works', { t }))); _altarBox(box, a.trade, job, lock); } else box.appendChild(el('p', 'vil-muted', T('idle')));
+    const go = btn(T('go'), 'vil-btn vil-btn-wide vil-altar-shop', () => goTo(a.workshop)); go.disabled = lock; box.appendChild(go);
+    if (a.past.length) {
+      const d = el('details', 'vil-alch-help'), ul = el('ul', 'vil-altar-past'); for (const p of a.past) ul.appendChild(el('li', null, `${num(p.qty)} × ${item(p.item)} · −${_savedText(p.savedMs)} · 🪙\u00a0${num(p.price)}`));
+      d.append(el('summary', null, T('past')), ul); box.appendChild(d);
+    }
+    const h = el('details', 'vil-alch-help'); h.append(el('summary', null, `ⓘ ${T('rules')}`), ...['h1', 'h2', 'h3'].map(k => el('p', 'vil-muted', T(k)))); box.appendChild(h);
   };
   // ── Atelier de mécanique (#287) : trois pièces, une fabrication à la fois ; tout vient du serveur ──
   const _mechReady = () => { const j = _data && _data.mechanics && _data.mechanics.job; return !!j && j.endsAt <= _srvNow(); };
@@ -3320,7 +3368,7 @@ const DigVillage = (() => {
     if (_crSub) _crReset();
     // ① Visuel + niveau actuel + description
     // Incubateur (#157) : sa chambre illustrée est l'écran principal → visuel réduit, règles dans son ⓘ (pas de description)
-    const hero = el('div', b.kind === 'incubator' || (b.kind === 'crafting' && _data.chestKeys) || (b.kind === 'leather' && _data.leather) || (b.kind === 'training' && _data.training) || (b.kind === 'compost' && _data.compost) || (b.kind === 'sawmill' && _data.sawmill) || (b.kind === 'mechanics' && _data.mechanics) || (b.kind === 'pharmacy' && _data.pharmacy) || (b.kind === 'arcane' && _data.magic) || (['well', 'farm'].includes(b.kind) && _cr()) || ['forge', 'foundry', 'cistern'].includes(b.kind) ? 'vil-hero vil-hero-compact' : 'vil-hero');
+    const hero = el('div', b.kind === 'incubator' || (b.kind === 'crafting' && _data.chestKeys) || (b.kind === 'leather' && _data.leather) || (b.kind === 'training' && _data.training) || (b.kind === 'compost' && _data.compost) || (b.kind === 'sawmill' && _data.sawmill) || (b.kind === 'mechanics' && _data.mechanics) || b.kind === 'altar' || (b.kind === 'pharmacy' && _data.pharmacy) || (b.kind === 'arcane' && _data.magic) || (['well', 'farm'].includes(b.kind) && _cr()) || ['forge', 'foundry', 'cistern'].includes(b.kind) ? 'vil-hero vil-hero-compact' : 'vil-hero');
     const art = _heroArt(b, c);
     if (b.kind === 'house' && b.maxLevel > 1) { const lv = art.querySelector('.vil-hero-lv'); if (lv) lv.remove(); }   // #193 : niveau écrit une seule fois, dessous
     hero.appendChild(art);
@@ -3333,7 +3381,7 @@ const DigVillage = (() => {
     if (!(b.kind === 'forge' && !_onTrial()) && !(b.kind === 'sanctuary' && _data.lithomancy) && !(b.kind === 'foundry' && _data.smelting) && !(b.kind === 'alchemy' && _data.alchemy && _data.alchemy.potions)) scr.appendChild(hero);   // #181/#202/#228 : ces ateliers montrent d'abord leurs produits
     const m = _confirm && _confirm.modal ? null : _msgEl(); if (m) scr.appendChild(m);
     if (_confirm && !_confirm.modal) scr.appendChild(_confirmBox());
-    _modeBadge(scr, { sanctuary: 'lithomancy', alchemy: 'alchemy', crafting: 'chest_keys', leather: 'leather', training: 'training', well: 'crops', farm: 'farm', compost: 'compost', sawmill: 'sawmill', mechanics: 'mechanics', pharmacy: 'climates', foundry: 'smelting', forge: _onSmelt() ? 'smelting' : null }[b.kind]);
+    _modeBadge(scr, { sanctuary: 'lithomancy', alchemy: 'alchemy', crafting: 'chest_keys', leather: 'leather', training: 'training', well: 'crops', farm: 'farm', compost: 'compost', sawmill: 'sawmill', mechanics: 'mechanics', pharmacy: 'climates', altar: 'altars', foundry: 'smelting', forge: _onSmelt() ? 'smelting' : null }[b.kind]);
     // ② Contenu métier du type (maison, forge… : chacun le sien)
     const body = el('div', 'vil-scr-body');
     const fn = _screens[b.kind];
@@ -3491,7 +3539,7 @@ const DigVillage = (() => {
     if (r.ok) {
       _pending = null; _confirm = null; _mode = 'view'; _ghost = null; if (!p.keepSel) _sel = null;
       if (!p.keepScreen) _screen = null;
-      const said = p.ok();
+      const said = p.ok(d);
       _msg = said ? { text: `${said}${d.sandbox ? ` ${tr('ok_test')}` : ''}`, kind: 'ok' } : null;
       if (p.done && !d.duplicate) p.done(d);
       if (hooks.toast && !d.duplicate && !p.quiet) try { hooks.toast('🏡', p.ok(), 'success', p.path === '/api/village/move' ? 'village_move' : undefined); } catch (_) {}
@@ -3516,6 +3564,7 @@ const DigVillage = (() => {
       'arcane_required', 'magic_known', 'mana_busy', 'mana_full', 'mana_empty', 'mana_wait', 'orchard_gone', 'orchard_here', 'orchard_wait', 'orchard_changed', 'orchard_fed', 'orchard_grown', 'crop_gone', 'crop_soon', 'crop_dry', 'no_fertilizer', 'compost_changed', 'compost_busy', 'compost_empty', 'compost_wait', 'compost_full', 'compost_required', 'field_gone', 'crop_here', 'crop_changed', 'crop_paused', 'crop_full', 'crop_ripe', 'not_ripe', 'no_seed', 'no_water', 'parcel_built', 'well_gone', 'well_busy', 'well_paused', 'well_empty', 'well_wait', 'smelt_busy', 'smelt_empty', 'smelt_wait', 'key_locked', 'key_busy', 'key_empty', 'key_wait', 'key_full', 'craft_required', 'train_required', 'train_site', 'train_busy', 'train_max', 'train_away', 'train_empty', 'train_wait', 'train_ready', 'incant_busy', 'incant_empty', 'incant_wait', 'stone_locked', 'sanctuary_required', 'trial_empty', 'trial_wait', 'potion_busy', 'potion_empty', 'potion_wait', 'potion_full', 'potion_daily', 'potion_depth'].includes(code)) _msg = { text: tr(`e_${code}`), kind: 'err' };
     else if (/^(sawmill_|plank_moved$)/.test(code)) _msg = { text: DigCart.err(code) || d.error, kind: 'err' };   // #281
     else if (/^(mechanics_|smelt_level$)/.test(code)) _msg = { text: DigMech.err(code) || d.error, kind: 'err' };   // #287
+    else if (/^altar_/.test(code)) _msg = { text: DigAltar.err(code) || d.error, kind: 'err' };   // #295
     else if (/^(pharmacy_|train_sick$|climate_changed$)/.test(code)) _msg = { text: DigClimate.err(code) || d.error, kind: 'err' };   // #279
     else if (SPOT_TXT[code]) _msg = { text: tr(SPOT_TXT[code]), kind: 'err' };
     else _msg = { text: tr('e_generic', { msg: d.error || r.status }), kind: 'err' };

@@ -181,7 +181,7 @@ html.vil-open, html.vil-open body { overscroll-behavior: none; }
 .vil-cat-cost { margin: 10px 0 0; }
 .vil-cat-foot { position: sticky; bottom: calc(-20px - env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 10px; margin-top: 4px; padding: 10px 0; background: #16221a; }
 .vil-cat-why { flex: 1 1 auto; margin: 0; display: grid; gap: 2px; font-size: 0.82rem; font-weight: 700; color: #cfd8c8; }
-.vil-cat-why .is-room, .vil-cat-why .is-res { color: #ffb3b3; }
+.vil-cat-why .is-room, .vil-cat-why .is-res, .vil-cat-why .is-need { color: #ffb3b3; }
 .vil-cat-why .is-ok { color: #a6f0b2; }
 .vil-cat-why .is-n, .vil-cat-why .is-lv { color: #ffe08a; }
 .vil-cat-go { flex: 0 0 auto; }
@@ -631,3 +631,22 @@ button.vil-fg-spec { position: relative; display: flex; flex-direction: column; 
   .vil-bscreen .vil-line.has-buy { grid-template-columns: 24px 1fr auto auto; gap: 6px; }
   .vil-bscreen .vil-line.has-buy .vil-line-state, .vil-bscreen .vil-recipe:not(.vil-recipe-compact) .vil-line-lack { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
+
+/* #295 : Autel d'un métier — deux accélérations côte à côte, prix et temps gagné dans le bouton */
+.vil-altar { margin: 10px 0; padding: 8px 10px 10px; border-radius: 12px; border: 1px solid rgba(255, 190, 96, 0.45); background: rgba(120, 74, 26, 0.28); }
+.vil-altar-h { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 0.95rem; }
+.vil-altar-ico { width: 34px; height: 34px; object-fit: contain; }
+.vil-altar-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
+.vil-altar-go { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 72px; padding: 6px; white-space: normal; text-align: center; }
+.vil-altar-go[hidden], .vil-altar[hidden] { display: none; }
+.vil-altar-price { font-weight: 700; font-variant-numeric: tabular-nums; }
+.vil-altar-save { font-size: 0.82rem; opacity: 0.9; font-variant-numeric: tabular-nums; }
+.vil-altar-rule { font-weight: 600; margin: 10px 0; }
+.vil-altar-job { display: block; margin-top: 8px; }
+.vil-altar-past { margin: 6px 0 0; padding-left: 18px; font-size: 0.88rem; }
+.vil-altar.is-boosted { animation: vil-altar-pulse 1.1s ease-out 1; }
+.vil-altar.is-boosted .vil-altar-ico { animation: vil-altar-pop 0.9s ease-out 1; }
+@keyframes vil-altar-pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 190, 96, 0.75); } 100% { box-shadow: 0 0 0 16px rgba(255, 190, 96, 0); } }
+@keyframes vil-altar-pop { 0% { transform: scale(1); } 35% { transform: scale(1.3); } 100% { transform: scale(1); } }
+@media (max-height: 620px) { .vil-altar { margin: 6px 0; padding: 5px 8px 7px; } .vil-altar-h { margin-bottom: 4px; } .vil-altar-ico { width: 26px; height: 26px; } .vil-altar-go { min-height: 62px; padding: 4px; gap: 0; } }
+@media (prefers-reduced-motion: reduce) { .vil-altar.is-boosted, .vil-altar.is-boosted .vil-altar-ico { animation: none; } }

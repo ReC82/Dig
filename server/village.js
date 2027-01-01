@@ -37,7 +37,7 @@ const KEY = 'village';
 const INV_KEY = monuments.INV_KEY;
 const REQ_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const ID_RE = /^[a-z][a-z0-9_]{1,31}$/;
-const KINDS = ['house', 'storage', 'workshop', 'forge', 'incubator', 'farm', 'shelter', 'expedition', 'alchemy', 'well', 'crafting', 'sanctuary', 'leather', 'training', 'foundry', 'cistern', 'compost', 'arcane', 'pharmacy', 'sawmill', 'mechanics', 'decoration', 'other'];
+const KINDS = ['house', 'storage', 'workshop', 'forge', 'incubator', 'farm', 'shelter', 'expedition', 'alchemy', 'well', 'crafting', 'sanctuary', 'leather', 'training', 'foundry', 'cistern', 'compost', 'arcane', 'pharmacy', 'sawmill', 'mechanics', 'altar', 'decoration', 'other'];
 const STATUSES = ['active', 'soon', 'hidden'];
 const LANGS = ['fr', 'en', 'nl', 'es'];
 const MAX_COINS = 1_000_000_000, MAX_SMALL = 1_000_000, MAX_MAT_QTY = 10_000_000, MAX_MATS = 12, MAX_FOOT = 8;
@@ -262,6 +262,12 @@ const DEFAULT_CATALOG = [
     descriptions: N('Fabrique des engrenages, des ressorts et des axes avec tes lingots.', 'Makes gears, springs and axles from your ingots.',
       'Maakt tandwielen, veren en assen van je staven.', 'Fabrica engranajes, muelles y ejes con tus lingotes.'),
     recipe: { coins: 3000, gems: 0, fragments: 0, materials: { gres: 15, bois: 4, minerai_or: 3 } } },
+  // #295 (GO du propriétaire du 01/01/2027) : accélérer la Scierie en pièces (server/altars.js), 1×1. Demande la Scierie ; aucune recette ne demande l'autel. Ni pierre, ni charbon, ni argile.
+  { id: 'autel_bois', kind: 'altar', w: 1, h: 1, maxCount: 1, status: 'active', sort: 79, icon: '🪵', color: '#c98a3c',
+    names: N('Autel du bois', 'Wood altar', 'Houtaltaar', 'Altar de la madera'),
+    descriptions: N('Contre beaucoup de pièces, raccourcit une fabrication de la Scierie.', 'For a lot of coins, shortens a Sawmill craft.',
+      'Verkort voor veel munten iets wat de Zagerij maakt.', 'Por muchas monedas, acorta una fabricación del Aserradero.'),
+    recipe: { coins: 1_000_000, gems: 0, fragments: 0, materials: { bois: 20, minerai_or: 5 } } },
   // #183 (demande du propriétaire du 25/12/2026) : pierres d'affinité (server/lithomancy.js) — invisible hors des comptes en recette.
   { id: 'sanctuaire', kind: 'sanctuary', w: 2, h: 2, maxCount: 1, status: 'active', sort: 80, icon: '💠', color: '#3f6fa8',
     names: N('Sanctuaire de lithomancie', 'Lithomancy sanctuary', 'Heiligdom van lithomantie', 'Santuario de litomancia'),
@@ -1358,6 +1364,10 @@ function registerKindGate(kind, fn) {
 /** Bâtiment OFFERT à ce compte (#203 : Fonderie d'un propriétaire de Forge) : `fn(contexte)` rend la raison, ou null = prix du catalogue. */
 const _offers = new Map();
 function registerBuildOffer(kind, fn) { _offers.set(kind, fn); }
+/** Bâtiment qui en demande un autre déjà posé (#295 : un autel, l'atelier de son métier) : `fn(type)` rend le type demandé, ou null. */
+const _needs = new Map();
+function registerBuildNeed(kind, fn) { _needs.set(kind, fn); }
+const _needOf = (t, state) => { const n = _needs.get(t.kind)?.(t.id); return n && !state.buildings.some(b => b.type === n) ? n : null; };
 const FREE_RECIPE = { coins: 0, gems: 0, fragments: 0, materials: {} };
 const _offerOf = (t, scope, userId, state) => _offers.get(t.kind)?.({ scope, userId, state, type: t.id }) ?? null;
 /** Occupation du sol par une autre fonctionnalité (#171 : cultures) : rectangles de cases interdits aux bâtiments. */
@@ -1656,7 +1666,7 @@ function playerView(userId) {
     forge: _forgeView(a.scope, userId, s, have, st, now),
     yields: (() => { try { return require('./harvestYield').villageView(userId, a.scope); } catch (err) { console.error('[village] rendement', err.message); return null; } })(),   // #204 : null = fermé
     // #139 : pastille BÊTA / TEST de chaque atelier (null = aucune), identique pour tous les comptes
-    modes: Object.fromEntries(['alchemy', 'crops', 'smelting', 'chest_keys', 'lithomancy', 'leather', 'training', 'foundry_building', 'farm', 'compost', 'orchard', 'climates', 'sawmill', 'mechanics'].map(k => [k, previews.playerMode(k, userId)])),
+    modes: Object.fromEntries(['alchemy', 'crops', 'smelting', 'chest_keys', 'lithomancy', 'leather', 'training', 'foundry_building', 'farm', 'compost', 'orchard', 'climates', 'sawmill', 'mechanics', 'altars'].map(k => [k, previews.playerMode(k, userId)])),
     alchemy: (() => { try { return require('./alchemy').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #169
     crops: (() => { try { return require('./crops').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #171 : null hors recette
     orchard: (() => { try { return a.scope === 'real' ? require('./orchard').villageView(userId) : null; } catch (err) { console.error('[village] verger', err.message); return null; } })(),   // #241 : null = fermé
@@ -1666,6 +1676,7 @@ function playerView(userId) {
     pharmacy: (() => { try { return a.scope === 'real' ? require('./pharmacy').villageView(userId) : null; } catch (err) { console.error('[village] pharmacie', err.message); return null; } })(),   // #279 : null = fermée
     sawmill: (() => { try { return a.scope === 'real' ? require('./sawmill').villageView(userId) : null; } catch (err) { console.error('[village] scierie', err.message); return null; } })(),   // #281 : null = fermée
     mechanics: (() => { try { return a.scope === 'real' ? require('./mechanics').villageView(userId) : null; } catch (err) { console.error('[village] mécanique', err.message); return null; } })(),   // #287 : null = fermé
+    altars: (() => { try { return a.scope === 'real' ? require('./altars').villageView(userId, s.buildings) : null; } catch (err) { console.error('[village] autels', err.message); return null; } })(),   // #295 : null = fermé
     smelting: (() => { try { return require('./smelting').villageView(userId, a.scope, s.buildings, now); } catch (_) { return null; } })(),   // #181 : null = fonte fermée
     chestKeys: (() => { try { return require('./chestKeys').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #182 : null = clés fermées
     lithomancy: (() => { try { return require('./lithomancy').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #183 : null = sanctuaire fermé
@@ -1679,7 +1690,7 @@ function playerView(userId) {
       blocked: house && house.level < next.houseLevel ? { reason: 'house_level', needLevel: next.houseLevel } : capBlocked ? { reason: 'house_level', maxRing: house.maxRing, needLevel: house.needLevel }
         : next.durationSec > 0 && house?.works.full ? { reason: 'parcel_works_full', ...house.works } : null } : null,
     catalog: cat.map(c => ({ ...c, offer: _offerOf(c, a.scope, userId, s) })).map(c => ({ id: c.id, kind: c.kind, w: c.w, h: c.h, maxCount: c.maxCount, status: shown(c), test: _isTestKind(c.kind), icon: c.icon, color: c.color, image: c.image,
-      names: c.names, descriptions: c.descriptions, recipe: c.offer ? FREE_RECIPE : c.recipe, ...(c.offer ? { free: c.offer } : {}), ...(c.kind === 'training' ? { buildSec: require('./training').buildSec() } : {}), built: counts[c.id] ?? 0, check: _cmp(c.offer ? FREE_RECIPE : c.recipe, have),
+      names: c.names, descriptions: c.descriptions, recipe: c.offer ? FREE_RECIPE : c.recipe, ...(c.offer ? { free: c.offer } : {}), ...(need => (need ? { need } : {}))(_needOf(c, s)), ...(c.kind === 'training' ? { buildSec: require('./training').buildSec() } : {}), built: counts[c.id] ?? 0, check: _cmp(c.offer ? FREE_RECIPE : c.recipe, have),
       ...(shown(c) === 'active' && s.stage !== 'none' && !(c.maxCount > 0 && (counts[c.id] ?? 0) >= c.maxCount) ? { room: room(c) } : {}) })),
     resources: _craftedInfo(),
     monuments: (() => { try { return MParts.summary(userId, { room: a.scope === 'real' && s.stage === 'developing' ? () => room({ w: MParts.FOOT, h: MParts.FOOT, kind: 'monument' }) : null }); } catch (err) { console.error('[village] monuments', err.message); return null; } })(),   // #210 : null = monuments fermés
@@ -1863,6 +1874,8 @@ function build(userId, body = {}, opts = {}) {
     } else if (state.stage !== 'developing') throw new VillageError(409, 'Construis d\'abord ta maison principale.', 'house_required');
     const built = state.buildings.filter(b => b.type === t.id).length;
     if (t.maxCount > 0 && built >= t.maxCount) throw new VillageError(409, 'Nombre maximum atteint pour ce bâtiment.', 'max_count');
+    const need = _needOf(t, state);
+    if (need) throw new VillageError(409, `Construis d'abord : ${_type(need)?.names.fr ?? need}.`, 'building_required', { need });
     const chk = Grid.checkBuild(st, state, { x, y, w: t.w, h: t.h, kind: t.kind }, _occupied(scope, userId, st));
     if (!chk.ok) throw new VillageError(409, 'Emplacement impossible.', chk.reason);
     const test = _isTestKind(t.kind);   // #172 : recette → rien n'est débité, le coût prévu reste au journal
@@ -2238,7 +2251,7 @@ function adminView() {
 module.exports = {
   effectsAt, KEY, KINDS, STATUSES, LEVEL_MODES, LEVEL_EFFECTS, DEFAULT_SETTINGS, DEFAULT_CATALOG, DEFAULT_LEVELS, OWNER_DECISIONS, VillageError,
   FORGE_TRACKS, FORGE_SLOTS, PROPOSED_PARCEL_FRAGMENTS, PROPOSED_PARCEL_COINS, HOUSE_LEVELS_258, nextParcelRecipe, forgeTracks, forgeRecipeSets, applyForgeRecipeSet,
-  init, applyOwnerDecisions, applyParcelWorks, applyHouseLevels, HOUSE_LEVELS_DECISION, PARCEL_WORKS_DECISION, PARCEL_COSTS_DECISION, START_271, registerKindGate, registerBuildOffer, registerBeforeSettle, registerTestKind, registerOccupancy, settings, catalog, updateSettings, saveCatalogItem, access, playerView, landCopy, namesOf, worksOf, visitView, shorten,
+  init, applyOwnerDecisions, applyParcelWorks, applyHouseLevels, HOUSE_LEVELS_DECISION, PARCEL_WORKS_DECISION, PARCEL_COSTS_DECISION, START_271, registerKindGate, registerBuildOffer, registerBuildNeed, registerBeforeSettle, registerTestKind, registerOccupancy, settings, catalog, updateSettings, saveCatalogItem, access, playerView, landCopy, namesOf, worksOf, visitView, shorten,
   availability, buildingActive, buyLand, buyParcel, parcelRules, build, move, retireOld, RETIRED, upgrade, forgeUpgrade, trackLevel, trackBonus, forgeBonuses, forgeOwnedMax, levels, saveLevels, stats, adminView, parcelSeed, _setNow,
   keysOnlyText, operate: _op, forgeGate, checkSpot, pay: _pay, checkRecipe: _checkRecipe,   // #169 : opérations des ateliers (même transaction, même journal)
 };

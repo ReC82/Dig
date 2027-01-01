@@ -17,7 +17,7 @@
 const VillageAssets = (() => {
   'use strict';
 
-  const ASSET_VERSION = '287-mechanics-1';
+  const ASSET_VERSION = '295-altar-wood-1';
   const BASE = 'assets/village/v1/';
   const CHUNK = 2;                       // cases couvertes par une tuile de texture (2 × 2)
   const TERRAIN_SIZES = [512, 128];      // zoom fort / vue d'ensemble
@@ -51,6 +51,7 @@ const VillageAssets = (() => {
     arcane: { 1: { file: 'arcane-1', fit: 'bottom' } },   // #263 : emprise 2×2
     sawmill: { 1: { file: 'sawmill-1', fit: 'bottom' } },   // #281 : emprise 2×1
     mechanics: { 1: { file: 'mechanics-1', fit: 'bottom' } },   // #287 : emprise 2×1
+    autel_bois: { 1: { file: 'altar-wood-1', fit: 'bottom' } },   // #295 : emprise 1×1 (type précis : un visuel par métier)
     pharmacy: { 1: { file: 'pharmacy-1', fit: 'bottom' } },   // #279 : emprise 2×2
     ferme: { 1: { file: 'farm-1', fit: 'bottom' } },   // #227 : emprise 2×2 (type précis : l'ancien `champ` partage le kind)
   };

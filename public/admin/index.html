@@ -4215,6 +4215,16 @@
       <button type="button" class="btn btn-primary" id="saw-save">Enregistrer la Scierie</button>
       <p id="saw-msg" class="hidden"></p>
     </div>
+    <div class="overview-card" id="alt-card" data-sub="levels">
+      <!-- #295 : Autels des artisans -->
+      <h4 style="margin-top:10px">🗿 Autels des artisans</h4>
+      <p id="alt-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Prix d'une accélération = forfait + prix par minute réellement gagnée, arrondie au-dessus. Le forfait est dû à chaque fois. Même prix pour tous. Un changement ne touche ni les fabrications en cours ni les accélérations déjà payées ; un joueur qui confirmait l'ancien prix n'est pas débité. Coût du bâtiment : onglet Bâtiments (<code>autel_bois</code>).</p></div></details>
+      <div id="alt-form"></div>
+      <button type="button" class="btn btn-primary" id="alt-save">Enregistrer les autels</button>
+      <p id="alt-msg" class="hidden"></p>
+      <details class="mb-fold"><summary>Dernières accélérations</summary><div style="overflow-x:auto"><table><thead><tr><th>Date (UTC)</th><th>Joueur</th><th>Fabrication</th><th>Type</th><th>Temps gagné</th><th>Pièces</th><th>Barème</th></tr></thead><tbody id="alt-recent"></tbody></table></div></details>
+    </div>
     <div class="overview-card" id="mec-card" data-sub="levels">
       <!-- #287 : Atelier de mécanique -->
       <h4 style="margin-top:10px">⚙️ Atelier de mécanique</h4>
@@ -5488,6 +5498,7 @@
 <script src="leather-admin.js"></script>
 <script src="sawmill-admin.js"></script>
 <script src="mechanics-admin.js"></script>
+<script src="altars-admin.js"></script>
 <script src="training-admin.js"></script>
 <script src="digling-stats-admin.js"></script>
 <script src="lithomancy-admin.js"></script>

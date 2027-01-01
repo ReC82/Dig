@@ -91,6 +91,8 @@ function init() {
     CREATE TRIGGER IF NOT EXISTS trg_sawmill_gear_log_no_delete BEFORE DELETE ON sawmill_gear_log
       BEGIN SELECT RAISE(ABORT, 'sawmill_gear_log est en ajout seul (#281)'); END;
   `);
+  // #295 : accélérations payées à l'Autel du bois pendant ce lot (server/altars.js). Colonne ajoutée, 0 par défaut.
+  if (!conn().prepare('PRAGMA table_info(sawmill_crafts)').all().some(c => c.name === 'boosts')) conn().exec('ALTER TABLE sawmill_crafts ADD COLUMN boosts INTEGER NOT NULL DEFAULT 0');
   village.registerKindGate(KIND, uid => (uid ? open(uid) : isPublic()));
   village.registerBuildOffer(KIND, offer);
   origins.register(KEY, 'crafting', () => CARTS.map(c => c.id));   // les planches gardent leur source d'origine (chestKeys.js)
@@ -156,6 +158,10 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
 // ── Fabrication ──────────────────────────────────────────────────────────────────
 
 const active = userId => conn().prepare('SELECT * FROM sawmill_crafts WHERE user_id = ? AND collected_ms IS NULL').get(userId) ?? null;
+/** Lot en cours pour l'Autel du bois (#295) ; null = aucun. */
+function jobOf(userId) { const j = active(userId); return j && { id: j.id, item: j.item, qty: j.qty, startedAt: j.started_ms, endsAt: j.ready_ms }; }
+/** Avance l'échéance de CE lot, dans la transaction de l'appelant ; faux = le lot n'est plus celui qu'il a lu. Rien d'autre ne change. */
+const hasten = (userId, id, from, to) => conn().prepare('UPDATE sawmill_crafts SET ready_ms = ?, boosts = boosts + 1 WHERE id = ? AND user_id = ? AND ready_ms = ? AND collected_ms IS NULL').run(to, id, userId, from).changes === 1;
 /** Recette d'un objet de la Scierie : { enabled, minutes, coins, materials, maxQty } ; null = inconnu. */
 function recipeOf(id) {
   if (id === PLANK.id) { const s = chestKeys.settings(), x = s.recipes[id]; return { enabled: x.enabled, minutes: x.minutes, coins: 0, materials: x.materials, maxQty: s.maxQty }; }
@@ -341,4 +347,4 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
   return out;
 }
 
-module.exports = { KEY, TYPE, KIND, CARTS, DEFAULTS, LIMITS, OWNER_DECISIONS, init, applyOwnerDecisions, isPublic, open, offer, settings, updateSettings, recipeOf, start, collect, counts, wornBy, equip, release, longOf, harness, villageItems, villageView, creaturesView, slotOf, adminView, register };
+module.exports = { KEY, TYPE, KIND, CARTS, DEFAULTS, LIMITS, OWNER_DECISIONS, init, applyOwnerDecisions, isPublic, open, offer, settings, updateSettings, recipeOf, start, collect, jobOf, hasten, counts, wornBy, equip, release, longOf, harness, villageItems, villageView, creaturesView, slotOf, adminView, register };
