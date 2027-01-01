@@ -715,6 +715,22 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 .referral-rules { padding: 0 16px 8px; }
 .referral-msg { padding: 0 16px; min-height: 1.2em; margin: 0 0 6px; }
 .referral-reward { font-weight: 600; }
+/* #294 : invitation compacte sous l'identité (Aperçu du Profil) */
+#prof-invite:empty { display: none; }
+.invite-card { margin-bottom: 12px; padding: 10px 14px 12px; }
+.invite-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.invite-card .invite-more { flex: 0 0 auto; width: 44px; min-height: 44px; padding: 0; font-size: 1.1rem; }
+.invite-card .referral-actions, .invite-card .profile-note, .invite-card .referral-msg, .invite-card .invite-wait { padding-left: 0; padding-right: 0; }
+.invite-card .referral-actions { padding-bottom: 8px; }
+.invite-card #referral-choices .referral-wa { flex-basis: 120px; }
+.invite-card .profile-note { padding-bottom: 8px; }
+.invite-card .invite-wait { padding-bottom: 0; }
+.invite-link { display: flex; align-items: center; gap: 10px; }
+.invite-link .referral-link { flex: 1 1 0; min-width: 0; font-size: 0.78rem; line-height: 1.35; color: var(--gold); overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
+.invite-link .profile-link { flex: 0 0 auto; min-height: 44px; }
+.invite-card .referral-msg { margin: 6px 0 0; min-height: 0; }
+.invite-card .referral-msg:empty { display: none; }
+.invite-card .referral-message { margin: 8px 0 0; }
 /* Compte Discord lié (#104) */
 .discord-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding: 2px 16px 6px; }
 .discord-title { font-weight: 700; }

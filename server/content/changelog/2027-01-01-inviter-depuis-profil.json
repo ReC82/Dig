@@ -1,0 +1,22 @@
+{
+  "key": "2027-01-01-inviter-depuis-profil",
+  "ticket": 294,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🤝",
+  "link": "profile",
+  "audience": "registered",
+  "titles": {
+    "fr": "Invite un ami dès l'ouverture de ton profil",
+    "en": "Invite a friend as soon as you open your profile",
+    "nl": "Nodig een vriend uit zodra je je profiel opent",
+    "es": "Invita a un amigo nada más abrir tu perfil"
+  },
+  "summaries": {
+    "fr": "Ton lien personnel est maintenant juste sous ton pseudo. Partage ton invitation ou copie ton lien en un geste. Tu choisis toujours à qui l'envoyer.",
+    "en": "Your personal link is now right below your username. Share your invitation or copy your link in one tap. You always choose who receives it.",
+    "nl": "Je persoonlijke link staat nu vlak onder je naam. Deel je uitnodiging of kopieer je link met één tik. Jij kiest altijd naar wie je ze stuurt.",
+    "es": "Tu enlace personal está ahora justo debajo de tu nombre. Comparte tu invitación o copia tu enlace con un toque. Siempre eliges a quién enviarla."
+  }
+}

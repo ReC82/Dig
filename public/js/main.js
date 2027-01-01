@@ -7357,6 +7357,7 @@ function _renderProfilePanel() {
   else if (_profTab === 'badges') panel.innerHTML = _account ? '<div id="badges-panel" aria-live="polite"></div>' : `<p class="badges-note">${escapeHtml(t('badges.login'))}</p>`;
   else panel.innerHTML = _profileAccountHtml();
   if (_account && _profTab !== 'account') renderBadges();   // une lecture /api/me/badges par PROFILE_BADGES_TTL (cache partagé)
+  if (_profTab === 'overview' && _account) _bindReferralCard(panel);   // #294
   if (_profTab === 'account') {
     const container = document.getElementById('view-profile');
     if (_profSub === 'referral') _bindReferralCard(container);
@@ -7400,6 +7401,7 @@ function _profileOverviewHtml() {
         ${since}${x}
       </div>
     </section>
+    ${acc ? `<div id="prof-invite">${_inviteCardHtml()}</div>` : ''}
     <div class="prof-rows prof-settings-entry" data-disc-node="prof:settings">${_profileRow('data-profile-go="settings" id="prof-row-settings"', UiIcons.html('parametres', '⚙️'), t('settings.title'), t('profile.row_settings_state'))}</div>
     ${acc ? '<div class="prof-rows prof-settings-entry" id="prof-friends"></div><div class="prof-rows prof-settings-entry" id="prof-brotherhood"></div>' : ''}
     ${acc ? '' : `<section class="settings-section profile-guest">
@@ -7564,7 +7566,7 @@ function _onProfileClick(e) {
   const tabBtn = e.target.closest('[data-prof-tab]');
   if (tabBtn) { if (tabBtn.dataset.profTab !== _profTab || _profSub) _setProfileTab(tabBtn.dataset.profTab); return; }
   const go = e.target.closest('[data-prof-tab-go]');
-  if (go) { _setProfileTab(go.dataset.profTabGo, { returnTo: go.id ? `#${go.id}` : null }); document.getElementById(`prof-tab-${_profTab}`)?.focus({ preventScroll: true }); return; }
+  if (go) { _setProfileTab(go.dataset.profTabGo, { returnTo: go.id ? `#${go.id}` : null }); if (go.dataset.profSubGo) { _openProfileSub(go.dataset.profSubGo); return; } document.getElementById(`prof-tab-${_profTab}`)?.focus({ preventScroll: true }); return; }
   const sub = e.target.closest('[data-prof-sub]');
   if (sub) { _openProfileSub(sub.dataset.profSub); return; }
   if (e.target.closest('[data-prof-sub-back]')) { _profileUp(); return; }
@@ -7775,6 +7777,39 @@ function _referralCardHtml() {
   </section>`;
 }
 
+/**
+ * Aperçu du Profil (#294) : même lien, même message et mêmes actions que la carte complète (Compte), en compact.
+ * Parrainage en pause ou compte non éligible (#270) : rien n'est affiché, Compte en donne la raison.
+ */
+function _inviteCardHtml() {
+  const d = _referralData?.uid === _account?.id ? _referralData : null;
+  const v = d?.view;
+  if (v && (!v.enabled || !v.link)) return '';
+  const head = `<div class="invite-head"><span class="prof-row-ico" aria-hidden="true">🤝</span>
+      <span class="prof-row-main"><span class="prof-row-title" id="prof-invite-title">${t('referral.title')}</span><span class="prof-row-state">${t('referral.for_new')}</span></span>
+      ${v ? `<button type="button" class="profile-link invite-more" id="btn-invite-more" data-prof-tab-go="account" data-prof-sub-go="referral" aria-label="${escapeHtml(t('referral.details'))}" title="${escapeHtml(t('referral.details'))}">ⓘ</button>` : ''}</div>`;
+  const wrap = body => `<section class="settings-section invite-card" aria-labelledby="prof-invite-title">${head}${body}</section>`;
+  if (!v) return wrap(`<p class="profile-line invite-wait">${t(d?.error ? 'referral.error' : 'badges.loading')}</p>`);
+  const text = DigReferral.message(v.link);
+  const native = DigReferral.canShare();
+  return wrap(`<div class="referral-actions">
+      <button type="button" class="account-submit-btn referral-main" id="btn-referral-share"${native ? '' : ' aria-expanded="false" aria-controls="referral-choices"'}>📤 ${t('referral.share')}</button>
+    </div>
+    <div id="referral-choices" hidden>
+      <div class="referral-actions">
+        <a class="account-submit-btn referral-wa" id="btn-referral-whatsapp" href="${escapeHtml(DigReferral.whatsappUrl(text))}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(t('referral.whatsapp_aria'))}">WhatsApp</a>
+        <button type="button" class="account-submit-btn referral-alt" id="btn-referral-copy-message">📋 ${t('referral.copy_message')}</button>
+      </div>
+      <p class="profile-note">${t('referral.paste_hint')}</p>
+    </div>
+    <div class="invite-link">
+      <span class="referral-link" id="referral-link" role="group" aria-label="${escapeHtml(t('referral.link_label'))}">${escapeHtml(v.link)}</span>
+      <button type="button" class="profile-link" id="btn-referral-copy">🔗 ${t('referral.copy')}</button>
+    </div>
+    <p class="account-msg referral-msg" id="referral-msg" role="status" aria-live="polite"></p>
+    <p class="referral-message" id="referral-message" role="group" aria-label="${escapeHtml(t('referral.message_label'))}" hidden>${escapeHtml(text)}</p>`);
+}
+
 /** Œuf de parrainage (#157) : progression compacte, règles à la demande (ⓘ). */
 function _referralEggHtml(e) {
   if (!e || !e.enabled) return '';
@@ -7799,14 +7834,18 @@ function _bindReferralCard(container) {
   const copy = async (text, el, done) => {
     if (await DigReferral.copy(text)) { msg(t(done)); return; }
     msg(t('referral.copy_failed'));
-    if (el) getSelection()?.selectAllChildren(el);   // texte déjà sélectionné : il reste à toucher « Copier »
+    if (el) { el.hidden = false; getSelection()?.selectAllChildren(el); }   // texte déjà sélectionné : il reste à toucher « Copier »
   };
   const copyMessage = () => copy(DigReferral.message(link()), $('#referral-message'), 'referral.message_copied');
   $('#btn-referral-copy')?.addEventListener('click', () => copy(link(), $('#referral-link'), 'referral.copied'));
   $('#btn-referral-copy-message')?.addEventListener('click', copyMessage);
-  $('#btn-referral-share')?.addEventListener('click', async () => {
+  const choices = $('#referral-choices');   // Aperçu (#294) : WhatsApp et copie du message, à la demande
+  $('#btn-referral-share')?.addEventListener('click', async e => {
     msg('');
-    if (await DigReferral.share(DigReferral.message(link())) === 'failed') await copyMessage();   // annulation : sans effet
+    if (choices && !DigReferral.canShare()) { choices.hidden = !choices.hidden; e.currentTarget.setAttribute('aria-expanded', String(!choices.hidden)); return; }
+    if (await DigReferral.share(DigReferral.message(link())) !== 'failed') return;   // annulation : sans effet
+    if (choices) choices.hidden = false;
+    await copyMessage();
   });
 }
 
@@ -7824,6 +7863,14 @@ async function _loadReferral() {
 function _rerenderReferralCard() {
   const container = document.getElementById('view-profile');
   const card = container?.querySelector('#referral-card');
+  const box = container?.querySelector('#prof-invite');
+  if (box) {   // #294 : même lien déjà à l'écran → rien ne bouge (choix ouverts, message, focus)
+    const link = _referralData?.view?.enabled ? _referralData.view.link : null;
+    if (link && box.querySelector('#referral-link')?.textContent === link) return;
+    box.innerHTML = _inviteCardHtml();
+    _bindReferralCard(box);
+    return;
+  }
   if (!card) { _refreshProfileAccountRows(); return; }
   const tmp = document.createElement('div');
   tmp.innerHTML = _referralCardHtml();
