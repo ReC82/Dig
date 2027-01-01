@@ -89,3 +89,10 @@ Aucune décision utilisateur nécessaire.
 ## Reste à réaliser
 
 Rien dans ce ticket.
+
+## Nettoyage (#138)
+
+**Nettoyage fin de ticket #294** : 3 élément(s) supprimé(s) (441.3 Mo) · libre 17.45 Go → 17.87 Go · conservés 0 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-294-Q1kCDP (2.5 Mo)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-294/server/data/test-294.sqlite (4.0 Mo)
+- supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-294 (434.8 Mo)
