@@ -109,3 +109,12 @@ Aucune décision utilisateur nécessaire. Autels suivants documentés sans être
 ## 14. Reste à réaliser
 
 Rien dans ce ticket.
+
+## 15. Nettoyage
+
+**Nettoyage fin de ticket #295** : 5 élément(s) supprimé(s) (905.1 Mo) · libre 16.93 Go → 17.81 Go · conservés 0 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-295-L64Gpq (30.6 Mo)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-295/server/data/test-trial-hub-269-1094220.sqlite (968 Ko)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-295/server/data/test-trial-hub-269-1107729.sqlite (968 Ko)
+- supprimé : worktree de release /home/ubuntu/dig-worktrees/release-f47f6e7 (436.3 Mo)
+- supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-295 (436.3 Mo)
