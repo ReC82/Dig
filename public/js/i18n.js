@@ -1285,6 +1285,8 @@ const I18n = (() => {
         start_origin: "Ouvre DIG! depuis son adresse officielle pour lier Discord.",
       },
       referral: {
+        for_new: "Pour un nouveau joueur, avec ton lien personnel",
+        details: "Récompenses et suivi du parrainage",
         egg_title: "Œuf de parrainage",
         egg_progress: "{q} / {g} amis à {d} m",
         egg_done: "Œuf reçu ! Retrouve-le dans Collection → 🎒 Inventaire → 🥚 Objets spéciaux.",
@@ -3095,6 +3097,8 @@ const I18n = (() => {
         start_origin: "Open DIG! from its official address to link Discord.",
       },
       referral: {
+        for_new: "For a new player, with your personal link",
+        details: "Referral rewards and tracking",
         egg_title: "Referral egg",
         egg_progress: "{q} / {g} friends at {d} m",
         egg_done: "Egg received! Find it in Collection → 🎒 Inventory → 🥚 Special items.",
@@ -4905,6 +4909,8 @@ const I18n = (() => {
         start_origin: "Open DIG! via het officiële adres om Discord te koppelen.",
       },
       referral: {
+        for_new: "Voor een nieuwe speler, met je persoonlijke link",
+        details: "Beloningen en opvolging van je uitnodigingen",
         egg_title: "Peterschapsei",
         egg_progress: "{q} / {g} vrienden op {d} m",
         egg_done: "Ei ontvangen! Je vindt het in Collectie → 🎒 Inventaris → 🥚 Speciale voorwerpen.",
@@ -6715,6 +6721,8 @@ const I18n = (() => {
         start_origin: "Abre DIG! desde su dirección oficial para vincular Discord.",
       },
       referral: {
+        for_new: "Para un jugador nuevo, con tu enlace personal",
+        details: "Recompensas y seguimiento de tus invitaciones",
         egg_title: "Huevo de padrino",
         egg_progress: "{q} / {g} amigos a {d} m",
         egg_done: "¡Huevo recibido! Encuéntralo en Colección → 🎒 Inventario → 🥚 Objetos especiales.",

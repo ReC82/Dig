@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1756/1756 textes. Absents → français. */
+/* Italian (preview) : 1758/1758 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -1538,12 +1538,14 @@ I18n.registerLocale("it", {
   "count_registered": "Amici iscritti grazie a te",
   "count_waiting": "Iscritti che non hanno ancora iniziato",
   "credited": "+{n} frammento/i di invito: un amico invitato ha iniziato a giocare!",
+  "details": "Ricompense e andamento degli inviti",
   "disabled": "Gli inviti sono in pausa per il momento.",
   "egg_done": "Uovo ricevuto! Lo trovi in Collezione → 🎒 Inventario → 🥚 Oggetti speciali.",
   "egg_progress": "{q} / {g} amici a {d} m",
   "egg_rules": "Quando {g} amici diversi, iscritti con il tuo link, raggiungono {d} m verificati dal server (con almeno {m} blocchi scavati a mano), ricevi un uovo di {DIGLING} unico, una sola volta. Una volta raggiunti, i {d} m restano validi anche dopo la fine della stagione. Gli account revocati o bloccati non contano.",
   "egg_title": "Uovo degli inviti",
   "error": "Impossibile caricare il tuo link ora. Riprova più tardi.",
+  "for_new": "Per un nuovo giocatore, con il tuo link personale",
   "form_notice": "🤝 Invito di un amico: la tua iscrizione sarà collegata a lui o lei.",
   "ineligible": "Gli inviti non sono disponibili per questo account.",
   "intro": "Il messaggio è pronto: scegli a chi inviarlo. Non parte nulla senza di te.",

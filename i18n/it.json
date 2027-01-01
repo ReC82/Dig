@@ -9402,6 +9402,13 @@
    "by": "claude-opus-5-5 (session #99, relu)",
    "at": "2026-12-05T20:30:00.000Z"
   },
+  "referral.details": {
+   "text": "Ricompense e andamento degli inviti",
+   "src": "46080325a5dc",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #294, relu)",
+   "at": "2027-01-01T16:18:32.394Z"
+  },
   "referral.disabled": {
    "text": "Gli inviti sono in pausa per il momento.",
    "src": "6061e7ff8dc2",
@@ -9443,6 +9450,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #99, relu)",
    "at": "2026-12-05T20:30:00.000Z"
+  },
+  "referral.for_new": {
+   "text": "Per un nuovo giocatore, con il tuo link personale",
+   "src": "3922e58dab1c",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #294, relu)",
+   "at": "2027-01-01T16:18:32.393Z"
   },
   "referral.form_notice": {
    "text": "🤝 Invito di un amico: la tua iscrizione sarà collegata a lui o lei.",
