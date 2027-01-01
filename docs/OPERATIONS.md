@@ -1101,3 +1101,17 @@ butin, les chances, les coûts, l'énergie, l'XP ni les maladies. Même calendri
 - **Vie privée** : ni son, ni texte, ni mode choisi n'arrivent au serveur ; `POST /api/grimoire/ritual` est le même qu'avec les signes. La voix ne prouve rien : le serveur juge la page et l'œuf.
 - **Écoute** : 12 s au plus, coupée au succès, à l'arrêt, à l'erreur, onglet caché ou écran quitté. Tolérance : `TOLERANCE` (25 % de lettres fausses par moitié de formule).
 - **Nouvelle page** : ajouter `spoken` (cinq langues, deux moitiés séparées par une virgule, mots courants). Parcours : `test/e2e/grimoire-voice-293.e2e.js` (moteur simulé).
+
+## Autels des artisans (#295)
+
+- **Principe** (`server/altars.js`, drapeau `altars`) : un petit édifice par métier, 1×1, un seul par village. Posé, il permet de payer en pièces pour raccourcir la fabrication en cours de SON atelier. Aujourd'hui :
+  Autel du bois (`autel_bois`) pour la Scierie, planches et carriole. Construction : 1 000 000 pièces, 20 bois, 5 minerais d'or, et une Scierie déjà posée (`registerBuildNeed`).
+- **Prix** : forfait 100 000 + 5 000 par minute réellement retirée, arrondie au-dessus. Formule unique dans `public/js/altar.js`, refaite par le serveur à son heure. Moitié du temps, ou fin. Forfait dû à chaque fois.
+- **Garanties** : le joueur envoie le lot, l'échéance, la version du barème et le prix vus. Lot fini, déjà raccourci, barème changé ou prix plus haut : refus, rien n'est débité. Le temps passé à confirmer fait seulement baisser le prix.
+- **Hors périmètre, à ne pas ouvrir sans décision** : incubation, sorties, entraînement, événements, quotas, délais, classements. Un lot accéléré (`sawmill_crafts.boosts`) ne compte pas dans la quête hebdomadaire « fabrications ».
+- **Régler** : panel → 🏡 Mon village → Niveaux & forge → « Autels des artisans » (forfait, prix par minute, fabrications ouvertes ; version et journal). Coût du bâtiment : onglet Bâtiments.
+- **Historique** : `village_ops`, opération `altar_boost` (recette, temps gagné, prix, barème), en ajout seul ; 20 derniers dans le panel, 5 derniers sur l'écran de l'autel.
+- **Arrêt** : drapeau `altars` OFF. Autels, lots raccourcis et journal conservés. À faire AVANT un retour au code précédent, qui ne connaît pas ce bâtiment (il réapparaît au retour de cette version).
+- **Nouvel autel** : une entrée dans `ALTARS`, `TRADES` (atelier, lot en cours, avance de l'échéance) et `DEFAULTS`, le bâtiment au catalogue (type `altar`), son image, et `_jobOf` dans `village.js`. Pistes, non décidées :
+  braises (Fonderie ; attention, les lingots servent à la Forge, donc aux dégâts), essences (Alchimie ; potions de minage à exclure), engrenages (mécanique). Prix plus élevés, à fixer par le propriétaire.
+- Chiffrage : `node tools/balance/altar-295-sim.js`. Parcours : `test/e2e/altar-295.e2e.js`.

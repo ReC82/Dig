@@ -514,6 +514,14 @@ const FEATURES = {
     ownEntry: true,
     description: 'Mon village → Atelier de mécanique : trois pièces fabriquées avec des lingots, sans usage pour l\'instant (aucune recette n\'en demande). Recettes, durées et taille de lot : 🏡 Mon village → Niveaux & forge. OFF : plus de construction ni de fabrication ; bâtiments, pièces et lots en cours conservés. La fonte de l\'or, de l\'argent et du platine se règle à part, dans la carte Fonte.',
   },
+  altars: {
+    label: 'Autels des artisans : accélérer une fabrication en pièces',
+    ticket: 295,
+    beta: true,
+    items: 'none',
+    ownEntry: true,
+    description: 'Mon village → Autel du bois, puis Scierie pendant une fabrication : moitié du temps ou fin immédiate, contre des pièces. Prix et fabrications ouvertes : 🏡 Mon village → Niveaux & forge. OFF : ni construction ni accélération ; autels posés et fabrications en cours conservés.',
+  },
   cart_trial: {
     label: 'Scierie et récolte longue (essai rapide)',
     ticket: 281,

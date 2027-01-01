@@ -79,6 +79,10 @@ const FEATURES = [
   { key: 'mechanics', since: '2026-12-31', minBlocks: 300, label: 'Village › Atelier de mécanique',
     gate: uid => { try { return require('./mechanics').isPublic() && _villageReal(uid) && _building('mecanique', uid); } catch (_) { return false; } },
     evidence: "SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'mecanique' LIMIT 1" },
+  // #295 (01/01/2027) : Autel du bois, montré à qui a déjà une Scierie
+  { key: 'altars', since: '2027-01-01', minBlocks: 300, label: 'Village › Autel du bois',
+    gate: uid => { try { return require('./altars').isPublic() && _villageReal(uid) && _building('autel_bois', uid) && !!require('./sawmill').villageView(uid) && !!db.getDb().prepare("SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'scierie' LIMIT 1").get(uid); } catch (_) { return false; } },
+    evidence: "SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'autel_bois' LIMIT 1" },
   // #239 (30/12) : Composteur (engrais pour une culture)
   { key: 'compost', since: '2026-12-30', minBlocks: 300, label: 'Village › Composteur',
     gate: uid => { try { return require('./compost').isPublic() && _villageReal(uid) && _building('composteur', uid); } catch (_) { return false; } },

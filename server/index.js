@@ -3292,6 +3292,7 @@ require('./magic').register(app, { limit, requireAdmin, actorOf: req => `admin (
 require('./magicTrial').register(app, { limit });
 require('./sawmill').register(app, { requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Scierie (#281)
 require('./mechanics').register(app, { requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Atelier de mécanique (#287)
+require('./altars').register(app, { requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Autels des artisans (#295)
 require('./climate').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // climats et Pharmacie (#279)
 require('./rageRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // mode Rage + potions (#166)
 require('./mineLots').register(app, { limit });   // derniers lots de matériaux (#274)
@@ -4047,6 +4048,8 @@ require('./sawmill').init();   // Scierie et carriole de récolte (#281) : table
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./sawmill').applyOwnerDecisions(); require('./cartTrial').applyOpening(); }
 require('./mechanics').init();   // Atelier de mécanique (#287) : deux tables en ajout seul ; ouvert à tous (GO du 31/12), une fois
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./mechanics').applyOwnerDecisions();
+require('./altars').init();   // Autels des artisans (#295), après la Scierie : une table de réglages ; ouverts à tous (GO du 01/01), une fois
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./altars').applyOwnerDecisions();
 require('./compost').init();   // Composteur et engrais (#239) : table en ajout seul ; ouvert à tous (GO du 29/12), une fois
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./compost').applyOwnerDecisions();
 require('./farm').init();   // Ferme (#227) : porte du bâtiment ; ouverte à tous (GO du 28/12), une fois

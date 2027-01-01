@@ -559,6 +559,14 @@ PROMPTS['part-gear'] = { kind: 'sprite', prompt: partPrompt('one chunky toothed 
 PROMPTS['part-spring'] = { kind: 'sprite', prompt: partPrompt('one thick helical COIL SPRING standing slightly tilted, five wide well separated turns of bright silvery steel wire, flat closed ends, strong light and dark contrast between front and back turns.') };
 PROMPTS['part-axle'] = { kind: 'sprite', prompt: partPrompt('one short sturdy MECHANICAL AXLE lying diagonally from bottom-left to top-right: a thick polished cylindrical dark steel shaft with two raised pale icy-teal metal collars near its ends and a small square key at one tip.') };
 
+// #295 : Autels des artisans. Un autel par métier, même famille (totem 1×1 sur socle de pierre) : bois ici ; plus tard braises, essences, engrenages.
+PROMPTS['altar-wood-1'] = {
+  kind: 'building', ref: 'sawmill-1',
+  prompt: 'Original game asset in the exact same style, high top-down frontal camera, light and rendering as the reference image, but a completely different object (do NOT copy the sawmill, no roof, no bench, no log pile): a small ' +
+    'woodcarver\'s ALTAR, one compact carved wooden TOTEM standing on a low square mossy grey-stone plinth, whose footprint is a single square grid tile. The totem is one thick upright tree trunk of warm honey wood; its big round top face shows bold concentric ' +
+    'GROWTH RINGS glowing softly amber, like a magic target; below it a carved relief of a crossed axe and hand saw, and two short carved side wings shaped like leaves. A thin band of bright copper around the trunk, two small green sprouts growing from the bark, ' +
+    'a few golden wood shavings on the plinth. Perfectly frontal, left-right symmetric, no isometric rotation, slightly taller than wide, bold readable silhouette at 32 pixels. No face, no skull, no religious symbol, no flame, no candle, no person, no animal, no letters, no text. ' +
+    'Whole object visible and centred with a small margin. Fully transparent background, no ground tile, no grass, no shadow on the ground, no border.' };
 function lotEntries(){ return oa.readLedger(LOT_LEDGER); }
 
 function latestSource(id) {

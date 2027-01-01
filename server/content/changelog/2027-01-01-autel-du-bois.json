@@ -1,0 +1,23 @@
+{
+  "key": "2027-01-01-autel-du-bois",
+  "ticket": 295,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🪵",
+  "image": "/assets/village/v1/altar-wood-1-256.webp",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "🪵 Autel du bois : accélère ta Scierie",
+    "en": "🪵 Wood altar: speed up your Sawmill",
+    "nl": "🪵 Houtaltaar: versnel je Zagerij",
+    "es": "🪵 Altar de la madera: acelera tu Aserradero"
+  },
+  "summaries": {
+    "fr": "Construis l'Autel du bois dans ton village dès que tu as une Scierie. Pendant une fabrication, tu peux alors payer beaucoup de pièces pour retirer la moitié du temps restant ou finir tout de suite. C'est facultatif : sans payer, tout se termine normalement.",
+    "en": "Build the Wood altar in your village once you have a Sawmill. During a craft, you can then pay a lot of coins to remove half the remaining time or finish right away. It is optional: without paying, everything finishes normally.",
+    "nl": "Bouw het Houtaltaar in je dorp zodra je een Zagerij hebt. Terwijl er iets gemaakt wordt, kun je dan veel munten betalen om de helft van de resterende tijd weg te halen of meteen af te ronden. Het is vrijblijvend: zonder te betalen is alles gewoon op tijd klaar.",
+    "es": "Construye el Altar de la madera en tu aldea cuando tengas un Aserradero. Durante una fabricación, podrás pagar muchas monedas para quitar la mitad del tiempo restante o terminar al momento. Es opcional: sin pagar, todo termina con normalidad."
+  }
+}

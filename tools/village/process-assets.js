@@ -247,6 +247,8 @@ async function main() {
   if (process.argv.includes('--compost')) { console.log(JSON.stringify({ 'compost-1': await processBuilding('compost-1'), fertilizer: await processBuilding('fertilizer', [256]) }, null, 2)); return; }
   // --sawmill : Scierie et carriole de récolte (#281)
   if (process.argv.includes('--sawmill')) { console.log(JSON.stringify({ 'sawmill-1': await processBuilding('sawmill-1'), 'harvest-cart': await processBuilding('harvest-cart', [256, 128]) }, null, 2)); return; }
+  // --altar : Autel du bois (#295)
+  if (process.argv.includes('--altar')) { console.log(JSON.stringify({ 'altar-wood-1': await processBuilding('altar-wood-1') }, null, 2)); return; }
   // --mechanics : lingots d'or, d'argent et de platine, Atelier de mécanique et ses pièces (#287)
   if (process.argv.includes('--mechanics')) {
     const o = { 'mechanics-1': await processBuilding('mechanics-1') };
