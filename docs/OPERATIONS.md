@@ -1090,3 +1090,14 @@ butin, les chances, les coûts, l'énergie, l'XP ni les maladies. Même calendri
   sur OFF ; les tables et l'espèce restent en base et réapparaissent au retour de cette version.
 - **Nouvelle page** : une ligne dans `PAGES`, son édition d'œuf, une image (`tools/creatures/generate-grimoire-page.js`, découpe sans appel payant) et ses noms. Une page se cherche après l'autre.
 - Essai rapide : `grimoire_trial`. Parcours : `test/e2e/grimoire-292.e2e.js`.
+
+### Incantation récitée au micro (#293)
+
+- **Drapeau `grimoire_voice`** (public, facultatif) : bouton « Réciter à voix haute » à côté de « Tracer les signes », page assemblée, vraie quête et essai rapide. OFF : seulement les signes,
+  rien de perdu ; à couper avant un retour au code d'avant.
+- **Moteur** : `public/js/voiceRite.js`, reconnaissance du navigateur, aucun fournisseur ni coût. Sur l'appareil si `SpeechRecognition.available({ processLocally: true })` le permet
+  (Chrome et Edge 139+, Firefox 160+, ordinateur seulement) ; sinon service du navigateur, après accord à chaque ouverture de la page ; sinon signes seuls. Chrome Android et
+  Safari n'offrent pas la reconnaissance locale (données MDN du 01/01/2027).
+- **Vie privée** : ni son, ni texte, ni mode choisi n'arrivent au serveur ; `POST /api/grimoire/ritual` est le même qu'avec les signes. La voix ne prouve rien : le serveur juge la page et l'œuf.
+- **Écoute** : 12 s au plus, coupée au succès, à l'arrêt, à l'erreur, onglet caché ou écran quitté. Tolérance : `TOLERANCE` (25 % de lettres fausses par moitié de formule).
+- **Nouvelle page** : ajouter `spoken` (cinq langues, deux moitiés séparées par une virgule, mots courants). Parcours : `test/e2e/grimoire-voice-293.e2e.js` (moteur simulé).

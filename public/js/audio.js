@@ -113,7 +113,7 @@ const DigAudio = {
   _hidden() { return typeof document !== 'undefined' && document.visibilityState === 'hidden'; },
   /** Appelé à chaque geste du joueur (capture) : crée/relance le contexte seulement si un réglage est actif. */
   unlock() {
-    if (!this._anyOn() || this._hidden()) return;
+    if (!this._anyOn() || this._hidden() || this._hushed) return;
     const ctx = this._ensureCtx();
     if (!ctx) return;
     if (ctx.state !== 'running') { try { ctx.resume(); } catch (_) { /* refusé hors geste */ } }
@@ -286,6 +286,13 @@ const DigAudio = {
     this._musicOn = false;
     if (this._musicTimer) { clearTimeout(this._musicTimer); this._musicTimer = null; }
     if (this._ctx && this._musicBus) this._musicBus.gain.setTargetAtTime(0, this._ctx.currentTime, 0.15);
+  },
+  /** Silence pendant une écoute au micro (#293), puis reprise. Sur iPhone, la session « ambient » interdit le micro : rendue le temps de l'écoute. */
+  hush(on) {
+    const a = typeof navigator !== 'undefined' && navigator.audioSession;
+    if (on === !!this._hushed) return; this._hushed = on;
+    try { if (a) { if (on) { this._wasType = a.type; a.type = 'play-and-record'; } else a.type = this._wasType; } } catch (_) { /* non modifiable */ }
+    if (this._ctx && (on || !this._hidden())) (on ? this._ctx.suspend() : this._ctx.resume()).catch(() => {});
   },
   musicPlaying() { return this._musicOn; },
 

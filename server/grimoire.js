@@ -22,11 +22,12 @@ const creatures = require('./creatures');
 const { dayOf } = require('./filons');
 const { EDITION_ID } = require('./spiritSpecies292');
 
-const KEY = 'grimoire';
+const KEY = 'grimoire', VOICE = 'grimoire_voice';
 const SOURCES = ['mine', 'challenge', 'trip', 'discovery', 'harvest'];
 const N = (fr, en, nl, es, it) => ({ fr, en, nl, es, it });
 const PAGES = [{ id: 'voiles', editionId: EDITION_ID, names: N('Grimoire des voiles', 'Grimoire of Veils', 'Grimoire van de Sluiers', 'Grimorio de los Velos', 'Grimorio dei Veli'),
-  formula: 'Issa velu, noro thil amé', signs: 5, pieces: SOURCES.map((source, i) => ({ id: `p${i + 1}`, source })) }];
+  formula: 'Issa velu, noro thil amé',
+  spoken: N('Que le voile s\'ouvre, que l\'esprit s\'éveille', 'Let the veil open, let the spirit awaken', 'Laat de sluier opengaan, laat de geest ontwaken', 'Que el velo se abra, que el espíritu despierte', 'Che il velo si apra, che lo spirito si risvegli'), signs: 5, pieces: SOURCES.map((source, i) => ({ id: `p${i + 1}`, source })) }];
 const BY_ID = new Map(PAGES.map(p => [p.id, p]));
 /** Barème provisoire et réversible (tools/balance/grimoire-292-sim.js) : `pct` = chance par action, `max` = garantie ; `max` 0 ferme la source, la voie de secours reste. */
 const DEFAULTS = { dailyMax: 2, altBlocks: 250, mineDepth: 40,
@@ -92,6 +93,8 @@ function init() {
 // ── Accès et réglages ────────────────────────────────────────────────────────────
 
 function open(userId) { try { const a = previews.access(KEY, userId); return a.allowed === true && a.reason !== 'test'; } catch (_) { return false; } }
+/** Formule à réciter au micro (#293) : drapeau `grimoire_voice`. Le navigateur écoute et compare ; le serveur ne reçoit ni son, ni texte, ni choix, et juge l'incantation comme avant. */
+const spoken = (userId, p) => { try { return previews.access(VOICE, userId).allowed === true ? p.spoken : null; } catch (_) { return null; } };
 const isPublic = () => { try { return previews.settings(KEY).mode === 'public'; } catch (_) { return false; } };
 function _must(userId) { if (!open(userId)) throw new GrimoireError(404, 'Fonctionnalité indisponible.', 'preview_off'); }
 
@@ -252,7 +255,7 @@ function view(userId) {
     });
     const found = pieces.filter(x => x.found).length;
     return { id: p.id, names: p.names, pieces, found, total: p.pieces.length, searching: p.id === searching, alt: pieces[0].found ? Math.min(s.altBlocks, n.alt ?? 0) : null,
-      state: all ? 'done' : r ? 'assembled' : found === p.pieces.length ? 'complete' : 'search', formula: r ? p.formula : null, signs: p.signs, doneAt: r?.done_ms ?? null, egg: all ? _eggImage(p) : null };
+      state: all ? 'done' : r ? 'assembled' : found === p.pieces.length ? 'complete' : 'search', formula: r ? p.formula : null, spoken: r && !all ? spoken(userId, p) : null, signs: p.signs, doneAt: r?.done_ms ?? null, egg: all ? _eggImage(p) : null };
   }) };
 }
 /** Morceaux dont la fenêtre n'a pas encore été fermée (toute activité, tout appareil) : joints à chaque sauvegarde. */
@@ -278,18 +281,19 @@ function adminView() {
 // ── Décision du propriétaire (une fois) ─────────────────────────────────────────
 
 const OPENING = { id: 'issue292-grimoire-public-2026-12-31', note: 'GO écrit du propriétaire du 31/12/2026 (#292) : première quête réelle du Grimoire des voiles pour tous les inscrits, déployée après contrôles sans approbation intermédiaire' };
+const VOICE_OPENING = { id: 'issue293-grimoire-voice-public-2027-01-01', key: VOICE, note: 'Demande écrite du propriétaire du 01/01/2027 (#293) : incantation récitée au micro, facultative, déployée si viable avec drapeau réversible, sans seconde validation' };
 /** Ouvre une seule fois, si le drapeau n'a jamais été touché (un OFF du panel est respecté) et si l'œuf peut vraiment apparaître. */
 function applyOpening(d = OPENING) {
-  const c = conn();
+  const c = conn(), key = d.key ?? KEY;
   try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return null; }
   try {
     const done = db.runTransaction(() => {
       if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
-      if (!PAGES.every(p => creatures.editions().find(e => e.id === p.editionId)?.status === 'active')) throw new Error('édition de l\'œuf pas encore active');
-      const s = previews.settings(KEY), first = s.mode === 'off' && s.updatedAt == null;
-      if (first) previews.updateSettings(KEY, { mode: 'public', go: 'GO', note: d.note }, { actor: `décision ${d.id}` });
-      const out = { [KEY]: first ? 'public' : `inchangé (${s.mode})` };
-      c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)').run(d.id, `previews_${KEY}`, JSON.stringify({ [KEY]: s.mode }), JSON.stringify(out), first ? 'applied' : 'skipped');
+      if (key === KEY && !PAGES.every(p => creatures.editions().find(e => e.id === p.editionId)?.status === 'active')) throw new Error('édition de l\'œuf pas encore active');
+      const s = previews.settings(key), first = s.mode === 'off' && s.updatedAt == null;
+      if (first) previews.updateSettings(key, { mode: 'public', go: 'GO', note: d.note }, { actor: `décision ${d.id}` });
+      const out = { [key]: first ? 'public' : `inchangé (${s.mode})` };
+      c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)').run(d.id, `previews_${key}`, JSON.stringify({ [key]: s.mode }), JSON.stringify(out), first ? 'applied' : 'skipped');
       return out;
     });
     if (done) console.log(`[grimoire] Décision ${d.id} : ${JSON.stringify(done)}`);
@@ -326,4 +330,4 @@ function register(app, { limit, requireAdmin, actorOf }) {
   admin('put', req => updateSettings(req.body ?? {}, { actor: actorOf(req) }));
 }
 
-module.exports = { KEY, PAGES, SOURCES, DEFAULTS, LIMITS, OPENING, init, applyOpening, isPublic, open, settings, updateSettings, draw, act, onSave, assemble, ritual, isPattern, seen, view, news, publicSource, adminView, register, _setNow, _setRand };
+module.exports = { KEY, VOICE, VOICE_OPENING, spoken, PAGES, SOURCES, DEFAULTS, LIMITS, OPENING, init, applyOpening, isPublic, open, settings, updateSettings, draw, act, onSave, assemble, ritual, isPattern, seen, view, news, publicSource, adminView, register, _setNow, _setRand };

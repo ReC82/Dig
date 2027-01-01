@@ -70,6 +70,7 @@ function privacyPage(host, canonicalHost) {
     <tr><td>Sauvegarde de partie, résultats de saison</td><td>Retrouver ta progression sur tes appareils ; classement</td><td>Exécution du service</td></tr>
     <tr><td>Pseudo et score dans le classement</td><td>Classement public de la saison</td><td>Exécution du service</td></tr>
     <tr><td>Notifications du téléphone (facultatives) : adresse technique d'envoi fournie par ton navigateur, type d'appareil (ex. « Chrome · Android »), langue et catégories choisies</td><td>T'envoyer seulement les notifications que tu as cochées</td><td>Consentement (retrait à tout moment dans Paramètres → Notifications du téléphone ; effacé à la déconnexion)</td></tr>
+    <tr><td>Voix (facultatif, incantation du Grimoire) : reconnue par ton navigateur, sur ton appareil ou par son service vocal (Google, Apple, Microsoft…) après ton accord ; DIG! ne reçoit ni le son ni le texte</td><td>Réciter la formule au lieu de tracer les signes</td><td>Consentement (à chaque fois ; retrait du micro dans les réglages du navigateur)</td></tr>
     <tr><td>Statistiques de clics et de progression, événements de sécurité (adresse IP uniquement sous forme d'empreinte non réversible)</td><td>Lutter contre la triche, les robots et les abus</td><td>Intérêt légitime (jeu équitable, sécurité)</td></tr>
   </table>
   <p>Les journaux de sécurité sont supprimés après 90 jours. Les données ne sont ni vendues ni transmises à des

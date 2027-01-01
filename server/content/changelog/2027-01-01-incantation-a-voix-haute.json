@@ -1,0 +1,23 @@
+{
+  "key": "2027-01-01-incantation-a-voix-haute",
+  "ticket": 293,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🎙️",
+  "image": "/assets/news/v1/grimoire-256.webp",
+  "link": "grimoire",
+  "audience": "registered",
+  "titles": {
+    "fr": "Récite l'incantation à voix haute",
+    "en": "Say the incantation out loud",
+    "nl": "Spreek de spreuk hardop uit",
+    "es": "Recita el conjuro en voz alta"
+  },
+  "summaries": {
+    "fr": "Quand la page du Grimoire est entière, tu peux lire la formule au micro et voir les mots s'illuminer. C'est au choix : tracer les signes donne exactement la même chose. DIG! ne reçoit jamais ta voix.",
+    "en": "When the Grimoire page is whole, you can read the words into your microphone and watch them light up. It is up to you: tracing the signs gives exactly the same result. DIG! never receives your voice.",
+    "nl": "Als de bladzijde van het Grimoire heel is, kun je de spreuk in je microfoon voorlezen en zie je de woorden oplichten. De keuze is aan jou: de tekens volgen geeft precies hetzelfde. DIG! krijgt je stem nooit.",
+    "es": "Cuando la página del Grimorio está entera, puedes leer el conjuro al micrófono y ver cómo se iluminan las palabras. Tú eliges: trazar los signos da exactamente lo mismo. DIG! nunca recibe tu voz."
+  }
+}
