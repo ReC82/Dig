@@ -18,7 +18,7 @@ bench() {   # mesure, puis état du serveur ; retire tout ce que la session a po
 }
 if [[ "${1:-}" == --suite ]]; then
   [[ $EUID == 0 && -f "$S/args" ]] || die "étape automatique"
-  systemctl disable -q dig-suite.timer; rm -f "$U.timer" "$U.service"; systemctl daemon-reload   # une seule fois, quoi qu'il arrive
+  systemctl disable -q --now dig-suite.timer; rm -f "$U.timer" "$U.service"; systemctl daemon-reload   # une seule fois, quoi qu'il arrive
   trap 'rm -rf -- "$S"' EXIT; mapfile -t ARGS <"$S/args"; timeout 300 cloud-init status --wait >/dev/null 2>&1 || true
   if [[ -f "$S/reboot" ]]; then say "— Après redémarrage —"; python3 -I "$S/src/deploy/vps/cloud-init-fix.py" verify >>"$OUT" 2>&1 || { say "FIN : cloud-init non réparé, pas de mesure"; exit 0; }; fi
   bench "${ARGS[@]}"; exit 0
@@ -39,4 +39,4 @@ systemctl daemon-reload; systemctl enable -q dig-suite.timer
 if [[ -f "$S/reboot" ]]; then
   say "redémarrage dans 5 s ; la suite part seule"; echo "Reviens dans 40 min environ, puis : sudo cat $OUT   (terminé quand la dernière ligne commence par FIN)"
   systemd-run --quiet --on-active=5 systemctl reboot
-else systemctl start dig-suite.timer; echo "Mesure lancée. Dans 40 min environ : sudo cat $OUT   (terminé quand la dernière ligne commence par FIN)"; fi
+else systemctl restart dig-suite.timer; echo "Mesure lancée. Dans 40 min environ : sudo cat $OUT   (terminé quand la dernière ligne commence par FIN)"; fi
