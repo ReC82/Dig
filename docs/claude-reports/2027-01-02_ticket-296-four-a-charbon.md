@@ -67,7 +67,7 @@ Proposition du ticket, gardée telle quelle : **3 bois → 1 charbon, 8 min**, j
 ## 6. Vérifications
 
 - **Tests locaux** : profil CRITIQUE, 410/410 fichiers, 3292/3292 verts, 23 min 11 s (arbre `196a590ee6fd`). Preuve réutilisée pour `develop` et la release, contenu identique.
-- **GitHub Actions** : branche [success](https://github.com/ReC82/Dig/actions/runs/53284831753), `develop` [success](https://github.com/ReC82/Dig/actions/runs/53287263384), `main` [@@MAIN@@](https://github.com/ReC82/Dig/actions/runs/53287679544).
+- **GitHub Actions** : branche [success](https://github.com/ReC82/Dig/actions/runs/53284831753), `develop` [success](https://github.com/ReC82/Dig/actions/runs/53287263384), `main` [success](https://github.com/ReC82/Dig/actions/runs/53287679544).
 - **Nouveaux tests** `test/charcoal-296.test.js` (10) : départ sans charbon, bois débité une fois, refus 1 ms avant l'heure, retour hors ligne, requête rejouée, deux appareils, fonte et construction payées avec ce charbon, planches et carriole en parallèle, autel, aucune table de minage touchée, réglages, arrêt.
 - **Navigateur** (serveur de test, attentes avancées) : `test/e2e/charcoal-296.e2e.js`, 94 contrôles, 0 échec, en 320 FR, 320 NL, 390 ES, PC EN et au panel.
 - **Non vérifié** : téléphone réel, et une vraie attente de 8 min en production.
@@ -114,4 +114,8 @@ Rien dans ce ticket. Idée signalée, non faite : un raccourci « Fabriquer au f
 
 ## 14. Nettoyage
 
-@@NET@@
+**Nettoyage fin de ticket #296** : 4 élément(s) supprimé(s) (905.2 Mo) · libre 16.90 Go → 17.78 Go · conservés 0 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-296-AzVGoz (28.6 Mo)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-296/server/data/test-trial-hub-269-1347073.sqlite (968 Ko)
+- supprimé : worktree de release /home/ubuntu/dig-worktrees/release-a81e906 (437.8 Mo)
+- supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-296 (437.8 Mo)
