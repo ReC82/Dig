@@ -18,6 +18,7 @@ const village   = require('./village');
 const conn = () => db.getDb();
 const KEY = 'mechanics', TYPE = 'mecanique', KIND = 'mechanics';
 const { VillageError } = village;
+const { craftMs } = require('../public/js/playerLevel').PlayerLevel;
 const _json = (s, d) => { try { return s ? JSON.parse(s) ?? d : d; } catch (_) { return d; } };
 const N = (fr, en, nl, es, it) => ({ fr, en, nl, es, it });
 const _part = (id, file, icon, color, names) => ({ id, category: 'refined', rarity: 'rare', icon, color, image: `/assets/village/v1/${file}-256.webp`, names });
@@ -114,6 +115,8 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
 
 // ── Fabrication ──────────────────────────────────────────────────────────────────
 
+/** Main experte (#160) : % de durée en moins sur les nouvelles commandes. */
+const craftPct = userId => require('./playerXp').effectOf(userId, 'main_experte');
 const active = userId => conn().prepare('SELECT * FROM mechanics_crafts WHERE user_id = ? AND collected_ms IS NULL').get(userId) ?? null;
 function _op(userId, kind, body, opts, fn) {
   if (!open(userId)) throw new VillageError(404, 'Fonctionnalité indisponible.', 'mechanics_off');
@@ -133,12 +136,14 @@ function start(userId, body = {}, opts = {}) {
     if (!Number.isSafeInteger(qty) || qty < 1 || qty > s.maxQty) throw new VillageError(400, `Quantité : entre 1 et ${s.maxQty}.`, 'bad_qty');
     if (body.version !== undefined && body.version !== s.version) throw new VillageError(409, 'La recette vient de changer : vérifie le nouveau coût.', 'recipe_changed');
     if (!x.enabled) throw new VillageError(409, 'Cette recette est en pause.', 'recipe_off');
+    const pct = craftPct(userId);
+    if (body.pct !== undefined && body.pct !== pct) throw new VillageError(409, 'La durée vient de changer : vérifie-la.', 'recipe_changed');
     const cost = { coins: x.coins * qty, gems: 0, fragments: 0, materials: Object.fromEntries(Object.entries(x.materials).map(([k, q]) => [k, q * qty])) };
-    const paid = village.pay(scope, userId, stockKey, cost, req), readyMs = now + x.minutes * 60_000 * qty;
+    const paid = village.pay(scope, userId, stockKey, cost, req), readyMs = now + craftMs(x.minutes * 60_000 * qty, pct);
     const craftId = Number(conn().prepare('INSERT INTO mechanics_crafts (user_id, item, qty, cost, version, started_ms, ready_ms) VALUES (?, ?, ?, ?, ?, ?, ?)')
       .run(userId, id, qty, JSON.stringify(cost), s.version, now, readyMs).lastInsertRowid);
     const result = { craftId, item: id, qty, readyMs };
-    return { payload: { ...result, version: s.version }, cost, result, paid };
+    return { payload: { ...result, version: s.version, ...(pct ? { pct } : {}) }, cost, result, paid };
   });
 }
 /** Range le lot prêt dans l'inventaire. Une seule fois, même depuis deux appareils, même recette en pause. */
@@ -160,7 +165,7 @@ function villageView(userId) {
   if (!open(userId)) return null;
   const s = settings(), j = active(userId), stock = monuments.stockOf('real', userId), res = monuments.resources();
   const ids = [...new Set(PARTS.flatMap(p => Object.keys(s.parts[p.id].materials)))].filter(k => res.has(k));
-  return { type: TYPE, version: s.version, maxQty: s.maxQty, items: PARTS.map(p => ({ id: p.id, names: p.names, image: p.image, icon: p.icon, owned: stock[p.id] ?? 0, ...s.parts[p.id] })),
+  return { type: TYPE, version: s.version, maxQty: s.maxQty, pct: craftPct(userId), items: PARTS.map(p => ({ id: p.id, names: p.names, image: p.image, icon: p.icon, owned: stock[p.id] ?? 0, ...s.parts[p.id] })),
     resources: Object.fromEntries(ids.map(k => [k, { names: res.get(k).names, image: res.get(k).image, icon: res.get(k).icon ?? null }])),
     job: j ? { id: j.id, item: j.item, qty: j.qty, startedAt: j.started_ms, endsAt: j.ready_ms } : null };
 }

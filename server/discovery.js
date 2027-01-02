@@ -157,6 +157,10 @@ const FEATURES = [
   { key: 'brotherhoods', since: '2026-12-29', minBlocks: 60, label: 'Profil › Ma confrérie',
     gate: () => { try { return require('./brotherhoods').isPublic(); } catch (_) { return false; } },
     evidence: 'SELECT 1 FROM brotherhood_plays WHERE user_id = ? UNION SELECT 1 FROM brotherhood_members WHERE user_id = ? LIMIT 1' },
+  // #160 (02/01) : niveau du joueur et compétences, dans le Profil
+  { key: 'player_skills', since: '2027-01-02', minBlocks: 30, label: 'Profil › Compétences',
+    gate: () => { try { return require('./playerXp').isPublic(); } catch (_) { return false; } },
+    evidence: "SELECT 1 FROM player_skill_log WHERE user_id = ? AND kind = 'learn' LIMIT 1" },
   // #292 (31/12) : Grimoire des voiles, onglet de Collection
   { key: 'grimoire', since: '2026-12-31', minBlocks: 50, label: 'Collection › Grimoire',
     gate: () => { try { return require('./grimoire').isPublic(); } catch (_) { return false; } },

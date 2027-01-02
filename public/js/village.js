@@ -2037,6 +2037,9 @@ const DigVillage = (() => {
   };
   // ── Atelier des arcanes (#263) : apprendre le sort, fabriquer du mana ; tout vient du serveur ──
   const _manaReady = () => { const j = _data && _data.magic && _data.magic.job; return !!j && j.endsAt <= _srvNow(); };
+  /** Main experte (#160) : durée réelle d'une commande, en secondes, et sa mention. */
+  const _craftS = (minutes, n, pct) => PlayerLevel.craftMs(minutes * 60_000 * n, pct || 0) / 1000;
+  const _handTag = pct => (pct > 0 ? ` (${DigSkills.craftTag(pct)})` : '');
   let _manaGot = 0, _learnt = false;   // animation jouée une fois après la réponse du serveur
   _screens.arcane = box => {
     const M = _data.magic;
@@ -2789,12 +2792,12 @@ const DigVillage = (() => {
     } else if (job) { box.appendChild(_countdown(job, t => `×${num(job.qty)} · ${tr('ky_works', { t })}`)); _altarBox(box, 'sawmill', job, lock); }   // #295
     else if (!it.enabled) box.appendChild(el('p', 'vil-muted', T('paused')));
     else {
-      const n = _swQty = Math.max(1, Math.min(it.maxQty, _swQty)), cost = _timesRecipe({ coins: it.coins, gems: 0, fragments: 0, materials: it.materials }, n), time = _crDur(it.minutes * 60 * n), { box: rb, ok } = _recipeBox(cost); rb.classList.add('vil-recipe-compact');
+      const n = _swQty = Math.max(1, Math.min(it.maxQty, _swQty)), cost = _timesRecipe({ coins: it.coins, gems: 0, fragments: 0, materials: it.materials }, n), time = _crDur(_craftS(it.minutes, n, it.pct)), { box: rb, ok } = _recipeBox(cost); rb.classList.add('vil-recipe-compact');
       const go = btn(it.plank ? tr('pl_go', { n: num(n) }) : `${T('saw_go')} · ⏱\u00a0${time.replace(/ /g, '\u00a0')}`, `vil-btn vil-btn-primary vil-saw-act${it.maxQty > 1 ? ' vil-alch-go' : ' vil-btn-wide'}`, () => {
-        _msg = null; _pending = { path: '/api/village/sawmill/start', body: { item: it.id, qty: n, version: S.version, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true, ok: () => '', done: () => { _swQty = 1; } };
+        _msg = null; _pending = { path: '/api/village/sawmill/start', body: { item: it.id, qty: n, version: S.version, ...(it.pct === undefined ? {} : { pct: it.pct }), requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true, ok: () => '', done: () => { _swQty = 1; } };
         _confirm = { text: tr('ky_confirm', { n: num(n), item: name, cost: _costText(cost), t: time }), run: () => _send() }; render();
       });
-      go.disabled = !ok || lock; box.appendChild(rb); if (it.maxQty > 1) box.appendChild(el('p', 'vil-smelt-gives', `→ ${num(n)} × ${name} · ⏱\u00a0${time.replace(/ /g, '\u00a0')}`));
+      go.disabled = !ok || lock; box.appendChild(rb); if (it.maxQty > 1) box.appendChild(el('p', 'vil-smelt-gives', `→ ${num(n)} × ${name} · ⏱\u00a0${time.replace(/ /g, '\u00a0')}${_handTag(it.pct)}`));
       if (it.maxQty > 1) {
         const step = (txt, to, aria, off) => { const b = btn(txt, 'vil-btn vil-alch-step', () => { _swQty = to; _msg = null; render(); }, aria); b.disabled = off || lock; return b; }, r = el('div', 'vil-row vil-alch-row');
         r.append(step('−', n - 1, tr('sm_minus'), n <= 1), step('+', n + 1, tr('sm_plus'), n >= it.maxQty), go); box.appendChild(r);
@@ -2929,12 +2932,12 @@ const DigVillage = (() => {
     } else if (job) box.appendChild(_countdown(job, t => `×${num(job.qty)} · ${tr('ky_works', { t })}`));
     else if (!it.enabled) box.appendChild(el('p', 'vil-muted', T('paused')));
     else {
-      const n = _meQty = Math.max(1, Math.min(S.maxQty, _meQty)), cost = _timesRecipe({ coins: it.coins, gems: 0, fragments: 0, materials: it.materials }, n), time = _crDur(it.minutes * 60 * n), { box: rb, ok } = _recipeBox(cost); rb.classList.add('vil-recipe-compact');
+      const n = _meQty = Math.max(1, Math.min(S.maxQty, _meQty)), cost = _timesRecipe({ coins: it.coins, gems: 0, fragments: 0, materials: it.materials }, n), time = _crDur(_craftS(it.minutes, n, S.pct)), { box: rb, ok } = _recipeBox(cost); rb.classList.add('vil-recipe-compact');
       const go = btn(T('go', { n: num(n) }), 'vil-btn vil-btn-primary vil-alch-go vil-mech-act', () => {
-        _msg = null; _pending = { path: '/api/village/mechanics/start', body: { item: it.id, qty: n, version: S.version, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true, ok: () => '', done: () => { _meQty = 1; } };
+        _msg = null; _pending = { path: '/api/village/mechanics/start', body: { item: it.id, qty: n, version: S.version, ...(S.pct === undefined ? {} : { pct: S.pct }), requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true, ok: () => '', done: () => { _meQty = 1; } };
         _confirm = { text: tr('ky_confirm', { n: num(n), item: name, cost: _costText(cost), t: time }), run: () => _send() }; render();
       });
-      go.disabled = !ok || lock; box.append(rb, el('p', 'vil-smelt-gives', `→ ${num(n)} × ${name} · ⏱\u00a0${time.replace(/ /g, '\u00a0')}`));
+      go.disabled = !ok || lock; box.append(rb, el('p', 'vil-smelt-gives', `→ ${num(n)} × ${name} · ⏱\u00a0${time.replace(/ /g, '\u00a0')}${_handTag(S.pct)}`));
       const step = (txt, to, aria, off) => { const b = btn(txt, 'vil-btn vil-alch-step', () => { _meQty = to; _msg = null; render(); }, aria); b.disabled = off || lock; return b; }, r = el('div', 'vil-row vil-alch-row');
       r.append(step('−', n - 1, tr('sm_minus'), n <= 1), step('+', n + 1, tr('sm_plus'), n >= S.maxQty), go); box.appendChild(r);
       // Lingot manquant : la Fonderie s'ouvre sur ce métal

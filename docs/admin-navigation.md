@@ -71,6 +71,7 @@ Regroupement par **domaines** (#162, recette du 24/12) : une seule catégorie ou
   - ⬆ Améliorations (`#upgrades`)
   - 🔋 Pioche à charges (`#pickaxe`)
   - 🔮 Reliques (`#relics`)
+  - ⭐ Niveau du joueur (`#player-xp`) — #160 : courbe d'XP, XP par source, compétences (effet par rang, rangs, pause, début de l'endurance), remboursement d'une compétence, contrôle XP/points, journal
   - 🧩 Épreuves (`#challenges`) — Parties du jour (#260) : règle d'entrée par épreuve (gratuites, prix, multiplicateur, maximum), journal, remise à zéro de recette ; Résonance des filons (#159) : récompenses par niveau et du filon du jour, suivi, solutions ; Les Galeries oubliées (#251) : mêmes réglages, chemins solutions ; Épreuve des profondeurs (#245) : difficulté, paliers du jour, sceaux, dernières épreuves ; Tour des mineurs (#246) : objectifs, durées, récompenses, cadence réelle par étage et par type d'écran ; Salles enfouies (#249) : cadence des portes, garantie, plafond du jour, coups, types ouverts, dernières portes
   - 🎯 Missions quotidiennes (`#missions`) — missions du jour (#68) et 📅 missions de la semaine (#217), même brouillon et même publication
 - **🏡 Village & Diglings**

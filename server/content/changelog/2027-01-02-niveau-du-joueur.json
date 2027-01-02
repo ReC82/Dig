@@ -1,0 +1,23 @@
+{
+  "key": "2027-01-02-niveau-du-joueur",
+  "ticket": 160,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "⭐",
+  "image": "/assets/village/v1/talent-level-256.webp",
+  "link": "skills",
+  "audience": "registered",
+  "titles": {
+    "fr": "⭐ Ton niveau de joueur et tes premières compétences",
+    "en": "⭐ Your player level and your first skills",
+    "nl": "⭐ Jouw spelersniveau en je eerste vaardigheden",
+    "es": "⭐ Tu nivel de jugador y tus primeras habilidades"
+  },
+  "summaries": {
+    "fr": "Casser des blocs à la main et découvrir le jeu te donne maintenant de l'expérience, et ce que tu as déjà miné compte. Chaque niveau offre un point à dépenser dans ton Profil : fabriquer plus vite, ou garder plus de coups dans ta pioche dès la prochaine saison.",
+    "en": "Breaking blocks by hand and discovering the game now gives you experience, and what you have already mined counts. Each level gives a point to spend in your Profile: craft faster, or keep more hits in your pickaxe from next season.",
+    "nl": "Blokken met de hand breken en het spel ontdekken geeft je nu ervaring, en wat je al gemijnd hebt telt mee. Elk niveau geeft een punt voor in je Profiel: sneller maken, of vanaf volgend seizoen meer slagen in je houweel bewaren.",
+    "es": "Romper bloques a mano y descubrir el juego te da ahora experiencia, y lo que ya has minado cuenta. Cada nivel da un punto para gastar en tu Perfil: fabricar más rápido, o guardar más golpes en tu pico desde la temporada que viene."
+  }
+}

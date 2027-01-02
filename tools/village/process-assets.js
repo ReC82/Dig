@@ -249,6 +249,8 @@ async function main() {
   if (process.argv.includes('--sawmill')) { console.log(JSON.stringify({ 'sawmill-1': await processBuilding('sawmill-1'), 'harvest-cart': await processBuilding('harvest-cart', [256, 128]) }, null, 2)); return; }
   // --altar : Autel du bois (#295)
   if (process.argv.includes('--altar')) { console.log(JSON.stringify({ 'altar-wood-1': await processBuilding('altar-wood-1') }, null, 2)); return; }
+  // --talents : niveau du joueur et premières compétences (#160)
+  if (process.argv.includes('--talents')) { const o = {}; for (const id of ['talent-level', 'talent-mining', 'talent-craft', 'talent-magic']) o[id] = await processBuilding(id, [256, 128]); console.log(JSON.stringify(o, null, 2)); return; }
   // --charcoal : four à charbon de la Scierie (#296)
   if (process.argv.includes('--charcoal')) { console.log(JSON.stringify({ 'charcoal-kiln': await processBuilding('charcoal-kiln', [768, 256, 128]) }, null, 2)); return; }
   // --mechanics : lingots d'or, d'argent et de platine, Atelier de mécanique et ses pièces (#287)

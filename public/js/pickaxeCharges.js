@@ -33,6 +33,7 @@ const PickaxeCharges = {
   /** Applique la configuration reçue du serveur. @returns {boolean} true si l'état actif a changé */
   applyConfig(cfg, now = Date.now()) {
     const was = this.isActive();
+    if (was) this.sync(now);   // #160 : la recharge passée se calcule avec l'ancienne capacité, une capacité plus grande n'offre aucune charge
     this.config = cfg && cfg.enabled === true && Number.isFinite(cfg.capacity) && Number.isFinite(cfg.regenSeconds)
       && Array.isArray(cfg.capacityMult) && Array.isArray(cfg.speedMult) ? cfg : null;
     if (this.isActive()) this._ensureState(now);
@@ -55,7 +56,9 @@ const PickaxeCharges = {
 
   capacity(capLevel = GameState.pickaxe.capLevel) {
     const c = this.config;
-    return c ? Math.round(c.capacity * c.capacityMult[this._level(capLevel, c.capacityMult)]) : 0;
+    if (!c) return 0;
+    const base = Math.round(c.capacity * c.capacityMult[this._level(capLevel, c.capacityMult)]);
+    return c.capacityPct > 0 ? Math.round(base * (100 + c.capacityPct) / 100) : base;   // #160 : Endurance du mineur
   },
 
   regenSeconds(speedLevel = GameState.pickaxe.speedLevel) {

@@ -116,6 +116,10 @@ function open(userId) {
   try { const a = previews.access(KEY, userId); return a.allowed === true && a.reason !== 'test'; } catch (_) { return false; }
 }
 const _must = userId => { if (!open(userId)) throw new VillageError(404, 'Fonctionnalité indisponible.', 'magic_off'); };
+/** Connaît-il déjà son sort ? (#160 : condition de la Canalisation) */
+const hasSpell = userId => !!_player(userId)?.learned_ms;
+/** Réserve de mana du joueur : réglage + Canalisation (#160). Un mana au-dessus de la réserve n'est jamais retiré. */
+const capacityOf = (userId, s) => s.capacity + require('./playerXp').effectOf(userId, 'canalisation');
 const _player = userId => { try { return conn().prepare('SELECT * FROM magic_players WHERE user_id = ?').get(userId) ?? null; } catch (_) { return null; } };
 
 function settings() {
@@ -205,7 +209,7 @@ function brew(userId, body = {}, opts = {}) {
     if (!p?.learned_ms) throw new VillageError(409, 'Apprends d\'abord ton sort.', 'magic_unknown');
     if (_batch(userId)) throw new VillageError(409, 'Du mana se prépare déjà.', 'mana_busy');
     if (body.version !== undefined && body.version !== s.version) throw new VillageError(409, 'La recette vient de changer : vérifie le nouveau coût.', 'recipe_changed');
-    if (p.mana + s.lot > s.capacity) throw new VillageError(409, 'Ta réserve de mana est pleine.', 'mana_full');
+    if (p.mana + s.lot > capacityOf(userId, s)) throw new VillageError(409, 'Ta réserve de mana est pleine.', 'mana_full');
     const cost = { coins: s.coins, gems: 0, fragments: 0, materials: s.materials }, paid = village.pay(scope, userId, stockKey, cost, req), readyMs = now + s.minutes * 60_000;
     const id = Number(conn().prepare('INSERT INTO mana_batches (user_id, qty, cost, version, started_ms, ready_ms) VALUES (?, ?, ?, ?, ?, ?)')
       .run(userId, s.lot, JSON.stringify(cost), s.version, now, readyMs).lastInsertRowid);
@@ -328,7 +332,7 @@ function playerView(userId, nowMs = Date.now()) {
   _must(userId);
   const s = settings(), p = _player(userId), data = _save(userId), last = p ? _last(userId) : null, j = p ? _batch(userId) : null;
   const cur = data ? require('./bombs').currentBlock(data) : null, on = cur && last && last.seed === cur.seed && last.seq === cur.seq ? last : null;
-  return { now: nowMs, minDepth: s.minDepth, found: !!p, canFind: !p && _reached(userId, s), learned: !!p?.learned_ms, mana: p?.mana ?? 0, capacity: s.capacity,
+  return { now: nowMs, minDepth: s.minDepth, found: !!p, canFind: !p && _reached(userId, s), learned: !!p?.learned_ms, mana: p?.mana ?? 0, capacity: capacityOf(userId, s),
     spell: { id: SPELL, mana: s.mana, hits: s.hits, capPct: s.capPct, cooldownSec: s.cooldownSec, hitDamage: hitDamage(data) },
     cooldown: last && last.cast_ms + s.cooldownSec * 1000 > nowMs ? { startedAt: last.cast_ms, endsAt: last.cast_ms + s.cooldownSec * 1000 } : null,
     job: j ? { id: j.id, qty: j.qty, startedAt: j.started_ms, endsAt: j.ready_ms } : null, protected: protectedIds(), images: IMAGES,
@@ -341,7 +345,7 @@ function villageView(userId) {
   const p = open(userId) ? _player(userId) : null;
   if (!p) return null;
   const s = settings(), j = _batch(userId);
-  return { type: TYPE, version: s.version, learned: !!p.learned_ms, mana: p.mana, capacity: s.capacity, lot: s.lot, minutes: s.minutes, cost: { coins: s.coins, gems: 0, fragments: 0, materials: s.materials }, images: IMAGES,
+  return { type: TYPE, version: s.version, learned: !!p.learned_ms, mana: p.mana, capacity: capacityOf(userId, s), lot: s.lot, minutes: s.minutes, cost: { coins: s.coins, gems: 0, fragments: 0, materials: s.materials }, images: IMAGES,
     spell: { mana: s.mana, hits: s.hits, capPct: s.capPct, cooldownSec: s.cooldownSec, damage: Math.round(hitDamage(_save(userId)) * s.hits * 100) / 100 },
     job: j ? { id: j.id, qty: j.qty, startedAt: j.started_ms, endsAt: j.ready_ms } : null };
 }
@@ -410,4 +414,4 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
   admin('put', req => updateSettings(req.body ?? {}, { actor: actorOf(req) }));
 }
 
-module.exports = { KEY, TYPE, KIND, SPELL, IMAGES, DEFAULTS, LIMITS, OPENING, init, open, settings, updateSettings, find, learn, brew, collect, cast, touched, blockRefusal, hitDamage, depthCredit, rankDebit, playerView, villageView, adminView, applyOpening, register };
+module.exports = { KEY, TYPE, KIND, SPELL, IMAGES, DEFAULTS, LIMITS, OPENING, init, open, hasSpell, capacityOf, settings, updateSettings, find, learn, brew, collect, cast, touched, blockRefusal, hitDamage, depthCredit, rankDebit, playerView, villageView, adminView, applyOpening, register };

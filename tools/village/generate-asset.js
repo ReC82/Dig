@@ -575,6 +575,14 @@ PROMPTS['charcoal-kiln'] = {
     'A squat rounded beehive dome of warm terracotta clay bricks with a few patches of green moss, a low ring of grey stones at its base, one short round clay chimney on the very top centre, and one arched front opening in the middle, glowing deep orange with embers inside. ' +
     'On the left of the opening two short brown logs with visible growth rings, on the right a small heap of shiny black charcoal lumps. Perfectly frontal, no isometric rotation, about as wide as tall, bold simple chunky shapes, very readable silhouette at 32 pixels, high contrast. ' +
     'No smoke, no flame outside, no person, no animal, no letters, no text. Whole object visible and centred with a small margin. Fully transparent background, no ground tile, no grass, no shadow on the ground, no border.' };
+// #160 (GO du propriétaire du 02/01/2027 + politique #154) : niveau du joueur et trois premières compétences, montrés dans le Profil
+const talentProp = what => 'Original game asset in the exact same style, light and rendering as the reference image, but a completely different object (do NOT copy the reference object): ' + what +
+  ' Frontal view, bold simple chunky shapes, warm adventurous colours, high contrast, very readable silhouette at 32 pixels, about as wide as tall. No person, no face, no animal, no letters, no digits, no text. ' +
+  'Whole object visible and centred with a small margin. Fully transparent background, no ground, no shadow on the ground, no border, no frame.';
+PROMPTS['talent-level'] = { kind: 'building', ref: 'part-gear', prompt: talentProp('one round polished BRONZE MEDALLION with a thick rim, a bright golden five-pointed star in relief in the middle, two small crossed miner\'s picks behind the star, and a short red ribbon folded at the bottom.') };
+PROMPTS['talent-mining'] = { kind: 'building', ref: 'part-gear', prompt: talentProp('one sturdy MINER\'S PICKAXE with a shiny steel head and a handle wrapped in brown leather, standing diagonally, with a small round leather water flask hanging from it by a strap.') };
+PROMPTS['talent-craft'] = { kind: 'building', ref: 'part-gear', prompt: talentProp('one thick brown LEATHER WORK GLOVE with yellow stitching, firmly holding a small wooden-handled steel hammer upright, with two small golden wood shavings next to it. Empty glove, no arm.') };
+PROMPTS['talent-magic'] = { kind: 'building', ref: 'part-gear', prompt: talentProp('one faceted bright blue CRYSTAL floating upright inside an open bronze ring, with two smooth ribbons of glowing blue energy spiralling from the ring into the crystal.') };
 function lotEntries(){ return oa.readLedger(LOT_LEDGER); }
 
 function latestSource(id) {

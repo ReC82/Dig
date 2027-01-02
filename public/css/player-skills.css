@@ -1,0 +1,35 @@
+/* player-skills.css — Niveau du joueur et compétences (#160). Fenêtre, messages et replis : wild-cave.css (.wc-*), friends.css (.fr-*). */
+.ps-top { display: flex; align-items: center; gap: 12px; }
+.ps-medal { position: relative; flex: none; width: 84px; height: 84px; }
+.ps-medal img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.ps-lvl { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.ps-lvl > b { font-size: 1.25rem; }
+.ps-bar { height: 14px; border-radius: 7px; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 255, 255, 0.2); overflow: hidden; }
+.ps-bar > span { display: block; height: 100%; background: linear-gradient(90deg, #d98a1f, #ffcf5a); transition: width 0.6s ease-out; }
+.ps-lvl > small { color: #c9cddb; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.ps-pts { padding: 6px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.07); font-weight: 700; font-size: 0.95rem; }
+.ps-pts.is-some { background: rgba(255, 207, 122, 0.16); color: #ffe3b0; }
+.ps-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ps-card { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 4px 10px; padding: 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); }
+.ps-card > img { width: 56px; height: 56px; object-fit: contain; }
+.ps-card.is-locked > img { filter: grayscale(0.85) brightness(0.75); }
+.ps-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.ps-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.ps-name small { color: #ffcf7a; font-size: 0.8rem; }
+.ps-txt > p { font-size: 0.9rem; }
+.ps-txt > .ps-now { color: #b9f0b9; font-weight: 700; }
+.ps-pips { display: flex; gap: 5px; align-items: center; font-size: 0.82rem; color: #c9cddb; font-variant-numeric: tabular-nums; }
+.ps-pips i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid #ffcf7a; box-sizing: border-box; }
+.ps-pips i.is-on { background: #ffcf5a; }
+.ps-foot { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; }
+.ps-foot .btn { width: 100%; }
+.ps-foot .fr-opts .btn { width: auto; }
+.ps-lock { color: #ffd9a0; font-size: 0.88rem; }
+.ps-hist { margin: 0 0 8px; }
+.ps-hist h4 { margin: 6px 0 2px; font-size: 0.86rem; color: #ffe3b0; }
+.ps-card.is-new { animation: ps-glow 0.9s ease-out; }
+.ps-card.is-new .ps-pips i.is-last { animation: ps-pip 0.6s ease-out; }
+@keyframes ps-glow { 0% { box-shadow: 0 0 0 0 rgba(255, 207, 90, 0.9); } 100% { box-shadow: 0 0 0 14px rgba(255, 207, 90, 0); } }
+@keyframes ps-pip { 0% { transform: scale(0.2); } 60% { transform: scale(1.5); } 100% { transform: scale(1); } }
+@media (min-width: 620px) { .ps-foot .btn { width: auto; min-width: 220px; align-self: flex-end; } }
+@media (prefers-reduced-motion: reduce) { .ps-bar > span { transition: none; } .ps-card.is-new, .ps-card.is-new .ps-pips i.is-last { animation: none; } }

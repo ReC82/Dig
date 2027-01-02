@@ -786,7 +786,11 @@ app.post('/api/me/save', limit.save, (req, res) => {
     let gemsAuthoritative = null;
     try { if (gemLedger.observeSave(req.session.userId, data, { revision: version })) gemsAuthoritative = gemLedger.authoritativeBalance(req.session.userId); }
     catch (err) { console.error('[POST /api/me/save] gemmes', err.message); }
-    res.json({ ok: true, revision: version, version, ...(badgesEarned.length ? { badgesEarned } : {}), ...(eventFinds.length ? { eventFinds } : {}),
+    // Niveau du joueur (#160) : en dernier, quand le classement et les découvertes de cette sauvegarde sont écrits
+    let playerLevel = null;
+    try { playerLevel = require('./playerXp').onSave(req.session.userId); }
+    catch (err) { console.error('[POST /api/me/save] niveau', err.message); }
+    res.json({ ok: true, revision: version, version, ...(badgesEarned.length ? { badgesEarned } : {}), ...(playerLevel ? { playerLevel } : {}), ...(eventFinds.length ? { eventFinds } : {}),
       ...(collectionFinds.length ? { collectionFinds } : {}), ...(weeklyTrophiesEarned.length ? { weeklyTrophies: weeklyTrophiesEarned } : {}),
       ...(festiveSpawn ? { festiveSpawn } : {}), ...(creatureFind ? { creatureFind } : {}), ...(firstDayFind ? { firstDayEgg: firstDayFind } : {}), ...(progressEggs.length ? { progressEggs } : {}), ...(sealFinds.length ? { sealFinds } : {}), ...(seedFinds.length ? { seedFinds } : {}), ...(seedNews.length ? { seedNews } : {}), ...(doorFind ? { doorFind } : {}), ...(grimoireNews.length ? { grimoireNews } : {}), ...(pioneerNew ? { pioneer: pioneerNew } : {}),
       ...(gemsAuthoritative !== null ? { gems: gemsAuthoritative } : {}), ...(runeState ? { runes: runeState } : {}), ...(rageState ? { rage: rageState } : {}),
@@ -3309,6 +3313,7 @@ require('./friends').register(app, { limit, requireAdmin, actorOf: req => `admin
 require('./friendsTrial').register(app, { limit });
 require('./brotherhoods').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Confréries et chantier hebdomadaire (#248)
 require('./brotherhoodTrial').register(app, { limit });
+require('./playerXp').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Niveau du joueur et compétences (#160)
 require('./challenges').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // Épreuves : Résonance des filons (#159), Les Galeries oubliées (#251), Épreuve des profondeurs (#245), Tour des mineurs (#246)
 require('./dailyHub').register(app, { limit });   // Quotidien : onglet Épreuves et rappel du village (#267), lecture seule
 require('./rooms').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Salles enfouies (#249) : portes trouvées en minant, vers les Épreuves
@@ -4051,6 +4056,8 @@ require('./charcoal').init();   // Four à charbon de la Scierie (#296) : deux t
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./charcoal').applyOwnerDecisions();
 require('./mechanics').init();   // Atelier de mécanique (#287) : deux tables en ajout seul ; ouvert à tous (GO du 31/12), une fois
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./mechanics').applyOwnerDecisions();
+require('./playerXp').init();   // Niveau du joueur et compétences (#160) : tables en ajout seul ; ouvert à tous (GO du 02/01), passé crédité une fois
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./playerXp').applyOpening();
 require('./altars').init();   // Autels des artisans (#295), après la Scierie : une table de réglages ; ouverts à tous (GO du 01/01), une fois
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./altars').applyOwnerDecisions();
 require('./compost').init();   // Composteur et engrais (#239) : table en ajout seul ; ouvert à tous (GO du 29/12), une fois

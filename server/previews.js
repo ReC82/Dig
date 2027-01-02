@@ -599,6 +599,14 @@ const FEATURES = {
     ownEntry: true,
     description: 'Profil → Amis et bulle du village : invitations par pseudo, visite du village d\'un ami en lecture seule, coup de main gratuit qui raccourcit un de ses chantiers. Limites et journaux : 🤝 Amis. OFF : tout disparaît, amis et journal conservés, aucune minute déjà donnée n\'est reprise. Privé/pilote : RÉEL pour les comptes listés.',
   },
+  player_xp: {
+    label: 'Niveau du joueur et compétences',
+    ticket: 160,
+    beta: true,
+    items: 'none',
+    ownEntry: true,
+    description: 'Profil → Compétences : XP permanente du joueur (blocs cassés à la main, premières fois), un point par niveau, trois compétences. Barème, remboursement et contrôle : ⛏ Jeu → ⭐ Niveau du joueur. OFF : tout disparaît et plus aucun effet ; XP, niveaux, points et rangs conservés, ce qui est gagné entre-temps est crédité à la réouverture. Privé/pilote : RÉEL pour les comptes listés.',
+  },
   brotherhoods: {
     label: 'Confréries (groupes et chantier hebdomadaire)',
     ticket: 248,

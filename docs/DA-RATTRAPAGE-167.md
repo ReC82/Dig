@@ -113,6 +113,7 @@ Les dégâts affichés sous le bloc réutilisent `upgrade_pickaxe` (#195, aucun 
 | Grotte des Hexlos, niveau 2 (#184) | ✅ créature et œuf `hexlo` (`art/creatures/hexlo/`), pose en boule, carte, arène et nid définitifs (`public/assets/creatures/caves/v3/`, même outil, 28/12) | Rien |
 | Créatures et œufs d'espèces | ✅ 4 espèces + œufs | ⛔ jamais d'espèce non validée |
 | Village (terrain, maison, forge, incubateur) | ✅ #149/#157 ; #173 : arbres, sapin, buisson, sentier et panneau dessinés | — |
+| Niveau du joueur et compétences (#160) | ✅ médaille de niveau, gourde de pioche, main experte, cristal de mana (`talent-*`, `public/assets/village/v1/`, 02/01) | Rien |
 | Bombes (icône ronde + rayon de la Boutique) | ⬜ emoji ; génération refusée par OpenAI (lot 2) | image fournie par le propriétaire, sinon emoji |
 | Reliques, badges | 🟡 quelques images IA (6 reliques, 3 badges) | lot ultérieur, par famille |
 | Logo, contrôles utilitaires (fermer, retour, aide), photos | ⛔ hors périmètre (#41, ticket) | — |
