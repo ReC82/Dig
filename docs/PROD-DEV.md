@@ -143,8 +143,8 @@ jamais le contenu de l'hébergeur et refuse d'agir si `bootcmd` fait autre chose
 **7. [VPS]** Garder la console VNC à portée, puis :
 
 ```
-cd ~ && curl -fsSL https://codeload.github.com/ReC82/Dig/tar.gz/67e2695d0e40374b8e6d0185c5ea5b20171b8701 | tar xz
-cd ~/Dig-67e2695d0e40374b8e6d0185c5ea5b20171b8701 && F="sudo python3 -I deploy/vps/cloud-init-fix.py"
+cd ~ && curl -fsSL https://codeload.github.com/ReC82/Dig/tar.gz/9a2b798ccc6705b261f3ec8a1d05c6c495ddc790 | tar xz
+cd ~/Dig-9a2b798ccc6705b261f3ec8a1d05c6c495ddc790 && F="sudo python3 -I deploy/vps/cloud-init-fix.py"
 $F check
 $F apply && sudo reboot
 ```
@@ -152,7 +152,7 @@ $F apply && sudo reboot
 `apply` refait les contrôles de `check` et ne redémarre pas si l'un échoue. Après 2 min, se reconnecter :
 
 ```
-cd ~/Dig-67e2695d0e40374b8e6d0185c5ea5b20171b8701 && sudo python3 -I deploy/vps/cloud-init-fix.py verify; systemctl --failed --no-pager
+cd ~/Dig-9a2b798ccc6705b261f3ec8a1d05c6c495ddc790 && sudo python3 -I deploy/vps/cloud-init-fix.py verify; systemctl --failed --no-pager
 ```
 
 Attendu : « cloud-init réparé », aucun service en échec. **Annuler** : même commande avec `undo`, ou depuis la console VNC
@@ -173,7 +173,7 @@ l'adresse principale. Ni clé ni nom de compte à redonner : ce que le socle a p
 **8. Voir à blanc** ce qui sera fait, avec la version téléchargée à l'étape 7 :
 
 ```
-cd ~/Dig-67e2695d0e40374b8e6d0185c5ea5b20171b8701
+cd ~/Dig-9a2b798ccc6705b261f3ec8a1d05c6c495ddc790
 M="sudo bash deploy/vps/install.sh --role production --domain play-dig.com --www --maintenance --tls certbot --tls-email TON_ADRESSE"
 $M --dry-run | tail -20
 ```
@@ -197,17 +197,83 @@ place (aucun module prêt à l'emploi pour notre version de Node) : `make`, `g++
 
 **Revenir en arrière** : `sudo systemctl disable --now nginx`, puis `sudo ufw delete allow 80/tcp` et `sudo ufw delete allow 443/tcp`. Plus aucune page n'est publiée.
 
-## Mesure de charge sur le VPS (GO de Lloyd le 02/01/2027, à lancer par lui)
+## Mesure de charge sur le VPS
 
-À faire après la page de maintenance et avant l'arrivée du jeu : la commande refuse de tourner dès qu'un jeu est installé. Elle monte un jeu fictif en local seulement, mesure
-50, 100 et 150 joueurs, puis 100 joueurs pendant 12 min avec clôture de saison et sauvegarde, et désinstalle tout. Compter environ 25 min, sans rester connecté :
+**Mesure du 02/01/2027 (version f9bf114, 1 cœur) : dépassée.** p95 de 854, 2 968 et 6 283 ms à 50, 100 et 150 joueurs, 2 732 ms à 100 joueurs pendant 12 min ; 0 erreur 5xx, base intacte.
+Cause et corrections : section « Ce que la mesure du VPS a montré ».
+
+**Session unique du propriétaire.** Une commande fait tout : correction de cloud-init (étape 7 ci-dessus), redémarrage, vérification, puis mesure de la première bêta : 10 joueurs 2 min, 20 joueurs 5 min avec clôture de saison et sauvegarde. Garder la console VNC à portée.
 
 ```
-cd ~/Dig-67e2695d0e40374b8e6d0185c5ea5b20171b8701 && sudo systemd-run --unit=dig-banc --working-directory="$PWD" bash tools/load/bench-vps.sh 67e2695d0e40374b8e6d0185c5ea5b20171b8701
-sudo cat /root/dig-banc.txt        # à relire jusqu'aux 4 lignes ; sans adresse ni nom de serveur, donc publiable
+cd ~ && curl -fsSL https://codeload.github.com/ReC82/Dig/tar.gz/9a2b798ccc6705b261f3ec8a1d05c6c495ddc790 | tar xz
+sudo bash ~/Dig-9a2b798ccc6705b261f3ec8a1d05c6c495ddc790/deploy/vps/session.sh 9a2b798ccc6705b261f3ec8a1d05c6c495ddc790 10:120 20:300
 ```
 
-« vol CPU » est la part de temps prise par les autres clients de l'hébergeur. À refaire si #303 change de moteur de base.
+Ensuite : `sudo cat /root/dig-session.txt`. C'est terminé quand la dernière ligne commence par « FIN ». Sans adresse ni nom de serveur, donc publiable.
+
+Si un contrôle de cloud-init échoue, rien n'est modifié : ni redémarrage, ni mesure. Si cloud-init est déjà réparé, la mesure part sans redémarrer. La suite après redémarrage ne part qu'une fois et s'efface.
+
+**Plus tard, avant d'élargir vers 100 joueurs** (pas pour la première bêta) : même commande sans `10:120 20:300`, avec `--compare f9bf11468b80061fc04770ca94e881f87357acf0`, environ 40 min. Ordre : calibrage de la machine ; ancienne puis nouvelle version, 100 joueurs à 1 cœur, sur la même machine ; 50, 100 et 150 joueurs avec le réglage de la PROD ; 100 joueurs avec la
+sonde (où passe le temps, non jugé) ; 100 joueurs pendant 15 min avec clôture de saison et sauvegarde. Elle refuse de tourner dès qu'un jeu est installé, n'écoute qu'en local, laisse la page de
+maintenance en place et désinstalle tout. Mesure seule : `tools/load/bench-vps.sh`.
+
+Lire la ligne « machine » : « cœurs ensemble » nettement sous 50 % = cœurs partagés avec d'autres clients, même si « vol CPU » affiche 0. À refaire si #303 change de moteur de base.
+
+### Ce que la mesure du VPS a montré
+
+Le jeu tourne sur **un seul cœur**, quel que soit le nombre de cœurs du serveur : c'est le fonctionnement de Node. Les autres servent à nginx, au ramasse-miettes, au disque et, désormais, aux
+mots de passe. Ce qui compte est donc le calcul demandé à ce cœur par requête. Sur le VPS, il coûtait environ 25 à 35 ms, contre 4 à 10 ms sur GitHub : le cœur saturait, et les requêtes attendaient leur tour.
+
+| Goulot (ancienne version) | Correction |
+|---|---|
+| Ordres SQL recompilés à chaque appel, 568 par sauvegarde de partie | gardés compilés (`server/stmtCache.js`), 314 par sauvegarde |
+| 16 transactions et 6 écritures isolées par sauvegarde | une seule (`oneCommit`) : la réponse part après l'enregistrement, une étape en échec s'annule seule |
+| Catalogues entiers recopiés, formateurs de date recréés à chaque appel | lecture partagée et gelée (`readPublished`), formateurs gardés (`server/dateFormat.js`) |
+| Fichier de session réécrit, disque attendu, à chaque requête | au plus toutes les 10 min par session (`server/sessionTouch.js`) |
+| Mot de passe calculé dans le fil du jeu, qui bloquait tout le monde | calculé dans un fil à part (`server/passwords.js`), mêmes empreintes |
+
+Aucune règle du jeu, aucune donnée ni aucun format ne change.
+
+Banc GitHub, 100 joueurs, 40 s. « Cœur lent » : jeu limité à un quart de cœur, par tranches de 5 ms, pour imiter le VPS. Trois valeurs : trois passages, sur des machines différentes.
+
+| | p95 avant | p95 après |
+|---|---|---|
+| Cœur lent, 50 joueurs | 695 / 601 / 658 ms | 56 / 271 / 75 ms |
+| Cœur lent, 100 joueurs | 864 / 4 436 / 1 725 ms | 133 / 174 / **925** ms |
+| Cœur normal, 100 joueurs | 166 / 54 / 26 ms | 11 / 9 / 10 ms |
+| Cœur normal, 300 joueurs | non refait | 20 ms, puis 13 ms |
+
+**Limites.** Imiter un cœur lent n'est pas le VPS : ces chiffres montrent un net progrès, pas que le VPS tient 100 joueurs. Le troisième passage reste au-dessus de 300 ms à 100 joueurs sur cœur lent. La cause exacte de la lenteur du VPS (processeur ou cœurs partagés) n'est pas connue ; le
+calibrage la montrera. L'arrivée groupée reste lente sur un cœur lent : 100 joueurs en 25 s attendent jusqu'à 44 s dans l'imitation, où les mots de passe partagent le même quart de cœur.
+
+**Écarté ou sans effet.** Disque : SQLite n'attend pas le disque à chaque enregistrement (WAL, `synchronous` = 1), et 20 ms ajoutées à chaque écriture forcée ne changent presque rien. nginx : 1 % d'un
+cœur. Générateur : deux cœurs à lui. Plusieurs processus Node : inutile à ce stade, et risqué avec des minuteries et caches en mémoire.
+
+## Première bêta : GO / NO-GO
+
+Arbitrage de Lloyd du 02/01/2027 : **100 joueurs simultanés n'est plus une condition de la première bêta**. Première vague : 10 à 20 personnes. Objectif lundi 04/01, sans date
+promise. La bascule vient **après** le changement de saison et le reset #266 (lundi 01:00), jamais pendant.
+
+| Condition | État au 02/01 au soir | Qui |
+|---|---|---|
+| cloud-init réparé, SSH durci après redémarrage | à faire (session unique) | Lloyd, une commande |
+| 10 puis 20 joueurs sur le VPS : jouable, pas de 5xx répétée, base intacte, p95 noté | à mesurer (même commande) | même session |
+| Branche intégrée : vitesse sur le jeu actuel, boutons GitHub de mise en PROD | prête, attend le GO | GO de Lloyd |
+| Migration des joueurs | répétée sur une copie de la base réelle : 431 tables et 8 comptes identiques, 22 s | fait |
+| Secrets de la PROD (admin, e-mail, Google, Discord), adresses de retour OAuth | à saisir | Lloyd seul |
+| Sauvegarde hors du VPS, relue une fois | à décider | Lloyd |
+| Parcours joueur et sécurité sur la PROD encore vide : inscription par invitation, connexion, minage, sauvegarde, e-mail, panel fermé aux autres, retour à la version précédente | à faire | Lloyd et session |
+| Inscriptions en mode « invitation » (elles sont **ouvertes** aujourd'hui) | à régler, panel → Bêta | Lloyd |
+| Page de confidentialité : contact de l'éditeur (vide), hébergeur (Amazon écrit en dur) ; règle de la bêta (vide) | à compléter | Lloyd pour les textes, session pour l'hébergeur |
+| DEV protégé par mot de passe | script prêt | à la bascule, avant de relancer la file |
+
+**NO-GO** : panne, erreurs 5xx répétées, anomalie de base, accès non protégé, sauvegarde ou retour arrière non prouvé. **Risque que Lloyd peut accepter** : une latence modérée et notée.
+
+**Élargir** : vers 30 puis 100 joueurs simultanés seulement après une mesure réussie à ce niveau et 48 h sans 5xx ni anomalie. Ne pas annoncer 100 avant. Suspendre les inscriptions : panel → Bêta → « fermé » ;
+les comptes existants continuent de jouer.
+
+**Moteur de base : SQLite pour cette bêta.** SQLite n'occupe qu'un quart environ du travail du serveur. PostgreSQL ajouterait un aller-retour pour chacun des quelque 300 ordres d'une sauvegarde, et un
+portage asynchrone de tout le serveur. À revoir dans #303 si la base ralentit le jeu avec de vrais joueurs, avant d'élargir vers 100, ou si le jeu doit un jour tourner sur plusieurs processus.
 
 ## Moteur de base
 
@@ -227,7 +293,7 @@ Serveur attendu : Ubuntu 24.04 ou Debian 12/13, x86-64, KVM, accès SSH. Rien ne
 3. Compléter `/etc/dig/dig.env` : `ADMIN_SECRET`, `SMTP_*`, `MAIL_FROM`, OAuth. Nouveaux secrets, pas ceux d'AWS.
 4. Copie des sauvegardes hors machine : `/etc/dig/backup.env` (`DIG_BACKUP_OFFSITE_CMD`, bucket, identifiants dédiés sans droit de suppression).
    Le rôle AWS actuel n'existe pas chez un autre hébergeur. Alertes : `ALERT_CMD` dans `/etc/dig/watch.env`.
-5. Mettre une première candidate en service, puis refaire `tools/load` sur cette machine **avant** d'y importer les joueurs.
+5. Mettre une première candidate en service, puis essayer le parcours joueur **avant** d'importer les joueurs. La mesure de charge se fait avant l'étape 2 : elle refuse de tourner si un jeu est installé.
 
 DEV sur AWS : `--role dev --instance dig-dev --domain dev.<domaine> --port 3100 --shared-host`, puis une ligne par personne dans
 `/etc/dig-dev/htpasswd`. Aucun paquet, pare-feu ou réglage SSH des autres projets n'est touché.

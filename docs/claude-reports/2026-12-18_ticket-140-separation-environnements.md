@@ -449,3 +449,78 @@ Ces deux étapes sur le VPS, choix du moteur (#303, mesure à refaire s'il chang
 - supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-140/server/data/test-trial-hub-269-1525669.sqlite (968 Ko)
 - supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-140/server/data/test-trial-hub-269-1540876.sqlite (968 Ko)
 - conservé : /home/ubuntu/dig-worktrees/ticket-140 — worktree du ticket conservé (ajouter --remove-worktree une fois tout intégré)
+
+# Session du 02/01/2027, quatrième partie : lenteur du VPS et chemin vers la première bêta
+
+## État réel
+
+**NON EN LIGNE, en développement.** Déjà livré : socle, page de maintenance, certificat et essai de restauration validés par Lloyd → Cette session : goulots trouvés et
+corrigés, reste du travail sur le VPS réuni en une commande. Le jeu servi (`c370f1b`), AWS, le DNS et le VPS n'ont pas été touchés. Branche `feature/140-separation-dev-prod`, code
+`9a2b798ccc6705b261f3ec8a1d05c6c495ddc790`. Rien sur `develop` : ce qui y entre part en production avec le ticket suivant.
+
+Arbitrage de Lloyd à 18:01 UTC : 100 joueurs simultanés n'est plus une condition de la première bêta. Première vague de 10 à 20 personnes, latence modérée acceptable si elle est notée.
+
+## Cause de la lenteur
+
+Le jeu n'utilise qu'un cœur. Une requête y coûtait 25 à 35 ms sur le VPS, contre 4 à 10 ms sur GitHub : le cœur saturait et les requêtes attendaient leur tour. Ni le disque, ni nginx (1 %), ni
+le générateur n'expliquent l'écart. La raison pour laquelle ce cœur est plus lent (processeur ou partage avec d'autres clients) reste inconnue ; la commande du VPS la mesure.
+
+Corrigé, sans changer de règle, de donnée ni de format : ordres SQL gardés compilés (568 → 314 par sauvegarde), 16 transactions → une seule, catalogues partagés au lieu d'être recopiés, formateurs
+de date gardés, fichier de session réécrit au plus toutes les 10 min, mots de passe calculés hors du fil du jeu. Détail : `docs/PROD-DEV.md`.
+
+## Mesures (banc GitHub, p95)
+
+| | Avant | Après |
+|---|---|---|
+| Cœur ralenti, 50 joueurs, trois passages | 695 / 601 / 658 ms | 56 / 271 / 75 ms |
+| Cœur ralenti, 100 joueurs, trois passages | 864 / 4 436 / 1 725 ms | 133 / 174 / **925** ms |
+| Cœur normal, 100 joueurs, trois passages | 166 / 54 / 26 ms | 11 / 9 / 10 ms |
+| Cœur normal, 100 joueurs, 12 min, clôture et sauvegarde | non refait | 11 ms, p99 17 ms, 0 erreur 5xx, base intacte |
+
+Un passage sur trois dépasse encore 300 ms à 100 joueurs sur cœur ralenti. **100 joueurs sur le VPS n'est donc pas prouvé.** L'arrivée groupée de 100 joueurs y est aussi lente (jusqu'à 44 s dans l'imitation).
+
+## Session unique sur le VPS
+
+`deploy/vps/session.sh` : correction de cloud-init, redémarrage, vérification SSH, mesure, résultat dans `/root/dig-session.txt`. Si un contrôle initial échoue, rien n'est modifié. Un défaut a été trouvé par
+le banc : relancée sans redémarrage, la suite ne partait pas, car sa minuterie restait active. Corrigé et rejoué.
+
+## Vérifications
+
+- Tests locaux, profil CRITIQUE : 3340/3340 verts, 414 fichiers sur 414, 20 min 50 s, preuve exécutée `eb6993878a5b` (seuls des `.md` ont changé ensuite).
+- GitHub Actions sur `9a2b798` : CI success (https://github.com/ReC82/Dig/actions/runs/53335491222) ; banc success (https://github.com/ReC82/Dig/actions/runs/53335491134), dont machine virtuelle redémarrée 41/41.
+- Migration répétée sur une copie de la base réelle : 431 tables et 8 comptes identiques, 22 s. Copie supprimée.
+- **Non vérifié** : la commande sur le vrai VPS, et le jeu installé en PROD avec ses vrais secrets.
+
+API IA : aucun appel. Recette UX : sans objet, aucun écran. Changelog joueur et onglet Bientôt : rien, la branche n'est pas déployée. Données des joueurs : aucun impact.
+
+## Choix faits seul
+
+- SQLite gardé pour la première bêta : environ un quart du travail du serveur, et PostgreSQL demanderait de réécrire tout le serveur en asynchrone. Recommandation déposée dans #303.
+- Qualification réduite à 10 joueurs (2 min) puis 20 joueurs (5 min) avec clôture de saison et sauvegarde, selon l'arbitrage.
+- Commentaire publié avant la fin des tests, puis complété : Lloyd demandait le prochain geste sans attendre. Il a été corrigé pour inclure le passage à 925 ms.
+
+## Test à faire par le propriétaire
+
+Pas de test en jeu. Une commande sur le VPS, dans le commentaire du ticket, puis coller `/root/dig-session.txt`.
+
+## Décisions demandées
+
+1. Intégrer la branche au jeu actuel ? Recommandé : oui, dès maintenant. Elle accélère le jeu et fait apparaître les boutons GitHub de mise en PROD. Elle ne bascule rien.
+2. Sauvegarde hors du VPS : S3 actuel, identifiant neuf en écriture seule ? Recommandé : oui, coût à confirmer.
+3. Compte GitHub distinct pour les sessions ? Recommandé : oui.
+4. Images IA depuis le panel PROD ? Recommandé : non au départ.
+
+## Reste à réaliser
+
+Commande VPS, intégration, secrets et installation du jeu vide, parcours joueur et sécurité, copie hors VPS, inscriptions sur invitation, textes légaux, puis GO de bascule après lundi 01:00. Tableau GO / NO-GO :
+`docs/PROD-DEV.md`. Lundi reste possible, sans être promis.
+
+## Nettoyage
+
+**Nettoyage fin de ticket #140** : 4 élément(s) supprimé(s) (14.2 Mo) · libre 17.21 Go → 17.22 Go · conservés 1 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-140-nerjeI (1.7 Mo)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-140/server/data/test-140.sqlite (10.6 Mo)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-140/server/data/test-trial-hub-269-1578361.sqlite (968 Ko)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-140/server/data/test-trial-hub-269-1607044.sqlite (968 Ko)
+- conservé : /home/ubuntu/dig-worktrees/ticket-140 — worktree du ticket conservé (ajouter --remove-worktree une fois tout intégré)
+- supprimé : /tmp/c140.txt, notes de cette session (31 Ko)
