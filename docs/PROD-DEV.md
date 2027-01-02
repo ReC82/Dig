@@ -143,8 +143,8 @@ jamais le contenu de l'hébergeur et refuse d'agir si `bootcmd` fait autre chose
 **7. [VPS]** Garder la console VNC à portée, puis :
 
 ```
-cd ~ && curl -fsSL https://codeload.github.com/ReC82/Dig/tar.gz/313fca35c1e77ef2200cb186af3c68bbd1fd82a5 | tar xz
-cd ~/Dig-313fca35c1e77ef2200cb186af3c68bbd1fd82a5 && F="sudo python3 -I deploy/vps/cloud-init-fix.py"
+cd ~ && curl -fsSL https://codeload.github.com/ReC82/Dig/tar.gz/67e2695d0e40374b8e6d0185c5ea5b20171b8701 | tar xz
+cd ~/Dig-67e2695d0e40374b8e6d0185c5ea5b20171b8701 && F="sudo python3 -I deploy/vps/cloud-init-fix.py"
 $F check
 $F apply && sudo reboot
 ```
@@ -152,7 +152,7 @@ $F apply && sudo reboot
 `apply` refait les contrôles de `check` et ne redémarre pas si l'un échoue. Après 2 min, se reconnecter :
 
 ```
-cd ~/Dig-313fca35c1e77ef2200cb186af3c68bbd1fd82a5 && sudo python3 -I deploy/vps/cloud-init-fix.py verify; systemctl --failed --no-pager
+cd ~/Dig-67e2695d0e40374b8e6d0185c5ea5b20171b8701 && sudo python3 -I deploy/vps/cloud-init-fix.py verify; systemctl --failed --no-pager
 ```
 
 Attendu : « cloud-init réparé », aucun service en échec. **Annuler** : même commande avec `undo`, ou depuis la console VNC
@@ -167,13 +167,13 @@ Attendu : « cloud-init réparé », aucun service en échec. **Annuler** : mêm
 
 ## Jalon suivant : page de maintenance, certificat, restauration (GO du 02/01/2027)
 
-Seulement **après « cloud-init réparé »**. Ces commandes publient une page neutre (« Site en préparation »), sans jeu, sans compte et sans donnée. www renvoie vers
+**Fait par Lloyd le 02/01/2027** (numérotées 7 à 9 dans le ticket ce jour-là). Sur un serveur neuf : après « cloud-init réparé ». Ces commandes publient une page neutre (« Site en préparation »), sans jeu, sans compte et sans donnée. www renvoie vers
 l'adresse principale. Ni clé ni nom de compte à redonner : ce que le socle a posé reste en place. Tout se passe sur le **[VPS]**, environ 5 minutes.
 
 **8. Voir à blanc** ce qui sera fait, avec la version téléchargée à l'étape 7 :
 
 ```
-cd ~/Dig-313fca35c1e77ef2200cb186af3c68bbd1fd82a5
+cd ~/Dig-67e2695d0e40374b8e6d0185c5ea5b20171b8701
 M="sudo bash deploy/vps/install.sh --role production --domain play-dig.com --www --maintenance --tls certbot --tls-email TON_ADRESSE"
 $M --dry-run | tail -20
 ```
@@ -190,19 +190,20 @@ sudo ufw status; systemctl --failed --no-pager; systemctl list-timers certbot.ti
 Attendu : `503` (code normal d'une page de maintenance), `301` vers `https://play-dig.com/`, ports 22, 80 et 443, aucun service en échec. Si le certificat est refusé, rien
 n'est perdu : corriger le DNS et relancer `$M`, sans insister (5 échecs par heure au plus).
 
-**10. Essai de restauration** sur une base fictive : `sudo bash deploy/vps/restore-drill.sh`. Attendu : « restauration réussie ». Tout est effacé ensuite.
+**10. Essai de restauration** sur une base fictive : `sudo bash deploy/vps/restore-drill.sh`. Attendu : « restauration réussie ». Tout est effacé ensuite. `better-sqlite3` est compilé sur
+place (aucun module prêt à l'emploi pour notre version de Node) : `make`, `g++` et `python3` sont posés par le socle, ou par l'essai s'ils manquent. Le jeu en service arrive déjà compilé.
 
 **À répondre** : « maintenance ok », et la ligne « restauration réussie ».
 
 **Revenir en arrière** : `sudo systemctl disable --now nginx`, puis `sudo ufw delete allow 80/tcp` et `sudo ufw delete allow 443/tcp`. Plus aucune page n'est publiée.
 
-## Mesure de charge sur le VPS (GO séparé, pas encore donné)
+## Mesure de charge sur le VPS (GO de Lloyd le 02/01/2027, à lancer par lui)
 
 À faire après la page de maintenance et avant l'arrivée du jeu : la commande refuse de tourner dès qu'un jeu est installé. Elle monte un jeu fictif en local seulement, mesure
 50, 100 et 150 joueurs, puis 100 joueurs pendant 12 min avec clôture de saison et sauvegarde, et désinstalle tout. Compter environ 25 min, sans rester connecté :
 
 ```
-cd ~/Dig-313fca35c1e77ef2200cb186af3c68bbd1fd82a5 && sudo systemd-run --unit=dig-banc --working-directory="$PWD" bash tools/load/bench-vps.sh 313fca35c1e77ef2200cb186af3c68bbd1fd82a5
+cd ~/Dig-67e2695d0e40374b8e6d0185c5ea5b20171b8701 && sudo systemd-run --unit=dig-banc --working-directory="$PWD" bash tools/load/bench-vps.sh 67e2695d0e40374b8e6d0185c5ea5b20171b8701
 sudo cat /root/dig-banc.txt        # à relire jusqu'aux 4 lignes ; sans adresse ni nom de serveur, donc publiable
 ```
 

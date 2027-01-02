@@ -385,34 +385,40 @@ Changelog joueur et onglet Bientôt : aucun (infrastructure, rien de visible en 
 
 ---
 
-# Session du 02/01/2027, troisième partie : échec de cloud-init sur le VPS
+# Session du 02/01/2027, troisième partie : cloud-init et outils de compilation
 
 - Ticket : #140 « Séparer DEV et PROD sur deux serveurs » — https://github.com/ReC82/Dig/issues/140
 
 ## État réel
 
-**NON EN LIGNE, en développement.** Déjà livré : socle du VPS, posé et vérifié par Lloyd le 02/01 → Cette session : correction de l'échec `cloud-init`,
-prête à copier. Le jeu servi (`c370f1b`), AWS, le DNS et le VPS n'ont pas été touchés. Bloquant pour la bêta à 100 joueurs.
-Branche `feature/140-separation-dev-prod`, code `313fca35c1e77ef2200cb186af3c68bbd1fd82a5`. Rien sur `develop` : ce qui y entre part en production avec le ticket suivant.
+**NON EN LIGNE, en développement.** Déjà livré : socle, page de maintenance, certificat et essai de restauration, posés et validés par Lloyd le 02/01 → Cette
+session : correction des deux réserves, l'échec `cloud-init` et les outils de compilation absents. Le jeu servi (`c370f1b`), AWS, le DNS et le VPS n'ont pas été
+touchés par la session. Bloquant pour la bêta à 100 joueurs. Branche `feature/140-separation-dev-prod`, code `67e2695d0e40374b8e6d0185c5ea5b20171b8701`.
+Rien sur `develop` : ce qui y entre part en production avec le ticket suivant, et le ticket demande d'attendre le GO de bascule.
 
 ## Cause et correction
 
-Les commandes `bootcmd` de l'hébergeur tournent à chaque démarrage et rechargent `sshd` avant qu'il existe. D'où le code 1, sans effet sur le réseau. Cause établie
-à partir de la description de Lloyd et du code de `cloud-init` ; la configuration réelle n'a pas été lue.
-
+**cloud-init.** Les commandes `bootcmd` de l'hébergeur tournent à chaque démarrage et rechargent `sshd` avant qu'il existe. D'où le code 1, sans effet sur le
+réseau. Cause établie à partir de la description de Lloyd et du code de `cloud-init` ; la configuration réelle n'a pas été lue.
 `deploy/vps/cloud-init-fix.py` (`check`, `apply`, `verify`, `undo`) ajoute un seul fichier qui retire l'étape `bootcmd`. Il n'efface pas l'erreur, ne réinitialise
 pas `cloud-init`, ne redémarre rien, n'affiche aucun contenu de l'hébergeur, et refuse d'agir si ces commandes font autre chose que du SSH.
 `install.sh` refuse désormais de publier le jeu en PROD tant qu'une étape de `cloud-init` est en échec.
 
+**Compilation.** `better-sqlite3` est compilé sur place, et un Ubuntu neuf n'a pas `make`. Les machines GitHub l'ont déjà, ce qui a caché le défaut.
+`deploy/vps/native-tools.sh` installe les outils s'ils manquent (restauration, mesure de charge) ; le socle les pose aussi. En cas d'échec, les lignes utiles
+s'affichent, sans adresse, nom de serveur, identifiant ni jeton. Aucune mise à jour npm.
+
 ## Vérifications
 
-- Machine virtuelle Ubuntu 24.04, `cloud-init` 26.2, configuration NoCloud fictive : **27/27** (https://github.com/ReC82/Dig/actions/runs/53320800797). Échec
-  reproduit ; correctif posé ; après redémarrage, aucun échec, réseau identique octet pour octet, SSH toujours durci ; `undo` fait revenir l'échec, accès intact ;
-  page de maintenance servie après redémarrage.
+- Machine virtuelle Ubuntu 24.04 réellement redémarrée, configuration NoCloud fictive : **36/36** (https://github.com/ReC82/Dig/actions/runs/53324250604).
+  Échec reproduit ; corrigé ; réseau identique octet pour octet et SSH toujours durci après redémarrage ; `undo` fait revenir l'échec, accès intact.
+- Même machine, outils de compilation retirés et module précompilé interdit : restauration réussie. Outils retirés de nouveau : mesure de charge du guide réussie
+  (palier court, 10 joueurs), page de maintenance intacte ensuite. Échec forcé de compilation : diagnostic affiché.
 - Pire cas essayé : nouvelle identité de machine, `cloud-init` rejoue tout et redemande les mots de passe SSH. Ils restent refusés.
 - Trouvé par le banc : `systemctl reload ssh` à ce stade bloque le démarrage au lieu d'échouer. Le VPS démarre, il utilise donc une autre forme.
-- **Non vérifié** : le vrai VPS. Si son cas diffère, `check` le dit et rien n'est modifié.
-- Tests locaux et GitHub Actions du contenu final : voir le commentaire du ticket.
+- Tests locaux, profil CRITIQUE : 3334/3334 verts, 413 fichiers sur 413 (code `67e2695` ; seuls des `.md` ont changé ensuite).
+- GitHub Actions sur `67e2695` : CI success (https://github.com/ReC82/Dig/actions/runs/53324250485), banc success, charge comprise.
+- **Non vérifié** : la correction `cloud-init` et la mesure complète sur le vrai VPS. Si son cas diffère, `check` le dit et rien n'est modifié.
 
 API IA : aucun appel. Recette UX : sans objet, aucun écran. Changelog joueur et onglet Bientôt : rien (préparation du serveur). Données des joueurs : aucun impact.
 
@@ -420,18 +426,18 @@ API IA : aucun appel. Recette UX : sans objet, aucun écran. Changelog joueur et
 
 - Retirer la seule étape fautive plutôt que désactiver `cloud-init` : le réseau garde exactement le même fonctionnement.
 - Fichier séparé plutôt que modifier la configuration de l'hébergeur : annulable en supprimant un fichier.
+- Outils de compilation laissés sur le serveur : ils servent aux essais, le jeu en service n'en dépend pas.
 
 ## Test à faire par le propriétaire
 
-Pas de test en jeu. Étapes 7 à 10 de `docs/PROD-DEV.md` : correction et redémarrage, page de maintenance, essai de restauration.
+Pas de test en jeu. Sur le VPS : correction `cloud-init` et redémarrage, puis mesure de charge (GO reçu le 02/01). Commandes dans le ticket et `docs/PROD-DEV.md`.
 
 ## Décisions demandées
 
-1. Mesure de charge sur le VPS, après l'étape 10 ? Recommandé : oui.
-2. Compte GitHub distinct pour les sessions, avant la bascule ? Recommandé : oui.
-3. Sauvegardes hors du VPS : S3 actuel, identifiant neuf en écriture seule ? Recommandé : oui, coût à confirmer.
-4. Images IA depuis le panel PROD ? Recommandé : non au départ.
+1. Compte GitHub distinct pour les sessions, avant la bascule ? Recommandé : oui.
+2. Sauvegardes hors du VPS : S3 actuel, identifiant neuf en écriture seule ? Recommandé : oui, coût à confirmer.
+3. Images IA depuis le panel PROD ? Recommandé : non au départ.
 
 ## Reste à réaliser
 
-Étapes 7 à 10 sur le VPS, mesure de charge, choix du moteur (#303), sauvegardes hors machine, règles GitHub, puis GO de bascule.
+Ces deux étapes sur le VPS, choix du moteur (#303, mesure à refaire s'il change), sauvegardes hors machine, règles GitHub, puis GO de bascule.
