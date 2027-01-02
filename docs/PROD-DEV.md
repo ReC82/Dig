@@ -68,7 +68,6 @@ panneau Contabo (VNC) à portée.
 **1. [VPS] Diagnostic, lecture seule**
 
 ```
-nproc; free -h; df -h /; ls /var/run/reboot-required 2>/dev/null
 curl -fsSL https://codeload.github.com/ReC82/Dig/tar.gz/7782902c320663de18a4cb58da7d7d786faebfd4 | tar xz
 cd Dig-*/deploy/vps && bash enroll.sh check
 ```
@@ -100,7 +99,7 @@ sudo bash enroll.sh admin "$COMPTE" ~/moi.pub
 **Vérifier tout de suite dans une nouvelle fenêtre**, sans fermer l'ancienne : `ssh -i ~/.ssh/dig-prod-perso <compte>@play-dig.com`, puis `sudo true`. À la première
 connexion, l'empreinte doit être celle de l'étape 1. Ne pas continuer si cela échoue.
 
-**4. [VPS] Socle, après GO.** D'abord à blanc, puis en vrai :
+**4. [VPS] Socle** (GO donné le 02/01/2027). D'abord à blanc, puis en vrai :
 
 ```
 S="sudo bash install.sh --role production --domain play-dig.com --deploy-key $HOME/aws.pub --admin-user $COMPTE --socle"
