@@ -94,3 +94,10 @@ Tenus sur captures 320 / 390 / PC : U2, U15, U16 (essentiel visible, pas de déf
 - Changelog joueur : aucun (prototype limité aux comptes autorisés ; l'essai gratuit est déjà annoncé). Annonce Bientôt « La magie du mineur » : conservée, la magie n'est pas ouverte à tous.
 - Drapeaux : aucun changement.
 - Reste à faire : rien dans ce ticket. Les autres sorts sont dans #301.
+
+## Nettoyage
+
+**Nettoyage fin de ticket #300** : 3 élément(s) supprimé(s) (468.2 Mo) · libre 16.80 Go → 17.25 Go · conservés 0 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-300-NGz5dh (23.4 Mo)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-300/server/data/test-trial-hub-269-1628163.sqlite (968 Ko)
+- supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-300 (443.9 Mo)
