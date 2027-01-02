@@ -207,6 +207,7 @@ test('chantiers simultanés : 1 par défaut (réglable), durée 0 = niveau immé
     { level: 3, durationSec: 3600, effects: {}, recipe: { coins: 10 } },
   ] }, { actor: 'test' });
   village.saveLevels('maison', { mode: 'on' }, { actor: 'test' });
+  village.updateSettings({ houseCap: 0 }, { actor: 'test' });   // #297 : règle de la maison testée à part
   try {
     const r = village.upgrade(u, { buildingId: ent.id, requestId: rid() });
     assert.strictEqual(r.result.work, null);
@@ -220,7 +221,7 @@ test('chantiers simultanés : 1 par défaut (réglable), durée 0 = niveau immé
     village.upgrade(u, { buildingId: house(u).id, requestId: rid() });
     assert.strictEqual(village.playerView(u).working, 2);
   } finally {
-    village.updateSettings({ workSlots: 1 }, { actor: 'test' });
+    village.updateSettings({ workSlots: 1, houseCap: 1 }, { actor: 'test' });
     village.saveLevels('entrepot', { mode: 'off' }, { actor: 'test' });
     village.saveLevels('maison', { mode: 'off' }, { actor: 'test' });
   }

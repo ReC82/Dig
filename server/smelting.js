@@ -3,8 +3,10 @@
  * smelting.js — Fonte : minerai + charbon → lingots de fer (#181, puis production unitaire de la Fonderie #203, GO du 28/12/2026), d'or, d'argent et de platine (#287).
  *
  *   - LIEU : la Fonderie (server/foundryBuilding.js) ; tant qu'elle n'est pas posée, la Forge. Même file, même stock, mêmes règles.
- *   - RECETTES : catalogue extensible (RECIPES), ingrédients et durée réglables au panel, version +1 à chaque changement. Un seul
- *     lot en production par village : quantité choisie, tout est débité au lancement. Aucune relance automatique.
+ *   - RECETTES : catalogue extensible (RECIPES), ingrédients et durée réglables au panel, version +1 à chaque changement. Quantité
+ *     choisie, tout est débité au lancement. Aucune relance automatique.
+ *   - LIGNES (#297) : autant de lots en parallèle que l'effet `slots` du niveau de la Fonderie (1 à la Forge), chacun avec son métal et ses heures. Le stock
+ *     de sortie est commun : stock plein, les lignes attendent puis repartent dans l'ordre où elles se sont arrêtées.
  *   - PRODUCTION UNITAIRE (server/smeltQueue.js) : un lingot par intervalle, déposé dans le stock de sortie (`village_smelt_output`), que le
  *     joueur vide quand il veut. Stock plein → pause sans perte ni temps accumulé. Tout est calculé à la lecture, d'après les heures
  *     enregistrées (hors ligne compris) : aucune tâche de fond. Taille du stock et durée d'un lingot : niveau de la Fonderie (1 sans elle).
@@ -25,6 +27,7 @@ const previews  = require('./previews');
 const monuments = require('./monuments');
 const village   = require('./village');
 const Queue     = require('./smeltQueue');
+const Slots     = require('./workSlots');
 const Grid      = require('../public/js/villageGrid');
 
 const conn = () => db.getDb();
@@ -58,7 +61,7 @@ const DEFAULTS = {
     lingot_platine: { enabled: true, minutes: 20, level: 2, materials: { minerai_platine: 4, charbon: 1 } },
   },
 };
-const LIMITS = { maxQty: [1, 100], speed: [1, 3600], minutes: [1, 1440], level: [1, 5], material: [1, 1000] };
+const LIMITS = { maxQty: [1, 100], speed: [1, 3600], minutes: [1, 1440], level: [1, 30], material: [1, 1000] };
 const KIT = { minerai_fer: 60, charbon: 20 };
 
 // ── Schéma (ajout seul, idempotent) ─────────────────────────────────────────────
@@ -98,6 +101,7 @@ function init() {
     );
   `);
   _migrateQueue();
+  Slots.migrate('village_smelts', 'idx_village_smelts_active', 'scope, user_id', 'collected_ms IS NULL');   // #297
   village.registerBeforeSettle(settleAll);
   monuments.registerResourceSource(SOURCE, _circulating);
   require('./resourceOrigins').register(SOURCE, 'crafting', () => ITEMS.map(i => i.id));   // #226
@@ -225,14 +229,15 @@ function giveKit(userId, { actor = 'admin' } = {}) {
 
 // ── Fonte ────────────────────────────────────────────────────────────────────────
 
-const active = (scope, userId) => conn().prepare('SELECT * FROM village_smelts WHERE scope = ? AND user_id = ? AND collected_ms IS NULL').get(scope, userId) ?? null;
+/** Lots en production, par ligne (#297). */
+const actives = (scope, userId) => conn().prepare('SELECT * FROM village_smelts WHERE scope = ? AND user_id = ? AND collected_ms IS NULL ORDER BY slot, id').all(scope, userId);
 /** Durée de base d'un lingot (niveau 1) ; en recette, divisée par l'accélération. */
 const _unitMs = (s, id, scope) => Math.max(1000, Math.round(s.recipes[id].minutes * 60_000 / (scope === 'sandbox' ? s.speed : 1)));
 
-/** Effets de la Fonderie à ce niveau : taille du stock de sortie, minutes gagnées par lingot. */
+/** Effets de la Fonderie à ce niveau : lignes de fonte, taille du stock de sortie, minutes gagnées par lingot. */
 function _rule(level) {
   const e = village.effectsAt(FOUNDRY, level) ?? village.effectsAt(FOUNDRY, 1) ?? {};
-  return { stock: e.stock ?? 5, savedMin: e.savedMin ?? 0 };
+  return { slots: Math.max(1, e.slots ?? 1), stock: e.stock ?? 5, savedMin: e.savedMin ?? 0 };
 }
 /** Durée d'un lingot à ce niveau, au plus 20 % sous la base. */
 const _unitAt = (baseMs, rule, speed = 1) => Math.max(Math.ceil(baseMs * MIN_UNIT_SHARE), baseMs - Math.round(rule.savedMin * 60_000 / speed));
@@ -241,7 +246,7 @@ const _unitAt = (baseMs, rule, speed = 1) => Math.max(Math.ceil(baseMs * MIN_UNI
 const _foundryRow = (villageScope, userId) => conn().prepare("SELECT level, work_target, work_ends_ms FROM village_buildings WHERE scope = ? AND user_id = ? AND type = ? AND COALESCE(state, '') <> 'test' ORDER BY level DESC LIMIT 1").get(villageScope, userId, FOUNDRY) ?? null;
 /** Règles successives de la file : niveau actuel, puis niveau en travaux à son heure exacte. Un niveau payé garde son effet drapeau fermé. */
 function _steps(b, baseMs, speed) {
-  const step = (at, level) => { const r = _rule(level); return { at, level, cap: r.stock, unitMs: _unitAt(baseMs, r, speed) }; };
+  const step = (at, level) => { const r = _rule(level); return { at, level, slots: r.slots, cap: r.stock, unitMs: _unitAt(baseMs, r, speed) }; };
   const out = [step(-Infinity, b?.level ?? 1)];
   if (b?.work_ends_ms != null && b.work_target > b.level) out.push(step(b.work_ends_ms, b.work_target));
   return out;
@@ -261,36 +266,34 @@ function output(scope, userId) {
 }
 
 /**
- * Avance la file jusqu'à `now` et range les lingots terminés dans le stock de sortie. Idempotent : n'écrit que ce qui change.
- * Rend l'état à jour : lot encore en production (ou null), sa file, le stock et les règles.
+ * Avance toutes les lignes jusqu'à `now` et range les lingots terminés dans le stock de sortie. Idempotent : n'écrit que ce qui change.
+ * Rend l'état à jour : `lines` = lots encore en production [{ row, job, stop }], le stock et les règles du moment.
  */
 function settle(scope, userId, villageScope, now) {
-  let cur = active(scope, userId), out = output(scope, userId);
-  const b = _foundryRow(villageScope, userId), speed = scope === 'sandbox' ? settings().speed : 1;
-  const steps = _steps(b, cur?.base_ms ?? _unitMs(settings(), RECIPES[0].id, scope), speed);
-  let job = null;
-  if (cur) {
-    const before = _job(cur), r = Queue.advance(before, out.total, now, steps), made = r.job.made - before.made;
-    job = r.job;
-    const stop = Queue.stopAt(job, r.out, steps);
-    if (made || r.doneAt != null || stop !== cur.stop_ms || (!_legacy(cur) && (job.unitStart !== cur.unit_start_ms || job.pausedAt !== cur.paused_ms))) {
-      db.runTransaction(() => {
-        const l = _legacy(cur);
+  const rows = actives(scope, userId), b = _foundryRow(villageScope, userId), speed = scope === 'sandbox' ? settings().speed : 1, base = _unitMs(settings(), RECIPES[0].id, scope);
+  let out = output(scope, userId), lines = [];
+  if (rows.length) {
+    const before = rows.map(_job), steps = rows.map(x => _steps(b, x.base_ms ?? base, speed)), stepsOf = (_, i) => steps[i];
+    const r = Queue.advanceAll(before, out.total, now, stepsOf), stops = Queue.stopsAll(r.lines.map(x => x.job), r.out, stepsOf);
+    lines = rows.map((row, i) => ({ row, job: r.lines[i].job, doneAt: r.lines[i].doneAt, stop: stops[i], made: r.lines[i].job.made - before[i].made }));
+    const dirty = lines.filter(({ row: c, job, doneAt, stop, made }) => made || doneAt != null || stop !== c.stop_ms || (!_legacy(c) && (job.unitStart !== c.unit_start_ms || job.pausedAt !== c.paused_ms)));
+    if (dirty.length) db.runTransaction(() => {
+      for (const { row: c, job, doneAt, stop, made } of dirty) {
+        const l = _legacy(c);
         const u = conn().prepare('UPDATE village_smelts SET made = ?, unit_start_ms = ?, unit_ms = ?, paused_ms = ?, stop_ms = ?, collected_ms = ? WHERE id = ? AND collected_ms IS NULL AND made = ?')
-          .run(job.made, l ? null : job.unitStart, l ? null : job.unitMs, job.pausedAt, stop ?? r.doneAt ?? cur.stop_ms, r.doneAt, cur.id, before.made);
-        if (u.changes !== 1) throw new Error(`lot ${cur.id} modifié pendant le calcul`);
-        if (made) conn().prepare('INSERT INTO village_smelt_output (scope, user_id, item, qty) VALUES (?, ?, ?, ?) ON CONFLICT(scope, user_id, item) DO UPDATE SET qty = qty + excluded.qty').run(scope, userId, cur.output, made);
-      });
-      if (made) out = output(scope, userId);
-      cur = active(scope, userId);
-    }
-    if (!cur) job = null;
+          .run(job.made, l ? null : job.unitStart, l ? null : job.unitMs, job.pausedAt, stop ?? doneAt ?? c.stop_ms, doneAt, c.id, c.made);
+        if (u.changes !== 1) throw new Error(`lot ${c.id} modifié pendant le calcul`);
+        if (made) conn().prepare('INSERT INTO village_smelt_output (scope, user_id, item, qty) VALUES (?, ?, ?, ?) ON CONFLICT(scope, user_id, item) DO UPDATE SET qty = qty + excluded.qty').run(scope, userId, c.output, made);
+      }
+    });
+    if (dirty.some(x => x.made)) out = output(scope, userId);
+    lines = lines.filter(x => x.doneAt == null);
   }
-  return { cur, job, out, steps, rule: Queue.stepAt(steps, now) };
+  return { lines, out, rule: Queue.stepAt(_steps(b, base, speed), now) };
 }
 /** Avant qu'un chantier terminé du village ne soit appliqué : la file doit connaître l'heure exacte du changement de niveau. */
 function settleAll(villageScope, userId, now) {
-  for (const { scope } of conn().prepare('SELECT scope FROM village_smelts WHERE user_id = ? AND collected_ms IS NULL').all(userId)) settle(scope, userId, villageScope, now);
+  for (const { scope } of conn().prepare('SELECT DISTINCT scope FROM village_smelts WHERE user_id = ? AND collected_ms IS NULL').all(userId)) settle(scope, userId, villageScope, now);
 }
 
 const _host = buildings => HOSTS.map(k => buildings.find(b => b.kind === k && !b.test)).find(Boolean) ?? null;
@@ -330,34 +333,36 @@ function start(userId, body = {}, opts = {}) {
   const r = BY_ID.get(String(body.recipe ?? ''));
   const qty = body.qty;
   return _op(userId, 'smelt_start', body, opts, ({ scope, villageScope, req, now }, q) => {
-    const s = settings(), { materials, cost } = plan(s, { recipe: body.recipe, qty, version: body.version, busy: !!q.cur, level: q.rule.level, stock: () => stockOf(scope, userId) });
+    const slot = Slots.pick(q.lines.map(x => x.row.slot), q.rule.slots, body.slot)?.[0];   // ligne demandée, sinon la première libre
+    const s = settings(), { materials, cost } = plan(s, { recipe: body.recipe, qty, version: body.version, busy: !slot, level: q.rule.level, stock: () => stockOf(scope, userId) });
     for (const [item, n] of Object.entries(materials)) _move(scope, userId, item, -n, 'smelt', req);
     const base = _unitMs(s, r.id, scope), first = Queue.stepAt(_steps(_foundryRow(villageScope, userId), base, scope === 'sandbox' ? s.speed : 1), now);
     const readyMs = now + first.unitMs * qty;
-    const id = Number(conn().prepare('INSERT INTO village_smelts (scope, user_id, recipe, output, qty, cost, version, started_ms, ready_ms, base_ms, unit_ms, paused_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .run(scope, userId, r.id, r.output, qty, JSON.stringify(materials), s.version, now, readyMs, base, first.unitMs, now).lastInsertRowid);
+    const id = Number(conn().prepare('INSERT INTO village_smelts (scope, user_id, recipe, output, qty, cost, version, started_ms, ready_ms, base_ms, unit_ms, paused_ms, slot) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .run(scope, userId, r.id, r.output, qty, JSON.stringify(materials), s.version, now, readyMs, base, first.unitMs, now, slot).lastInsertRowid);
     settle(scope, userId, villageScope, now);   // premier lingot lancé tout de suite s'il a sa place
     const test = scope === 'sandbox' ? { test: true } : {};
-    return { payload: { smeltId: id, recipe: r.id, qty, readyMs, version: s.version, ...test }, cost: scope === 'real' ? cost : null, result: { smeltId: id, qty, readyMs } };
+    return { payload: { smeltId: id, recipe: r.id, qty, slot, readyMs, version: s.version, ...test }, cost: scope === 'real' ? cost : null, result: { smeltId: id, qty, slot, readyMs } };
   });
 }
 
-/** Vide le stock de sortie vers l'inventaire, une seule fois, même pendant la production ou recette en pause ; la file repart si elle attendait. */
+/** Vide le stock de sortie vers l'inventaire (un seul métal avec `item`), une seule fois, même pendant la production ou recette en pause ; les lignes qui attendaient repartent. */
 function collect(userId, body = {}, opts = {}) {
   return _op(userId, 'smelt_collect', body, opts, ({ scope, villageScope, req, now }, q) => {
-    if (!q.out.total) {
-      if (q.cur) throw new VillageError(409, 'Aucun lingot prêt pour l\'instant.', 'smelt_wait');
+    const only = body.item === undefined ? null : String(body.item), took = only == null ? q.out.items : Object.hasOwn(q.out.items, only) ? { [only]: q.out.items[only] } : {}, ids = Object.keys(took);
+    if (!ids.length) {
+      if (q.lines.length && !q.out.total) throw new VillageError(409, 'Aucun lingot prêt pour l\'instant.', 'smelt_wait');
       throw new VillageError(409, 'Lingots déjà récupérés : vue actualisée.', 'smelt_empty');
     }
-    for (const [item, qty] of Object.entries(q.out.items)) {
+    for (const [item, qty] of Object.entries(took)) {
       conn().prepare('UPDATE village_smelt_output SET qty = qty - ? WHERE scope = ? AND user_id = ? AND item = ?').run(qty, scope, userId, item);
       _move(scope, userId, item, qty, 'smelted', `smelt-out:${req}`);
     }
-    conn().prepare('UPDATE village_smelts SET claimed_ms = ? WHERE scope = ? AND user_id = ? AND collected_ms IS NOT NULL AND claimed_ms IS NULL').run(now, scope, userId);
+    conn().prepare(`UPDATE village_smelts SET claimed_ms = ? WHERE scope = ? AND user_id = ? AND collected_ms IS NOT NULL AND claimed_ms IS NULL${only == null ? '' : ' AND output = ?'}`).run(now, scope, userId, ...(only == null ? [] : [only]));
     settle(scope, userId, villageScope, now);
-    const item = Object.keys(q.out.items)[0], qty = q.out.total;
-    const items = Object.keys(q.out.items).length > 1 ? { items: q.out.items } : {};   // plusieurs métaux dans le stock prêt (#287)
-    return { payload: { item, qty, ...items, ...(q.cur ? { smeltId: q.cur.id } : {}), ...(scope === 'sandbox' ? { test: true } : {}) }, result: { item, qty, ...items } };
+    const item = ids[0], qty = Object.values(took).reduce((a, n) => a + n, 0);
+    const items = ids.length > 1 ? { items: took } : {};   // plusieurs métaux dans le stock prêt (#287)
+    return { payload: { item, qty, ...items, ...(q.lines.length ? { smeltId: q.lines[0].row.id } : {}), ...(scope === 'sandbox' ? { test: true } : {}) }, result: { item, qty, ...items } };
   });
 }
 
@@ -368,18 +373,18 @@ const recipesView = (s, scope) => RECIPES.map(r => ({ id: r.id, ..._item(r.outpu
 function villageView(userId, villageScope, buildings = [], now = Date.now()) {
   const scope = scopeOf(userId, villageScope);
   if (!scope) return null;
-  const s = settings(), own = stockOf(scope, userId), q = settle(scope, userId, villageScope, now), speed = scope === 'sandbox' ? s.speed : 1, base = _unitMs(s, RECIPES[0].id, scope);
+  const s = settings(), own = stockOf(scope, userId), q = settle(scope, userId, villageScope, now), speed = scope === 'sandbox' ? s.speed : 1, base = _unitMs(s, RECIPES[0].id, scope), jobs = q.lines.map(x => ({ ...jobView(x.row, x.job, x.stop), slot: x.row.slot }));
   return { test: scope === 'sandbox', version: s.version, maxQty: s.maxQty, speed: scope === 'sandbox' ? s.speed : 1,
     stock: Object.fromEntries(itemIds().map(id => [id, own[id] ?? 0])),
     // Durée d'un lingot et ouverture au niveau actuel de la Fonderie
     recipes: recipesView(s, scope).map(r => ({ ...r, nowMs: _unitAt(r.unitMs, _rule(q.rule.level), speed), locked: q.rule.level < r.needLevel })),
     host: _host(buildings)?.kind ?? null, level: q.rule.level, cap: q.rule.cap, out: q.out,
-    levels: village.levels(FOUNDRY).map(l => { const x = _rule(l.level); return { level: l.level, stock: x.stock, unitMs: _unitAt(base, x, speed) }; }),
-    job: q.cur ? jobView(q.cur, q.job, q.out.total, q.steps) : null };
+    levels: village.levels(FOUNDRY).map(l => { const x = _rule(l.level); return { level: l.level, slots: x.slots, stock: x.stock, unitMs: _unitAt(base, x, speed) }; }),
+    slots: q.rule.slots, jobs, job: jobs[0] ?? null };   // `job` : pages ouvertes avant #297
 }
 /** Lot en production vu du joueur : `endsAt` = prochain lingot (null en pause), `stopAt` = fin du lot ou stock plein. */
-const jobView = (x, job, out, steps) => ({ id: x.id, recipe: x.recipe, output: x.output, qty: job.qty, made: job.made, unitMs: job.unitMs,
-  startedAt: job.unitStart, endsAt: job.unitStart == null ? null : job.unitStart + job.unitMs, stopAt: Queue.stopAt(job, out, steps), paused: job.unitStart == null });
+const jobView = (x, job, stopAt) => ({ id: x.id, recipe: x.recipe, output: x.output, qty: job.qty, made: job.made, unitMs: job.unitMs,
+  startedAt: job.unitStart, endsAt: job.unitStart == null ? null : job.unitStart + job.unitMs, stopAt, paused: job.unitStart == null });
 
 function adminView() {
   const f = previews.settings(KEY), now = Date.now(), c = conn();

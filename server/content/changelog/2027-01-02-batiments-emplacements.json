@@ -1,0 +1,23 @@
+{
+  "key": "2027-01-02-batiments-emplacements",
+  "ticket": 297,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🏗️",
+  "image": "/assets/village/v1/foundry-1-256.webp",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "Camp, Fonderie et Scierie : plusieurs travaux en même temps",
+    "en": "Camp, Foundry and Sawmill: several jobs at the same time",
+    "nl": "Kamp, Gieterij en Zagerij: meerdere taken tegelijk",
+    "es": "Campo, Fundición y Aserradero: varios trabajos a la vez"
+  },
+  "summaries": {
+    "fr": "Chaque niveau de ces trois bâtiments ajoute une place : un Digling, une fonte ou une fabrication de plus en même temps. Un bâtiment ne peut plus dépasser le niveau de ta Maison, mais tu gardes tous les niveaux déjà acquis.",
+    "en": "Each level of these three buildings adds one spot: one more Digling, metal batch or craft at the same time. A building can no longer go above your House level, but you keep every level you already have.",
+    "nl": "Elk niveau van deze drie gebouwen geeft één plek extra: één Digling, smeltlading of werkstuk meer tegelijk. Een gebouw kan niet hoger dan het niveau van je Huis, maar je houdt alle niveaus die je al hebt.",
+    "es": "Cada nivel de estos tres edificios añade una plaza: un Digling, un lote de metal o una fabricación más a la vez. Un edificio ya no puede superar el nivel de tu Casa, pero conservas todos los niveles que ya tienes."
+  }
+}

@@ -175,6 +175,7 @@ function renderVillageAdmin(d) {
   document.getElementById('vil-parcel').value = vilRecipeText(s.parcelRecipe);
   _vilRanks(s.parcelRanks || []);
   document.getElementById('vil-slots').value = s.workSlots ?? 1;
+  document.getElementById('vil-housecap').checked = s.houseCap !== 0;   // #297
   document.getElementById('vil-pilots').value = (d.levelsPilots || []).map(p => p.username).join(', ');
   _vilLevels(d);
   const body = document.getElementById('vil-cat');
@@ -197,6 +198,7 @@ async function villageAdminSave() {
       parcelRecipe: vilParseRecipe(document.getElementById('vil-parcel').value),
       parcelRanks: _vilRanksRead(),
       workSlots: Number(document.getElementById('vil-slots').value),
+      houseCap: document.getElementById('vil-housecap').checked ? 1 : 0,
       levelsPilots: document.getElementById('vil-pilots').value,
     };
     if (!_vil.geometryLocked) {

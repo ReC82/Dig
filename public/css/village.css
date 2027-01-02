@@ -628,6 +628,7 @@ button.vil-fg-spec { position: relative; display: flex; flex-direction: column; 
 /* #287 : coûts d'amélioration à 320 px — noms entiers, le manque se lit dans « 0 / 10 » */
 @media (max-width: 360px) {
   .vil-bscreen .vil-line-name { white-space: normal; }
+  .vil-bscreen .vil-next .vil-line { gap: 6px; padding-left: 6px; padding-right: 6px; } .vil-bscreen .vil-next .vil-line-qty { font-size: 0.82rem; }   /* #297 : « 2 800 000 / 350 000 » */
   .vil-bscreen .vil-line.has-buy { grid-template-columns: 24px 1fr auto auto; gap: 6px; }
   .vil-bscreen .vil-line.has-buy .vil-line-state, .vil-bscreen .vil-recipe:not(.vil-recipe-compact) .vil-line-lack { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
@@ -666,3 +667,25 @@ button.vil-fg-spec { position: relative; display: flex; flex-direction: column; 
 @media (max-height: 620px) { .vil-oven-img { width: 68px; height: 68px; } .vil-oven { margin: 2px 0; } }
 @media (max-height: 620px) { .vil-altar { margin: 6px 0; padding: 5px 8px 7px; } .vil-altar-h { margin-bottom: 4px; } .vil-altar-ico { width: 26px; height: 26px; } .vil-altar-go { min-height: 62px; padding: 4px; gap: 0; } }
 @media (prefers-reduced-motion: reduce) { .vil-altar.is-boosted, .vil-altar.is-boosted .vil-altar-ico { animation: none; } }
+
+/* #297 — emplacements d'un bâtiment (lignes, postes, places) et gains d'un niveau */
+.vil-slots-n { margin: 8px 0 4px; font-size: 0.85rem; font-weight: 700; color: #cfe0d4; font-variant-numeric: tabular-nums; }
+.vil-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 6px; margin: 0 0 8px; }
+.vil-slot { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 64px; padding: 4px; border-radius: 12px; border: 2px solid rgba(255, 255, 255, 0.18); background: rgba(14, 18, 24, 0.55); color: inherit; font: inherit; cursor: pointer; }
+.vil-slot img { width: 34px; height: 34px; object-fit: contain; }
+.vil-slot-add { font-size: 1.5rem; line-height: 34px; color: #9be3c8; }
+.vil-slot-t { font-size: 0.78rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vil-slot-q { position: absolute; top: 2px; right: 4px; font-size: 0.72rem; color: #ffe08a; font-variant-numeric: tabular-nums; }
+.vil-slot.is-free { border-style: dashed; }
+.vil-slot.is-ready { border-color: #7fe09a; } .vil-slot.is-ready .vil-slot-t { color: #9be8a6; }
+.vil-slot.is-on { border-color: #ffd54a; background: rgba(255, 213, 74, 0.14); }
+.vil-slot:disabled { cursor: default; }
+.vil-saw.has-slots .vil-key { min-height: 62px; } .vil-saw.has-slots .vil-key img { height: clamp(44px, 8vh, 84px); }
+@media (max-height: 700px) { .vil-bscreen:has(.vil-slots) .vil-desc { display: none; } }   /* petit téléphone : l'action reste visible */
+@media (max-height: 600px) { .vil-bscreen:has(.vil-slots) .vil-hero-art { height: 72px; } }
+.vil-gains { margin: 6px 0; display: grid; gap: 4px; }
+.vil-gains > div { display: flex; justify-content: space-between; gap: 10px; padding: 4px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.06); }
+.vil-gains dd { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; } .vil-gains b { color: #9be8a6; }
+.vil-need-house { margin: 8px 0; font-weight: 700; color: #ffe08a; }
+.vil-tn-many, .vil-to-house { min-height: 44px; } .vil-tn-many.is-on { border-color: #ffd54a; background: rgba(255, 213, 74, 0.14); }
+.vil-smelt-ones { flex-wrap: wrap; } .vil-smelt-one { flex: 1 1 88px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; } .vil-smelt-one img { width: 26px; height: 26px; object-fit: contain; }

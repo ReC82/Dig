@@ -123,7 +123,7 @@ function playerView(userId) {
   const uid = Number(userId), s = _load(uid), st = village.settings(), land = _land(uid, st), cfg = smelting.settings();
   return { mode: previews.playerMode(KEY, uid), now: _now(), size: SIZE, config: { parcelSize: st.parcelSize, gridParcels: st.gridParcels }, land, placed: _spot(st, land, s),
     version: cfg.version, maxQty: cfg.maxQty, speed: cfg.speed, recipes: smelting.recipesView(cfg, 'sandbox').filter(r => r.id === smelting.INGOT.id),
-    cap: CAP, out: s.out, job: s.job ? smelting.jobView(s.job, s.job, s.out, _steps(s.job.unitMs)) : null,
+    cap: CAP, out: s.out, job: s.job ? smelting.jobView(s.job, s.job, Queue.stopAt(s.job, s.out, _steps(s.job.unitMs))) : null,
     stock: Object.fromEntries(ITEM_IDS.map(id => [id, s.stock[id] ?? 0])) };
 }
 // ── Ouverture de l'essai (une fois) ──────────────────────────────────────────────
