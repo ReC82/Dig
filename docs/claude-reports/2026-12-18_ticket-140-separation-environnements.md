@@ -281,7 +281,7 @@ téléphone**, vérifié par le serveur PROD, tient déjà. Il faut en plus un *
 
 ## GO reçu pendant la session, et point de contrôle
 
-Lloyd a donné à 14:46 UTC le GO pour l'installation de base du VPS **seulement**. DIGORCH n'a aucun accès à cette machine : Lloyd lance les commandes de
+Lloyd a donné à 14:28 UTC le GO pour l'installation de base du VPS **seulement**. DIGORCH n'a aucun accès à cette machine : Lloyd lance les commandes de
 `docs/PROD-DEV.md`, « Prochain jalon : préparer le VPS », reprises dans le commentaire du ticket. Le socle est le point de contrôle demandé. Après « socle ok » :
 page neutre de maintenance, Nginx, certificat pour play-dig.com et www, sauvegarde et restauration d'essai. **La page de maintenance et la redirection de www ne sont
 pas encore écrites.** Matériel constaté par Lloyd : 6 cœurs, 11 Gio, 191 Gio libres, pas de swap.
