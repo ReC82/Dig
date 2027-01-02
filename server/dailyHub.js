@@ -67,6 +67,7 @@ const CRAFTS = [
   ['./ragePotionCraft', 'alchimie', 'SELECT 1 FROM potion_crafts WHERE user_id = ? AND collected_ms IS NULL AND ready_ms <= ?'],
   ['./pharmacy', 'pharmacie', 'SELECT 1 FROM pharmacy_batches WHERE user_id = ? AND collected_ms IS NULL AND ready_ms <= ?'],
   ['./sawmill', 'scierie', 'SELECT 1 FROM sawmill_crafts WHERE user_id = ? AND collected_ms IS NULL AND ready_ms <= ?'],
+  ['./charcoal', 'scierie', 'SELECT 1 FROM charcoal_batches WHERE user_id = ? AND collected_ms IS NULL AND ready_ms <= ?'],
   ['./mechanics', 'mecanique', 'SELECT 1 FROM mechanics_crafts WHERE user_id = ? AND collected_ms IS NULL AND ready_ms <= ?'],
   ['./compost', 'composteur', 'SELECT 1 FROM compost_batches WHERE user_id = ? AND collected_ms IS NULL AND ready_ms <= ?'],
   ['./magic', require('./magic').TYPE, 'SELECT 1 FROM mana_batches WHERE user_id = ? AND collected_ms IS NULL AND ready_ms <= ?'],

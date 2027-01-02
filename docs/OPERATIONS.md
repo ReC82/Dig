@@ -1115,3 +1115,14 @@ butin, les chances, les coûts, l'énergie, l'XP ni les maladies. Même calendri
 - **Nouvel autel** : une entrée dans `ALTARS`, `TRADES` (atelier, lot en cours, avance de l'échéance) et `DEFAULTS`, le bâtiment au catalogue (type `altar`), son image, et `_jobOf` dans `village.js`. Pistes, non décidées :
   braises (Fonderie ; attention, les lingots servent à la Forge, donc aux dégâts), essences (Alchimie ; potions de minage à exclure), engrenages (mécanique). Prix plus élevés, à fixer par le propriétaire.
 - Chiffrage : `node tools/balance/altar-295-sim.js`. Parcours : `test/e2e/altar-295.e2e.js`.
+- Un autel peut servir plusieurs files (`trades`) : l'Autel du bois sert la Scierie et son four (#296). La demande nomme la file (`trade`), la Scierie par défaut.
+
+## Four à charbon de la Scierie (#296)
+
+- **Principe** (`server/charcoal.js`, drapeau `charcoal`) : 3 bois → 1 charbon, 8 min chacun, 20 par lot au plus. Page de la Scierie, file à part (`charcoal_batches`) : planches ou carriole continuent en même temps.
+- **Sortie unité par unité** : calcul unique dans `public/js/charcoal.js`, compté depuis la fin du lot. Récupération à tout moment ; `taken` ne fait que monter. L'autel avance la fin, jamais la quantité.
+- **Charbon ordinaire** : même identifiant, même stock, journal `inventory_ledger` « crafted », réf. `charcoal:<lot>:<unités>`. Ni bloc miné, ni profondeur, ni classement, ni collection, ni mission de minage. Un lot
+  accéléré ne compte pas dans la quête hebdomadaire « fabrications ». Le bois n'est ni vendu ni acheté en boutique : pas de boucle d'achat-revente ; la revente du charbon garde son plafond quotidien.
+- **Régler** : panel → 🏡 Mon village → Niveaux & forge → « Four à charbon ». Accélération du four seule : carte « Autels des artisans », case charbon.
+- **Arrêt** : drapeau `charcoal` OFF (lots payés récupérables). À faire AVANT un retour au code précédent, qui garde les lots en base sans les montrer.
+- Chiffrage : `node tools/balance/charcoal-296-sim.js`. Parcours : `test/e2e/charcoal-296.e2e.js`.

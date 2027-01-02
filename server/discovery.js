@@ -75,6 +75,10 @@ const FEATURES = [
   { key: 'sawmill', since: '2026-12-31', minBlocks: 300, label: 'Village › Scierie',
     gate: uid => { try { return require('./sawmill').isPublic() && _villageReal(uid) && _building('scierie', uid); } catch (_) { return false; } },
     evidence: "SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'scierie' LIMIT 1" },
+  // #296 (02/01/2027) : Four à charbon, page de la Scierie ; montré à qui a déjà la Scierie
+  { key: 'charcoal', since: '2027-01-02', minBlocks: 300, label: 'Village › Scierie › Four à charbon',
+    gate: uid => { try { return require('./charcoal').isPublic() && _villageReal(uid) && require('./charcoal').villageView(uid)?.open === true && !!db.getDb().prepare("SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'scierie' LIMIT 1").get(uid); } catch (_) { return false; } },
+    evidence: 'SELECT 1 FROM charcoal_batches WHERE user_id = ? LIMIT 1' },
   // #287 (31/12) : Atelier de mécanique (engrenage, ressort, axe)
   { key: 'mechanics', since: '2026-12-31', minBlocks: 300, label: 'Village › Atelier de mécanique',
     gate: uid => { try { return require('./mechanics').isPublic() && _villageReal(uid) && _building('mecanique', uid); } catch (_) { return false; } },

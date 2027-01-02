@@ -51,7 +51,7 @@ function refused(u, fn, code) {
 const pub = k => previews.updateSettings(k, { mode: 'public', go: 'GO', note: 'test #295' });
 
 test.before(() => {
-  db.initDb(); require('../server/blockCatalog').init(); require('../server/badges').init(); previews.init(); monuments.init(); require('../server/gemLedger').init(); village.init(); require('../server/chestKeys').init(); sawmill.init(); sawmill.init(); A.init(); A.init();
+  db.initDb(); require('../server/blockCatalog').init(); require('../server/badges').init(); previews.init(); monuments.init(); require('../server/gemLedger').init(); village.init(); require('../server/chestKeys').init(); sawmill.init(); sawmill.init(); require('../server/charcoal').init(); A.init(); A.init();
   for (const k of ['inventory', 'village', 'smelting', 'chest_keys', 'sawmill']) pub(k);
   village._setNow(() => clock);
 });
@@ -116,7 +116,7 @@ test('solde insuffisant : refus sans débit ; prix identique quel que soit le so
 });
 
 test('seulement la Scierie : aucun lot, autre métier, quête de la semaine ni table étrangère', () => {
-  const u = player(); refused(u, () => A.boost(u, ask(u, 'finish')), 'altar_done'); assert.deepStrictEqual(Object.keys(A.TRADES), ['sawmill']);
+  const u = player(); refused(u, () => A.boost(u, ask(u, 'finish')), 'altar_done'); assert.deepStrictEqual(Object.keys(A.TRADES), ['sawmill', 'charcoal']); assert.ok(Object.values(A.TRADES).every(t => t.workshop === sawmill.TYPE)); refused(u, () => A.boost(u, ask(u, 'finish', { trade: 'foundry' })), 'bad_trade');
   const weekly = require('../server/weeklyMissions'), crafts = () => { const m = fs.readFileSync(require.resolve('../server/weeklyMissions'), 'utf8').match(/'(SELECT COUNT\(\*\) n FROM sawmill_crafts[^']+)'/)[1]; return c().prepare(m).get(u).n; }; assert.ok(weekly);
   start(u, 'planche_bois', 1); clock += 10 * MIN; collect(u); assert.strictEqual(crafts(), 1); start(u, 'planche_bois', 1); clock += 1; boost(u, 'finish'); collect(u); assert.strictEqual(crafts(), 1, 'lot accéléré non compté');
   const tables = c().prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all().map(t => t.name), pic = () => Object.fromEntries(tables.map(t => [t, crypto.createHash('md5').update(JSON.stringify(c().prepare(`SELECT * FROM "${t}"`).all())).digest('hex')]));

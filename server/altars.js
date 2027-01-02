@@ -13,6 +13,7 @@
  */
 const db       = require('./db');
 const previews = require('./previews');
+const charcoal = require('./charcoal');
 const sawmill  = require('./sawmill');
 const village  = require('./village');
 const { DigAltar } = require('../public/js/altar');
@@ -23,11 +24,15 @@ const { VillageError } = village;
 const _json = (s, d) => { try { return s ? JSON.parse(s) ?? d : d; } catch (_) { return d; } };
 
 /** Métier : atelier demandé, lot en cours { id, item, qty, startedAt, endsAt } et avance de son échéance (dans la transaction de l'appelant). */
-const TRADES = { sawmill: { workshop: sawmill.TYPE, open: sawmill.open, job: sawmill.jobOf, hasten: sawmill.hasten } };
-const ALTARS = [{ id: 'autel_bois', trade: 'sawmill' }];
+const TRADES = {
+  sawmill:  { workshop: sawmill.TYPE, open: sawmill.open, job: sawmill.jobOf, hasten: sawmill.hasten },
+  charcoal: { workshop: sawmill.TYPE, open: charcoal.open, job: charcoal.jobOf, hasten: charcoal.hasten },   // #296 : four de la Scierie, file à part
+};
+/** `trade` : métier supposé quand la demande n'en nomme pas ; `trades` : tous ceux de cet autel. */
+const ALTARS = [{ id: 'autel_bois', trade: 'sawmill', trades: ['sawmill', 'charcoal'] }];
 const BY_ID = new Map(ALTARS.map(a => [a.id, a]));
 /** Barème du propriétaire (#295). `items` : fabrications que l'autel peut raccourcir. */
-const DEFAULTS = { autel_bois: { flat: 100_000, perMinute: 5_000, items: { planche_bois: true, carriole: true } } };
+const DEFAULTS = { autel_bois: { flat: 100_000, perMinute: 5_000, items: { planche_bois: true, carriole: true, charbon: true } } };
 const LIMITS = { flat: [1_000, 100_000_000], perMinute: [100, 10_000_000] };   // jamais gratuit
 
 function init() {
@@ -85,8 +90,9 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
  * fait seulement baisser le prix ; tout autre écart est refusé sans débit.
  */
 function boost(userId, body = {}, opts = {}) {
-  const a = BY_ID.get(String(body.altar ?? '')), mode = body.mode, t = a && TRADES[a.trade];
+  const a = BY_ID.get(String(body.altar ?? '')), mode = body.mode, trade = body.trade ?? a?.trade, t = a && a.trades.includes(trade) ? TRADES[trade] : null;
   if (!a) throw new VillageError(400, 'Autel inconnu.', 'bad_item');
+  if (!t) throw new VillageError(400, 'Cet autel ne sert pas ce métier.', 'bad_trade');
   if (!DigAltar.MODES.includes(mode)) throw new VillageError(400, 'Accélération inconnue.', 'bad_mode');
   for (const k of ['craftId', 'endsAt', 'version', 'max']) if (!Number.isSafeInteger(body[k])) throw new VillageError(400, 'Demande incomplète.', 'bad_request');
   if (!open(userId) || !t.open(userId)) throw new VillageError(404, 'Fonctionnalité indisponible.', 'altar_off');
@@ -104,8 +110,8 @@ function boost(userId, body = {}, opts = {}) {
     if (q.price > body.max) no('Le temps restant ou le prix vient de changer.', 'altar_changed');
     const endsAt = Math.max(job.startedAt + 1, job.endsAt - q.savedMs), cost = { coins: q.price, gems: 0, fragments: 0, materials: {} };
     const paid = village.pay(scope, userId, stockKey, cost, req);
-    if (!t.hasten(userId, job.id, job.endsAt, endsAt)) throw new Error(`lot ${a.trade}:${job.id} modifié pendant l'accélération`);   // annule aussi le débit
-    const result = { altar: a.id, trade: a.trade, craftId: job.id, item: job.item, qty: job.qty, mode, savedMs: q.savedMs, price: q.price, endsAt };
+    if (!t.hasten(userId, job.id, job.endsAt, endsAt)) throw new Error(`lot ${trade}:${job.id} modifié pendant l'accélération`);   // annule aussi le débit
+    const result = { altar: a.id, trade, craftId: job.id, item: job.item, qty: job.qty, mode, savedMs: q.savedMs, price: q.price, endsAt };
     return { payload: { ...result, fromMs: job.endsAt, version: s.version }, cost, result, paid };
   });
 }
@@ -117,7 +123,7 @@ function villageView(userId, buildings = []) {
   if (!open(userId)) return null;
   const s = settings(), mine = ALTARS.filter(a => buildings.some(b => b.type === a.id));
   const past = mine.length ? conn().prepare("SELECT payload FROM village_ops WHERE scope = 'real' AND user_id = ? AND kind = ? ORDER BY id DESC LIMIT 5").all(userId, OP).map(r => _json(r.payload, {})) : [];
-  return { version: s.version, items: mine.map(a => ({ id: a.id, trade: a.trade, workshop: TRADES[a.trade].workshop, open: TRADES[a.trade].open(userId), ...s.altars[a.id],
+  return { version: s.version, items: mine.map(a => ({ id: a.id, trade: a.trade, trades: a.trades.filter(t => TRADES[t].open(userId)), workshop: TRADES[a.trade].workshop, open: TRADES[a.trade].open(userId), ...s.altars[a.id],
     past: past.filter(p => p.altar === a.id).map(({ item, qty, savedMs, price }) => ({ item, qty, savedMs, price })) })) };
 }
 

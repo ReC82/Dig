@@ -3290,6 +3290,7 @@ require('./runeRoutes').register(app, { limit, requireAdmin, actorOf: req => `ad
 require('./bombRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // bombes (#146)
 require('./magic').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // magie du mineur (#263)
 require('./magicTrial').register(app, { limit });
+require('./charcoal').register(app, { requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Four à charbon (#296)
 require('./sawmill').register(app, { requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Scierie (#281)
 require('./mechanics').register(app, { requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Atelier de mécanique (#287)
 require('./altars').register(app, { requireAdmin, actorOf: req => `admin (${req.adminVia})` });   // Autels des artisans (#295)
@@ -4046,6 +4047,8 @@ require('./pharmacy').init();
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./climate').applyOpening();
 require('./sawmill').init();   // Scierie et carriole de récolte (#281) : tables en ajout seul ; ouvertes à tous (GO du 31/12), une fois, après les textes de l'artisanat (#199)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./sawmill').applyOwnerDecisions(); require('./cartTrial').applyOpening(); }
+require('./charcoal').init();   // Four à charbon de la Scierie (#296) : deux tables en ajout seul ; ouvert à tous (GO du 02/01), une fois
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./charcoal').applyOwnerDecisions();
 require('./mechanics').init();   // Atelier de mécanique (#287) : deux tables en ajout seul ; ouvert à tous (GO du 31/12), une fois
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./mechanics').applyOwnerDecisions();
 require('./altars').init();   // Autels des artisans (#295), après la Scierie : une table de réglages ; ouverts à tous (GO du 01/01), une fois

@@ -31,6 +31,10 @@ test('activité : fonte à la Fonderie seulement si elle existe, puits, incubate
   const inc = { id: 1, kind: 'incubator' }; for (const [state, want] of [['run', 'job'], ['wait', null], ['ready', null], ['empty', null]]) assert.strictEqual(Life.active({}, inc, NOW, { state }), want, state);
   for (const kind of ['house', 'cistern', 'decoration', 'farm', 'storage']) { assert.strictEqual(Life.active(town(job(9e6), [kind]), { id: 1, kind }, NOW), null, kind); assert.strictEqual(Life.active({}, { id: 1, kind, work: job(1) }, NOW), 'works'); assert.strictEqual(Life.active({}, { id: 1, kind, work: job(0) }, NOW), null); }
   assert.strictEqual(Life.active({ training: { job: null, site: job(5) } }, { id: 1, kind: 'training' }, NOW), 'works');
+  // #296 : deux files à la Scierie, chacune avec son effet et sa fin
+  const saw = { id: 1, kind: 'sawmill' }, two = (a, o) => ({ buildings: [saw], sawmill: { job: a }, charcoal: { job: o } });
+  assert.deepStrictEqual([two(null, job(9)), two(job(9), job(9)), two(job(9), null), two(null, job(0))].map(d => Life.active(d, saw, NOW)), ['job:oven', 'job:both', 'job', null]);
+  assert.deepStrictEqual(['job:oven', 'job:both', 'job'].map(m => Object.keys(Life.fxOf(m, 'sawmill-1')).sort()), [['glow', 'smoke'], ['chips', 'glow', 'smoke'], ['chips']]);
   assert.strictEqual(Life.active({ ...town(job(9), ['sawmill']) }, { id: 1, kind: 'sawmill', work: job(9) }, NOW), 'job', 'un seul effet : la production prime');
 });
 

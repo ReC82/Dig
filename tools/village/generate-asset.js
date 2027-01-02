@@ -567,6 +567,14 @@ PROMPTS['altar-wood-1'] = {
     'GROWTH RINGS glowing softly amber, like a magic target; below it a carved relief of a crossed axe and hand saw, and two short carved side wings shaped like leaves. A thin band of bright copper around the trunk, two small green sprouts growing from the bark, ' +
     'a few golden wood shavings on the plinth. Perfectly frontal, left-right symmetric, no isometric rotation, slightly taller than wide, bold readable silhouette at 32 pixels. No face, no skull, no religious symbol, no flame, no candle, no person, no animal, no letters, no text. ' +
     'Whole object visible and centred with a small margin. Fully transparent background, no ground tile, no grass, no shadow on the ground, no border.' };
+
+// #296 (GO du propriétaire du 02/01/2027 + politique #154) : four à charbon de la Scierie, montré dans son écran et posé devant elle sur la carte
+PROMPTS['charcoal-kiln'] = {
+  kind: 'building', ref: 'sawmill-1',
+  prompt: 'Original game asset in the exact same style, high top-down frontal camera, light and rendering as the reference image, but a completely different object (do NOT copy the sawmill, no roof, no saw, no posts, no planks): one small rustic CHARCOAL KILN. ' +
+    'A squat rounded beehive dome of warm terracotta clay bricks with a few patches of green moss, a low ring of grey stones at its base, one short round clay chimney on the very top centre, and one arched front opening in the middle, glowing deep orange with embers inside. ' +
+    'On the left of the opening two short brown logs with visible growth rings, on the right a small heap of shiny black charcoal lumps. Perfectly frontal, no isometric rotation, about as wide as tall, bold simple chunky shapes, very readable silhouette at 32 pixels, high contrast. ' +
+    'No smoke, no flame outside, no person, no animal, no letters, no text. Whole object visible and centred with a small margin. Fully transparent background, no ground tile, no grass, no shadow on the ground, no border.' };
 function lotEntries(){ return oa.readLedger(LOT_LEDGER); }
 
 function latestSource(id) {
