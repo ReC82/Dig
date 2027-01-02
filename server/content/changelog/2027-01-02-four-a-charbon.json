@@ -1,0 +1,23 @@
+{
+  "key": "2027-01-02-four-a-charbon",
+  "ticket": 296,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🔥",
+  "image": "/assets/village/v1/charcoal-kiln-256.webp",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "🔥 Four à charbon : du charbon avec ton bois",
+    "en": "🔥 Charcoal kiln: turn your wood into coal",
+    "nl": "🔥 Houtskooloven: maak steenkool van je hout",
+    "es": "🔥 Horno de carbón: convierte tu madera en carbón"
+  },
+  "summaries": {
+    "fr": "Ta Scierie a maintenant un four à charbon. Il change le bois de tes Diglings en charbon, le même que dans la mine, pendant que l'atelier continue de travailler. Le charbon sort un par un et tu le récupères quand tu veux.",
+    "en": "Your Sawmill now has a charcoal kiln. It turns the wood from your Diglings into coal, the same as in the mine, while the workshop keeps working. Coal comes out one by one and you collect it whenever you like.",
+    "nl": "Je Zagerij heeft nu een houtskooloven. Die maakt van het hout van je Diglings steenkool, dezelfde als in de mijn, terwijl de werkplaats gewoon doorwerkt. De steenkool komt er één voor één uit en je haalt hem op wanneer je wilt.",
+    "es": "Tu Aserradero tiene ahora un horno de carbón. Convierte la madera de tus Diglings en carbón, el mismo que en la mina, mientras el taller sigue trabajando. El carbón sale de uno en uno y lo recoges cuando quieras."
+  }
+}

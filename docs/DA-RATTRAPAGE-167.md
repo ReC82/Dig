@@ -102,6 +102,7 @@ Les dégâts affichés sous le bloc réutilisent `upgrade_pickaxe` (#195, aucun 
 | Composteur (#239) | ✅ bâtiment `compost-1` (2×1), objet `fertilizer` (30/12) | — |
 | Scierie et carriole (#281) | ✅ bâtiment `sawmill-1`, objet `harvest-cart` (31/12) | — |
 | Fonderie multi-métaux et Atelier de mécanique (#287) | ✅ lingots `ingot-gold`, `ingot-silver`, `ingot-platinum`, bâtiment `mechanics-1`, pièces `part-gear`, `part-spring`, `part-axle` (31/12) | — |
+| Four à charbon (#296) | ✅ objet `charcoal-kiln` : écran de la Scierie et carte (02/01) | — |
 | Autel du bois (#295) | ✅ bâtiment `altar-wood-1` (1×1, 01/01) | — |
 | Climats et Pharmacie (#279) | ✅ bâtiment `pharmacy-1`, trois remèdes `remedy-*`, neuf climats `climate-*` (31/12) | — |
 | Fonte de la Forge (#181, recette) | ✅ fourneau `furnace-off` / `furnace-on`, lingot `ingot-iron` | — |

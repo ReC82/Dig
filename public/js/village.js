@@ -1314,7 +1314,7 @@ const DigVillage = (() => {
     return crafted.filter(c => (own[c.item] || 0) < (recipe.materials[c.item] || 0)).map(c => {
       const ingot = c.item === 'lingot_fer';
       const b = btn(`${c.built ? (ingot ? '🔥' : '🪵') : '🔨'} ${tr(c.built ? 'pw_make' : 'pw_build')}`, 'vil-btn vil-to-craft', () => {
-        if (!ingot) { if (c.type === 'scierie') _swItem = c.item; else _kyItem = c.item; _kyQty = _swQty = 1; }
+        if (!ingot) { if (c.type === 'scierie') { _swItem = c.item; _swGo = 'saw'; } else _kyItem = c.item; _kyQty = _swQty = 1; }
         if (ingot && c.built) _goSmelt(); else goTo(c.type);
       }, tr(ingot ? (c.built ? 'ky_smelt' : c.type === 'fonderie' ? 'fo_build' : 'pw_forge') : c.built ? 'pw_plank' : 'pw_craft'));
       if (c.type === 'scierie' && !c.built) b.setAttribute('aria-label', DigCart.tr('saw_build'));   // #281
@@ -2161,6 +2161,7 @@ const DigVillage = (() => {
   function _stopTick() { if (_tick) { clearInterval(_tick); _tick = 0; } _tickers = []; }
   function _openScreen(id, ret = null) {
     _alTab = null;   // #228
+    _swTab = _swGo; _swGo = null;   // #296
     _scrRet = ret; _screen = id; _sel = null; _msg = null; _confirm = null; _pending = null; _crReset(); _crLoaded = false; _forgeTab = _data && _data.forgeTrial && !(_smeltReady() && !_trialReady()) ? 'trial' : _smeltReady() && !ret && !_foundryB() ? 'smelt' : 'pick'; _smQty = 1;
     render();
     try { const b = _data && (_data.buildings || []).find(x => x.id === id); if (b && typeof DigDiscover !== 'undefined') DigDiscover.visit(`vil:b:${b.type}`); } catch (_) {}
@@ -2766,6 +2767,11 @@ const DigVillage = (() => {
   let _swItem = null, _swQty = 1, _swNew = null;   // produit choisi, quantité ; produit tout juste récupéré (animation, une fois)
   _screens.sawmill = box => {
     const S = _data.sawmill, T = DigCart.tr;
+    if (_data.charcoal) {   // #296 : deux files dans la même Scierie, chacune avec son état
+      if (!S) { _ovenScreen(box, _data.charcoal); return; }
+      _swTab ??= _ovenReady() && !_sawReady() ? 'oven' : 'saw'; _sawTabs(box);
+      if (_swTab === 'oven') { _ovenScreen(box, _data.charcoal); return; }
+    }
     if (!S) { box.appendChild(el('p', 'vil-soon-note', T('saw_off'))); return; }
     const job = S.job, ready = _sawReady(), fresh = _swNew, lock = _busy || !!_confirm; _swNew = null; if (job) _swItem = job.item;
     const it = S.items.find(i => i.id === _swItem) || S.items[0], name = loc(it.names), row = el('div', 'vil-saw'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', tr('ky_pick'));
@@ -2801,10 +2807,64 @@ const DigVillage = (() => {
     if (!it.plank && it.owned && !job) _toDiglings(box, 'sw_long', lock, T('saw_send'));
     const h = el('details', 'vil-alch-help'); h.append(el('summary', null, `ⓘ ${tr('al_help')}`), el('p', 'vil-muted', T('saw_help')), ...(l ? ['once', 'h3', 'h4'].map(k => el('p', 'vil-muted', T(k))) : [])); box.appendChild(h);
   };
+  // ── Four à charbon (#296) : page de la Scierie, file à part ; le charbon sort un par un et se récupère quand on veut ──
+  let _swTab = null, _swGo = null, _ovQty = null, _ovNew = false;   // page ouverte, page demandée par un raccourci, quantité choisie ; charbon tout juste récupéré (animation, une fois)
+  const _ovenReady = () => { const j = _data && _data.charcoal && _data.charcoal.job; return !!j && j.endsAt <= _srvNow(); };
+  function _sawTabs(box) {
+    const T = DigCharcoal.tr, g = el('div', 'vil-row vil-alch-kind vil-alch-tabs vil-saw-tabs'), made = []; g.setAttribute('role', 'group'); g.setAttribute('aria-label', T('tabs'));
+    for (const [k, icon, name, get] of [['saw', '🪚', T('tab_saw'), () => _data.sawmill.job], ['oven', '🔥', T('tab'), () => _data.charcoal.job]]) {
+      const b = btn('', `vil-btn${_swTab === k ? ' is-on' : ''}`, () => { _swTab = k; _msg = null; render(); }), st = el('span', 'vil-saw-st'); st.setAttribute('aria-hidden', 'true');
+      b.append(el('span', null, `${icon} ${name}`), st); b.setAttribute('aria-pressed', String(_swTab === k)); b.dataset.tab = k; b.disabled = _busy || !!_confirm; if (k === 'oven') b.dataset.discNode = 'vil:oven';   // #164
+      g.appendChild(b); made.push({ b, st, name, get });
+    }
+    const upd = () => {   // ⏳ en cours, ✓ prêt : le travail de l'autre page reste visible
+      let run = false;
+      for (const m of made) { const j = m.get(), s = !j ? '' : j.endsAt > _srvNow() ? 'running' : 'ready'; if (s === 'running') run = true; m.st.textContent = s && (s === 'ready' ? '✓' : '⏳'); m.b.setAttribute('aria-label', s ? `${m.name} — ${T(s)}` : m.name); }
+      return run;
+    };
+    if (upd()) { _tickers.push(upd); _startTick(); }
+    box.appendChild(g); if (typeof DigDiscover !== 'undefined') setTimeout(() => DigDiscover.render(), 0);
+  }
+  function _ovenScreen(box, C) {
+    const T = DigCharcoal.tr, job = C.job, lock = _busy || !!_confirm, name = _matName(C.item), nb = s => s.replace(/ /g, '\u00a0'), lit = !!job && job.endsAt > _srvNow();
+    if (typeof DigDiscover !== 'undefined') DigDiscover.visit('vil:oven');
+    const head = el('div', 'vil-oven'), im = el('img', `vil-oven-img${lit ? ' is-lit' : ''}${_ovNew ? ' is-new' : ''}`), info = el('div', 'vil-oven-txt'); _ovNew = false; im.src = DigCharcoal.IMG; im.alt = ''; im.decoding = 'async';
+    info.append(el('b', null, T('have', { n: num(C.owned) })), el('span', 'vil-muted', T('use'))); head.append(im, info); box.appendChild(head);
+    if (job) {
+      const p = el('p', 'vil-smelt-gives vil-oven-out'), go = btn('', 'vil-btn vil-btn-primary vil-btn-wide vil-oven-take', () => {
+        _msg = null; _pending = { path: '/api/village/charcoal/collect', body: { batchId: job.id, taken: job.taken, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true, ok: () => '', done: () => { _ovNew = true; } }; _send();
+      });
+      p.setAttribute('role', 'status'); let shown = '';
+      const upd = () => {
+        const now = _srvNow(), d = DigCharcoal.done(job, now), n = d - job.taken, left = nb(_dur(Math.ceil((job.endsAt - (job.qty - d - 1) * job.unitMs - now) / 1000)));
+        const txt = d >= job.qty ? T('all') : d ? `${T('out', { a: num(d), n: num(job.qty) })} · ${T('next', { t: left })}` : T('none', { t: left });
+        if (txt !== shown) p.textContent = shown = txt;
+        go.hidden = n < 1; go.disabled = _busy; go.textContent = T('take', { n: num(n) }); return d < job.qty;
+      };
+      if (upd()) { _tickers.push(upd); _startTick(); }
+      box.append(p, go); if (lit) { box.appendChild(_countdown(job, t => `×${num(job.qty)} · ${tr('ky_works', { t: nb(t) })}`)); if (C.open) _altarBox(box, 'charcoal', job, lock); }
+    } else if (!C.open || !C.enabled) box.appendChild(el('p', 'vil-muted', T('off')));
+    else {
+      const wood = _data.have.materials.bois || 0, picks = DigCharcoal.picks(C.maxQty, wood, C.materials.bois), n = _ovQty = Math.max(1, Math.min(C.maxQty, _ovQty ?? Math.min(5, picks[picks.length - 1])));
+      const cost = _timesRecipe({ coins: 0, gems: 0, fragments: 0, materials: C.materials }, n), time = _crDur(C.minutes * 60 * n), { box: rb, ok } = _recipeBox(cost); rb.classList.add('vil-recipe-compact');
+      const set = (txt, to, cls, aria, off) => { const b = btn(txt, cls, () => { _ovQty = to; _msg = null; render(); }, aria); b.disabled = lock || !!off; return b; };
+      const row = el('div', 'vil-oven-picks'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', T('pick'));
+      if (picks.length > 1) { for (const q of picks) { const top = q === picks[picks.length - 1], b = set(top ? `${T('max')} ${num(q)}` : `×${num(q)}`, q, `vil-btn${q === n ? ' is-on' : ''}`); b.setAttribute('aria-pressed', String(q === n)); b.dataset.pick = String(q); row.appendChild(b); } }
+      const go = btn(T('go', { n: num(n) }), 'vil-btn vil-btn-primary vil-alch-go vil-oven-go', () => {
+        _msg = null; _pending = { path: '/api/village/charcoal/start', body: { qty: n, version: C.version, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true, ok: () => '', done: () => { _ovQty = null; } };
+        _confirm = { text: tr('ky_confirm', { n: num(n), item: name, cost: _costText(cost), t: time }), run: () => _send() }; render();
+      }), steps = el('div', 'vil-row vil-alch-row');
+      go.disabled = !ok || lock; steps.append(set('−', n - 1, 'vil-btn vil-alch-step', tr('sm_minus'), n <= 1), set('+', n + 1, 'vil-btn vil-alch-step', tr('sm_plus'), n >= C.maxQty), go);
+      box.append(rb, el('p', 'vil-smelt-gives', `→ ${num(n)} × ${name} · ⏱\u00a0${nb(time)}`)); if (row.childNodes.length) box.appendChild(row); box.appendChild(steps);
+      if (!ok) _toDiglings(box, 'pw_wood', lock);
+    }
+    if (C.past.length) { const d = el('details', 'vil-alch-help'), ul = el('ul', 'vil-altar-past'); for (const x of C.past) ul.appendChild(el('li', null, T('past_l', { n: num(x.qty), b: num(x.bois) }))); d.append(el('summary', null, T('past')), ul); box.appendChild(d); }
+    const h = el('details', 'vil-alch-help'); h.append(el('summary', null, `ⓘ ${T('rules')}`), ...['h1', 'h2', 'h3'].map(k => el('p', 'vil-muted', T(k)))); box.appendChild(h);
+  }
   // ── Autels des artisans (#295) : raccourcir en pièces le lot en cours d'un atelier ; prix recalculé chaque seconde, décidé par le serveur ──
   let _alFx = null;   // { trade, savedMs } : accélération tout juste faite (retour visuel, une fois)
-  const _altarOf = trade => ((_data && _data.altars && _data.altars.items) || []).find(a => a.trade === trade) || null;
-  const _jobOf = trade => (trade === 'sawmill' && _data.sawmill ? _data.sawmill.job : null);
+  const _altarOf = trade => ((_data && _data.altars && _data.altars.items) || []).find(a => (a.trades || [a.trade]).includes(trade)) || null;
+  const _jobOf = trade => (trade === 'sawmill' && _data.sawmill ? _data.sawmill.job : trade === 'charcoal' && _data.charcoal ? _data.charcoal.job : null);
   /** Temps gagné, toujours juste : « 24 min 30 s ». */
   const _savedText = ms => _dur(Math.ceil(ms / 1000));
   function _altarBox(box, trade, job, lock) {
@@ -2815,11 +2875,11 @@ const DigVillage = (() => {
     for (const mode of DigAltar.MODES) {
       const b = btn('', `vil-btn vil-altar-go${mode === 'finish' ? ' vil-btn-primary' : ''}`, () => {
         const q = DigAltar.quote(a, job.endsAt - _srvNow(), mode); if (!q) return;
-        _msg = null; _pending = { path: '/api/village/altar/boost', body: { altar: a.id, craftId: job.id, endsAt: job.endsAt, version: _data.altars.version, mode, max: q.price, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true,
+        _msg = null; _pending = { path: '/api/village/altar/boost', body: { altar: a.id, trade, craftId: job.id, endsAt: job.endsAt, version: _data.altars.version, mode, max: q.price, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true,
           ok: d => T('done', { t: _savedText(d.result.savedMs) }), done: () => { _alFx = { trade }; } };
-        _confirm = { modal: true, back: `.vil-altar-go[data-mode="${mode}"]`, icon: '⏩', title: T(`ask_${mode}`), gain: T('gain', { t: _savedText(q.savedMs) }), recipe: { coins: q.price, gems: 0, fragments: 0, materials: {} }, info: T('most'), times: [], run: () => _send() }; render();
+        _confirm = { modal: true, back: `.vil-altar-go[data-mode="${mode}"][data-trade="${trade}"]`, icon: '⏩', title: T(`ask_${mode}`), gain: T('gain', { t: _savedText(q.savedMs) }), recipe: { coins: q.price, gems: 0, fragments: 0, materials: {} }, info: T('most'), times: [], run: () => _send() }; render();
       }), name = el('b', null, T(mode)), price = el('span', 'vil-altar-price'), save = el('span', 'vil-altar-save');
-      b.dataset.mode = mode; b.append(name, price, save); row.appendChild(b); made.push({ mode, b, price, save });
+      b.dataset.mode = mode; b.dataset.trade = trade; b.append(name, price, save); row.appendChild(b); made.push({ mode, b, price, save });
     }
     const upd = () => {
       const left = job.endsAt - _srvNow();
@@ -2837,9 +2897,10 @@ const DigVillage = (() => {
   _screens.altar = (box, b) => {
     const a = ((_data.altars && _data.altars.items) || []).find(x => x.id === b.type), T = DigAltar.tr;
     if (!a || !a.open) { box.appendChild(el('p', 'vil-soon-note', T('off'))); return; }
-    const job = _jobOf(a.trade), lock = _busy || !!_confirm, run = job && job.endsAt > _srvNow(), item = id => loc((_refined(id) || {}).names) || _matName(id);
+    const jobs = (a.trades || [a.trade]).map(t => [t, _jobOf(t)]).filter(([, j]) => j && j.endsAt > _srvNow()), lock = _busy || !!_confirm, item = id => loc((_refined(id) || {}).names) || _matName(id);
     box.appendChild(el('p', 'vil-altar-rule', `🪙 ${T('rule', { a: num(a.flat), b: num(a.perMinute) })}`));
-    if (run) { box.append(el('b', 'vil-altar-job', `${num(job.qty)} × ${item(job.item)}`), _countdown(job, t => tr('ky_works', { t }))); _altarBox(box, a.trade, job, lock); } else box.appendChild(el('p', 'vil-muted', T('idle')));
+    for (const [t, job] of jobs) { box.append(el('b', 'vil-altar-job', `${num(job.qty)} × ${item(job.item)}`), _countdown(job, x => tr('ky_works', { t: x }))); _altarBox(box, t, job, lock); }
+    if (!jobs.length) box.appendChild(el('p', 'vil-muted', T('idle')));
     const go = btn(T('go'), 'vil-btn vil-btn-wide vil-altar-shop', () => goTo(a.workshop)); go.disabled = lock; box.appendChild(go);
     if (a.past.length) {
       const d = el('details', 'vil-alch-help'), ul = el('ul', 'vil-altar-past'); for (const p of a.past) ul.appendChild(el('li', null, `${num(p.qty)} × ${item(p.item)} · −${_savedText(p.savedMs)} · 🪙\u00a0${num(p.price)}`));
@@ -3563,6 +3624,7 @@ const DigVillage = (() => {
     else if (['already_placed', 'house_level', 'parcel_busy', 'parcel_works_full', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required', 'forge_tier', 'recipe_changed', 'recipe_off', 'alchemy_required',
       'arcane_required', 'magic_known', 'mana_busy', 'mana_full', 'mana_empty', 'mana_wait', 'orchard_gone', 'orchard_here', 'orchard_wait', 'orchard_changed', 'orchard_fed', 'orchard_grown', 'crop_gone', 'crop_soon', 'crop_dry', 'no_fertilizer', 'compost_changed', 'compost_busy', 'compost_empty', 'compost_wait', 'compost_full', 'compost_required', 'field_gone', 'crop_here', 'crop_changed', 'crop_paused', 'crop_full', 'crop_ripe', 'not_ripe', 'no_seed', 'no_water', 'parcel_built', 'well_gone', 'well_busy', 'well_paused', 'well_empty', 'well_wait', 'smelt_busy', 'smelt_empty', 'smelt_wait', 'key_locked', 'key_busy', 'key_empty', 'key_wait', 'key_full', 'craft_required', 'train_required', 'train_site', 'train_busy', 'train_max', 'train_away', 'train_empty', 'train_wait', 'train_ready', 'incant_busy', 'incant_empty', 'incant_wait', 'stone_locked', 'sanctuary_required', 'trial_empty', 'trial_wait', 'potion_busy', 'potion_empty', 'potion_wait', 'potion_full', 'potion_daily', 'potion_depth'].includes(code)) _msg = { text: tr(`e_${code}`), kind: 'err' };
     else if (/^(sawmill_|plank_moved$)/.test(code)) _msg = { text: DigCart.err(code) || d.error, kind: 'err' };   // #281
+    else if (/^charcoal_/.test(code)) _msg = { text: DigCharcoal.err(code) || d.error, kind: 'err' };   // #296
     else if (/^(mechanics_|smelt_level$)/.test(code)) _msg = { text: DigMech.err(code) || d.error, kind: 'err' };   // #287
     else if (/^altar_/.test(code)) _msg = { text: DigAltar.err(code) || d.error, kind: 'err' };   // #295
     else if (/^(pharmacy_|train_sick$|climate_changed$)/.test(code)) _msg = { text: DigClimate.err(code) || d.error, kind: 'err' };   // #279
@@ -3840,6 +3902,8 @@ const DigVillage = (() => {
       else if (smelter && _data.smelting && typeof DigDiscover !== 'undefined' && DigDiscover.pending().includes('smelting')) _mark(ctx, '🔥', (b.x + b.w) * T, b.y * T, b.w * T, '#ff5252', lw);   // #164 : fonte jamais ouverte
       if (b.kind === 'crafting' && _keysReady()) _mark(ctx, (_data.chestKeys.planks || []).some(i => i.id === _data.chestKeys.job.item) ? '🪵' : '🗝️', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #182 : clés prêtes
       if (b.kind === 'sawmill' && _sawReady()) _mark(ctx, _data.sawmill.job.item === 'planche_bois' ? '🪵' : '🛒', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #281
+      else if (b.kind === 'sawmill' && _ovenReady()) _mark(ctx, '🔥', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #296 : charbon prêt
+      else if (b.kind === 'sawmill' && _data.charcoal && typeof DigDiscover !== 'undefined' && DigDiscover.pending().includes('charcoal')) _mark(ctx, '🔥', (b.x + b.w) * T, b.y * T, b.w * T, '#ff5252', lw);   // #164 : four jamais ouvert
       if (b.kind === 'mechanics' && _mechReady()) _mark(ctx, '⚙️', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #287
       if (b.kind === 'leather' && _satchelReady()) _mark(ctx, '👜', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #213 : sacoche terminée
       if (b.kind === 'alchemy' && _potionReady()) _mark(ctx, '🧪', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #228 : potion prête
@@ -4088,6 +4152,8 @@ const DigVillage = (() => {
     ctx.fillStyle = 'rgba(0,0,0,0.22)';
     ctx.beginPath(); ctx.ellipse(x + w / 2, y + h - m * 2.2, w * 0.42, h * 0.07, 0, 0, Math.PI * 2); ctx.fill();
     const art = _artBox(asset, x, y, w, h); ctx.drawImage(im, art.x, art.y, art.side, art.side);
+    const kiln = b.kind === 'sawmill' && _data.charcoal && L ? A.image(A.buildingUrl('charcoal-kiln', 256)) : null;   // #296 : four posé devant la Scierie
+    if (kiln) { const [kx, ky, ks] = L.KILN; ctx.drawImage(kiln, art.x + kx * art.side, art.y + ky * art.side, ks * art.side, ks * art.side); }
     if (selected) { ctx.strokeStyle = '#ffd54a'; ctx.lineWidth = 3 * lw; ctx.strokeRect(x + m, y + m, w - 2 * m, h - 2 * m); }
   }
   /** Bâtiment « low poly » : socle + toit à quatre pans (quatre triangles ombrés) + pictogramme. */

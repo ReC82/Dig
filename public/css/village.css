@@ -648,5 +648,21 @@ button.vil-fg-spec { position: relative; display: flex; flex-direction: column; 
 .vil-altar.is-boosted .vil-altar-ico { animation: vil-altar-pop 0.9s ease-out 1; }
 @keyframes vil-altar-pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 190, 96, 0.75); } 100% { box-shadow: 0 0 0 16px rgba(255, 190, 96, 0); } }
 @keyframes vil-altar-pop { 0% { transform: scale(1); } 35% { transform: scale(1.3); } 100% { transform: scale(1); } }
+/* #296 : four à charbon de la Scierie */
+.vil-saw-tabs { display: grid; grid-template-columns: 1fr 1fr; }
+.vil-saw-tabs .vil-btn { position: relative; min-width: 0; min-height: 48px; padding: 4px 18px; white-space: normal; }
+.vil-saw-st { position: absolute; top: 3px; right: 5px; font-size: 0.85rem; }
+.vil-oven { display: flex; align-items: center; gap: 12px; margin: 6px 0; }
+.vil-oven-img { width: clamp(84px, 15vh, 124px); height: clamp(84px, 15vh, 124px); object-fit: contain; flex: none; filter: saturate(0.7) brightness(0.82); }
+.vil-oven-img.is-lit { filter: none; animation: vil-oven-glow 3.2s steps(12) infinite; }
+.vil-oven-img.is-new { animation: vil-smelt-pop 0.7s ease-out; }
+.vil-oven-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.vil-oven-picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); gap: 6px; margin: 6px 0; }
+.vil-oven-picks .vil-btn { min-height: 44px; padding: 4px; }
+.vil-oven-picks .vil-btn.is-on { border-color: #ffd54a; color: #ffe08a; }
+.vil-oven-take[hidden] { display: none; }
+@keyframes vil-oven-glow { 0%, 100% { filter: drop-shadow(0 0 3px rgba(255, 140, 46, 0.35)); } 50% { filter: drop-shadow(0 0 11px rgba(255, 140, 46, 0.75)); } }
+@media (prefers-reduced-motion: reduce) { .vil-oven-img.is-lit, .vil-oven-img.is-new { animation: none; } }
+@media (max-height: 620px) { .vil-oven-img { width: 68px; height: 68px; } .vil-oven { margin: 2px 0; } }
 @media (max-height: 620px) { .vil-altar { margin: 6px 0; padding: 5px 8px 7px; } .vil-altar-h { margin-bottom: 4px; } .vil-altar-ico { width: 26px; height: 26px; } .vil-altar-go { min-height: 62px; padding: 4px; gap: 0; } }
 @media (prefers-reduced-motion: reduce) { .vil-altar.is-boosted, .vil-altar.is-boosted .vil-altar-ico { animation: none; } }

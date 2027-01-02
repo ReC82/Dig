@@ -5,7 +5,7 @@
  * serveur : l'effet s'arrête à l'échéance, même hors ligne. « Prêt », « en pause », « suspendu » et « inactif » n'ont jamais d'effet.
  *
  *   - `FX`      : effets par IMAGE de bâtiment, ancrés en fractions du visuel (0–1). Nouvelle image = nouvelle ligne ici, sinon aucun effet ;
- *   - `active`  : ce bâtiment travaille-t-il maintenant ? 'job' | 'works' (chantier) | null : un seul effet par bâtiment, quel que soit le nombre de lots ;
+ *   - `active`  : ce bâtiment travaille-t-il maintenant ? 'job' (Scierie : aussi 'job:oven', 'job:both') | 'works' (chantier) | null : un seul effet par bâtiment, quel que soit le nombre de lots ;
  *   - `parts`   : grains à dessiner à l'instant `t` (secondes). Calcul pur, borné, sans état ;
  *   - `draw`    : dessin des effets visibles sur le calque d'animation de la carte (villageMist : même horloge, voir village.js).
  */
@@ -36,6 +36,8 @@ const VillageLife = (() => {
     'incubator-1': { aura: [0.5, 0.48, 0.44, '255,206,110'] },
     'incubator-event-1': { aura: [0.5, 0.48, 0.44, '190,232,255'] },
   };
+  const KILN = [0.66, 0.66, 0.34];     // #296, four à charbon posé devant la Scierie : coin et côté, en fractions de son visuel
+  const OVEN = { smoke: [0.83, 0.73, GREY], glow: [0.83, 0.925, 0.07, FIRE] };
   const WORKS = { dust: [0.5, 0.9, 0.36, DUST] };   // chantier : poussière au pied du bâtiment
 
   const _running = (j, now) => !!j && !j.paused && j.endsAt != null && j.endsAt > now;
@@ -61,11 +63,12 @@ const VillageLife = (() => {
   }
   function active(d, b, now, inc) {
     if (!d || !b) return null;
-    if (_job(d, b, now, inc)) return 'job';
+    const job = _job(d, b, now, inc), oven = b.kind === 'sawmill' && _running(d.charcoal && d.charcoal.job, now);
+    if (job || oven) return !oven ? 'job' : job ? 'job:both' : 'job:oven';   // #296 : deux files, deux effets
     return _running(b.work, now) || (b.kind === 'training' && _running(d.training && d.training.site, now)) ? 'works' : null;
   }
   /** Effet d'un bâtiment : celui de son image si elle est connue, la poussière pour un chantier, sinon rien (jamais de fumée inventée). */
-  const fxOf = (mode, file) => (mode === 'works' ? WORKS : mode === 'job' ? FX[file] || null : null);
+  const fxOf = (mode, file) => (mode === 'works' ? WORKS : mode === 'job' ? FX[file] || null : mode === 'job:oven' ? OVEN : mode === 'job:both' ? { ...FX[file], ...OVEN } : null);
 
   // ── Grains ─────────────────────────────────────────────────────────────────
   const _frac = x => x - Math.floor(x), TAU = Math.PI * 2;
@@ -138,7 +141,7 @@ const VillageLife = (() => {
     g.fill(); g.restore();
   }
 
-  return { FPS, MAX, MIN_PX, FULL_PX, RISE, FX, active, fxOf, parts, draw };
+  return { FPS, MAX, MIN_PX, FULL_PX, RISE, FX, KILN, OVEN, active, fxOf, parts, draw };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = VillageLife;

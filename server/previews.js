@@ -506,6 +506,14 @@ const FEATURES = {
     ownEntry: true,
     description: 'Mon village → Scierie : les planches s\'y fabriquent (même recette, un seul réglage), avec une carriole durable. Un Digling équipé peut partir en récolte longue. Recettes, durée, énergie et rendement : 🏡 Mon village → Niveaux & forge. OFF : plus de construction, de fabrication ni de départ long ; planches de nouveau à l\'Atelier d\'artisanat ; bâtiments, carrioles, lots et sorties en cours conservés.',
   },
+  charcoal: {
+    label: 'Four à charbon de la Scierie',
+    ticket: 296,
+    beta: true,
+    items: 'none',
+    ownEntry: true,
+    description: 'Mon village → Scierie → Four à charbon : du bois seul donne du charbon, unité par unité, pendant que la Scierie travaille. Bois, durée et taille de lot : 🏡 Mon village → Niveaux & forge. OFF : plus de nouveau lot ; un lot déjà payé se termine et se récupère, le charbon reste.',
+  },
   mechanics: {
     label: 'Atelier de mécanique : engrenages, ressorts, axes',
     ticket: 287,
