@@ -382,3 +382,56 @@ Changelog joueur et onglet Bientôt : aucun (infrastructure, rien de visible en 
 ## Nettoyage
 
 `end-ticket 140 --apply` : 2 éléments supprimés (1,5 Mo : dossier de session, une base de test), 0 échec, 17,23 Go libres. Conservés : le worktree et la branche (non intégrée).
+
+---
+
+# Session du 02/01/2027, troisième partie : échec de cloud-init sur le VPS
+
+- Ticket : #140 « Séparer DEV et PROD sur deux serveurs » — https://github.com/ReC82/Dig/issues/140
+
+## État réel
+
+**NON EN LIGNE, en développement.** Déjà livré : socle du VPS, posé et vérifié par Lloyd le 02/01 → Cette session : correction de l'échec `cloud-init`,
+prête à copier. Le jeu servi (`c370f1b`), AWS, le DNS et le VPS n'ont pas été touchés. Bloquant pour la bêta à 100 joueurs.
+Branche `feature/140-separation-dev-prod`, code `313fca35c1e77ef2200cb186af3c68bbd1fd82a5`. Rien sur `develop` : ce qui y entre part en production avec le ticket suivant.
+
+## Cause et correction
+
+Les commandes `bootcmd` de l'hébergeur tournent à chaque démarrage et rechargent `sshd` avant qu'il existe. D'où le code 1, sans effet sur le réseau. Cause établie
+à partir de la description de Lloyd et du code de `cloud-init` ; la configuration réelle n'a pas été lue.
+
+`deploy/vps/cloud-init-fix.py` (`check`, `apply`, `verify`, `undo`) ajoute un seul fichier qui retire l'étape `bootcmd`. Il n'efface pas l'erreur, ne réinitialise
+pas `cloud-init`, ne redémarre rien, n'affiche aucun contenu de l'hébergeur, et refuse d'agir si ces commandes font autre chose que du SSH.
+`install.sh` refuse désormais de publier le jeu en PROD tant qu'une étape de `cloud-init` est en échec.
+
+## Vérifications
+
+- Machine virtuelle Ubuntu 24.04, `cloud-init` 26.2, configuration NoCloud fictive : **27/27** (https://github.com/ReC82/Dig/actions/runs/53320800797). Échec
+  reproduit ; correctif posé ; après redémarrage, aucun échec, réseau identique octet pour octet, SSH toujours durci ; `undo` fait revenir l'échec, accès intact ;
+  page de maintenance servie après redémarrage.
+- Pire cas essayé : nouvelle identité de machine, `cloud-init` rejoue tout et redemande les mots de passe SSH. Ils restent refusés.
+- Trouvé par le banc : `systemctl reload ssh` à ce stade bloque le démarrage au lieu d'échouer. Le VPS démarre, il utilise donc une autre forme.
+- **Non vérifié** : le vrai VPS. Si son cas diffère, `check` le dit et rien n'est modifié.
+- Tests locaux et GitHub Actions du contenu final : voir le commentaire du ticket.
+
+API IA : aucun appel. Recette UX : sans objet, aucun écran. Changelog joueur et onglet Bientôt : rien (préparation du serveur). Données des joueurs : aucun impact.
+
+## Choix faits seul
+
+- Retirer la seule étape fautive plutôt que désactiver `cloud-init` : le réseau garde exactement le même fonctionnement.
+- Fichier séparé plutôt que modifier la configuration de l'hébergeur : annulable en supprimant un fichier.
+
+## Test à faire par le propriétaire
+
+Pas de test en jeu. Étapes 7 à 10 de `docs/PROD-DEV.md` : correction et redémarrage, page de maintenance, essai de restauration.
+
+## Décisions demandées
+
+1. Mesure de charge sur le VPS, après l'étape 10 ? Recommandé : oui.
+2. Compte GitHub distinct pour les sessions, avant la bascule ? Recommandé : oui.
+3. Sauvegardes hors du VPS : S3 actuel, identifiant neuf en écriture seule ? Recommandé : oui, coût à confirmer.
+4. Images IA depuis le panel PROD ? Recommandé : non au départ.
+
+## Reste à réaliser
+
+Étapes 7 à 10 sur le VPS, mesure de charge, choix du moteur (#303), sauvegardes hors machine, règles GitHub, puis GO de bascule.

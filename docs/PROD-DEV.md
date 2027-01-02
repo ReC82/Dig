@@ -131,23 +131,56 @@ Attendu : seul le port 22 autorisé, aucun service en échec, rien sur 80 ni 443
 
 **À répondre dans le ticket** : « socle ok », ou le message d'erreur sans adresse ni nom de serveur.
 
-## Jalon suivant : page de maintenance, certificat, restauration (GO du 02/01/2027)
+## Étape 7 : échec de cloud-init au démarrage (constaté le 02/01/2027 sur le VPS)
 
-Seulement **après « socle ok »**. Ces commandes publient une page neutre (« Site en préparation »), sans jeu, sans compte et sans donnée. www renvoie vers
-l'adresse principale. Ni clé ni nom de compte à redonner : ce que le socle a posé reste en place. Tout se passe sur le **[VPS]**, environ 5 minutes.
+**Cause.** `cloud-init` applique à **chaque** démarrage les commandes `bootcmd` de l'hébergeur. Elles réactivent root dans le fichier principal de SSH puis
+rechargent `sshd`, à un moment où `sshd` n'existe pas encore : code 1, toujours. Le réseau est déjà prêt, et le durcissement du socle (`05-dig.conf`, lu en premier) garde la priorité.
 
-**7. Télécharger la version testée**, puis voir à blanc ce qui sera fait :
+**Correction.** Un seul fichier ajouté, `/etc/cloud/cloud.cfg.d/99-dig-sans-bootcmd.cfg` : la liste des étapes de `cloud-init`, sans `bootcmd`. Tout le reste de
+`cloud-init` continue, réseau compris. L'erreur n'est pas effacée : elle cesse au redémarrage parce que sa cause ne s'exécute plus. L'outil n'affiche
+jamais le contenu de l'hébergeur et refuse d'agir si `bootcmd` fait autre chose que du SSH (réseau, mot de passe, commande inconnue).
+
+**7. [VPS]** Garder la console VNC à portée, puis :
 
 ```
-cd ~ && curl -fsSL https://codeload.github.com/ReC82/Dig/tar.gz/f9bf11468b80061fc04770ca94e881f87357acf0 | tar xz
-cd ~/Dig-f9bf11468b80061fc04770ca94e881f87357acf0
+cd ~ && curl -fsSL https://codeload.github.com/ReC82/Dig/tar.gz/313fca35c1e77ef2200cb186af3c68bbd1fd82a5 | tar xz
+cd ~/Dig-313fca35c1e77ef2200cb186af3c68bbd1fd82a5 && F="sudo python3 -I deploy/vps/cloud-init-fix.py"
+$F check
+$F apply && sudo reboot
+```
+
+`apply` refait les contrôles de `check` et ne redémarre pas si l'un échoue. Après 2 min, se reconnecter :
+
+```
+cd ~/Dig-313fca35c1e77ef2200cb186af3c68bbd1fd82a5 && sudo python3 -I deploy/vps/cloud-init-fix.py verify; systemctl --failed --no-pager
+```
+
+Attendu : « cloud-init réparé », aucun service en échec. **Annuler** : même commande avec `undo`, ou depuis la console VNC
+`sudo rm /etc/cloud/cloud.cfg.d/99-dig-sans-bootcmd.cfg`, puis redémarrer.
+
+- Écarté : désactiver tout `cloud-init` (retire aussi sa gestion du réseau), modifier les données de l'hébergeur (il peut les réécrire), effacer l'état en échec.
+- Si une mise à jour de `cloud-init` ajoute une étape, elle manquera à la liste : `undo` puis `apply`.
+- Si l'hébergeur change l'identité de la machine, `cloud-init` rejoue sa première installation et redemande les mots de passe SSH ; le durcissement reste effectif
+  (essayé), mais les mots de passe locaux et les empreintes SSH peuvent changer.
+- `install.sh` refuse de publier le jeu en PROD tant qu'une étape de `cloud-init` est en échec.
+- Banc : `deploy/vps/test-cloud-init.sh`, vraie machine virtuelle redémarrée plusieurs fois.
+
+## Jalon suivant : page de maintenance, certificat, restauration (GO du 02/01/2027)
+
+Seulement **après « cloud-init réparé »**. Ces commandes publient une page neutre (« Site en préparation »), sans jeu, sans compte et sans donnée. www renvoie vers
+l'adresse principale. Ni clé ni nom de compte à redonner : ce que le socle a posé reste en place. Tout se passe sur le **[VPS]**, environ 5 minutes.
+
+**8. Voir à blanc** ce qui sera fait, avec la version téléchargée à l'étape 7 :
+
+```
+cd ~/Dig-313fca35c1e77ef2200cb186af3c68bbd1fd82a5
 M="sudo bash deploy/vps/install.sh --role production --domain play-dig.com --www --maintenance --tls certbot --tls-email TON_ADRESSE"
 $M --dry-run | tail -20
 ```
 
 `TON_ADRESSE` est l'e-mail du compte Let's Encrypt (gratuit). Ne pas le publier.
 
-**8. Publier la page** : `$M`, puis vérifier, ici ou depuis un téléphone :
+**9. Publier la page** : `$M`, puis vérifier, ici ou depuis un téléphone :
 
 ```
 curl -sI https://play-dig.com | head -1; curl -sI https://www.play-dig.com | grep -iE '^(HTTP|location)'
@@ -157,7 +190,7 @@ sudo ufw status; systemctl --failed --no-pager; systemctl list-timers certbot.ti
 Attendu : `503` (code normal d'une page de maintenance), `301` vers `https://play-dig.com/`, ports 22, 80 et 443, aucun service en échec. Si le certificat est refusé, rien
 n'est perdu : corriger le DNS et relancer `$M`, sans insister (5 échecs par heure au plus).
 
-**9. Essai de restauration** sur une base fictive : `sudo bash deploy/vps/restore-drill.sh`. Attendu : « restauration réussie ». Tout est effacé ensuite.
+**10. Essai de restauration** sur une base fictive : `sudo bash deploy/vps/restore-drill.sh`. Attendu : « restauration réussie ». Tout est effacé ensuite.
 
 **À répondre** : « maintenance ok », et la ligne « restauration réussie ».
 
@@ -169,7 +202,7 @@ n'est perdu : corriger le DNS et relancer `$M`, sans insister (5 échecs par heu
 50, 100 et 150 joueurs, puis 100 joueurs pendant 12 min avec clôture de saison et sauvegarde, et désinstalle tout. Compter environ 25 min, sans rester connecté :
 
 ```
-cd ~/Dig-f9bf11468b80061fc04770ca94e881f87357acf0 && sudo systemd-run --unit=dig-banc --working-directory="$PWD" bash tools/load/bench-vps.sh f9bf11468b80061fc04770ca94e881f87357acf0
+cd ~/Dig-313fca35c1e77ef2200cb186af3c68bbd1fd82a5 && sudo systemd-run --unit=dig-banc --working-directory="$PWD" bash tools/load/bench-vps.sh 313fca35c1e77ef2200cb186af3c68bbd1fd82a5
 sudo cat /root/dig-banc.txt        # à relire jusqu'aux 4 lignes ; sans adresse ni nom de serveur, donc publiable
 ```
 
