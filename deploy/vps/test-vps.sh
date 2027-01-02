@@ -51,4 +51,12 @@ H=(curl -sk --resolve "$O:443:127.0.0.1" --resolve "$D:443:127.0.0.1")
 runuser -u dig -- sh -c 'cat /etc/dig/release-totp.secret || cat /etc/dig/dig.env || touch /opt/dig/current/x' >/dev/null 2>&1 && ko "droits du service trop larges"; ok "le jeu ne lit pas les secrets de mise en production et ne modifie pas son code"
 if runuser -u digdeploy -- sudo -n cat /etc/dig/dig.env >/dev/null 2>&1; then ko "sudo trop large"; fi; ok "la clé de mise en production n'a aucun autre droit"
 ufw status | grep -q 'Status: active' || ko "pare-feu"; ! ufw status | grep -q 3000 || ko "port 3000 ouvert"; ok "pare-feu : 22, 80 et 443 seulement"
+EN=(bash "$ROOT/deploy/vps/enroll.sh"); "${EN[@]}" check >/tmp/check 2>&1 || true; cat /tmp/check; grep -q ED25519 /tmp/check || ko "empreinte du serveur"; ok "contrôle du serveur livré"
+ssh-keygen -q -t ed25519 -N '' -f /root/a; no "clé privée refusée à l'enrôlement" 'clé PUBLIQUE' "${EN[@]}" admin patron /root/a
+MP="$(openssl rand -hex 12)"; printf '%s\n%s\n' "$MP" "$MP" | "${EN[@]}" admin patron /root/a.pub >/dev/null 2>&1 || ko "compte d'administration"
+no "accès temporaire refusé sur une PROD installée" 'déjà installé' "${EN[@]}" bench-access /root/a.pub 4
+"${INST[@]}" --admin-user patron >/tmp/i3 2>&1 || { cat /tmp/i3; ko "durcissement SSH"; }
+SA=(ssh -i /root/a -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null patron@127.0.0.1); [[ "$("${SA[@]}" id -un 2>/dev/null)" == patron ]] || ko "connexion de l'administrateur"
+echo "$MP" | "${SA[@]}" sudo -S -p "''" id -un 2>/dev/null | grep -qx root || ko "sudo de l'administrateur"
+sshd -T 2>/dev/null >/tmp/sshd; for k in 'passwordauthentication no' 'permitrootlogin no' 'kbdinteractiveauthentication no'; do grep -qx "$k" /tmp/sshd || ko "SSH : $k"; done; ok "SSH par clé seulement, root refusé, administrateur toujours admis"
 echo; cat /var/log/dig-release.log; echo "$N contrôles réussis"

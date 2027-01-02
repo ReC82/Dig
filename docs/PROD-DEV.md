@@ -56,12 +56,50 @@ Réglages GitHub à faire par Lloyd, après création du compte distinct :
   `.github/` et `deploy/` (`.github/CODEOWNERS`, déjà écrit), pas de push forcé, aucune exception.
 - Réponses au ticket : une session publie sous son propre compte ; seules les réponses du compte de Lloyd valent validation.
 
-## Installer la PROD (après achat par Lloyd)
+## Enrôler le VPS (à faire par Lloyd, sur ordinateur)
+
+Commandé le 02/01/2027 : Contabo Cloud VPS 6 (6 vCPU, 12 Go annoncés), domaine play-dig.com. **Rien de secret ne va dans GitHub, un ticket ou une
+conversation** : ni mot de passe, ni clé privée (fichier sans `.pub`), ni adresse `otpauth://`. Une clé publique et une empreinte peuvent y aller.
+
+**Étape 1, accès et vérification (5 min)**
+
+1. Panneau Contabo : double authentification ; système **Ubuntu 24.04**, sans panneau d'administration ajouté.
+2. Sur son ordinateur : `ssh-keygen -t ed25519 -f ~/.ssh/dig-prod` (choisir une phrase secrète).
+3. Ouvrir la console du serveur dans le panneau (VNC), se connecter, puis taper `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`. Noter `SHA256:…`.
+4. Depuis l'ordinateur : `ssh root@<adresse>`. Répondre `yes` **seulement si** l'empreinte affichée est identique.
+5. Récupérer les outils à la version annoncée, puis contrôler la machine livrée (lecture seule) :
+   ```
+   curl -fsSL https://codeload.github.com/ReC82/Dig/tar.gz/<commit> | tar xz && cd Dig-*/deploy/vps && bash enroll.sh check
+   ```
+   Répondre dans le ticket : lignes « ok / ATTENTION » et adresse IP, rien d'autre.
+
+**Étape 2, mesure sur le serveur encore vide (facultative mais recommandée)**
+
+Après GO, `bash enroll.sh bench-access <clé publique du banc> 6` ouvre 6 h d'accès à la session de travail. Elle refait le banc avec des joueurs
+fictifs. Ensuite, **réinstaller Ubuntu depuis le panneau** : l'accès, la clé et les essais disparaissent. L'empreinte change : refaire 1.3 et 1.4
+(`ssh-keygen -R <adresse>` enlève l'ancienne).
+
+**Étape 3, installation définitive, par Lloyd seul**
+
+1. Copier sa clé publique sur le serveur (`scp ~/.ssh/dig-prod.pub root@<adresse>:`), puis `bash enroll.sh admin <compte> ~/dig-prod.pub`.
+2. **Sans fermer la fenêtre**, vérifier dans une autre : `ssh -i ~/.ssh/dig-prod <compte>@<adresse>`, puis `sudo true`.
+3. Installer (section suivante). `--admin-user` coupe alors les mots de passe et la connexion directe de root.
+4. Clé de mise en service : `ssh-keygen -t ed25519 -N '' -f deploy` sur son ordinateur ; `deploy.pub` au serveur (`--deploy-key`), `deploy` dans le
+   secret GitHub `PROD_DEPLOY_KEY`, l'empreinte complète du serveur (`ssh-keyscan -t ed25519 <adresse>`) dans `PROD_HOST_KEY`. Effacer ensuite `deploy`.
+
+La session de travail n'a donc jamais de clé du serveur définitif.
+
+**Moteur de base.** Le choix SQLite ou PostgreSQL appartient à #303. Tout ce qui dépend du moteur est à ces endroits : option `--db` et unité de
+sauvegarde (`install.sh`), sauvegarde avant bascule (`dig-release`), `scripts/backup-db.js`, `migrate-data.sh`, `tools/load/seed.js` et `check.js`.
+Le reste (nginx, TLS, SSH, validation, archives, DEV, banc) n'en dépend pas. `--db postgres` est refusé tant que le jeu ne sait pas s'en servir. Si
+#303 retient PostgreSQL : une seule bascule, directement vers le nouveau moteur, et le banc à refaire.
+
+## Installer la PROD
 
 Serveur attendu : Ubuntu 24.04 ou Debian 12/13, x86-64, KVM, accès SSH. Rien ne dépend de l'hébergeur.
 
-1. Chez l'hébergeur : double authentification, clé SSH personnelle, compte `sudo` personnel.
-2. Copier le dossier `deploy/vps`, puis :
+1. Étapes 1 et 3 ci-dessus faites.
+2. Depuis `deploy/vps` :
    `sudo bash install.sh --role production --domain <domaine> --old-domain dig.lodygames.com --old-domain dig.lodylands.com --deploy-key deploy.pub --admin-user <compte> --tls selfsigned --dry-run`, puis sans `--dry-run`.
    Le certificat provisoire permet de tout essayer avant le DNS. L'adresse `otpauth://` affichée **une seule fois** s'ajoute à l'application d'authentification.
 3. Compléter `/etc/dig/dig.env` : `ADMIN_SECRET`, `SMTP_*`, `MAIL_FROM`, OAuth. Nouveaux secrets, pas ceux d'AWS.

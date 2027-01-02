@@ -90,3 +90,11 @@ test('test de charge : refuse toute adresse autre que cette machine, et la base 
   assert.notStrictEqual(spawnSync(process.execPath, ['tools/load/seed.js'], { cwd: ROOT, env: { ...process.env, DB_FILE: 'dig.sqlite' } }).status, 0);
   assert.strictEqual(spawnSync('bash', ['tools/load/bench.sh'], { cwd: ROOT, env: { PATH: process.env.PATH } }).status, 2);
 });
+
+test('enrôlement du serveur : clé publique seulement, moteur de base déclaré', () => {
+  const sh = (...a) => spawnSync('bash', a, { cwd: ROOT, encoding: 'utf8' });
+  assert.strictEqual(sh('deploy/vps/enroll.sh').status, 2);
+  assert.doesNotMatch(read('deploy/vps/enroll.sh'), /play-dig|lodygames/);
+  const pg = sh('deploy/vps/install.sh', '--role', 'production', '--domain', 'play.example.test', '--db', 'postgres', '--dry-run');
+  assert.strictEqual(pg.status, 2); assert.match(pg.stderr, /#303/);
+});
