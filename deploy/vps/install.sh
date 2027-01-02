@@ -295,13 +295,13 @@ server {
 $SSL
     server_tokens off;
     root /usr/local/share/dig/maintenance;
-    error_page 503 /index.html;
+    error_page 503 @neutre;
     add_header Retry-After 3600 always;
     add_header Cache-Control "no-store" always;
     add_header X-Robots-Tag "noindex" always;
     add_header X-Content-Type-Options nosniff always;
     add_header Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'" always;
-    location = /index.html { internal; }
+    location @neutre { rewrite ^ /index.html break; }
     location / { return 503; }
 }
 NGINX
