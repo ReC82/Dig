@@ -35,7 +35,7 @@ build() {   # <commit> <dossier>
 [[ -z "$OLD" ]] || build "$OLD" "$W/old"; build "$SHA" "$W/art"
 { echo "Banc DIG! $(date -u +%FT%H:%MZ), version ${SHA:0:7}, $(nproc) cœurs ($(lscpu | sed -n 's/^Model name: *//p' | head -1)), $(awk '/MemTotal/{print int($2/1048576)}' /proc/meminfo) Go"
   node "$ROOT/tools/load/calibrate.js" /var/lib
-  echo "joueurs secondes réglage | p95 ms | p99 ms | 5xx | requêtes | cœur % moyen/pic | Mo | vol CPU % | base | verdict"; } >"$OUT"
+  echo "joueurs secondes réglage | p95 ms | p99 ms | 5xx | requêtes | cœur % moyen/pic | Mo | vol CPU % | base | arrivée p95 s | verdict"; } >"$OUT"
 RC=0; steal() { awk '/^cpu /{t=0;for(i=2;i<=9;i++)t+=$i;print $9,t}' /proc/stat; }
 for r in "${RUNS[@]}"; do
   IFS=: read -r U S K <<<"$r"; K=${K:-prod}; B="$W/art"; T="${SHA:0:7} $K"; X=$K; Y=; [[ $K != sonde ]] || { X=prod; Y=yes; }; [[ $K != ancien ]] || { B="$W/old"; X=1c; T="${OLD:0:7} 1c"; }; A="$(ls "$B"/*.tar.gz)"; SUM="$(cat "$B/SHA256")"; R0=$RC; EV=(); (( S < 300 )) || EV=(--events); clean; read -r s0 t0 < <(steal); E=0

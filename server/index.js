@@ -29,7 +29,7 @@ try { deployEnv.apply(); } catch (err) { console.error(`[env] ${err.message}`); 
 const express   = require('express');
 const session   = require('express-session');
 const FileStore = require('session-file-store')(session);
-const bcrypt    = require('bcryptjs');
+const bcrypt    = require('./passwords');   // hors du fil du jeu (#140)
 const path      = require('path');
 const fs        = require('fs');
 

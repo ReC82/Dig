@@ -59,3 +59,13 @@ test('catalogues en lecture seule : mêmes valeurs que la copie, toute modificat
   const f = require('../server/dateFormat'), o = { timeZone: 'Europe/Brussels', year: 'numeric', month: '2-digit', day: '2-digit' };
   assert.strictEqual(f('en-CA', o), f('en-CA', { ...o })); assert.notStrictEqual(f('en-CA', o), f('en-GB', o)); assert.strictEqual(f('en-CA', o).format(new Date('2027-01-03T23:30:00Z')), '2027-01-04');
 });
+
+test('mots de passe : mêmes empreintes, jeu jamais bloqué pendant le calcul, arrêt du fil sans connexion perdue', async () => {
+  const P = require('../server/passwords'), bcrypt = require('bcryptjs'), { monitorEventLoopDelay } = require('perf_hooks');
+  const old = bcrypt.hashSync('secret', 10), h = await P.hash('secret', 10);
+  assert.ok(bcrypt.compareSync('secret', h)); assert.match(h, /^\$2[ab]\$10\$/); assert.strictEqual(await P.compare('secret', old), true); assert.strictEqual(await P.compare('autre', old), false);
+  await assert.rejects(P.compare('secret', null));
+  let ticks = 0; const t = setInterval(() => { ticks++; }, 5), d = monitorEventLoopDelay({ resolution: 5 }); d.enable();
+  await Promise.all(Array.from({ length: 4 }, () => P.compare('secret', old))); clearInterval(t); d.disable(); assert.ok(ticks >= 10, `le fil du jeu continue (${ticks})`);
+  const p = Promise.all([P.compare('secret', old), P.compare('autre', old)]); await P._worker().terminate(); assert.deepStrictEqual(await p, [true, false]); assert.strictEqual(await P.compare('secret', old), true);
+});

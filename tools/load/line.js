@@ -10,7 +10,7 @@ function line(r, users, secs, steal, ran = true) {
   if (!r.check.ok) why.push('base');
   if (s.sqliteBusy) why.push('SQLite occupé'); if (s.restarts) why.push('redémarrage');
   if (!ran && !why.length) why.push('joueurs en erreur');
-  return { ok: !why.length, text: `${users} ${secs} | ${r.api.p95} | ${r.api.p99} | ${r.http5xx} | ${r.api.n} | ${s.cpuPct}/${s.cpuPeakPct} | ${s.memMaxMb} | ${steal} | ${r.check.ok ? 'intacte' : 'ANOMALIE'} | ${why.length ? `DÉPASSÉ (${why.join(', ')})` : 'tenu'}` };
+  return { ok: !why.length, text: `${users} ${secs} | ${r.api.p95} | ${r.api.p99} | ${r.http5xx} | ${r.api.n} | ${s.cpuPct}/${s.cpuPeakPct} | ${s.memMaxMb} | ${steal} | ${r.check.ok ? 'intacte' : 'ANOMALIE'} | ${r.arrivalMs ? Math.round(r.arrivalMs.p95 / 100) / 10 : '?'} | ${why.length ? `DÉPASSÉ (${why.join(', ')})` : 'tenu'}` };
 }
 /** Où passe le temps : trois lignes courtes, noms de routes et de fonctions du jeu (dépôt public) seulement. */
 function detail(r) {

@@ -33,7 +33,7 @@
 'use strict';
 
 const crypto = require('crypto');
-const bcrypt = require('bcryptjs');
+const bcrypt = require('./passwords');   // hors du fil du jeu (#140)
 
 const db = require('./db');
 

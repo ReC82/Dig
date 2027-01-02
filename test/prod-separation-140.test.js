@@ -130,8 +130,8 @@ test('compilation native : outils demandés par le socle et les essais, diagnost
 
 test('banc : verdict selon les seuils du ticket', () => {
   const { line } = require('../tools/load/line');
-  const r = (o = {}, s = {}, c = true) => ({ api: { p95: 54, p99: 80, n: 3000 }, http5xx: 0, ...o, server: { cpuPct: 43, cpuPeakPct: 55, memMaxMb: 110, sqliteBusy: 0, restarts: 0, ...s }, check: { ok: c } });
-  assert.ok(line(r(), 150, 60, 2).ok); assert.match(line(r(), 150, 60, 2).text, /^150 60 \| 54 \| 80 \| 0 \| 3000 \| 43\/55 \| 110 \| 2 \| intacte \| tenu$/);
+  const r = (o = {}, s = {}, c = true) => ({ arrivalMs: { p95: 510 }, api: { p95: 54, p99: 80, n: 3000 }, http5xx: 0, ...o, server: { cpuPct: 43, cpuPeakPct: 55, memMaxMb: 110, sqliteBusy: 0, restarts: 0, ...s }, check: { ok: c } });
+  assert.ok(line(r(), 150, 60, 2).ok); assert.match(line(r(), 150, 60, 2).text, /^150 60 \| 54 \| 80 \| 0 \| 3000 \| 43\/55 \| 110 \| 2 \| intacte \| 0\.5 \| tenu$/);
   for (const [x, why] of [[r({ api: { p95: 300, p99: 400, n: 3000 } }), /lent/], [r({ api: { p95: null, p99: null, n: 0 } , http5xx: 1 }), /5xx/], [r({ http5xx: 3 }), /5xx/], [r({}, { cpuPct: 71 }), /processeur/], [r({}, { sqliteBusy: 1 }), /occupé/], [r({}, {}, false), /base/]]) { const l = line(x, 1, 1, 0); assert.ok(!l.ok); assert.match(l.text, why); }
   assert.ok(!line(r(), 1, 1, 0, false).ok);
 });
