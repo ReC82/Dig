@@ -3314,7 +3314,7 @@ async function _loadInventoryAccess() {
   // #263 : magie du mineur — bouton à côté du bloc, reprise d'un sort déjà payé
   if (typeof DigMagic !== 'undefined') {
     DigMagic.setDeps({ api: _apiFetch, controllerId: () => _tabId, block: () => Blocks.current, cast: _castSpell, onChange: _renderMagicHud,
-      canPlay: () => !Save.disabled && !blockAnimating && !discoveryOpen() && !(typeof AntibotGate !== 'undefined' && AntibotGate.blocksManual()), resume: _magicResume,   // #291 : tracé sur le bloc
+      canDraw: _canDrawSpell, canPlay: () => !blockAnimating && _canDrawSpell(), resume: _magicResume,   // #291 : tracé sur le bloc ; #300 : canDraw reste vrai pendant l'envoi d'un sort
       rage: () => typeof DigRage !== 'undefined' && (DigRage.isActive() || DigRage.isStarting()), transforms: b => typeof DigRunes !== 'undefined' && DigRunes.willTransform(b),
       workshop: () => { if (typeof DigVillage !== 'undefined') DigVillage.goTo('atelier_arcanes'); } });
     DigMagic.wireBlock(elBlock);
@@ -5461,6 +5461,7 @@ async function _pushSave(retry) {
     _antibotRecipe = res.data.antibotRecipe === true;
     if (Array.isArray(res.data.badgesEarned) && res.data.badgesEarned.length) _onBadgesEarned(res.data.badgesEarned);
     if (res.data.playerLevel && typeof DigSkills !== 'undefined') DigSkills.onLevel(res.data.playerLevel);   // #160 : niveau gagné
+    if (res.data.playerLevel && typeof DigMagic !== 'undefined' && DigMagic.isOn()) DigMagic.load();   // #300 : le sort suit le niveau
     if (Array.isArray(res.data.eventFinds) && res.data.eventFinds.length) _onEventFinds(res.data.eventFinds);
     // Collection hebdomadaire complète (#100) : trophée attribué par le serveur à cette sauvegarde
     if (Array.isArray(res.data.weeklyTrophies) && res.data.weeklyTrophies.length) _onWeeklyTrophies(res.data.weeklyTrophies);
@@ -9032,6 +9033,7 @@ function _within(p, late) {
   if (late) p.then(r => { if (over) late(r); }).catch(() => {});
   return Promise.race([p, new Promise((_, no) => { timer = setTimeout(() => { over = true; no(new Error('délai dépassé')); }, SPELL_WAIT_MS); })]).finally(() => clearTimeout(timer));
 }
+const _canDrawSpell = () => !Save.disabled && !discoveryOpen() && !(typeof AntibotGate !== 'undefined' && AntibotGate.blocksManual());
 /** Sort tracé : partie envoyée, décision du serveur, puis coup sur le bloc visé. Coups et Auto-Dig suspendus pendant l'aller-retour. */
 async function _castSpell(body) {
   const cur = Blocks.current;
@@ -9049,16 +9051,16 @@ async function _castSpell(body) {
     r = await _within(post().catch(() => new Promise(res => setTimeout(res, 400)).then(post)), late => { if (late.ok && _spellHit(late.data.cast)) DigMagic.take(late.data.magic); });
     if (r.ok) hit = r.data.cast;
     else if (r.status === 409 && r.data?.notController) { DigMagic.close(); _lockPlay(r.data.adminReset ? 'reset' : 'device'); }
-    else if (r.data?.code === 'already_cast') hit = r.data.magic?.pending ?? null;   // sort payé dont la réponse s'était perdue
+    else if (r.data?.code === 'spell_pending') hit = r.data.magic?.pending ?? null;   // sort payé dont la réponse s'était perdue : porté maintenant, aucun nouveau débit
   } finally { blockAnimating = false; }
   if (hit && _spellHit(hit)) return { ...r, ok: true };
   return r;
 }
-/** Dégâts décidés par le serveur, une seule fois par bloc (`magic` = n° du sort, sauvegardé avec lui). */
+/** Dégâts décidés par le serveur, chaque sort une seule fois (`magic` = n° du dernier sort reçu par ce bloc, sauvegardé avec lui ; les n° ne font que monter). */
 function _spellHit(c) {
   const cur = Blocks.current;
-  if (!cur || cur.magic || blockAnimating || Save.disabled || !(cur.hp > 0) || cur.seq !== c.seq || cur.depth !== c.depth || Blocks.idOf(cur.type) !== c.blockId) return false;
-  cur.magic = c.id;
+  if (!cur || cur.magic >= c.id || blockAnimating || Save.disabled || !(cur.hp > 0) || cur.seq !== c.seq || cur.depth !== c.depth || Blocks.idOf(cur.type) !== c.blockId) return false;
+  cur.magic = c.id; DigMagic.landed();
   const destroyed = Blocks.hit(c.damage), rect = elBlock.getBoundingClientRect(), x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
   spawnFloatText(t('notif.damage_float', { amount: NumFmt.damage(c.damage) }), 'dmg dmg-magic', x, y - 20);
   DigMagic.strike(elBlock.offsetParent || elBlock.parentElement, elBlock);

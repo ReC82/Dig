@@ -18,14 +18,14 @@ function renderMagicAdmin(d, form = true) {
   if (form) {
     const box = document.getElementById('mgc-fields'); box.textContent = '';
     const add = (id, label, value, attrs) => { const l = document.createElement('label'), i = document.createElement('input'); l.append(label, document.createElement('br'), i); i.id = `mgc-${id}`; Object.assign(i, attrs); i.value = String(value); box.appendChild(l); };
-    for (const [k, [min, max]] of Object.entries(d.limits)) { add(k, d.labels[k], d.settings[k], { type: 'number', min: String(min), max: String(max) }); document.getElementById(`mgc-${k}`).style.width = '7em'; }
+    for (const [k, [min, max]] of Object.entries(d.limits)) { add(k, d.labels[k], d.settings[k], { type: 'number', min: String(min), max: String(max), step: d.decimals.includes(k) ? '0.01' : '1' }); document.getElementById(`mgc-${k}`).style.width = '7em'; }
     add('materials', 'Matériaux par lot', vilRecipeText({ materials: d.settings.materials }).replace('coins=0; ', ''), { type: 'text' });
     if (_mgcZone) admZoneClean(_mgcZone);
   }
   const tb = document.getElementById('mgc-recent'); tb.textContent = '';
   for (const r of d.recent) {
     const tr = document.createElement('tr');
-    for (const c of [new Date(r.at).toISOString().slice(0, 19).replace('T', ' '), r.username, r.blockId, `${r.depth} m`, r.input === 'steps' ? '4 points' : 'tracé', `−${r.damage}`, `${r.hpBefore} → ${r.hpAfter}`, `−${r.mana}`]) mbCell(tr, c);
+    for (const c of [new Date(r.at).toISOString().slice(0, 19).replace('T', ' '), r.username, r.blockId, `${r.depth} m`, r.input === 'steps' ? '4 points' : 'tracé', `−${r.damage}${r.pct == null ? '' : ` (${r.pct} %, niv. ${r.level})`}`, `${r.hpBefore} → ${r.hpAfter}`, `−${r.mana}`]) mbCell(tr, c);
     tb.appendChild(tr);
   }
 }
