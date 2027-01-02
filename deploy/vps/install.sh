@@ -7,20 +7,21 @@
 #
 #   --instance NOM     service, dossiers et utilisateur (défaut dig)          --port N     port local de Node (défaut 3000)
 #   --repo P/D         dépôt GitHub des archives (défaut ReC82/Dig)           --artifact-base URL   autre source d'archives (essais)
-#   --old-domain D     ancienne adresse à rediriger (répétable)               --deploy-key FICHIER  clé PUBLIQUE de mise en production
+#   --old-domain D     ancienne adresse à rediriger (répétable)               --deploy-key FICHIER  clé PUBLIQUE de mise en production (répétable)
 #   --admin-user U     compte d'administration SSH : obligatoire pour durcir SSH (sinon SSH n'est pas touché)
 #   --tls certbot|selfsigned|none   défaut none (DNS pas encore basculé) ; certbot demande --tls-email
 #   --shared-host      machine partagée (serveur AWS actuel) : ni paquets, ni pare-feu, ni SSH, ni Node global
 #   --listen IP        adresse IPv4 d'écoute de nginx (défaut : toutes, IPv4 et IPv6)
 #   --db sqlite        moteur de base (#303 : PostgreSQL à l'étude, refusé tant que le jeu ne sait pas s'en servir)
+#   --socle            serveur préparé, SANS site : ni nginx, ni ports 80/443, ni jeu démarré (relancer sans --socle pour la suite)
 #   --dry-run          affiche ce qui serait fait, ne modifie rien
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 NODE_VERSION=22.23.0      # version de la production actuelle
-ROLE=""; DOMAIN=""; I=dig; PORT=3000; REPO=ReC82/Dig; BASE=""; OLD=(); KEY=""; ADMIN=""; TLS=none; EMAIL=""; SHARED=0; DRY=0; LISTEN=""; DB=sqlite
+ROLE=""; DOMAIN=""; I=dig; PORT=3000; REPO=ReC82/Dig; BASE=""; OLD=(); KEY=(); ADMIN=""; TLS=none; EMAIL=""; SHARED=0; DRY=0; LISTEN=""; DB=sqlite; SOCLE=0
 while (( $# )); do case "$1" in
   --role) ROLE="$2"; shift 2;; --domain) DOMAIN="$2"; shift 2;; --instance) I="$2"; shift 2;; --port) PORT="$2"; shift 2;;
-  --repo) REPO="$2"; shift 2;; --artifact-base) BASE="$2"; shift 2;; --old-domain) OLD+=("$2"); shift 2;; --deploy-key) KEY="$2"; shift 2;;
+  --repo) REPO="$2"; shift 2;; --artifact-base) BASE="$2"; shift 2;; --old-domain) OLD+=("$2"); shift 2;; --deploy-key) KEY+=("$2"); shift 2;; --socle) SOCLE=1; shift;;
   --admin-user) ADMIN="$2"; shift 2;; --tls) TLS="$2"; shift 2;; --tls-email) EMAIL="$2"; shift 2;; --db) DB="$2"; shift 2;; --listen) LISTEN="$2"; shift 2;; --shared-host) SHARED=1; shift;; --dry-run) DRY=1; shift;;
   *) echo "option inconnue : $1" >&2; exit 2;; esac; done
 die() { echo "[install] $*" >&2; exit 2; }
@@ -37,7 +38,8 @@ if [[ -n "$LISTEN" ]]; then L80="listen $LISTEN:80;"; L443="listen $LISTEN:443 s
 [[ "$ROLE" == dev && "$I" == dig ]] && die "le serveur DEV a son propre nom : --instance dig-dev"
 [[ "$ROLE" == production && "$SHARED" == 1 ]] && die "la PROD a son serveur dédié : --shared-host refusé"
 [[ "$TLS" =~ ^(certbot|selfsigned|none)$ ]] || die "--tls invalide"; [[ "$TLS" != certbot || -n "$EMAIL" ]] || die "--tls certbot demande --tls-email"
-[[ -z "$KEY" ]] || ssh-keygen -l -f "$KEY" >/dev/null || die "--deploy-key : clé publique illisible"
+for k in "${KEY[@]}"; do grep -qE '^(ssh-ed25519|ecdsa-sha2-nistp256) [A-Za-z0-9+/=]+( |$)' "$k" && ssh-keygen -l -f "$k" >/dev/null || die "--deploy-key : clé PUBLIQUE attendue ($k)"; done
+(( ! SOCLE )) || [[ "$SHARED" == 0 && "$TLS" == none ]] || die "--socle : serveur dédié, sans --tls"
 [[ "$DRY" == 1 || $EUID == 0 ]] || die "à lancer avec sudo"
 BASE="${BASE:-https://github.com/$REPO/releases/download}"
 CONF=/etc/$I; DATA=/var/lib/$I; BACKUPS=/var/backups/$I; LIB=/usr/local/lib/dig
@@ -57,9 +59,10 @@ if (( ! SHARED )); then
   . /etc/os-release; case "$ID" in ubuntu|debian) ;; *) die "système non prévu : $ID";; esac
   [[ "$(uname -m)" == x86_64 ]] || die "architecture non prévue : $(uname -m)"
   export DEBIAN_FRONTEND=noninteractive
+  WEB=(nginx); (( ! SOCLE )) || WEB=()
   CB=(); [[ "$TLS" != certbot ]] || CB=(certbot python3-certbot-nginx)
   run apt-get update -qq
-  run apt-get install -y -qq --no-install-recommends nginx sqlite3 curl ca-certificates openssl openssh-server sudo ufw fail2ban unattended-upgrades python3-systemd xz-utils "${CB[@]}" >/dev/null
+  run apt-get install -y -qq --no-install-recommends "${WEB[@]}" sqlite3 curl ca-certificates openssl openssh-server sudo ufw fail2ban unattended-upgrades python3-systemd xz-utils "${CB[@]}" >/dev/null
   if ! systemctl is-active -q chrony systemd-timesyncd 2>/dev/null; then run timedatectl set-ntp true || say "ATTENTION : synchronisation de l'heure à vérifier (les codes de validation en dépendent)"; fi
   put /etc/apt/apt.conf.d/52dig-auto-upgrades 644 $R <<<'APT::Periodic::Update-Package-Lists "1";
 APT::Periodic::Unattended-Upgrade "1";'
@@ -115,6 +118,8 @@ ORIGINS="$(IFS=,; echo "${OLD[*]/#/https://}")"
 put "/etc/systemd/system/$I.service" 644 $R <<UNIT
 [Unit]
 Description=DIG! ($ROLE)
+# Rien à lancer tant qu'aucune version n'est installée
+ConditionPathExists=/opt/$I/current/server/index.js
 After=network-online.target
 Wants=network-online.target
 StartLimitIntervalSec=0
@@ -153,6 +158,7 @@ UNIT
 put "/etc/systemd/system/$I-backup.service" 644 $R <<UNIT
 [Unit]
 Description=DIG! ($ROLE), sauvegarde vérifiée de la base
+ConditionPathExists=/opt/$I/current/server/index.js
 
 [Service]
 Type=oneshot
@@ -178,6 +184,7 @@ UNIT
 put "/etc/systemd/system/$I-watch.service" 644 $R <<UNIT
 [Unit]
 Description=DIG! ($ROLE), surveillance
+ConditionPathExists=/opt/$I/current/server/index.js
 
 [Service]
 Type=oneshot
@@ -204,12 +211,13 @@ if [[ "$ROLE" == production ]]; then
   id digdeploy >/dev/null 2>&1 || run useradd --system --create-home --home-dir /var/lib/digdeploy --shell /bin/bash digdeploy
   put /etc/sudoers.d/dig-release 440 $R <<<"digdeploy ALL=(root) NOPASSWD: $LIB/dig-release"
   (( DRY )) || visudo -cqf /etc/sudoers.d/dig-release || die "sudoers invalide"
-  if [[ -n "$KEY" ]]; then
+  if (( ${#KEY[@]} )); then
     run install -d -m 755 /etc/ssh/dig-keys
-    put /etc/ssh/dig-keys/digdeploy 644 $R <<<"restrict,command=\"$LIB/dig-release-ssh\" $(cut -d' ' -f1,2 "$KEY") dig-deploy"
+    put /etc/ssh/dig-keys/digdeploy 644 $R < <(for k in "${KEY[@]}"; do echo "restrict,command=\"$LIB/dig-release-ssh\" $(cut -d' ' -f1,2 "$k") dig-deploy"; done)
   fi
 fi
 
+if (( SOCLE )); then say "7/8 socle : aucun serveur web, aucune page publique"; else
 say "7/8 nginx et certificat"
 LE=/etc/letsencrypt/live/$DOMAIN; SS=$CONF/tls   # certificat provisoire à part : il laisse la place au vrai
 if [[ "$TLS" == selfsigned && ! -f "$SS/fullchain.pem" ]]; then
@@ -297,9 +305,13 @@ NGINX
   run systemctl reload-or-restart nginx || { journalctl -u nginx -n 15 --no-pager -o cat >&2; ss -ltnp "( sport = :80 or sport = :443 )" >&2; die "nginx ne démarre pas (voir ci-dessus ; souvent un autre serveur web sur le port 80)"; }
 else say "pas de certificat : nginx sera configuré au prochain passage (--tls certbot, une fois le DNS en place)"; fi
 
+fi
+
 if (( ! SHARED )); then
   say "8/8 pare-feu et SSH"
-  for p in 22/tcp 80/tcp 443/tcp; do run ufw allow "$p" >/dev/null; done
+  SP="$(mkdir -p /run/sshd 2>/dev/null; sshd -T 2>/dev/null | awk '/^port /{print $2}' | xargs)"; [[ "${SP:-22}" == 22 ]] || die "SSH écoute sur « $SP », pas 22 : pare-feu non touché, pour ne pas vous enfermer dehors"
+  PORTS=(22/tcp 80/tcp 443/tcp); (( ! SOCLE )) || PORTS=(22/tcp)
+  for p in "${PORTS[@]}"; do run ufw allow "$p" >/dev/null; done
   run ufw default deny incoming >/dev/null; run ufw --force enable >/dev/null
   put /etc/fail2ban/jail.d/dig.conf 644 $R <<<'[sshd]
 enabled = true

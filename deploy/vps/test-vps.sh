@@ -12,7 +12,12 @@ tag() { cat "$W/$1.tag"; }; sum() { cat "$W/$1.sum"; }
 mkdir -p /srv/art; for v in v1 v2 v3; do mkdir -p "/srv/art/$(tag $v)"; cp "$W/$v.tgz" "/srv/art/$(tag $v)/dig-$(tag $v).tar.gz"; done
 ssh-keygen -q -t ed25519 -N '' -f /root/k
 INST=(bash "$ROOT/deploy/vps/install.sh" --role production --domain "$D" --old-domain "$O" --tls selfsigned --listen 127.0.0.1 --artifact-base file:///srv/art --deploy-key /root/k.pub)
-"${INST[@]}" >/tmp/i1 2>&1 || { cat /tmp/i1; exit 1; }; ok "installation d'un serveur vierge"; grep -q 'otpauth://' /tmp/i1 || ko "secret non remis"
+# 1. Socle seul, comme sur le VPS réel : rien de visible depuis l'extérieur, clé bridée déjà utilisable
+bash "$ROOT/deploy/vps/install.sh" --role production --domain "$D" --deploy-key /root/k.pub --socle >/tmp/i0 2>&1 || { cat /tmp/i0; exit 1; }; grep -q 'otpauth://' /tmp/i0 || ko "secret non remis"
+[[ ! -e /etc/nginx/conf.d/dig.conf ]] || ko "site configuré par le socle"; ufw status >/tmp/u; ! grep -qE '^(80|443)' /tmp/u || ko "port web ouvert par le socle"; grep -q '^22/tcp' /tmp/u || ko "port SSH fermé"
+systemctl start dig dig-watch dig-backup || ko "service sans version"; ! systemctl is-active -q dig || ko "jeu démarré sans version"; ok "socle : ni site, ni port web, ni jeu"
+ssh -i /root/k -o BatchMode=yes -o StrictHostKeyChecking=accept-new digdeploy@127.0.0.1 status >/tmp/st 2>&1 || { cat /tmp/st; ko "état par la clé de déploiement"; }; cat /tmp/st; ok "clé de déploiement : état lisible, rien d'autre"
+"${INST[@]}" >/tmp/i1 2>&1 || { cat /tmp/i1; exit 1; }; ok "installation d'un serveur vierge"; ! grep -q 'otpauth://' /tmp/i1 || ko "secret du téléphone remplacé"
 E1=$(sha256sum /etc/dig/dig.env /etc/dig/release-totp.secret); "${INST[@]}" >/tmp/i2 2>&1 || { cat /tmp/i2; exit 1; }
 if grep -qE 'écrit :|créé :|otpauth' /tmp/i2; then cat /tmp/i2; ko "deuxième passage"; fi; [[ "$(sha256sum /etc/dig/dig.env /etc/dig/release-totp.secret)" == "$E1" ]] || ko "secrets changés"; ok "deuxième installation : rien ne change, secrets gardés"
 
@@ -59,4 +64,6 @@ no "accès temporaire refusé sur une PROD installée" 'déjà installé' "${EN[
 SA=(ssh -i /root/a -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null patron@127.0.0.1); [[ "$("${SA[@]}" id -un 2>/dev/null)" == patron ]] || ko "connexion de l'administrateur"
 echo "$MP" | "${SA[@]}" sudo -S -p "''" id -un 2>/dev/null | grep -qx root || ko "sudo de l'administrateur"
 sshd -T 2>/dev/null >/tmp/sshd; for k in 'passwordauthentication no' 'permitrootlogin no' 'kbdinteractiveauthentication no'; do grep -qx "$k" /tmp/sshd || ko "SSH : $k"; done; ok "SSH par clé seulement, root refusé, administrateur toujours admis"
+systemd-run -q --unit=ssh-secours --on-active=5s --timer-property=AccuracySec=1s sh -c 'rm -f /etc/ssh/sshd_config.d/05-dig.conf; systemctl reload ssh'
+for _ in $(seq 40); do [[ -e /etc/ssh/sshd_config.d/05-dig.conf ]] || break; sleep 1; done; [[ ! -e /etc/ssh/sshd_config.d/05-dig.conf ]] || ko "secours SSH"; ok "secours SSH : réglages retirés seuls sans confirmation"
 echo; cat /var/log/dig-release.log; echo "$N contrôles réussis"

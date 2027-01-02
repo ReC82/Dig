@@ -56,38 +56,84 @@ Réglages GitHub à faire par Lloyd, après création du compte distinct :
   `.github/` et `deploy/` (`.github/CODEOWNERS`, déjà écrit), pas de push forcé, aucune exception.
 - Réponses au ticket : une session publie sous son propre compte ; seules les réponses du compte de Lloyd valent validation.
 
-## Enrôler le VPS (à faire par Lloyd, sur ordinateur)
+## Prochain jalon : préparer le VPS (commandes à lancer par Lloyd)
 
-Commandé le 02/01/2027 (domaine acheté) : Contabo Cloud VPS 6 (6 vCPU, 12 Go annoncés), domaine play-dig.com. **Rien de secret ne va dans GitHub, un ticket ou une
-conversation** : ni mot de passe, ni clé privée (fichier sans `.pub`), ni adresse `otpauth://`. Une clé publique et une empreinte peuvent y aller.
+VPS Contabo reçu le 02/01/2027 (Ubuntu 24.04), play-dig.com et www pointent vers lui. Ce jalon pose un **socle** : SSH durci, pare-feu, outil de mise en
+service. **Aucune page web n'est publiée**, aucun joueur n'est déplacé, l'ancien site ne change pas.
 
-**Étape 1, accès et vérification (5 min)**
+**Ne jamais publier** (GitHub, ticket, conversation) : adresse IP, nom interne du serveur, mot de passe, clé privée (fichier sans `.pub`), adresse
+`otpauth://`. Deux fenêtres : **[AWS]** = serveur actuel, compte `ubuntu` ; **[VPS]** = Contabo, compte administrateur actuel. Garder la console de secours du
+panneau Contabo (VNC) à portée.
 
-1. Panneau Contabo : double authentification ; système **Ubuntu 24.04**, sans panneau d'administration ajouté.
-2. Sur son ordinateur : `ssh-keygen -t ed25519 -f ~/.ssh/dig-prod` (choisir une phrase secrète).
-3. Ouvrir la console du serveur dans le panneau (VNC), se connecter, puis taper `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`. Noter `SHA256:…`.
-4. Depuis l'ordinateur : `ssh root@<adresse>`. Répondre `yes` **seulement si** l'empreinte affichée est identique.
-5. Récupérer les outils à la version annoncée, puis contrôler la machine livrée (lecture seule) :
-   ```
-   curl -fsSL https://codeload.github.com/ReC82/Dig/tar.gz/72ca036bd32cc3b21623a555b934afe963de7a46 | tar xz && cd Dig-*/deploy/vps && bash enroll.sh check
-   ```
-   Répondre dans le ticket : lignes « ok / ATTENTION » et adresse IP, rien d'autre.
+**1. [VPS] Diagnostic, lecture seule**
 
-**Étape 2, mesure sur le serveur encore vide (facultative mais recommandée)**
+```
+nproc; free -h; df -h /; ls /var/run/reboot-required 2>/dev/null
+curl -fsSL https://codeload.github.com/ReC82/Dig/tar.gz/@@SHA@@ | tar xz
+cd Dig-*/deploy/vps && bash enroll.sh check
+```
 
-Après GO, `bash enroll.sh bench-access <clé publique du banc> 6` ouvre 6 h d'accès à la session de travail. Elle refait le banc avec des joueurs
-fictifs. Ensuite, **réinstaller Ubuntu depuis le panneau** : l'accès, la clé et les essais disparaissent. L'empreinte change : refaire 1.3 et 1.4
-(`ssh-keygen -R <adresse>` enlève l'ancienne).
+Attendu : des « ok » (6 cœurs, 12 Go). Noter la ligne `SHA256:… (ED25519)`.
 
-**Étape 3, installation définitive, par Lloyd seul**
+**2. [AWS] Clé réservée au déploiement**
 
-1. Copier sa clé publique sur le serveur (`scp ~/.ssh/dig-prod.pub root@<adresse>:`), puis `bash enroll.sh admin <compte> ~/dig-prod.pub`.
-2. **Sans fermer la fenêtre**, vérifier dans une autre : `ssh -i ~/.ssh/dig-prod <compte>@<adresse>`, puis `sudo true`.
-3. Installer (section suivante). `--admin-user` coupe alors les mots de passe et la connexion directe de root.
-4. Clé de mise en service : `ssh-keygen -t ed25519 -N '' -f deploy` sur son ordinateur ; `deploy.pub` au serveur (`--deploy-key`), `deploy` dans le
-   secret GitHub `PROD_DEPLOY_KEY`, l'empreinte complète du serveur (`ssh-keyscan -t ed25519 <adresse>`) dans `PROD_HOST_KEY`. Effacer ensuite `deploy`.
+```
+ssh-keygen -t ed25519 -N '' -C dig-aws-deploiement -f ~/.ssh/dig-prod-deploy
+cat ~/.ssh/dig-prod-deploy.pub
+dig +short A play-dig.com; dig +short AAAA play-dig.com; curl -sI -m 6 https://play-dig.com | head -1
+```
 
-La session de travail n'a donc jamais de clé du serveur définitif.
+Copier la ligne `ssh-ed25519 …` (clé publique). Attendu pour le reste : l'adresse du VPS, aucune adresse AAAA, aucune réponse https : rien n'est publié.
+Cette clé lit l'état et propose une version ; **sans le code du téléphone de Lloyd, elle ne peut rien mettre en service**. Elle n'ouvre aucun terminal.
+
+**3. [VPS] Compte personnel et clé de déploiement**
+
+Sur son ordinateur : `ssh-keygen -t ed25519 -f ~/.ssh/dig-prod-lloyd`, avec une phrase secrète. Puis sur le VPS, une clé publique par fichier :
+
+```
+echo 'ssh-ed25519 …clé publique de Lloyd…' > ~/lloyd.pub
+echo 'ssh-ed25519 …clé publique AWS de l’étape 2…' > ~/aws.pub
+sudo bash enroll.sh admin lloyd ~/lloyd.pub
+```
+
+**Vérifier tout de suite dans une nouvelle fenêtre**, sans fermer l'ancienne : `ssh -i ~/.ssh/dig-prod-lloyd lloyd@play-dig.com`, puis `sudo true`. À la première
+connexion, l'empreinte doit être celle de l'étape 1. Ne pas continuer si cela échoue.
+
+**4. [VPS] Socle, après GO.** D'abord à blanc, puis en vrai :
+
+```
+S="sudo bash install.sh --role production --domain play-dig.com --deploy-key $HOME/aws.pub --admin-user lloyd --socle"
+$S --dry-run
+sudo systemd-run --unit=ssh-secours --on-active=15min sh -c 'rm -f /etc/ssh/sshd_config.d/05-dig.conf; systemctl reload ssh'
+$S
+```
+
+L'adresse `otpauth://` s'affiche **une seule fois** : l'ajouter dans l'application d'authentification du téléphone, puis `clear`.
+La ligne `ssh-secours` annule seule le durcissement SSH après 15 min. Dans une **nouvelle** fenêtre, se reconnecter en `lloyd` ; si tout va bien :
+`sudo systemctl stop ssh-secours.timer`.
+
+**5. [AWS] Vérifier la clé de déploiement**
+
+```
+ssh -i ~/.ssh/dig-prod-deploy -o IdentitiesOnly=yes digdeploy@play-dig.com status
+ssh -i ~/.ssh/dig-prod-deploy -o IdentitiesOnly=yes digdeploy@play-dig.com id
+```
+
+Comparer l'empreinte avec l'étape 1 avant de répondre `yes`. Attendu : « version : aucune », puis « commande refusée ».
+
+**6. [VPS] Redémarrage**, une fois `ssh-secours.timer` arrêté : `sudo apt-get update && sudo apt-get -y upgrade && sudo reboot`. Après 2 min, se reconnecter :
+
+```
+sudo ufw status; systemctl --failed --no-pager; sudo ss -ltn; ls /var/run/reboot-required 2>/dev/null
+```
+
+Attendu : seul le port 22 autorisé, aucun service en échec, rien sur 80 ni 443.
+
+**À répondre dans le ticket** : « socle ok », ou le message d'erreur sans adresse ni nom de serveur.
+
+**Mesure de charge sur le VPS** (jalon suivant, GO séparé) : le banc installe un jeu fictif, écouté en local seulement, jamais sur play-dig.com. Il demande les
+droits d'administrateur : accès temporaire (`enroll.sh bench-access`, refusé une fois le socle posé) **avant** l'étape 4, puis réinstallation du système ; ou
+commandes lancées par Lloyd. La seconde voie évite de réinstaller et ne donne aucun accès root à une session : elle est recommandée.
 
 **Moteur de base.** Le choix SQLite ou PostgreSQL appartient à #303. Tout ce qui dépend du moteur est à ces endroits : option `--db` et unité de
 sauvegarde (`install.sh`), sauvegarde avant bascule (`dig-release`), `scripts/backup-db.js`, `migrate-data.sh`, `tools/load/seed.js` et `check.js`.
@@ -98,7 +144,7 @@ Le reste (nginx, TLS, SSH, validation, archives, DEV, banc) n'en dépend pas. `-
 
 Serveur attendu : Ubuntu 24.04 ou Debian 12/13, x86-64, KVM, accès SSH. Rien ne dépend de l'hébergeur.
 
-1. Étapes 1 et 3 ci-dessus faites.
+1. Socle ci-dessus posé. Le relancer sans `--socle` ajoute le site ; `--deploy-key` se répète pour garder la clé AWS et ajouter celle de GitHub.
 2. Depuis `deploy/vps` :
    `sudo bash install.sh --role production --domain <domaine> --old-domain dig.lodygames.com --old-domain dig.lodylands.com --deploy-key deploy.pub --admin-user <compte> --tls selfsigned --dry-run`, puis sans `--dry-run`.
    Le certificat provisoire permet de tout essayer avant le DNS. L'adresse `otpauth://` affichée **une seule fois** s'ajoute à l'application d'authentification.
