@@ -1041,8 +1041,11 @@ porte ni de liste, tout est conservé, les Épreuves restent accessibles ; à co
   sans revue de la recette) ; `magic_trial` = essai gratuit isolé, ouvert à tous (Paramètres → Bêta → Essais rapides).
 - Ouvrir à un testeur : panel → 🧪 Avant-premières → `mining_magic` → comptes autorisés. Arrêt immédiat : mode OFF (sort et atelier fermés, mana, lot en cours et
   bâtiment conservés). Mettre OFF **avant** tout retour arrière du code ; les tables (`magic_players`, `mana_ledger`, `mana_batches`, `spell_casts`) restent.
-- Barème : panel → 🏡 Mon village → ⚗️ Alchimie → « ✨ Magie du mineur ». Mesure : `node tools/balance/magic-263-sim.js [--curve 1]`.
-- Un bloc touché par un sort (`block.magic` = n° du sort) n'est jamais un bloc manuel : `Blocks.handBreakCountsManual`, `rage.breakBlock`, `magic.rankDebit`.
+- Barème : panel → 🏡 Mon village → ⚗️ Alchimie → « ✨ Magie du mineur ». Mesure : `node tools/balance/magic-263-sim.js`.
+- Puissance (#300) : part des PV **max** du bloc, 20 % au niveau 1 du joueur (#160), +0,25 point par niveau, 25 % au plus ; 5 mana par sort. Ces quatre valeurs se règlent séparément. Plus de
+  recharge ni de limite par bloc : on relance tant qu'il reste du mana. Une relance est refusée, sans débit, tant que la sauvegarde ne montre pas le sort précédent (`spell_pending`).
+  Revenir au code d'avant #300 est possible : l'index `idx_spell_casts_block` garde son nom mais n'est plus unique, donc l'ancien serveur démarre sans erreur.
+- Un bloc touché par un sort (`block.magic` = n° du dernier sort) n'est jamais un bloc manuel : `Blocks.handBreakCountsManual`, `rage.breakBlock`, `magic.rankDebit`.
 - Symbole : `public/js/spellGesture.js`, même fichier dans le navigateur et sur le serveur. Nouveau sort = nouveau modèle ici et nouvelle clé `spell`.
 - Tracé direct sur le bloc (#291) : `public/js/blockDraw.js` écoute le bloc sans annuler ni retarder aucun coup ; `DigMagic.wireBlock` applique la règle du sort et passe par
   la même route `/api/magic/cast`. Au doigt, le premier contact reste un coup de pioche ; à la souris, le clic qui clôt un symbole n'en est pas un. Seuils (taille, débord, durée) en tête de

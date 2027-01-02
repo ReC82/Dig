@@ -219,7 +219,7 @@ const FEATURES = {
     items: 'none',
     ownEntry: true,
     publicLocked: 'Essai rapide (#263) : TEST gratuit seulement. La vraie magie a son propre drapeau, mining_magic.',
-    description: 'Paramètres → Bêta → Essais rapides : apprendre le sort, fabriquer du mana et tracer le Z sur deux blocs prêtés. Recette, dégâts et symbole du vrai jeu, attentes ÷ 720. TEST : aucun débit, bloc ni gain réels.',
+    description: 'Paramètres → Bêta → Essais rapides : apprendre le sort, fabriquer du mana et tracer le Z deux fois sur un bloc prêté. Recette, dégâts et symbole du vrai jeu, attentes ÷ 720. TEST : aucun débit, bloc ni gain réels.',
     testReady: 'test/magic-263.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans village',
   },
   // #169 : Atelier d'alchimie (GO du propriétaire du 25/12/2026). Comme `rage` : en private/pilot, RÉEL pour les comptes listés.

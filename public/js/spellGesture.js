@@ -77,10 +77,13 @@ const SpellGesture = (() => {
     if (gesture.steps !== undefined) return Array.isArray(gesture.steps) && gesture.steps.length === STEPS.length && gesture.steps.every((s, i) => s === STEPS[i]) ? { ok: true } : { ok: false, reason: 'shape' };
     return check(gesture.points);
   }
-  /** Dégâts du sort au centième : `hits` frappes, au plus `capPct` % des PV max, jamais plus que les PV restants. */
-  const damage = ({ hitDamage, hits, capPct, maxHp, hp }) => Math.max(0.01, Math.round(Math.min(hitDamage * hits, maxHp * capPct / 100, hp) * 100) / 100);
+  const cents = v => Math.round(v * 100) / 100;
+  /** Part des PV max retirée par le sort (#300), en % au centième : base au niveau 1 du joueur, puis `stepPct` par niveau, au plus `maxPct`. */
+  const share = ({ basePct, stepPct, maxPct }, level = 1) => cents(Math.min(maxPct, basePct + stepPct * (Math.max(1, level) - 1)));
+  /** Dégâts du sort au centième : `pct` % des PV MAX du bloc, jamais plus que ses PV restants. */
+  const damage = ({ pct, maxHp, hp }) => Math.max(0.01, cents(Math.min(maxHp * pct / 100, hp)));
   /** Points d'écran (repère 0–1000) allégés pour l'envoi. */
   const pack = pts => (pts.length <= MAX_POINTS ? pts : resample(pts, MAX_POINTS)).map(q => q.map(v => Math.max(0, Math.min(SIDE, Math.round(v)))));
-  return { SIDE, MODEL, STEPS, MAX_POINTS, GLYPHS, identify, check, accept, pack, damage };
+  return { SIDE, MODEL, STEPS, MAX_POINTS, GLYPHS, identify, check, accept, pack, share, damage };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = SpellGesture;

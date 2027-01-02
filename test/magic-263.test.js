@@ -1,6 +1,6 @@
 /**
- * #263 — Magie du mineur : découverte, atelier, mana (débit et versement uniques), symbole jugé par le serveur, dégâts exacts et plafonnés, un sort par
- * bloc, recharge, blocs protégés, aucun bloc magique classé, crédit anti-triche unique, drapeau (propriétaire seul) et essai isolé pour tous.
+ * #263 — Magie du mineur : découverte, atelier, mana (débit et versement uniques), symbole jugé par le serveur, dégâts en % des PV max (#300),
+ * relances tant qu'il reste du mana, blocs protégés, aucun bloc magique classé, crédit anti-triche unique, drapeau (propriétaire seul) et essai isolé pour tous.
  */
 'use strict';
 const test   = require('node:test');
@@ -92,16 +92,53 @@ test('apprendre puis fabriquer : débit exact, un lot, échéance exacte, versé
   assert.throws(() => c().prepare('UPDATE mana_ledger SET delta = 9').run(), /ajout seul/);
 });
 
-test('sort : dégâts exacts, un débit, rejeu sans second effet, plafond de 25 %, jamais plus que les PV restants', () => {
+test('sort : 20 % des PV max, un débit, rejeu sans second effet, jamais plus que les PV restants', () => {
   const u = player({ mana: 20 }), req = rid(), a = cast(u, { requestId: req });
-  assert.deepStrictEqual([a.duplicate, a.cast.damage, a.cast.hpAfter, mana(u)], [false, 460, 4540, 15]);
+  assert.deepStrictEqual([a.duplicate, a.cast.damage, a.cast.hpAfter, mana(u)], [false, 1200, 3800, 15]);
   const b = cast(u, { requestId: req }); assert.deepStrictEqual([b.duplicate, b.cast.id, mana(u)], [true, a.cast.id, 15]); err(() => cast(u, { requestId: req, seq: 41 }), 'request_reused');
-  refused(u, () => cast(u), 'cooldown'); clock += 45_000 - 1; refused(u, () => cast(u), 'cooldown'); clock += 1; refused(u, () => cast(u), 'already_cast');
-  assert.strictEqual(magic.playerView(u, clock).pending.id, a.cast.id); save(u, block({ hp: 4540, magic: a.cast.id })); assert.strictEqual(magic.playerView(u, clock).pending, null, 'sort déjà visible : rien à reprendre');
-  save(u, block({ seq: 41, hp: 1200, maxHp: 1200 })); assert.strictEqual(cast(u, { seq: 41 }).cast.damage, 300); clock += 45_000;
-  save(u, block({ seq: 42, hp: 50, maxHp: 1200 })); const k = cast(u, { seq: 42 }).cast; assert.deepStrictEqual([k.damage, k.hpAfter, mana(u)], [50, 0, 5]); clock += 45_000;
-  save(u, block({ seq: 43 }), { damage: 1e9 }); assert.strictEqual(cast(u, { seq: 43 }).cast.damage, Math.min(1500, require('../server/antibot').MAX_CLICK_DAMAGE * 20)); clock += 45_000;
-  save(u, block({ seq: 44 })); refused(u, () => cast(u, { seq: 44 }), 'no_mana');
+  refused(u, () => cast(u), 'spell_pending'); assert.strictEqual(magic.playerView(u, clock).pending.id, a.cast.id, 'sort payé pas encore visible : ni second débit, ni perte');
+  save(u, block({ hp: 3800, magic: a.cast.id })); assert.strictEqual(magic.playerView(u, clock).pending, null, 'sort déjà visible : rien à reprendre');
+  save(u, block({ seq: 42, hp: 50, maxHp: 1200 })); const k = cast(u, { seq: 42 }).cast; assert.deepStrictEqual([k.damage, k.hpAfter, mana(u)], [50, 0, 10]);
+  save(u, block({ seq: 42, hp: 50, maxHp: 1200, magic: k.id })); refused(u, () => cast(u, { seq: 42 }), 'block_mismatch');   // bloc déjà fini par le sort
+  save(u, block({ seq: 43 }), { damage: 1e9 }); assert.strictEqual(cast(u, { seq: 43 }).cast.damage, 1200, 'la pioche ne compte pas');
+});
+
+/** La page montre le sort reçu, puis sauvegarde. */
+const land = (u, k, maxHp) => save(u, block({ seq: k.seq, depth: k.depth, hp: k.hpAfter, maxHp, magic: k.id }));
+test('relances : 20 mana = quatre sorts de suite sur le même bloc, le cinquième refusé ; cas réel de 36 377 PV', () => {
+  const u = player({ mana: 20 }), at = { seq: 77, depth: 955 }, max = 36377, got = []; save(u, block({ ...at, hp: max, maxHp: max }));
+  for (let i = 0; i < 4; i++) { const k = cast(u, at).cast; got.push(k.damage); land(u, k, max); }
+  assert.deepStrictEqual(got, [7275.4, 7275.4, 7275.4, 7275.4]); assert.strictEqual(mana(u), 0); assert.strictEqual(JSON.parse(db.getUserSave(u).data).block.hp, 7275.4); refused(u, () => cast(u, at), 'no_mana');
+  // Crédit anti-triche : jamais plus que les PV de ce bloc, quel que soit le nombre de sorts ; aucun mètre sans sort mortel
+  const full = require('../server/bombs').budgetHp(base.blockSeed, 77, 955), d = magic.depthCredit(u, db.getActiveSeason().id, 956, clock);
+  assert.ok(d.minHp <= full.min + 1e-6 && d.exactHp <= (full.exact ?? full.min) + 1e-6 && d.meters === 0, JSON.stringify([d, full]));
+  assert.strictEqual(magic.rankDebit(u, db.getActiveSeason().id, { depth: 956, manualBlocks: 101 }, clock), 1, 'quatre sorts, un seul bloc magique');
+  // Cinq sorts jusqu'au bout : le dernier finit le bloc, un seul mètre, rien ne déborde
+  const w = player({ mana: 30 }); save(w, block({ hp: 1000, maxHp: 1000 })); for (let i = 0; i < 5; i++) { const k = cast(w).cast; assert.strictEqual(k.hpAfter, 800 - 200 * i); if (k.hpAfter) land(w, k, 1000); }
+  assert.deepStrictEqual([mana(w), magic.depthCredit(w, db.getActiveSeason().id, 201, clock).meters], [5, 1]);
+  // Une sauvegarde qui rend des PV au bloc ne change rien au calcul
+  const x = player({ mana: 10 }), k1 = cast(x).cast; save(x, block({ hp: 5900, magic: k1.id })); assert.strictEqual(cast(x).cast.hpAfter, 2600);
+});
+
+test('bloc touché avant la mise à jour et ancien index unique : relance permise, aucune ligne perdue, retour à l\'ancien code possible', () => {
+  const u = player({ mana: 20 }), a = cast(u).cast; land(u, a, 6000);
+  const rows = () => c().prepare('SELECT id, damage, hp_after FROM spell_casts ORDER BY id').all(), uniq = () => c().prepare('PRAGMA index_list(spell_casts)').all().find(i => i.name === 'idx_spell_casts_block').unique;
+  // État d'avant #300 : un sort par bloc au plus, index unique
+  c().exec('CREATE TEMP TABLE keep300 AS SELECT * FROM spell_casts'); c().exec('DELETE FROM spell_casts WHERE id NOT IN (SELECT MIN(id) FROM spell_casts GROUP BY user_id, seed, seq)');
+  const old = 'CREATE UNIQUE INDEX IF NOT EXISTS idx_spell_casts_block ON spell_casts (user_id, seed, seq)'; c().exec(`DROP INDEX idx_spell_casts_block; ${old}`);
+  const before = rows(); assert.strictEqual(uniq(), 1); magic.init(); magic.init(); assert.strictEqual(uniq(), 0); assert.deepStrictEqual(rows(), before);
+  const b = cast(u).cast; assert.deepStrictEqual([b.damage, b.hpAfter, mana(u)], [1200, 2600, 10]);
+  assert.doesNotThrow(() => c().exec(old), 'l\'ancien serveur redémarre malgré deux sorts sur un bloc'); assert.strictEqual(uniq(), 0);
+  c().exec('INSERT OR IGNORE INTO spell_casts SELECT * FROM keep300; DROP TABLE keep300');
+});
+
+test('niveau du joueur (#160) : +0,25 point par niveau, 25 % au plus ; fermé = niveau 1', () => {
+  const X = require('../server/playerXp'); X.init(); const u = player({ mana: 20 }), lv = n => c().prepare('INSERT INTO player_xp (user_id, level, created_ms) VALUES (?, ?, 0) ON CONFLICT(user_id) DO UPDATE SET level = excluded.level').run(u, n);
+  lv(21); assert.deepStrictEqual(magic.playerView(u).spell, { id: 'breche', mana: 5, level: 1, pct: 20, maxPct: 25 }, 'niveaux fermés');
+  previews.updateSettings('player_xp', { mode: 'public', go: 'GO', note: 'test #300' });
+  for (const [n, pct] of [[1, 20], [2, 20.25], [10, 22.25], [15, 23.5], [21, 25], [60, 25]]) { lv(n); assert.deepStrictEqual([magic.playerView(u).spell.pct, village.playerView(u).magic.spell.pct], [pct, pct], `niveau ${n}`); }
+  lv(10); const shown_ = G.damage({ pct: magic.playerView(u).spell.pct, maxHp: 6000, hp: 5000 }), k = cast(u).cast; assert.deepStrictEqual([shown_, k.damage], [1335, 1335], 'annoncé = retiré');
+  assert.deepStrictEqual({ ...c().prepare('SELECT pct, player_level FROM spell_casts WHERE id = ?').get(k.id) }, { pct: 22.25, player_level: 10 }); previews.updateSettings('player_xp', { mode: 'off' });
 });
 
 test('refus sans débit : geste raté, bloc changé, protégé, Rage, autre appareil', () => {
@@ -126,7 +163,7 @@ test('jamais classé : Rage sur un bloc touché, bloc déclaré manuel retiré u
 
 test('anti-triche : un sort crédite ses PV une fois, et le mètre seulement s\'il finit le bloc', () => {
   const sid = db.getActiveSeason().id, u = player({ mana: 20 }); cast(u); assert.deepStrictEqual(magic.depthCredit(u, sid, 200, clock).meters, 0);
-  const a = magic.depthCredit(u, sid, 201, clock); assert.strictEqual(a.meters, 0); assert.ok(a.minHp > 0 && a.minHp <= 460 && a.exactHp > 0 && a.exactHp <= 460); assert.deepStrictEqual(magic.depthCredit(u, sid, 201, clock), { meters: 0, minHp: 0, exactHp: 0 });
+  const a = magic.depthCredit(u, sid, 201, clock); assert.strictEqual(a.meters, 0); assert.ok(a.minHp > 0 && a.minHp <= 1200 && a.exactHp > 0 && a.exactHp <= 1200); assert.deepStrictEqual(magic.depthCredit(u, sid, 201, clock), { meters: 0, minHp: 0, exactHp: 0 });
   const w = player({ mana: 20 }); save(w, block({ hp: 100 })); cast(w); assert.strictEqual(magic.depthCredit(w, sid, 201, clock).meters, 1);
   assert.match(read('server/seasons.js'), /require\('\.\/magic'\)\.depthCredit[^]*require\('\.\/magic'\)\.rankDebit|require\('\.\/magic'\)\.rankDebit[^]*require\('\.\/magic'\)\.depthCredit/);
 });
@@ -135,7 +172,7 @@ test('navigateur : bloc magique jamais manuel, conservé après F5 ; écran et s
   const vm = require('vm'), ctx = { GameState: { blockSeq: 50 }, console }; vm.createContext(ctx); vm.runInContext(`${read('public/js/blocks.js')};this.B = Blocks;`, ctx); const B = ctx.B;
   assert.deepStrictEqual([B.handBreakCountsManual({ handHit: true, magic: 3 }, false, 'any_hit'), B.autoBreakCountsManual({ handHit: true, magic: 3 }, 'any_hit'), B.handBreakCountsManual({}, false, 'any_hit'), B.autoBreakCountsManual({ handHit: true }, 'any_hit')], [false, false, true, true]);
   B.current = { type: B.TYPES[0], hp: 40, maxHp: 90, reward: 3, depth: 9, seq: 12, magic: 7 }; const s = B.snapshot(); assert.strictEqual(s.magic, 7); B.current = null; assert.ok(B.resume(s, 9)); assert.strictEqual(B.current.magic, 7);
-  assert.strictEqual(G.damage({ hitDamage: 23, hits: 20, capPct: 25, maxHp: 6000, hp: 5000 }), 460); assert.match(read('public/js/main.js'), /magic\\\/\(found\|cast\)/);
+  assert.strictEqual(G.damage({ pct: 20, maxHp: 36377, hp: 36377 }), 7275.4); assert.match(read('public/js/main.js'), /magic\\\/\(found\|cast\)/);
 });
 
 test('symbole : Z et éclair acceptés dans les deux sens, autres gestes refusés', () => {
@@ -146,8 +183,9 @@ test('symbole : Z et éclair acceptés dans les deux sens, autres gestes refusé
 });
 
 test('réglages : bornes, matériaux de la mine, réserve cohérente ; appliqués aussitôt', () => {
-  const v0 = magic.settings().version; for (const [b, code] of [[{ hits: 0 }, 'bad_setting'], [{ capPct: 51 }, 'bad_setting'], [{ lot: 30 }, 'bad_setting'], [{ coins: '' }, 'bad_setting'], [{ materials: {} }, 'bad_recipe'], [{ materials: { herbes: 2 } }, 'bad_material']]) assert.throws(() => magic.updateSettings(b), e => e.status === 400, code);
-  assert.strictEqual(magic.settings().version, v0); magic.updateSettings({ hits: 10, cooldownSec: 60 }); const u = player({ mana: 5 }); assert.strictEqual(cast(u).cast.damage, 230); assert.strictEqual(magic.playerView(u, clock).cooldown.endsAt, clock + 60_000); magic.updateSettings({ hits: 20, cooldownSec: 45 }); assert.ok(magic.adminView().recent.length > 0);
+  const v0 = magic.settings().version; for (const [b, code] of [[{ basePct: 0 }, 'bad_setting'], [{ basePct: 20.255 }, 'bad_setting'], [{ basePct: 26 }, 'bad_setting'], [{ maxPct: 101 }, 'bad_setting'], [{ mana: 2.5 }, 'bad_setting'], [{ lot: 30 }, 'bad_setting'], [{ coins: '' }, 'bad_setting'], [{ materials: {} }, 'bad_recipe'], [{ materials: { herbes: 2 } }, 'bad_material']]) assert.throws(() => magic.updateSettings(b), e => e.status === 400, code);
+  assert.strictEqual(magic.settings().version, v0); magic.updateSettings({ basePct: 12.5, mana: 4 }); const u = player({ mana: 5 }); assert.strictEqual(cast(u).cast.damage, 750); assert.strictEqual(mana(u), 1); magic.updateSettings({ basePct: 20, mana: 5 });
+  c().prepare('UPDATE magic_settings SET data = json_set(data, \'$.hits\', 20, \'$.capPct\', 25)').run(); assert.ok(!('hits' in magic.settings()), 'réglages d\'avant #300 ignorés'); assert.ok(magic.adminView().recent.length > 0);
 });
 
 test('essai rapide : isolé pour tous, parcours complet, geste raté sans débit, recommencer', () => {
@@ -158,9 +196,9 @@ test('essai rapide : isolé pour tous, parcours complet, geste raté sans débit
   const print = () => JSON.stringify(c().prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map(({ name }) => [name, c().prepare(`SELECT * FROM "${name}"${name === 'preview_sandbox_state' ? " WHERE feature_key <> 'magic_trial'" : ''}`).all()])), before = print();
   for (const u of [lody, std, novice]) {
     const t0 = now; assert.deepStrictEqual([view(u).mode, view(u).step], ['test', 'found']); err(() => run('learn', u), 'stale'); run('found', u); run('learn', u); assert.deepStrictEqual([view(u).step, view(u).mana, view(u).brew.recipe.coins], ['brew', 5, 500]);
-    run('brew', u); err(() => run('collect', u), 'wait'); now = view(u).job.endsAt; run('collect', u); assert.deepStrictEqual([view(u).mana, view(u).block.damage], [10, 460]);
-    err(() => run('cast', u, { gesture: { steps: [1, 3, 2, 4] } }), 'bad_gesture'); assert.strictEqual(view(u).mana, 10); run('cast', u, { gesture: STEPS }); assert.deepStrictEqual([view(u).mana, view(u).block.damage], [5, 300]);
-    err(() => run('cast', u, { gesture: STEPS }), 'cooldown'); now = view(u).cooldown.endsAt; run('cast', u, { gesture: STEPS }); assert.deepStrictEqual([view(u).step, view(u).mana], ['done', 0]); err(() => run('cast', u, { gesture: STEPS }), 'stale'); assert.ok(now - t0 < MIN); run('reset', u); assert.strictEqual(view(u).step, 'found');
+    run('brew', u); err(() => run('collect', u), 'wait'); now = view(u).job.endsAt; run('collect', u); assert.deepStrictEqual([view(u).mana, view(u).block.damage], [10, 1200]);
+    err(() => run('cast', u, { gesture: { steps: [1, 3, 2, 4] } }), 'bad_gesture'); assert.strictEqual(view(u).mana, 10); run('cast', u, { gesture: STEPS }); assert.deepStrictEqual([view(u).mana, view(u).block.hp, view(u).block.damage], [5, 4800, 1200]);
+    run('cast', u, { gesture: STEPS }); assert.deepStrictEqual([view(u).step, view(u).mana], ['done', 0]); err(() => run('cast', u, { gesture: STEPS }), 'stale'); assert.ok(now - t0 < MIN); run('reset', u); assert.strictEqual(view(u).step, 'found');
   }
   assert.strictEqual(print(), before); lab._setNow(null);
 });

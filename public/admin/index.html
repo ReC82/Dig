@@ -4378,7 +4378,7 @@
       <!-- #263 : magie du mineur -->
       <h4 style="margin-top:10px">✨ Magie du mineur</h4>
       <p id="mgc-status" class="contest-banner"></p>
-      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Prototype réel limité aux comptes du drapeau « mining_magic » (🧪 Avant-premières). Coût et durée figés au lancement d'un lot. Dégâts = frappes × dégâts de base de la pioche, plafonnés en % des PV du bloc. Un bloc touché par un sort n'est jamais classé et ne donne ni œuf, ni graine, ni sceau. OFF : sort et atelier fermés, mana et lot conservés.</p></div></details>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Prototype réel limité aux comptes du drapeau « mining_magic » (🧪 Avant-premières). Coût et durée figés au lancement d'un lot. Dégâts = % des PV max du bloc : valeur du niveau 1, plus un supplément par niveau du joueur, jusqu'au maximum. Supplément à 0 : le niveau ne compte plus. Sort relançable sur le même bloc tant qu'il reste du mana. Un bloc touché par un sort n'est jamais classé et ne donne ni œuf, ni graine, ni sceau. OFF : sort et atelier fermés, mana et lot conservés.</p></div></details>
       <div class="form-row" id="mgc-fields" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end"></div>
       <button type="button" class="btn btn-primary" id="mgc-save">Enregistrer la magie</button>
       <p id="mgc-msg" class="hidden"></p>
