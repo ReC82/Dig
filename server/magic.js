@@ -7,14 +7,16 @@
  *
  *   - ACCÈS : drapeau `mining_magic`. Comme `rage` à ses débuts, `private` / `pilot` = RÉEL pour les seuls comptes listés. OFF : routes 404,
  *     bâtiment, mana et lot en cours conservés, minage ordinaire inchangé.
- *   - DÉGÂTS : `hits` frappes de la pioche (dégâts de base de la sauvegarde, bornés par l'anti-triche ; ni Rage, ni potion, ni souvenir, ni Auto-Dig),
- *     au plus `capPct` % des PV max du bloc et jamais plus que ses PV restants. UN sort par bloc, puis `cooldownSec` de recharge.
+ *   - DÉGÂTS (#300, GO du propriétaire du 02/01/2027) : part des PV MAX du bloc, `basePct` + `stepPct` par niveau permanent du joueur (#160) au-delà du
+ *     premier, au plus `maxPct` ; jamais plus que les PV restants, rien ne passe au bloc suivant. Ni pioche, ni Rage, ni potion, ni souvenir, ni Auto-Dig.
+ *   - RELANCE (#300) : autant de sorts que de mana, sur le même bloc ou le suivant, sans recharge. Seul verrou : la sauvegarde doit montrer le sort
+ *     précédent reçu par ce bloc (`block.magic`). Deux envois simultanés ou une réponse perdue ne débitent donc jamais deux fois.
  *   - UN BLOC TOUCHÉ PAR LA MAGIE N'EST PLUS UN BLOC MANUEL, même fini à la main : ni classement, ni œuf, sceau, graine ou porte, ni bonus de récolte.
  *     Il garde son matériau et ses pièces ordinaires, comme un bloc de l'Auto-Dig. Le client ne le compte pas ; le serveur le retire s'il l'était
  *     (`rankDebit`). Les coups portés restent de vrais coups.
  *   - PROTÉGÉS : coffres, blocs festifs, blocs transformés par une rune, gemmes, légendaires et blocs à œuf ; jamais pendant une Rage, un duel ou une
  *     vérification anti-bot.
- *   - Serveur seul juge du symbole (public/js/spellGesture.js, même calcul que l'écran), du bloc (dernière sauvegarde), du mana et de la recharge.
+ *   - Serveur seul juge du symbole (public/js/spellGesture.js, même calcul que l'écran), du bloc (dernière sauvegarde) et du mana.
  *     Débit et sort dans une transaction, idempotents par `requestId` ; `pending` rend à la page un sort payé mais pas encore affiché (coupure, F5).
  */
 const db        = require('./db');
@@ -31,9 +33,11 @@ const _json = (s, d) => { try { return s ? JSON.parse(s) : d; } catch (_) { retu
 
 const IMAGES = { mana: '/assets/village/v1/mana-256.webp', fragment: '/assets/village/v1/grimoire-fragment-256.webp' };
 /** Barème du prototype (tools/balance/magic-263-sim.js), réglable au panel. */
-const DEFAULTS = { minDepth: 150, capacity: 20, lot: 5, minutes: 15, coins: 500, materials: { charbon: 3, minerai_fer: 1 }, mana: 5, hits: 20, capPct: 25, cooldownSec: 45 };
-const LIMITS = { minDepth: [1, 100_000], capacity: [1, 1000], lot: [1, 1000], minutes: [1, 1440], coins: [0, 10_000_000], mana: [1, 1000], hits: [1, 200], capPct: [1, 50], cooldownSec: [5, 3600] };
-const LABELS = { minDepth: 'Profondeur du fragment (m)', capacity: 'Réserve de mana', lot: 'Mana par lot', minutes: 'Minutes par lot', coins: 'Pièces par lot', mana: 'Mana par sort', hits: 'Frappes par sort', capPct: 'Plafond (% des PV max)', cooldownSec: 'Recharge (s)' };
+const DEFAULTS = { minDepth: 150, capacity: 20, lot: 5, minutes: 15, coins: 500, materials: { charbon: 3, minerai_fer: 1 }, mana: 5, basePct: 20, stepPct: 0.25, maxPct: 25 };
+const LIMITS = { minDepth: [1, 100_000], capacity: [1, 1000], lot: [1, 1000], minutes: [1, 1440], coins: [0, 10_000_000], mana: [1, 1000], basePct: [1, 100], stepPct: [0, 5], maxPct: [1, 100] };
+/** Réglages en % : deux décimales ; les autres sont entiers. */
+const PCT = ['basePct', 'stepPct', 'maxPct'];
+const LABELS = { minDepth: 'Profondeur du fragment (m)', capacity: 'Réserve de mana', lot: 'Mana par lot', minutes: 'Minutes par lot', coins: 'Pièces par lot', mana: 'Mana par sort', basePct: 'Dégâts au niveau 1 (% des PV max)', stepPct: '% en plus par niveau du joueur', maxPct: 'Dégâts au plus (% des PV max)' };
 
 // ── Schéma (ajout seul, idempotent) ─────────────────────────────────────────────
 
@@ -75,7 +79,7 @@ function init() {
       collected_ms INTEGER
     );
     CREATE UNIQUE INDEX IF NOT EXISTS idx_mana_batches_active ON mana_batches (user_id) WHERE collected_ms IS NULL;
-    -- Un sort par bloc (graine + n°). applied_ms : PV et mètre crédités une fois à l'anti-triche ; rank_ms : exclusion du classement vérifiée une fois.
+    -- Plusieurs sorts possibles par bloc (graine + n°, #300). applied_ms : PV et mètre crédités une fois à l'anti-triche ; rank_ms : exclusion du classement vérifiée une fois.
     CREATE TABLE IF NOT EXISTS spell_casts (
       id           INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id      INTEGER NOT NULL,
@@ -101,11 +105,18 @@ function init() {
       rank_ms      INTEGER
     );
     CREATE UNIQUE INDEX IF NOT EXISTS idx_spell_casts_req ON spell_casts (user_id, request_id);
-    CREATE UNIQUE INDEX IF NOT EXISTS idx_spell_casts_block ON spell_casts (user_id, seed, seq);
     CREATE INDEX IF NOT EXISTS idx_spell_casts_open ON spell_casts (user_id, season_id) WHERE applied_ms IS NULL OR rank_ms IS NULL;
     CREATE TRIGGER IF NOT EXISTS trg_spell_casts_marks_only BEFORE UPDATE OF user_id, spell, mana, block_id, seed, seq, depth, damage, hp_before, hp_after, min_credit, exact_credit, manual_ref, season_id, request_id, cast_ms ON spell_casts
       BEGIN SELECT RAISE(ABORT, 'spell_casts est en ajout seul (#263)'); END;
   `);
+  // #300 : l'index « un sort par bloc » devient ordinaire, aucune ligne touchée. Même nom : une version antérieure du serveur redémarre sans le recréer unique.
+  db.runTransaction(() => {
+    const c = conn(), old = c.prepare('PRAGMA index_list(spell_casts)').all().find(i => i.name === 'idx_spell_casts_block');
+    if (old?.unique) c.exec('DROP INDEX idx_spell_casts_block');
+    c.exec('CREATE INDEX IF NOT EXISTS idx_spell_casts_block ON spell_casts (user_id, seed, seq)');
+    const cols = c.prepare('PRAGMA table_info(spell_casts)').all().map(x => x.name);
+    for (const [name, type] of [['pct', 'REAL'], ['player_level', 'INTEGER']]) if (!cols.includes(name)) c.exec(`ALTER TABLE spell_casts ADD COLUMN ${name} ${type}`);
+  });
   // Invisible au catalogue pour tout compte qui n'a pas le fragment ; bâtiment ordinaire, payé, pour les autres
   village.registerTestKind(KIND, uid => open(uid) && !!_player(uid), () => false);
 }
@@ -125,7 +136,8 @@ const _player = userId => { try { return conn().prepare('SELECT * FROM magic_pla
 function settings() {
   let r = null;
   try { r = conn().prepare('SELECT * FROM magic_settings WHERE id = 1').get(); } catch (_) { r = null; }
-  return { ...structuredClone(DEFAULTS), ..._json(r?.data, {}), version: r?.version ?? 0, updatedAt: r?.updated_at ?? null, updatedBy: r?.updated_by ?? null };
+  const d = _json(r?.data, {}), own = Object.fromEntries(Object.keys(DEFAULTS).filter(k => d[k] !== undefined).map(k => [k, d[k]]));   // réglages d'avant #300 ignorés
+  return { ...structuredClone(DEFAULTS), ...own, version: r?.version ?? 0, updatedAt: r?.updated_at ?? null, updatedBy: r?.updated_by ?? null };
 }
 
 function updateSettings(input = {}, { actor = 'admin' } = {}) {
@@ -134,7 +146,8 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
   for (const [k, [lo, hi]] of Object.entries(LIMITS)) {
     if (input[k] === undefined) { next[k] = before[k]; continue; }
     const n = ['', null].includes(input[k]) || typeof input[k] === 'boolean' ? NaN : Number(input[k]);
-    if (!Number.isSafeInteger(n) || n < lo || n > hi) throw new VillageError(400, `${LABELS[k]} : entier entre ${lo} et ${hi}.`, 'bad_setting');
+    const pct = PCT.includes(k), ok = pct ? Number.isFinite(n) && Math.abs(n * 100 - Math.round(n * 100)) < 1e-6 : Number.isSafeInteger(n);
+    if (!ok || n < lo || n > hi) throw new VillageError(400, `${LABELS[k]} : ${pct ? 'nombre (2 décimales au plus)' : 'entier'} entre ${lo} et ${hi}.`, 'bad_setting');
     next[k] = n;
   }
   next.materials = before.materials;
@@ -146,6 +159,7 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     next.materials = mats;
   }
   if (next.lot > next.capacity || next.mana > next.capacity) throw new VillageError(400, 'La réserve doit contenir au moins un lot et un sort.', 'bad_setting');
+  if (next.maxPct < next.basePct) throw new VillageError(400, 'Le maximum des dégâts ne peut pas être sous la valeur du niveau 1.', 'bad_setting');
   for (const k of [...Object.keys(LIMITS), 'materials']) if (JSON.stringify(next[k]) !== JSON.stringify(before[k])) changes[k] = { from: before[k], to: next[k] };
   if (Object.keys(changes).length) {
     db.runTransaction(() => {
@@ -249,9 +263,11 @@ function blockRefusal(cur) {
 const _save = userId => { const r = db.getUserSave(userId), d = _json(r?.data, null); return d && typeof d === 'object' && !Array.isArray(d) ? d : null; };
 /** Dégâts d'une frappe de base : pioche et reliques de la sauvegarde, jamais plus que le maximum admis par l'anti-triche. */
 const hitDamage = data => { const n = Number(data?.damage); return Math.min(require('./antibot').MAX_CLICK_DAMAGE, Number.isFinite(n) && n >= 1 ? n : 1); };
+/** Niveau du joueur (#160 ; 1 si fermé) et part des PV max qu'il donne au sort. */
+function power(userId, s = settings()) { const level = require('./playerXp').levelOf(userId); return { level, pct: Gesture.share(s, level) }; }
 const _last = userId => conn().prepare('SELECT * FROM spell_casts WHERE user_id = ? ORDER BY id DESC LIMIT 1').get(userId) ?? null;
 const _castView = r => ({ id: r.id, seq: r.seq, depth: r.depth, blockId: r.block_id, damage: r.damage, hpAfter: r.hp_after, mana: r.mana });
-/** Ce bloc a-t-il reçu un sort ? (Rage, classement) */
+/** Ce bloc a-t-il reçu un sort ? Jamais un bloc manuel ensuite (Rage, classement) ; n'empêche pas de relancer. */
 const touched = (userId, seed, seq) => { try { return !!conn().prepare('SELECT 1 FROM spell_casts WHERE user_id = ? AND seed = ? AND seq = ?').get(userId, seed, seq); } catch (_) { return false; } };
 
 function cast(userId, { seq, depth, gesture, requestId } = {}, { mayWrite = () => true, nowMs = Date.now() } = {}) {
@@ -271,8 +287,6 @@ function cast(userId, { seq, depth, gesture, requestId } = {}, { mayWrite = () =
     const g = Gesture.accept(gesture);
     if (!g.ok) throw new VillageError(409, 'Symbole non reconnu : aucun mana dépensé.', 'bad_gesture', { reason: g.reason });
     if (p.mana < s.mana) throw new VillageError(409, 'Pas assez de mana.', 'no_mana');
-    const last = _last(userId), waitMs = last ? last.cast_ms + s.cooldownSec * 1000 - nowMs : 0;
-    if (waitMs > 0) throw new VillageError(409, 'Le sort se recharge encore.', 'cooldown', { waitMs });
     if (require('./rage').activeSession(userId, nowMs)) throw new VillageError(409, 'Pas de magie pendant une Rage.', 'rage_active');
     const pvp = require('./pvpDuels');
     if (pvp.antibotHold(userId, nowMs)) throw new VillageError(409, 'Vérification anti-bot en cours.', 'antibot_hold');
@@ -281,14 +295,19 @@ function cast(userId, { seq, depth, gesture, requestId } = {}, { mayWrite = () =
     if (!cur || cur.seq !== seq || cur.depth !== depth || !(cur.maxHp >= cur.hp)) throw new VillageError(409, 'Le bloc a changé : aucun mana dépensé.', 'block_mismatch');
     const no = blockRefusal(cur);
     if (no) throw new VillageError(409, 'La magie ne sert pas sur ce bloc.', 'protected', { reason: no });
-    if (touched(userId, cur.seed, cur.seq)) throw new VillageError(409, 'Ce bloc a déjà reçu un sort.', 'already_cast');
-    const hit = hitDamage(data), damage = damageOf({ hitDamage: hit, hits: s.hits, capPct: s.capPct, maxHp: cur.maxHp, hp: cur.hp }), after = Math.max(0, Math.round((cur.hp - damage) * 100) / 100);
-    const budget = bombs.budgetHp(cur.seed, cur.seq, cur.depth), mana = _adjust(userId, -s.mana, 'cast', `cast:${req}`);
-    const id = Number(conn().prepare(`INSERT INTO spell_casts (user_id, spell, mana, input, block_id, seed, seq, depth, hit_damage, damage, hp_before, hp_after, max_hp, min_credit, exact_credit, manual_ref, season_id, request_id, cast_ms)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      .run(userId, SPELL, s.mana, gesture.steps ? 'steps' : 'trace', cur.id, cur.seed, cur.seq, cur.depth, hit, damage, cur.hp, after, cur.maxHp, Math.min(damage, budget.min), Math.min(damage, budget.exact ?? budget.min),
-        _count(data.seasonStats?.manualBlocks), db.getActiveSeason()?.id ?? null, req, nowMs).lastInsertRowid);
-    db.logUserEvent(userId, 'spell_cast', { castId: id, spell: SPELL, mana: s.mana, manaAfter: mana, blockId: cur.id, seq, depth, damage, hpAfter: after });
+    // Sorts déjà reçus par ce bloc : le dernier doit être visible dans la sauvegarde, et les PV ne remontent jamais
+    const past = conn().prepare('SELECT * FROM spell_casts WHERE user_id = ? AND seed = ? AND seq = ? ORDER BY id').all(userId, cur.seed, cur.seq), prev = past.at(-1);
+    if (prev && data.block.magic !== prev.id) throw new VillageError(409, 'Le sort précédent n\'est pas encore arrivé sur ce bloc.', 'spell_pending');
+    if (prev && prev.hp_after === 0) throw new VillageError(409, 'Le bloc a changé : aucun mana dépensé.', 'block_mismatch');
+    const hp = prev ? Math.min(cur.hp, prev.hp_after) : cur.hp, { level, pct } = power(userId, s);
+    const damage = damageOf({ pct, maxHp: cur.maxHp, hp }), after = Math.max(0, Math.round((hp - damage) * 100) / 100);
+    // Crédit anti-triche : la somme des sorts d'un bloc ne dépasse jamais les PV de ce bloc
+    const full = bombs.budgetHp(cur.seed, cur.seq, cur.depth), used = k => past.reduce((a, r) => a + r[k], 0), credit = (max, k) => Math.max(0, Math.min(damage, max - used(k))), mana = _adjust(userId, -s.mana, 'cast', `cast:${req}`);
+    const id = Number(conn().prepare(`INSERT INTO spell_casts (user_id, spell, mana, input, block_id, seed, seq, depth, hit_damage, damage, hp_before, hp_after, max_hp, min_credit, exact_credit, manual_ref, season_id, request_id, cast_ms, pct, player_level)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .run(userId, SPELL, s.mana, gesture.steps ? 'steps' : 'trace', cur.id, cur.seed, cur.seq, cur.depth, hitDamage(data), damage, hp, after, cur.maxHp, credit(full.min, 'min_credit'), credit(full.exact ?? full.min, 'exact_credit'),
+        _count(data.seasonStats?.manualBlocks), db.getActiveSeason()?.id ?? null, req, nowMs, pct, level).lastInsertRowid);
+    db.logUserEvent(userId, 'spell_cast', { castId: id, spell: SPELL, pct, level, mana: s.mana, manaAfter: mana, blockId: cur.id, seq, depth, damage, hpAfter: after });
     return { duplicate: false, cast: _castView(conn().prepare('SELECT * FROM spell_casts WHERE id = ?').get(id)) };
   });
 }
@@ -298,7 +317,7 @@ function cast(userId, { seq, depth, gesture, requestId } = {}, { mayWrite = () =
 const _count = v => (Number.isSafeInteger(v) && v > 0 ? v : 0);
 const _openRows = (userId, seasonId, depth, col) => {
   if (!Number.isSafeInteger(seasonId) || !Number.isSafeInteger(depth)) return [];
-  try { return conn().prepare(`SELECT * FROM spell_casts WHERE user_id = ? AND season_id = ? AND ${col} IS NULL AND depth < ? ORDER BY depth`).all(userId, seasonId, depth); } catch (_) { return []; }
+  try { return conn().prepare(`SELECT * FROM spell_casts WHERE user_id = ? AND season_id = ? AND ${col} IS NULL AND depth < ? ORDER BY depth, id`).all(userId, seasonId, depth); } catch (_) { return []; }
 };
 
 /** Comme bombs.depthCredit : PV retirés par la magie, et le mètre si le sort a fini le bloc ; une seule fois, quand la sauvegarde a dépassé le bloc. */
@@ -322,7 +341,8 @@ function rankDebit(userId, seasonId, { depth, manualBlocks }, nowMs = Date.now()
   const rows = _openRows(userId, seasonId, depth, 'rank_ms');
   if (!rows.length) return 0;
   for (const r of rows) conn().prepare('UPDATE spell_casts SET rank_ms = ? WHERE id = ?').run(nowMs, r.id);
-  return Math.min(rows.length, Math.max(0, manualBlocks - rows[0].manual_ref - (depth - rows[0].depth - rows.length)));
+  const blocks = new Set(rows.map(r => `${r.seed}:${r.seq}`)).size;   // plusieurs sorts sur un bloc = un seul bloc magique
+  return Math.min(blocks, Math.max(0, manualBlocks - rows[0].manual_ref - (depth - rows[0].depth - blocks)));
 }
 
 // ── Vues ─────────────────────────────────────────────────────────────────────────
@@ -333,8 +353,7 @@ function playerView(userId, nowMs = Date.now()) {
   const s = settings(), p = _player(userId), data = _save(userId), last = p ? _last(userId) : null, j = p ? _batch(userId) : null;
   const cur = data ? require('./bombs').currentBlock(data) : null, on = cur && last && last.seed === cur.seed && last.seq === cur.seq ? last : null;
   return { now: nowMs, minDepth: s.minDepth, found: !!p, canFind: !p && _reached(userId, s), learned: !!p?.learned_ms, mana: p?.mana ?? 0, capacity: capacityOf(userId, s),
-    spell: { id: SPELL, mana: s.mana, hits: s.hits, capPct: s.capPct, cooldownSec: s.cooldownSec, hitDamage: hitDamage(data) },
-    cooldown: last && last.cast_ms + s.cooldownSec * 1000 > nowMs ? { startedAt: last.cast_ms, endsAt: last.cast_ms + s.cooldownSec * 1000 } : null,
+    spell: { id: SPELL, mana: s.mana, ...power(userId, s), maxPct: s.maxPct },
     job: j ? { id: j.id, qty: j.qty, startedAt: j.started_ms, endsAt: j.ready_ms } : null, protected: protectedIds(), images: IMAGES,
     // Sort payé que la sauvegarde ne montre pas encore : la page l'applique, sans second débit
     pending: on && data.block.magic !== on.id ? _castView(on) : null };
@@ -346,17 +365,17 @@ function villageView(userId) {
   if (!p) return null;
   const s = settings(), j = _batch(userId);
   return { type: TYPE, version: s.version, learned: !!p.learned_ms, mana: p.mana, capacity: capacityOf(userId, s), lot: s.lot, minutes: s.minutes, cost: { coins: s.coins, gems: 0, fragments: 0, materials: s.materials }, images: IMAGES,
-    spell: { mana: s.mana, hits: s.hits, capPct: s.capPct, cooldownSec: s.cooldownSec, damage: Math.round(hitDamage(_save(userId)) * s.hits * 100) / 100 },
+    spell: { mana: s.mana, ...power(userId, s) },
     job: j ? { id: j.id, qty: j.qty, startedAt: j.started_ms, endsAt: j.ready_ms } : null };
 }
 
 function adminView() {
   const c = conn(), one = sql => c.prepare(sql).get().n;
-  return { feature: previews.settings(KEY).mode, settings: settings(), defaults: DEFAULTS, limits: LIMITS, labels: LABELS,
+  return { feature: previews.settings(KEY).mode, settings: settings(), defaults: DEFAULTS, limits: LIMITS, labels: LABELS, decimals: PCT,
     stats: { found: one('SELECT COUNT(*) n FROM magic_players'), learned: one('SELECT COUNT(*) n FROM magic_players WHERE learned_ms IS NOT NULL'), mana: one('SELECT COALESCE(SUM(mana), 0) n FROM magic_players'),
       casts: one('SELECT COUNT(*) n FROM spell_casts'), kills: one('SELECT COUNT(*) n FROM spell_casts WHERE hp_after = 0') },
     recent: c.prepare('SELECT * FROM spell_casts ORDER BY id DESC LIMIT 30').all().map(r => ({ id: r.id, username: db.getUserById(r.user_id)?.username ?? `#${r.user_id}`, blockId: r.block_id, depth: r.depth, input: r.input,
-      damage: r.damage, hpBefore: r.hp_before, hpAfter: r.hp_after, mana: r.mana, at: r.cast_ms })) };
+      pct: r.pct, level: r.player_level, damage: r.damage, hpBefore: r.hp_before, hpAfter: r.hp_after, mana: r.mana, at: r.cast_ms })) };
 }
 
 // ── Décision du propriétaire (une fois) ─────────────────────────────────────────
@@ -414,4 +433,4 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
   admin('put', req => updateSettings(req.body ?? {}, { actor: actorOf(req) }));
 }
 
-module.exports = { KEY, TYPE, KIND, SPELL, IMAGES, DEFAULTS, LIMITS, OPENING, init, open, hasSpell, capacityOf, settings, updateSettings, find, learn, brew, collect, cast, touched, blockRefusal, hitDamage, depthCredit, rankDebit, playerView, villageView, adminView, applyOpening, register };
+module.exports = { KEY, TYPE, KIND, SPELL, IMAGES, DEFAULTS, LIMITS, OPENING, init, open, hasSpell, capacityOf, settings, updateSettings, find, learn, brew, collect, cast, touched, blockRefusal, power, depthCredit, rankDebit, playerView, villageView, adminView, applyOpening, register };
