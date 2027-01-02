@@ -85,7 +85,7 @@ function _lines(facts, l) {
   if (craft.length) { const text = [...new Set(craft.map(f => t[f.kind]))].join(' · '); out.push({ title: t.craftTitle, body: text, line: text, go: 'village' }); }
   if (exp.length) out.push({ title: t.expedition(exp.length), body: t.expBody, go: 'creatures' });
   if (facts.some(f => f.kind === 'adventure')) out.push({ title: t.advTitle, body: t.advBody, go: 'creatures' });   // #188
-  if (facts.some(f => f.kind === 'training')) out.push({ title: t.trainTitle, body: t.trainBody, go: 'village' });   // #214 : une séance à la fois
+  if (facts.some(f => f.kind === 'training')) out.push({ title: t.trainTitle, body: t.trainBody, go: 'village' });   // #214, #297 : une notification par séance
   if (crop.length) out.push({ title: t.crop(crop.length), body: t.cropBody, go: 'village' });
   return out;
 }

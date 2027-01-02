@@ -40,22 +40,24 @@ const VillageLife = (() => {
   const OVEN = { smoke: [0.83, 0.73, GREY], glow: [0.83, 0.925, 0.07, FIRE] };
   const WORKS = { dust: [0.5, 0.9, 0.36, DUST] };   // chantier : poussière au pied du bâtiment
 
+  /** Au moins un emplacement en marche (#297). */
+  const _any = (v, now) => !!v && (v.jobs || [v.job]).some(j => _running(j, now));
   const _running = (j, now) => !!j && !j.paused && j.endsAt != null && j.endsAt > now;
   /** Production en cours dans ce bâtiment. `d` : vue du serveur ; `now` : heure du serveur ; `inc` : état regroupé de l'incubateur (VillageGrid.incGroup). */
   function _job(d, b, now, inc) {
     switch (b.kind) {
-      case 'foundry': return _running(d.smelting && d.smelting.job, now);
-      case 'forge': return !(d.buildings || []).some(x => x.kind === 'foundry') && _running(d.smelting && d.smelting.job, now);   // la fonte a déménagé (#203)
+      case 'foundry': return _any(d.smelting, now);
+      case 'forge': return !(d.buildings || []).some(x => x.kind === 'foundry') && _any(d.smelting, now);   // la fonte a déménagé (#203)
       case 'alchemy': return _running(d.alchemy && d.alchemy.potions && d.alchemy.potions.job, now);
       case 'arcane': return _running(d.magic && d.magic.job, now);
       case 'pharmacy': return _running(d.pharmacy && d.pharmacy.job, now);
       case 'compost': return _running(d.compost && d.compost.job, now);
       case 'crafting': return _running(d.chestKeys && d.chestKeys.job, now);
-      case 'sawmill': return _running(d.sawmill && d.sawmill.job, now);
+      case 'sawmill': return _any(d.sawmill, now);
       case 'mechanics': return _running(d.mechanics && d.mechanics.job, now);
       case 'leather': return _running(d.leather && d.leather.job, now);
       case 'sanctuary': return _running(d.lithomancy && d.lithomancy.job, now);
-      case 'training': return _running(d.training && d.training.job, now);
+      case 'training': return _any(d.training, now);
       case 'incubator': return !!inc && inc.state === 'run';
       case 'well': { const w = d.crops && d.crops.well && (d.crops.well.buckets || []).find(x => x.buildingId === b.id); return !!w && w.readyMs > now; }
       default: return false;

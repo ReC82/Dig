@@ -1147,3 +1147,14 @@ Profil → Compétences. Moteur `server/playerXp.js`, formules partagées `publi
 - **Arrêt** : une compétence → case « Ouverte » du panel (rangs gardés) ; tout → 🧪 Avant-premières → `player_xp` → OFF. Faire cet OFF **avant** tout retour à un code antérieur. Rien n'est
   effacé : XP, niveaux, points et rangs reviennent à la réouverture. Rééquilibrage : « Rendre les points » rembourse exactement une compétence à tous, journalisé.
 - **Contrôle** : la ligne ✓ du panel compare XP et points à leur historique (`adminView().broken`).
+
+## Niveaux des bâtiments et emplacements parallèles (#297)
+
+- **Règle** : niveau demandé ≤ niveau **achevé** de la Maison, pour tout bâtiment à niveaux (Forge comprise ; ses améliorations par matériau et les quotas de gameplay n'y sont pas soumis). Seule la
+  prochaine amélioration est bloquée : niveaux acquis et travaux en cours restent. Interrupteur : panel → Village → Réglages → « Niveau des bâtiments limité par la Maison » (`village_settings.house_cap`).
+- **Emplacements** : effet `slots` du niveau (Camp, Fonderie, Scierie), réglable comme les coûts, durées et stocks dans panel → Village → Niveaux. Baisser `slots` laisse finir et récupérer les travaux au-delà.
+  Un niveau de maison ajouté au catalogue ne demande aucun code : ajouter la ligne au tableau du bâtiment.
+- **Étendre à un autre atelier (#298)** : `Slots.migrate` + `Slots.pick` + `Slots.capacity` (`server/workSlots.js`), effet `slots` dans `LEVEL_EFFECTS`, `DigSlots.grid` à l'écran.
+- **Retour arrière** : d'abord le panel (mettre `slots` à 1 = un seul travail à la fois, règle de la maison décochée). Retour du code : possible, les index gardent leur nom ; l'ancienne version montre les travaux en cours
+  l'un après l'autre, sans perte. Mais elle **refuse d'enregistrer** la table de la Fonderie tant qu'elle contient `slots` (panel et bascule de prix #276) : corriger en avant plutôt que revenir après le 04/01.
+- **Simulation** : `node tools/balance/building-levels-297-sim.js`. Parcours réel : `test/e2e/building-levels-297.e2e.js` (`DIG_E2E_ONLY=320,pc` pour une partie).
