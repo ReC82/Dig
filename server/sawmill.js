@@ -24,6 +24,7 @@ const conn = () => db.getDb();
 const KEY = 'sawmill', TYPE = 'scierie', KIND = 'sawmill';
 const { PLANK } = chestKeys;
 const { VillageError } = village;
+const { craftMs } = require('../public/js/playerLevel').PlayerLevel;
 const _json = (s, d) => { try { return s ? JSON.parse(s) ?? d : d; } catch (_) { return d; } };
 const N = (fr, en, nl, es, it) => ({ fr, en, nl, es, it });
 
@@ -157,6 +158,8 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
 
 // ── Fabrication ──────────────────────────────────────────────────────────────────
 
+/** Main experte (#160) : % de durée en moins, sur les NOUVELLES commandes de planches ; une carriole est un équipement, hors de cet effet. */
+const craftPct = (userId, item) => (item === PLANK.id ? require('./playerXp').effectOf(userId, 'main_experte') : 0);
 const active = userId => conn().prepare('SELECT * FROM sawmill_crafts WHERE user_id = ? AND collected_ms IS NULL').get(userId) ?? null;
 /** Lot en cours pour l'Autel du bois (#295) ; null = aucun. */
 function jobOf(userId) { const j = active(userId); return j && { id: j.id, item: j.item, qty: j.qty, startedAt: j.started_ms, endsAt: j.ready_ms }; }
@@ -186,12 +189,14 @@ function start(userId, body = {}, opts = {}) {
     const version = _version();
     if (body.version !== undefined && body.version !== version) throw new VillageError(409, 'La recette vient de changer : vérifie le nouveau coût.', 'recipe_changed');
     if (!x.enabled) throw new VillageError(409, 'Cette recette est en pause.', 'recipe_off');
+    const pct = craftPct(userId, id);
+    if (body.pct !== undefined && body.pct !== pct) throw new VillageError(409, 'La durée vient de changer : vérifie-la.', 'recipe_changed');
     const cost = { coins: x.coins * qty, gems: 0, fragments: 0, materials: Object.fromEntries(Object.entries(x.materials).map(([k, q]) => [k, q * qty])) };
-    const paid = village.pay(scope, userId, stockKey, cost, req), readyMs = now + x.minutes * 60_000 * qty;
+    const paid = village.pay(scope, userId, stockKey, cost, req), readyMs = now + craftMs(x.minutes * 60_000 * qty, pct);
     const craftId = Number(conn().prepare('INSERT INTO sawmill_crafts (user_id, item, qty, cost, version, started_ms, ready_ms) VALUES (?, ?, ?, ?, ?, ?, ?)')
       .run(userId, id, qty, JSON.stringify(cost), version, now, readyMs).lastInsertRowid);
     const result = { craftId, item: id, qty, readyMs };
-    return { payload: { ...result, version }, cost, result, paid };
+    return { payload: { ...result, version, ...(pct ? { pct } : {}) }, cost, result, paid };
   });
 }
 /** Range le lot prêt : planches dans l'inventaire, ou une carriole de plus. Une seule fois, même depuis deux appareils. */
@@ -279,7 +284,7 @@ const _item = c => ({ id: c.id, names: c.names, image: c.image, icon: c.icon });
 function villageView(userId) {
   if (!open(userId)) return null;
   const j = active(userId), own = counts(userId), stock = monuments.stockOf('real', userId);
-  const items = [{ ..._item(PLANK), plank: true, owned: stock[PLANK.id] ?? 0, ...recipeOf(PLANK.id) }, ...CARTS.map(c => ({ ..._item(c), ...own[c.id], ...recipeOf(c.id), long: longOf(c.id) }))];
+  const items = [{ ..._item(PLANK), plank: true, owned: stock[PLANK.id] ?? 0, ...recipeOf(PLANK.id), pct: craftPct(userId, PLANK.id) }, ...CARTS.map(c => ({ ..._item(c), ...own[c.id], ...recipeOf(c.id), long: longOf(c.id) }))];
   return { type: TYPE, version: _version(), items, resources: villageItems(),
     job: j ? { id: j.id, item: j.item, qty: j.qty, startedAt: j.started_ms, endsAt: j.ready_ms } : null };
 }

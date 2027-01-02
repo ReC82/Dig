@@ -84,6 +84,7 @@ const LABELS = {
   brotherhood_members: 'confrérie (#248)', brotherhood_invites: 'invitations de confrérie reçues', brotherhood_plays: 'chantiers de confrérie', brotherhood_points: 'points de chantier', brotherhood_claims: 'lots de chantier',
   brotherhood_cursor: 'chantier (repère de blocs)', brotherhood_blocks: 'chantier (blocs du jour)', brotherhood_prefs: 'avis de confrérie',
   palmares_ore: 'palmarès (matériaux)', palmares_prefs: 'palmarès (visibilité)',
+  player_xp: 'niveau du joueur (#160)', player_xp_blocks: 'niveau (blocs déjà payés)', player_xp_days: 'niveau (historique d\'XP)', player_xp_facts: 'niveau (premières fois)', player_skills: 'compétences', player_skill_log: 'compétences (journal des points)',
   buried_doors: 'salles enfouies (#249)', buried_cursors: 'salles enfouies (repère de blocs)', buried_visits: 'visites de salles',
   user_saves: 'sauvegarde cloud (pièces, profondeur, gemmes, fragments, reliques, inventaire)',
   season_rankings: 'classement de la saison en cours', player_click_tracking: 'suivi des clics', player_depth_tracking: 'suivi de profondeur',

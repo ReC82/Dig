@@ -2662,6 +2662,33 @@
     </div>
   </section>
 
+  <!-- #160 : niveau permanent du joueur et compétences -->
+  <section id="tab-player-xp" class="tab-content hidden">
+    <h2>⭐ Niveau du joueur</h2>
+    <div class="overview-card" id="pxp-card">
+      <h4 style="margin-top:0">Courbe, sources et compétences</h4>
+      <p id="pxp-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">XP permanente, séparée des Diglings, des pièces et du classement. Elle vient des preuves du serveur : blocs cassés à la main validés au classement, et premières fois. Passer du niveau n au suivant demande « base + pas × (n − 1) » XP. Un nouveau barème vaut pour la suite : XP, niveaux et points déjà acquis ne sont jamais repris. L'endurance du mineur ne change qu'au début d'une saison ; la mettre en pause l'arrête tout de suite sans perdre de rang. Tout fermer : 🧪 Avant-premières → player_xp → OFF (rien n'est perdu).</p></div></details>
+      <div id="pxp-form"></div>
+      <button type="button" class="btn btn-primary" id="pxp-save">Enregistrer</button>
+      <p id="pxp-msg" class="hidden"></p>
+    </div>
+    <div class="overview-card">
+      <h4 style="margin-top:0">Rendre les points d'une compétence</h4>
+      <p class="muted" style="font-size:0.82rem">Pour un rééquilibrage : chaque joueur récupère les points dépensés dans cette compétence et son rang revient à 0. Les fabrications en cours ne changent pas.</p>
+      <label>Compétence <select id="pxp-skill"></select></label>
+      <button type="button" class="btn" id="pxp-refund">Rendre les points</button>
+      <p id="pxp-rmsg" class="hidden"></p>
+    </div>
+    <div class="overview-card">
+      <h4 style="margin-top:0">Joueurs et contrôle</h4>
+      <p id="pxp-check" class="muted"></p>
+      <div style="overflow-x:auto"><table><thead><tr><th>Joueur</th><th>Niveau</th><th>XP</th><th>Points libres</th><th>Points dépensés</th></tr></thead><tbody id="pxp-players"></tbody></table></div>
+      <details class="mb-fold"><summary>XP par source</summary><div style="overflow-x:auto"><table><thead><tr><th>Source</th><th>Nombre</th><th>XP</th></tr></thead><tbody id="pxp-sources"></tbody></table></div></details>
+      <details class="mb-fold"><summary>Journal des réglages</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand</th><th>Qui</th><th>Action</th><th>Détail</th></tr></thead><tbody id="pxp-log"></tbody></table></div></details>
+    </div>
+  </section>
+
   <!-- #159 : Épreuves — Résonance des filons : barème, suivi, solutions -->
   <section id="tab-challenges" class="tab-content hidden">
     <h2>🧩 Épreuves</h2>
@@ -5518,6 +5545,7 @@
 <script src="seals-admin.js"></script>
 <script src="challenges-admin.js"></script>
 <script src="palmares-admin.js"></script>
+<script src="player-xp-admin.js"></script>
 <script src="adventures-admin.js"></script>
 <script src="souvenir-trades-admin.js"></script>
 </body>

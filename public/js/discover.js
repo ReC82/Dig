@@ -40,6 +40,7 @@ const DigDiscover = (() => {
     forge_yield: { path: ['nav:village', 'vil:yield'], leaves: ['vil:yield'] },   // #204 : choix « Rendement » de la Forge
     friends: { path: ['nav:village', 'vil:friends'], leaves: ['vil:friends'] },   // #247
     brotherhoods: { path: ['hdr:profile', 'prof:brotherhood'], leaves: ['prof:brotherhood'] },   // #248
+    player_skills: { path: ['hdr:profile', 'prof:skills'], leaves: ['prof:skills'] },   // #160
     crops: { path: ['nav:village', 'vil:crops'], leaves: ['vil:crops'] },   // #171
     orchard: { path: ['nav:village', 'vil:crops', 'vil:orchard'], leaves: ['vil:orchard'] },   // #241
     well: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:puits'] },   // #172

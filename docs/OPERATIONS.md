@@ -1126,3 +1126,24 @@ butin, les chances, les coûts, l'énergie, l'XP ni les maladies. Même calendri
 - **Régler** : panel → 🏡 Mon village → Niveaux & forge → « Four à charbon ». Accélération du four seule : carte « Autels des artisans », case charbon.
 - **Arrêt** : drapeau `charcoal` OFF (lots payés récupérables). À faire AVANT un retour au code précédent, qui garde les lots en base sans les montrer.
 - Chiffrage : `node tools/balance/charcoal-296-sim.js`. Parcours : `test/e2e/charcoal-296.e2e.js`.
+
+## Niveau du joueur et compétences (#160)
+
+Profil → Compétences. Moteur `server/playerXp.js`, formules partagées `public/js/playerLevel.js`, écran `public/js/playerSkills.js`, panel ⛏ Jeu → ⭐ Niveau du joueur
+(`#player-xp`). Drapeau `player_xp`, ouvert une fois par la décision `issue160-player-xp-public-2027-01-02` (GO du 02/01/2027), qui crédite aussi le passé.
+
+- **XP par preuve** : aucun module ne « donne » de l'XP. `sync(userId)` relit les tables du serveur : blocs manuels validés au classement (`season_rankings`, plus haut compte déjà payé
+  par saison dans `player_xp_blocks`) et premières fois (`FACTS`, une clé par fait dans `player_xp_facts`). Nouvelle source = une requête de plus dans `FACTS`. Drapeau OFF : rien
+  n'est payé ; tout est rattrapé à la réouverture.
+- **Barème de départ** : 1 XP par bloc ; 10 par espèce, lieu, collection ou bâtiment ; 5 par première fabrication ou défi. Niveau n → n + 1 : 50 + 25 × (n − 1). 1 point par niveau ;
+  le rang r coûte r points. Simulation : `tools/balance/player-xp-160-sim.js` (`--db` en lecture seule, anonyme).
+- **Passé non repris** : saisons commencées avant la validation des blocs par le serveur (30/10/2026), car leurs compteurs venaient du navigateur.
+- **Compté comme le classement** : un bloc transformé par une rune puis cassé à la main compte ; Auto-Dig, bombe, magie, clé, essai et bloc refusé ne comptent pas. Après une remise à
+  zéro admin d'un joueur ordinaire (#75), les blocs de la même saison ne redonnent de l'XP qu'au-delà du compte déjà payé. Le compte de recette (#270) repart de zéro, historique compris.
+- **Effets** : `effectOf(userId, id)` est le seul accès des autres modules (0 si verrouillé, en pause ou fermé). Endurance du mineur : capacité de réserve (`capacityPct` de la configuration
+  de la pioche), seulement dans une saison commencée à partir de `enduranceFrom` (04/01/2027), jamais en cours de saison. Main experte : nouvelles commandes de planches (Scierie) et de
+  pièces mécaniques ; ni carriole, ni charbon, ni planches de l'ancien Atelier d'artisanat. Canalisation : réserve de mana, seulement avec la magie ouverte et le sort appris.
+- **Pour #300** : `require('./playerXp').levelOf(userId)` rend le niveau réellement acquis (1 au minimum). Aucun dégât n'est changé par #160.
+- **Arrêt** : une compétence → case « Ouverte » du panel (rangs gardés) ; tout → 🧪 Avant-premières → `player_xp` → OFF. Faire cet OFF **avant** tout retour à un code antérieur. Rien n'est
+  effacé : XP, niveaux, points et rangs reviennent à la réouverture. Rééquilibrage : « Rendre les points » rembourse exactement une compétence à tous, journalisé.
+- **Contrôle** : la ligne ✓ du panel compare XP et points à leur historique (`adminView().broken`).

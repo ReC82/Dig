@@ -338,6 +338,15 @@ const _lvl = (v, max) => (Number.isSafeInteger(v) && v >= 0 ? Math.min(v, max) :
 function capacityAt(settings, capLevel) {
   return Math.round(settings.capacity * settings.capacityMult[_lvl(capLevel, settings.capacityMult.length - 1)]);
 }
+/** Réserve sans compétence au niveau de capacité connu du joueur (#160) ; null = pioche à charges inactive pour lui. */
+function baseCapacityOf(userId) {
+  const s = getSettings();
+  if (!isEnabledFor(userId, s)) return null;
+  return capacityAt(s, conn().prepare('SELECT cap_level FROM pickaxe_charge_state WHERE user_id = ?').get(userId)?.cap_level ?? 0);
+}
+/** Endurance du mineur (#160) : % de capacité en plus, 0 tant qu'elle ne doit pas agir. Ni recharge, ni vitesse, ni dégâts. */
+const _endurance = userId => require('./playerXp').effectOf(userId, 'endurance');
+const _withPct = (cap, pct) => (pct > 0 ? Math.round(cap * (100 + pct) / 100) : cap);
 function regenSecondsAt(settings, speedLevel) {
   return settings.regenSeconds * settings.speedMult[_lvl(speedLevel, settings.speedMult.length - 1)];
 }
@@ -357,8 +366,9 @@ function treeCost(prices, from, to) {
 function publicConfig(userId) {
   const s = getSettings();
   if (!isEnabledFor(userId ?? null, s)) return { enabled: false };
+  const capacityPct = _endurance(userId ?? null);
   return {
-    enabled: true,
+    enabled: true, ...(capacityPct > 0 ? { capacityPct } : {}),
     capacity: s.capacity, regenSeconds: s.regenSeconds, resumeThreshold: s.resumeThreshold,
     capacityMult: s.capacityMult, capacityPrices: s.capacityPrices,
     speedMult: s.speedMult, speedPrices: s.speedPrices,
@@ -406,7 +416,7 @@ function observeSave(userId, data, { revision = 0, nowMs = Date.now() } = {}) {
   const fullHits = _int(p.fullHits), refilled = _int(p.refilled), saved = _int(p.saved), freeHits = _int(p.freeHits);
   const refillCoins = Number.isSafeInteger(p.refillCoins) && p.refillCoins >= 0 ? p.refillCoins : null;
   const depth = Number.isFinite(data.depth) && data.depth >= 1 ? data.depth : 1;
-  const cap = capacityAt(s, capLevel);
+  const cap = _withPct(capacityAt(s, capLevel), _endurance(userId));
   const regen = regenSecondsAt(s, speedLevel);
   const found = [];
   return db.runTransaction(() => {
@@ -496,8 +506,9 @@ function reserveOf(userId, nowMs = Date.now()) {
   const s = getSettings();
   if (!isEnabledFor(userId, s)) return null;
   const st = conn().prepare('SELECT * FROM pickaxe_charge_state WHERE user_id = ?').get(userId);
-  if (!st) return { charges: capacityAt(s, 0), empty: false };
-  const cap = capacityAt(s, st.cap_level), gained = Math.max(0, nowMs - st.observed_ms) / 1000 / regenSecondsAt(s, st.speed_level);
+  const pct = _endurance(userId);
+  if (!st) return { charges: _withPct(capacityAt(s, 0), pct), empty: false };
+  const cap = _withPct(capacityAt(s, st.cap_level), pct), gained = Math.max(0, nowMs - st.observed_ms) / 1000 / regenSecondsAt(s, st.speed_level);
   const charges = Math.max(st.charges, Math.min(cap, st.charges + gained));
   let depleted = false;
   try { depleted = JSON.parse(db.getUserSave(userId).data).pickaxe?.depleted === true; } catch (_) { depleted = false; }
@@ -536,5 +547,5 @@ function adminSummary() {
 
 module.exports = {
   PickaxeError, DEFAULTS, MODES, OWNER_DECISIONS, init, getSettings, validate, saveSettings, resolveTesters, isEnabledFor,
-  capacityAt, regenSecondsAt, refillCost, treeCost, publicConfig, observeSave, reserveOf, adminSummary,
+  capacityAt, baseCapacityOf, regenSecondsAt, refillCost, treeCost, publicConfig, observeSave, reserveOf, adminSummary,
 };

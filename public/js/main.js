@@ -3322,6 +3322,7 @@ async function _loadInventoryAccess() {
     else DigMagic.reset();
   }
   if (typeof DigTrips !== 'undefined') { if (_account) DigTrips.refresh(); else DigTrips.reset(); }   // #259
+  if (!_account && typeof DigSkills !== 'undefined') DigSkills.reset();   // #160
   _loadTradesAccess();
   _loadGrimoire();
   _loadCardsAccess();   // #137 : fiches en cartes (décision serveur)
@@ -5459,6 +5460,7 @@ async function _pushSave(retry) {
     }
     _antibotRecipe = res.data.antibotRecipe === true;
     if (Array.isArray(res.data.badgesEarned) && res.data.badgesEarned.length) _onBadgesEarned(res.data.badgesEarned);
+    if (res.data.playerLevel && typeof DigSkills !== 'undefined') DigSkills.onLevel(res.data.playerLevel);   // #160 : niveau gagné
     if (Array.isArray(res.data.eventFinds) && res.data.eventFinds.length) _onEventFinds(res.data.eventFinds);
     // Collection hebdomadaire complète (#100) : trophée attribué par le serveur à cette sauvegarde
     if (Array.isArray(res.data.weeklyTrophies) && res.data.weeklyTrophies.length) _onWeeklyTrophies(res.data.weeklyTrophies);
@@ -5666,6 +5668,7 @@ function _tripsCollected() {
 /** Bouton « Ouvrir » d'une nouveauté : l'écran du jeu concerné (liste fermée côté serveur). */
 function _whatsNewGo(link, opts = {}) {
   if (link === 'friends') { if (typeof DigFriends !== 'undefined') DigFriends.open(); return; }   // #247
+  if (link === 'skills') { if (typeof DigSkills !== 'undefined') DigSkills.open(); return; }   // #160
   if (link === 'brotherhood') { if (typeof DigBrotherhood !== 'undefined') DigBrotherhood.open(); return; }   // #248
   if (link === 'building') { if (typeof DigVillage !== 'undefined') DigVillage.goToBuilding(opts.id); return; }   // #191 : l'incubateur concerné
   if (link === 'news') { DigNews.open(); return; }
@@ -7353,7 +7356,7 @@ function _renderProfilePanel() {
   const panel = document.getElementById('prof-panel');
   if (!panel) return;
   panel.setAttribute('aria-labelledby', `prof-tab-${_profTab}`);
-  if (_profTab === 'overview') { panel.innerHTML = _profileOverviewHtml(); if (_account && typeof DigFriends !== 'undefined') DigFriends.profileRow(document.getElementById('prof-friends')); if (_account && typeof DigBrotherhood !== 'undefined') DigBrotherhood.profileRow(document.getElementById('prof-brotherhood')); }   // #247, #248
+  if (_profTab === 'overview') { panel.innerHTML = _profileOverviewHtml(); if (_account && typeof DigFriends !== 'undefined') DigFriends.profileRow(document.getElementById('prof-friends')); if (_account && typeof DigBrotherhood !== 'undefined') DigBrotherhood.profileRow(document.getElementById('prof-brotherhood')); if (_account && typeof DigSkills !== 'undefined') DigSkills.profileRow(document.getElementById('prof-skills')); }   // #247, #248, #160
   else if (_profTab === 'badges') panel.innerHTML = _account ? '<div id="badges-panel" aria-live="polite"></div>' : `<p class="badges-note">${escapeHtml(t('badges.login'))}</p>`;
   else panel.innerHTML = _profileAccountHtml();
   if (_account && _profTab !== 'account') renderBadges();   // une lecture /api/me/badges par PROFILE_BADGES_TTL (cache partagé)
@@ -7401,6 +7404,7 @@ function _profileOverviewHtml() {
         ${since}${x}
       </div>
     </section>
+    ${acc ? '<div class="prof-rows prof-settings-entry" id="prof-skills"></div>' : ''}
     ${acc ? `<div id="prof-invite">${_inviteCardHtml()}</div>` : ''}
     <div class="prof-rows prof-settings-entry" data-disc-node="prof:settings">${_profileRow('data-profile-go="settings" id="prof-row-settings"', UiIcons.html('parametres', '⚙️'), t('settings.title'), t('profile.row_settings_state'))}</div>
     ${acc ? '<div class="prof-rows prof-settings-entry" id="prof-friends"></div><div class="prof-rows prof-settings-entry" id="prof-brotherhood"></div>' : ''}

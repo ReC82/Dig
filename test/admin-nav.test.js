@@ -38,7 +38,7 @@ test('regroupement par domaines (#162) : Joueurs en tête, rubriques à leur pla
   assert.deepStrictEqual([...ctx.G.map(g => g.id)], ['players', 'game', 'village', 'economy', 'competition', 'content', 'ops']);
   const at = id => ctx.N.find(t => t.id === id).group;
   for (const id of ['players', 'security', 'beta']) assert.strictEqual(at(id), 'players', id);
-  for (const id of ['blocks', 'upgrades', 'pickaxe', 'relics', 'missions']) assert.strictEqual(at(id), 'game', id);
+  for (const id of ['blocks', 'upgrades', 'pickaxe', 'relics', 'player-xp', 'missions']) assert.strictEqual(at(id), 'game', id);
   for (const id of ['village', 'creatures', 'monuments', 'friends', 'brotherhoods']) assert.strictEqual(at(id), 'village', id);
   for (const id of ['economy', 'rewards', 'consumables', 'vip']) assert.strictEqual(at(id), 'economy', id);
   for (const id of ['season-overview', 'seasons', 'leagues', 'leaderboard', 'points', 'shop', 'contest', 'pvp', 'companies']) assert.strictEqual(at(id), 'competition', id);
