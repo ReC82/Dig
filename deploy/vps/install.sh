@@ -226,7 +226,7 @@ if [[ -f "$CRT" || "$DRY" == 1 ]]; then
     ssl_session_cache shared:dig:5m;"
   put "/etc/nginx/conf.d/$I.conf" 644 $R <<NGINX
 # DIG! ($ROLE), généré par deploy/vps/install.sh
-upstream ${I//-/_}_node { server 127.0.0.1:$PORT; keepalive 32; }
+upstream ${I//-/_}_node { server 127.0.0.1:$PORT; keepalive 32; keepalive_timeout 4s; }   # plus court que Node (5 s) : sinon une sauvegarde peut tomber sur une connexion déjà fermée (502)
 server {
     listen 80; listen [::]:80;
     server_name $DOMAIN ${OLD[*]};
@@ -241,6 +241,22 @@ $SSL
     gzip on; gzip_proxied any; gzip_min_length 1024; gzip_vary on;
     gzip_types text/css application/javascript text/javascript application/json application/manifest+json image/svg+xml;
 $AUTH
+    # Fichiers du jeu servis sans passer par Node ; la page, le service worker et l'API restent à Node
+    location ~ ^/(js|css|assets)/.+\.(js|css|png|webp|jpg|jpeg|svg|gif|ico|mp3|ogg|wav|woff2)\$ {
+        root /opt/$I/current/public;
+        try_files \$uri @node;
+        etag on;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        add_header X-Content-Type-Options nosniff;
+        add_header Referrer-Policy strict-origin-when-cross-origin;
+        add_header Strict-Transport-Security "max-age=15552000";
+    }
+    location @node {
+        proxy_pass http://${I//-/_}_node;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+    }
     location / {
         proxy_pass http://${I//-/_}_node;
         proxy_http_version 1.1;
@@ -270,7 +286,8 @@ fi)
 NGINX
   for f in index.html sw.js; do sed "s#@NEW_ORIGIN@#https://$DOMAIN#g" "$HERE/old-domain/$f" | put "/usr/local/share/dig/old-domain/$f" 644 $R; done
   if (( ! SHARED )); then run rm -f /etc/nginx/sites-enabled/default; fi
-  run nginx -t -q; run systemctl reload-or-restart nginx
+  run nginx -t -q; run systemctl enable -q nginx
+  run systemctl reload-or-restart nginx || { journalctl -u nginx -n 15 --no-pager -o cat >&2; ss -ltnp "( sport = :80 or sport = :443 )" >&2; die "nginx ne démarre pas (voir ci-dessus ; souvent un autre serveur web sur le port 80)"; }
 else say "pas de certificat : nginx sera configuré au prochain passage (--tls certbot, une fois le DNS en place)"; fi
 
 if (( ! SHARED )); then

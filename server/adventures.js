@@ -70,7 +70,8 @@ function _audit(action, details, actor) {
 function allowed(userId) { const a = previews.access(KEY, userId); return a.allowed && a.reason !== 'test'; }
 function _must(userId) { if (!allowed(userId)) throw new ExploreError(404, 'Fonctionnalité indisponible.', 'preview_off'); }
 
-function settings() {
+const settings = () => viewCache.once('adventures.settings', _readSettings);   // #140
+function _readSettings() {
   const r = conn().prepare('SELECT * FROM adventure_settings WHERE id = 1').get(), d = _json(r?.data, {});
   return { ...DEFAULTS, ...Object.fromEntries(Object.keys(DEFAULTS).filter(k => Number.isSafeInteger(d[k])).map(k => [k, d[k]])),
     closed: (Array.isArray(d.closed) ? d.closed : []).filter(byId), version: r?.version ?? 0, updatedAt: r?.updated_at ?? null, updatedBy: r?.updated_by ?? null };

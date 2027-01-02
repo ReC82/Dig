@@ -18,7 +18,7 @@ S=$(cg $I); N=$(cg nginx)
 probe() { echo "$(date +%s%3N) $(awk '/usage_usec/{print $2}' "$S/cpu.stat") $(awk '/usage_usec/{print $2}' "$N/cpu.stat") $(cat "$S/memory.current") $(awk '/nr_throttled/{print $2}' "$S/cpu.stat") $(awk '{for(i=2;i<=NF;i++)if($i~/^wbytes/){split($i,a,"=");w+=a[2]}}END{print w+0}' "$S/io.stat") $(awk '/^anon /{print $2}' "$S/memory.stat")"; }
 ( while [[ ! -f $M/mark ]]; do sleep 0.2; done; while [[ "$(cat $M/mark)" == start ]]; do probe; sleep 2; done >"$M/probe" ) & P=$!
 [[ -z "$EV" ]] || ( sleep 60; systemctl start $I-backup.service; echo "sauvegarde pendant la charge : $(systemctl show -p Result --value $I-backup.service)" ) &
-RC=0; taskset -c 2,3 node "$ROOT/tools/load/run.js" --url https://127.0.0.1 --host $D --auth banc:banc --users "$USERS" --seconds "$SECS" --ramp 25 --mark "$M/mark" --out "$M/run.json" >/dev/null || RC=$?
+RC=0; taskset -c 2,3 node "$ROOT/tools/load/run.js" --url https://127.0.0.1 --host $D --auth banc:banc --users "$USERS" --seconds "$SECS" --ramp $(( USERS / 4 > 20 ? USERS / 4 : 20 )) --mark "$M/mark" --out "$M/run.json" >/dev/null || RC=$?
 wait $P; CK=0; node "/opt/$I/current/tools/load/check.js" /var/lib/$I/data/dev.sqlite >"$M/check.json" || CK=$?
 journalctl -u $I --no-pager -o cat >"$M/log"; BUSY=$(grep -c SQLITE_BUSY "$M/log" || true); ERR=$(grep -cE '^\[(GET|POST|PUT)|Error:' "$M/log" || true); REST=$(systemctl show -p NRestarts --value $I)
 node -e '

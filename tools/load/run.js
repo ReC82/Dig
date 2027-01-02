@@ -22,7 +22,8 @@ if (!/^(127\.0\.0\.1|localhost|\[::1\])$/.test(url.hostname)) { console.error('R
 const lib = url.protocol === 'https:' ? https : http;
 const agent = new lib.Agent({ keepAlive: true, maxSockets: USERS * 2, rejectUnauthorized: false, servername: HOST });
 const samples = [], errors = {}, sleep = ms => new Promise(r => setTimeout(r, ms));
-let measuring = false, stop = false;
+let measuring = false, stop = false, inside = 0;
+const arrivals = [];
 const note = k => { errors[k] = (errors[k] || 0) + 1; };
 
 function player(n) {
@@ -66,10 +67,10 @@ function player(n) {
     return true;
   }
   async function mine() {
-    blocks += 6; save.depth += 6; cents += 6 * 250; save.coinsCents = cents; save.coins = cents / 100; save.lastSaveTime = Date.now();
+    blocks += 6; const depth = save.depth; save.depth += 6; cents += 6 * 250; save.coinsCents = cents; save.coins = cents / 100; save.lastSaveTime = Date.now();
     save.seasonStats = { seasonId: season, maxDepth: blocks, manualBlocks: blocks, autoBlocks: 0, manualClicks: blocks * 6 };
     const r = await call('POST', '/api/me/save', { data: save, baseRevision: rev, controllerId: me });
-    if (r.status === 200) { rev = r.body.revision; acked++; } else if (r.body?.save) { note('CONFLIT de sauvegarde'); save = r.body.save.data; rev = r.body.save.revision; cents = save.coinsCents; } else { cents -= 6 * 250; blocks -= 6; }
+    if (r.status === 200) { rev = r.body.revision; acked++; } else if (r.body?.save) { note('CONFLIT de sauvegarde'); save = r.body.save.data; rev = r.body.save.revision; cents = save.coinsCents; } else { cents -= 6 * 250; blocks -= 6; save.depth = depth; save.coinsCents = cents; save.coins = cents / 100; }
   }
   async function trade() {
     const v = (await call('GET', '/api/shop/materials')).body?.items?.find(i => i.item === 'pierre'); if (!v) return;
@@ -78,7 +79,7 @@ function player(n) {
   }
   async function village() {
     const v = (await call('GET', '/api/village')).body; if (!v) return;
-    if (!v.plot) money(await call('POST', '/api/village/land', { requestId: rid(), controllerId: me }), null, 'terrain');
+    if (v.stage === 'none') money(await call('POST', '/api/village/land', { requestId: rid(), controllerId: me }), null, 'terrain');
   }
   const chest = async () => money(await call('POST', '/api/me/shop/chest/open', { chestId: 'simple', controllerId: me }), null, 'coffre');
   const board = async () => { await call('GET', '/api/seasons/current'); if (season) await call('GET', `/api/seasons/${season}/leaderboard`); };
@@ -86,7 +87,7 @@ function player(n) {
 
   async function play() {
     await sleep((n - 1) / USERS * RAMP * 1000);
-    if (!await enter()) return null;
+    const t0 = Date.now(); if (!await enter()) { inside++; return null; } inside++; arrivals.push(Date.now() - t0);
     // [période en secondes, action] : périodes du client (public/js/main.js), départs décalés
     const jobs = [[12, mine], [15, () => call('POST', '/api/me/play/heartbeat', { controllerId: me })], [60, get('/api/upgrades/catalog', '/api/pickaxe/config', '/api/version')], [60, get('/api/pvp/state', '/api/companies/state')],
       [60, village], [60, trade], [90, board], [120, get('/api/grimoire', '/api/souvenirs/trades/access', '/api/news')], [150, chest], [180, get('/api/creatures', '/api/me/missions')]]
@@ -109,13 +110,14 @@ function stats(rows) { const ms = rows.map(r => r[1]).sort((a, b) => a - b); ret
 
 (async () => {
   const all = Array.from({ length: USERS }, (_, i) => player(i + 1));
-  await sleep(RAMP * 1000 + 2000); measuring = true; const t0 = Date.now(); if (arg('mark', '')) fs.writeFileSync(arg('mark', ''), 'start');
+  while (inside < USERS) await sleep(200);   // l'arrivée (cache vide, mot de passe) est mesurée à part du régime normal
+  await sleep(5000); measuring = true; const t0 = Date.now(); if (arg('mark', '')) fs.writeFileSync(arg('mark', ''), 'start');
   await sleep(SECONDS * 1000); measuring = false; const dur = (Date.now() - t0) / 1000; if (arg('mark', '')) fs.writeFileSync(arg('mark', ''), 'end'); stop = true;
   const done = await Promise.all(all), api = samples.filter(s => s[0] !== 'fichiers'), by = {};
   for (const s of api) (by[s[0]] ||= []).push(s);
   const out = { users: USERS, seconds: Math.round(dur), playersOk: done.filter(Boolean).length, confirmedWrites: done.reduce((n, d) => n + (d?.acked || 0), 0), apiPerSecond: r1(api.length / dur), apiPerPlayerMinute: r1(api.length / dur * 60 / USERS),
     writesPerSecond: r1(api.filter(s => /save|buy|sell|open|land/.test(s[0]) && !/recap/.test(s[0])).length / dur), kbPerSecond: Math.round(samples.reduce((n, s) => n + s[3], 0) / dur / 1024), api: stats(api),
-    http5xx: samples.filter(s => s[2] >= 500).length, errors, routes: Object.fromEntries(Object.entries(by).map(([k, v]) => [k, stats(v)]).sort((a, b) => b[1].p95 - a[1].p95).slice(0, 12)) };
+    arrivalMs: { p50: pct(arrivals.sort((a, b) => a - b), 0.5), p95: pct(arrivals, 0.95), max: arrivals.at(-1) ?? null }, http5xx: samples.filter(s => s[2] >= 500).length, errors, routes: Object.fromEntries(Object.entries(by).map(([k, v]) => [k, stats(v)]).sort((a, b) => b[1].p95 - a[1].p95).slice(0, 12)) };
   if (arg('out', '')) fs.writeFileSync(arg('out', ''), JSON.stringify(out, null, 1));
   console.log(JSON.stringify(out, null, 1)); agent.destroy();
   process.exitCode = Object.keys(errors).some(k => /INTÉGRITÉ|CONNEXION|PARTIE|^5/.test(k)) || out.playersOk !== USERS ? 1 : 0;
