@@ -20,7 +20,7 @@ ssh -i /root/k -o BatchMode=yes -o StrictHostKeyChecking=accept-new digdeploy@12
 # 2. Page de maintenance, avec une vraie demande de certificat auprès d'une autorité d'essai locale (Pebble), pare-feu actif
 grep -q " $D" /etc/hosts || echo "127.0.0.1 $D www.$D $O www.$O" >>/etc/hosts
 docker create --name pebble --network host --add-host "$D:127.0.0.1" --add-host "www.$D:127.0.0.1" --add-host "$O:127.0.0.1" -e PEBBLE_VA_NOSLEEP=1 -e PEBBLE_WFE_NONCEREJECT=0 ghcr.io/letsencrypt/pebble:latest -config /test/config/dig.json >/dev/null
-docker cp pebble:/test /tmp/pebble; node -e 'const fs=require("fs"),d="/tmp/pebble/config/",c=JSON.parse(fs.readFileSync(d+"pebble-config.json"));c.pebble.httpPort=80;c.pebble.tlsPort=443;fs.writeFileSync(d+"dig.json",JSON.stringify(c))'
+docker cp pebble:/test /tmp/pebble; node -e 'const fs=require("fs"),d="/tmp/pebble/config/",c=JSON.parse(fs.readFileSync(d+"pebble-config.json"));c.pebble.httpPort=80;c.pebble.tlsPort=443;if(c.pebble.profiles)c.pebble.profiles={default:{description:"90 jours",validityPeriod:7776000}};fs.writeFileSync(d+"dig.json",JSON.stringify(c))'
 docker cp /tmp/pebble/config/dig.json pebble:/test/config/dig.json; docker start pebble >/dev/null; export REQUESTS_CA_BUNDLE=/tmp/pebble/certs/pebble.minica.pem; for _ in $(seq 30); do curl -fs --cacert $REQUESTS_CA_BUNDLE https://localhost:14000/dir >/dev/null && break; sleep 1; done
 MA=(bash "$ROOT/deploy/vps/install.sh" --role production --domain "$D" --www --deploy-key /root/k.pub --listen 127.0.0.1 --maintenance --tls certbot --tls-email recette@example.test --acme-server https://localhost:14000/dir)
 "${MA[@]}" >/tmp/m1 2>&1 || { cat /tmp/m1; docker logs pebble 2>&1 | tail -30; ko "page de maintenance"; }
