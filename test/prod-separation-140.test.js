@@ -36,6 +36,7 @@ test('DEV : aucun e-mail, notification ni IA réels, même si la configuration l
 test('PROD : adresse https obligatoire, autre base et IA simulée refusées, aucun ancien domaine ni bandeau dans la page', () => {
   const ok = { DIG_ENV: 'production', NODE_ENV: 'production', PUBLIC_BASE_URL: 'https://exemple.test/', DIG_PREVIOUS_ORIGINS: 'https://ancien.test, https://ancien2.test/' };
   for (const bad of [{ PUBLIC_BASE_URL: '' }, { PUBLIC_BASE_URL: 'http://exemple.test' }, { PUBLIC_BASE_URL: 'https://exemple.test/jeu' }, { DB_FILE: 'dev.sqlite' }, { DIG_AI_FAKE: '1' }, { DIG_ENV: 'prod' }, { DIG_PREVIOUS_ORIGINS: 'https://exemple.test' }, { DIG_PREVIOUS_ORIGINS: '"><script>' }]) assert.throws(() => E.apply({ ...ok, ...bad }));
+  const ia = { ...ok, DIG_OPENAI_CONFIG: '/etc/hostname' }; E.apply(ia); assert.throws(() => require('../tools/icons/openai-images').loadConfig(ia.DIG_OPENAI_CONFIG), /ENOENT/);   // aucune IA en PROD
   E.apply(ok); const page = E.html(read('public/index.html'), ok);
   assert.match(page, /<link rel="canonical" href="https:\/\/exemple\.test\/">/); assert.doesNotMatch(page, /lodygames|dig-dev-banner/); assert.match(page, /content="https:\/\/ancien\.test https:\/\/ancien2\.test"/); assert.ok(page.indexOf('originMove.js') < page.indexOf('js/main.js'));
 });
@@ -98,6 +99,7 @@ test('enrôlement du serveur : clé publique seulement, moteur de base déclaré
   assert.doesNotMatch(read('deploy/vps/enroll.sh'), /play-dig|lodygames/);
   const pg = sh('deploy/vps/install.sh', '--role', 'production', '--domain', 'play.example.test', '--db', 'postgres', '--dry-run');
   assert.strictEqual(pg.status, 2); assert.match(pg.stderr, /#303/);
+  assert.match(read('deploy/vps/install.sh'), /DRY\$SOCLE\$MAINT" == 000[\s\S]{0,900}"\$DB" != sqlite \|\| "\$\{DIG_BENCH_SQLITE:-\}" == machine-jetable \]\] \|\| die/, 'jamais de PROD ouverte sur SQLite');
 });
 
 test('étape maintenance : options incohérentes refusées, page neutre sans script ni jeu, ports web ouverts avant la demande de certificat', () => {

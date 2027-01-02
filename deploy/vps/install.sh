@@ -47,7 +47,9 @@ for k in "${KEY[@]}"; do grep -qE '^(ssh-ed25519|ecdsa-sha2-nistp256) [A-Za-z0-9
 WWW=("${WWW[@]/%/.$DOMAIN}"); NAMES=("$DOMAIN" "${WWW[@]}" "${OLD[@]}")   # tous les noms du certificat
 [[ "$DRY" == 1 || $EUID == 0 ]] || die "à lancer avec sudo"
 if [[ "$ROLE" == production && "$DRY$SOCLE$MAINT" == 000 ]]; then for u in cloud-init-local cloud-init cloud-init-network cloud-init-main cloud-config cloud-final; do
-  ! systemctl is-failed -q "$u.service" 2>/dev/null || die "$u.service est en échec : à corriger avant le jeu (sudo python3 -I $HERE/cloud-init-fix.py check)"; done; fi
+  ! systemctl is-failed -q "$u.service" 2>/dev/null || die "$u.service est en échec : à corriger avant le jeu (sudo python3 -I $HERE/cloud-init-fix.py check)"; done
+  # Décision du propriétaire du 02/01/2027 : aucune PROD ouverte sur SQLite, une seule migration. Exception : banc sur machine jetable. À retirer avec #303.
+  [[ "$DB" != sqlite || "${DIG_BENCH_SQLITE:-}" == machine-jetable ]] || die "le jeu n'est pas publié en PROD sur SQLite : PostgreSQL d'abord (#303). Socle et page de maintenance restent possibles."; fi
 BASE="${BASE:-https://github.com/$REPO/releases/download}"
 CONF=/etc/$I; DATA=/var/lib/$I; BACKUPS=/var/backups/$I; LIB=/usr/local/lib/dig
 DB_FILE=$([[ "$ROLE" == production ]] && echo dig.sqlite || echo dev.sqlite)

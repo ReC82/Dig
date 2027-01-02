@@ -11,7 +11,7 @@ no()  { local l="$1" want="$2"; shift 2; if "$@" >/tmp/o 2>&1; then ko "$l (acce
 tag() { cat "$W/$1.tag"; }; sum() { cat "$W/$1.sum"; }
 mkdir -p /srv/art; for v in v1 v2 v3; do mkdir -p "/srv/art/$(tag $v)"; cp "$W/$v.tgz" "/srv/art/$(tag $v)/dig-$(tag $v).tar.gz"; done
 ssh-keygen -q -t ed25519 -N '' -f /root/k
-INST=(bash "$ROOT/deploy/vps/install.sh" --role production --domain "$D" --www --old-domain "$O" --tls selfsigned --listen 127.0.0.1 --artifact-base file:///srv/art --deploy-key /root/k.pub)
+INST=(env DIG_BENCH_SQLITE=machine-jetable bash "$ROOT/deploy/vps/install.sh" --role production --domain "$D" --www --old-domain "$O" --tls selfsigned --listen 127.0.0.1 --artifact-base file:///srv/art --deploy-key /root/k.pub)
 # 1. Socle seul, comme sur le VPS réel : rien de visible depuis l'extérieur, clé bridée déjà utilisable
 bash "$ROOT/deploy/vps/install.sh" --role production --domain "$D" --deploy-key /root/k.pub --socle >/tmp/i0 2>&1 || { cat /tmp/i0; exit 1; }; grep -q 'otpauth://' /tmp/i0 || ko "secret non remis"
 [[ ! -e /etc/nginx/conf.d/dig.conf ]] || ko "site configuré par le socle"; ufw status >/tmp/u; ! grep -qE '^(80|443)' /tmp/u || ko "port web ouvert par le socle"; grep -q '^22/tcp' /tmp/u || ko "port SSH fermé"
@@ -38,6 +38,7 @@ S2=$(openssl x509 -in $LE -noout -serial); for _ in $(seq 10); do [[ "$(served "
 [[ "$(served "$D")" == "$S2" ]] || { cat /tmp/rn "/etc/letsencrypt/renewal/$D.conf"; ko "nouveau certificat non servi"; }; ok "certificat renouvelé et servi sans intervention"
 yes "surveillance active avant le jeu" /usr/local/lib/dig/dig-watch dig; systemctl stop nginx; no "surveillance : nginx arrêté signalé" "nginx est arrêté" /usr/local/lib/dig/dig-watch dig; systemctl start nginx
 yes "essai de restauration sur base fictive" bash "$ROOT/deploy/vps/restore-drill.sh"; cat /tmp/o; ! ls -d /var/backups/dig/essai-* 2>/dev/null || ko "essai non nettoyé"
+no "jeu refusé en PROD sur SQLite" "PostgreSQL d'abord" "${INST[@]:2}"
 "${INST[@]}" >/tmp/i1 2>&1 || { cat /tmp/i1; exit 1; }; ok "installation d'un serveur vierge"; ! grep -q 'otpauth://' /tmp/i1 || ko "secret du téléphone remplacé"
 E1=$(sha256sum /etc/dig/dig.env /etc/dig/release-totp.secret); "${INST[@]}" >/tmp/i2 2>&1 || { cat /tmp/i2; exit 1; }
 if grep -qE 'écrit :|créé :|otpauth' /tmp/i2; then cat /tmp/i2; ko "deuxième passage"; fi; [[ "$(sha256sum /etc/dig/dig.env /etc/dig/release-totp.secret)" == "$E1" ]] || ko "secrets changés"; ok "deuxième installation : rien ne change, secrets gardés"

@@ -6,7 +6,8 @@
  * secrets obligatoires), il ne permet donc pas de les distinguer.
  *
  *   (absent)     serveur unique actuel : AUCUN changement de comportement.
- *   production   serveur des joueurs : adresse publique https obligatoire (`PUBLIC_BASE_URL`), base `dig.sqlite`, IA simulée refusée.
+ *   production   serveur des joueurs : adresse publique https obligatoire (`PUBLIC_BASE_URL`), base `dig.sqlite`, IA simulée refusée,
+ *                aucune IA réelle non plus.
  *   dev          serveur d'essai : base d'un autre nom obligatoire, aucun e-mail, notification ni appel d'IA réel possible,
  *                bandeau DEV, jamais indexé.
  *
@@ -38,6 +39,7 @@ function apply(env = process.env) {
   if (m === 'production') {
     if (db !== 'dig.sqlite') throw new Error(`DIG_ENV=production refuse la base ${db} (dig.sqlite attendue).`);
     if (env.DIG_AI_FAKE === '1' || env.DIG_I18N_FAKE === '1') throw new Error('IA simulée refusée en production.');
+    env.DIG_OPENAI_CONFIG = '/nonexistent/ia-reservee-a-dev';   // aucun appel d'IA depuis la PROD (propriétaire, 02/01/2027), même si une clé y traîne
   } else {
     if (db === 'dig.sqlite') throw new Error('DIG_ENV=dev refuse une base nommée dig.sqlite (nom réservé aux joueurs).');
     if ((env.MAIL_TRANSPORT || '').trim().toLowerCase() !== 'file') env.MAIL_TRANSPORT = 'off';   // « file » : messages déposés dans un dossier local
