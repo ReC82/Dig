@@ -31,7 +31,7 @@ ethernets: { eth0: { match: { macaddress: '52:54:00:12:34:56' }, set-name: eth0,
 CFG
 start() {   # start <identifiant d'instance>
   printf 'instance-id: %s\nlocal-hostname: banc\n' "$1" >meta-data; cloud-localds -N network-config seed.iso user-data meta-data
-  qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 3072 -display none -daemonize -pidfile vm.pid -serial file:console.log \
+  qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 4096 -display none -daemonize -pidfile vm.pid -serial file:console.log \
     -drive file=disk.qcow2,if=virtio -drive file=seed.iso,if=virtio,format=raw,readonly=on -netdev user,id=n,hostfwd=tcp:127.0.0.1:2222-:22 -device virtio-net-pci,netdev=n,mac=52:54:00:12:34:56
 }
 vm() { ssh -q -i key -p 2222 -o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null banc@127.0.0.1 "$@"; }
@@ -44,7 +44,8 @@ hard() { vm 'sudo sshd -T -C user=root,host=x,addr=127.0.0.1' | grep -cE '^(perm
 initfail() { vm systemctl is-failed cloud-init.service; }
 chmod 755 "$W"; chmod 666 /dev/kvm; start un; up
 yes "premier démarrage : cloud-init en échec, comme chez l'hébergeur" initfail
-tar -C "$ROOT" -cz deploy package.json | vm 'mkdir Dig && tar -C Dig -xz'
+no "Ubuntu neuf : aucun outil de compilation" vm "command -v make || command -v g++"
+tar -C "$ROOT" -cz deploy tools scripts package.json package-lock.json | vm 'mkdir Dig && tar -C Dig -xz'
 yes "socle posé" vm 'sudo bash Dig/deploy/vps/install.sh --role production --domain play.example.test --admin-user banc --socle'
 reboot_vm
 yes "après redémarrage : échec toujours là" initfail
@@ -78,6 +79,17 @@ yes "page de maintenance posée" vm 'sudo bash Dig/deploy/vps/install.sh --role 
 reboot_vm
 yes "verify avec la page de maintenance" vm "$FIX verify"
 yes "page neutre servie après redémarrage" vm 'test "$(curl -sk -o /dev/null -w "%{http_code}" --resolve play.example.test:443:127.0.0.1 https://play.example.test/)" = 503'
+# Restauration et mesure de charge sur un serveur sans outil de compilation ni module précompilé
+GONE='sudo apt-get purge -y -qq make g++ build-essential >/dev/null 2>&1; sudo apt-get autoremove -y -qq >/dev/null 2>&1; ! command -v make'
+yes "outils de compilation retirés" vm "$GONE"
+no "compilation impossible : restauration en échec" vm 'sudo npm_config_build_from_source=true npm_config_nodedir=/absent bash Dig/deploy/vps/restore-drill.sh'
+grep -q 'gyp ERR!' out.log || { cat out.log; bad "diagnostic absent"; }; ok "diagnostic utile affiché"; tail -12 out.log
+yes "outils de nouveau retirés" vm "$GONE"
+yes "essai de restauration, compilé sur place" vm 'sudo npm_config_build_from_source=true bash Dig/deploy/vps/restore-drill.sh'; tail -1 out.log; grep -q 'restauration réussie' out.log || bad "restauration non confirmée"
+yes "outils retirés avant la mesure" vm "$GONE"
+yes "mesure de charge, commande du guide, palier court" vm "cd Dig && sudo systemd-run --quiet --wait --unit=dig-banc --working-directory=\"\$PWD\" bash tools/load/bench-vps.sh $GITHUB_SHA 10:20 || { sudo journalctl -u dig-banc -o cat | tail -40; false; }"
+vm sudo cat /root/dig-banc.txt
+yes "page neutre intacte après la mesure, jeu fictif retiré" vm 'test "$(curl -sk -o /dev/null -w "%{http_code}" --resolve play.example.test:443:127.0.0.1 https://play.example.test/)" = 503 && ! id dig-dev 2>/dev/null && test ! -e /opt/dig-dev'
 # Pire cas : l'hébergeur renouvelle l'identité de la machine, cloud-init rejoue tout (mots de passe et root demandés)
 B="$(vm cat /proc/sys/kernel/random/boot_id)"; P="$(cat vm.pid)"; vm sudo poweroff || true; for _ in $(seq 60); do kill -0 "$P" 2>/dev/null || break; sleep 1; done; start deux; up "$B"
 yes "nouvelle identité : cloud-init a bien tout rejoué" vm 'sudo test -d /var/lib/cloud/instances/deux && sudo grep -qi "^PasswordAuthentication yes" /etc/ssh/sshd_config.d/50-cloud-init.conf'

@@ -7,6 +7,7 @@ const test   = require('node:test');
 const assert = require('node:assert');
 const fs     = require('fs');
 const path   = require('path');
+const os     = require('os');
 const { spawnSync, execFileSync } = require('child_process');
 const { makeTmpDir } = require('./helpers/tmp-dir');
 const E = require('../server/deployEnv');
@@ -116,6 +117,15 @@ test('cloud-init : seules des commandes SSH de l\'hébergeur sont écartées, r�
   const s = read('deploy/vps/cloud-init-fix.py'); assert.doesNotMatch(s, /reset-failed|cloud-init'?,? '?clean|'reboot'|lodygames|play-dig/);
   assert.strictEqual(spawnSync('python3', ['-I', 'deploy/vps/cloud-init-fix.py'], { cwd: ROOT }).status, 2);
   assert.match(read('deploy/vps/install.sh'), /is-failed -q "\$u\.service"/);
+});
+
+test('compilation native : outils demandés par le socle et les essais, diagnostic sans adresse ni jeton', () => {
+  assert.match(read('deploy/vps/install.sh'), /build-essential python3/);
+  for (const f of ['deploy/vps/restore-drill.sh', 'tools/load/bench-vps.sh']) { assert.match(read(f), /native_tools/, f); assert.match(read(f), /native_log/, f); }
+  const log = path.join(makeTmpDir('native-140-'), 'npm.log');
+  fs.writeFileSync(log, `npm http fetch ok\ngyp ERR! stack Error: not found: make\nnpm ERR! https://moi:motdepasse@exemple.test 192.0.2.7 2001:db8:0:1::5 ${os.hostname()}\nnpm ERR! _authToken=abc123\n`);
+  const r = spawnSync('bash', ['-c', '. deploy/vps/native-tools.sh; native_log "$1"', '-', log], { cwd: ROOT, encoding: 'utf8' });
+  assert.match(r.stderr, /not found: make/); assert.doesNotMatch(r.stderr, /motdepasse|192\.0|2001:db8|abc123|http fetch/); assert.ok(!r.stderr.includes(os.hostname()));
 });
 
 test('banc : verdict selon les seuils du ticket', () => {

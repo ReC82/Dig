@@ -69,7 +69,7 @@ if (( ! SHARED )); then
   WEB=(nginx); (( ! SOCLE )) || WEB=()
   CB=(); [[ "$TLS" != certbot ]] || CB=(certbot)
   run apt-get update -qq
-  run apt-get install -y -qq --no-install-recommends "${WEB[@]}" sqlite3 curl ca-certificates openssl openssh-server sudo ufw fail2ban unattended-upgrades python3-systemd xz-utils "${CB[@]}" >/dev/null
+  run apt-get install -y -qq --no-install-recommends "${WEB[@]}" sqlite3 curl ca-certificates openssl openssh-server sudo ufw fail2ban unattended-upgrades python3-systemd xz-utils build-essential python3 "${CB[@]}" >/dev/null
   if ! systemctl is-active -q chrony systemd-timesyncd 2>/dev/null; then run timedatectl set-ntp true || say "ATTENTION : synchronisation de l'heure à vérifier (les codes de validation en dépendent)"; fi
   put /etc/apt/apt.conf.d/52dig-auto-upgrades 644 $R <<<'APT::Periodic::Update-Package-Lists "1";
 APT::Periodic::Unattended-Upgrade "1";'

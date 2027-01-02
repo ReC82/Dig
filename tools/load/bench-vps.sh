@@ -12,7 +12,7 @@ SHA="${1:-}"; shift || true; RUNS=("$@"); (( ${#RUNS[@]} )) || RUNS=(50:60 100:6
 [[ ! -e /opt/dig/current && ! -e /var/lib/dig/data/dig.sqlite ]] || die "un jeu est déjà installé sur ce serveur"
 [[ ! -e /etc/$I || -e /run/dig-banc ]] || die "un serveur DEV existe ici"
 (( $(nproc) >= 4 )) || die "4 cœurs au moins"
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"; OUT=/root/dig-banc.txt; W="$(mktemp -d)"; chmod 755 "$W"; touch /run/dig-banc
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"; . "$ROOT/deploy/vps/native-tools.sh"; OUT=/root/dig-banc.txt; W="$(mktemp -d)"; chmod 755 "$W"; touch /run/dig-banc
 clean() {
   systemctl disable -q --now $I.service $I-backup.timer $I-watch.timer 2>/dev/null || true
   rm -rf -- "/etc/${I:?}" "/opt/${I:?}" "/var/lib/${I:?}" "/var/backups/${I:?}" "/var/lib/dig-release/${I:?}" /etc/systemd/system/$I.service.d
@@ -21,11 +21,11 @@ clean() {
   if id $I >/dev/null 2>&1; then userdel $I; fi
 }
 trap 'clean; rm -rf -- "$W" /run/dig-banc' EXIT
-command -v git >/dev/null || apt-get install -y -qq git >/dev/null
+native_tools; command -v git >/dev/null || apt-get install -y -qq git >/dev/null
 # L'archive est construite sans droits d'administrateur, comme sur GitHub
 install -d -o dig -g dig "$W/src" "$W/art"; as() { runuser -u dig -- env -C "$W/src" HOME="$W/src" npm_config_cache="$W/art/npm" "$@"; }
 as git init -q .; as git fetch -q --depth 1 https://github.com/ReC82/Dig.git "$SHA"; as git checkout -q FETCH_HEAD
-as bash scripts/release/build-artifact.sh "$SHA" "$W/art" >/dev/null; A="$(ls "$W"/art/*.tar.gz)"; SUM="$(cat "$W/art/SHA256")"
+as bash scripts/release/build-artifact.sh "$SHA" "$W/art" >"$W/build.log" 2>&1 || { native_log "$W/build.log"; die "archive non construite (lignes ci-dessus)"; }; A="$(ls "$W"/art/*.tar.gz)"; SUM="$(cat "$W/art/SHA256")"
 { echo "Banc DIG! $(date -u +%FT%H:%MZ), version ${SHA:0:7}, $(nproc) cœurs ($(lscpu | sed -n 's/^Model name: *//p' | head -1)), $(awk '/MemTotal/{print int($2/1048576)}' /proc/meminfo) Go, jeu limité à 1 cœur"
   echo "joueurs secondes | p95 ms | p99 ms | 5xx | requêtes | cœur % moyen/pic | Mo | vol CPU % | base | verdict"; } >"$OUT"
 RC=0; steal() { awk '/^cpu /{t=0;for(i=2;i<=9;i++)t+=$i;print $9,t}' /proc/stat; }
