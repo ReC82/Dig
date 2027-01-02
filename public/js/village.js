@@ -3156,8 +3156,8 @@ const DigVillage = (() => {
   function _lithoWatch() {
     clearTimeout(_liTimer);
     const j = _data && _data.lithomancy && _data.lithomancy.job, ft = _data && _data.forgeTrial && _data.forgeTrial.tracks.find(t => t.work);
-    const tn = _data && _data.training;   // #214
-    const left = Math.min(...[j, ft && ft.work, ...DigSlots.jobs(tn), ...DigSlots.jobs(_data && _data.sawmill), tn && tn.site].map(w => (w ? w.endsAt - _srvNow() : 0)).filter(n => n > 0));
+    const tn = _data && _data.training, jobs = v => (v ? v.jobs || [v.job] : []);   // #214, #297 : sans DigSlots, pas encore chargé à la première réponse
+    const left = Math.min(...[j, ft && ft.work, ...jobs(tn), ...jobs(_data && _data.sawmill), tn && tn.site].map(w => (w ? w.endsAt - _srvNow() : 0)).filter(n => n > 0));
     if (left > 0 && left < 864e5) _liTimer = setTimeout(() => { if (_opened && _screen == null) _draw(); }, left + 300);
   }
   _screens.sanctuary = (box, b) => {

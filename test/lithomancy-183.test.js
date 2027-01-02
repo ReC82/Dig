@@ -230,6 +230,7 @@ test('public : sanctuaire payé, inventaire réel, pierres hors minage, vente, �
   err(() => explore.updateSettings({ zones: [{ id: 'lisiere', names: { fr: 'Lisière' }, rewards: [{ item: 'affinite_pierre', weight: 1, min: 1, max: 1 }] }] }), 'mining_item');
   err(() => c().prepare("DELETE FROM village_incantations WHERE scope = 'real'").run(), 'SQLITE_CONSTRAINT_TRIGGER');
   // Niveau payé pour de vrai, à la durée réelle
+  db.getDb().prepare("UPDATE village_buildings SET level = 2 WHERE user_id = ? AND type = 'maison'").run(other);   // #297 : niveau ≤ maison
   const f0 = inv(other).granite, up = go(village.upgrade, other, { buildingId: bld(other).id });
   assert.deepStrictEqual([up.cost.coins, inv(other).granite, up.result.work.endsAt - clock], [100_000, f0 - 30, 3 * 60 * MIN]);
   clock += DAY;
