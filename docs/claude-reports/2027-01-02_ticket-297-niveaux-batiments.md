@@ -146,4 +146,9 @@ Rien dans ce ticket. Les autres bâtiments sont prévus dans #298.
 
 ## 13. Nettoyage
 
-Bilan ajouté après le nettoyage.
+**Nettoyage fin de ticket #297** : 5 élément(s) supprimé(s) (910.7 Mo) · libre 16.80 Go → 17.68 Go · conservés 0 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-297-fGOgFJ (21.3 Mo)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-297/server/data/test-trial-hub-269-1408765.sqlite (968 Ko)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-297/server/data/test-trial-hub-269-1422750.sqlite (968 Ko)
+- supprimé : worktree de release /home/ubuntu/dig-worktrees/release-c370f1b (443.7 Mo)
+- supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-297 (443.7 Mo)
