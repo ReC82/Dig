@@ -441,3 +441,11 @@ Pas de test en jeu. Sur le VPS : correction `cloud-init` et redémarrage, puis m
 ## Reste à réaliser
 
 Ces deux étapes sur le VPS, choix du moteur (#303, mesure à refaire s'il change), sauvegardes hors machine, règles GitHub, puis GO de bascule.
+
+## Nettoyage
+
+**Nettoyage fin de ticket #140** : 3 élément(s) supprimé(s) (1.9 Mo) · libre 17.23 Go → 17.24 Go · conservés 1 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-140-V82KUW (4 Ko)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-140/server/data/test-trial-hub-269-1525669.sqlite (968 Ko)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-140/server/data/test-trial-hub-269-1540876.sqlite (968 Ko)
+- conservé : /home/ubuntu/dig-worktrees/ticket-140 — worktree du ticket conservé (ajouter --remove-worktree une fois tout intégré)
