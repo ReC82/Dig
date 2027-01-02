@@ -2,7 +2,69 @@
 
 https://github.com/ReC82/Dig/issues/272 — session du 30/12/2026
 
+## Suite du 02/01/2027 — l'icône Android est toujours l'ancienne pioche
+
+**EN LIGNE — BÊTA RÉELLE (tous)** — aucun nouveau déploiement ; version servie `1.0.0+c370f1b`.
+
+Déjà livré : l'écran de chargement, accepté par le propriétaire → Cette session : nouveau contrôle de l'icône et de l'écran natif d'Android, toujours **non validés**.
+
+**Conclusion : aucune cause n'est établie côté serveur, donc rien n'a été modifié. La réponse se trouve dans le téléphone ; un relevé de 2 minutes la donnera.**
+
+### Ce que je corrige dans le diagnostic du 30/12
+
+- **« Attendre une nuit en charge et en Wi-Fi » n'est plus un conseil valable.** Dans Chrome 159, cette attente a une limite : 23 h après la détection, la mise à
+  jour part même sans charge ni Wi-Fi, dès que DIG! est fermé. Après trois jours, l'attente seule n'explique plus la pioche.
+- **Une icône refusée l'est sans message.** J'avais écrit que Chrome pouvait demander l'accord du joueur. Cette demande est désactivée par défaut dans
+  Chrome 159 : au-delà du seuil, l'ancienne icône reste, et le reste (couleur de fond) est mis à jour.
+- **Le seuil n'est pas une garantie.** Notre écart est de 10,4 à 10,9 % selon la taille. Le code de Chrome accepte moins de 11 %, mais sa documentation dit
+  « moins de 10 % ». Le service de Google qui fabrique l'application n'est pas observable. Si l'application avait été créée avec l'ancienne icône non
+  masquable, l'écart serait de 11,8 à 12,3 % : refusée.
+- **Le téléchargement de la nouvelle icône le 30/12 à 11:16** ne prouve pas que Chrome a programmé la mise à jour.
+
+### Contrôles refaits le 02/01
+
+| Contrôle | Résultat |
+|---|---|
+| Manifest et 3 icônes (2 normales, 1 masquable) | Identiques sur les deux domaines ; l'ancienne icône masquable n'existe plus (404) |
+| Adresses | Nouveaux noms de fichiers ; adresse du manifest et identité de l'application inchangées, donc Chrome reconnaît la même application |
+| Cache | Manifest revérifié à chaque fois ; aucune copie du manifest ou des icônes dans le cache du service worker |
+| Installation neuve (Chromium 161, deux domaines) | Aucune erreur ; seules les nouvelles icônes sont proposées |
+
+**Installation ancienne ou aussi les neuves ?** Tout indique que seule l'ancienne est touchée : rien de ce que DIG! sert ne contient encore la pioche. Ce n'est pas
+vu sur un vrai écran d'accueil, faute de téléphone Android ici.
+
+### Relevé à faire (2 min, sans rien désinstaller ni effacer)
+
+1. Dans Chrome, ouvrir `chrome://webapks` et chercher **DIG!**. Absent : s'arrêter là et le dire.
+2. Présent : faire une capture du bloc **DIG!** avant de toucher au bouton.
+3. Toucher **Update DIG!**, ouvrir DIG! depuis l'écran d'accueil pendant 10 s, puis le fermer depuis les applications récentes.
+4. Attendre 5 min, recharger la page, faire une seconde capture et regarder l'icône.
+
+| Ce que montre la page | Ce que cela veut dire | Suite |
+|---|---|---|
+| DIG! absent | Simple raccourci (ou application créée par un autre navigateur) : un raccourci garde son icône pour toujours | Ajouter DIG! de nouveau depuis Chrome, puis retirer l'ancien ; aucune correction serveur possible |
+| « Succeeded », nouvelle icône | Mise à jour faite | Volet natif validé |
+| « Succeeded », pioche encore là, `Background color` = 29, 18, 11 | Mise à jour faite, icône refusée car trop différente | Correction de notre côté : même dessin, recadré pour passer nettement sous 10 % |
+| `Background color` = 15, 15, 26 | L'ancienne version est toujours installée | Lire le statut ci-dessous |
+| « Failed » | Google ou Android a refusé la mise à jour | Diagnostic à partir de la capture |
+| « Scheduled » ou « Pending » | Pas encore faite | Fermer DIG!, attendre ; « Pending » : l'ouvrir une fois d'abord |
+
+La page écrit la couleur ainsi : `rgba(29,18,11,1)` pour la nouvelle, `rgba(15,15,26,1)` pour l'ancienne.
+
+**Pourquoi ne pas recadrer l'icône tout de suite ?** La cause n'est pas prouvée, le recadrage ne servirait à rien pour un raccourci, et il changerait un dessin validé.
+
+**Tests** : rapport seul, aucun code changé. **Données des joueurs** : non touchées. **API IA** : aucun appel. **Recette UX** : aucun écran modifié.
+**Changelog et Bientôt** : aucun ajout, rien de nouveau pour les joueurs. **Décision demandée** : aucune. **iPhone** : non vérifié.
+
+Sources (Chrome 159.0.8154.112) :
+[mise à jour](https://github.com/chromium/chromium/blob/159.0.8154.112/chrome/android/java/src/org/chromium/chrome/browser/webapps/WebApkUpdateManager.java) ·
+[limite de 23 h](https://github.com/chromium/chromium/blob/159.0.8154.112/components/background_task_scheduler/android/java/src/org/chromium/components/background_task_scheduler/TaskInfo.java) ·
+[page chrome://webapks](https://github.com/chromium/chromium/blob/159.0.8154.112/chrome/browser/resources/webapks/about_webapks.ts) ·
+[seuil de 10 % documenté](https://developer.chrome.com/blog/improvements-to-web-app-updates)
+
 ## Suite du 30/12/2026 (11:34) — la pioche est encore sur le téléphone du propriétaire
+
+> Conseil d'attente et seuil d'icône corrigés le 02/01/2027, voir la section précédente.
 
 **EN LIGNE — BÊTA RÉELLE (tous)** — aucun nouveau déploiement ; version servie `1.0.0+6a7f7af`, qui contient l'écran de chargement (`aa97acf`).
 
