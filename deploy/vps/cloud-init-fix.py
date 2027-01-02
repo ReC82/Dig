@@ -27,14 +27,16 @@ WANT_SSH = {'permitrootlogin': 'no', 'passwordauthentication': 'no', 'kbdinterac
 
 NET = re.compile(r'(?<![\w-])(ip|netplan|networkctl|route|ifup|ifdown|ifconfig|dhclient|dhcpcd|iptables|nft|ufw|resolvectl)(?![\w-])|/etc/(network|netplan|resolv)|systemd-(networkd|resolved)')
 SSH = re.compile(r'sshd?(_config|\.service|\.socket)?(?![\w-])|PermitRootLogin|PasswordAuthentication', re.I)
+PID = re.compile(r'\$\(\s*(cat\s+\S*sshd?\.pid|pgrep\s[^$`;|&()]*sshd?|pidof\s+sshd?)\s*\)')   # numéro du processus sshd
 SECRET = re.compile(r'(?<![\w-])(chpasswd|passwd|usermod|useradd)(?![\w-])')
 KEYWORDS = {'if', 'then', 'else', 'elif', 'do', 'while', 'until', '!', '{'}
 NEUTRAL = {'true', ':', 'sleep', 'echo', 'exit', 'fi', 'done', '}', 'set'}
-TOOLS = {'sed', 'systemctl', 'service', 'grep', 'cp', 'mv', 'rm', 'mkdir', 'touch', 'test', '[', 'tee', 'cat', 'printf', 'chmod', 'chown'}
+TOOLS = {'sed', 'systemctl', 'service', 'grep', 'cp', 'mv', 'rm', 'mkdir', 'touch', 'test', '[', 'tee', 'cat', 'printf', 'chmod', 'chown', 'awk', 'perl', 'kill', 'pkill', 'killall', 'ssh', 'sshd', 'invoke-rc.d'}
 
 
 def segments(text):
     """Commandes simples d'une ligne shell, guillemets respectés."""
+    text = PID.sub('sshd', text)
     lex = shlex.shlex(text, posix=True, punctuation_chars=True)
     lex.whitespace, lex.commenters = ' \t\r', ''
     out = [[]]
@@ -69,7 +71,7 @@ def classify(item):
             kinds.add('mot de passe')
         elif name in TOOLS and SSH.search(text):
             kinds.add('ssh')
-        elif name in NEUTRAL:
+        elif name in NEUTRAL or text == 'systemctl daemon-reload':
             kinds.add('neutre')
         else:
             kinds.add('autre')

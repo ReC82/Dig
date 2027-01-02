@@ -5,7 +5,8 @@
 set -euo pipefail
 [[ "${GITHUB_ACTIONS:-}" == true && $EUID == 0 ]] || { echo "banc réservé à une machine GitHub jetable" >&2; exit 2; }
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"; W="$(mktemp -d)"; cd "$W"; N=0; SECRET=secret-fictif-4217; FIX="sudo python3 -I Dig/deploy/vps/cloud-init-fix.py"
-trap 's=$?; [ $s = 0 ] || { echo "--- console"; tail -60 console.log; }; kill "$(cat vm.pid 2>/dev/null)" 2>/dev/null; exit $s' EXIT
+# « systemctl reload ssh » à ce stade ne rend pas la main (il attend SSH, qui attend cloud-init) : le signal direct, lui, échoue avec le code 1 constaté.
+s=0; trap 's=$?; [ $s = 0 ] || { echo "--- console"; tail -60 console.log; }; kill "$(cat vm.pid 2>/dev/null)" 2>/dev/null; exit $s' EXIT
 ok() { N=$((N + 1)); echo "ok $N  $*"; }
 bad() { echo "ÉCHEC : $*" >&2; exit 1; }
 yes() { local w="$1"; shift; "$@" >out.log 2>&1 || { cat out.log; bad "$w"; }; ok "$w"; }
@@ -22,7 +23,7 @@ chpasswd: { expire: false, users: [{ name: root, password: $SECRET, type: text }
 users: [{ name: banc, shell: /bin/bash, sudo: 'ALL=(ALL) NOPASSWD:ALL', ssh_authorized_keys: ['$(cat key.pub)'] }]
 bootcmd:
   - sed -i 's/^#*PermitRootLogin.*/PermitRootLogin yes/' /etc/ssh/sshd_config
-  - systemctl reload ssh
+  - pkill -HUP -x sshd
 CFG
 cat >network-config <<'CFG'
 version: 2
