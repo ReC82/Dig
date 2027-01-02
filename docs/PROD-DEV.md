@@ -1,14 +1,18 @@
 # Séparation DEV / PROD (#140)
 
-État : **préparé sur la branche `feature/140-separation-dev-prod`, rien d'activé**. Tant que Lloyd n'a pas donné le GO de bascule, la
-production reste `/home/ubuntu/Dig` et les règles de `CLAUDE.md` (#139) s'appliquent sans changement.
+État au 02/01/2027 au soir : **outils intégrés au jeu actuel (GO de Lloyd, 18:28), aucune bascule**. Tant que Lloyd n'a pas donné le GO de bascule, la
+production reste `/home/ubuntu/Dig` et les règles de `CLAUDE.md` (#139) s'appliquent sans changement. `DIG_ENV` est absent du serveur actuel : rien n'y change, à part la vitesse.
+
+**Décisions de Lloyd du 02/01/2027** : PostgreSQL obligatoire avant la première ouverture sur play-dig.com (#303), une seule migration réelle · sauvegarde hors du VPS reportée après le
+lancement, aucun nouveau S3 ni identifiant · compte GitHub distinct reporté après le lancement · aucun appel d'IA depuis la PROD · 100 joueurs simultanés n'est pas une condition.
 
 | | DEV | PROD |
 |---|---|---|
 | Machine | serveur AWS actuel, partagé | serveur dédié à DIG!, autre hébergeur |
 | Adresse | `dev.<domaine>`, compte personnel demandé par nginx | `<domaine>` ; les anciennes adresses y renvoient |
 | Données | fictives (`dev.sqlite`) | joueurs (`dig.sqlite`) |
-| E-mails, notifications, IA | impossibles (`DIG_ENV=dev`, imposé par le code) | réels, secrets propres au serveur |
+| E-mails, notifications | impossibles (`DIG_ENV=dev`, imposé par le code) | réels, secrets propres au serveur |
+| IA (images, textes) | simulée ; le contenu réel vient du flux éditorial autorisé | aucune, imposé par le code : images et textes arrivent déjà faits dans la version |
 | Qui met en service | session de travail, librement | Lloyd seul : GitHub + code de son téléphone |
 | Outil | `dig-release -i dig-dev deploy-file …` | `dig-release deploy …`, appelé par GitHub |
 
@@ -45,10 +49,10 @@ attendre. Après la mise en production, fusionner la branche de version dans `de
 3. **Clé SSH bridée** : trois commandes possibles, aucun terminal.
 
 ⚠️ **Les sessions de travail utilisent aujourd'hui le compte GitHub de Lloyd, avec les droits d'administrateur.** Elles pourraient donc
-approuver elles-mêmes et modifier les protections. Avant la bascule, il faut un **compte GitHub distinct** pour elles (gratuit), simple
-collaborateur en écriture, et retirer de la machine AWS le jeton de Lloyd. De même, aucune clé d'administration de la PROD ne doit exister sur AWS.
+approuver elles-mêmes et modifier les protections. **Risque accepté par Lloyd jusqu'après le lancement** : l'approbation GitHub seule ne prouve donc pas son accord, seul le code de son téléphone le prouve, et aucune
+session ne doit le demander. Ensuite : un **compte GitHub distinct** pour elles (gratuit), simple collaborateur en écriture, et retirer de la machine AWS le jeton de Lloyd. De même, aucune clé d'administration de la PROD ne doit exister sur AWS.
 
-Réglages GitHub à faire par Lloyd, après création du compte distinct :
+Réglages GitHub à faire par Lloyd. Le premier est nécessaire avant la première mise en PROD ; les deux autres attendent le compte distinct :
 
 - Settings → Environments → `production` : *Required reviewers* = Lloyd ; *Deployment branches* = `main` ; secrets `PROD_HOST`, `PROD_HOST_KEY`,
   `PROD_DEPLOY_KEY`. Ne pas cocher *Prevent self-review* si Lloyd lance et approuve lui-même.
@@ -256,31 +260,53 @@ promise. La bascule vient **après** le changement de saison et le reset #266 (l
 
 | Condition | État au 02/01 au soir | Qui |
 |---|---|---|
-| cloud-init réparé, SSH durci après redémarrage | à faire (session unique) | Lloyd, une commande |
-| 10 puis 20 joueurs sur le VPS : jouable, pas de 5xx répétée, base intacte, p95 noté | à mesurer (même commande) | même session |
-| Branche intégrée : vitesse sur le jeu actuel, boutons GitHub de mise en PROD | prête, attend le GO | GO de Lloyd |
-| Migration des joueurs | répétée sur une copie de la base réelle : 431 tables et 8 comptes identiques, 22 s | fait |
-| Secrets de la PROD (admin, e-mail, Google, Discord), adresses de retour OAuth | à saisir | Lloyd seul |
-| Sauvegarde hors du VPS, relue une fois | à décider | Lloyd |
-| Parcours joueur et sécurité sur la PROD encore vide : inscription par invitation, connexion, minage, sauvegarde, e-mail, panel fermé aux autres, retour à la version précédente | à faire | Lloyd et session |
+| **PostgreSQL** : jeu adapté, mêmes résultats qu'avec SQLite, sauvegarde et restauration essayées | à faire, chemin critique | session, #303 |
+| cloud-init réparé, SSH durci après redémarrage | en attente du résultat de la session unique | Lloyd, commande déjà donnée |
+| 10 puis 20 joueurs sur le VPS avec SQLite : point de comparaison | même résultat | même commande |
+| 10 puis 20 joueurs sur le VPS avec PostgreSQL : jouable, pas de 5xx répétée, base intacte, p95 noté | après #303 | Lloyd, une commande |
+| Branche intégrée au jeu actuel | GO donné | session |
+| Migration des joueurs vers PostgreSQL | répétée avec SQLite seulement (431 tables, 8 comptes identiques, 22 s) : à refaire | session, #303 |
+| Secrets de la PROD, adresses de retour des connexions | à saisir, liste ci-dessous | Lloyd seul |
+| Essai complet sur la PROD encore vide (liste ci-dessous) | à faire | Lloyd et session |
 | Inscriptions en mode « invitation » (elles sont **ouvertes** aujourd'hui) | à régler, panel → Bêta | Lloyd |
 | Page de confidentialité : contact de l'éditeur (vide), hébergeur (Amazon écrit en dur) ; règle de la bêta (vide) | à compléter | Lloyd pour les textes, session pour l'hébergeur |
 | DEV protégé par mot de passe | script prêt | à la bascule, avant de relancer la file |
+
+**Ce qui n'est plus demandé avant la première bêta** : copie des sauvegardes hors du VPS, compte GitHub distinct, 100 joueurs simultanés.
+
+**Risque résiduel, sauvegardes.** Au lancement, la PROD n'a que des sauvegardes locales. Si le VPS est perdu (panne de disque, compte Contabo fermé, effacement), **toute la progression depuis la bascule est
+perdue** : il ne resterait que la base d'origine gardée sur AWS. À faire tôt après le lancement, avec un GO distinct. D'ici là, ne supprimer aucune sauvegarde AWS.
 
 **NO-GO** : panne, erreurs 5xx répétées, anomalie de base, accès non protégé, sauvegarde ou retour arrière non prouvé. **Risque que Lloyd peut accepter** : une latence modérée et notée.
 
 **Élargir** : vers 30 puis 100 joueurs simultanés seulement après une mesure réussie à ce niveau et 48 h sans 5xx ni anomalie. Ne pas annoncer 100 avant. Suspendre les inscriptions : panel → Bêta → « fermé » ;
 les comptes existants continuent de jouer.
 
-**Moteur de base : SQLite pour cette bêta.** SQLite n'occupe qu'un quart environ du travail du serveur. PostgreSQL ajouterait un aller-retour pour chacun des quelque 300 ordres d'une sauvegarde, et un
-portage asynchrone de tout le serveur. À revoir dans #303 si la base ralentit le jeu avec de vrais joueurs, avant d'élargir vers 100, ou si le jeu doit un jour tourner sur plusieurs processus.
+## Moteur de base : PostgreSQL avant l'ouverture (#303)
 
-## Moteur de base
+Décision de Lloyd du 02/01/2027, 18:32 UTC. `install.sh` **refuse de publier le jeu en PROD sur SQLite** ; seul le banc, sur machine jetable, le peut (`DIG_BENCH_SQLITE`). Le jeu actuel sur AWS reste en SQLite jusqu'à la bascule.
 
-Le choix SQLite ou PostgreSQL appartient à #303. Tout ce qui dépend du moteur est à ces endroits : option `--db` et unité de
-sauvegarde (`install.sh`), sauvegarde avant bascule (`dig-release`), `scripts/backup-db.js`, `migrate-data.sh`, `tools/load/seed.js` et `check.js`.
-Le reste (nginx, TLS, SSH, validation, archives, DEV, banc) n'en dépend pas. `--db postgres` est refusé tant que le jeu ne sait pas s'en servir. Si
-#303 retient PostgreSQL : une seule bascule, directement vers le nouveau moteur, et le banc à refaire.
+**Ampleur**, comptée dans `server/` : environ 3 000 ordres SQL dans 140 fichiers, 490 transactions, près d'un millier de tournures propres à SQLite (dates, `INSERT OR IGNORE`, numéros automatiques, `PRAGMA`), et 296
+fichiers de test sur 414 qui touchent la base. Tout est synchrone aujourd'hui, PostgreSQL ne l'est pas : les fonctions qui appellent la base changent aussi, et deux requêtes d'un même joueur pourront alors se croiser.
+
+**Chemin commun #303 / #140, une seule migration réelle**
+
+1. #303 : accès à la base et transactions adaptés, par lots, sur une branche ; suite complète verte sur PostgreSQL ; données converties et comparées table par table sur une copie.
+2. #140 : adapter au nouveau moteur les fichiers ci-dessous, puis retirer le refus de SQLite, devenu inutile.
+3. Une candidate unique, essayée sur DEV avec PostgreSQL, puis mesurée sur le VPS à 10 et 20 joueurs.
+4. PROD installée vide, secrets saisis, essai complet.
+5. GO de bascule, code du téléphone, migration, DNS.
+
+| À adapter (#140) | Pourquoi |
+|---|---|
+| `install.sh` | poser PostgreSQL en local, jamais exposé ; compte du jeu sans droit d'administration ; unité de sauvegarde |
+| `dig-release` | sauvegarde vérifiée avant chaque mise en service |
+| `scripts/backup-db.js`, `scripts/restore-db.js`, `restore-drill.sh` | format et restauration PostgreSQL |
+| `migrate-data.sh` | import dans PostgreSQL, empreintes indépendantes du moteur |
+| `deployEnv.js`, `dig-watch` | la PROD exige le nouveau moteur ; surveiller son service |
+| `tools/load/seed.js`, `check.js` | joueurs fictifs et contrôle d'intégrité |
+
+nginx, certificats, SSH, code du téléphone et archives n'en dépendent pas.
 
 ## Installer la PROD
 
@@ -290,10 +316,37 @@ Serveur attendu : Ubuntu 24.04 ou Debian 12/13, x86-64, KVM, accès SSH. Rien ne
 2. Depuis `deploy/vps` :
    `sudo bash install.sh --role production --domain <domaine> --www --old-domain dig.lodygames.com --old-domain dig.lodylands.com --deploy-key deploy.pub --admin-user <compte> --tls selfsigned --dry-run`, puis sans `--dry-run`.
    Le certificat provisoire permet de tout essayer avant le DNS des anciennes adresses ; ne l'utiliser qu'en essai local si la page publique doit rester en place. L'adresse `otpauth://` affichée **une seule fois** s'ajoute à l'application d'authentification.
-3. Compléter `/etc/dig/dig.env` : `ADMIN_SECRET`, `SMTP_*`, `MAIL_FROM`, OAuth. Nouveaux secrets, pas ceux d'AWS.
-4. Copie des sauvegardes hors machine : `/etc/dig/backup.env` (`DIG_BACKUP_OFFSITE_CMD`, bucket, identifiants dédiés sans droit de suppression).
+3. Saisir les secrets : section suivante.
+4. Après le lancement seulement (décision du 02/01) : copie des sauvegardes hors machine, `/etc/dig/backup.env` (`DIG_BACKUP_OFFSITE_CMD`, bucket, identifiants dédiés sans droit de suppression).
    Le rôle AWS actuel n'existe pas chez un autre hébergeur. Alertes : `ALERT_CMD` dans `/etc/dig/watch.env`.
 5. Mettre une première candidate en service, puis essayer le parcours joueur **avant** d'importer les joueurs. La mesure de charge se fait avant l'étape 2 : elle refuse de tourner si un jeu est installé.
+
+### Secrets à préparer (Lloyd seul)
+
+À rassembler dès maintenant dans ton gestionnaire de mots de passe. **Jamais dans GitHub, un ticket ou une conversation.** Rien à saisir avant que la PROD soit installée avec PostgreSQL.
+
+| Secret | Où l'obtenir | Obligatoire |
+|---|---|---|
+| Accès au panel : `ADMIN_SECRET` | à créer, 32 caractères au moins, différent d'AWS | oui |
+| E-mails : `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | la boîte d'envoi déjà utilisée par le jeu | oui |
+| Google : `SOCIAL_LOGIN`, `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET` | la même application Auth0 qu'aujourd'hui, pour garder les liaisons existantes | oui si des joueurs l'utilisent |
+| Discord : `DISCORD_LINKING_ENABLED`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | portail Discord | seulement si tu l'ouvres |
+| Clé OpenAI | **aucune** : la PROD n'appelle pas l'IA | non |
+
+Adresses de retour à **ajouter** (sans retirer les anciennes) : Auth0 `https://play-dig.com/api/auth/social/callback`, Discord `https://play-dig.com/api/discord/callback`. Le détail de chaque réglage est dans `docs/OPERATIONS.md`.
+
+### Essai complet sur la PROD vide
+
+Sur téléphone puis sur PC, avec un compte neuf, **avant** d'importer les joueurs :
+
+1. Inscription sans invitation refusée, puis acceptée avec un lien d'invitation ; e-mail de confirmation reçu, lien vers play-dig.com.
+2. Miner 20 blocs, recharger la page, se déconnecter, se reconnecter sur l'autre appareil : même partie.
+3. Mot de passe oublié, connexion Google, signalement d'un problème reçu dans le panel.
+4. Panel fermé sans le secret ; atelier d'icônes : IA indisponible.
+5. Panel → Bêta → « fermé » : inscription refusée, le compte d'essai joue encore.
+6. Redémarrage du serveur : le jeu revient seul. Mise en service d'une seconde version, puis retour à la précédente avec un code du téléphone.
+
+Un échec des points 1, 2, 4 ou 6 est un NO-GO.
 
 DEV sur AWS : `--role dev --instance dig-dev --domain dev.<domaine> --port 3100 --shared-host`, puis une ligne par personne dans
 `/etc/dig-dev/htpasswd`. Aucun paquet, pare-feu ou réglage SSH des autres projets n'est touché.
