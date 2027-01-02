@@ -179,3 +179,119 @@ Impact sur les données des joueurs : **aucun**.
 - Infra (par le propriétaire ou avec autorisation sudo explicite) : utilisateur `digstaging`,
   unité `dig-staging.service`, `/etc/dig/dig-staging.env`, vhost nginx + Certbot, enregistrement DNS.
 - DIGORCH : étape « déployé en recette » avant la production, mails de recette.
+
+---
+
+# Mise à jour du 02/01/2027 — préparation de la séparation (phase 1)
+
+- Ticket : #140 « [P1][Infra/Release] Séparer DEV et PROD sur deux serveurs — validation Lloyd et bêta 100 joueurs » — https://github.com/ReC82/Dig/issues/140
+- Branche : `feature/140-separation-dev-prod` (partie de `develop` `23c8cd4`)
+
+## État réel
+
+**NON EN LIGNE / en développement.** Rien n'a changé sur le jeu en service (`c370f1b`), le serveur, les DNS, les droits ou la file de travail.
+Déjà livré : l'étude du 18/12 → Cette session : tout ce qu'il faut pour installer, tester et protéger la PROD, essayé sur des serveurs jetables.
+
+Le travail reste **volontairement sur sa branche**, ni fusionné dans `develop` ni déployé : aujourd'hui, ce qui entre dans `develop` part en
+production avec le ticket suivant, et le ticket demande d'attendre le GO de bascule.
+
+- Changelog joueur : aucun (rien de visible). Onglet Bientôt : aucun (infrastructure, pas une fonctionnalité). API IA : aucun appel.
+- Classement : bloquant pour l'ouverture à 100 joueurs (#302).
+
+## Ce qui est prêt
+
+| Sujet | Livré | Fichiers |
+|---|---|---|
+| Serveur PROD vierge | installation relançable sans risque : pare-feu, SSH, TLS, service sans droits, sauvegarde, surveillance | `deploy/vps/install.sh` |
+| VPS commandé | contrôle de la machine livrée, compte personnel, accès de banc temporaire | `deploy/vps/enroll.sh` |
+| Deux environnements | DEV ne peut envoyer ni e-mail, ni notification, ni appel IA ; bandeau DEV ; refus de démarrer si incohérent | `server/deployEnv.js` |
+| Validation par Lloyd | liste exhaustive des tickets, archive immuable, code du téléphone vérifié par le serveur, retour automatique | `scripts/release/`, `deploy/vps/dig-release`, deux actions GitHub |
+| Bascule | export et import comparés table par table, page « a déménagé », partie des invités reprise | `scripts/release/migrate-data.sh`, `deploy/vps/old-domain/`, `public/js/originMove.js` |
+| Charge | joueurs fictifs, contrôle de chaque solde et stock | `tools/load/` |
+| Jeu plus rapide | vue du village calculée deux fois plus vite, résultat identique | `server/village.js`, `server/crops.js`, `server/adventures.js` |
+
+Mode d'emploi complet, du téléphone à la bascule : `docs/PROD-DEV.md` (sur la branche). Il contient la règle qui remplacera #139, **non installée**.
+
+## Audit du serveur actuel (lecture seule, 02/01)
+
+- t3.medium partagé : 2 vCPU, 3,8 Go (2,4 disponibles), 1,5 Go de swap utilisé, disque à 82 %. Le jeu occupe 100 à 148 Mo.
+- Base de 22 Mo, 8 comptes. Sauvegardes locales et copies hors machine du 01 et du 02/01 présentes.
+- Trafic réel du 30/12 au 02/01 : 6,4 requêtes par minute et par joueur actif en moyenne, 3 joueurs simultanés au plus, 2 erreurs 5xx sur environ 65 000.
+- Node 22.23.0. `npm audit` : 1 alerte modérée (`semver`).
+- À transporter ou refaire : base, clé des notifications, secrets (nouveaux), adresses de retour Google, Discord et X, domaine autorisé de la publicité.
+
+## Test de charge
+
+Banc du 02/01, à travers nginx et TLS, jeu limité à **1 cœur et 600 Mo**, 60 s de mesure par palier après l'arrivée de tous. Seuils du ticket : p95 sous
+300 ms, 5xx sous 0,1 %, aucun « SQLite busy » inattendu, aucune perte ni duplication, environ 30 % de marge.
+
+| Joueurs simultanés | Requêtes/s | p95 | p99 | 5xx | Cœur utilisé (moyen / pic) | Mémoire | Base intacte | Seuils |
+|---|---|---|---|---|---|---|---|---|
+| 10 | 3,5 | 24 ms | 57 ms | 0 | 3 % / 8 % | 83 Mo | oui | tenus |
+| 25 | 8,9 | 32 ms | 92 ms | 0 | 8 % / 14 % | 97 Mo | oui | tenus |
+| 50 | 18,3 | 41 ms | 124 ms | 0 | 17 % / 24 % | 95 Mo | oui | tenus |
+| 100 | 35,8 | 46 ms | 94 ms | 0 | 36 % / 54 % | 95 Mo | oui | tenus |
+| 150 | 54,3 | 54 ms | 80 ms | 0 | 43 % / 55 % | 110 Mo | oui | tenus |
+| 300 | 105,2 | **628 ms** | 852 ms | 0 | 77 % / 90 % | 128 Mo | oui | **dépassés** |
+
+**Essai de durée : 100 joueurs pendant 12 min**, avec une clôture de saison et une sauvegarde de la base pendant la mesure : p95 42 ms, p99 133 ms, 0 erreur 5xx
+sur 25 197 requêtes, cœur à 20 % en moyenne (pic 38 %), 116 Mo. 7 950 écritures confirmées aux joueurs ; contrôle final de la base sans anomalie.
+
+Aucun « SQLite busy », aucun redémarrage, chaque solde vérifié au centime après chaque achat ou vente. Chaque joueur fictif fait environ 21 requêtes par minute,
+contre 6,4 mesurées en réel : le banc est plus exigeant que l'usage constaté.
+
+**Point faible : l'arrivée groupée.** Première visite et connexion durent en général 0,5 s, mais 4 s pour les plus lents quand 150 joueurs arrivent en 37 s. À surveiller
+après un redémarrage ou une annonce. Non mesuré : le Grimoire, qui répond « indisponible » sur une base neuve.
+
+**Ce que ces chiffres ne disent pas** : ils viennent de machines GitHub jetables, pas du VPS Contabo, dont les cœurs sont partagés. Ne pas annoncer « 100 joueurs
+supportés » avant d'avoir refait le même banc sur le VPS. Joueurs fictifs avec des parties récentes ; envois réels d'e-mails et de notifications non mesurés.
+
+Corrigé grâce au banc : la vue du village (p95 de 1 095 ms à 100 joueurs au premier essai, arrivées comprises) ; une erreur 502 quand nginx réutilisait
+une connexion déjà fermée ; l'écoute de nginx sur les machines d'essai. Le premier essai et les suivants ne se comparent pas exactement : la mesure a
+aussi été séparée de l'arrivée des joueurs.
+
+## Sécurité : le point à régler avant la bascule
+
+Les sessions de travail utilisent le compte GitHub de Lloyd. Une approbation GitHub seule ne prouverait donc pas que Lloyd a validé. Le **code du
+téléphone**, vérifié par le serveur PROD, tient déjà. Il faut en plus un **compte GitHub distinct** pour les sessions. Les protections de GitHub
+(approbation, branche protégée) sont gratuites tant que le dépôt est public ; elles ne sont pas encore activées.
+
+## Vérifications
+
+- **Tests locaux** : profil CRITIQUE, 413/413 fichiers, **3330/3330 réussis** en 22 min 57 s (arbre `24e8d95cdf82`, commit `72ca036`).
+- **GitHub Actions** : CI `success` (https://github.com/ReC82/Dig/actions/runs/53307180263), banc `success` (https://github.com/ReC82/Dig/actions/runs/53307180223).
+- **Installation complète d'un serveur vierge : 35/35 contrôles**, dont faux code, code réutilisé, archive modifiée, version défectueuse, retour arrière, restauration sur
+  une copie, transfert des données, SSH par clé seulement.
+- **Changement d'adresse dans Chrome** : partie d'un invité reprise une seule fois, jamais par-dessus une partie, liens conservés. Captures 390 px relues, pas de
+  contrôle à 320 px ni sur téléphone réel.
+- Vue du village : résultat identique avant et après l'optimisation (3 joueurs fictifs).
+- **Version servie** : `c370f1b`, inchangée. Migration réelle, DNS, certificat public, e-mails et notifications réels : **non essayés**, ils demandent le VPS et un GO.
+- Les deux actions « 1. Préparer une version » et « 2. Mettre en production » n'ont **pas encore tourné sur GitHub** : il faut qu'elles soient sur `main`. Leurs scripts sont testés.
+
+## Choix faits seul
+
+- Code du téléphone en plus de l'approbation GitHub : seule protection indépendante du compte partagé.
+- Retour arrière du code seulement, jamais de la base : les migrations restent en ajout seul.
+- Banc recommandé sur le VPS encore vide, puis réinstallation du système : aucune clé de session ne subsiste sur la PROD.
+- `--db` accepte `sqlite` seulement ; le choix PostgreSQL appartient à #303. Les endroits à adapter sont listés dans le guide.
+- Clé publique de banc créée sur AWS (`~/.ssh/dig-banc-temporaire`), sans aucun accès tant que Lloyd ne l'installe pas :
+  `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHVVEFKEnma2KaJSvL24Ya/E18aCBSF5BPc8I+D7jm33`
+
+## Décisions demandées
+
+1. **VPS reçu : adresse IP et résultat de `enroll.sh check` ?** Rien d'autre à publier, aucun mot de passe.
+2. **GO pour mesurer la charge sur le VPS vide**, avec un accès de 6 h puis une réinstallation ? Recommandé : oui.
+3. **Compte GitHub distinct pour les sessions de travail ?** Recommandé : oui, avant la bascule.
+4. **Code du téléphone obligatoire à chaque mise en production ?** Recommandé : oui.
+5. **Sauvegardes hors du VPS : où ?** Recommandé : le stockage S3 existant, avec un identifiant neuf en écriture seule (coût faible, à confirmer).
+6. **Génération d'images IA depuis le panel PROD ?** Recommandé : non au départ, sur DEV seulement.
+7. **Date de bascule** : après la décision SQLite ou PostgreSQL (#303) et le banc sur le VPS. Jamais un lundi vers 01:00.
+
+## Reste à réaliser
+
+Installation du VPS, banc et restauration réels dessus, DEV sur AWS, réglages GitHub, décision #303, puis bascule. Chaque étape attend son GO. Le ticket
+ne peut pas être fermé avant la preuve des deux environnements.
+
+## Nettoyage
+
+Dossier de session et fichiers temporaires supprimés en fin de ticket. Conservés : le worktree et la branche (non intégrée), la clé de banc temporaire sur AWS.

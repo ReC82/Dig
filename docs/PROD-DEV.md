@@ -58,7 +58,7 @@ Réglages GitHub à faire par Lloyd, après création du compte distinct :
 
 ## Enrôler le VPS (à faire par Lloyd, sur ordinateur)
 
-Commandé le 02/01/2027 : Contabo Cloud VPS 6 (6 vCPU, 12 Go annoncés), domaine play-dig.com. **Rien de secret ne va dans GitHub, un ticket ou une
+Commandé le 02/01/2027 (domaine acheté) : Contabo Cloud VPS 6 (6 vCPU, 12 Go annoncés), domaine play-dig.com. **Rien de secret ne va dans GitHub, un ticket ou une
 conversation** : ni mot de passe, ni clé privée (fichier sans `.pub`), ni adresse `otpauth://`. Une clé publique et une empreinte peuvent y aller.
 
 **Étape 1, accès et vérification (5 min)**
@@ -69,7 +69,7 @@ conversation** : ni mot de passe, ni clé privée (fichier sans `.pub`), ni adre
 4. Depuis l'ordinateur : `ssh root@<adresse>`. Répondre `yes` **seulement si** l'empreinte affichée est identique.
 5. Récupérer les outils à la version annoncée, puis contrôler la machine livrée (lecture seule) :
    ```
-   curl -fsSL https://codeload.github.com/ReC82/Dig/tar.gz/<commit> | tar xz && cd Dig-*/deploy/vps && bash enroll.sh check
+   curl -fsSL https://codeload.github.com/ReC82/Dig/tar.gz/72ca036bd32cc3b21623a555b934afe963de7a46 | tar xz && cd Dig-*/deploy/vps && bash enroll.sh check
    ```
    Répondre dans le ticket : lignes « ok / ATTENTION » et adresse IP, rien d'autre.
 
