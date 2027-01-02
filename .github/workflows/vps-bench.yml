@@ -44,6 +44,14 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: captures, path: shots, retention-days: 14, if-no-files-found: ignore }
+  cloudinit:
+    name: cloud-init, machine virtuelle redémarrée
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends qemu-system-x86 qemu-utils cloud-image-utils >/dev/null
+      - run: sudo -E bash deploy/vps/test-cloud-init.sh
   vps:
     name: Mesure lancée par le propriétaire, essai court
     runs-on: ubuntu-24.04

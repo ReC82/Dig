@@ -46,6 +46,8 @@ for k in "${KEY[@]}"; do grep -qE '^(ssh-ed25519|ecdsa-sha2-nistp256) [A-Za-z0-9
 (( ! MAINT )) || [[ "$ROLE" == production && "$SOCLE" == 0 && "$TLS" != none ]] || die "--maintenance : serveur PROD, avec --tls certbot ou selfsigned"
 WWW=("${WWW[@]/%/.$DOMAIN}"); NAMES=("$DOMAIN" "${WWW[@]}" "${OLD[@]}")   # tous les noms du certificat
 [[ "$DRY" == 1 || $EUID == 0 ]] || die "à lancer avec sudo"
+if [[ "$ROLE" == production && "$DRY$SOCLE$MAINT" == 000 ]]; then for u in cloud-init-local cloud-init cloud-init-network cloud-init-main cloud-config cloud-final; do
+  ! systemctl is-failed -q "$u.service" 2>/dev/null || die "$u.service est en échec : à corriger avant le jeu (sudo python3 -I $HERE/cloud-init-fix.py check)"; done; fi
 BASE="${BASE:-https://github.com/$REPO/releases/download}"
 CONF=/etc/$I; DATA=/var/lib/$I; BACKUPS=/var/backups/$I; LIB=/usr/local/lib/dig
 DB_FILE=$([[ "$ROLE" == production ]] && echo dig.sqlite || echo dev.sqlite)
