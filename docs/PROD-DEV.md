@@ -69,7 +69,7 @@ panneau Contabo (VNC) à portée.
 
 ```
 nproc; free -h; df -h /; ls /var/run/reboot-required 2>/dev/null
-curl -fsSL https://codeload.github.com/ReC82/Dig/tar.gz/@@SHA@@ | tar xz
+curl -fsSL https://codeload.github.com/ReC82/Dig/tar.gz/7782902c320663de18a4cb58da7d7d786faebfd4 | tar xz
 cd Dig-*/deploy/vps && bash enroll.sh check
 ```
 
