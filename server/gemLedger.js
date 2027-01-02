@@ -187,7 +187,7 @@ function _anomaly(userId, kind, amount, details) {
 }
 
 function _day(ms) {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
+  return require('./dateFormat')('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
 }
 
 function _int(v) { return Number.isSafeInteger(v) && v >= 0 ? v : 0; }

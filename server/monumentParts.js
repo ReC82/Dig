@@ -104,7 +104,7 @@ function sizing({ active = null, days, ratePct, dailyMax, strict = false, tiers 
   };
 }
 
-const _day = ms => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
+const _day = ms => require('./dateFormat')('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
 const _has = t => !!conn().prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(t);
 /** Joueurs inscrits ayant cassé un bloc à la main VALIDÉ ces 7 derniers jours, hors comptes de test et comptes suspendus. */
 function _activeIds(nowMs) {

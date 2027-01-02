@@ -1,0 +1,4 @@
+# #140 : la chaîne de mise en production ne change qu'avec l'accord du propriétaire (actif avec la règle de branche décrite dans docs/PROD-DEV.md)
+/.github/ @ReC82
+/deploy/ @ReC82
+/scripts/release/ @ReC82

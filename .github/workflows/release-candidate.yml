@@ -1,0 +1,44 @@
+# Étape 1/2 d'une mise en production (#140) : fige une version candidate. Ne met RIEN en ligne.
+# Lancement depuis un téléphone : GitHub → Actions → « 1. Préparer une version » → Run workflow.
+name: 1. Préparer une version
+on:
+  workflow_dispatch:
+    inputs:
+      ref: { description: 'Branche de version (release/…) ou commit exact', required: true }
+      base: { description: 'Commit actuellement en PROD (7 caractères ou plus)', required: true }
+      tickets: { description: 'TOUS les tickets de cette version, ex. 295 297', required: true }
+permissions:
+  contents: write     # publie l'archive candidate
+concurrency: { group: release-candidate }
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env: { REF: '${{ inputs.ref }}', BASE: '${{ inputs.base }}', TICKETS: '${{ inputs.tickets }}', GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-node@v5
+        with: { node-version: '22.23.0' }
+      - name: Version et lot exacts
+        run: |
+          [[ "$REF" =~ ^[A-Za-z0-9._/-]+$ && "$REF" != -* && "$BASE" =~ ^[0-9a-f]{7,40}$ && "$TICKETS" =~ ^[0-9\ ,#]+$ ]] || { echo "champ invalide"; exit 1; }
+          SHA=$(git rev-parse --verify "origin/$REF^{commit}" 2>/dev/null || git rev-parse --verify "$REF^{commit}")
+          BASE=$(git rev-parse --verify "$BASE^{commit}"); T=$(echo "$TICKETS" | tr -c '0-9\n' ' ' | xargs)
+          node scripts/release/lot.js --base "$BASE" --head "$SHA" --tickets "$T" | tee -a "$GITHUB_STEP_SUMMARY"
+          { echo "SHA=$SHA"; echo "BASE_SHA=$BASE"; echo "T=$T"; } >> "$GITHUB_ENV"
+      - name: Suite complète sur ce commit exact
+        run: |
+          git checkout -q "$SHA"
+          npm ci --no-audit --no-fund
+          node scripts/run-tests.js
+      - name: Archive immuable
+        run: |
+          git checkout -q "$GITHUB_SHA"
+          bash scripts/release/build-artifact.sh "$SHA" "$RUNNER_TEMP/out" --tickets "$T" --base "$BASE_SHA" | tee -a "$GITHUB_ENV"
+      - name: Publication de la candidate
+        run: |
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$SHA" --prerelease --title "Candidate $tag" \
+            --notes "Tickets : $T. Empreinte : $sha256. Rien n'est en ligne tant que l'étape 2 n'est pas validée." "$RUNNER_TEMP"/out/*.tar.gz "$RUNNER_TEMP/out/RELEASE.json"
+          { echo "### Version candidate prête"; echo "- Étiquette : \`$tag\`"; echo "- Empreinte : \`$sha256\`"; echo "- Tickets : $T"
+            echo "- À faire : essayer CETTE version sur DEV, puis lancer « 2. Mettre en production »."; } >> "$GITHUB_STEP_SUMMARY"

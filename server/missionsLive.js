@@ -264,7 +264,7 @@ function listAudit(limit = 50) {
 // ── Journée, profil, compteurs ────────────────────────────────────────────────
 
 function today(nowMs = Date.now()) {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(nowMs));
+  return require('./dateFormat')('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(nowMs));
 }
 
 const _nat = v => (Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0);

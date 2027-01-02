@@ -24,6 +24,7 @@
 
 const crypto    = require('crypto');
 const db        = require('./db');
+const viewCache = require('./viewCache');
 const previews  = require('./previews');
 const monuments = require('./monuments');
 const Wallet    = require('./wallet');
@@ -1173,7 +1174,8 @@ const _now = () => _nowFn();
 function _setNow(fn) { _nowFn = typeof fn === 'function' ? fn : () => Date.now(); }
 
 /** Table des niveaux d'un type, triée (niveau 1 = construction : seuls ses effets comptent). */
-function levels(type) {
+const levels = type => viewCache.once(`village.levels:${type}`, () => _readLevels(type));   // #140
+function _readLevels(type) {
   return conn().prepare('SELECT * FROM village_levels WHERE type = ? ORDER BY level').all(String(type ?? ''))
     .map(r => ({ level: r.level, recipe: _normRecipe(_json(r.recipe, {})), durationSec: r.duration_sec, effects: _json(r.effects, {}) || {},
       updatedAt: r.updated_at, updatedBy: r.updated_by }));
@@ -1691,11 +1693,13 @@ function shorten(userId, key, cutMs, now = _now()) {
   return end;
 }
 
-/** Vue joueur complète. */
+/** Vue joueur complète : chantiers finis d'abord, puis lecture seule, réglages et catalogues lus une seule fois (#140, mesure de charge). */
 function playerView(userId) {
-  const a = _must(userId);
-  const st = settings();
+  const a = _must(userId), st = settings();
   _settle(a.scope, userId);
+  return viewCache.during(() => _playerView(userId, a, st));
+}
+function _playerView(userId, a, st) {
   const s = _state(a.scope, userId);
   const house = _houseInfo(s, userId, st);
   const now = _now();

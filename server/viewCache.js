@@ -34,4 +34,6 @@ function pack(view) {
     ...(c.exploration ? { exploration: { ...c.exploration, zones: ref(c.exploration.zones) } } : {}) })), shared };
 }
 
-module.exports = { during, once, pack };
+const active = () => !!store;
+
+module.exports = { active, during, once, pack };

@@ -27,6 +27,7 @@
  * OFF (urgence) : écran et actions fermés, cultures et stocks conservés, parcelles constructibles.
  */
 const db       = require('./db');
+const viewCache = require('./viewCache');
 const previews = require('./previews');
 const monuments = require('./monuments');
 const village  = require('./village');
@@ -225,7 +226,8 @@ function _circulating() {
 const durationOf = (minutes, scope, s = settings()) => Math.max(1000, Math.round(minutes * 60_000 / (scope === 'sandbox' ? s.speed : 1)));
 function _must(userId) { if (!open(userId)) throw new VillageError(404, 'Fonctionnalité indisponible.', 'crops_off'); }
 
-function settings() {
+const settings = () => viewCache.once('crops.settings', _readSettings);   // #140
+function _readSettings() {
   let r = null;
   try { r = conn().prepare('SELECT * FROM crop_settings WHERE id = 1').get(); } catch (_) { r = null; }
   const d = _json(r?.data, {}) || {};

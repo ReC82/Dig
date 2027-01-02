@@ -1,0 +1,50 @@
+# Étape 2/2 (#140) : met en PRODUCTION une candidate déjà essayée sur DEV. Trois verrous indépendants :
+#   1. environnement GitHub « production » : approbation de Lloyd, clés de la PROD lisibles seulement après elle ;
+#   2. code à usage unique de son téléphone, contrôlé par le serveur PROD lui-même ;
+#   3. empreinte et liste exhaustive des tickets, comparées à la candidate. Aucune fusion ni aucun push ne déclenche ce fichier.
+name: 2. Mettre en production
+on:
+  workflow_dispatch:
+    inputs:
+      action: { description: 'Action', type: choice, options: [deploy, rollback, status], default: deploy }
+      tag: { description: 'Étiquette de la candidate (rc-…)', required: false }
+      sha256: { description: 'Empreinte affichée à l’étape 1', required: false }
+      tickets: { description: 'Tickets validés : liste complète', required: false }
+      code: { description: 'Code à 6 chiffres du téléphone (attends un code neuf)', required: false }
+permissions:
+  contents: read
+concurrency: { group: promote-prod }
+jobs:
+  promote:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - name: Contrôles et mise en service
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTION: ${{ inputs.action }}
+          TAG: ${{ inputs.tag }}
+          SUM: ${{ inputs.sha256 }}
+          TICKETS: ${{ inputs.tickets }}
+          HOST: ${{ secrets.PROD_HOST }}
+          HOST_KEY: ${{ secrets.PROD_HOST_KEY }}
+          KEY: ${{ secrets.PROD_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          CODE=$(jq -r '.inputs.code // ""' "$GITHUB_EVENT_PATH"); [ -z "$CODE" ] || echo "::add-mask::$CODE"
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "à lancer depuis main"; exit 1; }
+          [ -n "$HOST" ] && [ -n "$KEY" ] && [ -n "$HOST_KEY" ] || { echo "serveur PROD pas encore configuré"; exit 1; }
+          case "$ACTION" in
+            status) CMD=status ;;
+            rollback) [[ "$CODE" =~ ^[0-9]{6}$ ]] || { echo "code attendu"; exit 1; }; CMD="rollback $CODE" ;;
+            deploy)
+              [[ "$TAG" =~ ^rc-[0-9]{8}-[0-9a-f]{7}$ && "$SUM" =~ ^[0-9a-f]{64}$ && "$CODE" =~ ^[0-9]{6}$ ]] || { echo "étiquette, empreinte et code attendus"; exit 1; }
+              gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern RELEASE.json --dir .
+              want=$(jq -r '.tickets | map(tostring) | join(" ")' RELEASE.json); got=$(echo "$TICKETS" | tr -c '0-9\n' ' ' | xargs -n1 | sort -nu | xargs)
+              [ "$want" = "$got" ] || { echo "tickets de la candidate : $want — tickets validés : $got"; exit 1; }
+              CMD="deploy $TAG $SUM $CODE" ;;
+          esac
+          install -d -m 700 ~/.ssh; printf '%s\n' "$KEY" > ~/.ssh/k; chmod 600 ~/.ssh/k; printf '%s\n' "$HOST_KEY" > ~/.ssh/known
+          ssh -i ~/.ssh/k -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known "digdeploy@$HOST" "$CMD" | tee -a "$GITHUB_STEP_SUMMARY"
+          { echo "- Demandé par : $GITHUB_ACTOR · $ACTION ${TAG:-} · tickets ${TICKETS:-—}"; } >> "$GITHUB_STEP_SUMMARY"

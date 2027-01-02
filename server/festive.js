@@ -194,7 +194,7 @@ function inWindow(s = settings(), nowMs = Date.now()) {
 }
 
 function _dayInTz(ms) {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
+  return require('./dateFormat')('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
 }
 
 const _iso = ms => new Date(ms).toISOString();
@@ -216,7 +216,7 @@ function antibotHold(userId, nowMs = Date.now()) {
 
 function _festiveTypes() {
   try {
-    return require('./blockCatalog').getPublished().types.filter(t => t.festive === true && FESTIVE_IDS.includes(t.id));
+    return require('./blockCatalog').readPublished().types.filter(t => t.festive === true && FESTIVE_IDS.includes(t.id));
   } catch (_) { return []; }
 }
 

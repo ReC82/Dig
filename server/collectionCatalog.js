@@ -221,15 +221,26 @@ function getPublished() {
 }
 
 /**
+ * Version en vigueur en LECTURE SEULE, partagée et gelée (#140) : `getPublished` recopie tout le catalogue à chaque appel, plusieurs fois par sauvegarde.
+ * À réserver aux calculs qui ne font que lire ; la modifier lève une erreur.
+ */
+function readPublished() {
+  if (!_publishedCache) getPublished();
+  if (_publishedCache && !Object.isFrozen(_publishedCache)) _freeze(_publishedCache);
+  return _publishedCache;
+}
+const _freeze = o => { for (const v of Object.values(o)) if (v && typeof v === 'object') _freeze(v); return Object.freeze(o); };
+
+/**
  * Objets à chance croissante qui n'ont JAMAIS pu tomber dans le jeu (aucune version publiée ne les
  * a eus en drop actif sans hausse) : seul le serveur peut les donner, une sauvegarde qui les
  * contient sans trouvaille serveur est falsifiée (collectionPity.mergeInto les retire).
  */
 let _serverOnly = null;
 function serverOnlyIds() {
-  const v = getPublished().version;
+  const v = readPublished()?.version;
   if (_serverOnly?.version === v) return _serverOnly.ids;
-  const pity = new Set(getPublished().items.filter(isServerDrop).map(i => i.id));
+  const pity = new Set(readPublished().items.filter(isServerDrop).map(i => i.id));
   for (const r of conn().prepare('SELECT content FROM collection_catalog_versions').all()) {
     for (const i of JSON.parse(r.content).items) if (pity.has(i.id) && i.dropEnabled && !isServerDrop(i)) pity.delete(i.id);
   }
@@ -973,7 +984,7 @@ function buildAdminView() {
 module.exports = {
   WEEK_ITEMS_MAX, invalidateCache: () => _invalidate(),
   CatalogError, CATEGORIES, RARITIES, LANGS, ORIGIN_ITEMS,
-  init, originContent, getPublished, weekMonday, weekSeasonId, effectiveSeason, futureWeeks, getVersion, getDraft, listVersions, publicCatalog,
+  init, originContent, getPublished, readPublished, weekMonday, weekSeasonId, effectiveSeason, futureWeeks, getVersion, getDraft, listVersions, publicCatalog,
   normalizeSeries, normalizeItem, validateContent, diff, dropChanges,
   upsertDraftSeries, upsertDraftItem, removeDraftEntry, discardDraft, publishDraft, publishSeries, seriesReadiness, rollbackTo, listAudit,
   storeImage, getImage, listImages, buildAdminView,

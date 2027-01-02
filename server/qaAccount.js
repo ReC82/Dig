@@ -80,7 +80,7 @@ function describe(userId) {
  * reçoit la même réponse 404 qu'une adresse inconnue.
  */
 function registerRoutes(app, { limit, afterReset = () => {} }) {
-  const bcrypt = require('bcryptjs');
+  const bcrypt = require('./passwords');
   const playSession = require('./playSession');
   const testRuns = require('./testRuns');
   const NONE = { error: 'Introuvable.' };

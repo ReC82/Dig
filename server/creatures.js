@@ -2263,19 +2263,35 @@ function publishSpecies(id, { go, note, provisionalVisuals = false } = {}, { act
 }
 
 const _edition = id => viewCache.once(`creatures.edition:${id}`, () => _readEdition(id));
+/**
+ * Éditions d'un tirage ou des paliers, dans l'ordre demandé (null si inconnue) : deux lectures en tout au lieu de quatre par édition, à chaque sauvegarde (#140).
+ * Sans noms ni `hatched` ni `creatures`, inutiles ici. Dans une vue, les éditions complètes déjà lues servent.
+ */
+function _editionsLean(ids) {
+  if (viewCache.active()) return ids.map(id => _edition(id));
+  const rows = new Map(conn().prepare('SELECT * FROM creature_editions').all().map(r => [r.id, r])), chans = new Map();
+  for (const c of conn().prepare('SELECT edition_id, channel, quota, issued FROM creature_edition_channels').all()) chans.set(c.edition_id, [...(chans.get(c.edition_id) ?? []), c]);
+  return ids.map(id => _editionOf(rows.get(String(id ?? '')), chans.get(String(id ?? '')) ?? [], true));
+}
+/** Ce qu'un tirage doit savoir de chaque espèce : Map id → { status, rarity, typeId, catalogStatus }, sans ouvrir les fiches (#140). */
+const _speciesLean = () => new Map(conn().prepare('SELECT id, status, rarity, type_id, catalog_status FROM creature_species').all()
+  .map(r => [r.id, { status: r.status, rarity: r.rarity, typeId: r.type_id ?? null, catalogStatus: r.catalog_status === 'published' ? 'published' : 'draft' }]));
 function _readEdition(id) {
   const r = conn().prepare('SELECT * FROM creature_editions WHERE id = ?').get(String(id ?? ''));
+  return _editionOf(r, r ? conn().prepare('SELECT channel, quota, issued FROM creature_edition_channels WHERE edition_id = ?').all(r.id) : []);
+}
+function _editionOf(r, rows, lean = false) {
   if (!r) return null;
   const channels = {};
-  for (const c of conn().prepare('SELECT channel, quota, issued FROM creature_edition_channels WHERE edition_id = ?').all(r.id)) channels[c.channel] = { quota: c.quota, issued: c.issued };
+  for (const c of rows) channels[c.channel] = { quota: c.quota, issued: c.issued };
   for (const ch of CHANNELS) channels[ch] = channels[ch] ?? { quota: 0, issued: 0 };
   const issued = Object.values(channels).reduce((a, c) => a + c.issued, 0);
   const q = sql => conn().prepare(sql).get(r.id).n;
   return { id: r.id, speciesId: r.species_id, cap: r.cap, status: r.status, minDepth: r.min_depth ?? 0, category: EDITION_CATEGORIES.includes(r.category) ? r.category : 'ordinary',
-    names: _json(r.names, {}), channels, issued,
+    ...(lean ? {} : { names: _json(r.names, {}) }), channels, issued,
     remaining: Math.max(0, r.cap - issued),
-    hatched: q("SELECT COUNT(*) n FROM creature_eggs WHERE scope = 'real' AND synthetic = 0 AND edition_id = ? AND status = 'hatched'"),
-    creatures: q("SELECT COUNT(*) n FROM creatures WHERE scope = 'real' AND synthetic = 0 AND edition_id = ?"),
+    ...(lean ? {} : { hatched: q("SELECT COUNT(*) n FROM creature_eggs WHERE scope = 'real' AND synthetic = 0 AND edition_id = ? AND status = 'hatched'"),
+    creatures: q("SELECT COUNT(*) n FROM creatures WHERE scope = 'real' AND synthetic = 0 AND edition_id = ?") }),
     createdAt: r.created_at, updatedAt: r.updated_at, updatedBy: r.updated_by };
 }
 function editions() { return conn().prepare('SELECT id FROM creature_editions ORDER BY created_at, id').all().map(r => _edition(r.id)); }
@@ -2588,11 +2604,10 @@ function dropPool(s = settings().drop) {
 }
 /** Éditions du pool « ouvertes » (indépendamment du joueur) : active, fiche publiée, quota minage > 0. */
 function _poolOpen(s = settings().drop) {
-  const out = [];
-  for (const id of dropPool(s)) {
-    const e = _edition(id);
+  const out = [], all = _speciesLean();
+  for (const e of _editionsLean(dropPool(s))) {
     if (!e || e.status !== 'active' || !(e.channels.mining?.quota > 0)) continue;
-    const sp = _species(e.speciesId);
+    const sp = all.get(e.speciesId);
     if (!sp || sp.catalogStatus !== 'published') continue;   // jamais une espèce non publiée au tirage
     out.push({ ...e, typeId: sp.typeId ?? null });
   }
@@ -2628,7 +2643,7 @@ function _rageEligible(userId, { since, seasonId, mats, minDepth, depthNow }) {
   } catch (_) { return { rows: [], barred: 0, last: since }; }   // table de la Rage absente (bases de test partielles)
   const out = [];
   let last = since, published = null, barred = 0;
-  const blockTypes = () => published ?? (published = require('./blockCatalog').getPublished().types);
+  const blockTypes = () => published ?? (published = require('./blockCatalog').readPublished().types);
   for (const r of rows) {
     // Profondeur retenue pas encore au-delà du bloc (sauvegarde bornée par l'anti-triche) : en attente aussi (#166)
     // Rage non éligible : attendre seulement que son bloc soit dans une sauvegarde (même envoi que le matériau validé)
@@ -2833,7 +2848,7 @@ function starterProgress(userId) {
 const PROGRESS_IDS = [...PROGRESS.PROGRESS_EDITIONS_206, ...COMMON224.COMMON_EDITIONS_224].sort((a, b) => a.minDepth - b.minDepth).map(e => e.id);
 const _progressKey = (editionId, userId) => `progress:${editionId}:${userId}`;
 /** Éditions OUVERTES, du palier le moins profond au plus profond. */
-function _progressEditions() { return PROGRESS_IDS.map(_edition).filter(e => e?.status === 'active').sort((a, b) => a.minDepth - b.minDepth); }
+function _progressEditions() { return _editionsLean(PROGRESS_IDS).filter(e => e?.status === 'active').sort((a, b) => a.minDepth - b.minDepth); }
 function _progressOwned(userId) {
   return new Set(conn().prepare("SELECT edition_id FROM creature_eggs WHERE scope = 'real' AND channel = 'progress' AND original_owner_id = ?").all(userId).map(r => r.edition_id));
 }
@@ -2898,8 +2913,9 @@ const HIDDEN_IDS = HIDDEN.EDITIONS_225.map(e => e.id);
 const _hiddenKey = (editionId, userId) => `hidden:${editionId}:${userId}`;
 /** Éditions ouvertes, espèce publiée et rareté du tirage : [{ ...édition, rarity }]. */
 function _hiddenEditions() {
-  return HIDDEN_IDS.map(_edition).filter(e => e?.status === 'active' && e.channels.hidden.quota > 0)
-    .map(e => ({ ...e, sp: _species(e.speciesId) })).filter(e => e.sp?.catalogStatus === 'published' && e.sp.status === 'active' && HIDDEN.TIERS.includes(e.sp.rarity))
+  const all = _speciesLean();
+  return _editionsLean(HIDDEN_IDS).filter(e => e?.status === 'active' && e.channels.hidden.quota > 0)
+    .map(e => ({ ...e, sp: all.get(e.speciesId) })).filter(e => e.sp?.catalogStatus === 'published' && e.sp.status === 'active' && HIDDEN.TIERS.includes(e.sp.rarity))
     .map(({ sp, ...e }) => ({ ...e, rarity: sp.rarity, typeId: sp.typeId ?? null }));
 }
 function _hiddenOwned(userId) {
@@ -3108,7 +3124,7 @@ function reconcileHoliday({ nowMs = Date.now() } = {}) {
   return out;
 }
 function _brusselsDay(ms) {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Brussels', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
+  return require('./dateFormat')('en-CA', { timeZone: 'Europe/Brussels', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
 }
 
 /** Vue publique du cadeau (joueur) : fenêtre, état et œuf reçu — jamais l'espèce avant l'éclosion. */

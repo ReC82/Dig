@@ -154,7 +154,7 @@ const oa = () => (_oa ??= require('../tools/icons/openai-images'));
 /** Transport de test : { image: async ({ prompt, target }) => ({ png, usage }) }. Aucune dépense. */
 let _fake = null;
 function setFakeTransport(fake) { _fake = fake; }
-if (process.env.DIG_AI_FAKE === '1' && process.env.NODE_ENV !== 'production') {
+if (process.env.DIG_AI_FAKE === '1' && require('./deployEnv').fakeAiAllowed()) {
   // DIG_AI_FAKE_DELAY_MS : durée simulée d'un appel (essais navigateur d'une génération en cours)
   const delay = Math.min(60000, Number(process.env.DIG_AI_FAKE_DELAY_MS) || 0);
   _fake = { image: async () => { await new Promise(r => setTimeout(r, delay)); return { png: await fakeIconPng(), usage: null }; } };

@@ -332,7 +332,7 @@ function accessFor(userId, s = settings()) {
 }
 
 function today(nowMs = Date.now()) {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(nowMs));
+  return require('./dateFormat')('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(nowMs));
 }
 /** Instant (ms) du prochain minuit Europe/Brussels (insensible aux changements d'heure). */
 function nextDayMs(nowMs = Date.now()) {
