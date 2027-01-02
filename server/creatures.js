@@ -2263,19 +2263,32 @@ function publishSpecies(id, { go, note, provisionalVisuals = false } = {}, { act
 }
 
 const _edition = id => viewCache.once(`creatures.edition:${id}`, () => _readEdition(id));
+/**
+ * Éditions d'un tirage ou des paliers, dans l'ordre demandé (null si inconnue) : deux lectures en tout au lieu de quatre par édition, à chaque sauvegarde (#140).
+ * Sans `hatched` ni `creatures`, comptages du panel inutiles ici. Dans une vue, les éditions complètes déjà lues servent.
+ */
+function _editionsLean(ids) {
+  if (viewCache.active()) return ids.map(id => _edition(id));
+  const rows = new Map(conn().prepare('SELECT * FROM creature_editions').all().map(r => [r.id, r])), chans = new Map();
+  for (const c of conn().prepare('SELECT edition_id, channel, quota, issued FROM creature_edition_channels').all()) chans.set(c.edition_id, [...(chans.get(c.edition_id) ?? []), c]);
+  return ids.map(id => _editionOf(rows.get(String(id ?? '')), chans.get(String(id ?? '')) ?? [], true));
+}
 function _readEdition(id) {
   const r = conn().prepare('SELECT * FROM creature_editions WHERE id = ?').get(String(id ?? ''));
+  return _editionOf(r, r ? conn().prepare('SELECT channel, quota, issued FROM creature_edition_channels WHERE edition_id = ?').all(r.id) : []);
+}
+function _editionOf(r, rows, lean = false) {
   if (!r) return null;
   const channels = {};
-  for (const c of conn().prepare('SELECT channel, quota, issued FROM creature_edition_channels WHERE edition_id = ?').all(r.id)) channels[c.channel] = { quota: c.quota, issued: c.issued };
+  for (const c of rows) channels[c.channel] = { quota: c.quota, issued: c.issued };
   for (const ch of CHANNELS) channels[ch] = channels[ch] ?? { quota: 0, issued: 0 };
   const issued = Object.values(channels).reduce((a, c) => a + c.issued, 0);
   const q = sql => conn().prepare(sql).get(r.id).n;
   return { id: r.id, speciesId: r.species_id, cap: r.cap, status: r.status, minDepth: r.min_depth ?? 0, category: EDITION_CATEGORIES.includes(r.category) ? r.category : 'ordinary',
     names: _json(r.names, {}), channels, issued,
     remaining: Math.max(0, r.cap - issued),
-    hatched: q("SELECT COUNT(*) n FROM creature_eggs WHERE scope = 'real' AND synthetic = 0 AND edition_id = ? AND status = 'hatched'"),
-    creatures: q("SELECT COUNT(*) n FROM creatures WHERE scope = 'real' AND synthetic = 0 AND edition_id = ?"),
+    ...(lean ? {} : { hatched: q("SELECT COUNT(*) n FROM creature_eggs WHERE scope = 'real' AND synthetic = 0 AND edition_id = ? AND status = 'hatched'"),
+    creatures: q("SELECT COUNT(*) n FROM creatures WHERE scope = 'real' AND synthetic = 0 AND edition_id = ?") }),
     createdAt: r.created_at, updatedAt: r.updated_at, updatedBy: r.updated_by };
 }
 function editions() { return conn().prepare('SELECT id FROM creature_editions ORDER BY created_at, id').all().map(r => _edition(r.id)); }
@@ -2589,8 +2602,7 @@ function dropPool(s = settings().drop) {
 /** Éditions du pool « ouvertes » (indépendamment du joueur) : active, fiche publiée, quota minage > 0. */
 function _poolOpen(s = settings().drop) {
   const out = [];
-  for (const id of dropPool(s)) {
-    const e = _edition(id);
+  for (const e of _editionsLean(dropPool(s))) {
     if (!e || e.status !== 'active' || !(e.channels.mining?.quota > 0)) continue;
     const sp = _species(e.speciesId);
     if (!sp || sp.catalogStatus !== 'published') continue;   // jamais une espèce non publiée au tirage
@@ -2833,7 +2845,7 @@ function starterProgress(userId) {
 const PROGRESS_IDS = [...PROGRESS.PROGRESS_EDITIONS_206, ...COMMON224.COMMON_EDITIONS_224].sort((a, b) => a.minDepth - b.minDepth).map(e => e.id);
 const _progressKey = (editionId, userId) => `progress:${editionId}:${userId}`;
 /** Éditions OUVERTES, du palier le moins profond au plus profond. */
-function _progressEditions() { return PROGRESS_IDS.map(_edition).filter(e => e?.status === 'active').sort((a, b) => a.minDepth - b.minDepth); }
+function _progressEditions() { return _editionsLean(PROGRESS_IDS).filter(e => e?.status === 'active').sort((a, b) => a.minDepth - b.minDepth); }
 function _progressOwned(userId) {
   return new Set(conn().prepare("SELECT edition_id FROM creature_eggs WHERE scope = 'real' AND channel = 'progress' AND original_owner_id = ?").all(userId).map(r => r.edition_id));
 }
@@ -2898,7 +2910,7 @@ const HIDDEN_IDS = HIDDEN.EDITIONS_225.map(e => e.id);
 const _hiddenKey = (editionId, userId) => `hidden:${editionId}:${userId}`;
 /** Éditions ouvertes, espèce publiée et rareté du tirage : [{ ...édition, rarity }]. */
 function _hiddenEditions() {
-  return HIDDEN_IDS.map(_edition).filter(e => e?.status === 'active' && e.channels.hidden.quota > 0)
+  return _editionsLean(HIDDEN_IDS).filter(e => e?.status === 'active' && e.channels.hidden.quota > 0)
     .map(e => ({ ...e, sp: _species(e.speciesId) })).filter(e => e.sp?.catalogStatus === 'published' && e.sp.status === 'active' && HIDDEN.TIERS.includes(e.sp.rarity))
     .map(({ sp, ...e }) => ({ ...e, rarity: sp.rarity, typeId: sp.typeId ?? null }));
 }

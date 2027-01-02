@@ -39,7 +39,7 @@ const {
   initDb,
   getDb,
   logUserEvent,
-  runTransaction,
+  runTransaction, oneCommit,
   createUser,
   getUserByUsername,
   getUserById,
@@ -220,13 +220,13 @@ app.use(deployEnv.noIndex);   // #140
 
 // Sessions persistées sur disque — survivent aux redémarrages du serveur
 app.use(session({
-  store: new FileStore({
+  store: require('./sessionTouch').throttle(new FileStore({
     // SESSIONS_DIR : chemin absolu ou relatif à server/data/ (tests : dossier temporaire).
     path:         path.resolve(__dirname, 'data', process.env.SESSIONS_DIR || 'sessions'),
     ttl:          7 * 24 * 3600,   // 7 jours en secondes
     reapInterval: 3600,            // nettoie les sessions expirées chaque heure
     logFn:        () => {},        // silence les logs de session-file-store
-  }),
+  })),
   secret:            SESSION_SECRET,
   resave:            false,
   saveUninitialized: false,
@@ -630,7 +630,7 @@ function savePayload(row, userId = null) {
  * que le client applique au lieu de l'écraser (#18). Sans `baseRevision` (ancien client
  * encore ouvert), l'écriture reste acceptée comme avant.
  */
-app.post('/api/me/save', limit.save, (req, res) => {
+app.post('/api/me/save', limit.save, oneCommit('[POST /api/me/save]', (req, res) => {
   try {
     if (!req.session.userId) return res.status(401).json({ error: 'Non connecté.' });
     const { data, baseRevision, telemetry, controllerId } = req.body ?? {};
@@ -804,7 +804,7 @@ app.post('/api/me/save', limit.save, (req, res) => {
     console.error('[POST /api/me/save]', err);
     res.status(500).json({ error: 'Erreur serveur.' });
   }
-});
+}));
 
 /**
  * GET /api/me/daily/history

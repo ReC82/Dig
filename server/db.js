@@ -40,7 +40,7 @@ function initDb() {
     console.log(`[db] Dossier créé : ${DATA_DIR}`);
   }
 
-  _db = new Database(DB_PATH);
+  _db = require('./stmtCache').install(new Database(DB_PATH));   // ordres SQL gardés compilés (#140)
 
   // Clés étrangères activées + WAL (lectures concurrentes, écritures atomiques)
   _db.pragma('foreign_keys = ON');
@@ -1327,6 +1327,18 @@ function runTransaction(fn) {
   return getDb().transaction(fn)();
 }
 
+/**
+ * Route dont toutes les écritures partent en UNE fois sur le disque (#140) : les transactions internes deviennent des points de retour, chaque étape
+ * garde donc son propre échec. La réponse n'est envoyée qu'APRÈS l'enregistrement. `handler(req, reply)` est synchrone, `reply` : status() et json().
+ */
+const oneCommit = (label, handler) => (req, res) => {
+  let status = 200, body;
+  const reply = { status(c) { status = c; return reply; }, json(b) { body = b; return reply; } };
+  try { runTransaction(() => { handler(req, reply); }); }
+  catch (err) { console.error(label, err); status = 500; body = { error: 'Erreur serveur.' }; }
+  res.status(status).json(body);
+};
+
 // ── Helpers comptes utilisateurs ─────────────────────────────────────────────
 
 /**
@@ -2116,7 +2128,7 @@ module.exports = {
   touchUserIdentity,
   removeUserIdentity,
   initDb, getDb,
-  upsertPlayer, getSave, upsertSave, deleteSave, logEvent, logUserEvent, runTransaction,
+  upsertPlayer, getSave, upsertSave, deleteSave, logEvent, logUserEvent, runTransaction, oneCommit,
   createUser, getUserByUsername, getUserById, getUserByEmail,
   getUserSave, upsertUserSave,
   getActiveSeason, getSeasonById, createSeason, updateSeason, getAllSeasons,

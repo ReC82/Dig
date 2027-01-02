@@ -24,6 +24,7 @@ jobs:
           mk() { bash scripts/release/build-artifact.sh "$2" "$RUNNER_TEMP/$1" --tickets "140" > "$RUNNER_TEMP/$1.log"; mv "$RUNNER_TEMP/$1"/*.tar.gz "art-out/$1.tgz"; sed -n 's/^tag=//p' "$RUNNER_TEMP/$1.log" > "art-out/$1.tag"; sed -n 's/^sha256=//p' "$RUNNER_TEMP/$1.log" > "art-out/$1.sum"; }
           P=(); mk v1 $A & P+=($!); mk v2 $B & P+=($!); mk v3 $C & P+=($!); mk bis $A & P+=($!); for p in "${P[@]}"; do wait $p; done   # en parallèle : better-sqlite3 est compilé
           if cmp -s art-out/v1.sum art-out/bis.sum; then echo "archive reproductible"; else echo "::notice::deux constructions du même commit diffèrent (module compilé) : seule l'archive validée fait foi"; fi
+          mk old f9bf11468b80061fc04770ca94e881f87357acf0   # version mesurée sur le VPS le 02/01/2027, repère des comparaisons
           rm art-out/bis.*; ls -la art-out
       - uses: actions/upload-artifact@v4
         with: { name: versions, path: art-out, retention-days: 3, compression-level: 0 }
@@ -62,13 +63,13 @@ jobs:
           sudo fuser -k 80/tcp 443/tcp || true   # la machine GitHub occupe parfois ces ports
           sudo bash deploy/vps/install.sh --role production --domain play.example.test --www --maintenance --tls selfsigned
           before=$(ls /etc/nginx/conf.d /etc/systemd/system | sha256sum)
-          sudo systemd-run --unit=dig-banc --wait --working-directory="$PWD" bash tools/load/bench-vps.sh "$GITHUB_SHA" 10:20 25:20 || { sudo journalctl -u dig-banc -o cat | tail -40; exit 1; }   # même commande que le guide
+          sudo systemd-run --unit=dig-banc --wait --working-directory="$PWD" bash tools/load/bench-vps.sh "$GITHUB_SHA" --compare f9bf11468b80061fc04770ca94e881f87357acf0 25:20:prod || { sudo journalctl -u dig-banc -o cat | tail -40; exit 1; }   # même commande que le guide
           sudo cat /root/dig-banc.txt
           [ "$before" = "$(ls /etc/nginx/conf.d /etc/systemd/system | sha256sum)" ] && ! id dig-dev 2>/dev/null && [ ! -e /opt/dig-dev ] && [ ! -e /var/lib/dig-dev ]
           [ "$(curl -sk -o /dev/null -w '%{http_code}' --resolve play.example.test:443:127.0.0.1 https://play.example.test/)" = 503 ]
           sudo bash deploy/vps/restore-drill.sh
   load:
-    name: Charge ${{ matrix.users }} joueurs, ${{ matrix.secs }} s
+    name: Charge ${{ matrix.users }} joueurs, ${{ matrix.secs }} s ${{ matrix.v }} ${{ matrix.mode }} ${{ matrix.cpu && 'cœur lent' }} ${{ matrix.disk && 'disque lent' }}
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -82,16 +83,28 @@ jobs:
           - { users: 100, secs: 60 }
           - { users: 150, secs: 60 }
           - { users: 300, secs: 60 }
-          - { users: 100, secs: 720, events: --events }
+          - { users: 100, secs: 720, events: --events, mode: prod }
+          - { users: 100, secs: 40, mode: prod }
+          # Imitation d'une machine lente, ancienne et nouvelle version : quelle lenteur reproduit la mesure du VPS, et que change la correction
+          - { users: 100, secs: 40, v: old, cpu: 25 }
+          - { users: 100, secs: 40, v: v1, cpu: 25 }
+          - { users: 100, secs: 40, v: old, disk: 5 }
+          - { users: 100, secs: 40, v: v1, disk: 5 }
+          - { users: 100, secs: 40, v: old, cpu: 25, disk: 5 }
+          - { users: 100, secs: 40, v: v1, cpu: 25, disk: 5 }
+          - { users: 100, secs: 40, v: old }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v5
         with: { name: versions, path: art-out }
       - run: |
-          lscpu | grep 'Model name'; nproc; free -m | sed -n 2p
-          sudo -E bash tools/load/bench.sh ${{ matrix.users }} ${{ matrix.secs }} art-out/v1.tgz "$(cat art-out/v1.sum)" "$PWD/result.json" ${{ matrix.events }}
+          lscpu | grep 'Model name'; nproc; free -m | sed -n 2p; sudo node tools/load/calibrate.js /var/lib; V=${{ matrix.v || 'v1' }}; E=0
+          sudo -E bash tools/load/bench.sh ${{ matrix.users }} ${{ matrix.secs }} art-out/$V.tgz "$(cat art-out/$V.sum)" "$PWD/result.json" ${{ matrix.events }} || E=$?
+          node tools/load/line.js result.json ${{ matrix.users }} ${{ matrix.secs }} 0 $E || true
+          [ $V = old ] || exit $E   # l'ancienne version sert de repère : son résultat est noté, pas exigé
+        env: { BENCH_MODE: "${{ matrix.mode || '1c' }}", BENCH_SLOW_CPU: '${{ matrix.cpu }}', BENCH_SLOW_DISK: '${{ matrix.disk }}' }
       - if: always()
         run: '[ ! -f result.json ] || { echo "\`\`\`json"; cat result.json; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: 'charge-${{ matrix.users }}-${{ matrix.secs }}', path: result.json, retention-days: 30, if-no-files-found: ignore }
+        with: { name: "charge-${{ matrix.users }}-${{ matrix.secs }}-${{ matrix.v || 'v1' }}-${{ matrix.mode || '1c' }}-c${{ matrix.cpu }}-d${{ matrix.disk }}", path: result.json, retention-days: 30, if-no-files-found: ignore }
