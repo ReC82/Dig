@@ -139,8 +139,8 @@ l'adresse principale. Ni clé ni nom de compte à redonner : ce que le socle a p
 **7. Télécharger la version testée**, puis voir à blanc ce qui sera fait :
 
 ```
-cd ~ && curl -fsSL https://codeload.github.com/ReC82/Dig/tar.gz/@SHA@ | tar xz
-cd ~/Dig-@SHA@
+cd ~ && curl -fsSL https://codeload.github.com/ReC82/Dig/tar.gz/f9bf11468b80061fc04770ca94e881f87357acf0 | tar xz
+cd ~/Dig-f9bf11468b80061fc04770ca94e881f87357acf0
 M="sudo bash deploy/vps/install.sh --role production --domain play-dig.com --www --maintenance --tls certbot --tls-email TON_ADRESSE"
 $M --dry-run | tail -20
 ```
@@ -169,7 +169,7 @@ n'est perdu : corriger le DNS et relancer `$M`, sans insister (5 échecs par heu
 50, 100 et 150 joueurs, puis 100 joueurs pendant 12 min avec clôture de saison et sauvegarde, et désinstalle tout. Compter environ 25 min, sans rester connecté :
 
 ```
-cd ~/Dig-@SHA@ && sudo systemd-run --unit=dig-banc --working-directory="$PWD" bash tools/load/bench-vps.sh @SHA@
+cd ~/Dig-f9bf11468b80061fc04770ca94e881f87357acf0 && sudo systemd-run --unit=dig-banc --working-directory="$PWD" bash tools/load/bench-vps.sh f9bf11468b80061fc04770ca94e881f87357acf0
 sudo cat /root/dig-banc.txt        # à relire jusqu'aux 4 lignes ; sans adresse ni nom de serveur, donc publiable
 ```
 

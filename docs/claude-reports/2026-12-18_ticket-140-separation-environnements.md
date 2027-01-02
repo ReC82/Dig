@@ -306,3 +306,79 @@ ne peut pas être fermé avant la preuve des deux environnements.
 ## Nettoyage
 
 `end-ticket 140 --apply` : 3 éléments supprimés (13,3 Mo : dossier de session, deux bases de test), 0 échec, 17,24 Go libres. Conservés : le worktree et la branche (non intégrée).
+
+---
+
+# Mise à jour du 02/01/2027, deuxième session — étape suivante du VPS prête
+
+## État réel
+
+**NON EN LIGNE / en développement.** Jeu en service (`c370f1b`), serveur AWS, DNS et VPS inchangés par cette session.
+Déjà livré : installation, validation par code, bascule et banc, essayés sur serveurs jetables → Cette session : **la page de maintenance, le certificat, la
+redirection de www, l'essai de restauration et la mesure de charge sur le VPS**, prêts à copier. Toujours sur la branche, ni fusionné ni déployé (même raison).
+
+Aucun nouveau commentaire de Lloyd depuis les 6 étapes publiées à 14:47 UTC. À 14:51 UTC, play-dig.com ne répondait ni en http ni en https, ce qui est l'état attendu.
+DIGORCH n'a aucun accès au VPS : impossible de savoir d'ici si le socle est posé.
+
+## Ce qui est nouveau
+
+| Besoin du GO | Livré | Fichier |
+|---|---|---|
+| Page neutre sans donnée | « Site en préparation » en 4 langues, code 503, non indexée, aucun lien avec le jeu | `install.sh --maintenance`, `deploy/vps/maintenance/` |
+| TLS play-dig.com et www | certificat demandé, renouvelé et rechargé tout seul ; www renvoie vers l'adresse principale | `install.sh --www --tls certbot` |
+| Rien d'exposé par erreur | adresse IP seule ou nom inconnu : aucune réponse | `install.sh` |
+| Surveillance locale | active dès le socle (disque, mémoire, nginx, certificat), jeu et sauvegarde ensuite | `deploy/vps/dig-watch` |
+| Sauvegarde testable | sauvegarde, accident simulé, restauration comparée, copie abîmée refusée, sur base fictive | `deploy/vps/restore-drill.sh` |
+| Charge sur le vrai VPS | une commande, jeu fictif en local, désinstallé ensuite, résultat publiable | `tools/load/bench-vps.sh` |
+
+**Trois défauts corrigés avant qu'ils ne touchent le VPS** : le socle ferme les ports web et la demande de certificat partait avant leur réouverture, elle aurait donc
+échoué ; la surveillance ne contrôlait rien avant l'installation du jeu ; un certificat déjà présent n'était pas étendu aux anciennes adresses lors de la bascule.
+
+## Vérifications
+
+- **Code testé** : `f9bf11468b80061fc04770ca94e881f87357acf0` ; ensuite, seuls des `.md` ont changé.
+- **Tests locaux** : profil CRITIQUE, 413/413 fichiers, **3332/3332 réussis** en 23 min 08 s, suite exécutée.
+- **GitHub Actions** : CI `success` (https://github.com/ReC82/Dig/actions/runs/53315372136), banc `success` (https://github.com/ReC82/Dig/actions/runs/53315372131).
+- **Serveur vierge : 47/47 contrôles** (38 auparavant) : certificat réellement demandé à une autorité d'essai avec le pare-feu du socle, renouvelé, étendu à la bascule ; page neutre
+  à toutes les adresses ; restauration sur base fictive. Changement d'adresse rejoué dans Chrome : réussi.
+- **Mesure lancée comme dans le guide** : essai court réussi, tout est désinstallé ensuite et la page publique n'a pas bougé.
+- **Version servie** : `c370f1b`, inchangée. Trois essais du banc ont échoué avant le bon : une page 404 corrigée, puis deux contrôles trop pressés ou mal réglés.
+
+Troisième passage de charge, machines GitHub, jeu limité à 1 cœur (même réserve qu'avant : ce n'est pas le Contabo) :
+
+| Joueurs × secondes | p95 | p99 | 5xx | Cœur moyen / pic | Base | Verdict |
+|---|---|---|---|---|---|---|
+| 50 × 60 | 109 ms | 341 ms | 0 | 13 / 20 % | intacte | tenu |
+| 100 × 60 | 76 ms | 172 ms | 0 | 27 / 34 % | intacte | tenu |
+| 150 × 60 | 58 ms | 103 ms | 0 | 45 / 63 % | intacte | tenu |
+| 300 × 60 | 270 ms | 352 ms | 0 | 87 / 100 % | intacte | **dépassé** (marge processeur) |
+| 100 × 720, avec clôture et sauvegarde | 16 ms | 25 ms | 0 | 16 / 29 % | intacte | tenu |
+
+150 joueurs passent donc trois fois sur trois. 300 ne tiennent pas sur un seul cœur.
+
+Non essayé : le vrai VPS et Let's Encrypt lui-même (remplacé par une autorité d'essai qui suit le même protocole). Impact sur les joueurs : aucun.
+
+## Recette UX
+
+Page de maintenance relue à 320, 390 et 1280 px : lisible, sans défilement ni texte coupé (U2, U15, U16 tenus). Pas d'illustration, volontairement : page neutre. API IA : aucun appel.
+Changelog joueur et onglet Bientôt : aucun (infrastructure, rien de visible en jeu).
+
+## Choix faits seul
+
+- Certificat par fichier déposé sur le port 80 : ne dépend pas de la configuration de nginx et vaut aussi pour les renouvellements.
+- Mesure de charge refusée dès qu'un jeu est installé : elle ne pourra jamais toucher de vrais joueurs.
+- Étape publiée à l'avance, mais à lancer seulement après « socle ok » : le GO demande un point de contrôle entre les deux.
+
+## Décisions demandées
+
+1. **Lancer les étapes 1 à 6 et répondre « socle ok »**, puis les étapes 7 à 9 de `docs/PROD-DEV.md`.
+2. **GO pour la mesure de charge sur le VPS ?** Recommandé : oui, juste après la page de maintenance, tant que le serveur est vide.
+3. Inchangées : compte GitHub distinct (recommandé : oui), sauvegardes S3 (oui), images IA depuis le panel PROD (non au départ).
+
+## Reste à réaliser
+
+Étapes 1 à 9 et mesure sur le VPS, DEV sur AWS, réglages GitHub, décision #303, puis bascule. Le ticket reste ouvert jusqu'à la preuve des deux environnements.
+
+## Nettoyage
+
+`end-ticket 140 --apply` : 2 éléments supprimés (1,5 Mo : dossier de session, une base de test), 0 échec, 17,23 Go libres. Conservés : le worktree et la branche (non intégrée).
