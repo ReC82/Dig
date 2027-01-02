@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Surveillance locale (#140), toutes les 5 min : service, disque, mémoire, âge de la sauvegarde, certificat.
+# Problème → code 1, ligne dans le journal système et, si ALERT_CMD est défini dans /etc/<instance>/watch.env, une alerte par heure au plus.
+set -uo pipefail
+I="${1:-dig}"; . "/etc/$I/instance.conf"; ALERT_CMD=""; [[ -f "/etc/$I/watch.env" ]] && . "/etc/$I/watch.env"
+P=()
+curl -fsS -m 10 "http://127.0.0.1:$PORT/health" 2>/dev/null | grep -q '"ok":true' || P+=("le jeu ne répond pas")
+d=$(df --output=pcent / | tail -1 | tr -dc 0-9); (( d < 85 )) || P+=("disque à $d %")
+m=$(awk '/MemTotal/{t=$2}/MemAvailable/{a=$2}END{print int(100-a*100/t)}' /proc/meminfo); (( m < 90 )) || P+=("mémoire à $m %")
+if [[ "$ROLE" == production ]]; then
+  [[ -n "$(find "/var/backups/$I" -name '*.sqlite' -mmin -1560 2>/dev/null | head -1)" ]] || P+=("aucune sauvegarde depuis 26 h")
+  tail -n 5 "/var/backups/$I/offsite.log" 2>/dev/null | tail -1 | grep -qiE 'échec|erreur|fail' && P+=("copie hors machine en échec")
+fi
+[[ -f "$TLS_CERT" ]] && ! openssl x509 -checkend $((14*86400)) -noout -in "$TLS_CERT" >/dev/null && P+=("certificat expiré dans moins de 14 jours")
+(( ${#P[@]} )) || exit 0
+msg="DIG! ($I) : $(IFS=';'; echo "${P[*]}")"; echo "$msg" >&2
+stamp="/run/$I-watch.sent"
+if [[ -n "$ALERT_CMD" && -z "$(find "$stamp" -mmin -60 2>/dev/null)" ]]; then printf '%s\n' "$msg" | bash -c "$ALERT_CMD" && touch "$stamp"; fi
+exit 1

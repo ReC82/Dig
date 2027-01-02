@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <meta name="robots" content="noindex">
+  <title>DIG! a déménagé</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #1d120b; color: #f5e6cf; font: 18px/1.5 system-ui, sans-serif; text-align: center; }
+    main { padding: 24px; max-width: 30rem; }
+    a { display: inline-block; margin: 12px 0; padding: 14px 22px; border-radius: 12px; background: #f0a43a; color: #1d120b; font-weight: 700; text-decoration: none; }
+    small { display: block; opacity: .85; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>DIG!</h1>
+  <p id="t"></p>
+  <a id="go" href="@NEW_ORIGIN@/"></a>
+  <small id="n"></small>
+</main>
+<script>
+(function () {
+  var NEW = '@NEW_ORIGIN@', KEYS = ['dig_save_v1', 'dig_guest_backup_v1', 'dig_guest_reminder_v1', 'dig_tutorial', 'dig_lang', 'dig_ref', 'dig_invite'];
+  var T = {
+    fr: ['Le jeu a changé d’adresse. Ta partie t’attend.', 'Continuer ma partie', 'Inscrit ? Reconnecte-toi une fois. Si DIG! est installé sur ton téléphone, réinstalle-le depuis la nouvelle adresse et réactive tes notifications.'],
+    en: ['The game has a new address. Your progress is waiting.', 'Continue my game', 'Registered? Log in once. If DIG! is installed on your phone, install it again from the new address and turn your notifications back on.'],
+    nl: ['Het spel heeft een nieuw adres. Je voortgang wacht op je.', 'Verder spelen', 'Geregistreerd? Log één keer opnieuw in. Staat DIG! op je telefoon? Installeer het opnieuw vanaf het nieuwe adres en zet je meldingen weer aan.'],
+    es: ['El juego tiene una nueva dirección. Tu partida te espera.', 'Continuar mi partida', '¿Tienes cuenta? Inicia sesión una vez. Si DIG! está instalado en tu teléfono, instálalo de nuevo desde la nueva dirección y vuelve a activar tus notificaciones.']
+  };
+  var get = function (k) { try { return localStorage.getItem(k); } catch (_) { return null; } };
+  var l = T[get('dig_lang')] || T[(navigator.language || 'fr').slice(0, 2)] || T.en;
+  document.getElementById('t').textContent = l[0];
+  document.getElementById('n').textContent = l[2];
+  var a = document.getElementById('go'); a.textContent = l[1];
+  // Chemin et paramètres gardés (lien de parrainage, de confirmation, de réinitialisation : le jeton peut être dans le fragment)
+  var url = NEW + location.pathname + location.search, hash = location.hash;
+  // Invité : la partie n'existe que dans ce navigateur. Un compte connecté (dig_cloud_meta) l'a déjà sur le serveur.
+  if (!hash && location.pathname === '/' && get('dig_save_v1') && !get('dig_cloud_meta')) {
+    var d = {}; KEYS.forEach(function (k) { var v = get(k); if (v) d[k] = v; });
+    hash = '#move=' + encodeURIComponent(JSON.stringify(d));
+  }
+  a.href = url + hash;   // rien n'est effacé ici : l'ancienne copie reste dans le navigateur
+})();
+</script>
+</body>
+</html>

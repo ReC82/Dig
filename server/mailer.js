@@ -173,7 +173,7 @@ function createMailer(env = process.env) {
   let summary = mode;
   if (mode === 'file') {
     // Boîte d'envoi locale : tests automatisés uniquement.
-    if (env.NODE_ENV === 'production') return disabled('MAIL_TRANSPORT=file refusé en production');
+    if (env.NODE_ENV === 'production' && env.DIG_ENV !== 'dev') return disabled('MAIL_TRANSPORT=file refusé en production');
     const dir = (env.MAIL_OUTBOX_DIR || '').trim();
     if (!dir) return disabled('MAIL_OUTBOX_DIR manquant');
     fs.mkdirSync(dir, { recursive: true });

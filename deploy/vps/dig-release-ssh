@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Commande imposée à la clé SSH de mise en production (#140) : aucune autre commande, aucun terminal, aucun tunnel.
+set -euo pipefail
+set -f
+CMD="${SSH_ORIGINAL_COMMAND:-status}"
+[[ "$CMD" =~ ^(status|deploy\ rc-[0-9]{8}-[0-9a-f]{7}\ [0-9a-f]{64}\ [0-9]{6}|rollback\ [0-9]{6})$ ]] || { echo "commande refusée" >&2; exit 1; }
+# shellcheck disable=SC2086
+exec sudo -n /usr/local/lib/dig/dig-release $CMD

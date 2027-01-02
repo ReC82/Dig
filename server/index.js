@@ -22,6 +22,10 @@
 
 require('dotenv').config();
 
+// Séparation DEV / PROD (#140) : avant tout module qui lit l'environnement. Sans DIG_ENV, rien ne change.
+const deployEnv = require('./deployEnv');
+try { deployEnv.apply(); } catch (err) { console.error(`[env] ${err.message}`); process.exit(1); }
+
 const express   = require('express');
 const session   = require('express-session');
 const FileStore = require('session-file-store')(session);
@@ -212,6 +216,7 @@ if (socialConfig.enabled) console.log(`[social] connexion Google : mode ${social
 app.set('trust proxy', security.parseTrustProxy(process.env.TRUST_PROXY));
 app.disable('x-powered-by');
 app.use(security.securityHeaders);
+app.use(deployEnv.noIndex);   // #140
 
 // Sessions persistées sur disque — survivent aux redémarrages du serveur
 app.use(session({
@@ -271,7 +276,7 @@ function _versionHtml(raw) {
 function _getVersionedHtml(filePath) {
   if (!_htmlCache.has(filePath)) {
     try {
-      _htmlCache.set(filePath, _versionHtml(fs.readFileSync(filePath, 'utf8')));
+      _htmlCache.set(filePath, _versionHtml(deployEnv.html(fs.readFileSync(filePath, 'utf8'))));
     } catch {
       return null;
     }

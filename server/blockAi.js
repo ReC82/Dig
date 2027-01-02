@@ -120,7 +120,7 @@ const oa = () => (_oa ??= require('../tools/icons/openai-images'));
 /** Transport de test (DIG_AI_FAKE=1 hors production, ou injecté par les tests unitaires). */
 let _fake = null;
 function setFakeTransport(fake) { _fake = fake; }
-if (process.env.DIG_AI_FAKE === '1' && process.env.NODE_ENV !== 'production') {
+if (process.env.DIG_AI_FAKE === '1' && require('./deployEnv').fakeAiAllowed()) {
   _fake = {
     text: async ({ kind, concept }) => ({ data: fakeText(kind, concept), usage: { prompt_tokens: 900, completion_tokens: 300 } }),
     image: async () => ({ png: fakePng(), usage: null }),

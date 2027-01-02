@@ -1,0 +1,118 @@
+#!/usr/bin/env bash
+# dig-release — seule porte d'entrée d'une version sur un serveur DIG! (#140). Installé par deploy/vps/install.sh, propriété de root.
+#
+#   dig-release [-i instance] status
+#   dig-release [-i instance] deploy <étiquette> <sha256> [code]     archive publiée, téléchargée puis comparée à l'empreinte validée
+#   dig-release [-i instance] deploy-file <archive> <sha256>         DEV seulement
+#   dig-release [-i instance] rollback [code]                        version précédente (code seul, jamais la base)
+#
+# Serveur PROD : `code` = code à usage unique du téléphone du propriétaire, obligatoire pour deploy et rollback.
+# Étapes : verrou → code → empreinte de l'archive → sauvegarde vérifiée → bascule → redémarrage → santé, version, pages
+# principales → retour automatique à la version précédente si un contrôle échoue. Chaque demande est journalisée.
+# Arrêt d'urgence : créer le fichier /etc/<instance>/deploy.disabled.
+set -euo pipefail
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+LIB="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+
+I=dig
+if [[ "${1:-}" == -i ]]; then I="${2:-}"; shift 2; fi
+[[ "$I" =~ ^[a-z][a-z0-9-]{1,20}$ ]] || { echo "instance invalide" >&2; exit 2; }
+CONF=/etc/$I
+# shellcheck source=/dev/null
+. "$CONF/instance.conf"     # ROLE PORT REPO ARTIFACT_BASE (root, sans secret)
+ROOT=/opt/$I; DATA=/var/lib/$I; BACKUPS=/var/backups/$I; LOG=/var/log/$I-release.log; STATE=/var/lib/dig-release/$I
+ACTION="${1:-status}"; ACTOR="${SUDO_USER:-root}"
+mkdir -p "$STATE" && chmod 700 "$STATE"
+
+log()  { echo "[dig-release] $*"; }
+audit() { printf '{"at":"%s","instance":"%s","role":"%s","actor":"%s","action":"%s","result":"%s","from":"%s","to":"%s","detail":"%s"}\n' \
+  "$(date -u +%FT%TZ)" "$I" "$ROLE" "$ACTOR" "$ACTION" "$1" "${PREV_NAME:-}" "${NEXT_NAME:-}" "${2:-}" >>"$LOG"; }
+fail() { log "REFUSÉ : $*" >&2; audit refused "$*"; exit 1; }
+manifest() { node -e 'const m=JSON.parse(require("fs").readFileSync(process.argv[1]+"/RELEASE.json","utf8"));const v=m[process.argv[2]];process.stdout.write(Array.isArray(v)?v.join(" "):String(v??""))' "$1" "$2"; }
+cur() { readlink "$ROOT/current" 2>/dev/null || true; }
+
+if [[ "$ACTION" == status ]]; then
+  c="$(cur)"
+  echo "instance : $I ($ROLE)"
+  echo "service  : $(systemctl is-active "$I" || true)"
+  if [[ -n "$c" ]]; then echo "version  : $(manifest "$c" sha) (tickets : $(manifest "$c" tickets))"; else echo "version  : aucune"; fi
+  echo "servie   : $(curl -fsS -m 5 "http://127.0.0.1:$PORT/api/version" 2>/dev/null || echo 'ne répond pas')"
+  echo "retour   : $(basename "$(cat "$STATE/previous" 2>/dev/null)" 2>/dev/null || echo aucun)"
+  echo "sauvegarde : $(ls -1t "$BACKUPS"/*.sqlite 2>/dev/null | head -1 | xargs -r basename)"
+  exit 0
+fi
+
+exec 9>"$STATE/lock"; flock -n 9 || fail "une autre mise en service est en cours"
+[[ ! -e "$CONF/deploy.disabled" ]] || fail "arrêt d'urgence actif (deploy.disabled)"
+
+approve() {   # validation du propriétaire : aucune exception sur le serveur PROD
+  [[ "$ROLE" == dev ]] && return 0
+  [[ -s "$CONF/release-totp.secret" ]] || fail "secret de validation absent"
+  local why; why="$(node "$LIB/totp.js" check "$CONF/release-totp.secret" "$STATE/totp.json" "${1:-}" 2>&1)" || fail "$why"
+}
+
+switch() {    # $1 = dossier de version
+  printf 'COMMIT_HASH=%s\n' "$(manifest "$1" sha | cut -c1-7)" >"$CONF/release.env.tmp"; mv "$CONF/release.env.tmp" "$CONF/release.env"
+  ln -sfn "$1" "$ROOT/current.tmp"; mv -T "$ROOT/current.tmp" "$ROOT/current"
+  systemctl restart "$I"
+}
+healthy() {   # $1 = dossier de version attendu
+  local want base="http://127.0.0.1:$PORT" end=$((SECONDS + 60)); want="$(manifest "$1" sha | cut -c1-7)"
+  while (( SECONDS < end )); do
+    if [[ "$(curl -fsS -m 5 "$base/health" 2>/dev/null)" == *'"ok":true'* && "$(curl -fsS -m 5 "$base/api/version" 2>/dev/null)" == *"+$want\""* ]]; then
+      for p in / /sw.js /manifest.webmanifest /api/seasons/current; do curl -fsS -m 10 -o /dev/null "$base$p" || { log "page en erreur : $p"; return 1; }; done
+      return 0
+    fi
+    sleep 1
+  done
+  return 1
+}
+backup() {
+  [[ -f "$DATA/data/$DB_FILE" ]] || { log "aucune base : première installation"; return 0; }
+  runuser -u "$I" -- env DIG_DB_PATH="$DATA/data/$DB_FILE" DIG_BACKUP_DIR="$BACKUPS" node "$1/scripts/backup-db.js" --label "$2" --json >/dev/null || fail "sauvegarde impossible : rien n'a changé"
+  log "sauvegarde vérifiée : $(ls -1t "$BACKUPS"/*.sqlite | head -1)"
+}
+go() {        # $1 = version suivante ; revient seul en cas d'échec
+  local prev; prev="$(cur)"; PREV_NAME="$(basename "$prev")"; NEXT_NAME="$(basename "$1")"
+  backup "$1" "pre-$(basename "$1" | cut -c1-12)"
+  switch "$1" || true
+  if healthy "$1"; then
+    [[ -n "$prev" && "$prev" != "$1" ]] && echo "$prev" >"$STATE/previous"
+    log "OK : $NEXT_NAME en service"; audit ok "$(manifest "$1" tickets)"; return 0
+  fi
+  log "contrôle en échec : retour à ${PREV_NAME:-rien}" >&2
+  if [[ -n "$prev" ]]; then switch "$prev" || true; healthy "$prev" && audit rolled_back "santé" || audit rollback_failed "santé"; else systemctl stop "$I"; audit failed "santé, première installation"; fi
+  exit 1
+}
+
+case "$ACTION" in
+  deploy|deploy-file)
+    SRC="${2:-}"; SUM="${3:-}"
+    [[ "$SUM" =~ ^[0-9a-f]{64}$ ]] || fail "empreinte sha256 attendue"
+    TMP="$(mktemp -d "$ROOT/releases/.new-XXXXXX")"; trap 'rm -rf "$TMP"' EXIT
+    if [[ "$ACTION" == deploy ]]; then
+      [[ "$SRC" =~ ^rc-[0-9]{8}-[0-9a-f]{7}$ ]] || fail "étiquette invalide"
+      approve "${4:-}"
+      curl -fsSL --proto '=https,file' --max-time 300 -o "$TMP/a.tgz" "$ARTIFACT_BASE/$SRC/dig-$SRC.tar.gz" || fail "archive introuvable"
+    else
+      [[ "$ROLE" == dev ]] || fail "deploy-file est réservé au serveur DEV"
+      [[ -f "$SRC" ]] || fail "archive introuvable"; cp "$SRC" "$TMP/a.tgz"
+    fi
+    echo "$SUM  $TMP/a.tgz" | sha256sum -c --status || fail "empreinte différente de celle validée"
+    mkdir "$TMP/app"; tar -xzf "$TMP/a.tgz" -C "$TMP/app" --no-same-owner --no-same-permissions
+    SHA="$(manifest "$TMP/app" sha)"; [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || fail "manifeste illisible"
+    [[ "$ACTION" == deploy-file || "${SRC##*-}" == "${SHA:0:7}" ]] || fail "l'étiquette ne correspond pas à la version de l'archive"
+    DEST="$ROOT/releases/${SHA:0:7}-${SUM:0:12}"
+    if [[ ! -d "$DEST" ]]; then
+      rm -rf "$TMP/app/server/data"; ln -s "$DATA/data" "$TMP/app/server/data"
+      chown -R root:root "$TMP/app"; chmod -R u=rwX,go=rX "$TMP/app"; mv "$TMP/app" "$DEST"
+    fi
+    go "$DEST"
+    # Trois versions gardées, plus la courante et la précédente
+    ls -1dt "$ROOT"/releases/*/ | sed 's#/$##' | tail -n +4 | while read -r d; do [[ "$d" == "$(cur)" || "$d" == "$(cat "$STATE/previous" 2>/dev/null)" ]] || rm -rf -- "$d"; done ;;
+  rollback)
+    approve "${2:-}"
+    P="$(cat "$STATE/previous" 2>/dev/null || true)"; [[ -n "$P" && -d "$P" ]] || fail "aucune version précédente"
+    go "$P" ;;
+  *) fail "commande inconnue" ;;
+esac

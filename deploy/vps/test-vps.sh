@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Recette automatique d'un serveur PROD vierge (#140), sur une machine JETABLE : installation deux fois, mise en service par SSH avec code,
+# refus attendus, version défectueuse, retour arrière, sauvegarde restaurée, transfert des données, ancienne adresse.
+#   sudo bash deploy/vps/test-vps.sh <dossier : v1.tgz v2.tgz v3.tgz et leurs étiquettes>
+set -euo pipefail
+[[ "${GITHUB_ACTIONS:-}" == true || "${BENCH_DISPOSABLE:-}" == yes ]] || { echo "REFUSÉ : machine jetable seulement" >&2; exit 2; }
+W="$1"; ROOT="$(cd "$(dirname "$0")/../.." && pwd)"; D=play.example.test; O=ancien.example.test; N=0
+ok() { N=$((N+1)); echo "ok $N - $*"; }; ko() { echo "ÉCHEC - $*" >&2; journalctl -u dig -n 30 --no-pager >&2 || true; exit 1; }
+yes() { local l="$1"; shift; "$@" >/tmp/o 2>&1 || { cat /tmp/o >&2; ko "$l"; }; ok "$l"; }
+no()  { local l="$1" want="$2"; shift 2; if "$@" >/tmp/o 2>&1; then ko "$l (accepté)"; fi; grep -q "$want" /tmp/o || { cat /tmp/o >&2; ko "$l : mauvaise raison"; }; ok "$l"; }
+tag() { cat "$W/$1.tag"; }; sum() { cat "$W/$1.sum"; }
+mkdir -p /srv/art; for v in v1 v2 v3; do mkdir -p "/srv/art/$(tag $v)"; cp "$W/$v.tgz" "/srv/art/$(tag $v)/dig-$(tag $v).tar.gz"; done
+ssh-keygen -q -t ed25519 -N '' -f /root/k
+INST=(bash "$ROOT/deploy/vps/install.sh" --role production --domain "$D" --old-domain "$O" --tls selfsigned --artifact-base file:///srv/art --deploy-key /root/k.pub)
+"${INST[@]}" >/tmp/i1 2>&1 || { cat /tmp/i1; exit 1; }; ok "installation d'un serveur vierge"; grep -q 'otpauth://' /tmp/i1 || ko "secret non remis"
+E1=$(sha256sum /etc/dig/dig.env /etc/dig/release-totp.secret); "${INST[@]}" >/tmp/i2 2>&1 || { cat /tmp/i2; exit 1; }
+if grep -qE 'écrit :|créé :|otpauth' /tmp/i2; then cat /tmp/i2; ko "deuxième passage"; fi; [[ "$(sha256sum /etc/dig/dig.env /etc/dig/release-totp.secret)" == "$E1" ]] || ko "secrets changés"; ok "deuxième installation : rien ne change, secrets gardés"
+
+LC=0; next() {   # code neuf dans C : toujours plus récent que le précédent, jamais périmé
+  local n=$(( $(date +%s) / 30 )); LC=$(( LC + 1 > n - 8 ? LC + 1 : n - 8 )); while (( LC > $(date +%s) / 30 + 1 )); do sleep 2; done
+  C=$(node -e 'const t=require("/usr/local/lib/dig/totp.js");console.log(t.codeAt(require("fs").readFileSync("/etc/dig/release-totp.secret","utf8").trim(),Number(process.argv[1])))' $LC); }
+S() { ssh -i /root/k -o BatchMode=yes -o StrictHostKeyChecking=accept-new digdeploy@127.0.0.1 "$@"; }
+ver() { curl -fs localhost:3000/api/version; }
+no "commande libre refusée par la clé" "commande refusée" S "cat /etc/dig/dig.env"
+no "deploy-file refusé par la clé" "commande refusée" S "deploy-file /root/x $(sum v1)"
+no "deploy-file refusé sur la PROD, même root" "réservé au serveur DEV" dig-release deploy-file "$W/v1.tgz" "$(sum v1)"
+no "sans code" "commande refusée" S "deploy $(tag v1) $(sum v1)"
+no "faux code" "code refusé" S "deploy $(tag v1) $(sum v1) 000000"
+next; yes "première version en service par SSH" S "deploy $(tag v1) $(sum v1) $C"; [[ "$(ver)" == *"$(tag v1 | tail -c 8)"* ]] || ko "version v1"
+no "même code une deuxième fois" "code refusé" S "rollback $C"
+next; no "empreinte différente" "empreinte différente" S "deploy $(tag v2) $(sum v1) $C"
+ENV=$(systemctl show dig -p Environment --value); [[ "$ENV" == *DIG_ENV=production* ]] || ko env
+curl -fs localhost:3000/ | grep -q "https://$D/" || ko "adresse publique"; ! curl -s localhost:3000/ | grep -qE 'lodygames|dig-dev-banner' || ko "domaine ou bandeau en dur"; ok "aucun ancien domaine ni bandeau DEV dans la page"
+curl -s -c /tmp/j -H 'X-Forwarded-Proto: https' -H 'Content-Type: application/json' -d '{"username":"recette140","email":"recette140@example.invalid","password":"recette-140"}' localhost:3000/api/register | grep -q recette140 || ko inscription; ok "un joueur s'inscrit"
+next; yes "deuxième version" S "deploy $(tag v2) $(sum v2) $C"; [[ "$(ver)" == *"$(tag v2 | tail -c 8)"* ]] || ko "version v2"
+next; no "version défectueuse : retour automatique" "retour à" S "deploy $(tag v3) $(sum v3) $C"; [[ "$(ver)" == *"$(tag v2 | tail -c 8)"* ]] || ko "retour v2"
+next; yes "retour arrière demandé" S "rollback $C"; [[ "$(ver)" == *"$(tag v1 | tail -c 8)"* ]] || ko "retour v1"
+DB=/var/lib/dig/data/dig.sqlite; [[ "$(sqlite3 -readonly $DB "SELECT COUNT(*) FROM users WHERE username='recette140'")" == 1 ]] || ko "joueur perdu"; ok "joueur toujours là après mises en service et retours"
+touch /etc/dig/deploy.disabled; no "arrêt d'urgence" "arrêt d'urgence" S "rollback $C"; rm /etc/dig/deploy.disabled
+yes "sauvegarde" systemctl start dig-backup.service; B=$(ls -1t /var/backups/dig/*.sqlite | head -1)
+yes "restauration sur une copie" env DIG_BACKUP_DIR=/tmp/rb node /opt/dig/current/scripts/restore-db.js "$B" --target /tmp/restored.sqlite; [[ "$(sqlite3 /tmp/restored.sqlite "SELECT COUNT(*) FROM users WHERE username='recette140'")" == 1 ]] || ko "restauration incomplète"
+yes "surveillance sans alerte" /usr/local/lib/dig/dig-watch dig
+M="$ROOT/scripts/release/migrate-data.sh"; no "export refusé si le jeu tourne" "encore ouverte" bash "$M" export /var/lib/dig/data /tmp/m.tar
+systemctl stop dig; yes "export des données" bash "$M" export /var/lib/dig/data /tmp/m.tar; bash "$M" fingerprint $DB >/tmp/f1
+no "import refusé sur une base déjà jouée" "contient déjà" bash "$M" import /tmp/m.tar
+mkdir /tmp/old && mv /var/lib/dig/data/dig.sqlite* /tmp/old/; yes "import sur une PROD vide" bash "$M" import /tmp/m.tar; bash "$M" fingerprint $DB | diff -q - /tmp/f1 >/dev/null || ko "données différentes"; ok "chaque table identique après transfert"
+systemctl start dig; sleep 8; curl -s -H 'X-Forwarded-Proto: https' -H 'Content-Type: application/json' -d '{"username":"recette140","password":"recette-140"}' localhost:3000/api/login | grep -q recette140 || ko "connexion après transfert"; ok "le joueur se reconnecte après transfert"
+H=(curl -sk --resolve "$O:443:127.0.0.1" --resolve "$D:443:127.0.0.1")
+"${H[@]}" "https://$O/?ref=abc" | grep -q "https://$D/" || ko "ancienne adresse"; [[ "$("${H[@]}" -o /dev/null -w '%{http_code}' "https://$O/api/me")" == 410 ]] || ko "API ancienne adresse"; "${H[@]}" "https://$O/sw.js" | grep -q unregister || ko "ancien service worker"; ok "ancienne adresse : page de déménagement, aucune API"
+[[ "$("${H[@]}" -o /dev/null -w '%{http_code}' "https://$D/")" == 200 ]] || ko "https"; ok "nouvelle adresse en https"
+runuser -u dig -- sh -c 'cat /etc/dig/release-totp.secret || cat /etc/dig/dig.env || touch /opt/dig/current/x' >/dev/null 2>&1 && ko "droits du service trop larges"; ok "le jeu ne lit pas les secrets de mise en production et ne modifie pas son code"
+if runuser -u digdeploy -- sudo -n cat /etc/dig/dig.env >/dev/null 2>&1; then ko "sudo trop large"; fi; ok "la clé de mise en production n'a aucun autre droit"
+ufw status | grep -q 'Status: active' || ko "pare-feu"; ! ufw status | grep -q 3000 || ko "port 3000 ouvert"; ok "pare-feu : 22, 80 et 443 seulement"
+echo; cat /var/log/dig-release.log; echo "$N contrôles réussis"

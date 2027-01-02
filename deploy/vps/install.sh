@@ -1,0 +1,298 @@
+#!/usr/bin/env bash
+# install.sh — prépare un serveur DIG! (#140). Idempotent : relançable sans rien casser, ne remplace jamais un secret ni une base.
+# Ubuntu 24.04 ou Debian 12/13, x86-64, n'importe quel hébergeur. Aucun domaine, aucune adresse ni aucun secret dans ce fichier.
+#
+#   sudo bash install.sh --role production --domain <domaine> [options]
+#   sudo bash install.sh --role dev --instance dig-dev --domain dev.<domaine> --shared-host [options]
+#
+#   --instance NOM     service, dossiers et utilisateur (défaut dig)          --port N     port local de Node (défaut 3000)
+#   --repo P/D         dépôt GitHub des archives (défaut ReC82/Dig)           --artifact-base URL   autre source d'archives (essais)
+#   --old-domain D     ancienne adresse à rediriger (répétable)               --deploy-key FICHIER  clé PUBLIQUE de mise en production
+#   --admin-user U     compte d'administration SSH : obligatoire pour durcir SSH (sinon SSH n'est pas touché)
+#   --tls certbot|selfsigned|none   défaut none (DNS pas encore basculé) ; certbot demande --tls-email
+#   --shared-host      machine partagée (serveur AWS actuel) : ni paquets, ni pare-feu, ni SSH, ni Node global
+#   --dry-run          affiche ce qui serait fait, ne modifie rien
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+NODE_VERSION=22.23.0      # version de la production actuelle
+ROLE=""; DOMAIN=""; I=dig; PORT=3000; REPO=ReC82/Dig; BASE=""; OLD=(); KEY=""; ADMIN=""; TLS=none; EMAIL=""; SHARED=0; DRY=0
+while (( $# )); do case "$1" in
+  --role) ROLE="$2"; shift 2;; --domain) DOMAIN="$2"; shift 2;; --instance) I="$2"; shift 2;; --port) PORT="$2"; shift 2;;
+  --repo) REPO="$2"; shift 2;; --artifact-base) BASE="$2"; shift 2;; --old-domain) OLD+=("$2"); shift 2;; --deploy-key) KEY="$2"; shift 2;;
+  --admin-user) ADMIN="$2"; shift 2;; --tls) TLS="$2"; shift 2;; --tls-email) EMAIL="$2"; shift 2;; --shared-host) SHARED=1; shift;; --dry-run) DRY=1; shift;;
+  *) echo "option inconnue : $1" >&2; exit 2;; esac; done
+die() { echo "[install] $*" >&2; exit 2; }
+say() { echo "[install] $*"; }
+H='^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$'
+[[ "$ROLE" == production || "$ROLE" == dev ]] || die "--role production ou dev"
+[[ "$DOMAIN" =~ $H ]] || die "--domain invalide"; for d in "${OLD[@]}"; do [[ "$d" =~ $H && "$d" != "$DOMAIN" ]] || die "--old-domain invalide : $d"; done
+[[ "$I" =~ ^[a-z][a-z0-9-]{1,20}$ ]] || die "--instance invalide"; [[ "$PORT" =~ ^[0-9]{4,5}$ ]] || die "--port invalide"
+[[ "$REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || die "--repo invalide"
+[[ "$ROLE" == dev && "$I" == dig ]] && die "le serveur DEV a son propre nom : --instance dig-dev"
+[[ "$ROLE" == production && "$SHARED" == 1 ]] && die "la PROD a son serveur dédié : --shared-host refusé"
+[[ "$TLS" =~ ^(certbot|selfsigned|none)$ ]] || die "--tls invalide"; [[ "$TLS" != certbot || -n "$EMAIL" ]] || die "--tls certbot demande --tls-email"
+[[ -z "$KEY" ]] || ssh-keygen -l -f "$KEY" >/dev/null || die "--deploy-key : clé publique illisible"
+[[ "$DRY" == 1 || $EUID == 0 ]] || die "à lancer avec sudo"
+BASE="${BASE:-https://github.com/$REPO/releases/download}"
+CONF=/etc/$I; DATA=/var/lib/$I; BACKUPS=/var/backups/$I; LIB=/usr/local/lib/dig
+DB_FILE=$([[ "$ROLE" == production ]] && echo dig.sqlite || echo dev.sqlite)
+
+run() { if (( DRY )); then echo "  + $*"; else "$@"; fi; }
+put() {   # put <fichier> <mode> [propriétaire] < contenu : écrit seulement si le contenu change
+  local t; t="$(mktemp)"; cat >"$t"
+  if [[ -f "$1" ]] && cmp -s "$t" "$1"; then rm -f "$t"; return 0; fi
+  if (( DRY )); then echo "  + écrire $1 (mode $2)"; rm -f "$t"; else install -D -m "$2" -o "${3%%:*}" -g "${3##*:}" "$t" "$1"; rm -f "$t"; say "écrit : $1"; fi
+}
+R=root:root
+
+if (( ! SHARED )); then
+  say "1/8 paquets, heure, mises à jour de sécurité"
+  # shellcheck source=/dev/null
+  . /etc/os-release; case "$ID" in ubuntu|debian) ;; *) die "système non prévu : $ID";; esac
+  [[ "$(uname -m)" == x86_64 ]] || die "architecture non prévue : $(uname -m)"
+  export DEBIAN_FRONTEND=noninteractive
+  CB=(); [[ "$TLS" != certbot ]] || CB=(certbot python3-certbot-nginx)
+  run apt-get update -qq
+  run apt-get install -y -qq --no-install-recommends nginx sqlite3 curl ca-certificates openssl openssh-server sudo ufw fail2ban unattended-upgrades python3-systemd xz-utils "${CB[@]}" >/dev/null
+  if ! systemctl is-active -q chrony systemd-timesyncd 2>/dev/null; then run timedatectl set-ntp true || say "ATTENTION : synchronisation de l'heure à vérifier (les codes de validation en dépendent)"; fi
+  put /etc/apt/apt.conf.d/52dig-auto-upgrades 644 $R <<<'APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";'
+  say "2/8 Node $NODE_VERSION (archive officielle, empreinte vérifiée)"
+  if [[ "$(/usr/local/bin/node -v 2>/dev/null)" != "v$NODE_VERSION" ]]; then
+    if (( DRY )); then echo "  + installer Node $NODE_VERSION"; else
+      T="$(mktemp -d)"; F="node-v$NODE_VERSION-linux-x64.tar.xz"
+      curl -fsS --max-time 300 -o "$T/$F" "https://nodejs.org/dist/v$NODE_VERSION/$F"; curl -fsS -o "$T/SUMS" "https://nodejs.org/dist/v$NODE_VERSION/SHASUMS256.txt"
+      (cd "$T" && grep " $F\$" SUMS | sha256sum -c --status) || die "empreinte de Node différente"
+      mkdir -p /opt/node && tar -xJf "$T/$F" -C /opt/node --no-same-owner; for b in node npm npx; do ln -sfn "/opt/node/node-v$NODE_VERSION-linux-x64/bin/$b" "/usr/local/bin/$b"; done; rm -rf "$T"
+    fi
+  fi
+else
+  say "1-2/8 machine partagée : paquets, Node, pare-feu et SSH laissés tels quels"
+  command -v node >/dev/null || die "node introuvable"
+fi
+NODE="$([[ -x /usr/local/bin/node ]] && echo /usr/local/bin/node || command -v node || echo /usr/local/bin/node)"
+
+say "3/8 utilisateur sans connexion et dossiers"
+id "$I" >/dev/null 2>&1 || run useradd --system --home-dir "$DATA" --shell /usr/sbin/nologin "$I"
+run install -d -m 755 "/opt/$I" "/opt/$I/releases" "$LIB"
+run install -d -m 750 -o "$I" -g "$I" "$DATA" "$DATA/data" "$DATA/data/sessions" "$BACKUPS"
+run install -d -m 750 -o root -g "$I" "$CONF"
+
+say "4/8 configuration (secrets créés une seule fois, jamais affichés)"
+if [[ ! -s "$CONF/$I.env" ]]; then
+  if (( DRY )); then echo "  + créer $CONF/$I.env (secrets aléatoires)"; else
+    ( umask 077; cat >"$CONF/$I.env" <<ENV
+# Secrets de CE serveur, jamais partagés avec l'autre environnement. Fichier root, mode 600, lu par systemd.
+SESSION_SECRET=$(openssl rand -hex 48)
+# Panel admin fermé tant que ADMIN_SECRET est vide (32 caractères au moins) :
+ADMIN_SECRET=
+# PROD seulement : SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_FROM, AUTH0_*, DISCORD_*, X_* (docs/OPERATIONS.md)
+ENV
+    ); say "créé : $CONF/$I.env"
+  fi
+fi
+put "$CONF/instance.conf" 644 $R <<CONF
+ROLE=$ROLE
+PORT=$PORT
+REPO=$REPO
+ARTIFACT_BASE=$BASE
+DB_FILE=$DB_FILE
+TLS_CERT=/etc/letsencrypt/live/$DOMAIN/fullchain.pem
+CONF
+[[ -f "$CONF/release.env" ]] || put "$CONF/release.env" 644 $R <<<"COMMIT_HASH=aucune"
+
+say "5/8 service, sauvegarde, surveillance, outil de mise en service"
+for f in totp.js dig-release dig-release-ssh dig-watch; do put "$LIB/$f" 755 $R <"$HERE/$f"; done
+run ln -sfn "$LIB/dig-release" /usr/local/sbin/dig-release
+ORIGINS="$(IFS=,; echo "${OLD[*]/#/https://}")"
+put "/etc/systemd/system/$I.service" 644 $R <<UNIT
+[Unit]
+Description=DIG! ($ROLE)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+User=$I
+Group=$I
+WorkingDirectory=/opt/$I/current
+ExecStart=$NODE server/index.js
+Restart=always
+RestartSec=5
+Environment=NODE_ENV=production DIG_ENV=$ROLE PORT=$PORT HOST=127.0.0.1 DB_FILE=$DB_FILE HOME=$DATA PUBLIC_BASE_URL=https://$DOMAIN DIG_PREVIOUS_ORIGINS=$ORIGINS
+EnvironmentFile=$CONF/$I.env
+EnvironmentFile=$CONF/release.env
+# Le jeu n'écrit que dans ses données ; ni le code, ni les sauvegardes, ni les secrets ne lui sont modifiables.
+ReadWritePaths=$DATA
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+UMask=0077
+LimitNOFILE=8192
+$([[ "$ROLE" == dev ]] && echo MemoryMax=600M)
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+put "/etc/systemd/system/$I-backup.service" 644 $R <<UNIT
+[Unit]
+Description=DIG! ($ROLE), sauvegarde vérifiée de la base
+
+[Service]
+Type=oneshot
+User=$I
+Environment=DIG_DB_PATH=$DATA/data/$DB_FILE DIG_BACKUP_DIR=$BACKUPS HOME=$DATA
+# Copie hors machine : DIG_BACKUP_OFFSITE_CMD et ses réglages (docs/PROD-DEV.md), droits d'écriture seule.
+EnvironmentFile=-$CONF/backup.env
+ExecStart=$NODE /opt/$I/current/scripts/backup-db.js --label auto
+Nice=10
+IOSchedulingClass=idle
+UNIT
+put "/etc/systemd/system/$I-backup.timer" 644 $R <<UNIT
+[Unit]
+Description=DIG! ($ROLE), sauvegarde toutes les 6 h
+
+[Timer]
+OnCalendar=*-*-* 03,09,15,21:30:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+UNIT
+put "/etc/systemd/system/$I-watch.service" 644 $R <<UNIT
+[Unit]
+Description=DIG! ($ROLE), surveillance
+
+[Service]
+Type=oneshot
+ExecStart=$LIB/dig-watch $I
+UNIT
+put "/etc/systemd/system/$I-watch.timer" 644 $R <<UNIT
+[Unit]
+Description=DIG! ($ROLE), surveillance toutes les 5 min
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target
+UNIT
+run systemctl daemon-reload
+run systemctl enable -q "$I.service"
+[[ "$ROLE" == dev ]] || run systemctl enable -q --now "$I-backup.timer" "$I-watch.timer"
+
+say "6/8 validation du propriétaire et clé de mise en production"
+if [[ "$ROLE" == production ]]; then
+  (( DRY )) && echo "  + créer $CONF/release-totp.secret s'il manque" || "$NODE" "$LIB/totp.js" init "$CONF/release-totp.secret"
+  id digdeploy >/dev/null 2>&1 || run useradd --system --create-home --home-dir /var/lib/digdeploy --shell /bin/bash digdeploy
+  put /etc/sudoers.d/dig-release 440 $R <<<"digdeploy ALL=(root) NOPASSWD: $LIB/dig-release"
+  (( DRY )) || visudo -cqf /etc/sudoers.d/dig-release || die "sudoers invalide"
+  if [[ -n "$KEY" ]]; then
+    run install -d -m 755 /etc/ssh/dig-keys
+    put /etc/ssh/dig-keys/digdeploy 644 $R <<<"restrict,command=\"$LIB/dig-release-ssh\" $(cut -d' ' -f1,2 "$KEY") dig-deploy"
+  fi
+fi
+
+say "7/8 nginx et certificat"
+CRT=/etc/letsencrypt/live/$DOMAIN/fullchain.pem; CKEY=/etc/letsencrypt/live/$DOMAIN/privkey.pem
+if [[ "$TLS" == selfsigned && ! -f "$CRT" ]]; then run install -d -m 755 "/etc/letsencrypt/live/$DOMAIN"; run openssl req -x509 -newkey rsa:2048 -nodes -days 90 -subj "/CN=$DOMAIN" -addext "subjectAltName=$(printf 'DNS:%s,' "$DOMAIN" "${OLD[@]}" | sed 's/,$//')" -keyout "$CKEY" -out "$CRT" 2>/dev/null; fi
+DS=(-d "$DOMAIN"); for d in "${OLD[@]}"; do DS+=(-d "$d"); done
+if [[ "$TLS" == certbot && ! -f "$CRT" ]]; then run certbot certonly --nginx -n --agree-tos -m "$EMAIL" --cert-name "$DOMAIN" "${DS[@]}"; fi
+AUTH=""
+if [[ "$ROLE" == dev ]]; then   # accès individuel : une ligne par personne, « printf "nom:$(openssl passwd -6)\n" »
+  [[ -f "$CONF/htpasswd" ]] || put "$CONF/htpasswd" 640 root:www-data </dev/null
+  run chmod 751 "$CONF"
+  AUTH="    auth_basic \"DIG DEV\";
+    auth_basic_user_file $CONF/htpasswd;"
+fi
+if [[ -f "$CRT" || "$DRY" == 1 ]]; then
+  SSL="    ssl_certificate $CRT;
+    ssl_certificate_key $CKEY;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_cache shared:dig:5m;"
+  put "/etc/nginx/conf.d/$I.conf" 644 $R <<NGINX
+# DIG! ($ROLE), généré par deploy/vps/install.sh
+upstream ${I//-/_}_node { server 127.0.0.1:$PORT; keepalive 32; }
+server {
+    listen 80; listen [::]:80;
+    server_name $DOMAIN ${OLD[*]};
+    return 301 https://\$host\$request_uri;
+}
+server {
+    listen 443 ssl http2; listen [::]:443 ssl http2;
+    server_name $DOMAIN;
+$SSL
+    server_tokens off;
+    client_max_body_size 8m;
+    gzip on; gzip_proxied any; gzip_min_length 1024; gzip_vary on;
+    gzip_types text/css application/javascript text/javascript application/json application/manifest+json image/svg+xml;
+$AUTH
+    location / {
+        proxy_pass http://${I//-/_}_node;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        proxy_read_timeout 180s;
+    }
+}
+$(if (( ${#OLD[@]} )); then cat <<OLDN
+# Ancienne adresse : page « a déménagé » (reprend la partie d'un invité), liens et paramètres gardés. Jamais le serveur DEV.
+server {
+    listen 443 ssl http2; listen [::]:443 ssl http2;
+    server_name ${OLD[*]};
+$SSL
+    root /usr/local/share/dig/old-domain;
+    add_header Cache-Control "no-store" always;
+    add_header Referrer-Policy "strict-origin" always;
+    location = /sw.js { }
+    location /api/ { return 410; }
+    location / { try_files /index.html =404; }
+}
+OLDN
+fi)
+NGINX
+  for f in index.html sw.js; do sed "s#@NEW_ORIGIN@#https://$DOMAIN#g" "$HERE/old-domain/$f" | put "/usr/local/share/dig/old-domain/$f" 644 $R; done
+  if (( ! SHARED )); then run rm -f /etc/nginx/sites-enabled/default; fi
+  run nginx -t -q; run systemctl reload-or-restart nginx
+else say "pas de certificat : nginx sera configuré au prochain passage (--tls certbot, une fois le DNS en place)"; fi
+
+if (( ! SHARED )); then
+  say "8/8 pare-feu et SSH"
+  for p in 22/tcp 80/tcp 443/tcp; do run ufw allow "$p" >/dev/null; done
+  run ufw default deny incoming >/dev/null; run ufw --force enable >/dev/null
+  put /etc/fail2ban/jail.d/dig.conf 644 $R <<<'[sshd]
+enabled = true
+backend = systemd'
+  run systemctl enable -q --now fail2ban
+  if [[ "$ROLE" == production ]]; then
+    put /etc/ssh/sshd_config.d/10-dig-deploy.conf 644 $R <<<'Match User digdeploy
+    AuthorizedKeysFile /etc/ssh/dig-keys/%u
+    PasswordAuthentication no
+Match all'
+  fi
+  # Jamais de verrouillage dehors : mots de passe coupés seulement si une clé d'administration existe vraiment
+  if [[ -n "$ADMIN" ]]; then
+    AH="$(getent passwd "$ADMIN" | cut -d: -f6)"; [[ -n "$AH" && -s "$AH/.ssh/authorized_keys" ]] || die "$ADMIN n'a pas de clé SSH : SSH n'est pas durci"
+    [[ "$ADMIN" != root ]] || die "--admin-user : un compte sudo, pas root"
+    put /etc/ssh/sshd_config.d/05-dig.conf 644 $R <<<'PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+X11Forwarding no
+AllowTcpForwarding no'
+  else say "SSH non durci : relancer avec --admin-user <compte> une fois sa clé installée"; fi
+  (( DRY )) || { mkdir -p /run/sshd; sshd -t || die "configuration SSH invalide, non rechargée"; systemctl reload-or-restart ssh; }
+else say "8/8 machine partagée : rien"; fi
+say "terminé. Suite : docs/PROD-DEV.md"
