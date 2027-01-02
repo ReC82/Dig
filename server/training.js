@@ -9,7 +9,7 @@
  *     XP plus modeste (`xp.event`). Jamais une créature de recette, un essai gratuit ni un abandon. Un seul crédit par source : UNIQUE (source, ref) de `creature_xp_log`.
  *   - RÉCOLTE : `flat` de creatureExplore.applyYield, +`wood` bois tous les `everyLevels` niveaux, au plus `max`. Figé au départ, jamais
  *     multiplié, s'ajoute à la sacoche (#213). Chance de graine (#227) : +`seedStep` centièmes de point par niveau après le premier, `seedMax` au plus. Stamina, trouvailles et matériaux de construction inchangés. Statistiques de combat et durée de récolte par niveau : diglingStats.js (#254).
- *   - CAMP (`camp_entrainement`, type « training ») : une séance à la fois par village. Pièces débitées au lancement ; XP, coût et durée figés ;
+ *   - CAMP (`camp_entrainement`, type « training ») : une séance par emplacement, autant que l'effet `slots` du niveau du camp (#297), jamais deux pour le même Digling. Pièces débitées au lancement ; XP, coût et durée figés ;
  *     fin calculée par le serveur (hors ligne compris) ; récupération volontaire, unique, sans limite de temps. Le Digling n'est retenu que
  *     jusqu'à la fin de la séance (ni expédition ni grotte) ; sa stamina remonte normalement. Arrêt possible : ni XP ni remboursement.
  *   - DRAPEAU `training` (#131) : OFF = ni construction, ni séance, ni XP ni bonus sur les NOUVEAUX départs, aucun Digling retenu ; niveaux, XP,
@@ -20,6 +20,7 @@
 const db       = require('./db');
 const previews = require('./previews');
 const village  = require('./village');
+const Slots    = require('./workSlots');
 
 const conn = () => db.getDb();
 const { VillageError } = village;
@@ -98,6 +99,7 @@ function init() {
     CREATE TRIGGER IF NOT EXISTS trg_creature_xp_log_no_delete BEFORE DELETE ON creature_xp_log
       BEGIN SELECT RAISE(ABORT, 'creature_xp_log est en ajout seul (#214)'); END;
   `);
+  Slots.migrate('training_sessions', 'idx_training_active_user', 'user_id', "status = 'active'");   // #297
   village.registerKindGate(KIND, uid => (uid ? open(uid) : isPublic()));   // uid 0 = joueur ordinaire (vue du panel)
 }
 
@@ -235,7 +237,8 @@ function caveWon(userId, battle) {
 /** Seuils du jour atteints dans l'Épreuve des profondeurs (#245), dans la transaction de fin ; une ligne d'historique par épreuve. */
 function survivalDone(userId, uuid, runUuid, xp) { return open(userId) ? grant(uuid, 'survival', runUuid, xp) : null; }
 
-const active = userId => conn().prepare("SELECT * FROM training_sessions WHERE user_id = ? AND status = 'active'").get(userId) ?? null;
+/** Séances en cours ou finies à récupérer, par emplacement (#297). */
+const actives = userId => conn().prepare("SELECT * FROM training_sessions WHERE user_id = ? AND status = 'active' ORDER BY slot, id").all(userId);
 const _activeOf = uuid => conn().prepare("SELECT * FROM training_sessions WHERE creature_uuid = ? AND status = 'active'").get(uuid) ?? null;
 /** Temps restant pendant lequel ce Digling est retenu au camp (0 = libre, séance finie comprise). */
 function busyMs(uuid, nowMs = Date.now()) {
@@ -256,30 +259,41 @@ function _op(userId, kind, body, opts, fn) {
   return village.operate(userId, kind, body, opts, ctx => {
     const camp = ctx.state.buildings.find(b => b.kind === KIND);
     if (ctx.scope !== 'real' || !camp) throw new VillageError(409, 'Construis d\'abord ton camp d\'entraînement.', 'train_required');
-    return fn(ctx, active(userId), camp);
+    return fn(ctx, actives(userId), camp);
   });
 }
 
-/** Lance une séance. `version` = barème vu par le joueur : refus sans débit s'il a changé. */
+/**
+ * Lance une séance, ou la même pour plusieurs Diglings (`creatureUuids`, tout ou rien). `slot` : emplacement voulu pour un seul Digling, sinon le premier libre.
+ * `version` = barème vu par le joueur : refus sans débit s'il a changé.
+ */
 function start(userId, body = {}, opts = {}) {
-  return _op(userId, 'training_start', body, opts, ({ scope, stockKey, req, now }, cur, camp) => {
+  return _op(userId, 'training_start', body, opts, ({ scope, stockKey, req, now }, jobs, camp) => {
     const s = settings(), p = Object.hasOwn(s.programs, String(body.program ?? '')) ? s.programs[body.program] : null;
     if (!p) throw new VillageError(400, 'Séance inconnue.', 'bad_program');
+    const list = body.creatureUuids === undefined ? [body.creatureUuid] : body.creatureUuids;
+    if (!Array.isArray(list) || !list.length || list.length > 100 || new Set(list).size !== list.length) throw new VillageError(400, 'Choix de Diglings invalide.', 'bad_request');
     const site = _siteReady(camp, s);
     if (site > now) throw new VillageError(409, 'Le camp est encore en chantier.', 'train_site', { readyInMs: site - now });
-    if (cur) throw new VillageError(409, 'Le camp est déjà occupé.', 'train_busy');
+    const slots = Slots.pick(jobs.map(j => j.slot), Slots.capacity(TYPE, camp.level), body.slot, list.length);
+    if (!slots) throw new VillageError(409, 'Le camp est déjà occupé.', 'train_busy');
     if (body.version !== undefined && body.version !== s.version) throw new VillageError(409, 'Les séances viennent de changer : vérifie le nouveau coût.', 'recipe_changed');
     if (!p.enabled) throw new VillageError(409, 'Cette séance est en pause.', 'recipe_off');
-    const row = _row(String(body.creatureUuid ?? ''));
-    if (!row || row.owner_id !== userId || !eligible(row)) throw new VillageError(404, 'Digling introuvable.', 'train_unfit');
-    if (row.level >= s.curve.maxLevel) throw new VillageError(409, 'Ce Digling est au niveau maximum.', 'train_max');
-    if (_explore().isAway(row.uuid, now) || _explore().inCave(row.uuid)) throw new VillageError(409, 'Ce Digling est occupé ailleurs.', 'train_away');
-    if (require('./climate').sickMs(row.uuid, now)) throw new VillageError(409, 'Ce Digling est malade : soigne-le ou laisse-le guérir.', 'train_sick');   // #279
-    const cost = { coins: p.coins, gems: 0, fragments: 0, materials: {} };
+    const rows = list.map(uuid => {
+      const row = _row(String(uuid ?? ''));
+      if (!row || row.owner_id !== userId || !eligible(row)) throw new VillageError(404, 'Digling introuvable.', 'train_unfit');
+      if (jobs.some(j => j.creature_uuid === row.uuid)) throw new VillageError(409, 'Ce Digling a déjà une séance au camp.', 'train_busy');
+      if (row.level >= s.curve.maxLevel) throw new VillageError(409, 'Ce Digling est au niveau maximum.', 'train_max');
+      if (_explore().isAway(row.uuid, now) || _explore().inCave(row.uuid)) throw new VillageError(409, 'Ce Digling est occupé ailleurs.', 'train_away');
+      if (require('./climate').sickMs(row.uuid, now)) throw new VillageError(409, 'Ce Digling est malade : soigne-le ou laisse-le guérir.', 'train_sick');   // #279
+      return row;
+    });
+    const cost = { coins: p.coins * rows.length, gems: 0, fragments: 0, materials: {} };
     const paid = village.pay(scope, userId, stockKey, cost, req), readyMs = now + p.minutes * 60_000;
-    const id = Number(conn().prepare('INSERT INTO training_sessions (user_id, creature_uuid, program, xp, coins, version, started_ms, ready_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-      .run(userId, row.uuid, body.program, p.xp, p.coins, s.version, now, readyMs).lastInsertRowid);
-    const result = { sessionId: id, creatureUuid: row.uuid, program: body.program, readyMs };
+    const made = rows.map((row, i) => ({ creatureUuid: row.uuid, slot: slots[i],
+      sessionId: Number(conn().prepare('INSERT INTO training_sessions (user_id, creature_uuid, program, xp, coins, version, started_ms, ready_ms, slot) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .run(userId, row.uuid, body.program, p.xp, p.coins, s.version, now, readyMs, slots[i]).lastInsertRowid) }));
+    const result = { ...made[0], program: body.program, readyMs, ...(made.length > 1 ? { sessions: made } : {}) };
     return { payload: { ...result, xp: p.xp, version: s.version }, cost, result, paid };
   });
 }
@@ -287,22 +301,22 @@ function start(userId, body = {}, opts = {}) {
 function _close(id, status, now) {
   if (conn().prepare("UPDATE training_sessions SET status = ?, closed_ms = ? WHERE id = ? AND status = 'active'").run(status, now, id).changes !== 1) throw new VillageError(409, 'Séance déjà terminée.', 'train_empty');
 }
-const _mustBe = (cur, body) => { if (!cur || (body.sessionId !== undefined && body.sessionId !== cur.id)) throw new VillageError(409, 'Séance déjà terminée.', 'train_empty'); };
+const _pick = (jobs, body) => { const j = body.sessionId === undefined ? jobs[0] : jobs.find(x => x.id === body.sessionId); if (!j) throw new VillageError(409, 'Séance déjà terminée.', 'train_empty'); return j; };
 
-/** Récupère l'XP d'une séance finie : une seule fois, même depuis deux appareils. */
+/** Récupère l'XP d'une séance finie (`sessionId`, sinon la première finie) ou de toutes (`all: true`) : une seule fois chacune, même depuis deux appareils. */
 function collect(userId, body = {}, opts = {}) {
-  return _op(userId, 'training_collect', body, opts, ({ now }, cur) => {
-    _mustBe(cur, body);
+  return _op(userId, 'training_collect', body, opts, ({ now }, jobs) => {
+    const ready = jobs.filter(j => j.ready_ms <= now), cur = _pick(body.sessionId === undefined && ready.length ? ready : jobs, body);
     if (now < cur.ready_ms) throw new VillageError(409, 'La séance n\'est pas terminée.', 'train_wait', { readyInMs: cur.ready_ms - now });
-    _close(cur.id, 'done', now);
-    const up = grant(cur.creature_uuid, 'training', `session:${cur.id}`, cur.xp);
-    return { payload: { sessionId: cur.id, creatureUuid: cur.creature_uuid, gain: up }, result: { creatureUuid: cur.creature_uuid, gain: up } };
+    const got = (body.all === true ? ready : [cur]).map(j => { _close(j.id, 'done', now); return { sessionId: j.id, creatureUuid: j.creature_uuid, gain: grant(j.creature_uuid, 'training', `session:${j.id}`, j.xp) }; });
+    const more = got.length > 1 ? { sessions: got } : {};
+    return { payload: { ...got[0], ...more }, result: { creatureUuid: got[0].creatureUuid, gain: got[0].gain, ...more } };
   });
 }
 /** Arrête une séance en cours : Digling libre aussitôt, ni XP ni remboursement (annoncé avant confirmation). */
 function stop(userId, body = {}, opts = {}) {
-  return _op(userId, 'training_stop', body, opts, ({ now }, cur) => {
-    _mustBe(cur, body);
+  return _op(userId, 'training_stop', body, opts, ({ now }, jobs) => {
+    const cur = _pick(jobs, body);
     if (now >= cur.ready_ms) throw new VillageError(409, 'La séance est finie : récupère son XP.', 'train_ready');
     _close(cur.id, 'stopped', now);
     return { payload: { sessionId: cur.id, creatureUuid: cur.creature_uuid }, result: { creatureUuid: cur.creature_uuid, stopped: true } };
@@ -313,22 +327,23 @@ const cancelFor = uuid => conn().prepare("UPDATE training_sessions SET status = 
 
 // ── Vues joueur ─────────────────────────────────────────────────────────────────
 
-const _jobView = j => (j ? { id: j.id, creatureUuid: j.creature_uuid, program: j.program, xp: j.xp, startedAt: j.started_ms, endsAt: j.ready_ms } : null);
+const _jobView = j => (j ? { id: j.id, creatureUuid: j.creature_uuid, program: j.program, xp: j.xp, slot: j.slot, startedAt: j.started_ms, endsAt: j.ready_ms } : null);
 const buildSec = () => settings().buildMinutes * 60;
 
 /** Bloc `training` de la vue du village ; null = drapeau fermé pour ce compte. */
 function villageView(userId, buildings = [], nowMs = Date.now()) {
   if (!open(userId)) return null;
-  const s = settings(), camp = buildings.find(b => b.kind === KIND), j = active(userId), creatures = require('./creatures');
+  const s = settings(), camp = buildings.find(b => b.kind === KIND), mine = actives(userId), at = new Map(mine.map(j => [j.creature_uuid, j])), creatures = require('./creatures');
+  const jobs = mine.map(j => ({ ..._jobView(j), gain: preview(_row(j.creature_uuid), j.xp, s).gain }));
   const site = camp ? { startedAt: _builtMs(camp), endsAt: _siteReady(camp, s) } : null;
   const rows = !camp ? [] : conn().prepare("SELECT uuid, scope, owner_id, species_id, test, retired_at, level, xp, nickname, variant FROM creatures WHERE scope = 'real' AND owner_id = ? AND retired_at IS NULL ORDER BY hatched_at, uuid").all(userId).filter(eligible);
   return {
-    version: s.version, buildType: TYPE, site: site && site.endsAt > nowMs ? site : null, job: j ? { ..._jobView(j), gain: preview(_row(j.creature_uuid), j.xp, s).gain } : null,
+    version: s.version, buildType: TYPE, site: site && site.endsAt > nowMs ? site : null, slots: Slots.capacity(TYPE, camp?.level), jobs, job: jobs[0] ?? null,   // `job` : pages ouvertes avant #297
     programs: PROGRAMS.map(p => ({ ...p, ...s.programs[p.id] })),
     diglings: rows.map(r => {
       const sp = creatures.speciesView(r.species_id, false);
       return { uuid: r.uuid, names: r.nickname ? { fr: r.nickname } : sp.names, image: sp.image, icon: sp.icon, color: sp.color, variant: r.variant, progress: progress(r, s),
-        state: r.level >= s.curve.maxLevel ? 'max' : j?.creature_uuid === r.uuid && j.ready_ms > nowMs ? 'training' : _explore().isAway(r.uuid, nowMs) || _explore().inCave(r.uuid) ? 'away' : require('./climate').sickMs(r.uuid, nowMs) ? 'sick' : 'free',
+        state: r.level >= s.curve.maxLevel ? 'max' : at.has(r.uuid) ? (at.get(r.uuid).ready_ms > nowMs ? 'training' : 'ready') : _explore().isAway(r.uuid, nowMs) || _explore().inCave(r.uuid) ? 'away' : require('./climate').sickMs(r.uuid, nowMs) ? 'sick' : 'free',
         plans: Object.fromEntries(PROGRAMS.map(p => [p.id, preview(r, s.programs[p.id].xp, s)])) };
     }),
   };

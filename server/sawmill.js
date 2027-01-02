@@ -2,7 +2,7 @@
 /**
  * sawmill.js — Scierie du village et carriole de récolte (#281, GO du propriétaire du 31/12/2026).
  *
- *   - BÂTIMENT `scierie` (type « sawmill », 2×1) : placement et coût du moteur commun, un seul, sans niveau. Son prix ne demande ni planche ni lingot. Offerte une
+ *   - BÂTIMENT `scierie` (type « sawmill », 2×1) : placement, coût et niveaux du moteur commun, un seul. Un POSTE de travail par niveau (effet `slots`, #297). Son prix ne demande ni planche ni lingot. Offerte une
  *     fois à qui avait déjà un Atelier d'artisanat à l'ouverture : il y fabriquait ses planches.
  *   - PLANCHES (#199) : seule recette déplacée. Coût, durée et taille de lot restent UN réglage, celui de chestKeys.js ; objet, stock et provenance sont les mêmes.
  *     Scierie fermée pour un compte (drapeau OFF) = planches de nouveau à l'Atelier d'artisanat. Un lot commencé là-bas s'y récupère toujours.
@@ -10,7 +10,7 @@
  *     à part des deux sacoches (leather.js). Jamais deux par Digling, jamais une carriole sur deux Diglings (index uniques), aucun changement pendant une activité.
  *   - RÉCOLTE LONGUE : une option d'un départ ORDINAIRE (creatureExplore.depart, `long: true`), jamais d'une découverte ni d'un monde exclusif. `long` dit la durée,
  *     l'énergie, le nombre de récoltes enchaînées (`rounds`) et le nombre de fois l'XP. Règles figées au départ : `params.cart`.
- *   - FABRICATION : un lot à la fois, tout débité au lancement, échéance serveur, récupération volontaire et unique ; coût, durée et version figés au lancement.
+ *   - FABRICATION : un lot par poste, chacun avec sa recette et ses heures, tout débité au lancement, échéance serveur, récupération volontaire et unique ; coût, durée et version figés au lancement.
  *   - AJOUTER une carriole = une entrée dans CARTS et DEFAULTS.carts, et son image.
  */
 const db        = require('./db');
@@ -19,6 +19,7 @@ const monuments = require('./monuments');
 const origins   = require('./resourceOrigins');
 const previews  = require('./previews');
 const village   = require('./village');
+const Slots     = require('./workSlots');
 
 const conn = () => db.getDb();
 const KEY = 'sawmill', TYPE = 'scierie', KIND = 'sawmill';
@@ -94,6 +95,7 @@ function init() {
   `);
   // #295 : accélérations payées à l'Autel du bois pendant ce lot (server/altars.js). Colonne ajoutée, 0 par défaut.
   if (!conn().prepare('PRAGMA table_info(sawmill_crafts)').all().some(c => c.name === 'boosts')) conn().exec('ALTER TABLE sawmill_crafts ADD COLUMN boosts INTEGER NOT NULL DEFAULT 0');
+  Slots.migrate('sawmill_crafts', 'idx_sawmill_crafts_active', 'user_id', 'collected_ms IS NULL');   // #297
   village.registerKindGate(KIND, uid => (uid ? open(uid) : isPublic()));
   village.registerBuildOffer(KIND, offer);
   origins.register(KEY, 'crafting', () => CARTS.map(c => c.id));   // les planches gardent leur source d'origine (chestKeys.js)
@@ -160,9 +162,11 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
 
 /** Main experte (#160) : % de durée en moins, sur les NOUVELLES commandes de planches ; une carriole est un équipement, hors de cet effet. */
 const craftPct = (userId, item) => (item === PLANK.id ? require('./playerXp').effectOf(userId, 'main_experte') : 0);
-const active = userId => conn().prepare('SELECT * FROM sawmill_crafts WHERE user_id = ? AND collected_ms IS NULL').get(userId) ?? null;
-/** Lot en cours pour l'Autel du bois (#295) ; null = aucun. */
-function jobOf(userId) { const j = active(userId); return j && { id: j.id, item: j.item, qty: j.qty, startedAt: j.started_ms, endsAt: j.ready_ms }; }
+/** Lots en cours ou prêts, par poste (#297). */
+const actives = userId => conn().prepare('SELECT * FROM sawmill_crafts WHERE user_id = ? AND collected_ms IS NULL ORDER BY slot, id').all(userId);
+const _job = j => ({ id: j.id, item: j.item, qty: j.qty, slot: j.slot, startedAt: j.started_ms, endsAt: j.ready_ms });
+/** Lot `id` pour l'Autel du bois (#295), un seul poste à la fois ; null = il n'est plus en cours. */
+function jobOf(userId, id) { const j = actives(userId).find(x => x.id === id); return j ? _job(j) : null; }
 /** Avance l'échéance de CE lot, dans la transaction de l'appelant ; faux = le lot n'est plus celui qu'il a lu. Rien d'autre ne change. */
 const hasten = (userId, id, from, to) => conn().prepare('UPDATE sawmill_crafts SET ready_ms = ?, boosts = boosts + 1 WHERE id = ? AND user_id = ? AND ready_ms = ? AND collected_ms IS NULL').run(to, id, userId, from).changes === 1;
 /** Recette d'un objet de la Scierie : { enabled, minutes, coins, materials, maxQty } ; null = inconnu. */
@@ -175,16 +179,18 @@ function _op(userId, kind, body, opts, fn) {
   if (!open(userId)) throw new VillageError(404, 'Fonctionnalité indisponible.', 'sawmill_off');
   return village.operate(userId, kind, body, opts, ctx => {
     if (ctx.scope !== 'real') throw new VillageError(404, 'Fonctionnalité indisponible.', 'sawmill_off');
-    if (!ctx.state.buildings.some(b => b.kind === KIND)) throw new VillageError(409, 'Construis d\'abord ta Scierie.', 'sawmill_required');
-    return fn(ctx, active(userId));
+    const mill = ctx.state.buildings.find(b => b.kind === KIND);
+    if (!mill) throw new VillageError(409, 'Construis d\'abord ta Scierie.', 'sawmill_required');
+    return fn(ctx, actives(userId), mill);
   });
 }
-/** Lance un lot. `version` = barème vu par le joueur : refus sans débit s'il a changé. */
+/** Lance un lot au poste `slot`, sinon au premier libre. `version` = barème vu par le joueur : refus sans débit s'il a changé. */
 function start(userId, body = {}, opts = {}) {
   const id = String(body.item ?? ''), x = recipeOf(id), qty = body.qty ?? 1;
   if (!x) throw new VillageError(400, 'Recette inconnue.', 'bad_item');
-  return _op(userId, 'sawmill_start', body, opts, ({ scope, stockKey, req, now }, cur) => {
-    if (cur) throw new VillageError(409, 'La Scierie est déjà occupée.', 'sawmill_busy');
+  return _op(userId, 'sawmill_start', body, opts, ({ scope, stockKey, req, now }, jobs, mill) => {
+    const slot = Slots.pick(jobs.map(j => j.slot), Slots.capacity(TYPE, mill.level), body.slot)?.[0];
+    if (!slot) throw new VillageError(409, 'La Scierie est déjà occupée.', 'sawmill_busy');
     if (!Number.isSafeInteger(qty) || qty < 1 || qty > x.maxQty) throw new VillageError(400, `Quantité : entre 1 et ${x.maxQty}.`, 'bad_qty');
     const version = _version();
     if (body.version !== undefined && body.version !== version) throw new VillageError(409, 'La recette vient de changer : vérifie le nouveau coût.', 'recipe_changed');
@@ -193,29 +199,30 @@ function start(userId, body = {}, opts = {}) {
     if (body.pct !== undefined && body.pct !== pct) throw new VillageError(409, 'La durée vient de changer : vérifie-la.', 'recipe_changed');
     const cost = { coins: x.coins * qty, gems: 0, fragments: 0, materials: Object.fromEntries(Object.entries(x.materials).map(([k, q]) => [k, q * qty])) };
     const paid = village.pay(scope, userId, stockKey, cost, req), readyMs = now + craftMs(x.minutes * 60_000 * qty, pct);
-    const craftId = Number(conn().prepare('INSERT INTO sawmill_crafts (user_id, item, qty, cost, version, started_ms, ready_ms) VALUES (?, ?, ?, ?, ?, ?, ?)')
-      .run(userId, id, qty, JSON.stringify(cost), version, now, readyMs).lastInsertRowid);
-    const result = { craftId, item: id, qty, readyMs };
+    const craftId = Number(conn().prepare('INSERT INTO sawmill_crafts (user_id, item, qty, cost, version, started_ms, ready_ms, slot) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .run(userId, id, qty, JSON.stringify(cost), version, now, readyMs, slot).lastInsertRowid);
+    const result = { craftId, item: id, qty, slot, readyMs };
     return { payload: { ...result, version, ...(pct ? { pct } : {}) }, cost, result, paid };
   });
 }
-/** Range le lot prêt : planches dans l'inventaire, ou une carriole de plus. Une seule fois, même depuis deux appareils. */
+/** Range un lot prêt (`craftId`, sinon le premier prêt) ou tous (`all: true`) : planches dans l'inventaire, ou une carriole de plus. Une seule fois, même depuis deux appareils. */
 function collect(userId, body = {}, opts = {}) {
-  return _op(userId, 'sawmill_collect', body, opts, ({ now, req }, cur) => {
-    const gone = () => new VillageError(409, 'Ce lot a déjà été récupéré.', 'sawmill_empty');
-    if (!cur || (body.craftId !== undefined && body.craftId !== cur.id)) throw gone();
-    if (now < cur.ready_ms) throw new VillageError(409, 'La fabrication n\'est pas terminée.', 'sawmill_wait');
-    if (conn().prepare('UPDATE sawmill_crafts SET collected_ms = ? WHERE id = ? AND collected_ms IS NULL').run(now, cur.id).changes !== 1) throw gone();
-    let owned;
-    if (BY_ID.has(cur.item)) {
-      const gearId = Number(conn().prepare('INSERT INTO sawmill_gear (user_id, item, craft_id) VALUES (?, ?, ?)').run(userId, cur.item, cur.id).lastInsertRowid);
-      _log(gearId, userId, 'craft', null, req); owned = counts(userId)[cur.item].owned;
-    } else {
-      monuments.adjustStock('real', userId, cur.item, cur.qty, { kind: 'crafted', ref: `sawmill:${cur.id}` });
-      owned = monuments.stockOf('real', userId)[cur.item] ?? 0;
-    }
-    const out = { craftId: cur.id, item: cur.item, qty: cur.qty };
-    return { payload: out, result: { ...out, owned } };
+  return _op(userId, 'sawmill_collect', body, opts, ({ now, req }, jobs) => {
+    const gone = () => new VillageError(409, 'Ce lot a déjà été récupéré.', 'sawmill_empty'), ready = jobs.filter(j => j.ready_ms <= now);
+    const mine = body.craftId === undefined ? jobs : jobs.filter(j => j.id === body.craftId), take = body.all === true ? ready : mine.filter(j => j.ready_ms <= now).slice(0, 1);
+    if (!mine.length) throw gone();
+    if (!take.length) throw new VillageError(409, 'La fabrication n\'est pas terminée.', 'sawmill_wait');
+    const out = take.map(cur => {
+      if (conn().prepare('UPDATE sawmill_crafts SET collected_ms = ? WHERE id = ? AND collected_ms IS NULL').run(now, cur.id).changes !== 1) throw gone();
+      if (BY_ID.has(cur.item)) {
+        const gearId = Number(conn().prepare('INSERT INTO sawmill_gear (user_id, item, craft_id) VALUES (?, ?, ?)').run(userId, cur.item, cur.id).lastInsertRowid);
+        _log(gearId, userId, 'craft', null, req);
+      } else monuments.adjustStock('real', userId, cur.item, cur.qty, { kind: 'crafted', ref: `sawmill:${cur.id}` });
+      return { craftId: cur.id, item: cur.item, qty: cur.qty };
+    });
+    const owned = BY_ID.has(out[0].item) ? counts(userId)[out[0].item].owned : monuments.stockOf('real', userId)[out[0].item] ?? 0;
+    const more = out.length > 1 ? { items: out } : {};
+    return { payload: { ...out[0], ...more }, result: { ...out[0], ...more, owned } };
   });
 }
 
@@ -278,15 +285,16 @@ function villageItems() {
   const res = monuments.resources(), ids = new Set([PLANK.id, ...CARTS.map(c => c.id)].flatMap(id => Object.keys(recipeOf(id).materials)).filter(k => res.has(k)));
   return Object.fromEntries([...ids].map(k => [k, { names: res.get(k).names, image: res.get(k).image, icon: res.get(k).icon ?? null }]));
 }
+const _level = userId => conn().prepare("SELECT MAX(level) n FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = ?").get(userId, TYPE).n ?? 1;
 const _built = userId => !!conn().prepare("SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = ? LIMIT 1").get(userId, TYPE);
 const _item = c => ({ id: c.id, names: c.names, image: c.image, icon: c.icon });
 /** Bloc `sawmill` de la vue du village ; null = fermée pour ce compte. */
 function villageView(userId) {
   if (!open(userId)) return null;
-  const j = active(userId), own = counts(userId), stock = monuments.stockOf('real', userId);
+  const jobs = actives(userId).map(_job), own = counts(userId), stock = monuments.stockOf('real', userId);
   const items = [{ ..._item(PLANK), plank: true, owned: stock[PLANK.id] ?? 0, ...recipeOf(PLANK.id), pct: craftPct(userId, PLANK.id) }, ...CARTS.map(c => ({ ..._item(c), ...own[c.id], ...recipeOf(c.id), long: longOf(c.id) }))];
   return { type: TYPE, version: _version(), items, resources: villageItems(),
-    job: j ? { id: j.id, item: j.item, qty: j.qty, startedAt: j.started_ms, endsAt: j.ready_ms } : null };
+    slots: Slots.capacity(TYPE, _level(userId)), jobs, job: jobs[0] ?? null };   // `job` : pages ouvertes avant #297
 }
 /** Écrans des Diglings : carrioles possédées et règles des récoltes longues ; null = rien à montrer. Fermée : carrioles visibles, départs longs impossibles. */
 function creaturesView(userId) {

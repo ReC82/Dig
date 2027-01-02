@@ -90,7 +90,7 @@ test('niveau de Fonderie : platine au niveau 2, durée affichée par métal, For
   const p = player({ level: 2 }); melt(p, 'lingot_platine'); smelting.updateSettings({ recipes: { lingot_platine: { level: 5, minutes: 60 } } });
   clock += 20 * MIN; assert.deepStrictEqual(take(p), { item: 'lingot_platine', qty: 1 }, 'lot figé'); refused(p, () => melt(p, 'lingot_platine'), 'smelt_level');
   smelting.updateSettings({ recipes: { lingot_platine: { level: 2, minutes: 20 } } }); assert.deepStrictEqual(smelting.settings().recipes, smelting.DEFAULTS.recipes);
-  for (const level of [0, 6, null]) err(() => smelting.updateSettings({ recipes: { lingot_or: { level } } }), 'bad_setting');
+  for (const level of [0, 31, null]) err(() => smelting.updateSettings({ recipes: { lingot_or: { level } } }), 'bad_setting');
 });
 
 test('stock prêt mélangé : deux métaux gardés à part, comptés ensemble dans la taille du stock, pris une fois', () => {

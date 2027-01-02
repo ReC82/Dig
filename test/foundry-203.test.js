@@ -32,6 +32,7 @@ const V = uid => village.playerView(uid), S = uid => V(uid).smelting, cat = uid 
 const stock = uid => monuments.stockOf('real', uid), coins = uid => JSON.parse(db.getUserSave(uid).data).coinsCents / 100;
 const free = (x, y) => ({ type: 'fonderie', x, y, free: true });
 const setLevel = (uid, n) => c().prepare("UPDATE village_buildings SET level = ? WHERE user_id = ? AND type = 'fonderie'").run(n, uid);
+const maxHouse = uid => c().prepare("UPDATE village_buildings SET level = 10 WHERE user_id = ? AND type = 'maison'").run(uid);   // #297 : niveau ≤ maison
 /** Lot de l'ancienne version : seules les colonnes d'avant #203. */
 const legacy = (uid, qty, started) => Number(c().prepare("INSERT INTO village_smelts (scope, user_id, recipe, output, qty, cost, version, started_ms, ready_ms) VALUES ('real', ?, 'lingot_fer', 'lingot_fer', ?, '{}', 1, ?, ?)").run(uid, qty, started, started + qty * 15 * MIN).lastInsertRowid);
 let clock = Date.parse('2026-12-28T10:00:00Z'), seq = 0;
@@ -137,8 +138,8 @@ test('stock plein : pause sans perte ni temps accumulé, reprise à la récupér
 });
 
 test('niveaux : tables du GO, effet dès le lingot suivant et à l\'heure exacte des travaux ; niveau de Forge sans effet', () => {
-  const u = player(); go(village.build, u, free(12, 16));
-  assert.deepStrictEqual(S(u).levels.map(l => [l.level, l.stock, l.unitMs / MIN]), [[1, 5, 15], [2, 8, 15], [3, 12, 14], [4, 16, 13], [5, 20, 12]]);
+  const u = player(); maxHouse(u); go(village.build, u, free(12, 16));
+  assert.deepStrictEqual(S(u).levels.slice(0, 5).map(l => [l.level, l.stock, l.unitMs / MIN]), [[1, 5, 15], [2, 20, 15], [3, 30, 14], [4, 40, 13], [5, 50, 12]]);
   assert.ok(village.levels('fonderie').every(l => !l.recipe.materials.lingot_fer), 'aucun lingot demandé');
   c().prepare("UPDATE village_buildings SET level = 5 WHERE user_id = ? AND type = 'forge'").run(u);
   assert.deepStrictEqual([S(u).cap, S(u).level], [5, 1]);
@@ -147,10 +148,10 @@ test('niveaux : tables du GO, effet dès le lingot suivant et à l\'heure exacte
   const b = V(u).buildings.find(x => x.type === 'fonderie'); assert.deepStrictEqual([b.next.level, b.next.durationSec, b.next.recipe.coins], [3, 3600, 60_000]);
   go(village.upgrade, u, { buildingId: b.id });
   clock = t0 + 59 * MIN; assert.deepStrictEqual([S(u).out.total, S(u).job.unitMs], [3, 15 * MIN]);
-  clock = t0 + 60 * MIN + 14 * MIN * 6; assert.deepStrictEqual([S(u).out.total, S(u).job, S(u).cap, V(u).buildings.find(x => x.type === 'fonderie').level], [10, null, 12, 3]);
+  clock = t0 + 60 * MIN + 14 * MIN * 6; assert.deepStrictEqual([S(u).out.total, S(u).job, S(u).cap, V(u).buildings.find(x => x.type === 'fonderie').level], [10, null, 30, 3]);
   take(u);
   // Plein au niveau 1, amélioré pendant une absence : la file repart à l'heure de fin des travaux
-  const w = player(); go(village.build, w, free(12, 16)); const t1 = clock; melt(w, 8);
+  const w = player(); maxHouse(w); go(village.build, w, free(12, 16)); const t1 = clock; melt(w, 8);
   clock = t1 + 80 * MIN; go(village.upgrade, w, { buildingId: V(w).buildings.find(x => x.type === 'fonderie').id });   // 30 min → 110 min
   clock = t1 + 10 * H; assert.deepStrictEqual([S(w).out.total, S(w).job], [8, null]);
   assert.strictEqual(c().prepare('SELECT collected_ms t FROM village_smelts WHERE user_id = ?').get(w).t, t1 + 155 * MIN);
@@ -164,10 +165,10 @@ test('durée : l\'unité commencée garde la sienne, base figée au lancement, j
   clock = t0 + 27 * MIN; assert.strictEqual(S(u).job.endsAt, t0 + 39 * MIN, 'réglage sans effet sur le lot en cours');
   smelting.updateSettings({ recipes: { lingot_fer: { minutes: 15 } } }); clock = t0 + 39 * MIN; assert.strictEqual(take(u), 3);
   const rows = village.levels('fonderie').map(({ level, recipe, durationSec, effects }) => ({ level, recipe, durationSec, effects })), v = village.catalog().find(x => x.id === 'fonderie').levelsVersion;
-  village.saveLevels('fonderie', { levels: rows.map(r => (r.level === 5 ? { ...r, effects: { stock: 20, savedMin: 14 } } : r)) });
+  village.saveLevels('fonderie', { levels: rows.map(r => (r.level >= 5 ? { ...r, effects: { ...r.effects, savedMin: 14 } } : r)) });
   assert.strictEqual(S(u).levels[4].unitMs, 12 * MIN); assert.strictEqual(village.catalog().find(x => x.id === 'fonderie').levelsVersion, v + 1, 'barème versionné');
-  err(() => village.saveLevels('fonderie', { levels: rows.map(r => (r.level === 3 ? { ...r, effects: { stock: 7, savedMin: 1 } } : r)) }), 'bad_levels');
-  err(() => village.saveLevels('fonderie', { levels: rows.map(r => (r.level === 1 ? { ...r, effects: { stock: 0, savedMin: 0 } } : r)) }), 'bad_effect');
+  err(() => village.saveLevels('fonderie', { levels: rows.map(r => (r.level === 3 ? { ...r, effects: { ...r.effects, stock: 7 } } : r)) }), 'bad_levels');
+  err(() => village.saveLevels('fonderie', { levels: rows.map(r => (r.level === 1 ? { ...r, effects: { ...r.effects, stock: 0 } } : r)) }), 'bad_effect');
   village.saveLevels('fonderie', { levels: rows });
 });
 
@@ -206,7 +207,7 @@ test('migration : rejouable, lots déjà récupérés laissés tranquilles ; l\'
 test('drapeau refermé : pose fermée, Fonderie, niveau et production conservés', () => {
   const u = player(), w = player(); go(village.build, u, free(12, 16)); setLevel(u, 3); melt(u, 6);
   previews.updateSettings('foundry_building', { mode: 'off' });
-  assert.deepStrictEqual([S(u).cap, S(u).host, cat(w).status], [12, 'foundry', 'soon']); err(() => go(village.build, w, free(12, 16)), 'unavailable');
+  assert.deepStrictEqual([S(u).cap, S(u).host, cat(w).status], [30, 'foundry', 'soon']); err(() => go(village.build, w, free(12, 16)), 'unavailable');
   clock += 6 * 14 * MIN; assert.strictEqual(take(u), 6);
   previews.updateSettings('foundry_building', { mode: 'public', ...GO });
 });

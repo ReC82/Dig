@@ -67,13 +67,16 @@ const LEVEL_EFFECTS = {
   // Maroquinerie (#256) : niveau du bâtiment → sacoches ouvertes (server/leather.js).
   leather: { tier: { min: 1, max: 3, label: 'sacoches ouvertes (1 simples, 2 + spécialisées, 3 + grandes)' } },
   // Fonderie (#203) : taille du stock de lingots prêts et minutes gagnées par lingot (server/smelting.js, au plus 20 % de la durée de base).
-  foundry: { stock: { min: 1, max: 100, label: 'lingots gardés en stock' }, savedMin: { min: 0, max: 60, label: 'minutes gagnées par lingot' } },
+  foundry: { slots: { min: 1, max: 30, label: 'lignes de fonte en parallèle' }, stock: { min: 1, max: 300, label: 'lingots gardés en stock (toutes lignes)' }, savedMin: { min: 0, max: 60, label: 'minutes gagnées par lingot' } },
   // Incubateur (#216) : niveau du bâtiment → œufs couvés en même temps (server/creatures.js). Sans table (événementiel) : un seul.
   incubator: { slots: { min: 1, max: 12, label: 'emplacements d\'œufs' } },
   // Ferme (#227) : points ajoutés à la chance de retrouver la graine à la récolte (server/farm.js), dans la limite du plafond de chaque plante.
   farm: { seedBonus: { min: 0, max: 35, label: 'points de chance de graine à la récolte' } },
   // Puits (#236) : seaux remontés par cycle manuel (server/well.js), figés à la descente. Borné à 5 (GO du propriétaire).
   well: { buckets: { min: 1, max: 5, label: 'seaux par collecte' } },
+  // #297 : Diglings entraînés en même temps (server/training.js) et fabrications en même temps (server/sawmill.js).
+  training: { slots: { min: 1, max: 30, label: 'Diglings entraînés en même temps' } },
+  sawmill: { slots: { min: 1, max: 30, label: 'fabrications en même temps' } },
 };
 
 /**
@@ -308,17 +311,53 @@ const INCUBATOR_LEVELS = [
   { level: 4, durationSec: 2 * 3600, effects: { slots: 5 }, recipe: { coins: 150_000, gems: 0, fragments: 0, materials: { charbon: 25, minerai_fer: 15 } } },
   { level: 5, durationSec: 4 * 3600, effects: { slots: 6 }, recipe: { coins: 350_000, gems: 0, fragments: 0, materials: { minerai_fer: 20, minerai_or: 5 } } },
 ];
+const H = 3600, _lvRow = ([level, effects, coins, sec, materials]) => ({ level, durationSec: sec, effects, recipe: { coins, gems: 0, fragments: 0, materials } });
 /**
- * Niveaux de la Fonderie (#203, GO du propriétaire du 28/12/2026) : stock 5/8/12/16/20, 15/15/14/13/12 min par lingot. Coûts et durées alignés sur
- * l'Incubateur, réversibles au panel : pièces et minerais courants, jamais un lingot (sinon la Fonderie s'attendrait elle-même).
+ * Niveaux de la Fonderie (#203, puis #297) : une ligne de fonte par niveau ; 15/15/14/13/12 min par lingot, jamais moins ensuite (les lignes suffisent). Stock commun :
+ * 5 au niveau 1, puis un lot complet de 10 par ligne. Réversibles au panel : pièces et minerais courants, jamais un lingot (sinon la Fonderie s'attendrait elle-même).
  */
 const FOUNDRY_LEVELS = [
-  { level: 1, durationSec: 0, effects: { stock: 5, savedMin: 0 }, recipe: { coins: 0, gems: 0, fragments: 0, materials: {} } },
-  { level: 2, durationSec: 1800, effects: { stock: 8, savedMin: 0 }, recipe: { coins: 20_000, gems: 0, fragments: 0, materials: { granite: 10, charbon: 15 } } },
-  { level: 3, durationSec: 3600, effects: { stock: 12, savedMin: 1 }, recipe: { coins: 60_000, gems: 0, fragments: 0, materials: { granite: 15, minerai_fer: 10 } } },
-  { level: 4, durationSec: 2 * 3600, effects: { stock: 16, savedMin: 2 }, recipe: { coins: 150_000, gems: 0, fragments: 0, materials: { charbon: 25, minerai_fer: 20 } } },
-  { level: 5, durationSec: 4 * 3600, effects: { stock: 20, savedMin: 3 }, recipe: { coins: 350_000, gems: 0, fragments: 0, materials: { minerai_fer: 30, minerai_or: 5 } } },
-];
+  [1, { slots: 1, stock: 5, savedMin: 0 }, 0, 0, {}],
+  [2, { slots: 2, stock: 20, savedMin: 0 }, 20_000, H / 2, { granite: 10, charbon: 15 }],
+  [3, { slots: 3, stock: 30, savedMin: 1 }, 60_000, H, { granite: 15, minerai_fer: 10 }],
+  [4, { slots: 4, stock: 40, savedMin: 2 }, 150_000, 2 * H, { charbon: 25, minerai_fer: 20 }],
+  [5, { slots: 5, stock: 50, savedMin: 3 }, 350_000, 4 * H, { minerai_fer: 30, minerai_or: 5 }],
+  [6, { slots: 6, stock: 60, savedMin: 3 }, 1_800_000, 6 * H, { gres: 40, minerai_or: 8 }],
+  [7, { slots: 7, stock: 70, savedMin: 3 }, 2_600_000, 8 * H, { granite: 15, quartz: 10 }],
+  [8, { slots: 8, stock: 80, savedMin: 3 }, 3_600_000, 10 * H, { gres: 50, minerai_argent: 6 }],
+  [9, { slots: 9, stock: 90, savedMin: 3 }, 4_800_000, 12 * H, { granite: 20, obsidienne: 10 }],
+  [10, { slots: 10, stock: 100, savedMin: 3 }, 6_500_000, 16 * H, { gres: 60, minerai_or: 15, minerai_argent: 8 }],
+].map(_lvRow);
+/** Stock de la Fonderie avant #297, niveaux 1 à 5 : relevé une fois par FOUNDRY_LINES_DECISION s'il n'a pas été réglé au panel. */
+const FOUNDRY_STOCK_203 = [5, 8, 12, 16, 20];
+/**
+ * Niveaux du Camp d'entraînement et de la Scierie (#297, GO du propriétaire du 02/01/2027) : un emplacement de plus par niveau, ni durée ni XP ni recette changées. Niveau 2
+ * au prix de l'Incubateur, puis pièces surtout (#276) et matières qui s'accumulent (#288) : bois, grès, or, quartz. Ni planche ni lingot.
+ */
+const TRAINING_LEVELS = [
+  [1, { slots: 1 }, 0, 0, {}],
+  [2, { slots: 2 }, 20_000, H / 2, { bois: 10, gres: 15 }],
+  [3, { slots: 3 }, 100_000, H, { bois: 12, gres: 20, quartz: 3 }],
+  [4, { slots: 4 }, 400_000, 2 * H, { bois: 15, granite: 10, minerai_or: 4 }],
+  [5, { slots: 5 }, 1_000_000, 4 * H, { bois: 18, gres: 30, quartz: 6 }],
+  [6, { slots: 6 }, 1_500_000, 6 * H, { bois: 20, granite: 12, minerai_argent: 4 }],
+  [7, { slots: 7 }, 2_200_000, 8 * H, { bois: 24, gres: 40, minerai_or: 8 }],
+  [8, { slots: 8 }, 3_200_000, 10 * H, { bois: 28, granite: 15, quartz: 10 }],
+  [9, { slots: 9 }, 4_400_000, 12 * H, { bois: 32, gres: 50, obsidienne: 8 }],
+  [10, { slots: 10 }, 6_000_000, 16 * H, { bois: 36, granite: 20, minerai_or: 10, minerai_argent: 8 }],
+].map(_lvRow);
+const SAWMILL_LEVELS = [
+  [1, { slots: 1 }, 0, 0, {}],
+  [2, { slots: 2 }, 20_000, H / 2, { bois: 10, pierre: 20 }],
+  [3, { slots: 3 }, 90_000, H, { bois: 16, gres: 20 }],
+  [4, { slots: 4 }, 350_000, 2 * H, { bois: 22, gres: 25, minerai_or: 3 }],
+  [5, { slots: 5 }, 900_000, 4 * H, { bois: 28, granite: 12, quartz: 5 }],
+  [6, { slots: 6 }, 1_400_000, 6 * H, { bois: 34, gres: 35, minerai_or: 6 }],
+  [7, { slots: 7 }, 2_000_000, 8 * H, { bois: 40, granite: 15, minerai_argent: 4 }],
+  [8, { slots: 8 }, 3_000_000, 10 * H, { bois: 46, gres: 45, quartz: 10 }],
+  [9, { slots: 9 }, 4_000_000, 12 * H, { bois: 52, granite: 18, obsidienne: 8 }],
+  [10, { slots: 10 }, 5_500_000, 16 * H, { bois: 60, gres: 60, minerai_or: 10, minerai_argent: 6 }],
+].map(_lvRow);
 /**
  * Niveaux de la Ferme (#227, GO du propriétaire du 28/12/2026) : +5 points de chance par niveau, soit 65 → 85 % pour une plante ordinaire (60 % sans
  * Ferme). Coûts et durées alignés sur l'Incubateur, réversibles au panel : pièces et matériaux courants, ni graine, ni récolte, ni gemme, ni fragment.
@@ -347,7 +386,7 @@ const WELL_LEVELS = [
   { level: 4, durationSec: 2 * 3600, effects: { buckets: 4 }, recipe: { coins: 50_000, gems: 0, fragments: 0, materials: { pierre: 80, planche_bois: 6, lingot_fer: 2 } } },
   { level: 5, durationSec: 4 * 3600, effects: { buckets: 5 }, recipe: { coins: 100_000, gems: 0, fragments: 0, materials: { pierre: 120, planche_bois: 8, lingot_fer: 4 } } },
 ];
-const LEVELS_ON = ['sanctuaire', 'artisanat', 'incubateur', 'fonderie', 'ferme', 'maroquinerie', 'puits'];
+const LEVELS_ON = ['sanctuaire', 'artisanat', 'incubateur', 'fonderie', 'ferme', 'maroquinerie', 'puits', 'camp_entrainement', 'scierie'];
 
 /**
  * Maison évolutive (#136, GO du propriétaire du 18/12/2026) : le niveau de la maison fixe le nombre MAXIMAL
@@ -401,6 +440,8 @@ const DEFAULT_LEVELS = {
   ferme: FARM_LEVELS,
   maroquinerie: LEATHER_LEVELS,
   puits: WELL_LEVELS,
+  camp_entrainement: TRAINING_LEVELS,
+  scierie: SAWMILL_LEVELS,
 };
 /**
  * Barème des extensions PROPOSÉ au propriétaire (#136, retour du 20/12/2026 : « ~12 000 pièces beaucoup trop bon
@@ -554,6 +595,7 @@ function _migrateLevels() {
   add('village_settings', 'parcel_fragments', 'TEXT');
   add('village_settings', 'parcel_coins', 'TEXT');   // #136 (20/12) : pièces par rang d'extension, vide = croissance
   add('village_settings', 'forge_tiers_mode', "TEXT NOT NULL DEFAULT 'off'");   // #180 : paliers du bâtiment Forge
+  add('village_settings', 'house_cap', 'INTEGER NOT NULL DEFAULT 1');   // #297 : niveau d'un bâtiment ≤ niveau de la maison
   add('village_settings', 'parcel_ranks', 'TEXT');   // #199 : barème par rang (matériaux, durée, maison), vide = ancien barème instantané
   // #199 : aménagement d'une parcelle, payé au lancement, attribué par le serveur à l'échéance. La clé primaire de cette table n'admet qu'UN chantier.
   // #233 : les chantiers suivants vont dans `village_parcel_works_more`. Aucune ligne n'est déplacée : un retour arrière du code relit le premier
@@ -820,6 +862,22 @@ const HOUSE_LEVELS_DECISION = { id: 'issue258-house-levels-2026-12-30', configKe
   } };
 const applyHouseLevels = () => applyOwnerDecisions([HOUSE_LEVELS_DECISION]);
 
+/**
+ * #297 : la Fonderie en place reçoit ses lignes parallèles et ses niveaux 6 et suivants. Coûts, durées et minutes gagnées des niveaux existants inchangés ; un stock réglé au
+ * panel n'est jamais baissé. Table déjà allongée ou raccourcie au panel : lignes seulement. Camp et Scierie n'avaient aucune table : insérée par init().
+ */
+const FOUNDRY_LINES_DECISION = { id: 'issue297-foundry-lines-2027-01-02', configKey: 'village_levels_fonderie',
+  note: 'GO du propriétaire du 02/01/2027 (#297) : Fonderie à une ligne de fonte par niveau, jusqu\'au niveau maximal de la maison ; lots, lingots et niveaux acquis inchangés',
+  apply: d => {
+    const old = levels('fonderie').map(({ level, recipe, durationSec, effects }) => ({ level, recipe, durationSec, effects })), fresh = l => FOUNDRY_LEVELS.find(x => x.level === l)?.effects;
+    if (!old.length) return { fonderie: 'absente' };
+    const rows = old.map((x, i) => ({ ...x, effects: { slots: x.level, ...x.effects, stock: x.effects.stock === FOUNDRY_STOCK_203[i] ? fresh(x.level).stock : x.effects.stock } }));
+    const more = rows.length === FOUNDRY_STOCK_203.length ? FOUNDRY_LEVELS.slice(rows.length).map(x => ({ ...x, effects: { ...x.effects, stock: Math.max(x.effects.stock, rows.at(-1).effects.stock), savedMin: Math.max(x.effects.savedMin, rows.at(-1).effects.savedMin) } })) : [];
+    saveLevels('fonderie', { levels: [...rows, ...more] }, { actor: `décision ${d.id}` });
+    return { fonderie: `lignes 1 à ${rows.length + more.length}`, added: more.length };
+  } };
+const applyFoundryLines = () => applyOwnerDecisions([FOUNDRY_LINES_DECISION]);
+
 /** Barème des extensions validé le 21/12 (#136, GO du propriétaire) : la dernière valeur se répète (rangs 9–12 = 5 M / 5). */
 const GO_PARCEL_COINS = [50_000, 100_000, 200_000, 400_000, 1_250_000, 2_000_000, 3_000_000, 5_000_000];
 const GO_PARCEL_FRAGMENTS = [0, 0, 1, 1, 2, 3, 4, 5];
@@ -910,7 +968,7 @@ function _normRecipe(r) {
 
 function settings() {
   const r = conn().prepare('SELECT * FROM village_settings WHERE id = 1').get();
-  if (!r) return { ...DEFAULT_SETTINGS, workSlots: 1, levelsPilots: [], parcelFragments: [], parcelCoins: [], parcelRanks: [], forgeTiersMode: 'off', updatedAt: null, updatedBy: null };
+  if (!r) return { ...DEFAULT_SETTINGS, workSlots: 1, levelsPilots: [], parcelFragments: [], parcelCoins: [], parcelRanks: [], forgeTiersMode: 'off', houseCap: 1, updatedAt: null, updatedBy: null };
   return { parcelSize: r.parcel_size, gridParcels: r.grid_parcels, maxParcels: r.max_parcels, parcelGrowth: r.parcel_growth, longPressMs: r.long_press_ms,
     landRecipe: _normRecipe(_json(r.land_recipe, {})), parcelRecipe: _normRecipe(_json(r.parcel_recipe, {})),
     workSlots: Number.isSafeInteger(r.work_slots) && r.work_slots > 0 ? r.work_slots : 1,
@@ -919,6 +977,7 @@ function settings() {
     parcelCoins: _coinList(_json(r.parcel_coins, [])),
     parcelRanks: _json(r.parcel_ranks, []) || [],
     forgeTiersMode: LEVEL_MODES.includes(r.forge_tiers_mode) ? r.forge_tiers_mode : 'off',
+    houseCap: r.house_cap === 0 ? 0 : 1,
     updatedAt: r.updated_at, updatedBy: r.updated_by };
 }
 const _coinList = v => (Array.isArray(v) ? v.filter(n => Number.isSafeInteger(n) && n >= 0 && n <= MAX_COINS).slice(0, MAX_RANKS) : []);
@@ -1002,7 +1061,7 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
       if (!Number.isSafeInteger(v) || v < min || v > max) throw new VillageError(400, `${k} : entier entre ${min} et ${max}.`, 'bad_setting');
       next[k] = v;
     };
-    int('parcelSize', 2, 8); int('gridParcels', 3, 15); int('maxParcels', 1, 225); int('longPressMs', 300, 3000); int('workSlots', 1, 5);
+    int('parcelSize', 2, 8); int('gridParcels', 3, 15); int('maxParcels', 1, 225); int('longPressMs', 300, 3000); int('workSlots', 1, 5); int('houseCap', 0, 1);
     if (input.levelsPilots !== undefined) next.levelsPilots = _resolvePilots(input.levelsPilots);
     if (input.forgeTiersMode !== undefined) {
       if (!LEVEL_MODES.includes(input.forgeTiersMode)) throw new VillageError(400, 'Paliers de la Forge : off, pilot ou on.', 'bad_setting');
@@ -1038,14 +1097,14 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     if (input.landRecipe !== undefined) next.landRecipe = _checkRecipe(input.landRecipe, 'Terrain initial');
     if (input.parcelRecipe !== undefined) next.parcelRecipe = _checkRecipe(input.parcelRecipe, 'Extension');
     const changes = {};
-    for (const k of ['parcelSize', 'gridParcels', 'maxParcels', 'parcelGrowth', 'longPressMs', 'landRecipe', 'parcelRecipe', 'workSlots', 'levelsPilots', 'parcelFragments', 'parcelCoins', 'parcelRanks', 'forgeTiersMode']) {
+    for (const k of ['parcelSize', 'gridParcels', 'maxParcels', 'parcelGrowth', 'longPressMs', 'landRecipe', 'parcelRecipe', 'workSlots', 'levelsPilots', 'parcelFragments', 'parcelCoins', 'parcelRanks', 'forgeTiersMode', 'houseCap']) {
       if (JSON.stringify(next[k]) !== JSON.stringify(before[k])) changes[k] = { from: before[k], to: next[k] };
     }
     if (Object.keys(changes).length) {
       conn().prepare(`UPDATE village_settings SET parcel_size = ?, grid_parcels = ?, max_parcels = ?, parcel_growth = ?, long_press_ms = ?, land_recipe = ?,
-          parcel_recipe = ?, work_slots = ?, levels_pilots = ?, parcel_fragments = ?, parcel_coins = ?, parcel_ranks = ?, forge_tiers_mode = ?, updated_at = datetime('now'), updated_by = ? WHERE id = 1`)
+          parcel_recipe = ?, work_slots = ?, levels_pilots = ?, parcel_fragments = ?, parcel_coins = ?, parcel_ranks = ?, forge_tiers_mode = ?, house_cap = ?, updated_at = datetime('now'), updated_by = ? WHERE id = 1`)
         .run(next.parcelSize, next.gridParcels, next.maxParcels, next.parcelGrowth, next.longPressMs, JSON.stringify(next.landRecipe), JSON.stringify(next.parcelRecipe),
-          next.workSlots, JSON.stringify(next.levelsPilots), JSON.stringify(next.parcelFragments), JSON.stringify(next.parcelCoins), JSON.stringify(next.parcelRanks), next.forgeTiersMode, actor);
+          next.workSlots, JSON.stringify(next.levelsPilots), JSON.stringify(next.parcelFragments), JSON.stringify(next.parcelCoins), JSON.stringify(next.parcelRanks), next.forgeTiersMode, next.houseCap, actor);
       _audit('settings', changes, actor);
     }
     return { changed: Object.keys(changes).length > 0, changes };
@@ -1316,6 +1375,16 @@ function _settle(scope, userId) {
   });
 }
 
+/**
+ * #297 — niveau de maison qui manque pour porter ce bâtiment au niveau `level` ; null = rien ne manque. Règle commune : niveau demandé ≤ niveau ACHEVÉ de la maison (une
+ * maison en travaux garde son niveau actuel). Ne vise que la prochaine amélioration : niveaux acquis et travaux en cours intacts. Hors règle : la maison, un bâtiment de
+ * recette, les améliorations par matériau de la Forge, et tout le monde quand les niveaux de la maison sont fermés ou la règle coupée au panel (`houseCap`).
+ */
+function _houseNeed(state, userId, st, b, level) {
+  const house = state.buildings.find(v => v.kind === 'house');
+  if (!st.houseCap || !house || b.kind === 'house' || b.test || !_levelsOn(_type(house.type), userId, st)) return null;
+  return level > house.level ? level : null;
+}
 /** Maison : niveau effectif, extensions possédées, plafond (null = pas de plafond : niveaux inactifs). */
 function _houseInfo(state, userId, st = settings()) {
   const house = state.buildings.find(b => b.kind === 'house');
@@ -1652,7 +1721,7 @@ function playerView(userId) {
       effects: on ? _effectsAt(rows, b.level) : null,
       work: b.work ? { ...b.work, remainingSec: Math.max(0, Math.ceil((b.work.endsAt - now) / 1000)), ..._helped(SITE_KEY.upgrade(b)) } : null,
       next: nx ? { level: nx.level, recipe: nx.recipe, check: _cmp(nx.recipe, have), durationSec: _workSec(b, nx.durationSec), effects: nx.effects, version: t.levelsVersion,
-        slotsFull: _working(s.buildings, b) >= st.workSlots, ...(_freeUpgrade(b) ? { free: true } : {}) } : null,
+        slotsFull: _working(s.buildings, b) >= st.workSlots, needHouse: _houseNeed(s, userId, st, b, nx.level), ...(_freeUpgrade(b) ? { free: true } : {}) } : null,
       table: on ? rows.map(r => ({ level: r.level, effects: r.effects, durationSec: r.durationSec, coins: r.recipe.coins, ...(caps ? { lands: caps.get(r.level) } : {}) })) : null,   // `coins` : prix des niveaux suivants (#276)
       // Niveaux inactifs : l'EFFET du prochain niveau seulement (règle validée), jamais coût ni durée non arbitrés
       // Forge (#180) : paliers fermés = rien d'annoncé sur l'écran (barème non arbitré, ni effet ni coût affichés)
@@ -1917,6 +1986,8 @@ function upgrade(userId, body = {}, opts = {}) {
     if (_working(state.buildings, b) >= st.workSlots) throw new VillageError(409, 'Un autre chantier est en cours : attends qu\'il se termine.', 'works_full', { slots: st.workSlots });
     const nx = levels(b.type).find(r => r.level === b.level + 1);
     if (!nx) throw new VillageError(409, 'Niveau maximum atteint.', 'max_level');
+    const need = _houseNeed(state, userId, st, b, nx.level);
+    if (need) throw new VillageError(409, `Améliore d'abord ta maison au niveau ${need}.`, 'house_first', { needLevel: need });   // #297
     // #276 : barème changé depuis l'affichage → refus sans débit (absent sur une ancienne page : comportement d'avant)
     if (body.version !== undefined && body.version !== t.levelsVersion) throw new VillageError(409, 'Le coût vient de changer : vérifie-le avant de confirmer.', 'recipe_changed');
     const paid = free ? null : _pay(scope, userId, stockKey, nx.recipe, req), cost = free ? null : nx.recipe, durationSec = _workSec(b, nx.durationSec);
@@ -2260,7 +2331,7 @@ function adminView() {
 module.exports = {
   effectsAt, KEY, KINDS, STATUSES, LEVEL_MODES, LEVEL_EFFECTS, DEFAULT_SETTINGS, DEFAULT_CATALOG, DEFAULT_LEVELS, OWNER_DECISIONS, VillageError,
   FORGE_TRACKS, FORGE_SLOTS, PROPOSED_PARCEL_FRAGMENTS, PROPOSED_PARCEL_COINS, HOUSE_LEVELS_258, nextParcelRecipe, forgeTracks, forgeRecipeSets, applyForgeRecipeSet,
-  init, applyOwnerDecisions, applyParcelWorks, applyHouseLevels, HOUSE_LEVELS_DECISION, PARCEL_WORKS_DECISION, PARCEL_COSTS_DECISION, START_271, registerKindGate, registerBuildOffer, registerBuildNeed, registerBeforeSettle, registerTestKind, registerOccupancy, settings, catalog, updateSettings, saveCatalogItem, access, playerView, landCopy, namesOf, worksOf, visitView, shorten,
+  init, applyOwnerDecisions, applyParcelWorks, applyHouseLevels, HOUSE_LEVELS_DECISION, applyFoundryLines, FOUNDRY_LINES_DECISION, PARCEL_WORKS_DECISION, PARCEL_COSTS_DECISION, START_271, registerKindGate, registerBuildOffer, registerBuildNeed, registerBeforeSettle, registerTestKind, registerOccupancy, settings, catalog, updateSettings, saveCatalogItem, access, playerView, landCopy, namesOf, worksOf, visitView, shorten,
   availability, buildingActive, buyLand, buyParcel, parcelRules, build, move, retireOld, RETIRED, upgrade, forgeUpgrade, trackLevel, trackBonus, forgeBonuses, forgeOwnedMax, levels, saveLevels, stats, adminView, parcelSeed, _setNow,
   keysOnlyText, kilnText, operate: _op, forgeGate, checkSpot, pay: _pay, checkRecipe: _checkRecipe,   // #169 : opérations des ateliers (même transaction, même journal)
 };

@@ -23,7 +23,7 @@ const KEY = 'altars', KIND = 'altar', OP = 'altar_boost';
 const { VillageError } = village;
 const _json = (s, d) => { try { return s ? JSON.parse(s) ?? d : d; } catch (_) { return d; } };
 
-/** Métier : atelier demandé, lot en cours { id, item, qty, startedAt, endsAt } et avance de son échéance (dans la transaction de l'appelant). */
+/** Métier : atelier demandé, lot en cours { id, item, qty, startedAt, endsAt } (celui demandé : un paiement n'accélère qu'un poste, #297) et avance de son échéance (dans la transaction de l'appelant). */
 const TRADES = {
   sawmill:  { workshop: sawmill.TYPE, open: sawmill.open, job: sawmill.jobOf, hasten: sawmill.hasten },
   charcoal: { workshop: sawmill.TYPE, open: charcoal.open, job: charcoal.jobOf, hasten: charcoal.hasten },   // #296 : four de la Scierie, file à part
@@ -100,7 +100,7 @@ function boost(userId, body = {}, opts = {}) {
     const no = (m, code) => { throw new VillageError(409, m, code); };
     if (scope !== 'real') throw new VillageError(404, 'Fonctionnalité indisponible.', 'altar_off');
     if (!state.buildings.some(b => b.type === a.id)) no('Construis d\'abord cet autel.', 'altar_required');
-    const job = t.job(userId), s = settings(), x = s.altars[a.id];
+    const job = t.job(userId, body.craftId), s = settings(), x = s.altars[a.id];
     if (!job || job.id !== body.craftId) no('Cette fabrication n\'est plus en cours.', 'altar_done');
     if (job.endsAt <= now) no('C\'est déjà prêt.', 'altar_done');
     if (!x.items[job.item]) no('Cet autel n\'accélère pas cette fabrication.', 'altar_item');
