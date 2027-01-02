@@ -305,4 +305,4 @@ ne peut pas être fermé avant la preuve des deux environnements.
 
 ## Nettoyage
 
-Dossier de session et fichiers temporaires supprimés en fin de ticket. Conservés : le worktree et la branche (non intégrée).
+`end-ticket 140 --apply` : 3 éléments supprimés (13,3 Mo : dossier de session, deux bases de test), 0 échec, 17,24 Go libres. Conservés : le worktree et la branche (non intégrée).
