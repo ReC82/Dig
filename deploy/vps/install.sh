@@ -204,10 +204,14 @@ if [[ "$ROLE" == production ]]; then
 fi
 
 say "7/8 nginx et certificat"
-CRT=/etc/letsencrypt/live/$DOMAIN/fullchain.pem; CKEY=/etc/letsencrypt/live/$DOMAIN/privkey.pem
-if [[ "$TLS" == selfsigned && ! -f "$CRT" ]]; then run install -d -m 755 "/etc/letsencrypt/live/$DOMAIN"; run openssl req -x509 -newkey rsa:2048 -nodes -days 90 -subj "/CN=$DOMAIN" -addext "subjectAltName=$(printf 'DNS:%s,' "$DOMAIN" "${OLD[@]}" | sed 's/,$//')" -keyout "$CKEY" -out "$CRT" 2>/dev/null; fi
+LE=/etc/letsencrypt/live/$DOMAIN; SS=$CONF/tls   # certificat provisoire à part : il laisse la place au vrai
+if [[ "$TLS" == selfsigned && ! -f "$SS/fullchain.pem" ]]; then
+  run install -d -m 700 "$SS"
+  run openssl req -x509 -newkey rsa:2048 -nodes -days 90 -subj "/CN=$DOMAIN" -addext "subjectAltName=$(printf 'DNS:%s,' "$DOMAIN" "${OLD[@]}" | sed 's/,$//')" -keyout "$SS/privkey.pem" -out "$SS/fullchain.pem" 2>/dev/null
+fi
 DS=(-d "$DOMAIN"); for d in "${OLD[@]}"; do DS+=(-d "$d"); done
-if [[ "$TLS" == certbot && ! -f "$CRT" ]]; then run certbot certonly --nginx -n --agree-tos -m "$EMAIL" --cert-name "$DOMAIN" "${DS[@]}"; fi
+if [[ "$TLS" == certbot && ! -f "$LE/fullchain.pem" ]]; then run certbot certonly --nginx -n --agree-tos -m "$EMAIL" --cert-name "$DOMAIN" "${DS[@]}" --deploy-hook "systemctl reload nginx"; fi
+T=$SS; [[ -f "$LE/fullchain.pem" ]] && T=$LE; CRT=$T/fullchain.pem; CKEY=$T/privkey.pem
 AUTH=""
 if [[ "$ROLE" == dev ]]; then   # accès individuel : une ligne par personne, « printf "nom:$(openssl passwd -6)\n" »
   [[ -f "$CONF/htpasswd" ]] || put "$CONF/htpasswd" 640 root:www-data </dev/null
