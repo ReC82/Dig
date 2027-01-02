@@ -54,7 +54,8 @@ jobs:
           sudo fuser -k 80/tcp 443/tcp || true   # la machine GitHub occupe parfois ces ports
           sudo bash deploy/vps/install.sh --role production --domain play.example.test --www --maintenance --tls selfsigned
           before=$(ls /etc/nginx/conf.d /etc/systemd/system | sha256sum)
-          sudo bash tools/load/bench-vps.sh "$GITHUB_SHA" 10:20 25:20
+          sudo systemd-run --unit=dig-banc --wait --working-directory="$PWD" bash tools/load/bench-vps.sh "$GITHUB_SHA" 10:20 25:20 || { sudo journalctl -u dig-banc -o cat | tail -40; exit 1; }   # même commande que le guide
+          sudo cat /root/dig-banc.txt
           [ "$before" = "$(ls /etc/nginx/conf.d /etc/systemd/system | sha256sum)" ] && ! id dig-dev 2>/dev/null && [ ! -e /opt/dig-dev ] && [ ! -e /var/lib/dig-dev ]
           [ "$(curl -sk -o /dev/null -w '%{http_code}' --resolve play.example.test:443:127.0.0.1 https://play.example.test/)" = 503 ]
           sudo bash deploy/vps/restore-drill.sh

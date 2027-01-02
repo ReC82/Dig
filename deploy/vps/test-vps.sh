@@ -33,7 +33,9 @@ for u in api/version index.html js/main.js health; do [[ "$(code "https://$D/$u"
 ufw status >/tmp/u; grep -q '^80/tcp' /tmp/u && grep -q '^443/tcp' /tmp/u || ko "ports web"
 "${MA[@]}" >/tmp/m2 2>&1 || { cat /tmp/m2; ko "maintenance relancée"; }; ! grep -qE 'écrit :|créé :|otpauth|Requesting' /tmp/m2 || { cat /tmp/m2; ko "maintenance : deuxième passage"; }
 S1=$(openssl x509 -in $LE -noout -serial); certbot renew --force-renewal --no-random-sleep-on-renew >/tmp/rn 2>&1 || { cat /tmp/rn; ko renouvellement; }; [[ "$(openssl x509 -in $LE -noout -serial)" != "$S1" ]] || ko "renouvellement sans effet"; systemctl is-enabled -q certbot.timer || ko "minuterie de renouvellement"
-openssl s_client -connect 127.0.0.1:443 -servername "$D" </dev/null 2>/dev/null | openssl x509 -noout -serial | grep -qx "$(openssl x509 -in $LE -noout -serial)" || ko "nouveau certificat non servi"; ok "certificat renouvelé et servi sans intervention"
+served() { openssl s_client -connect 127.0.0.1:443 -servername "$1" </dev/null 2>/dev/null | openssl x509 -noout -serial; }
+S2=$(openssl x509 -in $LE -noout -serial); for _ in $(seq 10); do [[ "$(served "$D")" != "$S2" ]] || break; sleep 1; done   # nginx recharge en arrière-plan
+[[ "$(served "$D")" == "$S2" ]] || { cat /tmp/rn "/etc/letsencrypt/renewal/$D.conf"; ko "nouveau certificat non servi"; }; ok "certificat renouvelé et servi sans intervention"
 yes "surveillance active avant le jeu" /usr/local/lib/dig/dig-watch dig; systemctl stop nginx; no "surveillance : nginx arrêté signalé" "nginx est arrêté" /usr/local/lib/dig/dig-watch dig; systemctl start nginx
 yes "essai de restauration sur base fictive" bash "$ROOT/deploy/vps/restore-drill.sh"; cat /tmp/o; ! ls -d /var/backups/dig/essai-* 2>/dev/null || ko "essai non nettoyé"
 "${INST[@]}" >/tmp/i1 2>&1 || { cat /tmp/i1; exit 1; }; ok "installation d'un serveur vierge"; ! grep -q 'otpauth://' /tmp/i1 || ko "secret du téléphone remplacé"

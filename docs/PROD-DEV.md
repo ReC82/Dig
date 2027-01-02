@@ -131,11 +131,53 @@ Attendu : seul le port 22 autorisé, aucun service en échec, rien sur 80 ni 443
 
 **À répondre dans le ticket** : « socle ok », ou le message d'erreur sans adresse ni nom de serveur.
 
-**Mesure de charge sur le VPS** (jalon suivant, GO séparé) : le banc installe un jeu fictif, écouté en local seulement, jamais sur play-dig.com. Il demande les
-droits d'administrateur : accès temporaire (`enroll.sh bench-access`, refusé une fois le socle posé) **avant** l'étape 4, puis réinstallation du système ; ou
-commandes lancées par Lloyd. La seconde voie évite de réinstaller et ne donne aucun accès root à une session : elle est recommandée.
+## Jalon suivant : page de maintenance, certificat, restauration (GO du 02/01/2027)
 
-**Moteur de base.** Le choix SQLite ou PostgreSQL appartient à #303. Tout ce qui dépend du moteur est à ces endroits : option `--db` et unité de
+Seulement **après « socle ok »**. Ces commandes publient une page neutre (« Site en préparation »), sans jeu, sans compte et sans donnée. www renvoie vers
+l'adresse principale. Ni clé ni nom de compte à redonner : ce que le socle a posé reste en place. Tout se passe sur le **[VPS]**, environ 5 minutes.
+
+**7. Télécharger la version testée**, puis voir à blanc ce qui sera fait :
+
+```
+cd ~ && curl -fsSL https://codeload.github.com/ReC82/Dig/tar.gz/@SHA@ | tar xz
+cd ~/Dig-@SHA@
+M="sudo bash deploy/vps/install.sh --role production --domain play-dig.com --www --maintenance --tls certbot --tls-email TON_ADRESSE"
+$M --dry-run | tail -20
+```
+
+`TON_ADRESSE` est l'e-mail du compte Let's Encrypt (gratuit). Ne pas le publier.
+
+**8. Publier la page** : `$M`, puis vérifier, ici ou depuis un téléphone :
+
+```
+curl -sI https://play-dig.com | head -1; curl -sI https://www.play-dig.com | grep -iE '^(HTTP|location)'
+sudo ufw status; systemctl --failed --no-pager; systemctl list-timers certbot.timer dig-watch.timer --no-pager
+```
+
+Attendu : `503` (code normal d'une page de maintenance), `301` vers `https://play-dig.com/`, ports 22, 80 et 443, aucun service en échec. Si le certificat est refusé, rien
+n'est perdu : corriger le DNS et relancer `$M`, sans insister (5 échecs par heure au plus).
+
+**9. Essai de restauration** sur une base fictive : `sudo bash deploy/vps/restore-drill.sh`. Attendu : « restauration réussie ». Tout est effacé ensuite.
+
+**À répondre** : « maintenance ok », et la ligne « restauration réussie ».
+
+**Revenir en arrière** : `sudo systemctl disable --now nginx`, puis `sudo ufw delete allow 80/tcp` et `sudo ufw delete allow 443/tcp`. Plus aucune page n'est publiée.
+
+## Mesure de charge sur le VPS (GO séparé, pas encore donné)
+
+À faire après la page de maintenance et avant l'arrivée du jeu : la commande refuse de tourner dès qu'un jeu est installé. Elle monte un jeu fictif en local seulement, mesure
+50, 100 et 150 joueurs, puis 100 joueurs pendant 12 min avec clôture de saison et sauvegarde, et désinstalle tout. Compter environ 25 min, sans rester connecté :
+
+```
+cd ~/Dig-@SHA@ && sudo systemd-run --unit=dig-banc --working-directory="$PWD" bash tools/load/bench-vps.sh @SHA@
+sudo cat /root/dig-banc.txt        # à relire jusqu'aux 4 lignes ; sans adresse ni nom de serveur, donc publiable
+```
+
+« vol CPU » est la part de temps prise par les autres clients de l'hébergeur. À refaire si #303 change de moteur de base.
+
+## Moteur de base
+
+Le choix SQLite ou PostgreSQL appartient à #303. Tout ce qui dépend du moteur est à ces endroits : option `--db` et unité de
 sauvegarde (`install.sh`), sauvegarde avant bascule (`dig-release`), `scripts/backup-db.js`, `migrate-data.sh`, `tools/load/seed.js` et `check.js`.
 Le reste (nginx, TLS, SSH, validation, archives, DEV, banc) n'en dépend pas. `--db postgres` est refusé tant que le jeu ne sait pas s'en servir. Si
 #303 retient PostgreSQL : une seule bascule, directement vers le nouveau moteur, et le banc à refaire.
@@ -144,10 +186,10 @@ Le reste (nginx, TLS, SSH, validation, archives, DEV, banc) n'en dépend pas. `-
 
 Serveur attendu : Ubuntu 24.04 ou Debian 12/13, x86-64, KVM, accès SSH. Rien ne dépend de l'hébergeur.
 
-1. Socle ci-dessus posé. Le relancer sans `--socle` ajoute le site ; `--deploy-key` se répète pour garder la clé AWS et ajouter celle de GitHub.
+1. Socle et page de maintenance posés. Relancer sans `--maintenance` publie le jeu à la place de la page ; `--deploy-key` se répète pour garder la clé AWS et ajouter celle de GitHub.
 2. Depuis `deploy/vps` :
-   `sudo bash install.sh --role production --domain <domaine> --old-domain dig.lodygames.com --old-domain dig.lodylands.com --deploy-key deploy.pub --admin-user <compte> --tls selfsigned --dry-run`, puis sans `--dry-run`.
-   Le certificat provisoire permet de tout essayer avant le DNS. L'adresse `otpauth://` affichée **une seule fois** s'ajoute à l'application d'authentification.
+   `sudo bash install.sh --role production --domain <domaine> --www --old-domain dig.lodygames.com --old-domain dig.lodylands.com --deploy-key deploy.pub --admin-user <compte> --tls selfsigned --dry-run`, puis sans `--dry-run`.
+   Le certificat provisoire permet de tout essayer avant le DNS des anciennes adresses ; ne l'utiliser qu'en essai local si la page publique doit rester en place. L'adresse `otpauth://` affichée **une seule fois** s'ajoute à l'application d'authentification.
 3. Compléter `/etc/dig/dig.env` : `ADMIN_SECRET`, `SMTP_*`, `MAIL_FROM`, OAuth. Nouveaux secrets, pas ceux d'AWS.
 4. Copie des sauvegardes hors machine : `/etc/dig/backup.env` (`DIG_BACKUP_OFFSITE_CMD`, bucket, identifiants dédiés sans droit de suppression).
    Le rôle AWS actuel n'existe pas chez un autre hébergeur. Alertes : `ALERT_CMD` dans `/etc/dig/watch.env`.
@@ -164,7 +206,7 @@ durée de vie DNS à 300 s ; adresses de retour ajoutées chez Auth0, Discord et
 1. **Arrêter** le jeu sur AWS : `sudo systemctl disable --now dig dig-backup.timer`. Plus aucune écriture possible : pas de double base.
 2. `migrate-data.sh export`, transfert SSH, `migrate-data.sh import` : empreinte de **chaque table** comparée, base et clé des notifications.
 3. Démarrer la PROD, vérifier comptes, classement et stocks avec l'adresse forcée sur son propre poste.
-4. Changer le DNS des trois adresses vers la PROD, puis certificats : `install.sh … --tls certbot --tls-email <adresse>`.
+4. Changer le DNS des trois adresses vers la PROD, puis certificats : `install.sh … --www --tls certbot --tls-email <adresse>` (le certificat est étendu aux anciennes adresses).
 5. Dans le panel : domaine autorisé de la publicité. Vérifier un e-mail, une connexion Google et un lien de parrainage.
 6. Adapter les consignes de DIGORCH (texte ci-dessous) **avant** de relancer la file.
 
