@@ -98,3 +98,19 @@ test('enrôlement du serveur : clé publique seulement, moteur de base déclaré
   const pg = sh('deploy/vps/install.sh', '--role', 'production', '--domain', 'play.example.test', '--db', 'postgres', '--dry-run');
   assert.strictEqual(pg.status, 2); assert.match(pg.stderr, /#303/);
 });
+
+test('étape maintenance : options incohérentes refusées, page neutre sans script ni jeu, ports web ouverts avant la demande de certificat', () => {
+  const inst = (...a) => spawnSync('bash', ['deploy/vps/install.sh', '--domain', 'play.example.test', ...a], { cwd: ROOT, encoding: 'utf8' });
+  for (const a of [['--role', 'production', '--maintenance'], ['--role', 'production', '--maintenance', '--socle'], ['--role', 'production', '--maintenance', '--tls', 'certbot'], ['--role', 'dev', '--instance', 'dig-dev', '--maintenance', '--tls', 'selfsigned']]) assert.strictEqual(inst(...a).status, 2, a.join(' '));
+  const page = read('deploy/vps/maintenance/index.html'); assert.doesNotMatch(page, /<script|https?:|lodygames|play-dig/); for (const l of ['fr', 'en', 'nl', 'es']) assert.match(page, new RegExp(`lang="${l}"`));
+  const s = read('deploy/vps/install.sh'); assert.ok(s.indexOf('80/tcp 443/tcp; do run ufw') > 0 && s.indexOf('80/tcp 443/tcp; do run ufw') < s.indexOf('certbot certonly'));
+  for (const f of ['deploy/vps/restore-drill.sh', 'tools/load/bench-vps.sh']) { assert.strictEqual(spawnSync('bash', ['-n', f], { cwd: ROOT }).status, 0, f); assert.strictEqual(spawnSync('bash', [f], { cwd: ROOT }).status, 2, f); assert.doesNotMatch(read(f), /lodygames|play-dig/, f); }
+});
+
+test('banc : verdict selon les seuils du ticket', () => {
+  const { line } = require('../tools/load/line');
+  const r = (o = {}, s = {}, c = true) => ({ api: { p95: 54, p99: 80, n: 3000 }, http5xx: 0, ...o, server: { cpuPct: 43, cpuPeakPct: 55, memMaxMb: 110, sqliteBusy: 0, restarts: 0, ...s }, check: { ok: c } });
+  assert.ok(line(r(), 150, 60, 2).ok); assert.match(line(r(), 150, 60, 2).text, /^150 60 \| 54 \| 80 \| 0 \| 3000 \| 43\/55 \| 110 \| 2 \| intacte \| tenu$/);
+  for (const [x, why] of [[r({ api: { p95: 300, p99: 400, n: 3000 } }), /lent/], [r({ api: { p95: null, p99: null, n: 0 } , http5xx: 1 }), /5xx/], [r({ http5xx: 3 }), /5xx/], [r({}, { cpuPct: 71 }), /processeur/], [r({}, { sqliteBusy: 1 }), /occupé/], [r({}, {}, false), /base/]]) { const l = line(x, 1, 1, 0); assert.ok(!l.ok); assert.match(l.text, why); }
+  assert.ok(!line(r(), 1, 1, 0, false).ok);
+});

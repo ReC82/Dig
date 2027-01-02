@@ -14,14 +14,17 @@
 #   --listen IP        adresse IPv4 d'écoute de nginx (défaut : toutes, IPv4 et IPv6)
 #   --db sqlite        moteur de base (#303 : PostgreSQL à l'étude, refusé tant que le jeu ne sait pas s'en servir)
 #   --socle            serveur préparé, SANS site : ni nginx, ni ports 80/443, ni jeu démarré (relancer sans --socle pour la suite)
+#   --maintenance      page neutre sur 80/443, sans jeu ni donnée (relancer sans --maintenance pour publier le jeu)
+#   --www              www.<domaine> renvoie vers <domaine>
+#   --acme-server URL  autre autorité de certification (essais seulement ; défaut Let's Encrypt)
 #   --dry-run          affiche ce qui serait fait, ne modifie rien
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 NODE_VERSION=22.23.0      # version de la production actuelle
-ROLE=""; DOMAIN=""; I=dig; PORT=3000; REPO=ReC82/Dig; BASE=""; OLD=(); KEY=(); ADMIN=""; TLS=none; EMAIL=""; SHARED=0; DRY=0; LISTEN=""; DB=sqlite; SOCLE=0
+ROLE=""; DOMAIN=""; I=dig; PORT=3000; REPO=ReC82/Dig; BASE=""; OLD=(); KEY=(); ADMIN=""; TLS=none; EMAIL=""; SHARED=0; DRY=0; LISTEN=""; DB=sqlite; SOCLE=0; MAINT=0; WWW=(); ACME=()
 while (( $# )); do case "$1" in
   --role) ROLE="$2"; shift 2;; --domain) DOMAIN="$2"; shift 2;; --instance) I="$2"; shift 2;; --port) PORT="$2"; shift 2;;
-  --repo) REPO="$2"; shift 2;; --artifact-base) BASE="$2"; shift 2;; --old-domain) OLD+=("$2"); shift 2;; --deploy-key) KEY+=("$2"); shift 2;; --socle) SOCLE=1; shift;;
+  --repo) REPO="$2"; shift 2;; --artifact-base) BASE="$2"; shift 2;; --old-domain) OLD+=("$2"); shift 2;; --deploy-key) KEY+=("$2"); shift 2;; --socle) SOCLE=1; shift;; --maintenance) MAINT=1; shift;; --www) WWW=(www); shift;; --acme-server) ACME=(--server "$2"); shift 2;;
   --admin-user) ADMIN="$2"; shift 2;; --tls) TLS="$2"; shift 2;; --tls-email) EMAIL="$2"; shift 2;; --db) DB="$2"; shift 2;; --listen) LISTEN="$2"; shift 2;; --shared-host) SHARED=1; shift;; --dry-run) DRY=1; shift;;
   *) echo "option inconnue : $1" >&2; exit 2;; esac; done
 die() { echo "[install] $*" >&2; exit 2; }
@@ -40,6 +43,8 @@ if [[ -n "$LISTEN" ]]; then L80="listen $LISTEN:80;"; L443="listen $LISTEN:443 s
 [[ "$TLS" =~ ^(certbot|selfsigned|none)$ ]] || die "--tls invalide"; [[ "$TLS" != certbot || -n "$EMAIL" ]] || die "--tls certbot demande --tls-email"
 for k in "${KEY[@]}"; do grep -qE '^(ssh-ed25519|ecdsa-sha2-nistp256) [A-Za-z0-9+/=]+( |$)' "$k" && ssh-keygen -l -f "$k" >/dev/null || die "--deploy-key : clé PUBLIQUE attendue ($k)"; done
 (( ! SOCLE )) || [[ "$SHARED" == 0 && "$TLS" == none ]] || die "--socle : serveur dédié, sans --tls"
+(( ! MAINT )) || [[ "$ROLE" == production && "$SOCLE" == 0 && "$TLS" != none ]] || die "--maintenance : serveur PROD, avec --tls certbot ou selfsigned"
+WWW=("${WWW[@]/%/.$DOMAIN}"); NAMES=("$DOMAIN" "${WWW[@]}" "${OLD[@]}")   # tous les noms du certificat
 [[ "$DRY" == 1 || $EUID == 0 ]] || die "à lancer avec sudo"
 BASE="${BASE:-https://github.com/$REPO/releases/download}"
 CONF=/etc/$I; DATA=/var/lib/$I; BACKUPS=/var/backups/$I; LIB=/usr/local/lib/dig
@@ -60,7 +65,7 @@ if (( ! SHARED )); then
   [[ "$(uname -m)" == x86_64 ]] || die "architecture non prévue : $(uname -m)"
   export DEBIAN_FRONTEND=noninteractive
   WEB=(nginx); (( ! SOCLE )) || WEB=()
-  CB=(); [[ "$TLS" != certbot ]] || CB=(certbot python3-certbot-nginx)
+  CB=(); [[ "$TLS" != certbot ]] || CB=(certbot)
   run apt-get update -qq
   run apt-get install -y -qq --no-install-recommends "${WEB[@]}" sqlite3 curl ca-certificates openssl openssh-server sudo ufw fail2ban unattended-upgrades python3-systemd xz-utils "${CB[@]}" >/dev/null
   if ! systemctl is-active -q chrony systemd-timesyncd 2>/dev/null; then run timedatectl set-ntp true || say "ATTENTION : synchronisation de l'heure à vérifier (les codes de validation en dépendent)"; fi
@@ -184,7 +189,6 @@ UNIT
 put "/etc/systemd/system/$I-watch.service" 644 $R <<UNIT
 [Unit]
 Description=DIG! ($ROLE), surveillance
-ConditionPathExists=/opt/$I/current/server/index.js
 
 [Service]
 Type=oneshot
@@ -220,13 +224,44 @@ fi
 if (( SOCLE )); then say "7/8 socle : aucun serveur web, aucune page publique"; else
 say "7/8 nginx et certificat"
 LE=/etc/letsencrypt/live/$DOMAIN; SS=$CONF/tls   # certificat provisoire à part : il laisse la place au vrai
-if [[ "$TLS" == selfsigned && ! -f "$SS/fullchain.pem" ]]; then
-  run install -d -m 700 "$SS"
-  run openssl req -x509 -newkey rsa:2048 -nodes -days 90 -subj "/CN=$DOMAIN" -addext "subjectAltName=$(printf 'DNS:%s,' "$DOMAIN" "${OLD[@]}" | sed 's/,$//')" -keyout "$SS/privkey.pem" -out "$SS/fullchain.pem" 2>/dev/null
+WEBROOT=/usr/local/share/dig/acme
+covers() { local n; [[ -f "$1/fullchain.pem" ]] || return 1; for n in "${NAMES[@]}"; do openssl x509 -in "$1/fullchain.pem" -noout -checkhost "$n" | grep -q 'does match' || return 1; done; }
+reload_nginx() {
+  run nginx -t -q; run systemctl enable -q nginx
+  run systemctl reload-or-restart nginx || { journalctl -u nginx -n 15 --no-pager -o cat >&2; ss -ltnp "( sport = :80 or sport = :443 )" >&2; die "nginx ne démarre pas (voir ci-dessus ; souvent un autre serveur web sur le port 80)"; }
+}
+# Port 80 d'abord : il répond à l'autorité de certification (obtention et renouvellements), tout le reste part en https
+run install -d -m 755 "$WEBROOT"
+put "/etc/nginx/conf.d/$I-http.conf" 644 $R <<NGINX
+# DIG! ($ROLE), généré par deploy/vps/install.sh
+$(if [[ "$ROLE" == production ]]; then cat <<ANY
+# Adresse IP seule ou nom inconnu : aucune réponse
+server { ${L80//;/ default_server;} server_name _; return 444; }
+ANY
+fi)
+server {
+    $L80
+    server_name ${NAMES[*]};
+    server_tokens off;
+    location ^~ /.well-known/acme-challenge/ { root $WEBROOT; default_type text/plain; }
+    location / { return 301 https://\$host\$request_uri; }
+}
+NGINX
+if (( ! SHARED )); then
+  run rm -f /etc/nginx/sites-enabled/default
+  for p in 80/tcp 443/tcp; do run ufw allow "$p" >/dev/null; done   # avant le certificat : le socle les a laissés fermés
 fi
-DS=(-d "$DOMAIN"); for d in "${OLD[@]}"; do DS+=(-d "$d"); done
-if [[ "$TLS" == certbot && ! -f "$LE/fullchain.pem" ]]; then run certbot certonly --nginx -n --agree-tos -m "$EMAIL" --cert-name "$DOMAIN" "${DS[@]}" --deploy-hook "systemctl reload nginx"; fi
-T=$SS; [[ -f "$LE/fullchain.pem" ]] && T=$LE; CRT=$T/fullchain.pem; CKEY=$T/privkey.pem
+reload_nginx
+if [[ "$TLS" == selfsigned ]] && ! covers "$SS"; then
+  run install -d -m 700 "$SS"
+  run openssl req -x509 -newkey rsa:2048 -nodes -days 90 -subj "/CN=$DOMAIN" -addext "subjectAltName=$(printf 'DNS:%s,' "${NAMES[@]}" | sed 's/,$//')" -keyout "$SS/privkey.pem" -out "$SS/fullchain.pem" 2>/dev/null
+fi
+if [[ "$TLS" == certbot ]] && ! covers "$LE"; then
+  DS=(); for d in "${NAMES[@]}"; do DS+=(-d "$d"); done
+  run certbot certonly --webroot -w "$WEBROOT" -n --agree-tos -m "$EMAIL" --no-eff-email --cert-name "$DOMAIN" --expand "${ACME[@]}" "${DS[@]}" --deploy-hook "systemctl reload nginx" ||
+    die "certificat refusé : vérifier que ${NAMES[*]} pointent tous vers ce serveur, puis relancer la même commande (5 échecs par heure au plus)"
+fi
+T=$SS; if covers "$LE"; then T=$LE; fi; CRT=$T/fullchain.pem; CKEY=$T/privkey.pem
 AUTH=""
 if [[ "$ROLE" == dev ]]; then   # accès individuel : une ligne par personne, « printf "nom:$(openssl passwd -6)\n" »
   [[ -f "$CONF/htpasswd" ]] || put "$CONF/htpasswd" 640 root:www-data </dev/null
@@ -239,14 +274,42 @@ if [[ -f "$CRT" || "$DRY" == 1 ]]; then
     ssl_certificate_key $CKEY;
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_session_cache shared:dig:5m;"
+  EXTRA=""
+  if [[ "$ROLE" == production ]]; then EXTRA="server { ${L443//;/ default_server;} server_name _; ssl_reject_handshake on; }"; fi
+  if (( ${#WWW[@]} )); then EXTRA+="
+server {
+    $L443
+    server_name ${WWW[*]};
+$SSL
+    server_tokens off;
+    return 301 https://$DOMAIN\$request_uri;
+}"; fi
+  if (( MAINT )); then
+    put /usr/local/share/dig/maintenance/index.html 644 $R <"$HERE/maintenance/index.html"
+    put "/etc/nginx/conf.d/$I.conf" 644 $R <<NGINX
+# DIG! : page neutre, généré par deploy/vps/install.sh --maintenance. Aucun lien avec le jeu, même si une version est installée.
+$EXTRA
+server {
+    $L443
+    server_name $DOMAIN;
+$SSL
+    server_tokens off;
+    root /usr/local/share/dig/maintenance;
+    error_page 503 /index.html;
+    add_header Retry-After 3600 always;
+    add_header Cache-Control "no-store" always;
+    add_header X-Robots-Tag "noindex" always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'" always;
+    location = /index.html { internal; }
+    location / { return 503; }
+}
+NGINX
+  else
   put "/etc/nginx/conf.d/$I.conf" 644 $R <<NGINX
 # DIG! ($ROLE), généré par deploy/vps/install.sh
 upstream ${I//-/_}_node { server 127.0.0.1:$PORT; keepalive 32; keepalive_timeout 4s; }   # plus court que Node (5 s) : sinon une sauvegarde peut tomber sur une connexion déjà fermée (502)
-server {
-    $L80
-    server_name $DOMAIN ${OLD[*]};
-    return 301 https://\$host\$request_uri;
-}
+$EXTRA
 server {
     $L443
     server_name $DOMAIN;
@@ -300,9 +363,8 @@ OLDN
 fi)
 NGINX
   for f in index.html sw.js; do sed "s#@NEW_ORIGIN@#https://$DOMAIN#g" "$HERE/old-domain/$f" | put "/usr/local/share/dig/old-domain/$f" 644 $R; done
-  if (( ! SHARED )); then run rm -f /etc/nginx/sites-enabled/default; fi
-  run nginx -t -q; run systemctl enable -q nginx
-  run systemctl reload-or-restart nginx || { journalctl -u nginx -n 15 --no-pager -o cat >&2; ss -ltnp "( sport = :80 or sport = :443 )" >&2; die "nginx ne démarre pas (voir ci-dessus ; souvent un autre serveur web sur le port 80)"; }
+  fi
+  reload_nginx
 else say "pas de certificat : nginx sera configuré au prochain passage (--tls certbot, une fois le DNS en place)"; fi
 
 fi
@@ -332,6 +394,7 @@ KbdInteractiveAuthentication no
 PermitRootLogin no
 X11Forwarding no
 AllowTcpForwarding no'
+  elif [[ -f /etc/ssh/sshd_config.d/05-dig.conf ]]; then say "SSH déjà durci : inchangé"
   else say "SSH non durci : relancer avec --admin-user <compte> une fois sa clé installée"; fi
   (( DRY )) || { mkdir -p /run/sshd; sshd -t || die "configuration SSH invalide, non rechargée"; systemctl reload-or-restart ssh; }
 else say "8/8 machine partagée : rien"; fi
