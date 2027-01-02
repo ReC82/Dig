@@ -129,6 +129,27 @@ def failed_modules():
     return sorted({(re.match(r"\W*'?([a-z_]{2,40})'?\W", e) or [None, 'inconnu'])[1] for e in errors})
 
 
+def disabled_why(run='/run/cloud-init', marker='/etc/cloud/cloud-init.disabled', cmdline='/proc/cmdline'):
+    """Pourquoi cloud-init ne s'est pas exécuté à ce démarrage : None (il s'exécute) | source | fichier | noyau | inconnu.
+
+    « source » : son générateur n'a trouvé aucune configuration de l'hébergeur (code 1 de ds-identify), il n'y a donc rien à appliquer.
+    """
+    if not os.path.exists(f'{run}/disabled'):
+        return None
+    if os.path.exists(marker):
+        return 'fichier'
+    try:
+        if 'cloud-init=disabled' in open(cmdline, encoding='utf-8').read():
+            return 'noyau'
+        log = open(f'{run}/cloud-init-generator.log', encoding='utf-8').read()
+    except OSError:
+        return 'inconnu'
+    return 'source' if re.findall(r'ds-identify rc=(\d+)', log)[-1:] == ['1'] else 'inconnu'
+
+
+WHY = {'fichier': 'par un fichier de /etc/cloud', 'noyau': 'par une option du noyau', 'inconnu': 'pour une raison non reconnue'}
+
+
 class Report:
     bad = 0
 
@@ -183,15 +204,22 @@ def main(action):
         with open(STATE, encoding='utf-8') as f:
             before = json.load(f)
         r.line(boot != before['boot'], 'redémarrage', 'fait depuis le correctif' if boot != before['boot'] else 'pas encore fait : sudo reboot')
-        r.line(failed == [] and not units, 'cloud-init', 'aucune erreur à ce démarrage' if failed == [] and not units else f"en échec : {', '.join((failed or []) + units) or 'état illisible'}")
-        r.line(sh('cloud-init', 'status').strip() == 'status: done', 'état déclaré', sh('cloud-init', 'status').strip() or 'illisible')
+        off = disabled_why()
+        ran = [u for u in UNITS if sh('systemctl', 'show', '-P', 'ExecMainStartTimestampMonotonic', u).strip() not in ('', '0')]
+        if off == 'source':
+            r.line(not units and not ran, 'cloud-init', 'inactif, sans échec : l’hébergeur ne présente plus sa configuration, rien à appliquer' if not units and not ran else f"état incohérent : {', '.join(units or ran)}")
+        elif off:
+            r.line(False, 'cloud-init', f'désactivé {WHY[off]}')
+        else:
+            r.line(failed == [] and not units, 'cloud-init', 'aucune erreur à ce démarrage' if failed == [] and not units else f"en échec : {', '.join((failed or []) + units) or 'état illisible'}")
+            r.line(sh('cloud-init', 'status').strip() == 'status: done', 'état déclaré', sh('cloud-init', 'status').strip() or 'illisible')
         net = network()
         for k in ('fichiers', 'adresses', 'routes'):
             r.line(net[k] == before['net'][k], f'réseau : {k}', 'identique' if net[k] == before['net'][k] else 'différent d’avant')
         got = sshd()
         r.line(got == WANT_SSH, 'SSH effectif', 'root, mot de passe et clavier refusés' if got == WANT_SSH else 'le durcissement du socle n’est pas effectif')
         r.line('bootcmd' not in map(name_of, base_modules()), 'commandes de l’hébergeur', 'plus exécutées au démarrage')
-        print('cloud-init réparé' if not r.bad else 'à ne pas considérer comme réparé : envoyer ces lignes')
+        print('serveur sain : cloud-init inactif, correctif gardé au cas où l’hébergeur le relancerait' if not r.bad and off else 'cloud-init réparé' if not r.bad else 'à ne pas considérer comme réparé : envoyer ces lignes')
         return 1 if r.bad else 0
     modules = base_modules()
     done = os.path.exists(DROPIN)

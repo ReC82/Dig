@@ -29,10 +29,11 @@ cat >network-config <<'CFG'
 version: 2
 ethernets: { eth0: { match: { macaddress: '52:54:00:12:34:56' }, set-name: eth0, addresses: [10.0.2.15/24], routes: [{ to: default, via: 10.0.2.2 }], nameservers: { addresses: [10.0.2.3] } } }
 CFG
-start() {   # start <identifiant d'instance>
+start() {   # start <identifiant d'instance> [sans] : « sans » = l'hébergeur ne présente plus son disque de configuration
+  local seed=(-drive file=seed.iso,if=virtio,format=raw,readonly=on); [[ "${2:-}" != sans ]] || seed=()
   printf 'instance-id: %s\nlocal-hostname: banc\n' "$1" >meta-data; cloud-localds -N network-config seed.iso user-data meta-data
   qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 4096 -display none -daemonize -pidfile vm.pid -serial file:console.log \
-    -drive file=disk.qcow2,if=virtio -drive file=seed.iso,if=virtio,format=raw,readonly=on -netdev user,id=n,hostfwd=tcp:127.0.0.1:2222-:22 -device virtio-net-pci,netdev=n,mac=52:54:00:12:34:56
+    -drive file=disk.qcow2,if=virtio "${seed[@]}" -netdev user,id=n,hostfwd=tcp:127.0.0.1:2222-:22 -device virtio-net-pci,netdev=n,mac=52:54:00:12:34:56
 }
 vm() { ssh -q -i key -p 2222 -o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null banc@127.0.0.1 "$@"; }
 up() {   # up [ancien démarrage] : attend un nouveau démarrage, cloud-init fini
@@ -95,8 +96,15 @@ yes "outils retirés avant la mesure" vm "$GONE"
 yes "mesure de charge, commande du guide, palier court" vm "cd Dig && sudo systemd-run --quiet --wait --unit=dig-banc --working-directory=\"\$PWD\" bash tools/load/bench-vps.sh $GITHUB_SHA 10:20 || { sudo journalctl -u dig-banc -o cat | tail -40; false; }"
 vm sudo cat /root/dig-banc.txt
 yes "page neutre intacte après la mesure, jeu fictif retiré" vm 'test "$(curl -sk -o /dev/null -w "%{http_code}" --resolve play.example.test:443:127.0.0.1 https://play.example.test/)" = 503 && ! id dig-dev 2>/dev/null && test ! -e /opt/dig-dev'
+swap() { local b p; b="$(vm cat /proc/sys/kernel/random/boot_id)"; p="$(cat vm.pid)"; vm sudo poweroff || true; for _ in $(seq 60); do kill -0 "$p" 2>/dev/null || break; sleep 1; done; start "$@"; up "$b"; }
+# Cas du VPS le 02/01/2027 : disque de configuration retiré par l'hébergeur, cloud-init désactivé par son générateur
+swap un sans
+yes "sans disque de l'hébergeur : cloud-init désactivé par son générateur" vm 'cloud-init status --long | grep -q disabled-by-generator'
+yes "verify : serveur sain, même réseau, même durcissement" vm "$FIX verify"; cat out.log; grep -q 'serveur sain' out.log || bad "cas non reconnu"
+yes "aucun service en échec sans cloud-init" vm 'test -z "$(systemctl --failed --no-legend --plain)"'
+vm 'sudo touch /etc/cloud/cloud-init.disabled'; reboot_vm; no "désactivé par un fichier : jamais déclaré sain" vm "$FIX verify"; grep -q 'par un fichier' out.log || { cat out.log; bad "raison non signalée"; }; vm 'sudo rm /etc/cloud/cloud-init.disabled'
 # Pire cas : l'hébergeur renouvelle l'identité de la machine, cloud-init rejoue tout (mots de passe et root demandés)
-B="$(vm cat /proc/sys/kernel/random/boot_id)"; P="$(cat vm.pid)"; vm sudo poweroff || true; for _ in $(seq 60); do kill -0 "$P" 2>/dev/null || break; sleep 1; done; start deux; up "$B"
+swap deux
 yes "nouvelle identité : cloud-init a bien tout rejoué" vm 'sudo test -d /var/lib/cloud/instances/deux && sudo grep -qi "^PasswordAuthentication yes" /etc/ssh/sshd_config.d/50-cloud-init.conf'
 yes "nouvelle identité : durcissement SSH toujours effectif" hard
 yes "nouvelle identité : aucun échec" vm 'test -z "$(systemctl --failed --no-legend --plain)"'

@@ -110,6 +110,13 @@ test('étape maintenance : options incohérentes refusées, page neutre sans scr
   for (const f of ['deploy/vps/restore-drill.sh', 'tools/load/bench-vps.sh']) { assert.strictEqual(spawnSync('bash', ['-n', f], { cwd: ROOT }).status, 0, f); assert.strictEqual(spawnSync('bash', [f], { cwd: ROOT }).status, 2, f); assert.doesNotMatch(read(f), /lodygames|play-dig/, f); }
 });
 
+test('cloud-init désactivé : admis seulement si l\'hébergeur ne présente plus sa configuration, toute autre raison signalée', () => {
+  const why = (files, marker = false, cmdline = 'quiet') => { const d = makeTmpDir('dig-ci-140-'); for (const [k, v] of Object.entries(files)) fs.writeFileSync(path.join(d, k), v); fs.writeFileSync(path.join(d, 'cmdline'), cmdline); if (marker) fs.writeFileSync(path.join(d, 'marker'), '');
+    return spawnSync('python3', ['-c', "import runpy,sys;d=sys.argv[1];print(runpy.run_path('deploy/vps/cloud-init-fix.py')['disabled_why'](d,d+'/marker',d+'/cmdline'))", d], { cwd: ROOT, encoding: 'utf8' }).stdout.trim(); };
+  const log = rc => ({ disabled: '', 'cloud-init-generator.log': `checking for datasource\nds-identify rc=${rc}\n` });
+  assert.deepStrictEqual([why({ enabled: '' }), why(log(1)), why(log(2)), why(log(1), true), why(log(1), false, 'ro cloud-init=disabled'), why({ disabled: '' })], ['None', 'source', 'inconnu', 'fichier', 'noyau', 'inconnu']);
+});
+
 test('cloud-init : seules des commandes SSH de l\'hébergeur sont écartées, réseau ou inconnu refusé, rien n\'est affiché ni redémarré', () => {
   const classify = list => JSON.parse(spawnSync('python3', ['-c', "import runpy,sys,json;c=runpy.run_path('deploy/vps/cloud-init-fix.py')['classify'];print(json.dumps([sorted(c(x)) for x in json.loads(sys.argv[1])]))", JSON.stringify(list)], { cwd: ROOT, encoding: 'utf8' }).stdout);
   const safe = ["sed -i 's|^#*PermitRootLogin.*|PermitRootLogin yes|;s/a/b/' /etc/ssh/sshd_config", ['systemctl', 'reload', 'ssh'], 'pkill -HUP -x sshd', 'kill -HUP $(cat /run/sshd.pid)', '/etc/init.d/ssh reload', 'systemctl daemon-reload', ['sh', '-c', 'sleep 1; service ssh reload || true'], 'if [ -f /etc/ssh/sshd_config ]; then sed -i s/a/b/ /etc/ssh/sshd_config; fi'];
