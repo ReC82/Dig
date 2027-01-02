@@ -88,28 +88,29 @@ Cette clé lit l'état et propose une version ; **sans le code du téléphone de
 
 **3. [VPS] Compte personnel et clé de déploiement**
 
-Sur son ordinateur : `ssh-keygen -t ed25519 -f ~/.ssh/dig-prod-lloyd`, avec une phrase secrète. Puis sur le VPS, une clé publique par fichier :
+Sur son ordinateur : `ssh-keygen -t ed25519 -f ~/.ssh/dig-prod-perso`, avec une phrase secrète. Puis sur le VPS, une clé publique par fichier :
 
 ```
-echo 'ssh-ed25519 …clé publique de Lloyd…' > ~/lloyd.pub
+echo 'ssh-ed25519 …clé publique de Lloyd…' > ~/moi.pub
 echo 'ssh-ed25519 …clé publique AWS de l’étape 2…' > ~/aws.pub
-sudo bash enroll.sh admin lloyd ~/lloyd.pub
+COMPTE=…            # nom de ton choix, à garder pour toi (à ressaisir dans chaque nouvelle fenêtre)
+sudo bash enroll.sh admin "$COMPTE" ~/moi.pub
 ```
 
-**Vérifier tout de suite dans une nouvelle fenêtre**, sans fermer l'ancienne : `ssh -i ~/.ssh/dig-prod-lloyd lloyd@play-dig.com`, puis `sudo true`. À la première
+**Vérifier tout de suite dans une nouvelle fenêtre**, sans fermer l'ancienne : `ssh -i ~/.ssh/dig-prod-perso <compte>@play-dig.com`, puis `sudo true`. À la première
 connexion, l'empreinte doit être celle de l'étape 1. Ne pas continuer si cela échoue.
 
 **4. [VPS] Socle, après GO.** D'abord à blanc, puis en vrai :
 
 ```
-S="sudo bash install.sh --role production --domain play-dig.com --deploy-key $HOME/aws.pub --admin-user lloyd --socle"
+S="sudo bash install.sh --role production --domain play-dig.com --deploy-key $HOME/aws.pub --admin-user $COMPTE --socle"
 $S --dry-run
 sudo systemd-run --unit=ssh-secours --on-active=15min sh -c 'rm -f /etc/ssh/sshd_config.d/05-dig.conf; systemctl reload ssh'
 $S
 ```
 
 L'adresse `otpauth://` s'affiche **une seule fois** : l'ajouter dans l'application d'authentification du téléphone, puis `clear`.
-La ligne `ssh-secours` annule seule le durcissement SSH après 15 min. Dans une **nouvelle** fenêtre, se reconnecter en `lloyd` ; si tout va bien :
+La ligne `ssh-secours` annule seule le durcissement SSH après 15 min. Dans une **nouvelle** fenêtre, se reconnecter avec ce compte ; si tout va bien :
 `sudo systemctl stop ssh-secours.timer`.
 
 **5. [AWS] Vérifier la clé de déploiement**
