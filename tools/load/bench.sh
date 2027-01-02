@@ -5,8 +5,9 @@
 set -euo pipefail
 [[ "${GITHUB_ACTIONS:-}" == true || "${BENCH_DISPOSABLE:-}" == yes ]] || { echo "REFUSÉ : machine jetable seulement (il installe nginx, un pare-feu, un service)" >&2; exit 2; }
 USERS="$1"; SECS="$2"; A="$3"; SUM="$4"; OUT="$5"; EV="${6:-}"; I=dig-dev; D=dev.example.test; ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-bash "$ROOT/deploy/vps/install.sh" --role dev --instance $I --domain $D --port 3100 --tls selfsigned
-printf 'banc:%s\n' "$(openssl passwd -6 banc)" >/etc/$I/htpasswd; systemctl reload nginx
+bash "$ROOT/deploy/vps/install.sh" --role dev --instance $I --domain $D --port 3100 --tls selfsigned --listen 127.0.0.1   # le proxy de la machine GitHub occupe parfois 127.0.0.2:443
+echo 'banc:{PLAIN}banc' >/etc/$I/htpasswd;   # sans hachage : nginx le recalculerait à chaque fichier, ce que la PROD (sans mot de passe) ne fait pas
+systemctl reload nginx
 mkdir -p /etc/systemd/system/$I.service.d; printf '[Service]\nCPUQuota=100%%\nAllowedCPUs=0-1\n' >/etc/systemd/system/$I.service.d/bench.conf
 systemctl daemon-reload; systemctl set-property --runtime nginx.service AllowedCPUs=0-1
 dig-release -i $I deploy-file "$A" "$SUM"; systemctl stop $I

@@ -11,15 +11,16 @@
 #   --admin-user U     compte d'administration SSH : obligatoire pour durcir SSH (sinon SSH n'est pas touché)
 #   --tls certbot|selfsigned|none   défaut none (DNS pas encore basculé) ; certbot demande --tls-email
 #   --shared-host      machine partagée (serveur AWS actuel) : ni paquets, ni pare-feu, ni SSH, ni Node global
+#   --listen IP        adresse IPv4 d'écoute de nginx (défaut : toutes, IPv4 et IPv6)
 #   --dry-run          affiche ce qui serait fait, ne modifie rien
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 NODE_VERSION=22.23.0      # version de la production actuelle
-ROLE=""; DOMAIN=""; I=dig; PORT=3000; REPO=ReC82/Dig; BASE=""; OLD=(); KEY=""; ADMIN=""; TLS=none; EMAIL=""; SHARED=0; DRY=0
+ROLE=""; DOMAIN=""; I=dig; PORT=3000; REPO=ReC82/Dig; BASE=""; OLD=(); KEY=""; ADMIN=""; TLS=none; EMAIL=""; SHARED=0; DRY=0; LISTEN=""
 while (( $# )); do case "$1" in
   --role) ROLE="$2"; shift 2;; --domain) DOMAIN="$2"; shift 2;; --instance) I="$2"; shift 2;; --port) PORT="$2"; shift 2;;
   --repo) REPO="$2"; shift 2;; --artifact-base) BASE="$2"; shift 2;; --old-domain) OLD+=("$2"); shift 2;; --deploy-key) KEY="$2"; shift 2;;
-  --admin-user) ADMIN="$2"; shift 2;; --tls) TLS="$2"; shift 2;; --tls-email) EMAIL="$2"; shift 2;; --shared-host) SHARED=1; shift;; --dry-run) DRY=1; shift;;
+  --admin-user) ADMIN="$2"; shift 2;; --tls) TLS="$2"; shift 2;; --tls-email) EMAIL="$2"; shift 2;; --listen) LISTEN="$2"; shift 2;; --shared-host) SHARED=1; shift;; --dry-run) DRY=1; shift;;
   *) echo "option inconnue : $1" >&2; exit 2;; esac; done
 die() { echo "[install] $*" >&2; exit 2; }
 say() { echo "[install] $*"; }
@@ -27,6 +28,9 @@ H='^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$'
 [[ "$ROLE" == production || "$ROLE" == dev ]] || die "--role production ou dev"
 [[ "$DOMAIN" =~ $H ]] || die "--domain invalide"; for d in "${OLD[@]}"; do [[ "$d" =~ $H && "$d" != "$DOMAIN" ]] || die "--old-domain invalide : $d"; done
 [[ "$I" =~ ^[a-z][a-z0-9-]{1,20}$ ]] || die "--instance invalide"; [[ "$PORT" =~ ^[0-9]{4,5}$ ]] || die "--port invalide"
+[[ -z "$LISTEN" || "$LISTEN" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]] || die "--listen invalide"
+L80="listen 80; listen [::]:80;"; L443="listen 443 ssl http2; listen [::]:443 ssl http2;"
+if [[ -n "$LISTEN" ]]; then L80="listen $LISTEN:80;"; L443="listen $LISTEN:443 ssl http2;"; fi
 [[ "$REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || die "--repo invalide"
 [[ "$ROLE" == dev && "$I" == dig ]] && die "le serveur DEV a son propre nom : --instance dig-dev"
 [[ "$ROLE" == production && "$SHARED" == 1 ]] && die "la PROD a son serveur dédié : --shared-host refusé"
@@ -228,12 +232,12 @@ if [[ -f "$CRT" || "$DRY" == 1 ]]; then
 # DIG! ($ROLE), généré par deploy/vps/install.sh
 upstream ${I//-/_}_node { server 127.0.0.1:$PORT; keepalive 32; keepalive_timeout 4s; }   # plus court que Node (5 s) : sinon une sauvegarde peut tomber sur une connexion déjà fermée (502)
 server {
-    listen 80; listen [::]:80;
+    $L80
     server_name $DOMAIN ${OLD[*]};
     return 301 https://\$host\$request_uri;
 }
 server {
-    listen 443 ssl http2; listen [::]:443 ssl http2;
+    $L443
     server_name $DOMAIN;
 $SSL
     server_tokens off;
@@ -271,7 +275,7 @@ $AUTH
 $(if (( ${#OLD[@]} )); then cat <<OLDN
 # Ancienne adresse : page « a déménagé » (reprend la partie d'un invité), liens et paramètres gardés. Jamais le serveur DEV.
 server {
-    listen 443 ssl http2; listen [::]:443 ssl http2;
+    $L443
     server_name ${OLD[*]};
 $SSL
     root /usr/local/share/dig/old-domain;

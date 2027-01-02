@@ -37,6 +37,13 @@ jobs:
       - uses: actions/download-artifact@v5
         with: { name: versions, path: art-out }
       - run: sudo -E bash deploy/vps/test-vps.sh "$PWD/art-out"
+      - name: Changement d'adresse dans un vrai navigateur
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" shots && npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright-core@1.55.0 >/dev/null
+          PLAYWRIGHT_CORE="$RUNNER_TEMP/pw/node_modules/playwright-core" CHROME=$(which google-chrome) OLD=https://ancien.example.test NEW=https://play.example.test OUT=shots node test/e2e/origin-move-140.e2e.js
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: captures, path: shots, retention-days: 14, if-no-files-found: ignore }
   load:
     name: Charge ${{ matrix.users }} joueurs, ${{ matrix.secs }} s
     needs: build

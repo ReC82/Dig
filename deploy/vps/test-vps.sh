@@ -11,7 +11,7 @@ no()  { local l="$1" want="$2"; shift 2; if "$@" >/tmp/o 2>&1; then ko "$l (acce
 tag() { cat "$W/$1.tag"; }; sum() { cat "$W/$1.sum"; }
 mkdir -p /srv/art; for v in v1 v2 v3; do mkdir -p "/srv/art/$(tag $v)"; cp "$W/$v.tgz" "/srv/art/$(tag $v)/dig-$(tag $v).tar.gz"; done
 ssh-keygen -q -t ed25519 -N '' -f /root/k
-INST=(bash "$ROOT/deploy/vps/install.sh" --role production --domain "$D" --old-domain "$O" --tls selfsigned --artifact-base file:///srv/art --deploy-key /root/k.pub)
+INST=(bash "$ROOT/deploy/vps/install.sh" --role production --domain "$D" --old-domain "$O" --tls selfsigned --listen 127.0.0.1 --artifact-base file:///srv/art --deploy-key /root/k.pub)
 "${INST[@]}" >/tmp/i1 2>&1 || { cat /tmp/i1; exit 1; }; ok "installation d'un serveur vierge"; grep -q 'otpauth://' /tmp/i1 || ko "secret non remis"
 E1=$(sha256sum /etc/dig/dig.env /etc/dig/release-totp.secret); "${INST[@]}" >/tmp/i2 2>&1 || { cat /tmp/i2; exit 1; }
 if grep -qE 'écrit :|créé :|otpauth' /tmp/i2; then cat /tmp/i2; ko "deuxième passage"; fi; [[ "$(sha256sum /etc/dig/dig.env /etc/dig/release-totp.secret)" == "$E1" ]] || ko "secrets changés"; ok "deuxième installation : rien ne change, secrets gardés"
