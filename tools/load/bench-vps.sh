@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Mesure de charge sur le futur serveur PROD (#140), lancée par son propriétaire AVANT l'arrivée des joueurs. Refusée dès qu'un jeu y est installé.
-#   sudo bash tools/load/bench-vps.sh <commit> [--compare <ancien commit>] [paliers « joueurs:secondes[:1c|prod] »…]
-# Défaut : 50, 100 et 150 joueurs 40 s, 100 joueurs 12 min, réglage de la PROD. « 1c » : jeu limité à 1 cœur, comme la mesure du 02/01/2027.
+#   sudo bash tools/load/bench-vps.sh <commit> [--compare <ancien commit>] [paliers « joueurs:secondes[:1c|prod|sonde] »…]
+# Défaut : 50, 100 et 150 joueurs 40 s, 100 joueurs 40 s avec la sonde, 100 joueurs 12 min, réglage de la PROD. « sonde » : où passe le temps, non jugé. « 1c » : jeu limité à 1 cœur, comme la mesure du 02/01/2027.
 # --compare : l'ancienne version passe d'abord un palier de 100 joueurs 40 s à 1 cœur, puis la nouvelle le même, sur la même machine.
 # Jeu fictif (dig-dev) écouté en local seulement ; la page publique ne change pas. Tout est désinstallé entre les paliers et à la fin.
 # Résultat, sans adresse ni nom de serveur : /root/dig-banc.txt
 set -euo pipefail
 die() { echo "[banc] REFUSÉ : $*" >&2; exit 2; }
 SHA="${1:-}"; shift || true; OLD=; if [[ "${1:-}" == --compare ]]; then OLD="${2:-}"; shift 2 || true; [[ "$OLD" =~ ^[0-9a-f]{40}$ ]] || die "--compare : commit complet attendu"; fi
-RUNS=("$@"); (( ${#RUNS[@]} )) || RUNS=(50:40 100:40 150:40 100:720); [[ -z "$OLD" ]] || RUNS=(100:40:ancien 100:40:1c "${RUNS[@]}")
-[[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || die "commit complet attendu"; for r in "${RUNS[@]}"; do [[ "$r" =~ ^[0-9]{1,3}:[0-9]{2,4}(:(1c|prod|ancien))?$ ]] && [[ "$r" != *:ancien || -n "$OLD" ]] || die "palier invalide : $r"; done
+RUNS=("$@"); (( ${#RUNS[@]} )) || RUNS=(50:40 100:40 150:40 100:40:sonde 100:720); [[ -z "$OLD" ]] || RUNS=(100:40:ancien 100:40:1c "${RUNS[@]}")
+[[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || die "commit complet attendu"; for r in "${RUNS[@]}"; do [[ "$r" =~ ^[0-9]{1,3}:[0-9]{2,4}(:(1c|prod|sonde|ancien))?$ ]] && [[ "$r" != *:ancien || -n "$OLD" ]] || die "palier invalide : $r"; done
 [[ $EUID == 0 ]] || die "à lancer avec sudo"; I=dig-dev
 [[ -f /etc/nginx/conf.d/dig-http.conf ]] || die "poser d'abord la page de maintenance"
 [[ ! -e /opt/dig/current && ! -e /var/lib/dig/data/dig.sqlite ]] || die "un jeu est déjà installé sur ce serveur"
@@ -38,10 +38,10 @@ build() {   # <commit> <dossier>
   echo "joueurs secondes réglage | p95 ms | p99 ms | 5xx | requêtes | cœur % moyen/pic | Mo | vol CPU % | base | verdict"; } >"$OUT"
 RC=0; steal() { awk '/^cpu /{t=0;for(i=2;i<=9;i++)t+=$i;print $9,t}' /proc/stat; }
 for r in "${RUNS[@]}"; do
-  IFS=: read -r U S K <<<"$r"; K=${K:-prod}; B="$W/art"; T="${SHA:0:7} $K"; X=$K; [[ $K != ancien ]] || { B="$W/old"; X=1c; T="${OLD:0:7} 1c"; }; A="$(ls "$B"/*.tar.gz)"; SUM="$(cat "$B/SHA256")"; R0=$RC; EV=(); (( S < 300 )) || EV=(--events); clean; read -r s0 t0 < <(steal); E=0
-  BENCH_MODE=$X BENCH_DISPOSABLE=yes bash "$ROOT/tools/load/bench.sh" "$U" "$S" "$A" "$SUM" "$W/r.json" "${EV[@]}" >"$W/log" 2>&1 || E=$?
+  IFS=: read -r U S K <<<"$r"; K=${K:-prod}; B="$W/art"; T="${SHA:0:7} $K"; X=$K; Y=; [[ $K != sonde ]] || { X=prod; Y=yes; }; [[ $K != ancien ]] || { B="$W/old"; X=1c; T="${OLD:0:7} 1c"; }; A="$(ls "$B"/*.tar.gz)"; SUM="$(cat "$B/SHA256")"; R0=$RC; EV=(); (( S < 300 )) || EV=(--events); clean; read -r s0 t0 < <(steal); E=0
+  BENCH_MODE=$X BENCH_PROBE=$Y BENCH_DISPOSABLE=yes bash "$ROOT/tools/load/bench.sh" "$U" "$S" "$A" "$SUM" "$W/r.json" "${EV[@]}" >"$W/log" 2>&1 || E=$?
   read -r s1 t1 < <(steal)
   if [[ -f "$W/r.json" ]]; then node "$ROOT/tools/load/line.js" "$W/r.json" "$U" "$S $T" "$(( 100 * (s1 - s0) / (t1 - t0 + 1) ))" "$E" >>"$OUT" || RC=1; else echo "$U $S $T | pas de mesure : $(tail -1 "$W/log" | cut -c1-120)" >>"$OUT"; RC=1; fi
-  rm -f "$W/r.json"; [[ $K != ancien ]] || RC=$R0   # l'ancienne version sert de repère, son échec est attendu
+  rm -f "$W/r.json"; [[ $K != ancien && $K != sonde ]] || RC=$R0   # repères : ni l'ancienne version ni le palier ralenti par la sonde ne sont jugés
 done
 echo; cat "$OUT"; exit $RC

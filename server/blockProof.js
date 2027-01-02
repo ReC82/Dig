@@ -15,7 +15,7 @@ const db = require('./db');
 const conn = () => db.getDb();
 const OTHER = '?';   // types inconnus du catalogue : jamais nommés, mais ils empêchent toute conclusion
 
-const _published = () => new Map((require('./blockCatalog').getPublished().types ?? []).map(t => [t.id, t]));
+const _published = () => new Map((require('./blockCatalog').readPublished().types ?? []).map(t => [t.id, t]));
 const _int = v => { const n = Math.floor(Number(v)); return Number.isFinite(n) && n > 0 ? n : 0; };
 const _parse = s => { try { const o = JSON.parse(s); return o && o.h && o.v ? o : null; } catch (_) { return null; } };
 

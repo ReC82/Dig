@@ -140,7 +140,7 @@ function setFragments(value, { actor = 'admin' } = {}) {
  */
 function weeklySeries() {
   const catalog = require('./collectionCatalog');
-  const p = catalog.getPublished();
+  const p = catalog.readPublished();
   const only = catalog.serverOnlyIds();   // objets qui n'ont jamais été tirables par le jeu (chance croissante)
   const out = [];
   for (const s of p.series) {

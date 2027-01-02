@@ -61,7 +61,7 @@ function chanceAt(drop, fails) {
 /** Objets publiés à chance croissante qui peuvent tomber maintenant (même règle que Collection.canDrop). */
 function liveItems(season = db.getActiveSeason()) {
   const catalog = require('./collectionCatalog');
-  const p = catalog.getPublished();
+  const p = catalog.readPublished();
   const series = new Map(p.series.map(s => [s.id, s]));
   return p.items.filter(i => {
     if (!catalog.isServerDrop(i) || !i.active || !i.dropEnabled) return false;
@@ -156,7 +156,7 @@ function processSave(userId, data, { nowMs = Date.now(), rand = _rand } = {}) {
   if (!items.length) return [];
   const blockCatalog = require('./blockCatalog');
   const badges = require('./badges');
-  const catOf = new Map(blockCatalog.getPublished().types.map(t => [t.id, t.category]));
+  const catOf = new Map(blockCatalog.readPublished().types.map(t => [t.id, t.category]));
   const t = db.getDepthTracking(userId);
   const depth = t && season && t.season_id === season.id ? t.accepted_depth : 0;
   const scope = JSON.stringify({ season: season?.id ?? null, items: items.map(i => i.id).sort() });

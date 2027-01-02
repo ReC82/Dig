@@ -38,9 +38,15 @@ if (dir && require('worker_threads').isMainThread) {
     const dt = {}, self = {}; profile.samples.forEach((id, i) => { dt[id] = (dt[id] || 0) + (profile.timeDeltas[i] || 0) / 1000; });
     for (const n of profile.nodes) if (dt[n.id]) { const f = n.callFrame; add(self, `${f.functionName || '(anonyme)'} ${f.url ? f.url.split('/').slice(-2).join('/') + ':' + (f.lineNumber + 1) : ''}`.trim(), dt[n.id]); }
     for (const e of Object.values(self)) e.n = 1;
+    // Temps total de chaque fonction du serveur, appels compris (une fonction récursive ne compte qu'une fois)
+    const total = {}, node = new Map(profile.nodes.map(n => [n.id, n])), walk = (n, seen) => {
+      const f = n.callFrame, k = /\/server\//.test(f.url) ? `${f.functionName || '(anonyme)'} ${f.url.split('/server/')[1]}:${f.lineNumber + 1}` : null, mine = k && !seen.has(k); if (mine) seen.add(k);
+      let ms = dt[n.id] || 0; for (const c of n.children || []) ms += walk(node.get(c), seen);
+      if (mine) { seen.delete(k); add(total, k, ms); } return ms; };
+    walk(profile.nodes[0], new Set());
     fs.writeFileSync(path.join(dir, 'probe.json'), JSON.stringify({ seconds: round(wall / 1000), cpuUserPct: round(c.user / wall / 10), cpuSystemPct: round(c.system / wall / 10), loopBusyPct: round(u.utilization * 100),
       loopDelayMs: { p50: round(loop.percentile(50) / 1e6), p95: round(loop.percentile(95) / 1e6), p99: round(loop.percentile(99) / 1e6), max: round(loop.max / 1e6) },
-      gcPct: round(gcMs / wall * 100), sqlPct: round(sqlMs / wall * 100), sqlOrders: sqlN, commit: top({ COMMIT: sql.COMMIT ?? { n: 0, ms: 0, max: 0 } }, 1)[0], routes: top(routes, 20), sql: top(sql, 25), functions: top(self, 30).map(({ k, ms }) => ({ k, pct: round(ms / wall * 100) })) }, null, 1));
+      gcPct: round(gcMs / wall * 100), sqlPct: round(sqlMs / wall * 100), sqlOrders: sqlN, commit: top({ COMMIT: sql.COMMIT ?? { n: 0, ms: 0, max: 0 } }, 1)[0], routes: top(routes, 20), sql: top(sql, 25), functions: top(self, 30).map(({ k, ms }) => ({ k, pct: round(ms / wall * 100) })), inclusive: top(total, 60).map(({ k, ms }) => ({ k, pct: round(ms / wall * 100) })) }, null, 1));
   };
   let state = 0;
   setInterval(() => {

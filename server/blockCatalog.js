@@ -367,6 +367,17 @@ function getPublished() {
   return structuredClone(_publishedCache);
 }
 
+/**
+ * Version en vigueur en LECTURE SEULE, partagée et gelée (#140) : `getPublished` recopie tout le catalogue à chaque appel, plusieurs fois par sauvegarde.
+ * À réserver aux calculs qui ne font que lire ; la modifier lève une erreur.
+ */
+function readPublished() {
+  if (!_publishedCache) getPublished();
+  if (_publishedCache && !Object.isFrozen(_publishedCache)) _freeze(_publishedCache);
+  return _publishedCache;
+}
+const _freeze = o => { for (const v of Object.values(o)) if (v && typeof v === 'object') _freeze(v); return Object.freeze(o); };
+
 function getVersion(version) {
   return _row(conn().prepare('SELECT * FROM block_catalog_versions WHERE version = ?').get(version));
 }
@@ -796,7 +807,7 @@ function buildAdminView() {
 
 module.exports = {
   CatalogError, CATEGORIES, RARITIES, LANGS,
-  init, originTypes, liftLegacyBound, getPublished, getVersion, getDraft, listVersions, publicCatalog, publishedIds,
+  init, originTypes, liftLegacyBound, getPublished, readPublished, getVersion, getDraft, listVersions, publicCatalog, publishedIds,
   STEP_B_TYPES, SURFACE_FADE, CONTENT_MIGRATIONS,
   normalizeType, validateCatalog, odds, weightAt, simulate, diff, minHpSegments, refreshAntibot,
   CHOSEN_IMAGES_167, publishChosenImages, publishPreparedImages,

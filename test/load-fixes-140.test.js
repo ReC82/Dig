@@ -1,5 +1,5 @@
 'use strict';
-/** #140 — corrections issues de la mesure de charge du VPS : ordres SQL gardés compilés, une seule écriture disque par sauvegarde, session non réécrite à chaque requête. */
+/** #140 — corrections issues de la mesure de charge du VPS : ordres SQL gardés compilés, un seul enregistrement par sauvegarde, session non réécrite à chaque requête. */
 const test = require('node:test'), assert = require('node:assert'), path = require('path'), { spawnSync } = require('child_process');
 const Database = require('better-sqlite3');
 const { makeTmpDir } = require('./helpers/tmp-dir');
@@ -46,4 +46,16 @@ test('banc : machine lente imitée sur GitHub seulement, paliers contrôlés, so
   const run = (f, args, env) => spawnSync('bash', [f, ...args], { cwd: ROOT, encoding: 'utf8', env: { PATH: process.env.PATH, ...env } }), sha = 'a'.repeat(40);
   for (const a of [[sha, '--compare', 'x'], [sha, '100:40:autre'], [sha, '100:40:ancien'], ['abc']]) { const r = run('tools/load/bench-vps.sh', a); assert.strictEqual(r.status, 2); assert.match(r.stderr, /REFUSÉ : (--compare|palier|commit)/); }
   const fs = require('fs'); assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'deploy/vps/install.sh'), 'utf8'), /sonde|DIG_PROBE/); assert.match(fs.readFileSync(path.join(ROOT, 'tools/load/bench.sh'), 'utf8'), /machine lente imitée sur GitHub seulement/);
+});
+
+test('catalogues en lecture seule : mêmes valeurs que la copie, toute modification refusée ; formateurs de date réutilisés', () => {
+  db.initDb();
+  for (const m of ['blockCatalog', 'collectionCatalog']) {
+    const c = require(`../server/${m}`); c.init?.(); const r = c.readPublished(), list = m === 'blockCatalog' ? 'types' : 'items';
+    assert.deepStrictEqual(r, c.getPublished()); assert.strictEqual(r, c.readPublished()); assert.notStrictEqual(c.getPublished(), r);
+    assert.throws(() => { r[list][0].id = 'x'; }, TypeError); assert.throws(() => { r[list].push({}); }, TypeError);
+    const copy = c.getPublished(); copy[list][0].id = 'x'; assert.notStrictEqual(c.readPublished()[list][0].id, 'x');
+  }
+  const f = require('../server/dateFormat'), o = { timeZone: 'Europe/Brussels', year: 'numeric', month: '2-digit', day: '2-digit' };
+  assert.strictEqual(f('en-CA', o), f('en-CA', { ...o })); assert.notStrictEqual(f('en-CA', o), f('en-GB', o)); assert.strictEqual(f('en-CA', o).format(new Date('2027-01-03T23:30:00Z')), '2027-01-04');
 });

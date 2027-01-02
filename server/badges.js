@@ -423,7 +423,7 @@ function normalizeBadge(input, { knownBlockIds = _knownBlockIds() } = {}) {
 
 function _knownBlockIds() {
   const ids = blockCatalog.publishedIds();
-  for (const t of blockCatalog.getPublished().types) ids.add(t.id);
+  for (const t of blockCatalog.readPublished().types) ids.add(t.id);
   return ids;
 }
 
@@ -495,7 +495,7 @@ function _statKey(b) {
 
 /** Famille (catégorie du catalogue #37) de chaque type publié. */
 function _familyMap() {
-  return new Map(blockCatalog.getPublished().types.map(t => [t.id, t.category]));
+  return new Map(blockCatalog.readPublished().types.map(t => [t.id, t.category]));
 }
 
 /**
@@ -563,7 +563,7 @@ function _statValue(stats, key, fam = null) {
 }
 
 function _dayInTz(ms) {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
+  return require('./dateFormat')('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
 }
 
 /** Veille d'un jour civil « AAAA-MM-JJ » (arithmétique de calendrier : insensible aux changements d'heure). */
@@ -630,7 +630,7 @@ function processSave(userId, data, { nowMs = Date.now() } = {}) {
     let credited = 0;
     if (accepted !== null) {
       let budget = Math.max(0, accepted - refDepth);
-      const types = new Map(blockCatalog.getPublished().types.map(x => [x.id, x]));
+      const types = new Map(blockCatalog.readPublished().types.map(x => [x.id, x]));
       const ids = Object.keys(reported).filter(id => reported[id] > (refCounts[id] ?? 0)).sort();
       for (const id of ids) {
         const type = types.get(id);

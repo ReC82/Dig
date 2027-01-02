@@ -1328,7 +1328,7 @@ function runTransaction(fn) {
 }
 
 /**
- * Route dont toutes les écritures partent en UNE fois sur le disque (#140) : les transactions internes deviennent des points de retour, chaque étape
+ * Route dont toutes les écritures sont enregistrées en UNE fois (#140) : les transactions internes deviennent des points de retour, chaque étape
  * garde donc son propre échec. La réponse n'est envoyée qu'APRÈS l'enregistrement. `handler(req, reply)` est synchrone, `reply` : status() et json().
  */
 const oneCommit = (label, handler) => (req, res) => {

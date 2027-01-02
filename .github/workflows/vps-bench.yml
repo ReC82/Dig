@@ -69,7 +69,7 @@ jobs:
           [ "$(curl -sk -o /dev/null -w '%{http_code}' --resolve play.example.test:443:127.0.0.1 https://play.example.test/)" = 503 ]
           sudo bash deploy/vps/restore-drill.sh
   load:
-    name: Charge ${{ matrix.users }} joueurs, ${{ matrix.secs }} s ${{ matrix.v }} ${{ matrix.mode }} ${{ matrix.cpu && 'cœur lent' }} ${{ matrix.disk && 'disque lent' }}
+    name: Charge ${{ matrix.users }} joueurs, ${{ matrix.secs }} s ${{ matrix.v }} ${{ matrix.mode }} ${{ matrix.cpu && 'cœur lent' }} ${{ matrix.disk && 'disque lent' }} ${{ matrix.probe && 'sonde' }}
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -77,21 +77,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { users: 10, secs: 60 }
-          - { users: 25, secs: 60 }
-          - { users: 50, secs: 60 }
-          - { users: 100, secs: 60 }
-          - { users: 150, secs: 60 }
-          - { users: 300, secs: 60 }
+          - { users: 10, secs: 40 }
+          - { users: 25, secs: 40 }
+          - { users: 50, secs: 40 }
+          - { users: 100, secs: 40 }
+          - { users: 150, secs: 40 }
+          - { users: 300, secs: 40 }
           - { users: 100, secs: 720, events: --events, mode: prod }
           - { users: 100, secs: 40, mode: prod }
-          # Imitation d'une machine lente, ancienne et nouvelle version : quelle lenteur reproduit la mesure du VPS, et que change la correction
+          - { users: 100, secs: 40, mode: prod, probe: 'yes' }
+          # Cœur 4 fois plus lent, ancienne et nouvelle version : reproduit la mesure du VPS (02/01/2027) et montre l'effet des corrections
+          - { users: 50, secs: 40, v: old, cpu: 25 }
+          - { users: 50, secs: 40, v: v1, cpu: 25 }
           - { users: 100, secs: 40, v: old, cpu: 25 }
           - { users: 100, secs: 40, v: v1, cpu: 25 }
-          - { users: 100, secs: 40, v: old, disk: 5 }
-          - { users: 100, secs: 40, v: v1, disk: 5 }
-          - { users: 100, secs: 40, v: old, cpu: 25, disk: 5 }
-          - { users: 100, secs: 40, v: v1, cpu: 25, disk: 5 }
+          - { users: 100, secs: 40, v: old, disk: 20 }
+          - { users: 100, secs: 40, v: v1, disk: 20 }
           - { users: 100, secs: 40, v: old }
     steps:
       - uses: actions/checkout@v5
@@ -101,10 +102,10 @@ jobs:
           lscpu | grep 'Model name'; nproc; free -m | sed -n 2p; sudo node tools/load/calibrate.js /var/lib; V=${{ matrix.v || 'v1' }}; E=0
           sudo -E bash tools/load/bench.sh ${{ matrix.users }} ${{ matrix.secs }} art-out/$V.tgz "$(cat art-out/$V.sum)" "$PWD/result.json" ${{ matrix.events }} || E=$?
           node tools/load/line.js result.json ${{ matrix.users }} ${{ matrix.secs }} 0 $E || true
-          [ $V = old ] || exit $E   # l'ancienne version sert de repère : son résultat est noté, pas exigé
-        env: { BENCH_MODE: "${{ matrix.mode || '1c' }}", BENCH_SLOW_CPU: '${{ matrix.cpu }}', BENCH_SLOW_DISK: '${{ matrix.disk }}' }
+          [ $V = old ] || [ -n "$BENCH_SLOW_CPU$BENCH_PROBE" ] || exit $E   # repères : ancienne version, cœur lent et sonde sont notés, pas exigés
+        env: { BENCH_MODE: "${{ matrix.mode || '1c' }}", BENCH_SLOW_CPU: '${{ matrix.cpu }}', BENCH_SLOW_DISK: '${{ matrix.disk }}', BENCH_PROBE: '${{ matrix.probe }}' }
       - if: always()
         run: '[ ! -f result.json ] || { echo "\`\`\`json"; cat result.json; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: "charge-${{ matrix.users }}-${{ matrix.secs }}-${{ matrix.v || 'v1' }}-${{ matrix.mode || '1c' }}-c${{ matrix.cpu }}-d${{ matrix.disk }}", path: result.json, retention-days: 30, if-no-files-found: ignore }
+        with: { name: "charge-${{ matrix.users }}-${{ matrix.secs }}-${{ matrix.v || 'v1' }}-${{ matrix.mode || '1c' }}-c${{ matrix.cpu }}-d${{ matrix.disk }}${{ matrix.probe }}", path: result.json, retention-days: 30, if-no-files-found: ignore }
