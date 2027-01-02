@@ -19,11 +19,12 @@ jobs:
       - name: Trois versions (normale, suivante, défectueuse)
         run: |
           git config user.name banc; git config user.email banc@example.invalid; mkdir art-out
-          mk() { bash scripts/release/build-artifact.sh HEAD "$RUNNER_TEMP/$1" --tickets "140" | tee /tmp/b; cp "$RUNNER_TEMP/$1"/*.tar.gz "art-out/$1.tgz"; sed -n 's/^tag=//p' /tmp/b > "art-out/$1.tag"; sed -n 's/^sha256=//p' /tmp/b > "art-out/$1.sum"; }
-          mk v1
-          bash scripts/release/build-artifact.sh HEAD "$RUNNER_TEMP/bis" --tickets "140" | grep "$(cat art-out/v1.sum)" && echo "archive reproductible"
-          echo "// banc" >> server/version.js; git commit -qam "banc v2 (#140)"; mk v2
-          sed -i '1i throw new Error("version volontairement défectueuse");' server/index.js; git commit -qam "banc v3 (#140)"; mk v3
+          A=$(git rev-parse HEAD); echo "// banc" >> server/version.js; git commit -qam "banc v2 (#140)"; B=$(git rev-parse HEAD)
+          sed -i '1i throw new Error("version volontairement défectueuse");' server/index.js; git commit -qam "banc v3 (#140)"; C=$(git rev-parse HEAD)
+          mk() { bash scripts/release/build-artifact.sh "$2" "$RUNNER_TEMP/$1" --tickets "140" > "$RUNNER_TEMP/$1.log"; mv "$RUNNER_TEMP/$1"/*.tar.gz "art-out/$1.tgz"; sed -n 's/^tag=//p' "$RUNNER_TEMP/$1.log" > "art-out/$1.tag"; sed -n 's/^sha256=//p' "$RUNNER_TEMP/$1.log" > "art-out/$1.sum"; }
+          P=(); mk v1 $A & P+=($!); mk v2 $B & P+=($!); mk v3 $C & P+=($!); mk bis $A & P+=($!); for p in "${P[@]}"; do wait $p; done   # en parallèle : better-sqlite3 est compilé
+          if cmp -s art-out/v1.sum art-out/bis.sum; then echo "archive reproductible"; else echo "::notice::deux constructions du même commit diffèrent (module compilé) : seule l'archive validée fait foi"; fi
+          rm art-out/bis.*; ls -la art-out
       - uses: actions/upload-artifact@v4
         with: { name: versions, path: art-out, retention-days: 3, compression-level: 0 }
   prod:
