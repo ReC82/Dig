@@ -44,6 +44,7 @@ test('session : prolongation écrite au plus toutes les 10 min, changement et d�
 
 test('banc : machine lente imitée sur GitHub seulement, paliers contrôlés, sonde absente du jeu en service', () => {
   const run = (f, args, env) => spawnSync('bash', [f, ...args], { cwd: ROOT, encoding: 'utf8', env: { PATH: process.env.PATH, ...env } }), sha = 'a'.repeat(40);
+  assert.strictEqual(run('deploy/vps/session.sh', []).status, 2); assert.strictEqual(run('deploy/vps/session.sh', ['--suite']).status, 2); assert.strictEqual(spawnSync('bash', ['-n', 'deploy/vps/session.sh'], { cwd: ROOT }).status, 0);
   for (const a of [[sha, '--compare', 'x'], [sha, '100:40:autre'], [sha, '100:40:ancien'], ['abc']]) { const r = run('tools/load/bench-vps.sh', a); assert.strictEqual(r.status, 2); assert.match(r.stderr, /REFUSÉ : (--compare|palier|commit)/); }
   const fs = require('fs'); assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'deploy/vps/install.sh'), 'utf8'), /sonde|DIG_PROBE/); assert.match(fs.readFileSync(path.join(ROOT, 'tools/load/bench.sh'), 'utf8'), /machine lente imitée sur GitHub seulement/);
 });

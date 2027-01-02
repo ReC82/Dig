@@ -74,9 +74,14 @@ yes "apply relancé : rien à faire" vm "$FIX apply"
 vm "$FIX undo" >/dev/null; reboot_vm
 yes "undo : configuration d'origine, l'échec revient" initfail
 yes "undo : accès et durcissement intacts" hard
-yes "apply de nouveau" vm "$FIX apply"
+no "session refusée sans page de maintenance" vm "sudo bash Dig/deploy/vps/session.sh $GITHUB_SHA 10:20"
 yes "page de maintenance posée" vm 'sudo bash Dig/deploy/vps/install.sh --role production --domain play.example.test --www --maintenance --tls selfsigned'
-reboot_vm
+# Session unique du propriétaire : une commande, redémarrage et suite automatiques
+B="$(vm cat /proc/sys/kernel/random/boot_id)"; yes "session : correctif posé, redémarrage programmé" vm "sudo bash Dig/deploy/vps/session.sh $GITHUB_SHA 10:20"; up "$B"
+fin() { for _ in $(seq 60); do if vm 'sudo tail -1 /root/dig-session.txt' 2>/dev/null | grep -q '^FIN'; then break; fi; sleep 5; done; vm sudo cat /root/dig-session.txt >session.log; cat session.log; tail -1 session.log | grep -q 'objectifs tenus' && grep -q '3/3 protections' session.log && grep -q 'services en échec : aucun' session.log; }
+fin || bad "session incomplète"; ok "session : réparé, mesuré et vérifié sans autre commande"; grep -q 'cloud-init réparé' session.log || bad "vérification absente"
+yes "session : rien laissé derrière elle" vm '! ls -d /opt/dig-suite /opt/dig-dev /etc/systemd/system/dig-suite* 2>/dev/null'
+B="$(vm cat /proc/sys/kernel/random/boot_id)"; yes "session relancée" vm "sudo bash Dig/deploy/vps/session.sh $GITHUB_SHA 10:20"; sleep 5; fin || bad "seconde session incomplète"; grep -q 'pas de redémarrage' session.log && [[ "$(vm cat /proc/sys/kernel/random/boot_id)" == "$B" ]] || bad "redémarrage non évité"; ok "seconde session complète, sans redémarrage"
 yes "verify avec la page de maintenance" vm "$FIX verify"
 yes "page neutre servie après redémarrage" vm 'test "$(curl -sk -o /dev/null -w "%{http_code}" --resolve play.example.test:443:127.0.0.1 https://play.example.test/)" = 503'
 # Restauration et mesure de charge sur un serveur sans outil de compilation ni module précompilé

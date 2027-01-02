@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Mesure de charge sur le futur serveur PROD (#140), lancée par son propriétaire AVANT l'arrivée des joueurs. Refusée dès qu'un jeu y est installé.
 #   sudo bash tools/load/bench-vps.sh <commit> [--compare <ancien commit>] [paliers « joueurs:secondes[:1c|prod|sonde] »…]
-# Défaut : 50, 100 et 150 joueurs 40 s, 100 joueurs 40 s avec la sonde, 100 joueurs 12 min, réglage de la PROD. « sonde » : où passe le temps, non jugé. « 1c » : jeu limité à 1 cœur, comme la mesure du 02/01/2027.
+# Défaut : 50, 100 et 150 joueurs 40 s, 100 joueurs 40 s avec la sonde, 100 joueurs 15 min avec clôture de saison et sauvegarde, réglage de la PROD. « sonde » : où passe le temps, non jugé. « 1c » : jeu limité à 1 cœur, comme la mesure du 02/01/2027.
 # --compare : l'ancienne version passe d'abord un palier de 100 joueurs 40 s à 1 cœur, puis la nouvelle le même, sur la même machine.
 # Jeu fictif (dig-dev) écouté en local seulement ; la page publique ne change pas. Tout est désinstallé entre les paliers et à la fin.
 # Résultat, sans adresse ni nom de serveur : /root/dig-banc.txt
 set -euo pipefail
 die() { echo "[banc] REFUSÉ : $*" >&2; exit 2; }
 SHA="${1:-}"; shift || true; OLD=; if [[ "${1:-}" == --compare ]]; then OLD="${2:-}"; shift 2 || true; [[ "$OLD" =~ ^[0-9a-f]{40}$ ]] || die "--compare : commit complet attendu"; fi
-RUNS=("$@"); (( ${#RUNS[@]} )) || RUNS=(50:40 100:40 150:40 100:40:sonde 100:720); [[ -z "$OLD" ]] || RUNS=(100:40:ancien 100:40:1c "${RUNS[@]}")
+RUNS=("$@"); (( ${#RUNS[@]} )) || RUNS=(50:40 100:40 150:40 100:40:sonde 100:900); [[ -z "$OLD" ]] || RUNS=(100:40:ancien 100:40:1c "${RUNS[@]}")
 [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || die "commit complet attendu"; for r in "${RUNS[@]}"; do [[ "$r" =~ ^[0-9]{1,3}:[0-9]{2,4}(:(1c|prod|sonde|ancien))?$ ]] && [[ "$r" != *:ancien || -n "$OLD" ]] || die "palier invalide : $r"; done
 [[ $EUID == 0 ]] || die "à lancer avec sudo"; I=dig-dev
 [[ -f /etc/nginx/conf.d/dig-http.conf ]] || die "poser d'abord la page de maintenance"
